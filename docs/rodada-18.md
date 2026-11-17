@@ -214,3 +214,30 @@ as marcas feitas numa cópia de teste do app (outro banco) caem no mesmo arquivo
 22/11 (tarefa `revisao-fichas-arena-domingo`, Fable 5.2, até 12:59: reconjurações e formas na tela, na prévia e na
 Arena, e depois todas as habilidades de todos os campeões), começa por elas. Formato:
 `{"campeoes": {"Ornn": {"revisar": true, "nota": "...", "habilidades": {"R": {"revisar": true, "nota": "..."}}}}}`.
+## Parte 3a: reconjurações e formas na tela, na prévia e no Roteiro
+
+Pedido de 15/11/2026: "Ults e habilidades de mais de um casting na mesma execução não parecem estar incluídas. Nem na
+descrição e preview, nem na execução da arena."
+
+**A tela.** O cartão de uma habilidade com `reconjurar` ganha um quadro "↻ Reconjuração" (a partir de quantos segundos,
+a janela, "só se acertou") com cada versão desenhada em escala, as medidas, o dano e os efeitos. O R do Ornn mostra a
+cabeçada e o elemental devolvido; uma reconjuração sem `versoes` (o segundo Dado do Renekton) mostra a mesma
+habilidade de novo. Os campeões com `formas` (Jayce, Gnar) têm, abaixo dos cartões da forma base, uma seção por forma
+com as habilidades que mudam nela, os atributos da forma, qual habilidade troca para ela e "Ver esta forma na Arena".
+Toda habilidade com `alcance` que não é desenhada pelo próprio alcance (área num ponto, `proprio` com `alvo: aliado`,
+campo, invocação) ganha um anel tracejado com ele, e a camuflagem (`invisivel.camuflagem`) um anel verde; `alcance:
+global` aparece como "∞ (global)".
+
+**A prévia.** O roteiro de ações pede a reconjuração (`type: recast`) logo depois da conjuração: a Arena guarda a ordem
+até a janela abrir, uma vez por versão. Uma habilidade de outra forma vem depois da que troca para ela (o R do Jayce
+antes da Explosão de Choque). "Ver o kit inteiro" passa pela forma base e depois por cada outra forma.
+
+**O Roteiro.** O cérebro Roteiro (`ScriptedPolicy`) reconjura assim que a janela abre, antes das habilidades pela
+prioridade (o Tático já reconjurava quando a previsão diz que acerta). Os dourados (`golden-fingerprints.txt`,
+`golden-ai-v2.txt`) foram regravados com `-Darena.golden.write=true`, e três testes que diziam "o Roteiro nunca
+reconjura" passaram a dizer o contrário (`ArenaEventsTest`, `ArenaTacticsTest`; a marca da Vayne é conferida no duelo
+dela, porque no 3x3 os Dardos agora expiram na troca de alvo).
+
+Feito na worktree `wrbm-teste-fichas` (branch `revisao-fichas`), sem juntar à `main` enquanto a campanha do site roda
+do checkout principal. A revisão das 143 fichas (as 98 assinaladas pelo usuário primeiro) ficou para domingo, 22/11,
+pela tarefa `revisao-fichas-arena-domingo` (Opus 5.5).
