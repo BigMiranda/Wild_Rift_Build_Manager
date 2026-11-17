@@ -32,8 +32,8 @@ class ArenaEventsTest {
         assertTrue(ev(ornn, "controle_causado") > 0.5);
         // the time Darius spent controlled is the control Ornn caused (he is the only one controlling him)
         assertEquals(ev(ornn, "controle_causado"), ev(darius, "tempo_controlado"), 1e-6);
-        // the autopilot never recasts: the elemental's way back is lost
-        assertEquals(1, ev(ornn, "reconjuracao_perdida:R:não tentou"), 1e-9);
+        // Rodada 18, parte 3: the autopilot recasts as soon as the window opens (it used to lose the way back)
+        assertEquals(0, ev(ornn, "reconjuracao_perdida:R:não tentou"), 1e-9, ornn.events.toString());
         assertTrue(ev(ornn, "habilidade_acertou:R") >= 1);
         assertTrue(ornn.eventSummary.startsWith("Frágil: "), ornn.eventSummary);
     }
@@ -61,7 +61,8 @@ class ArenaEventsTest {
     @Test
     void marksOfTheOtherSheetsAndChainedControl() {
         Result r = run("3v3");
-        FighterStats vayne = r.fighters.get(2);
+        // Vayne's third bolt, in her duel (in the 3v3 her bolts now expire as the target switches)
+        FighterStats vayne = run("duel Vayne x Renekton").fighters.get(0);
         FighterStats ksante = r.fighters.get(5);
         assertTrue(ev(vayne, "marca_consumida:Dardos de Prata:ataque") >= 1, vayne.events.toString());
         assertTrue(ev(ksante, "marca_consumida:Instinto Destemido:ataque") >= 1, ksante.events.toString());
