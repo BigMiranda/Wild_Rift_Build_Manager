@@ -12,6 +12,18 @@ o ponto exato onde parou e o que falta, na ordem. Quem retomar começa por **"On
 - **Ainda não começou:** a Parte 1 (prova de vida, `KitProofOfLifeTest`, matriz 143 × 6). Nenhuma ficha foi mexida.
 - **Próximo passo:** Parte 1, a partir do cenário do boneco parado da prévia (Rodada 18, parte 2c).
 
+**Pontos de partida da Parte 1** (lidos em 29/11):
+- `ArenaService.kitDuel` (`GET /api/arena/kits/duel`): o duelo de 30 s da tela, lado a lado com o
+  `FichasBaraoTest` (nível 13, 3000 de vida, 150 de AD, 90 de armadura). Ele devolve `damageBySource` por lado: é
+  daí que sai "conjurou / acertou" por habilidade, mas só para dano. Escudo, cura, controle e fortalecimento precisam
+  de contagem própria no `FighterStats`.
+- `ArenaService.kitReview` (`GET /api/arena/kits/review`): as fichas com os problemas do `SheetValidator`; a marca e
+  o filtro "falha na prova de vida" entram aqui e em `frontend/src/pages/KitsReview.jsx`.
+- A prévia da tela (`preview(...)` em `KitsReview.jsx`) monta o cenário do boneco parado no frontend: a Parte 1 precisa
+  do mesmo cenário no Java.
+- **`AbilityTextParity`, que o prompt cita para o dano ±5%, não existe no código.** A linha do dano pelo texto do jogo
+  é o `AbilityParser`; a comparação tem de ser escrita.
+
 ## A revisão agendada de 22/11
 
 - A tarefa `revisao-fichas-arena-domingo` (Opus 5.5, até 12:59 de 22/11) **só disparou em 23/11, às 00:55**, com o
@@ -24,8 +36,9 @@ o ponto exato onde parou e o que falta, na ordem. Quem retomar começa por **"On
   - `cad5c96` registro em `docs/rodada-18.md`;
   - `616785e` registro do site publicado.
 - **Recuperação (29/11):** `main` juntada na `revisao-fichas` dentro da worktree (`a924391`, sem conflitos; a `main`
-  não mexeu nos dourados desde que a branch saiu dela). Resultado dos testes e da junção à `main`: ver o fim desta
-  seção.
+  não mexeu nos dourados desde que a branch saiu dela). Na worktree, `./mvnw test` verde (101 classes, 539 testes,
+  0 falhas, 25 pulados — os opcionais — em 6 min 19 s; dourados conferem) e `npm run build` limpo. Depois disso a
+  `revisao-fichas` foi juntada à `main`. A tela Admin › Fichas com a parte 3a **não foi aberta** nesta sessão.
 
 ## Assinalados 🚩 (fila da revisão)
 
