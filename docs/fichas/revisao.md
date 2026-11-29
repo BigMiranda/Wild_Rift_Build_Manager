@@ -5,13 +5,13 @@ o ponto exato onde parou e o que falta, na ordem. Quem retomar começa por **"On
 
 ## Onde parou
 
-**29/11/2026, 12:58 — preparação (12:36 às 12:47) e triagem das marcas (12:48 às 12:58), até a Annie.**
+**29/11/2026, 12:58 — preparação (12:36 às 12:47) e triagem das marcas (12:48 às 12:58), até a Jinx.**
 
 - Feito: o passo "confira se a revisão agendada de 22/11 rodou" (abaixo), a recuperação da parte 3a da Rodada 18 e
   a fila dos assinalados 🚩.
 - **Ainda não começou:** a Parte 1 (prova de vida, `KitProofOfLifeTest`, matriz 143 × 6). Nenhuma ficha foi mexida.
-- Triagem campeão a campeão: 39 campeões (de Ornn a Annie), ver a seção "Triagem das marcas". Próximo da fila: **Ashe**.
-- Causas gerais que a triagem já mostra: `avanco_dirigivel` (Sion R, Kennen 3, Nunu 2), esquivar ataques (Shen 2), projéteis mirados que viraram `alvo` teleguiado (Kassadin 1, Annie 1), `ida_e_volta` (Graves 1, Ahri 1), habilidades `proprio` sem raio para desenhar (Teemo 3, Shen 2, Poppy 2) falta de `alcance` de conjuração em aliado (Kayle R) e estruturas no mapa que o motor não tem (parede do Yasuo, terreno do Jarvan IV).
+- Triagem campeão a campeão: 51 campeões (de Ornn a Jinx), ver a seção "Triagem das marcas". Próximo da fila: **Kalista**.
+- Causas gerais que a triagem já mostra: alcance global (Ashe, Ezreal, Jinx, Lux, Sion R), `ricochete` (Brand R, Lissandra 1, Miss Fortune 1, Nami 2), `avanco_dirigivel` (Sion R, Kennen 3, Nunu 2), esquivar ataques (Shen 2), projéteis mirados que viraram `alvo` teleguiado (Kassadin 1, Annie 1), `ida_e_volta` (Graves 1, Ahri 1), habilidades `proprio` sem raio para desenhar (Teemo 3, Shen 2, Poppy 2) falta de `alcance` de conjuração em aliado (Kayle R) e estruturas no mapa que o motor não tem (parede do Yasuo, terreno do Jarvan IV).
 - **Próximo passo:** Parte 1, a partir do cenário do boneco parado da prévia (Rodada 18, parte 2c).
 
 **Pontos de partida da Parte 1** (lidos em 29/11):
@@ -216,6 +216,19 @@ conferir na tela e desmarcar.
 | Akshan | 3: raio máximo do balanço | aberta | lacuna `balanco_no_terreno` |
 | Annie | 1: projétil mirado no WR, não teleguiado | aberta | igual ao Kassadin 1: `alvo` → `linha` |
 | Annie | R: falta o recast | aberta | `invocacao` sem comando; lacuna `comando_do_tibbers` |
+| Ashe | 3: raio da revelação ao reconjurar | aberta | falta a área de revelação |
+| Ashe | R: alcance infinito, manobra de ~30° para cada lado | aberta | `linha` de 2500; **alcance global** (causa geral: Ashe, Ezreal, Jinx, Lux, Sion R) e a curva dirigível |
+| Aurelion Sol | campeão: tamanho pelos acúmulos; R com a passiva ativa | aberta | lacuna `poeira_estelar`; a tela precisaria de um campo de acúmulos |
+| Bardo | 3: alcance do projétil que abre o portal | aberta | lacuna `jornada_magica` |
+| Brand | R: raio dos ricochetes | aberta | `alvo` só; lacuna `ricochete` (causa geral: Brand R, Lissandra 1, Miss Fortune 1, Nami 2) |
+| Braum | 3: tamanho do escudo | aberta | `proprio` sem largura; lacuna `bloqueia_projeteis` (com a parede do Yasuo) |
+| Evelynn | R: forma de coração, pega um pouco atrás | aberta | `cone` 180° × 500; virar `poligono` |
+| Ezreal | R: alcance infinito | aberta | `linha` de 3000; alcance global |
+| Galio | 3: recua um pouco antes de avançar | aberta | detalhe; `avanco` sem o recuo |
+| Heimerdinger | R: como ficam as habilidades melhoradas | aberta | lacuna `melhoria` (os D) |
+| Hwei | campeão: três conjuntos de básicas; R: raio da explosão | aberta | os D; o raio da explosão falta na R |
+| Janna | 3: alcance | provavelmente resolvida pela 3a | `alvo: aliado`, `alcance: 800`: o anel da 3a; conferir |
+| Jinx | R: alcance infinito | aberta | `linha` de 3500; alcance global |
 | Poppy | 2: raio da presença que para avanços; atordoa ~0,2 s depois | aberta | `proprio` sem raio nem efeito de interromper avanços: mecânica nova (o atraso de 0,2 s importa contra a cabeçada do Ornn na parede) |
 
 ## Lotes
