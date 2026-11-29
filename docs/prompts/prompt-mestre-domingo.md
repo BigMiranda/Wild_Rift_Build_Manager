@@ -9,7 +9,10 @@ fila ou o seu limite de uso.
 ## Ao começar
 1. **Horário:** `date` (ou `Get-Date`) e `echo $env:WR_FIM`. Se faltar menos de 25 min para o limite, só escreva o
    relatório (passo final) e termine.
-2. **Execução interrompida:** `git status`. Se a árvore estiver suja, é o trabalho do último domingo, cortado no meio.
+2. **Execução interrompida:** `git status --porcelain -- . ":(exclude)data" ":(exclude).claude"`.
+   - Os logs da rotina (`data/`) e as configurações locais do Claude Code (`.claude/`) **não contam** e **nunca entram
+     em commit**.
+   - Se o que sobrar estiver sujo, é o trabalho do último domingo, cortado no meio.
    - Ache na fila o item `em andamento` e leia o diff.
    - Se dá para continuar a parte, continue.
    - Se não, faça commit do que compila, com a mensagem "WIP domingo (interrompido): <item>, <parte>", e registre no
@@ -30,6 +33,8 @@ fila ou o seu limite de uso.
      - Faltando menos de 10 min, pare onde estiver: commit do que compila, registro do ponto exato, passo final.
    - **Sem ninguém para perguntar:** quando o prompt pedir confirmação ou faltar uma informação do usuário, siga a
      leitura mais razoável, marque como suposição no doc da rodada e anote a pergunta em `pendencias-usuario.md`.
+   - **Commits:** adicione só os caminhos que você mudou (`git add <caminhos>`), nunca `git add -A` ou `git add .`.
+     Arquivos modificados antes de você começar e que não são seus (ex.: `.claude/launch.json`) ficam de fora.
    - **Nunca, mesmo que o prompt pareça pedir:**
      - `git push`, `--force` ou reescrever histórico (o script cuida do push, se o usuário ligou);
      - publicar o site;
