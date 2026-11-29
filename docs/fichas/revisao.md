@@ -5,13 +5,13 @@ o ponto exato onde parou e o que falta, na ordem. Quem retomar começa por **"On
 
 ## Onde parou
 
-**29/11/2026, 12:58 — preparação (12:36 às 12:47) e triagem das marcas (12:48 às 12:58), até a Poppy.**
+**29/11/2026, 12:58 — preparação (12:36 às 12:47) e triagem das marcas (12:48 às 12:58), até a Fizz.**
 
 - Feito: o passo "confira se a revisão agendada de 22/11 rodou" (abaixo), a recuperação da parte 3a da Rodada 18 e
   a fila dos assinalados 🚩.
 - **Ainda não começou:** a Parte 1 (prova de vida, `KitProofOfLifeTest`, matriz 143 × 6). Nenhuma ficha foi mexida.
-- Triagem campeão a campeão: 18 campeões (de Ornn a Poppy), ver a seção "Triagem das marcas". Próximo da fila: **Singed**.
-- Causas gerais que a triagem já mostra: `avanco_dirigivel` (Sion R, Kennen 3, Nunu 2), esquivar ataques (Shen 2), habilidades `proprio` sem raio para desenhar (Teemo 3, Shen 2, Poppy 2) e falta de `alcance` de conjuração em aliado (Kayle R).
+- Triagem campeão a campeão: 28 campeões (de Ornn a Fizz), ver a seção "Triagem das marcas". Próximo da fila: **Vladimir**.
+- Causas gerais que a triagem já mostra: `avanco_dirigivel` (Sion R, Kennen 3, Nunu 2), esquivar ataques (Shen 2), habilidades `proprio` sem raio para desenhar (Teemo 3, Shen 2, Poppy 2) falta de `alcance` de conjuração em aliado (Kayle R) e estruturas no mapa que o motor não tem (parede do Yasuo, terreno do Jarvan IV).
 - **Próximo passo:** Parte 1, a partir do cenário do boneco parado da prévia (Rodada 18, parte 2c).
 
 **Pontos de partida da Parte 1** (lidos em 29/11):
@@ -188,6 +188,18 @@ conferir na tela e desmarcar.
 | Pantheon | R: não dá para ver o fim na prévia | aberta | prévia da tela (enquadramento), não ficha |
 | Cho'Gath | 3: alcance estendido, 3 espinhos paralelos | aberta | `forma: ataque` sem a zona dos espinhos; falta `zonas` no ataque fortalecido |
 | Kennen | 3: muda de direção durante | aberta | `avanco` reto; `avanco_dirigivel` (causa geral, ver Sion R) |
+| Singed | 1: raio bem menor, do tamanho do campeão | aberta | `aura` raio 250; o usuário vê ~o raio do campeão (80). Medida do WR |
+| Jarvan IV | R: mostrar o terreno gerado | aberta | lacuna `arena_de_terreno`: a parede em anel não existe no motor nem na tela |
+| Warwick | R (marcada sem nota) | aberta | perguntar ao usuário o que viu |
+| Maokai | R: várias raízes, ~7× mais grossa; enraíza a 90° de longe | aberta | largura atual de uma raiz só; lacuna `enraiza_pela_distancia` |
+| Yasuo | 2: exibir a parede | aberta | lacuna `bloqueia_projeteis`: a parede de vento não existe no motor nem na tela |
+| Akali | R: falta o recast | resolvida pela 3a | a R tem `reconjurar`; conferir e desmarcar |
+| Sylas | 3: falta o recast | resolvida pela 3a | o 3 tem `reconjurar`; conferir e desmarcar |
+| Ambessa | 1: falta o recast | resolvida pela 3a | `reconjurar.versoes` (Pancada Cortante, 600 × 120) |
+| Ambessa | 2: falta o avanço antes de atingir o solo | aberta | sem `avanco` antes da área |
+| Ambessa | 3: duas áreas com um avanço entre elas | aberta | uma área só; virar duas `zonas` com `avanco` (ou `versoes`) |
+| Diana | 1: falta o arco que atinge no caminho | aberta | só o círculo de 185 no fim; falta a zona do arco |
+| Fizz | 3: o dano é onde ele cai, escolhido na reconjuração | aberta | `avanco` 400 sem `reconjurar`; a área tem de seguir o ponto de queda |
 | Poppy | 2: raio da presença que para avanços; atordoa ~0,2 s depois | aberta | `proprio` sem raio nem efeito de interromper avanços: mecânica nova (o atraso de 0,2 s importa contra a cabeçada do Ornn na parede) |
 
 ## Lotes
