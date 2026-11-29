@@ -5,11 +5,12 @@ o ponto exato onde parou e o que falta, na ordem. Quem retomar começa por **"On
 
 ## Onde parou
 
-**29/11/2026, 12:59 — sessão de 23 min (12:36 às 12:59), só a preparação.**
+**29/11/2026, 12:58 — preparação (12:36 às 12:47) e triagem das marcas (12:48 às 12:58), até a Malphite.**
 
 - Feito: o passo "confira se a revisão agendada de 22/11 rodou" (abaixo), a recuperação da parte 3a da Rodada 18 e
   a fila dos assinalados 🚩.
 - **Ainda não começou:** a Parte 1 (prova de vida, `KitProofOfLifeTest`, matriz 143 × 6). Nenhuma ficha foi mexida.
+- Triagem campeão a campeão: 10 campeões (de Ornn a Malphite), ver a seção "Triagem das marcas". Próximo da fila: **Kayle**.
 - **Próximo passo:** Parte 1, a partir do cenário do boneco parado da prévia (Rodada 18, parte 2c).
 
 **Pontos de partida da Parte 1** (lidos em 29/11):
@@ -153,6 +154,28 @@ de cada habilidade ficam no JSON (a tela Admin › Fichas mostra). Na ordem do `
 
 Depois deles, pela ordem do prompt: os que falharem na prova de vida, os da meta por rota (20 por rota) e o resto em
 ordem alfabética.
+
+## Triagem das marcas, campeão a campeão (29/11, 12:48 às 12:58)
+
+Cada marca 🚩 contra a ficha atual da `main` (já com a parte 3a). **Nenhuma ficha foi editada:** o que ficou aberto
+depende de um dado do jogo que não está no repositório ou muda lutas (e pede a suíte inteira, 6 min). "Resolvida pela
+3a" = a ficha já tinha o que a marca pede e a parte 3a passou a mostrar na tela e a usar no Roteiro; falta o usuário
+conferir na tela e desmarcar.
+
+| campeão | marca | situação | o que falta |
+|---|---|---|---|
+| Ornn | R: falta o recast | resolvida pela 3a | a ficha tem `reconjurar` (cabeçada, 1,25 s); conferir e desmarcar |
+| Renekton | 3: falta o recast | resolvida pela 3a | `reconjurar: {janela: 4, se_acertou: true}`; conferir e desmarcar |
+| K'Sante | 1: menor por padrão, acumula até 3 e aí cresce | aberta | a ficha tem 465 de alcance e `segunda_carga` (930, puxa, atordoa) **com 2 acúmulos**; a marca diz 3. Conferir no jogo o nº de acúmulos e o alcance base |
+| Mordekaiser | 1: mais curta e mais grossa na metade final | aberta | hoje um retângulo 625 × 160; virar duas zonas (`retangulo` estreito + ponta larga) com medidas da wiki/WR |
+| Sett | 2: trapézio de ~45° (o verdadeiro segue reto) | aberta | `lados` é um retângulo 720 × 300; trocar por `poligono` (base perto 100, abertura ~45°). Muda lutas do Sett: suíte inteira e possível dourado |
+| Sett | AA: socos esquerdo/direito da passiva não acontecem | aberta | passiva sem modelo (Parte 2, item 3); a prova de vida deve mostrar ✖ |
+| Fiora | 2: levemente mais curta e grossa | aberta | hoje `linha` 900 × 140; medida do WR |
+| Camille | 3: só a primeira execução | aberta | a ficha não tem `reconjurar` no 3 (falta o salto da parede ao alvo, com atordoamento): versão nova com números do texto |
+| Irelia | 3: mostrar alcance de conjuração | provavelmente resolvida pela 3a | a 3a pôs anel de alcance em toda habilidade com `alcance` (775); conferir |
+| Irelia | R: mostrar a área completa (lâminas no chão) | aberta | falta a zona das lâminas que ficam no chão |
+| Aatrox | 1: três formas, onde estão as outras duas | resolvida pela 3a | `reconjurar.versoes` com as três; a tela mostra cada versão em escala |
+| Malphite | 3: raio parece grande | aberta | `area` raio 400 (valor do PC); medida do WR |
 
 ## Lotes
 
