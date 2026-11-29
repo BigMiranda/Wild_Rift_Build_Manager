@@ -285,6 +285,55 @@ conferir na tela e desmarcar.
 | Zyra | 1: área girada 90° (mais larga que comprida); 2: alcance | aberta | erro de orientação da zona do 1; 2 sem `alcance` |
 | Poppy | 2: raio da presença que para avanços; atordoa ~0,2 s depois | aberta | `proprio` sem raio nem efeito de interromper avanços: mecânica nova (o atraso de 0,2 s importa contra a cabeçada do Ornn na parede) |
 
+## Os 40 sem marca (passada automática, 29/11, 12:55)
+
+Lidos da ficha, sem comparar com o jogo: qualidade, habilidades que **não existem** na ficha, se já tem reconjuração ou
+formas, e as lacunas declaradas. Ainda não foram revisados um a um; entram na fila depois dos assinalados (os D e C
+primeiro, pela ordem do prompt).
+
+| campeão | qualidade | falta na ficha | reconjura | formas | lacunas |
+|---|---|---|---|---|---|
+| Darius | A | — |  |  |  |
+| Rumble | A | — |  |  |  |
+| Vayne | A | — |  |  |  |
+| Garen | B | — |  |  | bonus_alvo_mais_proximo, regeneracao_fora_de_combate |
+| Jax | C | — |  |  | esquivar_ataques, buff_por_alvos_atingidos |
+| Riven | C | — | sim |  | dano_vida_perdida_alvo |
+| Nasus | C | — |  |  |  |
+| Dr. Mundo | C | — | sim |  | resiste_primeiro_controle, escala_vida_perdida_propria, cura_pelo_dano_sofrido, minimo_de_dano |
+| Volibear | C | — |  |  | frenesi_na_reconjuracao, buff_proprio_no_avanco |
+| Urgot | C | — | sim |  | canhoes_das_pernas, alvo_mais_proximo, execucao_reconjurada |
+| Olaf | C | — |  |  | escala_vida_perdida_propria, pegar_o_machado, dano_em_si_mesmo, prolonga_com_ataques |
+| Tryndamere | C | — |  |  | furia_em_critico, escala_vida_perdida_propria, reduz_dano_de_ataque |
+| Wukong | C | — | sim |  | clone_imita_habilidades, invisivel_no_avanco |
+| Nautilus | C | — |  |  | enraiza_no_ataque, ataque_com_area, puxao_mutuo |
+| Gragas | C | — |  |  | cura_ao_conjurar, ataque_com_area, carga_pelo_tempo_no_chao |
+| Amumu | C | — |  |  | maldicao_verdadeira, puxar_a_si_mesmo, reducao_fixa_de_dano |
+| Yone | C | — | sim |  | critico_dobrado, forma_espiritual, teleporte_atras_do_alvo, recarga_pela_velocidade_de_ataque |
+| Zed | D | — |  |  | sombras, marca_que_guarda_dano, golpe_por_alvo_com_recarga, energia |
+| Ekko | C | — |  |  | terceiro_golpe, entrar_na_esfera, dano_ao_voltar, ida_e_volta |
+| Alistar | C | — |  |  | combo_w_q, cura_da_passiva, atordoamento_no_ataque |
+| Blitzcrank | C | — |  |  | escudo_da_passiva, marca_do_campo_estatico |
+| Caitlyn | C | — |  |  | bem_na_mira, armadilhas_em_cargas, recuo_da_rede |
+| Corki | C | — |  |  | ataques_mistos, cargas_dos_misseis, rastro_da_valquiria |
+| Draven | C | — |  |  | pegar_o_machado, adoracao, execucao_da_reta |
+| Fiddlesticks | C | — |  |  | efigies, temor_furtivo, canal_interrompido_pela_distancia |
+| Hecarim | C | — |  |  | furia_acumulada, avanco_do_ataque_devastador, cura_do_espirito |
+| Jhin | C | — |  |  | quatro_balas, quarto_tiro_critico, ricochete, enraiza_so_marcado |
+| Kai'Sa | C | — |  |  | plasma, arma_viva, invisivel_na_sobrecarga |
+| Katarina | D | — |  |  | adagas_no_chao, voracidade, shunpo_ate_adaga |
+| Kog'Maw | C | — |  |  | icathiano_surpresa, dano_pela_vida_perdida, custo_crescente |
+| Leona | C | — |  |  | luz_do_sol, eclipse_prolongado |
+| Lillia | C | — |  |  | po_dos_sonhos, velocidade_acumulada, semente_que_rola |
+| Master Yi | C | — |  |  | golpe_duplo, alpha_reduzido_por_ataques, highlander_no_abate |
+| Mel | C | — |  |  | deslumbrar, reflete_projeteis, execucao_do_eclipse |
+| Nocturne | C | — |  |  | lamina_da_umbra, rastro_do_crepusculo, bloqueia_habilidade, paranoia |
+| Rengar | C | — |  |  | ferocidade, salto_da_moita, furor_da_cacada |
+| Swain | C | — |  |  | revoada_profana, puxao_da_reconjuracao, cura_por_inimigo |
+| Xayah | C | — |  |  | plumas, enraizar_com_tres_plumas, ataques_que_deixam_plumas |
+| Yunara | D | R |  |  | estado_de_transcendencia, liberacao, critico_magico |
+| Zeri | C | — |  |  | ataques_carregados, laser_na_parede, sobrecarga |
+
 ## Lotes
 
 | lote | data | campeões | qualidade nova | tempo |
