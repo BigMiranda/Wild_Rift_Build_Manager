@@ -38,7 +38,7 @@ o ponto exato onde parou e o que falta, na ordem. Quem retomar começa por **"On
 - **Recuperação (29/11):** `main` juntada na `revisao-fichas` dentro da worktree (`a924391`, sem conflitos; a `main`
   não mexeu nos dourados desde que a branch saiu dela). Na worktree, `./mvnw test` verde (101 classes, 539 testes,
   0 falhas, 25 pulados — os opcionais — em 6 min 19 s; dourados conferem) e `npm run build` limpo. Depois disso a
-  `revisao-fichas` foi juntada à `main`. A tela Admin › Fichas com a parte 3a **não foi aberta** nesta sessão.
+  `revisao-fichas` foi juntada à `main`. Aberta a tela Admin › Fichas na `main` (servidores `backend-dev` / `frontend-dev`): o Jayce mostra a seção "Forma canhao" com "Ver esta forma na Arena" e os anéis de alcance; sem erro no console.
 
 ## Assinalados 🚩 (fila da revisão)
 
