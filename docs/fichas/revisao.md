@@ -5,12 +5,13 @@ o ponto exato onde parou e o que falta, na ordem. Quem retomar começa por **"On
 
 ## Onde parou
 
-**29/11/2026, 12:58 — preparação (12:36 às 12:47) e triagem das marcas (12:48 às 12:58), até a Malphite.**
+**29/11/2026, 12:58 — preparação (12:36 às 12:47) e triagem das marcas (12:48 às 12:58), até a Poppy.**
 
 - Feito: o passo "confira se a revisão agendada de 22/11 rodou" (abaixo), a recuperação da parte 3a da Rodada 18 e
   a fila dos assinalados 🚩.
 - **Ainda não começou:** a Parte 1 (prova de vida, `KitProofOfLifeTest`, matriz 143 × 6). Nenhuma ficha foi mexida.
-- Triagem campeão a campeão: 10 campeões (de Ornn a Malphite), ver a seção "Triagem das marcas". Próximo da fila: **Kayle**.
+- Triagem campeão a campeão: 18 campeões (de Ornn a Poppy), ver a seção "Triagem das marcas". Próximo da fila: **Singed**.
+- Causas gerais que a triagem já mostra: `avanco_dirigivel` (Sion R, Kennen 3, Nunu 2), esquivar ataques (Shen 2), habilidades `proprio` sem raio para desenhar (Teemo 3, Shen 2, Poppy 2) e falta de `alcance` de conjuração em aliado (Kayle R).
 - **Próximo passo:** Parte 1, a partir do cenário do boneco parado da prévia (Rodada 18, parte 2c).
 
 **Pontos de partida da Parte 1** (lidos em 29/11):
@@ -176,6 +177,18 @@ conferir na tela e desmarcar.
 | Irelia | R: mostrar a área completa (lâminas no chão) | aberta | falta a zona das lâminas que ficam no chão |
 | Aatrox | 1: três formas, onde estão as outras duas | resolvida pela 3a | `reconjurar.versoes` com as três; a tela mostra cada versão em escala |
 | Malphite | 3: raio parece grande | aberta | `area` raio 400 (valor do PC); medida do WR |
+| Kayle | 2: mostrar alcance em aliado | provavelmente resolvida pela 3a | `alvo: aliado`, `alcance: 900`: o anel da 3a; conferir |
+| Kayle | R: mostrar alcance em aliado | aberta | a R é `zonas` sem `alcance` de conjuração: falta o campo (texto do jogo) para o anel aparecer |
+| Teemo | 3: mostrar o alcance da camuflagem | aberta | `proprio` sem raio; falta o campo da área a desenhar |
+| Shen | 2: mostrar a área de imunidade a ataques | aberta | `proprio` sem raio; lacunas `esquivar_ataques`, `posicao_da_espada` (o motor não esquiva ataques: causa geral, também a da Jax/Gwen) |
+| Sion | 2: falta a segunda ativação | resolvida pela 3a | `reconjurar.versoes` com a detonação (raio 475); conferir e desmarcar |
+| Sion | R: alcance infinito no WR | aberta | lacuna `avanco_dirigivel` (mesma causa da Kennen 3 e da Nunu 2: causa geral) |
+| Pantheon | 1: duas formas, falta a segunda | aberta | só o arremesso (`retangulo` 600 × 120); falta a versão de toque curto como `reconjurar.versoes` ou carga |
+| Pantheon | 3: o escudo só protege ~180° para onde mirou | aberta | lacuna `bloqueio_por_direcao` (motor) |
+| Pantheon | R: não dá para ver o fim na prévia | aberta | prévia da tela (enquadramento), não ficha |
+| Cho'Gath | 3: alcance estendido, 3 espinhos paralelos | aberta | `forma: ataque` sem a zona dos espinhos; falta `zonas` no ataque fortalecido |
+| Kennen | 3: muda de direção durante | aberta | `avanco` reto; `avanco_dirigivel` (causa geral, ver Sion R) |
+| Poppy | 2: raio da presença que para avanços; atordoa ~0,2 s depois | aberta | `proprio` sem raio nem efeito de interromper avanços: mecânica nova (o atraso de 0,2 s importa contra a cabeçada do Ornn na parede) |
 
 ## Lotes
 
