@@ -5,12 +5,12 @@ o ponto exato onde parou e o que falta, na ordem. Quem retomar começa por **"On
 
 ## Onde parou
 
-**29/11/2026, 12:58 — preparação (12:36 às 12:47) e triagem das marcas (12:48 às 12:58), até a Morgana.**
+**29/11/2026, 12:58 — preparação (12:36 às 12:47) e triagem das marcas (12:48 às 12:58), até a Samira.**
 
 - Feito: o passo "confira se a revisão agendada de 22/11 rodou" (abaixo), a recuperação da parte 3a da Rodada 18 e
   a fila dos assinalados 🚩.
 - **Ainda não começou:** a Parte 1 (prova de vida, `KitProofOfLifeTest`, matriz 143 × 6). Nenhuma ficha foi mexida.
-- Triagem campeão a campeão: 64 campeões (de Ornn a Morgana), ver a seção "Triagem das marcas". Próximo da fila: **Nami**.
+- Triagem campeão a campeão: 76 campeões (de Ornn a Samira), ver a seção "Triagem das marcas". Próximo da fila: **Senna** (faltam 27: Senna, Seraphine, Shyvana, Sivir, Smolder, Sona, Soraka, Syndra, Taliyah, Talon, Thresh, Tristana, Twisted Fate, Twitch, Varus, Veigar, Vel'Koz, Vex, Vi, Viktor, Xin Zhao, Yuumi, Ziggs, Zilean, Zoe, Zyra e o Warwick, marcado sem nota).
 - Causas gerais que a triagem já mostra: alcance global (Ashe, Ezreal, Jinx, Lux, Sion R), `ricochete` (Brand R, Lissandra 1, Miss Fortune 1, Nami 2), `avanco_dirigivel` (Sion R, Kennen 3, Nunu 2), esquivar ataques (Shen 2), projéteis mirados que viraram `alvo` teleguiado (Kassadin 1, Annie 1), `ida_e_volta` (Graves 1, Ahri 1), habilidades `proprio` sem raio para desenhar (Teemo 3, Shen 2, Poppy 2), estruturas no mapa que o motor não tem (parede do Yasuo, terreno do Jarvan IV) e, a mais frequente, habilidades em aliado feitas `proprio` sem `alcance` (Kayle R, Karma 3, Lulu 3 e R, Milio 2, 3 e R, Morgana 3): a Parte 2, item 2, resolve as marcas delas de uma vez.
 - **Próximo passo:** Parte 1, a partir do cenário do boneco parado da prévia (Rodada 18, parte 2c).
 
@@ -244,6 +244,18 @@ conferir na tela e desmarcar.
 | Milio | 2, 3 e R: alcance | aberta | as três `proprio` sem `alcance` (Parte 2, item 2) |
 | Miss Fortune | 1: alcance do ricochete | aberta | `ricochete` |
 | Morgana | 3: alcance | aberta | `proprio` sem `alcance` (escudo em aliado; Parte 2, item 2) |
+| Nami | 2: alcance do ricochete | aberta | `alvo` 725; `ricochete` |
+| Nidalee | 3: alcance | aberta | `proprio` sem `alcance` (cura em aliado; Parte 2, item 2); forma puma é dos D |
+| Nilah | 2: alcance que também afeta um aliado | aberta | `proprio` sem `alcance` (Parte 2, item 2) |
+| Norra | campeão: exclusiva do WR, revisar tudo; R mirável, abre espaço como a da Aurora, grossura de cada raio | aberta | ficha D; revisão inteira com o texto do WR |
+| Nunu e Willump | 2: muda de direção, curva lenta; 3: alcance para enraizar no fim | aberta | `linha` 1500 → `avanco_dirigivel`; o 3 `canal` sem o raio do enraizamento |
+| Orianna | 3: alcance | aberta | `proprio` sem `alcance` (escudo em aliado; Parte 2, item 2) |
+| Pyke | 2: alcance da invisibilidade; R: área em X | aberta | `proprio` sem raio; a R (`zonas`) vira dois retângulos cruzados |
+| Rakan | 2: avanço e área de arremesso centrada onde ele para | aberta | `avanco` 650; centrar a área no ponto de chegada (igual à Kassadin R) |
+| Rammus | 1: muda de direção, curva lenta no início | aberta | `avanco_dirigivel` |
+| Rell | 2: alcance do avanço e da aterrissagem montada; desloca o alvo ao trocar | aberta | `zonas` sem `alcance`; formas (os D) |
+| Ryze | R: tem alcance no WR; mostrar a área de teleporte | aberta | a ficha não tem a R |
+| Samira | 1: vira cone de 180° com inimigo perto | aberta | `linha` 950 só; falta a versão de perto (`versoes` por distância) |
 | Poppy | 2: raio da presença que para avanços; atordoa ~0,2 s depois | aberta | `proprio` sem raio nem efeito de interromper avanços: mecânica nova (o atraso de 0,2 s importa contra a cabeçada do Ornn na parede) |
 
 ## Lotes
