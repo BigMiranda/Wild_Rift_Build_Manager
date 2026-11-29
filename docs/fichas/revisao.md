@@ -5,12 +5,12 @@ o ponto exato onde parou e o que falta, na ordem. Quem retomar começa por **"On
 
 ## Onde parou
 
-**29/11/2026, 12:58 — preparação (12:36 às 12:47) e triagem das marcas (12:48 às 12:58), até a Syndra.**
+**29/11/2026, 12:58 — preparação (12:36 às 12:47) e triagem das marcas (12:48 às 12:58), todas as 103 marcas.**
 
 - Feito: o passo "confira se a revisão agendada de 22/11 rodou" (abaixo), a recuperação da parte 3a da Rodada 18 e
   a fila dos assinalados 🚩.
 - **Ainda não começou:** a Parte 1 (prova de vida, `KitProofOfLifeTest`, matriz 143 × 6). Nenhuma ficha foi mexida.
-- Triagem campeão a campeão: 85 campeões (de Ornn a Syndra, e a Gwen), ver a seção "Triagem das marcas". Próximo da fila: **Taliyah** (faltam 18: Taliyah, Talon, Thresh, Tristana, Twisted Fate, Twitch, Varus, Veigar, Vel'Koz, Vex, Vi, Viktor, Xin Zhao, Yuumi, Ziggs, Zilean, Zoe e Zyra).
+- Triagem campeão a campeão: **as 103 marcas** (seção "Triagem das marcas"): 13 resolvidas ou provavelmente resolvidas pela parte 3a (conferir na tela e desmarcar), o resto aberto com o que falta. Nenhuma ficha editada.
 - Causas gerais que a triagem já mostra: alcance global (Ashe, Ezreal, Jinx, Lux, Sion R), `ricochete` (Brand R, Lissandra 1, Miss Fortune 1, Nami 2), `avanco_dirigivel` (Sion R, Kennen 3, Nunu 2), esquivar ataques (Shen 2), projéteis mirados que viraram `alvo` teleguiado (Kassadin 1, Annie 1), `ida_e_volta` (Graves 1, Ahri 1), habilidades `proprio` sem raio para desenhar (Teemo 3, Shen 2, Poppy 2), estruturas no mapa que o motor não tem (parede do Yasuo, terreno do Jarvan IV) e, a mais frequente, habilidades em aliado feitas `proprio` sem `alcance` (Kayle R, Karma 3, Lulu 3 e R, Milio 2, 3 e R, Morgana 3): a Parte 2, item 2, resolve as marcas delas de uma vez.
 - **Próximo passo:** Parte 1, a partir do cenário do boneco parado da prévia (Rodada 18, parte 2c).
 
@@ -265,6 +265,24 @@ conferir na tela e desmarcar.
 | Sona | 2 e 3: alcance; R: círculo de atordoamento lento que para onde foi mirado | aberta | 2 e 3 `proprio` sem `alcance` (auras em aliados); a R hoje é `linha` 1000 e vira projétil que para no ponto |
 | Soraka | 2: alcance de conjuração | aberta | a ficha não tem o 2 (cura em aliado; Parte 2, item 2) |
 | Syndra | 3: alcance máximo do empurrão de uma esfera | aberta | `cone` 700; falta a linha da esfera empurrada |
+| Taliyah | 3: pedras formam área quadrada e mirável | aberta | `cone` 800; virar `zonas` retangular mirável |
+| Talon | 3: alcance para achar o terreno e saltar | aberta | a ficha não tem o 3 (salto de parede) |
+| Thresh | 2: alcance da lanterna; 3: puxa ou empurra; R: partições, não um anel | aberta | 2 `proprio` sem `alcance`; 3 sem a escolha de direção; R `zonas` em anel → 5 paredes separadas |
+| Tristana | 2: dano na área onde cai; R: distância do empurrão | aberta | `avanco` sem a área no fim; a R sem a distância desenhada |
+| Twisted Fate | R: tem alcance no WR | aberta | a ficha não tem a R |
+| Twitch | R: novo alcance e dano | aberta | `proprio` sem o alcance novo nem a linha atravessante |
+| Varus | R: raio de repasse do controle | aberta | `linha` 1200 sem o raio de espalhar |
+| Veigar | 3: parede muito grossa | aberta | `zonas` 700; medida do WR |
+| Vel'Koz | 1: projéteis que saem no fim, um para cada lado | aberta | `linha` 1100 sem a divisão (`reconjurar`/`versoes`) |
+| Vex | 1: duas áreas, grossa e lenta até a metade, depois fina e rápida | aberta | `linha` 1200 → duas `zonas` em sequência |
+| Vi | 1: avanço maior do que parece | aberta | `avanco` 600; medida do WR |
+| Viktor | 3: raio estendível do ponto de início, como a R do Rumble | aberta | `linha` 1000 sem a origem escolhida |
+| Xin Zhao | 2: começa em cone de 180° e termina pontudo | aberta | `cone` 900 → `poligono` |
+| Yuumi | 1: muda de direção; R: mais curta e grossa | aberta | `avanco_dirigivel` (projétil); a R é medida do WR |
+| Ziggs | 2: distância do pulo no próprio pé; R: fim da conjuração e raio | aberta | 2 sem o deslocamento próprio; R `zonas` 5000: prévia não enquadra |
+| Zilean | 2 e R: alcance; 3: o campo centrado no Zilean | aberta | 2 e R `proprio` sem `alcance` (em aliado; Parte 2, item 2); 3 `campo` com alcance 700 deveria nascer nele |
+| Zoe | 3: alcance para achar o terreno; R: alcance do teleporte | aberta | a ficha não tem a R; o 3 sem a parede |
+| Zyra | 1: área girada 90° (mais larga que comprida); 2: alcance | aberta | erro de orientação da zona do 1; 2 sem `alcance` |
 | Poppy | 2: raio da presença que para avanços; atordoa ~0,2 s depois | aberta | `proprio` sem raio nem efeito de interromper avanços: mecânica nova (o atraso de 0,2 s importa contra a cabeçada do Ornn na parede) |
 
 ## Lotes
