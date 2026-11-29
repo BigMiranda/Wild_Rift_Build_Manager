@@ -370,3 +370,76 @@ CREATE TABLE IF NOT EXISTS atlas_run (
     created_at  TEXT NOT NULL,
     updated_at  TEXT NOT NULL
 );
+
+-- Rodada 20: a partida acompanhada na sub aba Simulações › Draft e partida (uma partida, ou uma série no Fearless).
+-- Tudo o que o usuário informou fica no JSON (LiveGameModel.Game): modo, série, times, os 10 campeões com rota,
+-- feitiços, runas, nível, itens e componentes no tempo, ouro e KDA, o relógio e os eventos. Tudo é opcional.
+CREATE TABLE IF NOT EXISTS live_game (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    name        TEXT NOT NULL,
+    data        TEXT NOT NULL,
+    created_at  TEXT NOT NULL,
+    updated_at  TEXT NOT NULL
+);
+
+-- Rodada 20, Parte 2: os apelidos do leitor de voz editados no Admin, por cima do seed apelidos_7_3f.yml
+-- (target vazio = o apelido do seed foi removido).
+CREATE TABLE IF NOT EXISTS draft_apelido (
+    alias   TEXT PRIMARY KEY,
+    target  TEXT NOT NULL,
+    kind    TEXT
+);
+
+-- Rodada 20, Parte 3: as tabelas pré-calculadas do draft (o matchup 1x1 de rota e a dupla do Dragão 2x2, por minuto),
+-- calculadas por um botão do Admin. race = a corrida das barras do campeão a contra o b (0..100, 50 = empate).
+CREATE TABLE IF NOT EXISTS draft_tabelas (
+    lane        TEXT NOT NULL,
+    a           TEXT NOT NULL,
+    b           TEXT NOT NULL,
+    minute      REAL NOT NULL,
+    race        REAL NOT NULL,
+    created_at  TEXT NOT NULL,
+    PRIMARY KEY (lane, a, b, minute)
+);
+
+-- Version 33 (Rodada 21): each AI's matrix on the fixed validation bank (ia_validacao_<patch>.yml): success per
+-- opponent class x fight type, its own and the tactical rules' in the same fights; the automatic brain reads it to
+-- pick a champion's AI over its class's, and the mass training campaign to accept a new version.
+CREATE TABLE IF NOT EXISTS ai_validation (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    policy_id     INTEGER,                        -- the AI measured; NULL = the tactical rules alone
+    owner         TEXT NOT NULL,                  -- its champion, or class:<Classe>
+    champion      TEXT NOT NULL,                  -- who played it: a champion, or * for a class AI's rotation
+    bank          TEXT NOT NULL,                  -- fingerprint of the bank (seed + resolved champions)
+    mean          REAL NOT NULL,                  -- success over every fight, 0..100
+    tactical_mean REAL NOT NULL,                  -- the tactical rules' in the same fights
+    matrix        TEXT NOT NULL,                  -- JSON: the cells and, when measured, the training scenario's numbers
+    sheet_hash    TEXT,                           -- hash of the champion's kit sheet when measured (NULL for '*')
+    game_patch    TEXT,
+    seconds       REAL,
+    created_at    TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_ai_validation_policy ON ai_validation (policy_id);
+CREATE INDEX IF NOT EXISTS idx_ai_validation_champion ON ai_validation (champion);
+
+-- Version 33 (Rodada 21, part 4): the queue of the campaign "Treinar IAs de todos os campeões" (Admin › Campanhas):
+-- the class AIs first, then the champions; one row per owner trained, its result as JSON.
+CREATE TABLE IF NOT EXISTS ai_training_queue (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    patch       TEXT NOT NULL,
+    owner       TEXT NOT NULL,                    -- a champion, or class:<Classe>
+    kind        TEXT NOT NULL,                    -- classe | campeao
+    position    INTEGER NOT NULL,                 -- the campaign's order
+    budget      TEXT NOT NULL,                    -- rapido | completo (treino_liga_<patch>.yml)
+    status      TEXT NOT NULL,                    -- pendente | rodando | aceita | recusada | erro | pausado | cancelado
+    campaign    TEXT,
+    reason      TEXT,                             -- why it was queued: sem IA, ficha mudou, patch mudou, pedido
+    result      TEXT,                             -- JSON: version, matrices' means, acceptance, seconds, threads
+    policy_id   INTEGER,
+    sheet_hash  TEXT,
+    seconds     REAL,
+    error       TEXT,
+    created_at  TEXT NOT NULL,
+    updated_at  TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_ai_training_queue_status ON ai_training_queue (status);

@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { api } from './api.js';
 import { t, violationText } from './i18n.js';
 import { pointAt } from './components/MomentPanels.jsx';
-import { emptyObjectives, useObjectiveRules, withObjectives } from './components/ObjectivesPicker.jsx';
+import { emptyObjectives, hasObjectives, useObjectiveRules, withObjectives } from './components/ObjectivesPicker.jsx';
 import { ALIGN_ITEM } from './effective.js';
 import { SERIES_COLORS } from './format.js';
 import { evolutionPairs } from './shopModel.js';
@@ -183,7 +183,12 @@ export function BuildProvider({ meta, items, children }) {
   }, [draft, dirty, selectedMinute, condOverride]);
 
   /** The build as every screen reads it: the draft with the conditionals of the header. */
-  const effective = useMemo(() => (draft && condOverride ? applyConditionals(draft, condOverride) : draft), [draft, condOverride]);
+  const effective = useMemo(() => {
+    const b = draft && condOverride ? applyConditionals(draft, condOverride) : draft;
+    // Rodada 21: the objectives of the selector go with the build: the backend counts them as the source "Objetivos"
+    // (Relevance, effective gold, the sheet and the passives see them); never saved with the build
+    return b && hasObjectives(objectives) ? { ...b, objectives } : b;
+  }, [draft, condOverride, objectives]);
 
   // Live recalculation of the (possibly unsaved) active build.
   const calcSeq = useRef(0);
@@ -382,10 +387,12 @@ export function BuildProvider({ meta, items, children }) {
   });
 
   const buildName = (id) => builds.find((b) => b.id === id)?.name ?? `#${id}`;
-  const chartSeries = draft ? [
-    { key: 'active', name: draft.name + (dirty ? t('chart.unsaved') : ''), result, colorIndex: 0 },
-    ...compareIds.map((id, i) => ({ key: id, name: buildName(id), result: compareResults[id], colorIndex: i + 1 })),
-  ] : [];
+  // memoized: the charts work their bars out again only when a build's result changes
+  const activeName = draft ? draft.name + (dirty ? t('chart.unsaved') : '') : null;
+  const chartSeries = useMemo(() => (activeName != null ? [
+    { key: 'active', name: activeName, result, colorIndex: 0 },
+    ...compareIds.map((id, i) => ({ key: id, name: builds.find((b) => b.id === id)?.name ?? `#${id}`, result: compareResults[id], colorIndex: i + 1 })),
+  ] : []), [activeName, result, compareIds, compareResults, builds]);
 
   // Moment inspected by the stat sheet and the relevance report: the clicked one, or the last purchase.
   const lastStep = result?.steps[result.steps.length - 1];

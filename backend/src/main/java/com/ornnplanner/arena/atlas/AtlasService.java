@@ -56,7 +56,14 @@ public class AtlasService {
     private final ArenaService arena;
     private final CampaignService campaign;
     private final com.ornnplanner.publico.PublicMode publicMode;
+    private final com.ornnplanner.arena.progressao.ProgressionService progression;
+    private final com.ornnplanner.arena.fight.ChampionProfiles profiles;
+    private final com.ornnplanner.seed.ChampionCatalog champions;
+    private final EffectTestService effects;
+    private final com.ornnplanner.arena.fight.BuildArchetypes archetypes;
     private final Map<String, Object> seed;
+    private final KitUse.Rules kitRules;
+    private final Map<String, KitUse.Kit> kits = new java.util.concurrent.ConcurrentHashMap<>();
     private final ExecutorService runner = Executors.newSingleThreadExecutor(r -> {
         Thread t = new Thread(r, "atlas");
         t.setDaemon(true);
@@ -67,8 +74,16 @@ public class AtlasService {
 
     public AtlasService(AtlasRepository repo, AtlasCatalog catalog, ArenaService arena, @Lazy CampaignService campaign,
                         com.ornnplanner.publico.PublicMode publicMode,
+                        @Lazy com.ornnplanner.arena.progressao.ProgressionService progression,
+                        com.ornnplanner.arena.fight.ChampionProfiles profiles, com.ornnplanner.seed.ChampionCatalog champions,
+                        @Lazy EffectTestService effects, @Lazy com.ornnplanner.arena.fight.BuildArchetypes archetypes,
                         @Value("${planner.seed.atlas:classpath:seed/atlas_7_3d.yml}") Resource file) {
         this.repo = repo;
+        this.archetypes = archetypes;
+        this.progression = progression;
+        this.profiles = profiles;
+        this.champions = champions;
+        this.effects = effects;
         this.publicMode = publicMode;
         this.catalog = catalog;
         this.arena = arena;
@@ -78,6 +93,22 @@ public class AtlasService {
         } catch (IOException e) {
             throw new IllegalStateException("Cannot read seed file " + file, e);
         }
+        this.kitRules = kitRules(seed);
+    }
+
+    /** The seed's {@code aproveita_kit}. */
+    @SuppressWarnings("unchecked")
+    static KitUse.Rules kitRules(Map<String, Object> seed) {
+        KitUse.Rules r = new KitUse.Rules();
+        Map<String, Object> m = (Map<String, Object>) seed.getOrDefault("aproveita_kit", Map.of());
+        ((Map<String, Object>) m.getOrDefault("dependencia_ataque", Map.of())).forEach((k, v) -> r.classAttack.put(k, num(v, 0.5)));
+        r.classWeight = num(m.get("peso_classe"), r.classWeight);
+        r.critWithoutText = num(m.get("critico_sem_texto"), r.critWithoutText);
+        r.attackSpeed = num(m.get("velocidade_ataque"), r.attackSpeed);
+        r.threshold = num(m.get("limiar"), r.threshold);
+        r.margin = num(m.get("margem"), r.margin);
+        ((Map<String, Object>) m.getOrDefault("status", Map.of())).forEach((k, v) -> r.stats.put(k, String.valueOf(v)));
+        return r;
     }
 
     /** Runs left running by a stop of the app go back to the queue, which starts again. */
@@ -138,6 +169,20 @@ public class AtlasService {
             }
         }
         c.seed = (long) num(all.get("semente"), c.seed);
+        c.brain = all.get("cerebro") != null ? str(all.get("cerebro")) : com.ornnplanner.arena.BrainDefaults.of("atlas");
+        c.guideMode = str(all.get("modo_guia"));
+        if (all.get("minutos_progressao") instanceof List) {
+            c.progressionMinutes = new ArrayList<>();
+            for (Object o : (List<Object>) all.get("minutos_progressao")) {
+                c.progressionMinutes.add(((Number) o).doubleValue());
+            }
+        }
+        c.progressionSamples = (int) num(all.get("amostras_progressao"), c.progressionSamples);
+        c.meanWeight = num(all.get("peso_media"), c.meanWeight);
+        c.lowPercentile = num(all.get("percentil_baixo"), c.lowPercentile);
+        c.branchWarning = num(all.get("aviso_ramo"), c.branchWarning);
+        c.objective = str(all.get("objetivo"));
+        c.teamStarts = (int) num(all.get("largadas_equipe"), c.teamStarts);
         return c;
     }
 
@@ -236,6 +281,8 @@ public class AtlasService {
         mr.minute = minute;
         mr.a = side(baseA, c);
         mr.b = side(baseB, c);
+        brains(c, mr, baseA, baseB);
+        objectives(c, mr);
         Fights f = new Fights(c, baseA, baseB, minute, mr);
         String tag = "min " + fmt(minute) + ": ";
         // 1 dimension (and the base)
@@ -245,6 +292,9 @@ public class AtlasService {
         mr.b.conditions.forEach(x -> sets.add("B:" + x.key));
         f.measure(sets, id, tag + "1 dimensão");
         mr.base = mr.races.get("");
+        for (AtlasModel.MinuteResult t : teams(mr)) {
+            t.base = t.races.getOrDefault("", 50.0);
+        }
         List<String> poolA = top(mr, "A", c.top2d, false);
         List<String> poolB = top(mr, "B", c.top2d, false);
         if (c.dims.contains(2) && !cancel) {
@@ -279,6 +329,234 @@ public class AtlasService {
         mr.fights = f.fights;
         mr.seconds = (System.nanoTime() - t0) / 1e9;
         return mr;
+    }
+
+    /**
+     * The brain of each side for the whole minute. The automatic one is picked once, on the two bases facing each other
+     * (the conditions never change who fights with which AI), so every measure of the run uses the same AI.
+     */
+    void brains(AtlasModel.Config c, AtlasModel.MinuteResult mr, BuildRepository.Build baseA, BuildRepository.Build baseB) {
+        String brain = c.brain == null || c.brain.isBlank() ? ArenaService.STAND : c.brain;
+        if (!com.ornnplanner.arena.AutoBrain.AUTO.equals(brain)) {
+            mr.brainA = brain;
+            mr.brainB = brain;
+            return;
+        }
+        ArenaModel.Scenario sc = new ArenaModel.Scenario();
+        sc.fighters = List.of(slot(baseA, mr.minute, List.of(), 0, brain), slot(baseB, mr.minute, List.of(), 1, brain));
+        List<Arena.Input> ins = arena.prepareSlots(sc);
+        com.ornnplanner.arena.AutoBrain.Choice ca = ins.get(0).autoChoice;
+        com.ornnplanner.arena.AutoBrain.Choice cb = ins.get(1).autoChoice;
+        mr.brainA = ca == null ? "tactical" : ca.brain;
+        mr.brainB = cb == null ? "tactical" : cb.brain;
+        mr.brainNoteA = ca == null ? null : choiceNote(ca);
+        mr.brainNoteB = cb == null ? null : choiceNote(cb);
+    }
+
+    // ------------------------------------------------------------------ objective by role (Rodada 19, part 4)
+
+    /**
+     * Each side's objective by its class (seed {@code objetivo_por_classe}: "Classe/Subclasse" first, then the class):
+     * the duel's weight and the team fight's. A side with a team weight gets its team measures.
+     */
+    @SuppressWarnings("unchecked")
+    void objectives(AtlasModel.Config c, AtlasModel.MinuteResult mr) {
+        if (!"papel".equals(c.objective)) {
+            return;
+        }
+        Map<String, Object> table = (Map<String, Object>) seed.getOrDefault("objetivo_por_classe", Map.of());
+        for (String side : List.of("A", "B")) {
+            AtlasModel.Side s = "A".equals(side) ? mr.a : mr.b;
+            double[] o = {1, 0};
+            com.ornnplanner.arena.fight.ChampionProfiles.Profile p = profiles.of(s.champion);
+            if (p != null) {
+                Object w = null;
+                for (String cl : p.classes) {
+                    if (w == null) {
+                        w = table.get(cl);
+                    }
+                }
+                for (String cl : p.mainClasses) {
+                    if (w == null) {
+                        w = table.get(cl);
+                    }
+                }
+                if (w instanceof Map) {
+                    double duel = num(((Map<String, Object>) w).get("duelo"), 1);
+                    double team = num(((Map<String, Object>) w).get("equipe"), 0);
+                    double sum = duel + team;
+                    if (sum > 0) {
+                        o = new double[] {duel / sum, team / sum};
+                    }
+                }
+            }
+            AtlasModel.MinuteResult t = null;
+            if (o[1] > 0) {
+                t = new AtlasModel.MinuteResult();
+                t.minute = mr.minute;
+                t.a = null;
+                t.b = null;
+            }
+            if ("A".equals(side)) {
+                mr.objectiveA = o;
+                mr.teamA = t;
+            } else {
+                mr.objectiveB = o;
+                mr.teamB = t;
+            }
+        }
+    }
+
+    /** The minute's team measures (none, one or two). */
+    static List<AtlasModel.MinuteResult> teams(AtlasModel.MinuteResult mr) {
+        List<AtlasModel.MinuteResult> out = new ArrayList<>();
+        if (mr.teamA != null) {
+            out.add(mr.teamA);
+        }
+        if (mr.teamB != null) {
+            out.add(mr.teamB);
+        }
+        return out;
+    }
+
+    /** The team fight's settings: the preset scenario its carry comes from, which ally, and its starts. */
+    @SuppressWarnings("unchecked")
+    private String teamScenario() {
+        Map<String, Object> m = (Map<String, Object>) seed.getOrDefault("equipe", Map.of());
+        return String.valueOf(m.getOrDefault("cenario", "mergulho_no_carry"));
+    }
+
+    @SuppressWarnings("unchecked")
+    private int teamAlly() {
+        Map<String, Object> m = (Map<String, Object>) seed.getOrDefault("equipe", Map.of());
+        return (int) num(m.get("aliado"), 0);
+    }
+
+    /** The allied carry of each side at a minute: {A's, B's} (null when the side has no team measure). */
+    private Arena.Input[] carries(AtlasModel.MinuteResult mr) {
+        Arena.Input ca = mr.teamA == null ? null : effects.allyOf(teamScenario(), teamAlly(), mr.minute, 0);
+        Arena.Input cb = mr.teamB == null ? null : effects.allyOf(teamScenario(), teamAlly(), mr.minute, 1);
+        if (mr.teamA != null && ca == null || mr.teamB != null && cb == null) {
+            throw new IllegalStateException("Cenário de equipe sem aliado: " + teamScenario());
+        }
+        return new Arena.Input[] {ca, cb};
+    }
+
+    /**
+     * The small team fight of start k, in side A's view: the protecting side with its allied carry behind it, the other
+     * champion diving the carry (Rodada 14's support scenarios). The race is the carry's lifebar against the diver's.
+     */
+    private double teamRaceAt(Arena.Input a, Arena.Input b, Arena.Input carry, String protect, AtlasModel.Config c, int k) {
+        Arena.Input x = a.copy();
+        Arena.Input y = b.copy();
+        Arena.Input z = carry.copy();
+        x.x = 4600;
+        x.y = 0;
+        y.x = 4600 + DISTANCES[k % DISTANCES.length];
+        y.y = LATERAL[(k + k / DISTANCES.length) % LATERAL.length];
+        x.healthTrail = true;
+        y.healthTrail = true;
+        z.healthTrail = true;
+        EffectModel.Measures m = new EffectModel.Measures();
+        if ("A".equals(protect)) {
+            z.x = x.x - 350;
+            z.y = 0;
+            y.target = 2;
+            EffectTestService.race(m, arena.runPlain(List.of(x, y, z), c.duration), 2, 1, 0);
+            return m.race;
+        }
+        z.x = y.x + 350;
+        z.y = y.y;
+        x.target = 2;
+        EffectTestService.race(m, arena.runPlain(List.of(y, x, z), c.duration), 2, 1, 0);
+        return 100 - m.race;
+    }
+
+    /** The team fights' races over the run's team starts: {A protecting, B protecting} (NaN when not measured). */
+    private double[] teamRaces(Arena.Input a, Arena.Input b, Arena.Input[] carry, AtlasModel.Config c) {
+        double[] out = {Double.NaN, Double.NaN};
+        int n = Math.max(1, c.teamStarts);
+        for (int side = 0; side < 2; side++) {
+            if (carry[side] == null) {
+                continue;
+            }
+            double sum = 0;
+            for (int k = 0; k < n; k++) {
+                sum += teamRaceAt(a, b, carry[side], side == 0 ? "A" : "B", c, k);
+            }
+            out[side] = sum / n;
+        }
+        return out;
+    }
+
+    // ------------------------------------------------------------------ the kit (Rodada 19, part 4)
+
+    /** What the kit of a champion is read from (cached by name). */
+    KitUse.Kit kitOf(String champion) {
+        return kits.computeIfAbsent(champion == null ? "" : champion, name -> {
+            KitUse.Kit k = new KitUse.Kit();
+            com.ornnplanner.arena.fight.ChampionProfiles.Profile p = profiles.of(name);
+            if (p != null) {
+                k.classes = p.mainClasses;
+                k.attackShare = p.attackDps + p.abilityDps > 0 ? p.attackDps / (p.attackDps + p.abilityDps) : 0.5;
+                k.physical = p.physical;
+                k.magic = p.magic;
+            }
+            Map<String, Object> champ = champions.find(com.ornnplanner.seed.ChampionCatalog.code(name)).orElse(null);
+            if (champ != null) {
+                Set<String> ratios = new HashSet<>();
+                for (com.ornnplanner.arena.fight.AbilityParser.Ability ab : com.ornnplanner.arena.fight.AbilityParser.abilities(champ)) {
+                    if (ab.damage != null) {
+                        ab.damage.terms.forEach(t -> {
+                            if (t.stat != null) {
+                                ratios.add(t.stat);
+                            }
+                        });
+                    }
+                }
+                k.ratios = ratios;
+                String text = String.valueOf(champ.get("habilidades")).toLowerCase(java.util.Locale.ROOT);
+                k.critText = text.contains("crític") || text.contains("critic");
+                Object st = champ.get("status");
+                Object l1 = st instanceof Map ? ((Map<?, ?>) st).get("nv1") : null;
+                Object mana = l1 instanceof Map ? ((Map<?, ?>) l1).get("Mana") : null;
+                k.mana = mana instanceof Number && ((Number) mana).doubleValue() > 0;
+            }
+            return k;
+        });
+    }
+
+    /** How much a side's kit turns an item (its flat stats, weighted by their gold) into effect. */
+    double itemKit(String champion, long itemId) {
+        Map<String, Double> gold = new LinkedHashMap<>();
+        catalog.flatStats(itemId).forEach((stat, v) -> {
+            Double g = catalog.statGold(stat, v);
+            if (g != null && g > 0) {
+                gold.merge(stat, g, Double::sum);
+            }
+        });
+        return KitUse.weighted(kitOf(champion), kitRules, gold);
+    }
+
+    /** A condition's kit use: a stat's own, an item passive's as its item's, runes and spells 1. */
+    double conditionKit(String champion, AtlasModel.Condition c) {
+        if ("status".equals(c.source)) {
+            return KitUse.stat(kitOf(champion), kitRules, c.stat);
+        }
+        if ("passiva".equals(c.source) && c.itemId != null) {
+            return itemKit(champion, c.itemId);
+        }
+        return 1;
+    }
+
+    private static String choiceNote(com.ornnplanner.arena.AutoBrain.Choice ch) {
+        return ch.owner == null ? ch.kind : ch.kind + " · " + ch.owner + (ch.version == null ? "" : " v" + ch.version);
+    }
+
+    /** A side's brain in a minute's fights (tactical_stand for the runs before Rodada 19). */
+    static String brainOf(AtlasModel.MinuteResult mr, String side) {
+        String b = "A".equals(side) ? mr.brainA : mr.brainB;
+        return b == null ? ArenaService.STAND : b;
     }
 
     private AtlasModel.Side side(BuildRepository.Build base, AtlasModel.Config c) {
@@ -575,27 +853,47 @@ public class AtlasService {
                     todo.add(s);
                 }
             }
-            mr.races.putAll(run(todo, id, stage));
+            Map<String, double[]> got = run(todo, id, stage, true);
+            got.forEach((k, v) -> {
+                mr.races.put(k, v[0]);
+                if (mr.teamA != null && !Double.isNaN(v[1])) {
+                    mr.teamA.races.put(k, v[1]);
+                }
+                if (mr.teamB != null && !Double.isNaN(v[2])) {
+                    mr.teamB.races.put(k, v[2]);
+                }
+            });
         }
 
-        /** Measures sets kept apart from the races (the validation: the prediction must not see them). */
+        /** Measures sets kept apart from the races (the validation: the prediction must not see them; duel only). */
         Map<String, Double> measureApart(List<String> sets, long id, String stage) {
-            return run(sets, id, stage);
+            Map<String, Double> out = new LinkedHashMap<>();
+            run(sets, id, stage, false).forEach((k, v) -> out.put(k, v[0]));
+            return out;
         }
 
-        private Map<String, Double> run(List<String> todo, long id, String stage) {
-            Map<String, Double> out = new LinkedHashMap<>();
+        private Arena.Input[] carry;
+
+        private Map<String, double[]> run(List<String> todo, long id, String stage, boolean team) {
+            if (team && carry == null) {
+                carry = carries(mr);
+            }
+            Arena.Input[] cs = team ? carry : new Arena.Input[] {null, null};
+            Map<String, double[]> out = new LinkedHashMap<>();
             for (int from = 0; from < todo.size() && !cancel; from += BATCH) {
                 List<String> batch = todo.subList(from, Math.min(todo.size(), from + BATCH));
-                List<Callable<Double>> jobs = new ArrayList<>();
+                List<Callable<double[]>> jobs = new ArrayList<>();
                 long p0 = System.nanoTime();
                 for (String set : batch) {
                     Arena.Input a = input(set, "A");
                     Arena.Input b = input(set, "B");
-                    jobs.add(() -> race(a, b));
+                    jobs.add(() -> {
+                        double[] t = teamRaces(a, b, cs, c);
+                        return new double[] {race(a, b), t[0], t[1]};
+                    });
                 }
                 long p1 = System.nanoTime();
-                List<Double> done = ArenaService.parallel(jobs);
+                List<double[]> done = ArenaService.parallel(jobs);
                 mr.prepareSeconds += (p1 - p0) / 1e9;
                 mr.fightSeconds += (System.nanoTime() - p1) / 1e9;
                 for (int i = 0; i < batch.size(); i++) {
@@ -626,7 +924,7 @@ public class AtlasService {
             Map<String, Arena.Input> cache = keys.size() <= 1 ? kept : prepared;
             Arena.Input in = cache.get(key);
             if (in == null) {
-                ArenaModel.Slot me = slot("A".equals(side) ? baseA : baseB, minute, mine, "A".equals(side) ? 0 : 1);
+                ArenaModel.Slot me = slot("A".equals(side) ? baseA : baseB, minute, mine, "A".equals(side) ? 0 : 1, brainOf(mr, side));
                 ArenaModel.Slot dummy = new ArenaModel.Slot();   // only to prepare this side: a ragdoll is cheap
                 dummy.team = "A".equals(side) ? 1 : 0;
                 dummy.dummy = new ArenaModel.Dummy();
@@ -778,7 +1076,7 @@ public class AtlasService {
             // the final build confirmed with the confirmation's starts
             AtlasModel.BuildSample last = sample(side, mine, theirs);
             ArenaModel.Scenario sc = new ArenaModel.Scenario();
-            sc.fighters = List.of(fixedSlot(baseA, mr.minute, last.a, 0), fixedSlot(baseB, mr.minute, last.b, 1));
+            sc.fighters = List.of(fixedSlot(baseA, mr, last.a, 0), fixedSlot(baseB, mr, last.b, 1));
             List<Arena.Input> ins = arena.prepareSlots(sc);
             List<Double> rs = races(ins.get(0), ins.get(1), c, Math.max(CONFIRM_STARTS, c.starts));
             double mean = 0;
@@ -826,7 +1124,7 @@ public class AtlasService {
                         String side, AtlasModel.Fixed mine, AtlasModel.Fixed theirs, List<AtlasModel.BuildSample> fought) {
         AtlasModel.BuildSample s = sample(side, mine, theirs);
         ArenaModel.Scenario sc = new ArenaModel.Scenario();
-        sc.fighters = List.of(fixedSlot(baseA, mr.minute, s.a, 0), fixedSlot(baseB, mr.minute, s.b, 1));
+        sc.fighters = List.of(fixedSlot(baseA, mr, s.a, 0), fixedSlot(baseB, mr, s.b, 1));
         List<Arena.Input> ins = arena.prepareSlots(sc);
         List<Callable<Double>> jobs = new ArrayList<>();
         for (int k = 0; k < IMPROVE_STARTS; k++) {
@@ -844,13 +1142,13 @@ public class AtlasService {
 
 
     /** A side's slot: its base build at the minute, holding exactly the conditions' items, runes and spell swapped in. */
-    ArenaModel.Slot slot(BuildRepository.Build base, double minute, List<AtlasModel.Condition> conds, int team) {
+    ArenaModel.Slot slot(BuildRepository.Build base, double minute, List<AtlasModel.Condition> conds, int team, String brain) {
         BuildRepository.Build b = AtlasRepository.read(AtlasRepository.write(base), BuildRepository.Build.class);
         b.id = null;
         ArenaModel.Slot s = new ArenaModel.Slot();
         s.team = team;
         s.minute = minute;
-        s.brain = ArenaService.STAND;
+        s.brain = brain == null ? ArenaService.STAND : brain;
         s.holdItems = new ArrayList<>();
         s.extraItems = new ArrayList<>();
         Map<Long, ItemEdit> edits = new LinkedHashMap<>();
@@ -967,11 +1265,12 @@ public class AtlasService {
         int fights = 0;
         for (int from = 0; from < todo.size() && !cancel; from += BATCH) {
             List<AtlasModel.BuildSample> batch = todo.subList(from, Math.min(todo.size(), from + BATCH));
-            List<Callable<Double>> jobs = new ArrayList<>();
+            List<Callable<double[]>> jobs = new ArrayList<>();
             long p0 = System.nanoTime();
+            Arena.Input[] cs = carries(mr);
             for (AtlasModel.BuildSample s : batch) {
                 ArenaModel.Scenario sc = new ArenaModel.Scenario();
-                sc.fighters = List.of(fixedSlot(baseA, mr.minute, s.a, 0), fixedSlot(baseB, mr.minute, s.b, 1));
+                sc.fighters = List.of(fixedSlot(baseA, mr, s.a, 0), fixedSlot(baseB, mr, s.b, 1));
                 List<Arena.Input> ins = arena.prepareSlots(sc);
                 jobs.add(() -> {
                     List<Double> r = races(ins.get(0), ins.get(1), c, c.starts);
@@ -979,15 +1278,18 @@ public class AtlasService {
                     for (double v : r) {
                         sum += v;
                     }
-                    return sum / r.size();
+                    double[] t = teamRaces(ins.get(0), ins.get(1), cs, c);
+                    return new double[] {sum / r.size(), t[0], t[1]};
                 });
             }
             long p1 = System.nanoTime();
-            List<Double> done = ArenaService.parallel(jobs);
+            List<double[]> done = ArenaService.parallel(jobs);
             mr.prepareSeconds += (p1 - p0) / 1e9;
             mr.fightSeconds += (System.nanoTime() - p1) / 1e9;
             for (int i = 0; i < batch.size(); i++) {
-                batch.get(i).race = done.get(i);
+                batch.get(i).race = done.get(i)[0];
+                batch.get(i).teamA = Double.isNaN(done.get(i)[1]) ? null : done.get(i)[1];
+                batch.get(i).teamB = Double.isNaN(done.get(i)[2]) ? null : done.get(i)[2];
             }
             fights += batch.size() * Math.max(1, c.starts);
             repo.progress(id, "rodando", stage, Math.min(todo.size(), from + BATCH), todo.size());
@@ -1233,6 +1535,23 @@ public class AtlasService {
         mr.model = fitModel(mr, ws, ys);
         prime(mr);
         mr.inBuilds = inBuilds(mr, ws);
+        for (String side : List.of("A", "B")) {
+            AtlasModel.MinuteResult t = "A".equals(side) ? mr.teamA : mr.teamB;
+            if (t == null) {
+                continue;
+            }
+            List<Map<String, Double>> tw = new ArrayList<>();
+            List<Double> ty = new ArrayList<>();
+            for (int i = 0; i < mr.builds.size(); i++) {
+                Double v = "A".equals(side) ? mr.builds.get(i).teamA : mr.builds.get(i).teamB;
+                if (v != null) {
+                    tw.add(ws.get(i));
+                    ty.add(v);
+                }
+            }
+            t.model = fitModel(t, tw, ty);
+            prime(t);
+        }
     }
 
     /** Penalties on the conditions' corrections tried by the cross validation (-1 = no corrections). */
@@ -1396,6 +1715,9 @@ public class AtlasService {
     static void prime(AtlasModel.MinuteResult mr) {
         mr.useLogit = !"pontos".equals(mr.scale);
         mr.logits = AtlasMath.logits(mr.races);
+        for (AtlasModel.MinuteResult t : teams(mr)) {
+            prime(t);
+        }
     }
 
     /** A set's prediction before the scale's last step: log-odds (model or logit scale) or points. */
@@ -1537,6 +1859,8 @@ public class AtlasService {
             row.inBuilds = mr.inBuilds == null ? null : mr.inBuilds.get(k);
             row.here = gain(mr, all, raw, k, stat);
             row.gold = stat ? catalog.statGold(c.stat, c.amount) : null;
+            row.kit = conditionKit(s.champion, c);
+            row.offKit = row.kit < kitRules.threshold;
             partners(mr, side, k, row, names);
             r.rows.add(row);
         }
@@ -1618,9 +1942,489 @@ public class AtlasService {
         }
         g.a = sideGuide(mr, "A", q.a, wa, wb, order);
         g.b = sideGuide(mr, "B", q.b, wb, wa, order);
-        joint(mr, q.a, q.b, order, g.a, g.b);
+        String mode = q.mode != null ? q.mode : run.config.guideMode;
+        g.mode = "progressao".equals(mode) ? "progressao" : "fixado";
+        g.opponent = "perfeito".equals(q.opponent) ? "perfeito" : "natural";
+        if ("fixado".equals(g.mode)) {
+            joint(mr, q.a, q.b, order, g.a, g.b);
+            return g;
+        }
+        AtlasModel.Fixed[] perfect = "perfeito".equals(g.opponent)
+                ? joint(mr, q.a, q.b, 0, new AtlasModel.SideGuide(), new AtlasModel.SideGuide()) : null;
+        String archA = blank(q.archetypeA);
+        String archB = blank(q.archetypeB);
+        natural(run, "A", q.a, q.b, perfect == null ? null : perfect[1], archA, archB, g.a);
+        natural(run, "B", q.b, q.a, perfect == null ? null : perfect[0], archB, archA, g.b);
         return g;
     }
+
+    // ------------------------------------------------------------------ against the natural progression (Rodada 19)
+
+    /** The other side at one minute: its distinct drawn builds' weights, items and share, read on the run's nearest minute. */
+    static final class Opp {
+        double minute;
+        AtlasModel.MinuteResult mr;
+        List<Map<String, Double>> weights = new ArrayList<>();
+        List<List<Long>> items = new ArrayList<>();
+        List<Double> share = new ArrayList<>();
+    }
+
+    /** The minutes the natural progression is read at (the run's own minutes when the config has none). */
+    private static List<Double> naturalMinutes(AtlasModel.Run run) {
+        List<Double> m = run.config.progressionMinutes;
+        if (m != null && !m.isEmpty()) {
+            return m;
+        }
+        List<Double> out = new ArrayList<>();
+        run.result.minutes.forEach(x -> out.add(x.minute));
+        return out;
+    }
+
+    private double standardPace() {
+        return progression.model().settings().paces.getOrDefault("padrao", 700.0);
+    }
+
+    /**
+     * The other side's builds at each minute: drawn from its natural progression from what it fixed (its items are the
+     * chain's first state), against this side's champion; or, against a perfect opponent, its assembled build as far as
+     * the gold clock gets it by then.
+     */
+    List<Opp> opponents(AtlasModel.Run run, String side, AtlasModel.Fixed theirs, AtlasModel.Fixed perfect) {
+        return opponents(run, side, theirs, perfect, null);
+    }
+
+    /** As above; {@code theirArchetype} (null = their usual one) leans the other side's drawn builds to an archetype. */
+    List<Opp> opponents(AtlasModel.Run run, String side, AtlasModel.Fixed theirs, AtlasModel.Fixed perfect, String theirArchetype) {
+        String other = "A".equals(side) ? "B" : "A";
+        AtlasModel.Config c = run.config;
+        String champ = "A".equals(other) ? c.a : c.b;
+        String mine = "A".equals(side) ? c.a : c.b;
+        List<Long> fixedItems = theirs.items == null ? List.of() : theirs.items;
+        com.ornnplanner.arena.progressao.ProgressionModel pm = progression.model();
+        List<Opp> out = new ArrayList<>();
+        for (double minute : naturalMinutes(run)) {
+            Opp o = new Opp();
+            o.minute = minute;
+            o.mr = minuteOf(run, minute);
+            prime(o.mr);
+            Map<String, Double> byItems = new LinkedHashMap<>();
+            if (perfect != null) {
+                List<Double> t = pm.minutes(perfect.items, standardPace());
+                List<Long> held = new ArrayList<>();
+                for (int i = 0; i < perfect.items.size(); i++) {
+                    if (t.get(i) <= minute + 1e-9 || fixedItems.contains(perfect.items.get(i))) {
+                        held.add(perfect.items.get(i));
+                    }
+                }
+                byItems.put(AtlasRepository.write(held), 1.0);
+            } else {
+                int n = Math.max(1, c.progressionSamples);
+                long seedValue = c.seed * 7919 + (long) (minute * 10) + ("A".equals(other) ? 1 : 2);
+                for (com.ornnplanner.arena.progressao.ProgressionModel.Sample sm
+                        : progression.sample(champ, fixedItems, List.of(), List.of(mine), null, theirArchetype, minute, n, seedValue)) {
+                    byItems.merge(AtlasRepository.write(sm.items), 1.0 / n, Double::sum);
+                }
+            }
+            for (Map.Entry<String, Double> e : byItems.entrySet()) {
+                AtlasModel.Fixed f = copy(theirs);
+                f.items = new ArrayList<>(java.util.Arrays.asList(AtlasRepository.read(e.getKey(), Long[].class)));
+                o.items.add(f.items);
+                o.weights.add(weights(o.mr, other, f));
+                o.share.add(e.getValue());
+            }
+            out.add(o);
+        }
+        return out;
+    }
+
+    /** A side's value (its own view) of its weights against the other side's, on a minute's measures. */
+    double value(AtlasModel.MinuteResult mr, String side, Map<String, Double> mine, Map<String, Double> theirs) {
+        double duel = view(side, predict(mr, mine, theirs, 0));
+        double[] o = "A".equals(side) ? mr.objectiveA : mr.objectiveB;
+        AtlasModel.MinuteResult t = "A".equals(side) ? mr.teamA : mr.teamB;
+        if (o == null || o[1] <= 0 || t == null || t.races.isEmpty()) {
+            return duel;   // the duel only (runs before Rodada 19, or a class without a team weight)
+        }
+        if (t.logits == null) {
+            prime(t);
+        }
+        return o[0] * duel + o[1] * view(side, predict(t, mine, theirs, 0));
+    }
+
+    /** A purchase order's evaluation: {score, mean, robustness, worst, low percentile}; with notes, each minute's. */
+    double[] evaluate(AtlasModel.Run run, String side, AtlasModel.Fixed build, List<Opp> opps, List<AtlasModel.MinuteNote> notes) {
+        List<Double> t = progression.model().minutes(build.items, standardPace());
+        List<double[]> vals = new ArrayList<>();
+        double total = 0;
+        for (Opp o : opps) {
+            AtlasModel.Fixed held = heldAt(build, t, o.minute);
+            Map<String, Double> mine = weights(o.mr, side, held);
+            double sum = 0;
+            double worst = Double.MAX_VALUE;
+            for (int k = 0; k < o.weights.size(); k++) {
+                double v = value(o.mr, side, mine, o.weights.get(k));
+                double w = o.share.get(k) / opps.size();
+                vals.add(new double[] {v, w});
+                total += w;
+                sum += v * o.share.get(k);
+                worst = Math.min(worst, v);
+            }
+            if (notes != null) {
+                AtlasModel.MinuteNote n = new AtlasModel.MinuteNote();
+                n.minute = o.minute;
+                n.measured = o.mr.minute;
+                for (Long id : held.items) {
+                    ItemDef d = catalog.item(id);
+                    n.items.add(d == null ? String.valueOf(id) : d.name);
+                }
+                n.mean = sum;
+                n.worst = worst;
+                n.samples = o.weights.size();
+                notes.add(n);
+            }
+        }
+        return mix(run.config, vals, total);
+    }
+
+    /** {score, mean, robustness, worst, low percentile} of weighted values: robustness = (worst + low percentile) / 2. */
+    static double[] mix(AtlasModel.Config c, List<double[]> vals, double total) {
+        if (vals.isEmpty() || total <= 0) {
+            return new double[] {50, 50, 50, 50, 50};
+        }
+        double mean = 0;
+        for (double[] v : vals) {
+            mean += v[0] * v[1] / total;
+        }
+        List<double[]> sorted = new ArrayList<>(vals);
+        sorted.sort(Comparator.comparingDouble((double[] v) -> v[0]));
+        double worst = sorted.get(0)[0];
+        double low = worst;
+        double acc = 0;
+        for (double[] v : sorted) {
+            acc += v[1] / total;
+            low = v[0];
+            if (acc >= c.lowPercentile - 1e-12) {
+                break;
+            }
+        }
+        double robust = (worst + low) / 2;
+        return new double[] {c.meanWeight * mean + (1 - c.meanWeight) * robust, mean, robust, worst, low};
+    }
+
+    /** Boots the natural build may buy: the shop's tier-2 and tier-3 ones (the tier-1 is a component). */
+    private static boolean finalBoots(ItemDef it) {
+        return "tier_medio".equals(it.section) || "aprimorado".equals(it.section);
+    }
+
+    /**
+     * A side's build against the other side's natural progression (or the perfect opponent's build over time): items
+     * by gain of the score per gold, up to five and boots, then keystone, runes and spell, then swaps while the score
+     * goes up. Each item gets its minute, and a warning when it only pays against an unlikely branch.
+     */
+    private void natural(AtlasModel.Run run, String side, AtlasModel.Fixed fixed, AtlasModel.Fixed theirs, AtlasModel.Fixed perfect,
+                         String target, String theirArchetype, AtlasModel.SideGuide g) {
+        List<Opp> opps = opponents(run, side, theirs, perfect, theirArchetype);
+        AtlasModel.MinuteResult ref = opps.isEmpty() ? minuteOf(run, null) : opps.get(opps.size() / 2).mr;
+        AtlasModel.Side s = "A".equals(side) ? ref.a : ref.b;
+        AtlasModel.Fixed cur = copy(fixed);
+        Set<Long> held0 = new HashSet<>(cur.items);
+        double now = steer(evaluate(run, side, cur, opps, null)[0], cur.items, target);
+        String champ = s.champion;
+        // the kit's rule only where the objective is the role's (a run that measures it); else every item is in the kit.
+        // An archetype asked for replaces it: the user chose what the build is
+        double margin = target == null && "papel".equals(run.config.objective) ? kitRules.margin : 0;
+        Map<Long, Double> offKit = new LinkedHashMap<>();
+        for (int guard = 0; guard < 8; guard++) {
+            long items = cur.items.stream().map(catalog::item).filter(it -> it != null && !it.boots()).count();
+            boolean boots = cur.items.stream().map(catalog::item).anyMatch(it -> it != null && it.boots());
+            if (items >= 5 && boots) {
+                break;
+            }
+            List<ItemDef> cands = new ArrayList<>();
+            List<double[]> vs = new ArrayList<>();
+            for (ItemDef it : catalog.buyable()) {
+                if (cur.items.contains(it.id) || it.boots() && (boots || !finalBoots(it)) || !it.boots() && items >= 5
+                        || !itemFits(it, cur.items) || it.cost <= 0) {
+                    continue;
+                }
+                cur.items.add(it.id);
+                double sc = steer(evaluate(run, side, cur, opps, null)[0], cur.items, target);
+                cur.items.remove(cur.items.size() - 1);
+                cands.add(it);
+                vs.add(new double[] {(sc - now) / it.cost * 1000, sc, inKit(champ, it.id) ? 1 : 0});
+            }
+            if (cands.isEmpty()) {
+                break;
+            }
+            double[] values = new double[cands.size()];
+            double[] scores = new double[cands.size()];
+            boolean[] in = new boolean[cands.size()];
+            for (int k = 0; k < cands.size(); k++) {
+                values[k] = vs.get(k)[0];
+                scores[k] = vs.get(k)[1];
+                in[k] = vs.get(k)[2] > 0;
+            }
+            int pick = KitUse.choose(values, scores, margin > 0 ? in : all(in.length), margin);
+            if (pick < 0) {
+                break;
+            }
+            if (margin > 0 && !in[pick]) {
+                int bestIn = KitUse.choose(values, scores, in, Double.MAX_VALUE);
+                offKit.put(cands.get(pick).id, bestIn >= 0 && in[bestIn] ? scores[pick] - scores[bestIn] : null);
+            }
+            cur.items.add(cands.get(pick).id);
+            now = scores[pick];
+        }
+        for (String kind : List.of("fundamental", "runa", "feitico")) {
+            for (int guard = 0; guard < 4; guard++) {
+                Map<String, Double> w = weights(ref, side, cur);
+                Set<String> tags = tags(s, w.keySet(), side);
+                AtlasModel.Condition best = null;
+                double bestScore = now + 1e-9;
+                for (AtlasModel.Condition x : s.conditions) {
+                    if (!kind.equals(x.source) || !fits(x, tags) || w.containsKey(side + ":" + x.key)) {
+                        continue;
+                    }
+                    double sc = steer(evaluate(run, side, withCondition(cur, x), opps, null)[0], cur.items, target);
+                    if (sc > bestScore) {
+                        best = x;
+                        bestScore = sc;
+                    }
+                }
+                if (best == null) {
+                    break;
+                }
+                cur = withCondition(cur, best);
+                now = bestScore;
+                if (!"runa".equals(kind)) {
+                    break;
+                }
+            }
+        }
+        // swaps (never a fixed item; boots for boots) while the score goes up
+        for (int pass = 0; pass < 2; pass++) {
+            boolean changed = false;
+            for (int i = 0; i < cur.items.size(); i++) {
+                Long old = cur.items.get(i);
+                if (held0.contains(old)) {
+                    continue;
+                }
+                ItemDef oi = catalog.item(old);
+                boolean boots = oi != null && oi.boots();
+                List<Long> others = new ArrayList<>(cur.items);
+                others.remove(i);
+                Long bestId = null;
+                for (ItemDef it : catalog.buyable()) {
+                    if (it.id == old || cur.items.contains(it.id) || it.boots() != boots || boots && !finalBoots(it)
+                            || !itemFits(it, others) || it.cost <= 0) {
+                        continue;
+                    }
+                    cur.items.set(i, it.id);
+                    double sc = steer(evaluate(run, side, cur, opps, null)[0], cur.items, target);
+                    boolean out = margin > 0 && !inKit(champ, it.id);
+                    if (sc > now + (out ? margin : 0.05)) {
+                        now = sc;
+                        bestId = it.id;
+                    }
+                }
+                cur.items.set(i, bestId != null ? bestId : old);
+                if (bestId != null && margin > 0 && !inKit(champ, bestId)) {
+                    offKit.put(bestId, null);
+                }
+                changed |= bestId != null;
+            }
+            if (!changed) {
+                break;
+            }
+        }
+        fillNatural(run, side, cur, held0, theirs, opps, perfect != null, theirArchetype, g);
+        archetypeOf(cur.items, target, g.natural);
+        // the kit of each item, and the ones out of the archetype that won by the margin
+        for (AtlasModel.Option o : g.build) {
+            o.kit = itemKit(champ, o.itemId);
+            if (margin > 0 && !"fixo".equals(o.key) && o.kit < kitRules.threshold) {
+                Double by = offKit.get(o.itemId);
+                String w = String.format(java.util.Locale.ROOT, "fora do arquétipo (o kit aproveita %.0f%%)%s: descoberta a conferir",
+                        100 * o.kit, by == null ? "" : String.format(java.util.Locale.ROOT, ", vence as do kit por %.1f pontos", by));
+                o.warning = o.warning == null ? w : w + "; " + o.warning;
+                g.natural.warnings.add(o.name + ": " + w);
+            }
+        }
+    }
+
+    /** The seed's {@code arquetipo_alvo.penalidade}: points off the score per unit of distance to the asked archetype. */
+    double archetypePenalty() {
+        Object o = seed.get("arquetipo_alvo");
+        Object p = o instanceof Map ? ((Map<?, ?>) o).get("penalidade") : null;
+        return p instanceof Number ? ((Number) p).doubleValue() : 25;
+    }
+
+    /** A score steered to an archetype: the distance of the items to it, times the penalty, off (no archetype: as is). */
+    double steer(double score, List<Long> items, String target) {
+        if (target == null) {
+            return score;
+        }
+        return score - archetypePenalty() * archetypeDistance(items, target);
+    }
+
+    double archetypeDistance(List<Long> items, String target) {
+        List<ItemDef> defs = new ArrayList<>();
+        items.forEach(id -> defs.add(catalog.item(id)));
+        return archetypes.distance(archetypes.ofItems(defs), target);
+    }
+
+    /** The assembled build's archetype next to the asked one, with a warning when it was not reached. */
+    private void archetypeOf(List<Long> items, String target, AtlasModel.Natural nat) {
+        if (nat == null) {
+            return;
+        }
+        List<ItemDef> defs = new ArrayList<>();
+        items.forEach(id -> defs.add(catalog.item(id)));
+        com.ornnplanner.arena.fight.BuildArchetypes.Archetype a = archetypes.ofItems(defs);
+        nat.archetype = a.key;
+        nat.archetypeName = a.name;
+        if (target != null) {
+            Map<String, String> names = archetypes.names();
+            nat.targetArchetype = target;
+            nat.targetName = names.getOrDefault(target, target);
+            nat.archetypeDistance = archetypes.distance(a, target);
+            if (nat.archetypeDistance > 1e-9) {
+                nat.warnings.add(0, String.format(java.util.Locale.ROOT,
+                        "a build montada é %s, não %s (distância %.2f): o que o arquétipo pede custou mais pontos do que a penalidade",
+                        a.name, nat.targetName, nat.archetypeDistance));
+            }
+        }
+    }
+
+    private static String blank(String s) {
+        return s == null || s.isBlank() ? null : s.trim();
+    }
+
+    /** Whether a side's kit uses an item (its kit use at or above the seed's threshold). */
+    boolean inKit(String champion, long itemId) {
+        return itemKit(champion, itemId) >= kitRules.threshold;
+    }
+
+    private static boolean[] all(int n) {
+        boolean[] b = new boolean[n];
+        java.util.Arrays.fill(b, true);
+        return b;
+    }
+
+    /** The build with a keystone, a rune or a spell condition added. */
+    private static AtlasModel.Fixed withCondition(AtlasModel.Fixed f, AtlasModel.Condition x) {
+        AtlasModel.Fixed out = copy(f);
+        if ("fundamental".equals(x.source)) {
+            out.keystone = x.rune;
+        } else if ("runa".equals(x.source)) {
+            out.runes.add(x.rune);
+        } else if ("feitico".equals(x.source)) {
+            out.spell = x.spell;
+        }
+        return out;
+    }
+
+    /** The side guide's build, item by item with its minute and warning, the minute notes and the other side's timeline. */
+    private void fillNatural(AtlasModel.Run run, String side, AtlasModel.Fixed cur, Set<Long> fixed, AtlasModel.Fixed theirs,
+                             List<Opp> opps, boolean perfect, String theirArchetype, AtlasModel.SideGuide g) {
+        AtlasModel.Config c = run.config;
+        com.ornnplanner.arena.progressao.ProgressionModel pm = progression.model();
+        List<Double> t = pm.minutes(cur.items, standardPace());
+        AtlasModel.Natural nat = new AtlasModel.Natural();
+        nat.opponent = perfect ? "perfeito" : "natural";
+        opps.forEach(o -> nat.minutes.add(o.minute));
+        double[] ev = evaluate(run, side, cur, opps, nat.notes);
+        nat.score = ev[0];
+        nat.mean = ev[1];
+        nat.robust = ev[2];
+        nat.worst = ev[3];
+        nat.low = ev[4];
+        for (Opp o : opps) {
+            nat.samples += o.weights.size();
+        }
+        g.build = new ArrayList<>();
+        for (int i = 0; i < cur.items.size(); i++) {
+            Long id = cur.items.get(i);
+            ItemDef it = catalog.item(id);
+            AtlasModel.Option o = new AtlasModel.Option();
+            o.itemId = id;
+            o.name = it == null ? String.valueOf(id) : it.name;
+            o.cost = it == null ? null : it.cost;
+            o.minute = t.get(i);
+            o.key = fixed.contains(id) ? "fixo" : "item:" + id;
+            if (!fixed.contains(id)) {
+                branches(run, side, cur, i, t, opps, o);
+                if (o.warning != null && o.branchShare != null) {
+                    nat.warnings.add(o.name + ": " + o.warning);
+                }
+            }
+            g.build.add(o);
+        }
+        AtlasModel.MinuteResult ref = opps.isEmpty() ? minuteOf(run, null) : opps.get(opps.size() / 2).mr;
+        AtlasModel.Side s = "A".equals(side) ? ref.a : ref.b;
+        g.buildKeystone = cur.keystone != null ? cur.keystone : s.keystone;
+        g.buildRunes = new ArrayList<>(cur.runes);
+        g.buildSpell = cur.spell;
+        g.buildRace = nat.score;
+        if (!perfect) {
+            String champ = "A".equals(side) ? c.b : c.a;
+            nat.opponentTimeline = progression.answer(champ, theirs.items == null ? List.of() : theirs.items, List.of(),
+                    List.of("A".equals(side) ? c.a : c.b), null, theirArchetype, 3).continuations;
+        }
+        g.natural = nat;
+    }
+
+    /**
+     * An item's gain against each drawn build of the other side, at the minutes it is held: the weighted mean, the share
+     * of the builds it gains half a point or more against, and a warning when that share is small.
+     */
+    private void branches(AtlasModel.Run run, String side, AtlasModel.Fixed cur, int i, List<Double> t, List<Opp> opps,
+                          AtlasModel.Option o) {
+        AtlasModel.Fixed without = copy(cur);
+        without.items.remove(i);
+        List<Double> tw = progression.model().minutes(without.items, standardPace());
+        double gain = 0;
+        double good = 0;
+        double all = 0;
+        for (Opp op : opps) {
+            if (t.get(i) > op.minute + 1e-9) {
+                continue;
+            }
+            Map<String, Double> with = weights(op.mr, side, heldAt(cur, t, op.minute));
+            Map<String, Double> wo = weights(op.mr, side, heldAt(without, tw, op.minute));
+            for (int k = 0; k < op.weights.size(); k++) {
+                double d = value(op.mr, side, with, op.weights.get(k)) - value(op.mr, side, wo, op.weights.get(k));
+                gain += d * op.share.get(k);
+                all += op.share.get(k);
+                if (d >= 0.5) {
+                    good += op.share.get(k);
+                }
+            }
+        }
+        if (all <= 0) {
+            o.warning = "sai depois do último minuto lido";
+            return;
+        }
+        o.gain = gain / all;
+        o.branchShare = good / all;
+        if (o.gain > 0 && o.branchShare < run.config.branchWarning) {
+            o.warning = String.format(java.util.Locale.ROOT, "só rende contra %.0f%% das builds previstas do outro lado",
+                    100 * o.branchShare);
+        }
+    }
+
+    /** What a build holds by a minute, by its purchase minutes. */
+    private static AtlasModel.Fixed heldAt(AtlasModel.Fixed build, List<Double> t, double minute) {
+        AtlasModel.Fixed held = copy(build);
+        held.items = new ArrayList<>();
+        for (int i = 0; i < build.items.size(); i++) {
+            if (t.get(i) <= minute + 1e-9) {
+                held.items.add(build.items.get(i));
+            }
+        }
+        return held;
+    }
+
 
     /** Rounds of the joint assembly: each side builds against the other's assembled build, in turns. */
     private static final int JOINT_ROUNDS = 2;
@@ -1651,8 +2455,8 @@ public class AtlasService {
         AtlasModel.Run run = find(id);
         AtlasModel.MinuteResult mr = minuteOf(run, q.minute);
         AtlasModel.Config c = run.config;
-        ArenaModel.Slot sa = fixedSlot(campaign.standardBuild(c.a), mr.minute, q.a, 0);
-        ArenaModel.Slot sb = fixedSlot(campaign.standardBuild(c.b), mr.minute, q.b, 1);
+        ArenaModel.Slot sa = fixedSlot(campaign.standardBuild(c.a), mr, q.a, 0);
+        ArenaModel.Slot sb = fixedSlot(campaign.standardBuild(c.b), mr, q.b, 1);
         ArenaModel.Scenario sc = new ArenaModel.Scenario();
         sc.fighters = List.of(sa, sb);
         List<Arena.Input> ins = arena.prepareSlots(sc);
@@ -1667,6 +2471,34 @@ public class AtlasService {
             var += (r - out.real) * (r - out.real) / Math.max(1, out.starts.size() - 1);
         }
         out.margin = 1.96 * Math.sqrt(var / out.starts.size());
+        // the team fights, when the run measures them (Rodada 19, part 4)
+        Arena.Input[] cs = carries(mr);
+        int n = Math.max(CONFIRM_STARTS, c.starts);
+        for (int side = 0; side < 2; side++) {
+            if (cs[side] == null) {
+                continue;
+            }
+            final Arena.Input carry = cs[side];
+            final String protect = side == 0 ? "A" : "B";
+            List<Callable<Double>> jobs = new ArrayList<>();
+            for (int k = 0; k < n; k++) {
+                final int start = k;
+                jobs.add(() -> teamRaceAt(ins.get(0), ins.get(1), carry, protect, c, start));
+            }
+            List<Double> rs = ArenaService.parallel(jobs);
+            double mean = rs.stream().mapToDouble(Double::doubleValue).average().orElse(50);
+            double v = 0;
+            for (double r : rs) {
+                v += (r - mean) * (r - mean) / Math.max(1, rs.size() - 1);
+            }
+            if (side == 0) {
+                out.teamA = mean;
+                out.teamAMargin = 1.96 * Math.sqrt(v / rs.size());
+            } else {
+                out.teamB = mean;
+                out.teamBMargin = 1.96 * Math.sqrt(v / rs.size());
+            }
+        }
         AtlasModel.GuideRequest g = new AtlasModel.GuideRequest();
         g.minute = mr.minute;
         g.a = q.a;
@@ -1679,7 +2511,7 @@ public class AtlasService {
     }
 
     /** A side holding its fixed items (real ones, with their stats), keystone, runes and spell. */
-    private ArenaModel.Slot fixedSlot(BuildRepository.Build base, double minute, AtlasModel.Fixed f, int team) {
+    private ArenaModel.Slot fixedSlot(BuildRepository.Build base, AtlasModel.MinuteResult mr, AtlasModel.Fixed f, int team) {
         List<AtlasModel.Condition> swaps = new ArrayList<>();
         if (f.keystone != null) {
             AtlasModel.Condition k = new AtlasModel.Condition();
@@ -1702,7 +2534,7 @@ public class AtlasService {
             s.spell = f.spell;
             swaps.add(s);
         }
-        ArenaModel.Slot s = slot(base, minute, swaps, team);
+        ArenaModel.Slot s = slot(base, mr.minute, swaps, team, brainOf(mr, team == 0 ? "A" : "B"));
         s.holdItems = new ArrayList<>(f.items == null ? List.of() : f.items);
         return s;
     }

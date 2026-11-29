@@ -95,6 +95,14 @@ public class Arena {
         public Policy policy;
         /** Base attack speed at the fighter's level (attacks / s); bonus % comes from its stats. */
         public double baseAttackSpeed;
+        /** Attack speed each 100% of bonus adds ({@link Fighter#attackSpeedRatio}); 0 = the base (bonus multiplies it). */
+        public double attackSpeedRatio;
+
+        /** Attacks per second with a bonus (%), before slows and the cap: base + ratio x bonus (patch 7.3). */
+        public double attackSpeed(double bonusPct) {
+            return baseAttackSpeed + (attackSpeedRatio > 0 ? attackSpeedRatio : baseAttackSpeed) * bonusPct / 100;
+        }
+
         /** Its side's plan (the same object for every champion of the side; null = no plan, each picks its own). */
         public TeamPlan team;
         /** Takes the target the side's plan picks (see {@link ArenaModel.Slot#followTeam}). */
@@ -125,6 +133,11 @@ public class Arena {
         public Double permanentStacks;
         /** What it starts with from the objectives (null = nothing). */
         public ArenaModel.ObjectiveBuffs objectives;
+        /**
+         * Rodada 21: the style asked of a learned policy (Observation schema 4: agressivo, cauteloso, enrolar, fugir,
+         * farmar); null or "padrao" = the schema 3 vector. The rules and the script never read it.
+         */
+        public String style;
 
         /**
          * A shallow copy (same fighter, sheet and build effects, which a run only reads): to change the start or the
@@ -145,6 +158,7 @@ public class Arena {
             c.team = team;
             c.followTeam = followTeam;
             c.baseAttackSpeed = baseAttackSpeed;
+            c.attackSpeedRatio = attackSpeedRatio;
             c.activeCooldowns = activeCooldowns;
             c.triggers = triggers;
             c.combos = combos;
@@ -158,6 +172,7 @@ public class Arena {
             c.markedBy = markedBy;
             c.permanentStacks = permanentStacks;
             c.objectives = objectives;
+            c.style = style;
             return c;
         }
     }
@@ -577,7 +592,7 @@ public class Arena {
         }
 
         double attackSpeed() {
-            double as = in.baseAttackSpeed * (1 + stat("% Attack Speed") / 100) * (1 - attackSlow(this));
+            double as = in.attackSpeed(stat("% Attack Speed")) * (1 - attackSlow(this));
             return Math.max(0.2, Math.min(3.0, as));
         }
 
@@ -1995,6 +2010,7 @@ public class Arena {
             other(u, k < allies.size() ? allies.get(k) : null, o.rawAlly(k), false);
         }
         o.setClock(now, duration);
+        o.setStyle(u.in.style);
     }
 
     private void other(U u, U x, Observation.Other o, boolean enemy) {
@@ -2991,6 +3007,24 @@ public class Arena {
 
     /** The sheet of an ability, or one made from the game's text (targeted, 550 range) when there is no sheet. */
     @SuppressWarnings("unchecked")
+    /** Shapes whose damage reaches every enemy in it (area of effect), for the Arcanista do Axioma's 5%. */
+    static final Set<String> AREA_SHAPES = Set.of("area", "cone", "campo", "elemental", "zonas", "avanco");
+
+    /**
+     * Whether an ability's damage is area of effect: the sheet's {@code dano_em_area} when written, else by its shape
+     * (a line only when it passes through: {@code atravessa}).
+     */
+    public static boolean areaDamage(Map<String, Object> ab) {
+        if (ab == null) {
+            return false;
+        }
+        if (ab.get("dano_em_area") != null) {
+            return Boolean.TRUE.equals(ab.get("dano_em_area")) || "s".equals(ab.get("dano_em_area"));
+        }
+        String shape = String.valueOf(ab.get("forma"));
+        return AREA_SHAPES.contains(shape) || "linha".equals(shape) && Boolean.TRUE.equals(ab.get("atravessa"));
+    }
+
     private Map<String, Object> ability(U u, String slot) {
         Map<String, Object> abs = map(u.kit("habilidades"));
         if (u.kitForm != null) {
@@ -6199,8 +6233,10 @@ public class Arena {
                     break;
                 case "arcanista":
                     // only the ultimate's own damage (its hits and its damage over time), never an item's passive
-                    // that the ultimate sets off (Virtude Radiante, Hexoplaca...)
-                    pct = ult && (kind == ABILITY || kind == DOT) ? num(e.p.get("pct"), 0.1) : 0;
+                    // that the ultimate sets off (Virtude Radiante, Hexoplaca...); an area ultimate gets `pct_area`
+                    pct = !ult || kind != ABILITY && kind != DOT ? 0
+                            : areaDamage(ability(a, "R")) ? num(e.p.get("pct_area"), num(e.p.get("pct"), 0.1))
+                            : num(e.p.get("pct"), 0.1);
                     break;
                 case "fortalecimento":
                     pct = now < a.buff("fortalecimento") ? num(e.p.get("amplifica"), 0.08) : 0;
@@ -9217,6 +9253,7 @@ public class Arena {
             in.kit = kit;
             in.policy = (o, m) -> Policy.Decision.of(ActionSpace.IDLE);
             in.baseAttackSpeed = clone ? owner.in.baseAttackSpeed : num(spec.get("velocidade_ataque"), 0.8);
+            in.attackSpeedRatio = clone ? owner.in.attackSpeedRatio : 0;
             boolean aimed = "ponto".equals(ab.get("origem"));
             in.x = clampX(aimed ? tx : owner.x + 120 * (k + 1) * Math.cos(owner.facing));
             in.y = clampY(aimed ? ty : owner.y + 120 * (k + 1) * Math.sin(owner.facing));
@@ -9496,7 +9533,7 @@ public class Arena {
         for (String k : List.of(Stats.MAX_HEALTH, Stats.ARMOR, Stats.MAGIC_RESIST, Stats.ATTACK_DAMAGE, Stats.ABILITY_POWER)) {
             out.put(k, sheet.getOrDefault(k, 0.0));
         }
-        out.put("attackSpeed", u.in.baseAttackSpeed * (1 + sheet.getOrDefault("% Attack Speed", 0.0) / 100));
+        out.put("attackSpeed", u.in.attackSpeed(sheet.getOrDefault("% Attack Speed", 0.0)));
         out.put("moveSpeed", sheet.getOrDefault(Stats.MOVE_SPEED, 0.0) * (1 + sheet.getOrDefault("% Move Speed", 0.0) / 100));
         out.put("shield", sheet.getOrDefault("Shield", 0.0) + sheet.getOrDefault("Magic Shield", 0.0)
                 + sheet.getOrDefault("Physical Shield", 0.0));

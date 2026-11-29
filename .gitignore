@@ -3,6 +3,9 @@ backend/target/
 backend/data/
 *.db
 
+# rotina de domingo (tools/domingo/): logs e a trava, na pasta data/ da raiz
+/data/
+
 # frontend
 frontend/node_modules/
 frontend/dist/
@@ -24,3 +27,6 @@ Thumbs.db
 capturas/*
 !capturas/LEIA-ME.md
 capturas/wiki-cache/
+
+# Rodada 20: o que tools/importar_meta.py gera (a lista dos heróis sem correspondência)
+tools/meta_herois_faltando.json

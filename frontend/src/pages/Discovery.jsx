@@ -13,6 +13,7 @@ import WholeDelta from '../components/WholeDelta.jsx';
 import { BuildLink } from '../components/BuildPreview.jsx';
 import MetaBuilds from '../components/MetaBuilds.jsx';
 import DiscoveryNotes from '../components/DiscoveryNotes.jsx';
+import { archetypeOptions } from '../archetypes.js';
 
 const STORE = 'ornn-planner-discovery';
 const AXES = ['arquetipo', 'dano', 'durabilidade', 'passivas'];
@@ -188,7 +189,7 @@ export default function Discovery() {
           <label className="field">{t('disc.archetype')}
             <select value={form.archetype} onChange={(e) => set({ archetype: e.target.value })}>
               <option value="">{t('disc.free')}</option>
-              {['tanque', 'lutador', 'critico', 'ao_acertar', 'letalidade', 'mago_continuo', 'mago_explosivo', 'suporte', 'hibrido'].map((a) => <option key={a} value={a}>{a}</option>)}
+              {archetypeOptions().map(([a, label]) => <option key={a} value={a}>{label}</option>)}
             </select>
           </label>
           </>}
@@ -301,7 +302,7 @@ export default function Discovery() {
                     <tr key={i}>
                       <td>{i + 1}</td>
                       <td><KitIcons kit={k} /><br /><small className="muted">{[...k.names, k.bootsName].filter(Boolean).join(', ')}</small></td>
-                      <td><b>{num(k.score)}</b></td><td>{num(k.mean)}</td><td>{num(k.p20)}</td><td>{num(k.confirmed)}</td>
+                      <td><b>{num(k.score)}</b>{k.archetypePenalty != null && <small className="muted" title={t('disc.archPenaltyHelp')}> −{num(k.archetypePenalty)}</small>}</td><td>{num(k.mean)}</td><td>{num(k.p20)}</td><td>{num(k.confirmed)}</td>
                       <td>{num(k.versatile)}</td>
                       <td>{k.novelty == null ? '—' : pct(k.novelty * 100)}</td><td>{pct(k.beatsKnown)}</td>
                       <td><small>{k.niche}</small></td><td><small>{t(`disc.origin.${k.origin}`)}</small></td>

@@ -307,8 +307,18 @@ public class ArenaController {
     public Map<String, Object> riftRules() {
         Map<String, Object> m = new java.util.LinkedHashMap<>();
         m.put("elementos", arena.riftRules().map("objetivos", "dragao", "elementos"));
+        m.put("almas", arena.riftRules().map("objetivos", "dragao", "almas"));
         m.put("mao_do_barao", arena.riftRules().map("objetivos", "mao_do_barao"));
+        // Rodada 21: the whole section, as the planner's engine reads it (objectives.js mirrors ObjectiveRules)
+        m.put("dragao", arena.riftRules().map("objetivos", "dragao"));
+        m.put("anciao", arena.riftRules().map("objetivos", "anciao"));
         return m;
+    }
+
+    /** Rodada 21, part 5: the brain of each process (ia_padrao_<patch>.yml), for the screens' new slots. */
+    @GetMapping("/brain-defaults")
+    public Map<String, String> brainDefaults() {
+        return com.ornnplanner.arena.BrainDefaults.all();
     }
 
     @GetMapping("/kits")

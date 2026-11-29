@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { api } from '../api.js';
 import ItemIcon from '../components/ItemIcon.jsx';
+import ItemPicker from '../components/ShopPicker.jsx';
 import { useBuild } from '../buildContext.jsx';
 import { interactions, note1, sideView } from '../atlasMath.js';
+import { archetypeOptions } from '../archetypes.js';
 
 /**
  * Rodada 16, the interaction atlas: runs (a closed fight between two champions, its context fixed by the run), the
@@ -17,8 +19,18 @@ const SOURCE = { status: 'status', passiva: 'passiva de item', fundamental: 'run
 const emptyFixed = () => ({ items: [], keystone: null, runes: [], spell: null, conditions: [] });
 const tone = (v) => (v > 0.05 ? 'atlas-up' : v < -0.05 ? 'atlas-down' : '');
 
+const BRAINS = {
+  auto: 'Automático (a IA do campeão ou da classe)',
+  tactical_stand: 'Troca parada (tático sem fugir)',
+  tactical: 'Tático (com fuga)',
+};
+
+/** A brain as stored in a minute (an automatic one resolved to its AI), in words. */
+const brainName = (b, note) => (b == null ? BRAINS.tactical_stand : b.startsWith('ai:') ? `IA ${b.slice(3)}${note ? ` (${note})` : ''}` : (BRAINS[b] ?? b));
+
 function RunList({ runs, presets, selected, onSelect, onReload }) {
   const [preset, setPreset] = useState('');
+  const [brain, setBrain] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const keys = Object.keys(presets ?? {});
@@ -27,7 +39,9 @@ function RunList({ runs, presets, selected, onSelect, onReload }) {
     setBusy(true);
     setError(null);
     try {
-      const r = await api.post(`/api/atlas/runs?preset=${encodeURIComponent(preset)}`);
+      const r = brain
+        ? await api.post('/api/atlas/runs', { ...presets[preset], brain })
+        : await api.post(`/api/atlas/runs?preset=${encodeURIComponent(preset)}`);
       onSelect(r.id);
       onReload();
     } catch (e) {
@@ -47,6 +61,10 @@ function RunList({ runs, presets, selected, onSelect, onReload }) {
         <select value={preset} onChange={(e) => setPreset(e.target.value)}>
           {keys.map((k) => <option key={k} value={k}>{presets[k].name ?? k}</option>)}
         </select>
+        <label className="inline">Cérebro <select value={brain} onChange={(e) => setBrain(e.target.value)}>
+          <option value="">o do seed ({BRAINS[presets?.[preset]?.brain ?? 'tactical_stand'] ?? presets?.[preset]?.brain})</option>
+          {Object.entries(BRAINS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+        </select></label>
         <button onClick={start} disabled={busy || !preset}>Rodar</button>
       </div>
       {error && <p className="error">{error}</p>}
@@ -245,7 +263,7 @@ function Partners({ row }) {
 function ConditionTable({ rows, reading }) {
   return (
     <table className="data">
-      <thead><tr><th>Condição</th><th>Sozinha</th><th>Nas builds</th><th>Com o fixado</th><th>Por mil de ouro</th><th>Com quem</th></tr></thead>
+      <thead><tr><th>Condição</th><th>Sozinha</th><th>Nas builds</th><th>Com o fixado</th><th>Por mil de ouro</th><th title="Quanto o kit do campeão converte essa condição em efeito (razões das habilidades, dependência de ataques básicos, tipo de dano, mana)">Aproveita o kit?</th><th>Com quem</th></tr></thead>
       <tbody>
         {rows.map((r) => {
           const v = r[reading] ?? r.here;
@@ -257,6 +275,8 @@ function ConditionTable({ rows, reading }) {
               <td className={tone(r.inBuilds)}>{signed(r.inBuilds)}</td>
               <td className={tone(r.here)}>{signed(r.here)}</td>
               <td className={tone(v)}>{r.gold ? signed((v / r.gold) * 1000) : '—'}</td>
+              <td className={r.offKit ? 'atlas-warn' : ''} title={r.offKit ? 'Fora do arquétipo: só entra na build montada se vencer as do kit pela margem' : ''}>
+                {r.kit == null ? '—' : `${Math.round(r.kit * 100)}%`}{r.offKit && ' ⚠'}</td>
               <td className="small"><Partners row={r} /></td>
             </tr>
           );
@@ -413,7 +433,7 @@ function OptionRow({ o, onPick, perGold }) {
 
 function SideGuide({ side, m, g, fixed, setFixed, itemsList }) {
   const s = side === 'A' ? m.a : m.b;
-  const [add, setAdd] = useState('');
+  const allowed = useMemo(() => new Set(itemsList.map((it) => it.id)), [itemsList]);
   const fix = (patch) => setFixed({ ...fixed, ...patch });
   const keystones = s.conditions.filter((c) => c.source === 'fundamental');
   const runes = s.conditions.filter((c) => c.source === 'runa');
@@ -435,10 +455,9 @@ function SideGuide({ side, m, g, fixed, setFixed, itemsList }) {
           })}
         </div>
         <div className="row">
-          <select value={add} onChange={(e) => { const id = Number(e.target.value); setAdd(''); if (id) fix({ items: [...fixed.items, id] }); }}>
-            <option value="">+ item…</option>
-            {itemsList.filter((it) => !fixed.items.includes(it.id)).map((it) => <option key={it.id} value={it.id}>{it.name}</option>)}
-          </select>
+          <ItemPicker value={fixed.items} onChange={(v) => fix({ items: v })} max={6} label="+ itens…"
+            title="Os itens fixados (itens finais e botas), na loja como na Calculadora"
+            filter={(it) => allowed.has(it.id)} />
           <select value={fixed.keystone ?? ''} onChange={(e) => fix({ keystone: e.target.value || null })}>
             <option value="">{s.keystone} (base)</option>
             {keystones.map((c) => <option key={c.key} value={c.rune}>{c.name}</option>)}
@@ -458,16 +477,17 @@ function SideGuide({ side, m, g, fixed, setFixed, itemsList }) {
           </div>
         )}
       </div>
+      {g?.natural && <Natural g={g} other={side === 'A' ? m.b : m.a} />}
       {g && (
         <>
-          <h5>Build montada pelas notas <small className="muted">duelo contra a build montada do outro lado: {n1(g.buildRace)}</small></h5>
-          <div className="atlas-build">
+          {!g.natural && <h5>Build montada pelas notas <small className="muted">duelo contra a build montada do outro lado: {n1(g.buildRace)}</small></h5>}
+          {!g.natural && <div className="atlas-build">
             {g.build.map((o, i) => (
               <span key={`${o.itemId}-${i}`} title={`${o.name}${o.key === 'fixo' ? ' (fixado)' : ` · ${signed(o.gain)}`}`} className={o.key === 'fixo' ? 'fixed' : ''}>
                 <ItemIcon id={o.itemId} size={30} />
               </span>
             ))}
-          </div>
+          </div>}
           <p className="small">{g.buildKeystone}{g.buildRunes.length > 0 && ` · ${g.buildRunes.join(', ')}`}{g.buildSpell && ` · ${g.buildSpell}`}</p>
           <h5>Próximo item <small className="muted">por ganho a cada mil de ouro</small></h5>
           <ul className="atlas-options">
@@ -491,6 +511,60 @@ function SideGuide({ side, m, g, fixed, setFixed, itemsList }) {
             {s.conditions.find((c) => c.key === k)?.name ?? k} ✕
           </button>
         ))}</p>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Rodada 19: a side's build against the other side's natural progression: the other side's predicted timeline, the
+ * build item by item with its minute, its value at each minute over the drawn builds, and the warnings.
+ */
+function Natural({ g, other }) {
+  const n = g.natural;
+  return (
+    <div className="atlas-natural">
+      <h5>Build contra a {n.opponent === 'perfeito' ? 'build ótima do outro lado (oponente perfeito)' : 'progressão natural do outro lado'}
+        {' '}<small className="muted">nota {n1(n.score)} (média {n1(n.mean)}, robustez {n1(n.robust)}: pior {n1(n.worst)}, percentil baixo {n1(n.low)};
+        {' '}{n.samples} builds sorteadas em {n.minutes.map((x) => `${n1(x)}'`).join(', ')})</small></h5>
+      {n.archetypeName && (
+        <p className="small">Arquétipo da build montada: <strong>{n.archetypeName}</strong>
+          {n.targetArchetype && (n.archetypeDistance > 1e-9
+            ? <span className="atlas-warn"> ⚠ pedido: {n.targetName} (distância {n1(n.archetypeDistance)})</span>
+            : <span className="muted"> (o pedido)</span>)}</p>
+      )}
+      <ol className="atlas-timeline">
+        {g.build.map((o, i) => (
+          <li key={`${o.itemId}-${i}`} className={o.key === 'fixo' ? 'fixed' : ''}>
+            <ItemIcon id={o.itemId} size={24} /> {o.name}
+            {o.minute != null && <small className="muted"> {n1(o.minute)}'</small>}
+            {o.key === 'fixo' ? <small className="muted"> (fixado)</small>
+              : o.gain != null && <small className={tone(o.gain)}> {signed(o.gain)}{o.branchShare != null && ` · rende contra ${Math.round(o.branchShare * 100)}%`}</small>}
+            {o.warning && <small className="atlas-warn"> ⚠ {o.warning}</small>}
+          </li>
+        ))}
+      </ol>
+      <table className="data small">
+        <thead><tr><th>Min.</th><th className="l">Itens</th><th>Média</th><th>Pior</th><th>Sorteios</th></tr></thead>
+        <tbody>
+          {n.notes.map((x) => (
+            <tr key={x.minute}>
+              <td>{n1(x.minute)}'{x.measured !== x.minute && <small className="muted"> (lido no {n1(x.measured)}')</small>}</td>
+              <td className="l">{x.items.join(', ') || '—'}</td><td>{n1(x.mean)}</td><td>{n1(x.worst)}</td><td>{x.samples}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {n.opponentTimeline.length > 0 && (
+        <>
+          <h5>{other.champion} previsto <small className="muted">as continuações mais prováveis (minuto no ritmo padrão)</small></h5>
+          <ul className="small atlas-opponent">
+            {n.opponentTimeline.map((c, i) => (
+              <li key={i}>{(c.probability * 100).toLocaleString('pt-BR', { maximumSignificantDigits: 2 })}%:{' '}
+                {c.steps.map((st) => `${st.name} ${n1(st.minute)}' (${Math.round(st.probability * 100)}%)`).join(' → ')}</li>
+            ))}
+          </ul>
+        </>
       )}
     </div>
   );
@@ -520,7 +594,9 @@ function Confirm({ run, m, g, order, scale }) {
     <div className="row">
       <button onClick={fight} disabled={busy}>{busy ? 'Lutando…' : 'Lutar de verdade com as duas builds montadas'}</button>
       {res && <span className="small">Corrida real de {m.a.champion}: <strong>{n1(res.real)}</strong> ± {n1(res.margin)}
-        {' '}(prevista {n1(res.predicted)}); {res.starts.length} largadas: {res.starts.map(n1).join(' · ')}</span>}
+        {' '}(prevista {n1(res.predicted)}); {res.starts.length} largadas: {res.starts.map(n1).join(' · ')}
+        {res.teamA != null && <> · luta de equipe (o carry de {m.a.champion}): <strong>{n1(res.teamA)}</strong> ± {n1(res.teamAMargin)}</>}
+        {res.teamB != null && <> · luta de equipe (o carry de {m.b.champion}): <strong>{n1(res.teamB)}</strong> ± {n1(res.teamBMargin)}</>}</span>}
       {error && <span className="error">{error}</span>}
     </div>
   );
@@ -573,14 +649,22 @@ function Guides({ run, m, itemsList, a, setA, b, setB }) {
   const [g, setG] = useState(null);
   const [error, setError] = useState(null);
   const [learned, setLearned] = useState(0);
+  const [mode, setMode] = useState('');
+  const [opponent, setOpponent] = useState('natural');
+  const [archA, setArchA] = useState('');
+  const [archB, setArchB] = useState('');
+  const [busy, setBusy] = useState(false);
   useEffect(() => {
     let live = true;
     setError(null);
-    api.post(`/api/atlas/runs/${run.id}/guide`, { minute: m.minute, a, b, order, scale })
+    setBusy(true);
+    api.post(`/api/atlas/runs/${run.id}/guide`, { minute: m.minute, a, b, order, scale, mode: mode || null, opponent,
+      archetypeA: archA || null, archetypeB: archB || null })
       .then((x) => { if (live) setG(x); })
-      .catch((e) => { if (live) setError(e.message); });
+      .catch((e) => { if (live) setError(e.message); })
+      .finally(() => { if (live) setBusy(false); });
     return () => { live = false; };
-  }, [run.id, m.minute, a, b, order, scale, learned]);
+  }, [run.id, m.minute, a, b, order, scale, learned, mode, opponent, archA, archB]);
   return (
     <>
       <p className="muted small">Fixe um momento à frente em cada lado (itens já comprados, runas, feitiço) e as notas são
@@ -596,9 +680,33 @@ function Guides({ run, m, itemsList, a, setA, b, setB }) {
           <option value="">a da validação ({m.scale === 'pontos' ? 'pontos' : 'chances'})</option>
           <option value="logit">chances (logit)</option><option value="pontos">pontos</option>
         </select></label>
+        <label className="inline">Contra <select value={mode} onChange={(e) => setMode(e.target.value)}>
+          <option value="">o da execução ({run.config.guideMode === 'progressao' ? 'a progressão natural' : 'o fixado'})</option>
+          <option value="progressao">a progressão natural do outro lado</option>
+          <option value="fixado">o fixado (a build montada do outro lado)</option>
+        </select></label>
+        {(mode || run.config.guideMode) === 'progressao' && (
+          <label className="inline">O outro lado <select value={opponent} onChange={(e) => setOpponent(e.target.value)}>
+            <option value="natural">compra o mais provável</option>
+            <option value="perfeito">joga perfeito (a build ótima do modelo)</option>
+          </select></label>
+        )}
+        {(mode || run.config.guideMode) === 'progressao' && [[m.a.champion, archA, setArchA], [m.b.champion, archB, setArchB]].map(([name, v, set]) => (
+          <label key={name} className="inline" title="Como na Descoberta: a build montada é puxada para o arquétipo (e a progressão natural sorteada para esse lado também)">
+            Arquétipo de {name} <select value={v} onChange={(e) => set(e.target.value)}>
+              <option value="">deixar livre</option>
+              {archetypeOptions().map(([k, label]) => <option key={k} value={k}>{label}</option>)}
+            </select></label>
+        ))}
         <button onClick={() => { setA(emptyFixed()); setB(emptyFixed()); }}>Limpar fixações</button>
+        {busy && <span className="muted small">calculando…</span>}
         {g && <span className="small">Corrida de {m.a.champion}: ajustada {n1(g.byOrder[0])} · 1D {n1(g.byOrder[1])} · 2D {n1(g.byOrder[2])} · 3D {n1(g.byOrder[3])}</span>}
       </div>
+      <p className="muted small">Cérebros: {m.a.champion} {brainName(m.brainA, m.brainNoteA)} · {m.b.champion} {brainName(m.brainB, m.brainNoteB)}.
+        {' '}Objetivo: {[[m.a, m.objectiveA], [m.b, m.objectiveB]].map(([sd, o]) => `${sd.champion} ${o && o[1] > 0
+          ? `duelo ${Math.round(o[0] * 100)}% + equipe ${Math.round(o[1] * 100)}%` : 'só o duelo'}`).join(' · ')}.
+        {g?.mode === 'progressao' && <> Contra a progressão natural: o outro lado não tem build fixa; o que ele fixou é o começo da cadeia
+        de compras (Rodada 19), sorteada nos minutos da execução, e cada build é julgada pela média e pela robustez sobre os sorteios.</>}</p>
       {error && <p className="error">{error}</p>}
       {g && <Confirm run={run} m={m} g={g} order={order} scale={scale} />}
       {g && m.model && <Improve run={run} m={m} a={a} b={b} onLearned={() => setLearned((x) => x + 1)} />}
