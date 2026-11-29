@@ -5,12 +5,12 @@ o ponto exato onde parou e o que falta, na ordem. Quem retomar começa por **"On
 
 ## Onde parou
 
-**29/11/2026, 12:58 — preparação (12:36 às 12:47) e triagem das marcas (12:48 às 12:58), até a Samira.**
+**29/11/2026, 12:58 — preparação (12:36 às 12:47) e triagem das marcas (12:48 às 12:58), até a Syndra.**
 
 - Feito: o passo "confira se a revisão agendada de 22/11 rodou" (abaixo), a recuperação da parte 3a da Rodada 18 e
   a fila dos assinalados 🚩.
 - **Ainda não começou:** a Parte 1 (prova de vida, `KitProofOfLifeTest`, matriz 143 × 6). Nenhuma ficha foi mexida.
-- Triagem campeão a campeão: 76 campeões (de Ornn a Samira), ver a seção "Triagem das marcas". Próximo da fila: **Gwen** (pulada sem querer entre a Malphite e a Kayle) e depois **Senna** (faltam 27: Gwen, Senna, Seraphine, Shyvana, Sivir, Smolder, Sona, Soraka, Syndra, Taliyah, Talon, Thresh, Tristana, Twisted Fate, Twitch, Varus, Veigar, Vel'Koz, Vex, Vi, Viktor, Xin Zhao, Yuumi, Ziggs, Zilean, Zoe e Zyra).
+- Triagem campeão a campeão: 85 campeões (de Ornn a Syndra, e a Gwen), ver a seção "Triagem das marcas". Próximo da fila: **Taliyah** (faltam 18: Taliyah, Talon, Thresh, Tristana, Twisted Fate, Twitch, Varus, Veigar, Vel'Koz, Vex, Vi, Viktor, Xin Zhao, Yuumi, Ziggs, Zilean, Zoe e Zyra).
 - Causas gerais que a triagem já mostra: alcance global (Ashe, Ezreal, Jinx, Lux, Sion R), `ricochete` (Brand R, Lissandra 1, Miss Fortune 1, Nami 2), `avanco_dirigivel` (Sion R, Kennen 3, Nunu 2), esquivar ataques (Shen 2), projéteis mirados que viraram `alvo` teleguiado (Kassadin 1, Annie 1), `ida_e_volta` (Graves 1, Ahri 1), habilidades `proprio` sem raio para desenhar (Teemo 3, Shen 2, Poppy 2), estruturas no mapa que o motor não tem (parede do Yasuo, terreno do Jarvan IV) e, a mais frequente, habilidades em aliado feitas `proprio` sem `alcance` (Kayle R, Karma 3, Lulu 3 e R, Milio 2, 3 e R, Morgana 3): a Parte 2, item 2, resolve as marcas delas de uma vez.
 - **Próximo passo:** Parte 1, a partir do cenário do boneco parado da prévia (Rodada 18, parte 2c).
 
@@ -256,6 +256,15 @@ conferir na tela e desmarcar.
 | Rell | 2: alcance do avanço e da aterrissagem montada; desloca o alvo ao trocar | aberta | `zonas` sem `alcance`; formas (os D) |
 | Ryze | R: tem alcance no WR; mostrar a área de teleporte | aberta | a ficha não tem a R |
 | Samira | 1: vira cone de 180° com inimigo perto | aberta | `linha` 950 só; falta a versão de perto (`versoes` por distância) |
+| Gwen | 2: tamanho da área de imunidade; dá para entrar nela? | aberta | ficha no formato do lote 1 (A/B); a névoa não é área no motor |
+| Senna | 3: raio da camuflagem | aberta | `proprio` sem raio |
+| Seraphine | 2: alcance | aberta | `proprio` sem `alcance` (escudo e cura em aliados; Parte 2, item 2) |
+| Shyvana | campeão: a do WR difere da reformulada do PC; 3 (dragão): círculo de fogo onde para, para no 1º alvo | aberta | sem `formas`; os D, seguir o texto do WR |
+| Sivir | 2: alcance | aberta | `proprio` sem `alcance` |
+| Smolder | 3: muda de direção, atravessa paredes e a borda | aberta | `avanco_dirigivel` + `atravessa_terreno` |
+| Sona | 2 e 3: alcance; R: círculo de atordoamento lento que para onde foi mirado | aberta | 2 e 3 `proprio` sem `alcance` (auras em aliados); a R hoje é `linha` 1000 e vira projétil que para no ponto |
+| Soraka | 2: alcance de conjuração | aberta | a ficha não tem o 2 (cura em aliado; Parte 2, item 2) |
+| Syndra | 3: alcance máximo do empurrão de uma esfera | aberta | `cone` 700; falta a linha da esfera empurrada |
 | Poppy | 2: raio da presença que para avanços; atordoa ~0,2 s depois | aberta | `proprio` sem raio nem efeito de interromper avanços: mecânica nova (o atraso de 0,2 s importa contra a cabeçada do Ornn na parede) |
 
 ## Lotes
