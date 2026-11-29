@@ -5,13 +5,13 @@ o ponto exato onde parou e o que falta, na ordem. Quem retomar começa por **"On
 
 ## Onde parou
 
-**29/11/2026, 12:58 — preparação (12:36 às 12:47) e triagem das marcas (12:48 às 12:58), até a Jinx.**
+**29/11/2026, 12:58 — preparação (12:36 às 12:47) e triagem das marcas (12:48 às 12:58), até a Morgana.**
 
 - Feito: o passo "confira se a revisão agendada de 22/11 rodou" (abaixo), a recuperação da parte 3a da Rodada 18 e
   a fila dos assinalados 🚩.
 - **Ainda não começou:** a Parte 1 (prova de vida, `KitProofOfLifeTest`, matriz 143 × 6). Nenhuma ficha foi mexida.
-- Triagem campeão a campeão: 51 campeões (de Ornn a Jinx), ver a seção "Triagem das marcas". Próximo da fila: **Kalista**.
-- Causas gerais que a triagem já mostra: alcance global (Ashe, Ezreal, Jinx, Lux, Sion R), `ricochete` (Brand R, Lissandra 1, Miss Fortune 1, Nami 2), `avanco_dirigivel` (Sion R, Kennen 3, Nunu 2), esquivar ataques (Shen 2), projéteis mirados que viraram `alvo` teleguiado (Kassadin 1, Annie 1), `ida_e_volta` (Graves 1, Ahri 1), habilidades `proprio` sem raio para desenhar (Teemo 3, Shen 2, Poppy 2) falta de `alcance` de conjuração em aliado (Kayle R) e estruturas no mapa que o motor não tem (parede do Yasuo, terreno do Jarvan IV).
+- Triagem campeão a campeão: 64 campeões (de Ornn a Morgana), ver a seção "Triagem das marcas". Próximo da fila: **Nami**.
+- Causas gerais que a triagem já mostra: alcance global (Ashe, Ezreal, Jinx, Lux, Sion R), `ricochete` (Brand R, Lissandra 1, Miss Fortune 1, Nami 2), `avanco_dirigivel` (Sion R, Kennen 3, Nunu 2), esquivar ataques (Shen 2), projéteis mirados que viraram `alvo` teleguiado (Kassadin 1, Annie 1), `ida_e_volta` (Graves 1, Ahri 1), habilidades `proprio` sem raio para desenhar (Teemo 3, Shen 2, Poppy 2), estruturas no mapa que o motor não tem (parede do Yasuo, terreno do Jarvan IV) e, a mais frequente, habilidades em aliado feitas `proprio` sem `alcance` (Kayle R, Karma 3, Lulu 3 e R, Milio 2, 3 e R, Morgana 3): a Parte 2, item 2, resolve as marcas delas de uma vez.
 - **Próximo passo:** Parte 1, a partir do cenário do boneco parado da prévia (Rodada 18, parte 2c).
 
 **Pontos de partida da Parte 1** (lidos em 29/11):
