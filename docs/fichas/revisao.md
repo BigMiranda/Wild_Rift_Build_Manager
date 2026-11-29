@@ -229,6 +229,21 @@ conferir na tela e desmarcar.
 | Hwei | campeão: três conjuntos de básicas; R: raio da explosão | aberta | os D; o raio da explosão falta na R |
 | Janna | 3: alcance | provavelmente resolvida pela 3a | `alvo: aliado`, `alcance: 800`: o anel da 3a; conferir |
 | Jinx | R: alcance infinito | aberta | `linha` de 3500; alcance global |
+| Kalista | 2: alcance da sentinela; P: tamanho do salto; R: alcance de puxar e de arremessar | aberta | lacunas `juramento`, `aprumo_marcial`; a R não tem o aliado |
+| Karma | 3: alcance | aberta | `proprio` sem `alcance` (escudo em aliado no próprio: Parte 2, item 2) |
+| Kayn | 1: área pequena no avanço e giro circular no fim | aberta | `avanco` 350 sem a zona do fim |
+| Kayn | 3: muda de direção, atravessa paredes e a borda do mapa | aberta | `avanco_dirigivel` + `atravessa_terreno` |
+| Kha'Zix | campeão: habilidades evoluídas | aberta | lacuna `evolucoes` (versões por evolução, como `formas`) |
+| Kindred | 1: avanço e área no fim | aberta | `avanco` 300 sem a área |
+| Kindred | 2: área mirável à frente, com ela dentro | aberta | `campo` sem `alcance` |
+| Lee Sin | 2: avanço para onde quiser no WR | aberta | `proprio` sem `alcance`; lacuna `segunda_conjuracao` |
+| Lissandra | 1: alcance do ricochete; R: lentidão em volta do alvo | aberta | `ricochete` e a área da R |
+| Lucian | 1: alcance de conjuração menor que o total | aberta | `linha` 900; falta o alcance do alvo |
+| Lulu | 3 e R: alcance em aliado | aberta | `proprio` sem `alcance` (Parte 2, item 2) |
+| Lux | R: alcance infinito | aberta | `linha` de 3400; alcance global |
+| Milio | 2, 3 e R: alcance | aberta | as três `proprio` sem `alcance` (Parte 2, item 2) |
+| Miss Fortune | 1: alcance do ricochete | aberta | `ricochete` |
+| Morgana | 3: alcance | aberta | `proprio` sem `alcance` (escudo em aliado; Parte 2, item 2) |
 | Poppy | 2: raio da presença que para avanços; atordoa ~0,2 s depois | aberta | `proprio` sem raio nem efeito de interromper avanços: mecânica nova (o atraso de 0,2 s importa contra a cabeçada do Ornn na parede) |
 
 ## Lotes
