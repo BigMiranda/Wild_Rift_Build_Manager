@@ -1,0 +1,57 @@
+# Caso real do usuário: Ornn contra uma composição exótica, aos 21:36 (Ranqueada Lendária, derrota 11 × 22).
+# Print: capturas/ao-vivo/placar-ornn-akshan.png (o fim da partida, tela de detalhes do histórico).
+#
+# Itens: lidos do print por casamento com os ícones de seed/icones (nota de 0,66 a 0,97; vaga vazia < 0,55).
+# Campeões: o retrato do print usa skins e o seed tem os retratos do PC, por isso o casamento falhou.
+#   confirmado = dito pelo usuário; provavel = pelos itens e pelo rosto; ? = a confirmar com o usuário.
+
+partida:
+  modo: Ranqueada Lendária
+  duracao: "21:36"
+  resultado: derrota
+  placar: {aliado: 11, inimigo: 22}
+
+aliado:
+  - campeao: Ornn            # confirmado
+    rota: Barão
+    jogador: o usuário
+    kda: [5, 5, 1]
+    ouro: 14058
+    itens: [Coração de Aço, Desespero Eterno, Resplendor Vazio, Gema Ardente, Força da Natureza, Passos de Mercúrio]
+    acumulos: {Coração de Aço: 109}
+    runas: [Suserano do Gelo, Inabalável, Ventos Revigorantes, Perseverança, Fertilizador]   # do usuário
+  - {campeao: "?", kda: [4, 2, 3], ouro: 13986,
+     itens: [Eclipse, Lâmina Fantasma de Youmuu, Dança da Morte, Hexdrinker, Hexdrinker, Passos Imortais],
+     nota: "dois ícones casaram com Hexdrinker (0,85 e 0,82): um deve ser outro item do mesmo desenho; conferir"}
+  - {campeao: "? (provável Viktor)", kda: [0, 6, 6], ouro: 12908,
+     itens: [Eco de Luden, Orbe do Infinito, Cajado do Vazio, Bastão Desnecessariamente Grande, Tomo Amplificador, Botas de Mana]}
+  - {campeao: "Ezreal (provável)", kda: [1, 7, 7], ouro: 14199,
+     itens: [Muramana, Colhedor de Essência, Rancor de Serylda, Presa da Serpente, Passos Imortais]}
+  - {campeao: "Milio (provável)", kda: [1, 2, 6], ouro: 12177,
+     itens: [Bastião da Montanha, Turíbulo Ardente, Ecos de Helia, Eco Harmônico, Barreira Verdejante, Lucidez Escarlate]}
+
+inimigo:
+  - {campeao: "? (tanque)", kda: [0, 3, 3], ouro: 12250,
+     itens: [Fimbulwinter, Desespero Eterno, Coração Congelado, Cristal de Rubi, Mobilização Blindada]}
+  - {campeao: "? (mago de explosão, MVP)", kda: [8, 1, 7], ouro: 18812,
+     itens: [Perdição de Lich, Tridente da Oceânide, Capuz da Morte de Rabadon, Tormento de Liandry, Cajado do Vazio, Botas de Mana]}
+  - {campeao: Akshan, kda: [12, 3, 5], ouro: 18284,   # confirmado
+     itens: [A Coletora, Lembranças do Lorde Dominik, Gume do Infinito, Arco-escudo Imortal, Anjo Guardião, Botas Esmaga-armaduras]}
+  - {campeao: "Zyra (provável)", kda: [0, 0, 5], ouro: 12731,
+     itens: [Cetro de Cristal de Rylai, Tormento de Liandry, Morellonomicon, Códex Demoníaco, Varinha Explosiva, Botas de Mana]}
+  - {campeao: "Hwei (provável)", kda: [2, 4, 11], ouro: 12307,
+     itens: [Véu da Banshee, Tocha de Chamas Negras, Orbe do Oblívio, Tridente da Oceânide, Tomo Amplificador, Botas de Mana]}
+
+pergunta_do_usuario: >
+  Com o Coração de Aço já acumulado, manter os 3 primeiros itens (Coração de Aço, Desespero Eterno, Resplendor Vazio)
+  e trocar só os 2 últimos e a bota. A hipótese dele, nesta ordem:
+  1. Esmagadores Acorrentados (a bota evoluída de RM, com o escudo mágico de 5% da Vida máxima);
+  2. Duplaguarda de Amaranto (a esta altura faz o papel da Força da Natureza e ainda aumenta a Armadura, que foi o que
+     faltou: o Akshan de Lorde Dominik passou a dar muito dano);
+  3. Manto da Aurora, para fechar, contra as reduções de resistência.
+  As runas ficam as mesmas.
+
+fixo: [Coração de Aço, Desespero Eterno, Resplendor Vazio]
+livres: [bota, item 5, item 6]
+hipotese_usuario: [Esmagadores Acorrentados, Duplaguarda de Amaranto, Manto da Aurora]
+build_real: [Passos de Mercúrio, Força da Natureza, Gema Ardente]
