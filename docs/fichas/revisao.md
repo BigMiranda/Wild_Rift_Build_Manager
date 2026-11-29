@@ -5,13 +5,13 @@ o ponto exato onde parou e o que falta, na ordem. Quem retomar começa por **"On
 
 ## Onde parou
 
-**29/11/2026, 12:58 — preparação (12:36 às 12:47) e triagem das marcas (12:48 às 12:58), até a Fizz.**
+**29/11/2026, 12:58 — preparação (12:36 às 12:47) e triagem das marcas (12:48 às 12:58), até a Annie.**
 
 - Feito: o passo "confira se a revisão agendada de 22/11 rodou" (abaixo), a recuperação da parte 3a da Rodada 18 e
   a fila dos assinalados 🚩.
 - **Ainda não começou:** a Parte 1 (prova de vida, `KitProofOfLifeTest`, matriz 143 × 6). Nenhuma ficha foi mexida.
-- Triagem campeão a campeão: 28 campeões (de Ornn a Fizz), ver a seção "Triagem das marcas". Próximo da fila: **Vladimir**.
-- Causas gerais que a triagem já mostra: `avanco_dirigivel` (Sion R, Kennen 3, Nunu 2), esquivar ataques (Shen 2), habilidades `proprio` sem raio para desenhar (Teemo 3, Shen 2, Poppy 2) falta de `alcance` de conjuração em aliado (Kayle R) e estruturas no mapa que o motor não tem (parede do Yasuo, terreno do Jarvan IV).
+- Triagem campeão a campeão: 39 campeões (de Ornn a Annie), ver a seção "Triagem das marcas". Próximo da fila: **Ashe**.
+- Causas gerais que a triagem já mostra: `avanco_dirigivel` (Sion R, Kennen 3, Nunu 2), esquivar ataques (Shen 2), projéteis mirados que viraram `alvo` teleguiado (Kassadin 1, Annie 1), `ida_e_volta` (Graves 1, Ahri 1), habilidades `proprio` sem raio para desenhar (Teemo 3, Shen 2, Poppy 2) falta de `alcance` de conjuração em aliado (Kayle R) e estruturas no mapa que o motor não tem (parede do Yasuo, terreno do Jarvan IV).
 - **Próximo passo:** Parte 1, a partir do cenário do boneco parado da prévia (Rodada 18, parte 2c).
 
 **Pontos de partida da Parte 1** (lidos em 29/11):
@@ -200,6 +200,22 @@ conferir na tela e desmarcar.
 | Ambessa | 3: duas áreas com um avanço entre elas | aberta | uma área só; virar duas `zonas` com `avanco` (ou `versoes`) |
 | Diana | 1: falta o arco que atinge no caminho | aberta | só o círculo de 185 no fim; falta a zona do arco |
 | Fizz | 3: o dano é onde ele cai, escolhido na reconjuração | aberta | `avanco` 400 sem `reconjurar`; a área tem de seguir o ponto de queda |
+| Vladimir | R: parece grande demais | aberta | medida do WR |
+| Kassadin | 1: projétil mirado no WR, não teleguiado | aberta | hoje `alvo`; virar `linha` (largura e velocidade do WR) |
+| Kassadin | R: a área é onde ele chega (centros coincidem) | aberta | `avanco` com a área deslocada; centrar a área no ponto de chegada |
+| Graves | 1: ida e volta, automática, em T | aberta | `linha` reta; lacuna `ida_e_volta` (causa geral, também Ahri 1) e o T como `zonas` |
+| Graves | R: cone que se abre no fim (ou antes, ao acertar) | aberta | `linha` só; falta a zona do cone |
+| Skarner | 1: mostrar alcance ao lançar a pedra | provavelmente resolvida pela 3a | o 1 tem `reconjurar` (o arremesso); a 3a desenha as versões com alcance; conferir |
+| Skarner | 3: muda de direção durante, atravessa paredes | aberta | `avanco_dirigivel` (causa geral) |
+| Skarner | R: trapézio, base maior no campeão | aberta | `zonas` de hoje viram `poligono` |
+| Aurora | R: raio da área e a borda que teleporta | aberta | lacuna `area_de_convergencia` |
+| Viego | 3: alcance do projétil que estende a névoa | aberta | `proprio` sem `alcance`; lacuna `nevoa_no_terreno` |
+| Jayce | campeão: falta o modo canhão | resolvida pela 3a | ficha com `formas` (Forma canhao); **vista na tela em 29/11**; desmarcar |
+| Gnar | campeão: falta o Mega Gnar | resolvida pela 3a | ficha com `formas`; a Fúria (`furia_genetica`) ainda é lacuna |
+| Ahri | R: alcance do projétil de dano | aberta | falta o raio dos projéteis da R; lacuna `reconjura_avanco` |
+| Akshan | 3: raio máximo do balanço | aberta | lacuna `balanco_no_terreno` |
+| Annie | 1: projétil mirado no WR, não teleguiado | aberta | igual ao Kassadin 1: `alvo` → `linha` |
+| Annie | R: falta o recast | aberta | `invocacao` sem comando; lacuna `comando_do_tibbers` |
 | Poppy | 2: raio da presença que para avanços; atordoa ~0,2 s depois | aberta | `proprio` sem raio nem efeito de interromper avanços: mecânica nova (o atraso de 0,2 s importa contra a cabeçada do Ornn na parede) |
 
 ## Lotes
