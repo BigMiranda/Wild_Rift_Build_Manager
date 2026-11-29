@@ -98,10 +98,10 @@ class ArenaTacticsTest {
         Arena.Input b = still(ArenaScenarios.champion("Darius", 1, 1500, 0, 50000, 0, 90));
         Result r = run(List.of(ornn, b), List.of(), 8);
         assertTrue(r.events.stream().anyMatch(e -> e.text.contains("devolveu o elemental")), r.events.toString());
-        // the scripted autopilot never recasts
+        // Rodada 18, parte 3: the scripted autopilot recasts too
         ornn.policy = new ScriptedPolicy(ornn.priority);
         Result s = run(List.of(ornn, still(ArenaScenarios.champion("Darius", 1, 1500, 0, 50000, 0, 90))), List.of(), 8);
-        assertTrue(s.events.stream().noneMatch(e -> e.text.contains("devolveu o elemental")));
+        assertTrue(s.events.stream().anyMatch(e -> e.text.contains("devolveu o elemental")), s.events.toString());
     }
 
     private static Result withSpells(double hp, double enemyHp) {

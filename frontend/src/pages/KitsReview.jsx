@@ -13,6 +13,40 @@ const TYPE = { fisico: ['Físico', 'var(--stat-ad)'], magico: ['Mágico', 'var(-
 const ranks = (v) => (Array.isArray(v) ? v.map((x) => +Number(x).toFixed(2)).join('/') : v == null ? '' : typeof v === 'number' ? +v.toFixed(2) : String(v));
 const pct = (v) => (Array.isArray(v) ? v.map((x) => +(x * 100).toFixed(1)).join('/') : +(Number(v) * 100).toFixed(1));
 const first = (v) => (Array.isArray(v) ? v[v.length - 1] : v);
+/** A distance of the sheet as a number (`global` and missing values are 0). */
+const num = (v) => { const x = first(v); return typeof x === 'number' ? x : 0; };
+
+// ------------------------------------------------------------------ recasts and forms
+
+/** The casts of an ability after the first: the sheet's versions, or what the engine does by itself (Ornn's elemental, a second dash). */
+export function recastVersions(a) {
+  const rec = a?.reconjurar;
+  if (!rec || typeof rec !== 'object') return [];
+  if (Array.isArray(rec.versoes) && rec.versoes.length) return rec.versoes;
+  if (a.forma === 'elemental') {
+    return [
+      { nome: 'Cabeçada (devolve o elemental)', forma: 'avanco', alcance: rec.cabecada ?? 200, velocidade: 1600 },
+      { nome: 'Elemental devolvido', forma: 'linha', alcance: rec.distancia ?? 1500, largura: a.largura, velocidade: rec.velocidade ?? 1250, dano: a.dano, efeitos: a.efeitos },
+    ];
+  }
+  const { reconjurar, ...again } = a;   // eslint-disable-line no-unused-vars
+  return [{ ...again, nome: `${a.nome} (2ª)` }];
+}
+
+/** The form the champion starts in (null = the base sheet). */
+const baseForm = (kit) => kit?.forma_inicial ?? null;
+/** The other forms of a champion (Jayce's cannon, Mega Gnar), in the sheet's order. */
+const otherForms = (kit) => Object.keys(kit?.formas ?? {}).filter((f) => f !== baseForm(kit));
+/** The abilities in a form: the base ones, with the form's own in their place (what the Arena reads). */
+function abilitiesIn(kit, form) {
+  const own = form ? kit?.formas?.[form]?.habilidades ?? {} : {};
+  return { ...kit?.habilidades, ...own };
+}
+/** The slot that switches from form `from` to form `to`, when an ability does it. */
+function switchSlot(kit, from, to) {
+  const abs = abilitiesIn(kit, from);
+  return SLOTS.find((s) => abs[s]?.troca_forma === to) ?? null;
+}
 
 /** The damage terms of a sheet, in the shop's words. */
 const RATIOS = [
@@ -125,11 +159,14 @@ const POINTED = ['alvo', 'linha', 'avanco', 'piscar', 'teleporte', 'invocacao', 
 /** The extent of an ability in game units, so the sketch fits it. */
 function reach(a, kit) {
   const zr = (a.zonas ?? []).map((z) => Math.max(first(z.raio) ?? 0, (z.centro ? 0.5 : 1) * (first(z.comprimento) ?? 0))).reduce((x, y) => Math.max(x, y), 0);
-  const range = first(a.alcance) ?? 0;
+  const range = num(a.alcance);
   const point = a.origem === 'ponto' || a.forma === 'campo' || a.forma === 'invocacao';
-  return Math.max(300, (point ? range : 0) + zr, POINTED.includes(a.forma) ? range : 0, zr, first(a.raio) ?? 0, first(a.aura?.raio) ?? 0,
+  return Math.max(300, (point ? range : 0) + zr, range, zr, first(a.raio) ?? 0, first(a.aura?.raio) ?? 0, num(a.invisivel?.camuflagem),
     a.forma === 'ataque' ? (kit.alcance ?? 175) + (first(a.alcance_extra) ?? 0) : 0, first(a.invoca?.raio_explosao) ?? 0);
 }
+
+/** Shapes whose drawing is the range itself: the others get a dashed ring at `alcance` (cast range on an ally, a point, a self area). */
+const RANGE_DRAWN = ['linha', 'cone', 'avanco', 'piscar', 'teleporte', 'empurrao', 'alvo', 'ataque'];
 
 /** A to-scale drawing of an ability: the caster (gold) on the left facing right, its range and its hit area. */
 export function ShapeSketch({ a, kit }) {
@@ -142,7 +179,7 @@ export function ShapeSketch({ a, kit }) {
   const cx = back + 40;
   const cy = half + 10;
   const body = kit.raio ?? 65;
-  const range = first(a.alcance) ?? 0;
+  const range = num(a.alcance);
   const point = a.origem === 'ponto' || a.forma === 'campo' || a.forma === 'invocacao';
   const ox = point ? cx + range : cx;
   const els = [];
@@ -176,6 +213,8 @@ export function ShapeSketch({ a, kit }) {
       break;
   }
   if (point && range) els.push(<line key="pt" className="kit-arrow dash" x1={cx} y1={cy} x2={ox} y2={cy} />);
+  if (range > 0 && !RANGE_DRAWN.includes(a.forma)) els.push(<circle key="rr" className="kit-range" cx={cx} cy={cy} r={range} />);
+  if (num(a.invisivel?.camuflagem) > 0) els.push(<circle key="cam" className="kit-range thin" cx={cx} cy={cy} r={num(a.invisivel.camuflagem)} />);
   if (zones) zones.forEach((z, i) => els.push(<Zone key={`z${i}`} z={z} ox={ox} oy={cy} i={i} />));
   if (!zones && a.forma === 'invocacao' && a.invoca) {
     const r = first(a.invoca.raio_explosao ?? a.invoca.alcance ?? a.invoca.raio) ?? 120;
@@ -203,26 +242,50 @@ const DUMMY = { name: 'Boneco de pano', health: 20000, armor: 60, magicResist: 6
 const PLAN = { focus: 'nearest', order: [], shared: true, switchBelow: 0.25, chainCc: false };
 
 /** Where the ragdoll stands: inside the range of what is shown (melee champions walk up anyway). */
-function distanceFor(kit, slots) {
-  const ranges = slots.map((s) => {
-    const a = kit.habilidades?.[s];
-    const r = first(a?.alcance) ?? 0;
+function distanceFor(kit, abilities) {
+  const ranges = abilities.map((a) => {
+    const r = num(a?.alcance);
     return r > 0 ? r * 0.8 : 300;
   });
   return Math.max(250, Math.min(700, (kit.alcance ?? 175) + 100, ...ranges));
 }
 
-/** Opens the arena: the champion (no items, minute 15) uses `slots` one after another on a still ragdoll, and attacks it. */
-function preview(champion, code, kit, slots, label) {
+/**
+ * Opens the arena: the champion (no items, minute 15) uses each step ({slot, form}) on a still ragdoll, one after
+ * another, attacking in between. An ability with a recast is asked again inside its window (once per version); a
+ * step of another form is preceded by the ability that switches to it (Jayce's R, Gnar's R).
+ */
+function preview(champion, code, kit, steps, label) {
   const at = 4400;
-  const gap = 2.5;
-  const actions = slots.map((s, i) => ({ fighter: 0, time: 0.6 + i * gap, type: 'ability', slot: s, target: 1 }));
+  const actions = [];
+  const used = [];
+  let time = 0.6;
+  let form = baseForm(kit);
+  const cast = (slot) => {
+    const a = abilitiesIn(kit, form)[slot];
+    if (!a) return;
+    actions.push({ fighter: 0, time, type: 'ability', slot, target: 1 });
+    used.push(a);
+    const versions = recastVersions(a);
+    const after = num(a.reconjurar?.apos);
+    // each recast order waits for its window to open (the arena keeps the order until then), so they come right after the cast
+    versions.forEach((v, i) => actions.push({ fighter: 0, time: time + 0.1 * (i + 1), type: 'recast', slot, target: 1 }));
+    time += 2.5 + versions.length * (after + 0.5) + (a.forma === 'elemental' ? 4 : 0) + num(a.conjuracao) + (a.forma === 'canal' ? num(a.duracao) : 0);
+    if (a.troca_forma) form = a.troca_forma;
+  };
+  for (const step of steps) {
+    if ((step.form ?? null) !== form) {
+      const sw = switchSlot(kit, form, step.form ?? null);
+      if (sw) cast(sw);
+    }
+    cast(step.slot);
+  }
   openInArena({
-    id: null, name: `Ficha · ${champion} · ${label}`, note: '', duration: Math.max(6, 2 + slots.length * gap + 2), actions, teams: [PLAN, PLAN],
+    id: null, name: `Ficha · ${champion} · ${label}`, note: '', duration: Math.max(6, time + 2), actions, teams: [PLAN, PLAN],
     fighters: [
       { team: 0, build: { name: `Ficha ${champion}`, unitCode: code, goldPerMin: 1000, xpPerMin: 650, steps: [] }, minute: 15, x: at, y: 0,
         target: 1, followTeam: true, autoAbilities: false, priority: [], brain: 'script', activations: {} },
-      { team: 1, dummy: { ...DUMMY }, x: at + distanceFor(kit, slots), y: 0, brain: 'script', autoAbilities: false, priority: [], activations: {}, followTeam: true },
+      { team: 1, dummy: { ...DUMMY }, x: at + distanceFor(kit, used), y: 0, brain: 'script', autoAbilities: false, priority: [], activations: {}, followTeam: true },
     ],
   });
 }
@@ -263,21 +326,55 @@ function CardHead({ slot, title, sub, right }) {
   );
 }
 
-function AbilityCard({ slot, a, kit, game, onPreview, mark }) {
-  const est = String(a.fontes ?? '').includes('EST');
-  const sub = [a.forma, a.origem === 'ponto' ? 'no ponto' : null, a.conjuracao ? `conjura ${ranks(a.conjuracao)} s` : null, a.atraso ? `atraso ${ranks(a.atraso)} s` : null]
-    .filter(Boolean).join(' · ');
+function Dims({ a }) {
   return (
-    <div className={`kit-card ${mark?.props.value?.revisar ? 'flagged' : ''}`}>
-      <CardHead slot={slot} title={a.nome} sub={sub} right={<span className="kit-cd" title={t('kits.col.cooldown')}>⟳ {ranks(a.recarga)} s</span>} />
+    <div className="kit-dims">
+      {['alcance', 'largura', 'raio', 'angulo', 'velocidade', 'duracao', 'intervalo', 'cargas'].filter((k) => a[k] != null)
+        .map((k) => <span key={k}>{k} <b>{first(a[k]) === 'global' ? `∞ (${t('kits.global')})` : ranks(a[k])}</b></span>)}
+    </div>
+  );
+}
+
+const subtitle = (a) => [a.forma, a.origem === 'ponto' ? 'no ponto' : null, a.conjuracao ? `conjura ${ranks(a.conjuracao)} s` : null, a.atraso ? `atraso ${ranks(a.atraso)} s` : null]
+  .filter(Boolean).join(' · ');
+
+/** The casts after the first (the sheet's `reconjurar`): each version drawn to scale, with its window. */
+function RecastBlock({ a, kit }) {
+  const versions = recastVersions(a);
+  if (!versions.length) return null;
+  const rec = a.reconjurar;
+  const when = [rec.apos != null ? t('kits.recast.from', { s: ranks(rec.apos) }) : null, rec.janela != null ? t('kits.recast.window', { s: ranks(rec.janela) }) : null,
+    rec.se_acertou ? t('kits.recast.ifHit') : null].filter(Boolean).join(' · ');
+  return (
+    <div className="kit-recasts">
+      <div className="kit-recast-head">↻ {t('kits.recast')} <span className="muted small">{when}</span></div>
+      {versions.map((v, i) => (
+        <div key={i} className="kit-recast">
+          <div className="kit-recast-title"><b>{i + 2}ª · {v.nome ?? a.nome}</b> <span className="muted small">{subtitle(v)}</span></div>
+          <ShapeSketch a={v} kit={kit} />
+          <Dims a={v} />
+          <Damage d={v.dano} />
+          <EffectTags e={v.efeitos} />
+          <SelfTags a={v} />
+          {v.nota && <div className="kit-note">{v.nota}</div>}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function AbilityCard({ slot, a, kit, game, onPreview, mark, form }) {
+  const est = String(a.fontes ?? '').includes('EST');
+  return (
+    <div className={`kit-card ${mark?.props.value?.revisar ? 'flagged' : ''} ${form ? 'form' : ''}`}>
+      <CardHead slot={slot} title={a.nome} sub={[form ? `${t('kits.form')} ${form}` : null, subtitle(a)].filter(Boolean).join(' · ')}
+        right={<span className="kit-cd" title={t('kits.col.cooldown')}>⟳ {ranks(a.recarga)} s</span>} />
       <ShapeSketch a={a} kit={kit} />
-      <div className="kit-dims">
-        {['alcance', 'largura', 'raio', 'angulo', 'velocidade', 'duracao', 'intervalo', 'cargas'].filter((k) => a[k] != null)
-          .map((k) => <span key={k}>{k} <b>{ranks(a[k])}</b></span>)}
-      </div>
+      <Dims a={a} />
       <Damage d={a.dano} />
       <EffectTags e={a.efeitos} />
       <SelfTags a={a} />
+      <RecastBlock a={a} kit={kit} />
       {a.nota && <div className="kit-note">{a.nota}</div>}
       <div className="kit-src">{est && <span className="kit-tag est">EST</span>} {a.fontes}</div>
       {game && <details className="kit-game"><summary>{t('kits.gameText')}</summary>{game.texto}</details>}
@@ -382,7 +479,13 @@ function Detail({ row, code, mark, onMark }) {
     if (code) api.get(`/api/champions/${code}`).then(setGame).catch(() => setGame(null));
   }, [code]);
   const kit = row.kit;
-  const have = SLOTS.filter((s) => kit.habilidades?.[s]);
+  const base = baseForm(kit);
+  const baseAbilities = abilitiesIn(kit, base);
+  const have = SLOTS.filter((s) => baseAbilities[s]);
+  const forms = otherForms(kit);
+  /** Every step of the whole kit: the base form's abilities, then each other form's own ones. */
+  const whole = [...have.map((s) => ({ slot: s, form: base })),
+    ...forms.flatMap((f) => SLOTS.filter((s) => kit.formas[f].habilidades?.[s]).map((s) => ({ slot: s, form: f })))];
   return (
     <div className="kit-detail" ref={ref}>
       <div className="kit-detail-head">
@@ -398,16 +501,16 @@ function Detail({ row, code, mark, onMark }) {
             onChange={(v) => onMark({ ...mark, revisar: v.revisar, nota: v.nota })} />
         </div>
         <div className="kit-detail-actions">
-          <button className="kit-play big" onClick={() => preview(row.champion, code, kit, have, t('kits.preview.all'))} disabled={!code}>▶ {t('kits.preview.all')}</button>
+          <button className="kit-play big" onClick={() => preview(row.champion, code, kit, whole, t('kits.preview.all'))} disabled={!code}>▶ {t('kits.preview.all')}</button>
           <span className="muted small">{t('kits.preview.hint')}</span>
         </div>
       </div>
       <div className="kit-cards">
         <PassiveCard row={row} game={game?.passiva} mark={markOf('P')} />
         <AttackCard kit={kit} onPreview={() => preview(row.champion, code, kit, [], t('kits.attack'))} mark={markOf('AA')} />
-        {SLOTS.map((s, i) => (kit.habilidades?.[s]
-          ? <AbilityCard key={s} slot={s} a={kit.habilidades[s]} kit={kit} game={game?.habilidades?.[i]} mark={markOf(s)}
-              onPreview={() => preview(row.champion, code, kit, [s], `${s} · ${kit.habilidades[s].nome}`)} />
+        {SLOTS.map((s, i) => (baseAbilities[s]
+          ? <AbilityCard key={s} slot={s} a={baseAbilities[s]} kit={kit} game={game?.habilidades?.[i]} mark={markOf(s)}
+              onPreview={() => preview(row.champion, code, kit, [{ slot: s, form: base }], `${s} · ${baseAbilities[s].nome}`)} />
           : (
             <div key={s} className={`kit-card missing ${mark?.habilidades?.[s]?.revisar ? 'flagged' : ''}`}>
               <CardHead slot={s} title={game?.habilidades?.[i]?.nome ?? '—'} sub={t('kits.missing')} />
@@ -416,6 +519,29 @@ function Detail({ row, code, mark, onMark }) {
             </div>
           )))}
       </div>
+      {forms.map((f) => {
+        const own = kit.formas[f].habilidades ?? {};
+        const slots = SLOTS.filter((s) => own[s]);
+        const status = kit.formas[f].status ?? {};
+        return (
+          <div key={f} className="kit-form">
+            <div className="kit-form-head">
+              <b>{t('kits.form')} {f}</b>
+              <span className="muted small">{t('kits.form.hint')}{switchSlot(kit, base, f) ? ` · ${t('kits.form.via', { s: switchSlot(kit, base, f) })}` : ''}</span>
+              {Object.keys(status).length > 0 && <div className="kit-tags">{Object.entries(status).map(([k, v]) => <span key={k} className="kit-tag self">{k} +{ranks(v)}</span>)}</div>}
+              <button className="kit-play" onClick={() => preview(row.champion, code, kit, slots.map((s) => ({ slot: s, form: f })), `${t('kits.form')} ${f}`)} disabled={!code}>
+                ▶ {t('kits.preview.form')}
+              </button>
+            </div>
+            <div className="kit-cards">
+              {slots.map((s) => (
+                <AbilityCard key={s} slot={s} a={own[s]} kit={kit} form={f} game={game?.habilidades?.[SLOTS.indexOf(s)]} mark={markOf(`${f}:${s}`)}
+                  onPreview={() => preview(row.champion, code, kit, [{ slot: s, form: f }], `${s} · ${own[s].nome}`)} />
+              ))}
+            </div>
+          </div>
+        );
+      })}
       <Duel champion={row.champion} />
     </div>
   );
