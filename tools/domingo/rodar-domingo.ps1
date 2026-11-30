@@ -1,9 +1,9 @@
-# rodar-domingo.ps1 - roda a fila de prompts (docs/prompts/fila-domingo.md) aos domingos, das 6:00 ao limite.
+# rodar-domingo.ps1 - roda a fila de prompts (docs/prompts/fila-domingo.md) quando o PC liga no domingo, ate o limite.
 # Uso: powershell -NoProfile -ExecutionPolicy Bypass -File tools\domingo\rodar-domingo.ps1 -Repo "C:\...\Wild_Rift_Build_Manager"
-# Opcoes: -Inicio "06:00" -Fim "12:59" -Push (envia os commits ao GitHub no fim) -Forcar (ignora dia e horario, para testar)
+# Opcoes: -Inicio "00:00" -Fim "12:59" -Push (envia os commits ao GitHub no fim) -Forcar (ignora dia e horario, para testar)
 param(
   [Parameter(Mandatory = $true)][string]$Repo,
-  [string]$Inicio = "06:00",
+  [string]$Inicio = "00:00",
   [string]$Fim = "12:59",
   [switch]$Push,
   [switch]$Forcar
@@ -23,7 +23,7 @@ if (-not $Forcar) {
 Set-Location $Repo
 New-Item -ItemType Directory -Force (Join-Path $Repo "data\domingo") | Out-Null
 
-# Trava: uma execucao por domingo (a tarefa tem dois gatilhos: 6:00 e ao entrar no Windows).
+# Trava: nao roda duas vezes ao mesmo tempo (entrar no Windows de novo no mesmo domingo retoma a fila).
 $trava = Join-Path $Repo ("data\domingo\" + $hoje.ToString("yyyy-MM-dd") + ".lock")
 if ((Test-Path $trava) -and -not $Forcar) {
   $pidAnterior = Get-Content $trava -ErrorAction SilentlyContinue
@@ -50,6 +50,7 @@ $argumentos = @(
 "[$(Get-Date -Format s)] inicio; limite $Fim" | Out-File -Append -Encoding utf8 $log
 $proc = Start-Process -FilePath $claude -ArgumentList $argumentos -WorkingDirectory $Repo -NoNewWindow -PassThru `
   -RedirectStandardOutput "$log.saida.txt" -RedirectStandardError "$log.erros.txt"
+$null = $proc.Handle   # guarda o handle para o ExitCode ficar disponivel no fim
 $proc.Id | Out-File -Encoding ascii $trava
 
 $segundos = [int][Math]::Max(1, ($lim - (Get-Date)).TotalSeconds)
@@ -59,6 +60,10 @@ if (-not $terminou) {
   & taskkill /PID $proc.Id /T /F | Out-Null
 }
 "[$(Get-Date -Format s)] fim; codigo $($proc.ExitCode)" | Out-File -Append -Encoding utf8 $log
+$saida = (Get-Content "$log.saida.txt", "$log.erros.txt" -Raw -ErrorAction SilentlyContinue) -join "`n"
+if ($saida -match "API Error: 401|Failed to authenticate") {
+  "[$(Get-Date -Format s)] ERRO: falha de autenticacao do claude. Abra um terminal, rode 'claude' e faca /login." | Out-File -Append -Encoding utf8 $log
+}
 
 if ($Push) {
   $ramo = (git rev-parse --abbrev-ref HEAD).Trim()

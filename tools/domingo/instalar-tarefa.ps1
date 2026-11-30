@@ -10,12 +10,12 @@ if ($Push) { $extra = " -Push" }
 $arg = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$script`" -Repo `"$repo`" -Fim `"$Fim`"$extra"
 
 $acao = New-ScheduledTaskAction -Execute "powershell.exe" -Argument $arg -WorkingDirectory $repo
-$aos6 = New-ScheduledTaskTrigger -Weekly -DaysOfWeek Sunday -At 6:00am
+# Um gatilho so: ao entrar no Windows. O script roda apenas aos domingos, se faltar mais de 25 min para o limite.
 $aoEntrar = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME
-$conf = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries `
+$conf = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries `
   -ExecutionTimeLimit (New-TimeSpan -Hours 8) -MultipleInstances IgnoreNew
 
-Register-ScheduledTask -TaskName "WR domingo" -Action $acao -Trigger $aos6, $aoEntrar -Settings $conf `
-  -Description "Roda a fila docs/prompts/fila-domingo.md aos domingos, das 6:00 ate $Fim" -Force | Out-Null
+Register-ScheduledTask -TaskName "WR domingo" -Action $acao -Trigger $aoEntrar -Settings $conf `
+  -Description "Ao entrar no Windows no domingo, roda a fila docs/prompts/fila-domingo.md ate $Fim" -Force | Out-Null
 Write-Host "Tarefa 'WR domingo' registrada para $repo (limite $Fim). Teste agora com:"
 Write-Host "  powershell -File `"$script`" -Repo `"$repo`" -Forcar -Fim (Get-Date).AddMinutes(30).ToString('HH:mm')"
