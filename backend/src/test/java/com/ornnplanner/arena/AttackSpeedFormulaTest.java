@@ -48,6 +48,14 @@ class AttackSpeedFormulaTest {
     }
 
     @Test
+    void kaisaWithARecurveBowMatchesThePanel() {
+        // Rodada 21.a (USU 24/11/2026, prints 03 and 04): Kai'Sa level 15 without items 0,95; with a Recurve Bow (+20%)
+        // 1,08 = 0,95 + 0,644 x 0,20 (the old base x (1 + bonus) gave 1,14)
+        assertEquals(0.95, at("Kai'Sa", 15).attackSpeed(0), 0.005);
+        assertEquals(1.08, at("Kai'Sa", 15).attackSpeed(20), 0.005);
+    }
+
+    @Test
     void levelCurveIsThePatchNotes() {
         assertEquals(0, FighterBuilder.attackSpeedGrowth(1), 1e-12);
         assertEquals(0.74, FighterBuilder.attackSpeedGrowth(2), 1e-12);      // 1 -> 2 gives 74% of "per level"

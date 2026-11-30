@@ -85,8 +85,27 @@ como status próprio e passou sem desconto.
 erosão e as regras do Barão. **Golden:** muda onde há Barão (o ciclo, a erosão, o olhar) e nas lutas com os 7
 campeões corrigidos ou com Inabalável; regravar com `-Darena.golden.write=true` quando os testes rodarem.
 
-**Perguntas ao usuário:**
+**Perguntas ao usuário (Parte 1):**
 - O minuto da partida dos prints `01` e `02` (ou dois prints da Mão em minutos diferentes), para separar base e
   crescimento da Mão e do DdA do Barão.
 - Onde estão os prints do Treino de 10/10/2026 (status de nível 1 e 15), se ainda existirem.
 - As resistências da Mão (+19/+18) são mesmo do Barão?
+
+## Parte 2: velocidade de ataque, a fórmula confirmada (✅, testes não rodados)
+
+**Medida** (prints `03` e `04`): Kai'Sa nível 15 sem itens **0,95**; com um Arco Recurvo (+20%) **1,08**. A fórmula do PC
+dá 0,95 + 0,644 × 0,20 = 1,079 ✓; a antiga, 0,95 × 1,2 = 1,14 ✗.
+
+**Já estava aplicada:** a Rodada 19 (commit `20c208f`, `docs/rodada-19.md`) trocou a fórmula em todo lugar que soma
+velocidade de ataque de campeão: `Arena.Input.attackSpeed` = base do nível + `multiplicador` × bônus, com a base do nível
+pela curva do patch (`FighterBuilder.attackSpeedGrowth`) e o `multiplicador` de `campeoes_7_3f.yml`. A Arena, a partida
+(`MatchService`), a Efetividade, o Atlas e a calculadora passam todos por ela; o planejador só soma o bônus (%), não a
+velocidade total. Bonecos e lutadores montados à mão continuam com base × (1 + bônus), de propósito. O prompt, escrito
+contra uma leitura antiga, pedia a troca: nada a mudar no código.
+
+- 🎯 `AttackSpeedFormulaTest.kaisaWithARecurveBowMatchesThePanel`: 0,95 e 1,08 (±0,005), ao lado do Ornn com cinco Arcos
+  (1,36 / 1,46) da Rodada 19.
+- **O Atlas Ornn × Rumble** (a pendência da Rodada 19, crítico e velocidade de ataque valorizados demais) já foi medido
+  de novo na Rodada 19, depois da fórmula. Medir outra vez agora é uma rodada longa do Atlas: fica para quando os testes
+  rodarem no fim da 21.a (as Partes 1 e 3 a 4 mudam o Barão, as bases e o ataque no caminho, que o Atlas não usa; a
+  base do Ornn, sim: −4 / −3 de Armadura / RM no nível 15).

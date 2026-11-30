@@ -14,7 +14,7 @@ O usuário pode reordenar, pausar (`aguardando o usuário`) ou acrescentar linha
 | # | prompt | anexos que precisam existir | depende de | status |
 |---|---|---|---|---|
 | 1 | `prompt-patch-7-3g-e-impacto.md` | — | — | pendente |
-| 2 | `prompt-rodada-21a-medidas-do-jogo.md` | `capturas/medidas-2026-11-24/`, `docs/conferir-status.md` | — | em andamento (início: 2026-11-30, com o usuário; Parte 1 feita) |
+| 2 | `prompt-rodada-21a-medidas-do-jogo.md` | `capturas/medidas-2026-11-24/`, `docs/conferir-status.md` | — | em andamento (início: 2026-11-30, com o usuário; Partes 1 e 2 feitas) |
 | 3 | `prompt-rodada-21d-revisao-das-fichas.md` — **só a Parte 1 e o item 1 da Parte 2** (prova de vida e causas gerais) | — | 2 | pendente |
 | 4 | `prompt-rodada-21b-criterios-aprendidos.md` | — | 2 | pendente |
 | 5 | `prompt-rodada-21c-estacao-de-campanhas.md` — o código e o doc; repositório, chaves e credenciais ficam para o usuário | — | — | pendente |
