@@ -1,0 +1,92 @@
+# Rodada 21.a: medidas do jogo (Barão, torres, Frágil, velocidade de ataque, placas e buffs)
+
+Prompt `docs/prompts/prompt-rodada-21a-medidas-do-jogo.md`, a partir do `main` em adf4186 (30/11/2026), com o usuário
+presente: cada parte para e espera a aprovação; os testes são escritos, mas só rodam no fim da rodada (pedido do usuário).
+Anexo: `capturas/medidas-2026-11-24/` (prints `00a` a `22`, todos presentes).
+
+## Parte 1: Barão, Inabalável e as bases sem a runa (✅, testes não rodados)
+
+**Barão** (`objetivos_7_3d.yml`, `Arena.objectiveStep` / `baronAbility` / `baronAt` / `erode`):
+
+- **Ciclo:** 3 básicos e 1 especial, rodízio `pulso → projéteis → pulso → lasers` (`ciclo.rodizio`); velocidade de ataque
+  1,0. Formas novas dos especiais: `fosso` (todos os campeões no fosso, dos dois lados, sem desvio), `alvo` (`golpes`
+  um após o outro, com `intervalo`, enquanto o alvo fica no fosso) e `leque` (`feixes` finos do Barão em leque na
+  direção do alvo, `angulo` entre eles, `largura`, `alcance`; cada feixe acerta cada campeão uma vez).
+- **Danos** (crus, ajustados à Lillia nível 15, Armadura 99, RM 54, erosão zero):
+
+| golpe | medido | cru no seed | volta |
+|---|---|---|---|
+| básico (físico) | 249 | DdA 276 + 22 × min/2 = 496 a 20:00 | 249,2 |
+| laser (mágico) | 276 cada | 425 | 276,0 |
+| pulso (mágico) | 83 | 128 | 83,1 |
+| projéteis (mágico) | 137, 98, 97 (média 110,7) | 170 cada | 110,4 |
+
+  - **Suposição:** o minuto da medida é **20:00** (`minuto_medida`, EST): o Treino não mostra o minuto. O DdA guarda o
+    crescimento da RPN e passa pelo medido a 20:00. Os especiais ficam fixos (sem crescimento) até haver medidas em
+    dois minutos.
+  - Os projéteis não fecham com um valor só (137 → 98 → 97, com a erosão subindo 0, 1, 2: a erosão explica ~1, não 39).
+    Hipóteses registradas: o 1º maior por regra, ou dano pela distância do Barão. Usada a média.
+  - Ângulo (20°), largura (60) e intervalo dos projéteis (0,4 s): EST pelo print `00c`.
+- **Olhar do Barão:** área (todos no fosso, dos dois times), acaba ao sair: lentidão de 30% (`gazeSlow`, renovada a
+  cada passo) e 80% menos dano contra o Barão (`deal`, só quando o alvo é o Barão; antes valia contra qualquer objetivo).
+- **Erosão** (substitui a `corrosao` de 3 por golpe, 5 s, máx. 50): cada campeão no fosso com o Barão em combate
+  (`fightingUntil`: até meio segundo depois do próximo ataque) ganha **1 acúmulo por segundo**, 0,5 de Armadura e RM
+  cada, até 100; **dura 7 s desde o último e zera de uma vez**. O modelo detalhado do usuário (básicos alternados, pulso,
+  lasers e projéteis por acerto) ficou como comentário no seed.
+- **O veneno** da wiki (15 a cada 0,5 s) não aparece em nenhuma das medidas da Lillia: **saiu** (suposição).
+- **Mão do Barão** (`mao_do_barao.status`): DdA +42, PdH +82 (cru: +107 na ficha da Lillia, com os 30% do Capuz da Morte
+  de Rabadon), Armadura +19, RM +18, medidos no minuto `20` (EST, o mesmo do Barão); crescimento por minuto EST (DdA 2,
+  PdH 3, resistências 0). Fonte: "Mão do Barão (USU, minuto ?)". Uma só regra para o planejador e a luta,
+  `ObjectiveRules.baronHand` (o `objectives.js` espelha). **Aberto:** o seed antigo não tinha resistências na Mão; os +19
+  / +18 da Lillia são a diferença entre os prints `01` e `02`, atribuídos à Mão (não há outra fonte no print).
+
+**A ordem da erosão:** base + adicionais (com a Forja) − erosão, e depois os % do total (Inabalável). O resolvedor do
+planejador é linear nas adicionais fixas, então a derivada de cada total por um ponto de adicional fixa sai exata dos
+mesmos passos: `StatSnapshot.flatScale` (`TimelineEngine.Resolver.resolve`), `(1 + F)(1 + dB) + dT`, com F a Forja, B a soma
+dos % das adicionais e T a dos % do total. A luta corta `0,5 × acúmulos × flatScale` (`Fighter.flatScale`, vindo da
+ficha); o planejador, pelo seletor de objetivos (**"Erosão do Barão (acúmulos)"**, `Objectives.erosion`, a parte
+`erosion` do `ObjectiveRules.parts`, com o `flatScale` do ponto). O ponto do planejador manda o `flatScale` de Armadura
+e RM no JSON, para o espelho do frontend.
+
+- **Ornn:** a Forja no nível 15 é 22%: −50 × 1,22 = **−61** (a medida com itens deu −61, sem itens −60). Fecha.
+
+**Inabalável = % do total** (`runas_7_3f.yml`, `escopo: total`): lê o total depois da Forja e não é amplificado por ela
+(como o Manto da Aurora). O teste do Soldado v1 de 08/10 (711 / 465 com 2 inimigos) continua dentro de ±2: 7% de 666 /
+436 = 712,6 / 466,5 (era 7% das adicionais, amplificado pela Forja).
+
+**Bases sem a runa** (`campeoes_7_3f.yml`): o seed veio da Coleção / Treino com a página padrão; o Inabalável não aparece
+como status próprio e passou sem desconto.
+
+| campeão | antes nv1 · nv15 | depois | fonte |
+|---|---|---|---|
+| Ornn | 48/42 · 120/71 | 46/40 · 116/68 | medido (USU 27/11, prints `21` e `22`) |
+| K'Sante | 48/42 · 113/71 | 46/40 · 109/68 | medido (USU 27/11) |
+| Aatrox | 48/38 · 120/66 | 46/36 · 116/64 | conta (página padrão com Inabalável) |
+| Mordekaiser | 48/42 · 106/71 | 46/40 · 102/68 | conta |
+| Ryze | 38/42 · 110/71 | 36/40 · 106/68 | conta |
+| Skarner | 48/42 · 113/71 | 46/40 · 109/68 | conta |
+| Urgot | 48/42 · 120/71 | 46/40 · 116/68 | conta |
+
+- "Conta" = o maior inteiro x com ⌈x × 1,03⌉ = o valor do seed; fecha com os dois medidos.
+- `inabalavel_na_colecao`: `sim` nos 7, `nao` na Akali, `desconhecido` nos 114 que a conta permite (os 21 descartados
+  ficam sem o campo). A tela do campeão mostra "Armadura/RM base podem estar 3% altas" nos `desconhecido`.
+- `docs/conferir-status.md` (já no repositório) é a tabela para o usuário marcar Sim/Não; **`tools/inabalavel_status.py`**
+  aplica (`--seco` mostra, `--sem-testes` pula os testes; um `sim` já aplicado não é descontado de novo). Conferido a seco:
+  Blitzcrank "Sim" → 43/36 · 113/64, igual à tabela.
+- **Os prints originais** (commit `1ddef5d`, 10/10/2026) não estão na máquina: `capturas/` só tem a loja, as runas e o mapa.
+  Seguiu com a tabela do usuário (pergunta abaixo).
+- **AH 5/10 e VdM 548 do print do Ornn:** não mexidos; batem com o cabeçalho do seed (o AH é a Transcendência, já
+  descontada; a VdM no Treino perto da fonte tem um bônus grande).
+- **Aberto:** no nível 14 o Ornn mediu 113 de Armadura; a interpolação linear de 46 a 116 dá 111. O teste da torre pode
+  ter tido outra fonte de Armadura; registrado, sem mudar a interpolação.
+
+**Testes** (escritos, não rodados): `BaronMeasuresTest` (Inabalável % do total; K'Sante 61/19 e 262/230, Ornn 56/8 com
+100 acúmulos; os danos do Barão na Lillia; a Mão contra os prints), `ObjectivesParityTest` + fixture com um caso de
+erosão e as regras do Barão. **Golden:** muda onde há Barão (o ciclo, a erosão, o olhar) e nas lutas com os 7
+campeões corrigidos ou com Inabalável; regravar com `-Darena.golden.write=true` quando os testes rodarem.
+
+**Perguntas ao usuário:**
+- O minuto da partida dos prints `01` e `02` (ou dois prints da Mão em minutos diferentes), para separar base e
+  crescimento da Mão e do DdA do Barão.
+- Onde estão os prints do Treino de 10/10/2026 (status de nível 1 e 15), se ainda existirem.
+- As resistências da Mão (+19/+18) são mesmo do Barão?

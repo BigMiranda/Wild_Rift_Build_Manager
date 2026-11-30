@@ -12,9 +12,10 @@ export const ELEMENTS = ['oceano', 'montanha', 'infernal'];
 export const TRADE = 10;
 export const LOST = 0.5;
 
-export const emptyObjectives = () => ({ dragons: {}, soul: null, elder: false, baron: false });
+export const emptyObjectives = () => ({ dragons: {}, soul: null, elder: false, baron: false, erosion: 0 });
 
-export const hasObjectives = (o) => Boolean(o && (Object.values(o.dragons ?? {}).some((n) => n > 0) || o.soul || o.elder || o.baron));
+export const hasObjectives = (o) => Boolean(o && (Object.values(o.dragons ?? {}).some((n) => n > 0) || o.soul || o.elder || o.baron
+  || o.erosion > 0));
 
 /** In Wild Rift a match has one drake of each element at most (3 in all, no repeats): any saved stack above 1 is 1. */
 export const taken = (stacks) => Math.min(1, Math.max(0, Number(stacks) || 0));
@@ -48,7 +49,7 @@ export function dragonDelta(element, stacks, total) {
  * drakes by element, the soul, the Elder, Baron. `total` / `base` are the stats before the objectives (the soul reads
  * the bonus stats). `fight` = { kind: dano | dano_verdadeiro | cura, value, seconds, each, times } in TRADE seconds.
  */
-export function objectiveParts(objectives, rules, minute, total, base) {
+export function objectiveParts(objectives, rules, minute, total, base, flatScale) {
   const parts = [];
   if (!hasObjectives(objectives) || !rules) return parts;
   const t = (k) => total?.[k] ?? 0;
@@ -92,13 +93,33 @@ export function objectiveParts(objectives, rules, minute, total, base) {
     parts.push({ source: 'elder', stacks: null, delta: {}, estimate: false, fight: { kind: 'dano_verdadeiro', each, times, value: each * times, seconds: TRADE } });
   }
   if (objectives.baron && rules.mao_do_barao) {
-    const g = rules.mao_do_barao.dda_pdh_por_min ?? {};
-    parts.push({
-      source: 'baron', stacks: null, estimate: true, fight: null,
-      delta: { 'Attack Damage': num(g.base_dda) + num(g.dda) * minute, 'Ability Power': num(g.base_pdh) + num(g.pdh) * minute },
-    });
+    parts.push({ source: 'baron', stacks: null, estimate: true, fight: null, delta: baronHand(rules, minute) });
+  }
+  const erosion = Math.max(0, Math.floor(Number(objectives.erosion) || 0));
+  if (erosion > 0) {
+    const e = rules.barao?.erosao ?? {};
+    const stacks = Math.min(erosion, e.max ?? 100);
+    const cut = (e.por_acumulo ?? 0.5) * stacks;
+    const delta = {};
+    ['Armor', 'Magic Resistance'].forEach((k) => { delta[k] = -cut * (flatScale?.[k] ?? 1); });
+    parts.push({ source: 'erosion', stacks, estimate: false, fight: null, delta });
   }
   return parts;
+}
+
+/**
+ * The Hand of Baron's stats at a minute (ObjectiveRules.baronHand, Rodada 21.a): the value measured at
+ * `status.medida.minuto` (an estimate: the print has no minute) plus `status.por_min` a minute from there, never below 0.
+ */
+export function baronHand(rules, minute) {
+  const s = rules?.mao_do_barao?.status ?? {};
+  const at = s.medida ?? {};
+  const grow = s.por_min ?? {};
+  const out = {};
+  [['dda', 'Attack Damage'], ['pdh', 'Ability Power'], ['armadura', 'Armor'], ['rm', 'Magic Resistance']].forEach(([k, stat]) => {
+    if (at[k] != null) out[stat] = Math.max(0, num(at[k]) + num(grow[k]) * (minute - num(at.minuto)));
+  });
+  return out;
 }
 
 /** Every part's stats summed: stat -> amount. */

@@ -788,6 +788,12 @@ public final class Model {
     public static class StatSnapshot {
         public int level;
         public double forgePct;
+        /**
+         * Rodada 21.a: how much one point of flat bonus moves each total (the Living Forge amplifies it, the % of the
+         * total multiply it): a fixed cut that comes before them, like Baron's erosion, is cut x this.
+         */
+        @JsonIgnore
+        public Map<String, Double> flatScale = new LinkedHashMap<>();
         public Map<String, Double> base = new LinkedHashMap<>();
         public Map<String, Double> itemFlat = new LinkedHashMap<>();
         public Map<String, Double> itemPassives = new LinkedHashMap<>();
@@ -899,6 +905,9 @@ public final class Model {
         public Map<String, Double> base = new LinkedHashMap<>();
         public Map<String, Double> forge = new LinkedHashMap<>();
         public double forgePct;
+        /** See {@link StatSnapshot#flatScale}: Armor and MR only (Baron's erosion; the frontend's mirror reads it). */
+        @JsonInclude(JsonInclude.Include.NON_EMPTY)
+        public Map<String, Double> flatScale = new LinkedHashMap<>();
         public List<ItemContribution> contributions = new ArrayList<>();
         /** Estimated slow put on the enemies at this point (lentidao_<patch>.yml), null when not worked out. */
         @JsonInclude(JsonInclude.Include.NON_NULL)

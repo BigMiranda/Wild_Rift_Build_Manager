@@ -63,9 +63,11 @@ public final class ObjectiveRules {
         public String soul;
         public boolean elder;
         public boolean baron;
+        /** Rodada 21.a: stacks of Baron's erosion on the champion (0 = none), the planner's reading in the pit. */
+        public int erosion;
 
         public boolean any() {
-            return dragons.values().stream().anyMatch(n -> n != null && n > 0) || soul != null || elder || baron;
+            return dragons.values().stream().anyMatch(n -> n != null && n > 0) || soul != null || elder || baron || erosion > 0;
         }
     }
 
@@ -115,8 +117,17 @@ public final class ObjectiveRules {
      * Each source of the objectives at a minute: {@code total} and {@code base} are the stats before them (the bonus
      * stats a soul reads are total minus base). {@code rules} is the "objetivos" section of the seed.
      */
-    @SuppressWarnings("unchecked")
     public static List<Part> parts(Objectives o, Map<String, Object> rules, double minute, Map<String, Double> total, Map<String, Double> base) {
+        return parts(o, rules, minute, total, base, null);
+    }
+
+    /**
+     * The same, with the point's {@code flatScale} (how much a point of flat bonus moves each total: the Living Forge
+     * and the % of the total, see {@code TimelineEngine}), which Baron's erosion goes through; null = 1.
+     */
+    @SuppressWarnings("unchecked")
+    public static List<Part> parts(Objectives o, Map<String, Object> rules, double minute, Map<String, Double> total,
+                                   Map<String, Double> base, Map<String, Double> flatScale) {
         List<Part> out = new ArrayList<>();
         if (o == null || rules == null || !o.any()) {
             return out;
@@ -200,13 +211,43 @@ public final class ObjectiveRules {
             out.add(p);
         }
         if (o.baron) {
-            Map<String, Object> g = map(map(rules.get("mao_do_barao")).get("dda_pdh_por_min"));
             Part p = new Part();
             p.source = "baron";
             p.estimate = true;
-            p.delta.put("Attack Damage", num(g.get("base_dda")) + num(g.get("dda")) * minute);
-            p.delta.put("Ability Power", num(g.get("base_pdh")) + num(g.get("pdh")) * minute);
+            p.delta.putAll(baronHand(rules, minute));
             out.add(p);
+        }
+        if (o.erosion > 0) {
+            Map<String, Object> e = map(map(rules.get("barao")).get("erosao"));
+            int stacks = Math.min(o.erosion, (int) (e.get("max") == null ? 100 : num(e.get("max"))));
+            double cut = (e.get("por_acumulo") == null ? 0.5 : num(e.get("por_acumulo"))) * stacks;
+            Part p = new Part();
+            p.source = "erosion";
+            p.stacks = stacks;
+            for (String s : List.of("Armor", "Magic Resistance")) {
+                p.delta.put(s, -cut * (flatScale == null ? 1 : flatScale.getOrDefault(s, 1.0)));
+            }
+            out.add(p);
+        }
+        return out;
+    }
+
+    /**
+     * The Hand of Baron's stats at a minute (Rodada 21.a): the value measured at {@code status.medida.minuto} (the minute
+     * is an estimate: the print does not show it) plus {@code status.por_min} a minute from there, never below zero.
+     * {@code rules} is the "objetivos" section of the seed.
+     */
+    public static Map<String, Double> baronHand(Map<String, Object> rules, double minute) {
+        Map<String, Object> s = map(map(rules.get("mao_do_barao")).get("status"));
+        Map<String, Object> at = map(s.get("medida"));
+        Map<String, Object> grow = map(s.get("por_min"));
+        double from = num(at.get("minuto"));
+        Map<String, Double> out = new LinkedHashMap<>();
+        String[][] keys = {{"dda", "Attack Damage"}, {"pdh", "Ability Power"}, {"armadura", "Armor"}, {"rm", "Magic Resistance"}};
+        for (String[] k : keys) {
+            if (at.get(k[0]) != null) {
+                out.put(k[1], Math.max(0, num(at.get(k[0])) + num(grow.get(k[0])) * (minute - from)));
+            }
         }
         return out;
     }
@@ -225,7 +266,7 @@ public final class ObjectiveRules {
      * like a rune, its gold by the stat prices) and the parts with their fight effects.
      */
     public static void apply(Model.MinutePoint p, Objectives o, Map<String, Object> rules, Map<String, Double> prices) {
-        List<Part> parts = parts(o, rules, p.minute, p.total, p.base);
+        List<Part> parts = parts(o, rules, p.minute, p.total, p.base, p.flatScale);
         if (parts.isEmpty()) {
             return;
         }

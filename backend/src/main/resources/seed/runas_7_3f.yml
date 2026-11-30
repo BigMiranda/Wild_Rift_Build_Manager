@@ -372,8 +372,12 @@ runas:
       Recebe 3% de Armadura e Resistência Mágica. A cada 1 Campeão(ões) inimigo(s) próximo(s), recebe 2% de Armadura
       e Resistência Mágica adicionais. Se o número máximo de Campeões inimigos estiver próximo (máx.: 3), você também
       receberá 20% de Resistência a Lentidão.
-    # % da Armadura / RM adicionais, contínuo como a Duplaguarda (amplificado pela Forja Viva). Conferido no jogo
-    # (08/10/2026): Soldado v1 com botas de armadura, Duplaguarda + Aurora, 2 inimigos próximos -> 711 / 465.
+    # % da Armadura / RM TOTAIS (Rodada 21.a, USU 27/11/2026: "Recebe 3% de Armadura e Resistência Mágica"; o jogo
+    # arredonda para cima na tela): K'Sante nível 15 sem itens 109/68 -> 113/71 = ⌈109 x 1,03⌉ e ⌈68 x 1,03⌉; no nível 1,
+    # 46/40 -> 48/42. Como os outros % do total (Manto da Aurora), lê o total depois da Forja Viva e NÃO é amplificado
+    # por ela (antes era tratado como % das adicionais, amplificado pela Forja). A erosão do Barão vem antes: ⌈(109 − 50)
+    # x 1,03⌉ = 61. Conferido no jogo (08/10/2026): Soldado v1 com botas de armadura, Duplaguarda + Aurora, 2 inimigos
+    # próximos -> 711 / 465 (7% de 666 / 436 = 712,6 / 466,5, dentro de ±2).
     # Pelo minuto da partida: 1 inimigo na rota, 2 nas emboscadas (gank), 3 nas lutas em equipe; a build muda os degraus.
     opcao:
       nome: Campeões inimigos próximos
@@ -382,8 +386,8 @@ runas:
       padrao: 2
       por_tempo: [{inicio: 0, valor: 1}, {inicio: 5, valor: 2}, {inicio: 14, valor: 3}]
     efeitos:
-    - {passiva: Inabalável, tipo: Armadura, ratio: 0.03, ratio_por_opcao: 0.02, ref: Armadura, escopo: bonus}
-    - {passiva: Inabalável, tipo: Resistência Mágica, ratio: 0.03, ratio_por_opcao: 0.02, ref: Resistência Mágica, escopo: bonus}
+    - {passiva: Inabalável, tipo: Armadura, ratio: 0.03, ratio_por_opcao: 0.02, ref: Armadura, escopo: total}
+    - {passiva: Inabalável, tipo: Resistência Mágica, ratio: 0.03, ratio_por_opcao: 0.02, ref: Resistência Mágica, escopo: total}
   Ventos Revigorantes:
     arvore: Determinação
     linha: 2

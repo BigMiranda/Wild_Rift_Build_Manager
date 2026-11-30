@@ -50,7 +50,7 @@ class ObjectivesParityTest {
         return o;
     }
 
-    /** The cases: one of each drake, two and three of them, every soul (and a soul without the three), Elder, Baron. */
+    /** The cases: one of each drake, two and three of them, every soul (and a soul without the three), Elder, Baron, erosion. */
     static List<Map<String, Object>> cases() {
         List<Object[]> raw = new ArrayList<>();
         raw.add(new Object[] {of(1, 0, 0, null, false, false), 8.0, stats(90, 0, 60, 40, 1500), stats(70, 0, 45, 32, 1300)});
@@ -61,6 +61,10 @@ class ObjectivesParityTest {
         raw.add(new Object[] {of(1, 1, 1, "montanha", false, true), 22.0, stats(150, 60, 260, 190, 5200), stats(95, 0, 100, 60, 2500)});
         raw.add(new Object[] {of(1, 0, 1, "oceano", true, false), 18.0, stats(200, 100, 110, 70, 2800), stats(100, 0, 85, 52, 2200)});
         raw.add(new Object[] {of(5, 0, 0, null, false, false), 10.0, stats(100, 0, 70, 40, 1800), stats(80, 0, 55, 35, 1500)});
+        // Rodada 21.a: Baron's erosion (no flatScale here: each stack is 0.5 of Armor and MR), with the Hand
+        ObjectiveRules.Objectives eroded = of(0, 0, 0, null, false, true);
+        eroded.erosion = 60;
+        raw.add(new Object[] {eroded, 16.0, stats(140, 0, 180, 120, 3000), stats(100, 0, 110, 60, 2300)});
         List<Map<String, Object>> out = new ArrayList<>();
         for (Object[] r : raw) {
             Map<String, Object> c = new LinkedHashMap<>();
@@ -89,6 +93,7 @@ class ObjectivesParityTest {
         sub.put("dragao", rules.get("dragao"));
         sub.put("anciao", rules.get("anciao"));
         sub.put("mao_do_barao", rules.get("mao_do_barao"));
+        sub.put("barao", rules.get("barao"));
         fixture.put("rules", sub);
         fixture.put("cases", JSON.convertValue(cases, List.class));
         if (Boolean.getBoolean("parity.write") || !FIXTURE.exists()) {

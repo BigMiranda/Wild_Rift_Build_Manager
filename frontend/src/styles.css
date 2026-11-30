@@ -1894,6 +1894,8 @@ fieldset.plain { border: 0; padding: 0; margin: 0; min-width: 0; }
 .obj-head { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
 .obj-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; align-items: stretch; }
 .obj-row.obj-big { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.obj-row.obj-erosion { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.obj-row.obj-erosion input { width: 4.5em; }
 .obj-row.obj-soul { grid-template-columns: auto repeat(3, minmax(0, 1fr)); }
 .obj-row.obj-soul.locked .obj-card { opacity: .55; }
 .obj-label { align-self: center; font-weight: 600; font-size: .9em; padding-right: 4px; }

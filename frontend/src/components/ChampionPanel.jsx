@@ -291,6 +291,8 @@ export default function ChampionPanel({ code, setup, onChange, matchEnd, point, 
             </tbody>
           </table>
           <p className="muted small">{t('champ.statsNote')}</p>
+          {champ.inabalavel_na_colecao === 'desconhecido' && <p className="muted small">⚠ {t('champ.unshakenUnknown')}</p>}
+          {champ.inabalavel_na_colecao === 'sim' && <p className="muted small">{t('champ.unshakenFixed', { source: champ.fonte_armadura_rm ?? '' })}</p>}
         </div>
         <div className="champ-abilities">
           <div className="champ-ab-toolbar">

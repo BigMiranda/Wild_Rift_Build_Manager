@@ -15,6 +15,8 @@ public class Fighter {
     public double minute;
     public Map<String, Double> total = new LinkedHashMap<>();
     public Map<String, Double> base = new LinkedHashMap<>();
+    /** Rodada 21.a: the sheet's {@code flatScale} (Living Forge and % of the total over a flat cut, e.g. Baron's erosion). */
+    public Map<String, Double> flatScale = new LinkedHashMap<>();
     /** Held items (names) and their ids. */
     public Map<String, Long> items = new LinkedHashMap<>();
     public List<ItemEffect> effects = new ArrayList<>();

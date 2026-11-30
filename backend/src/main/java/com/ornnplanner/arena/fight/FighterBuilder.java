@@ -509,6 +509,7 @@ public class FighterBuilder {
         f.minute = r.minute;
         f.total.putAll(p.total);
         f.base.putAll(p.base);
+        f.flatScale.putAll(p.flatScale);
         for (ItemContribution c : p.contributions) {
             List<Map<String, Object>> fx = !c.rune ? catalog.effects(c.itemName)
                     : !c.champion ? catalog.runeEffects(c.itemName) : List.of();

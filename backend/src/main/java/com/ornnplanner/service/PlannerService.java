@@ -358,6 +358,7 @@ public class PlannerService {
         o.soul = b.soul;
         o.elder = b.elder;
         o.baron = b.baron;
+        o.erosion = Math.max(0, b.erosion);
         return o.any() ? o : null;
     }
 

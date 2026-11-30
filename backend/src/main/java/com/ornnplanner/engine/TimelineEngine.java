@@ -1147,6 +1147,23 @@ public class TimelineEngine {
                 s.attribution.forge.put(stat, forgeComp);
             }
             double total = base + pre + multipliers + forgeValue;
+            // Rodada 21.a: how much one more point of flat bonus moves this total, by the same steps (the resolver is
+            // linear in pre): a fixed cut before the multipliers, like Baron's erosion, goes through the Forge and the
+            // % of the total (Inabalável) as the game does
+            double sumBonus = 0;
+            for (RatioLine r : multiplierLines(stat, RefScope.BONUS)) {
+                sumBonus += r.line.ratioAt(level, minute);
+            }
+            double sumTotal = 0;
+            for (RatioLine r : multiplierLines(stat, RefScope.TOTAL)) {
+                if (!r.line.refOutsideItems) {
+                    sumTotal += r.line.ratioAt(level, minute);
+                }
+            }
+            double dBefore = (1 + f) * (1 + sumBonus * (1 + f));
+            double dTotalGains = sumTotal * dBefore;
+            double dBonusGains = sumBonus * ((1 + f) + dTotalGains);
+            s.flatScale.put(stat, (1 + f) * (1 + dBonusGains) + dTotalGains);
             Map<String, Double> comp = new LinkedHashMap<>();
             add(comp, BASE_KEY, base);
             addAll(comp, preComp, 1);
@@ -1635,6 +1652,9 @@ public class TimelineEngine {
             p.base.putAll(snap.base);
             p.forge.putAll(snap.forge);
             p.forgePct = snap.forgePct;
+            for (String k : List.of(Stats.ARMOR, Stats.MAGIC_RESIST)) {
+                p.flatScale.put(k, snap.flatScale.getOrDefault(k, 1.0));
+            }
             p.contributions = snap.contributions;
             p.attribution = snap.attribution;
             if (in.objectives != null && in.objectives.any()) {

@@ -45,6 +45,12 @@
 #   Nenhuma habilidade estava aprendida na medição (o Treino deixa os pontos livres), então os passivos de habilidade
 #   não estão nos valores. Gnar (Mega-Gnar) e Jayce (Martelo) foram medidos na forma alternativa: a base ficou a da
 #   forma padrão, conferida no jogo, e a outra forma virou um efeito.
+#   Inabalável (Rodada 21.a): a runa, que não aparece como status próprio, passou sem desconto. Ela dá 3% da Armadura
+#     e da RM TOTAIS, arredondado para cima, então quem a tinha na página padrão ficou ~3% acima. inabalavel_na_colecao:
+#     sim = corrigido (Armadura / RM = o maior inteiro x com ⌈x x 1,03⌉ = o valor lido; Ornn e K'Sante medidos sem a
+#     runa), fonte em fonte_armadura_rm; nao = a página não tinha; desconhecido = a conta permite (a tela avisa que
+#     podem estar 3% altas; o usuário marca em docs/conferir-status.md e tools/inabalavel_status.py aplica); sem o campo
+#     = descartado pela conta. No nível 14 o Ornn mediu 113 de Armadura (a interpolação linear dá 111): em aberto.
 #
 # velocidade_ataque: a fórmula da Velocidade de Ataque das notas do patch 7.3 (apêndice "como a Velocidade de Ataque é
 # calculada", wildrift.leagueoflegends.com/pt-br/news/game-updates/wild-rift-patch-notes-7-3/, lido em 18/11/2026):
@@ -84,10 +90,12 @@ campeoes:
     rotas: [Barão, Selva]
     alcance_ataque: 175
     fonte_classes: "wiki WR:Aatrox"
+    inabalavel_na_colecao: sim
+    fonte_armadura_rm: "USU 27/11/2026 (página padrão com Inabalável)"
     status:
       VdM: 355
-      nv1: {DdA: 62, PdH: 0, Vida: 630, Armadura: 48, RM: 38, VdA: 0.74, AH: 0, RegVida: 11}
-      nv15: {DdA: 139, PdH: 0, Vida: 2534, Armadura: 120, RM: 66, VdA: 0.93, AH: 0, RegVida: 25}
+      nv1: {DdA: 62, PdH: 0, Vida: 630, Armadura: 46, RM: 36, VdA: 0.74, AH: 0, RegVida: 11}
+      nv15: {DdA: 139, PdH: 0, Vida: 2534, Armadura: 116, RM: 64, VdA: 0.93, AH: 0, RegVida: 25}
     efeitos:
       Aniquilador de Mundos:
         habilidade: R
@@ -153,6 +161,7 @@ campeoes:
     rotas: [Meio]
     alcance_ataque: 550
     fonte_classes: "wiki WR:Ahri"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 355
@@ -220,6 +229,7 @@ campeoes:
     rotas: [Meio, Barão]
     alcance_ataque: 125
     fonte_classes: "wiki WR:Akali"
+    inabalavel_na_colecao: nao
     fonte_7_3d: nota de patch
     status:
       recurso: Energia  # máx. 200
@@ -361,6 +371,7 @@ campeoes:
     rotas: [Suporte]
     alcance_ataque: 125
     fonte_classes: "wiki WR:Alistar"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 340
@@ -435,6 +446,7 @@ campeoes:
     rotas: [Selva, Barão]
     alcance_ataque: 125
     fonte_classes: "wiki WR:Ambessa"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Energia  # máx. 200
       VdM: 355
@@ -518,6 +530,7 @@ campeoes:
     rotas: [Selva, Suporte, Barão]
     alcance_ataque: 125
     fonte_classes: "wiki WR:Amumu"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 345
@@ -576,6 +589,7 @@ campeoes:
     rotas: [Meio]
     alcance_ataque: 625
     fonte_classes: "wiki WR:Annie"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 355
@@ -705,6 +719,7 @@ campeoes:
     rotas: [Meio]
     alcance_ataque: 550
     fonte_classes: "wiki WR:Aurelion Sol"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 345
@@ -778,6 +793,7 @@ campeoes:
     rotas: [Meio, Barão]
     alcance_ataque: 550
     fonte_classes: "wiki WR:Aurora"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 350
@@ -841,6 +857,7 @@ campeoes:
     rotas: [Suporte]
     alcance_ataque: 500
     fonte_classes: "wiki WR:Bard"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 355
@@ -907,6 +924,7 @@ campeoes:
     rotas: [Suporte]
     alcance_ataque: 125
     fonte_classes: "wiki WR:Blitzcrank"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 343
@@ -972,6 +990,7 @@ campeoes:
     rotas: [Meio, Suporte]
     alcance_ataque: 550
     fonte_classes: "wiki WR:Brand"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 360
@@ -1034,6 +1053,7 @@ campeoes:
     rotas: [Suporte]
     alcance_ataque: 125
     fonte_classes: "wiki WR:Braum"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 345
@@ -1176,6 +1196,7 @@ campeoes:
     rotas: [Barão, Selva]
     alcance_ataque: 125
     fonte_classes: "wiki WR:Camille"
+    inabalavel_na_colecao: desconhecido
     fonte_7_3d: nota de patch
     status:
       recurso: Mana
@@ -1252,6 +1273,7 @@ campeoes:
     rotas: [Barão]
     alcance_ataque: 125
     fonte_classes: "wiki WR:Cho'Gath"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 350
@@ -1386,6 +1408,7 @@ campeoes:
     rotas: [Barão, Selva]
     alcance_ataque: 175
     fonte_classes: "wiki WR:Darius"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 350
@@ -1457,6 +1480,7 @@ campeoes:
     rotas: [Meio, Barão, Selva]
     alcance_ataque: 150
     fonte_classes: "wiki WR:Diana"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 355
@@ -1523,6 +1547,7 @@ campeoes:
     rotas: [Barão, Selva]
     alcance_ataque: 125
     fonte_classes: "wiki WR:Dr. Mundo"
+    inabalavel_na_colecao: desconhecido
     status:
       VdM: 355
       nv1: {DdA: 58, PdH: 0, Vida: 680, Armadura: 42, RM: 40, VdA: 0.80, AH: 0, RegVida: 21}
@@ -1677,6 +1702,7 @@ campeoes:
     rotas: [Meio, Selva, Barão]
     alcance_ataque: 125
     fonte_classes: "wiki WR:Ekko"
+    inabalavel_na_colecao: desconhecido
     fonte_7_3d: nota de patch
     status:
       recurso: Mana
@@ -1740,6 +1766,7 @@ campeoes:
     rotas: [Selva]
     alcance_ataque: 125
     fonte_classes: "wiki WR:Evelynn"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 345
@@ -1868,6 +1895,7 @@ campeoes:
     rotas: [Selva]
     alcance_ataque: 480
     fonte_classes: "wiki WR:Fiddlesticks"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 345
@@ -1937,6 +1965,7 @@ campeoes:
     rotas: [Barão]
     alcance_ataque: 150
     fonte_classes: "wiki WR:Fiora"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 355
@@ -2007,6 +2036,7 @@ campeoes:
     rotas: [Meio, Barão, Selva]
     alcance_ataque: 175
     fonte_classes: "wiki WR:Fizz"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 345
@@ -2067,6 +2097,7 @@ campeoes:
     rotas: [Meio, Suporte]
     alcance_ataque: 150
     fonte_classes: "wiki WR:Galio"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 355
@@ -2136,6 +2167,7 @@ campeoes:
     rotas: [Barão]
     alcance_ataque: 175
     fonte_classes: "wiki WR:Garen"
+    inabalavel_na_colecao: desconhecido
     status:
       VdM: 350
       nv1: {DdA: 64, PdH: 0, Vida: 690, Armadura: 44, RM: 38, VdA: 0.80, AH: 0, RegVida: 8}
@@ -2207,6 +2239,7 @@ campeoes:
     rotas: [Barão]
     alcance_ataque: 175
     fonte_classes: "wiki WR:Gnar"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Fúria
       VdM: 335
@@ -2302,6 +2335,7 @@ campeoes:
     rotas: [Selva, Barão, Meio]
     alcance_ataque: 125
     fonte_classes: "wiki WR:Gragas"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 340
@@ -2441,6 +2475,7 @@ campeoes:
     rotas: [Barão, Selva]
     alcance_ataque: 150
     fonte_classes: "wiki WR:Gwen"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 350
@@ -2516,6 +2551,7 @@ campeoes:
     rotas: [Selva]
     alcance_ataque: 175
     fonte_classes: "wiki WR:Hecarim"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 350
@@ -2656,6 +2692,7 @@ campeoes:
     rotas: [Meio, Suporte]
     alcance_ataque: 550
     fonte_classes: "wiki WR:Hwei"
+    inabalavel_na_colecao: desconhecido
     fonte_7_3b: nota de patch
     status:
       recurso: Mana
@@ -2737,6 +2774,7 @@ campeoes:
     rotas: [Meio, Barão]
     alcance_ataque: 200
     fonte_classes: "wiki WR:Irelia"
+    inabalavel_na_colecao: desconhecido
     fonte_7_3f: nota de patch
     status:
       recurso: Mana
@@ -2816,6 +2854,7 @@ campeoes:
     rotas: [Suporte]
     alcance_ataque: 550
     fonte_classes: "wiki WR:Janna"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 357
@@ -2884,6 +2923,7 @@ campeoes:
     rotas: [Selva, Barão]
     alcance_ataque: 175
     fonte_classes: "wiki WR:Jarvan IV"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 350
@@ -2959,6 +2999,7 @@ campeoes:
     rotas: [Selva, Barão]
     alcance_ataque: 125
     fonte_classes: "wiki WR:Jax"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 355
@@ -3038,6 +3079,7 @@ campeoes:
     rotas: [Barão, Meio]
     alcance_ataque: 125
     fonte_classes: "wiki WR:Jayce"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 345
@@ -3356,6 +3398,7 @@ campeoes:
     rotas: [Dragão]
     alcance_ataque: 525
     fonte_classes: "wiki WR:Kalista"
+    inabalavel_na_colecao: desconhecido
     fonte_7_3f: nota de patch
     status:
       recurso: Mana
@@ -3426,6 +3469,7 @@ campeoes:
     rotas: [Suporte, Meio]
     alcance_ataque: 525
     fonte_classes: "wiki WR:Karma"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 360
@@ -3488,6 +3532,7 @@ campeoes:
     rotas: [Meio, Barão]
     alcance_ataque: 150
     fonte_classes: "wiki WR:Kassadin"
+    inabalavel_na_colecao: desconhecido
     fonte_7_3f: nota de patch
     status:
       recurso: Mana
@@ -3608,6 +3653,7 @@ campeoes:
     rotas: [Barão, Meio]
     alcance_ataque: 175
     fonte_classes: "wiki WR:Kayle"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 345
@@ -3679,6 +3725,7 @@ campeoes:
     rotas: [Selva]
     alcance_ataque: 175
     fonte_classes: "wiki WR:Kayn"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 350
@@ -3754,6 +3801,7 @@ campeoes:
     rotas: [Barão, Meio]
     alcance_ataque: 550
     fonte_classes: "wiki WR:Kennen"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Energia  # máx. 200
       VdM: 355
@@ -3828,6 +3876,7 @@ campeoes:
     rotas: [Selva]
     alcance_ataque: 125
     fonte_classes: "wiki WR:Kha'Zix"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 355
@@ -3886,6 +3935,7 @@ campeoes:
     rotas: [Selva]
     alcance_ataque: 500
     fonte_classes: "wiki WR:Kindred"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 335
@@ -3966,6 +4016,7 @@ campeoes:
     rotas: [Dragão]
     alcance_ataque: 500
     fonte_classes: "wiki WR:Kog'Maw"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 335
@@ -4030,11 +4081,13 @@ campeoes:
     rotas: [Barão]
     alcance_ataque: 150
     fonte_classes: "wiki WR:K'Sante"
+    inabalavel_na_colecao: sim
+    fonte_armadura_rm: "USU 27/11/2026 (medido sem Inabalável)"
     status:
       recurso: Mana
       VdM: 350
-      nv1: {DdA: 62, PdH: 0, Vida: 660, Mana: 380, Armadura: 48, RM: 42, VdA: 0.80, AH: 0, RegVida: 8, RegMana: 12}
-      nv15: {DdA: 118, PdH: 0, Vida: 2704, Mana: 1080, Armadura: 113, RM: 71, VdA: 0.98, AH: 0, RegVida: 20, RegMana: 24}
+      nv1: {DdA: 62, PdH: 0, Vida: 660, Mana: 380, Armadura: 46, RM: 40, VdA: 0.80, AH: 0, RegVida: 8, RegMana: 12}
+      nv15: {DdA: 118, PdH: 0, Vida: 2704, Mana: 1080, Armadura: 109, RM: 68, VdA: 0.98, AH: 0, RegVida: 20, RegMana: 24}
       # runas da página padrão descontadas: Perseverança
     efeitos:
       Forma Irrestrita:
@@ -4133,6 +4186,7 @@ campeoes:
     rotas: [Selva]
     alcance_ataque: 125
     fonte_classes: "wiki WR:Lee Sin"
+    inabalavel_na_colecao: desconhecido
     fonte_7_3d: nota de patch
     status:
       recurso: Energia  # máx. 200
@@ -4202,6 +4256,7 @@ campeoes:
     rotas: [Suporte]
     alcance_ataque: 125
     fonte_classes: "wiki WR:Leona"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 345
@@ -4266,6 +4321,7 @@ campeoes:
     rotas: [Selva]
     alcance_ataque: 325
     fonte_classes: "wiki WR:Lillia"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 350
@@ -4345,6 +4401,7 @@ campeoes:
     rotas: [Meio]
     alcance_ataque: 550
     fonte_classes: "wiki WR:Lissandra"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 355
@@ -4469,6 +4526,7 @@ campeoes:
     rotas: [Suporte]
     alcance_ataque: 550
     fonte_classes: "wiki WR:Lulu"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 345
@@ -4594,6 +4652,7 @@ campeoes:
     rotas: [Suporte, Barão, Meio]
     alcance_ataque: 125
     fonte_classes: "wiki WR:Malphite"
+    inabalavel_na_colecao: desconhecido
     fonte_7_3d: nota de patch
     status:
       recurso: Mana
@@ -4656,6 +4715,7 @@ campeoes:
     rotas: [Selva, Barão, Suporte]
     alcance_ataque: 125
     fonte_classes: "wiki WR:Maokai"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 345
@@ -4725,6 +4785,7 @@ campeoes:
     rotas: [Selva]
     alcance_ataque: 175
     fonte_classes: "wiki WR:Master Yi"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 355
@@ -4804,6 +4865,7 @@ campeoes:
     rotas: [Meio, Suporte]
     alcance_ataque: 550
     fonte_classes: "wiki WR:Mel"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 355
@@ -4889,6 +4951,7 @@ campeoes:
     rotas: [Suporte]
     alcance_ataque: 525
     fonte_classes: "wiki WR:Milio"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 340
@@ -4951,6 +5014,7 @@ campeoes:
     rotas: [Dragão]
     alcance_ataque: 550
     fonte_classes: "wiki WR:Miss Fortune"
+    inabalavel_na_colecao: desconhecido
     fonte_7_3d: nota de patch
     status:
       recurso: Mana
@@ -5026,11 +5090,13 @@ campeoes:
     rotas: [Barão, Selva]
     alcance_ataque: 175
     fonte_classes: "wiki WR:Mordekaiser"
+    inabalavel_na_colecao: sim
+    fonte_armadura_rm: "USU 27/11/2026 (página padrão com Inabalável)"
     status:
       recurso: Quantidade de Escudo
       VdM: 340
-      nv1: {DdA: 54, PdH: 0, Vida: 660, Armadura: 48, RM: 42, VdA: 0.73, AH: 0, RegVida: 13, PenMag%: 3}
-      nv15: {DdA: 103, PdH: 0, Vida: 2340, Armadura: 106, RM: 71, VdA: 0.80, AH: 0, RegVida: 27, PenMag%: 12}
+      nv1: {DdA: 54, PdH: 0, Vida: 660, Armadura: 46, RM: 40, VdA: 0.73, AH: 0, RegVida: 13, PenMag%: 3}
+      nv15: {DdA: 103, PdH: 0, Vida: 2340, Armadura: 102, RM: 68, VdA: 0.80, AH: 0, RegVida: 27, PenMag%: 12}
       # runas da página padrão descontadas: Perseverança
     efeitos:
       Ascensão das Trevas:
@@ -5096,6 +5162,7 @@ campeoes:
     rotas: [Suporte, Meio, Selva]
     alcance_ataque: 450
     fonte_classes: "wiki WR:Morgana"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 360
@@ -5156,6 +5223,7 @@ campeoes:
     rotas: [Suporte]
     alcance_ataque: 550
     fonte_classes: "wiki WR:Nami"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 350
@@ -5285,6 +5353,7 @@ campeoes:
     rotas: [Suporte, Barão, Selva]
     alcance_ataque: 175
     fonte_classes: "wiki WR:Nautilus"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 340
@@ -5348,6 +5417,7 @@ campeoes:
     rotas: [Selva]
     alcance_ataque: 525
     fonte_classes: "wiki WR:Nidalee"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 350
@@ -5442,6 +5512,7 @@ campeoes:
     rotas: [Dragão]
     alcance_ataque: 225
     fonte_classes: "wiki WR:Nilah"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 350
@@ -5517,6 +5588,7 @@ campeoes:
     rotas: [Selva]
     alcance_ataque: 125
     fonte_classes: "wiki WR:Nocturne"
+    inabalavel_na_colecao: desconhecido
     fonte_7_3b: nota de patch
     status:
       recurso: Mana
@@ -5605,6 +5677,7 @@ campeoes:
     rotas: [Meio]
     alcance_ataque: 550
     fonte_classes: "wiki WR:Norra"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 355
@@ -5680,6 +5753,7 @@ campeoes:
     rotas: [Selva]
     alcance_ataque: 125
     fonte_classes: "wiki WR:Nunu & Willump"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 350
@@ -5755,6 +5829,7 @@ campeoes:
     rotas: [Selva, Barão]
     alcance_ataque: 125
     fonte_classes: "wiki WR:Olaf"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 355
@@ -5837,6 +5912,7 @@ campeoes:
     rotas: [Meio]
     alcance_ataque: 525
     fonte_classes: "wiki WR:Orianna"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 355
@@ -5906,11 +5982,13 @@ campeoes:
     rotas: [Barão]
     alcance_ataque: 175
     fonte_classes: "wiki WR:Ornn"
+    inabalavel_na_colecao: sim
+    fonte_armadura_rm: "USU 27/11/2026 (medido sem Inabalável)"
     status:
       recurso: Mana
       VdM: 345
-      nv1: {DdA: 62, PdH: 0, Vida: 690, Mana: 380, Armadura: 48, RM: 42, VdA: 0.73, AH: 0, RegVida: 17, RegMana: 12}
-      nv15: {DdA: 118, PdH: 0, Vida: 2538, Mana: 1220, Armadura: 120, RM: 71, VdA: 0.84, AH: 0, RegVida: 34, RegMana: 24}
+      nv1: {DdA: 62, PdH: 0, Vida: 690, Mana: 380, Armadura: 46, RM: 40, VdA: 0.73, AH: 0, RegVida: 17, RegMana: 12}
+      nv15: {DdA: 118, PdH: 0, Vida: 2538, Mana: 1220, Armadura: 116, RM: 68, VdA: 0.84, AH: 0, RegVida: 34, RegMana: 24}
     efeitos:
       Investida no pilar:
         habilidade: 3
@@ -5973,6 +6051,7 @@ campeoes:
     rotas: [Barão, Selva, Meio]
     alcance_ataque: 175
     fonte_classes: "wiki WR:Pantheon"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 355
@@ -6046,6 +6125,7 @@ campeoes:
     rotas: [Barão, Selva]
     alcance_ataque: 125
     fonte_classes: "wiki WR:Poppy"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 350
@@ -6126,6 +6206,7 @@ campeoes:
     rotas: [Suporte]
     alcance_ataque: 150
     fonte_classes: "wiki WR:Pyke"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 340
@@ -6194,6 +6275,7 @@ campeoes:
     rotas: [Suporte]
     alcance_ataque: 300
     fonte_classes: "wiki WR:Rakan"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 345
@@ -6262,6 +6344,7 @@ campeoes:
     rotas: [Selva]
     alcance_ataque: 125
     fonte_classes: "wiki WR:Rammus"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 367
@@ -6342,6 +6425,7 @@ campeoes:
     rotas: [Suporte]
     alcance_ataque: 175
     fonte_classes: "wiki WR:Rell"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 350
@@ -6405,6 +6489,7 @@ campeoes:
     rotas: [Barão]
     alcance_ataque: 125
     fonte_classes: "wiki WR:Renekton"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Fúria  # máx. 100
       VdM: 355
@@ -6484,6 +6569,7 @@ campeoes:
     rotas: [Selva]
     alcance_ataque: 125
     fonte_classes: "wiki WR:Rengar"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Ferocidade
       VdM: 355
@@ -6550,6 +6636,7 @@ campeoes:
     rotas: [Barão, Selva]
     alcance_ataque: 125
     fonte_classes: "wiki WR:Riven"
+    inabalavel_na_colecao: desconhecido
     status:
       VdM: 345
       nv1: {DdA: 64, PdH: 0, Vida: 660, Armadura: 43, RM: 38, VdA: 0.80, AH: 0, RegVida: 12}
@@ -6615,6 +6702,7 @@ campeoes:
     rotas: [Barão]
     alcance_ataque: 125
     fonte_classes: "wiki WR:Rumble"
+    inabalavel_na_colecao: desconhecido
     fonte_7_3f: nota de patch
     status:
       recurso: Aquecimento
@@ -6698,11 +6786,13 @@ campeoes:
     rotas: [Meio]
     alcance_ataque: 550
     fonte_classes: "wiki WR:Ryze"
+    inabalavel_na_colecao: sim
+    fonte_armadura_rm: "USU 27/11/2026 (página padrão com Inabalável)"
     status:
       recurso: Mana
       VdM: 360
-      nv1: {DdA: 54, PdH: 0, Vida: 630, Mana: 340, Armadura: 38, RM: 42, VdA: 0.75, AH: 0, RegVida: 17, RegMana: 10}
-      nv15: {DdA: 103, PdH: 0, Vida: 2534, Mana: 1180, Armadura: 110, RM: 71, VdA: 0.91, AH: 0, RegVida: 29, RegMana: 24}
+      nv1: {DdA: 54, PdH: 0, Vida: 630, Mana: 340, Armadura: 36, RM: 40, VdA: 0.75, AH: 0, RegVida: 17, RegMana: 10}
+      nv15: {DdA: 103, PdH: 0, Vida: 2534, Mana: 1180, Armadura: 106, RM: 68, VdA: 0.91, AH: 0, RegVida: 29, RegMana: 24}
     passiva:
       nome: Maestria Arcana
       tipos: [Passivo, Fortalecimento]
@@ -6911,6 +7001,7 @@ campeoes:
     rotas: [Suporte, Meio]
     alcance_ataque: 525
     fonte_classes: "wiki WR:Seraphine"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 360
@@ -6973,6 +7064,7 @@ campeoes:
     rotas: [Barão]
     alcance_ataque: 125
     fonte_classes: "wiki WR:Sett"
+    inabalavel_na_colecao: desconhecido
     status:
       VdM: 350
       nv1: {DdA: 62, PdH: 0, Vida: 690, Armadura: 46, RM: 38, VdA: 0.73, AH: 0, RegVida: 15}
@@ -7104,6 +7196,7 @@ campeoes:
     rotas: [Selva]
     alcance_ataque: 150
     fonte_classes: "wiki WR:Shyvana"
+    inabalavel_na_colecao: desconhecido
     fonte_7_3d: nota de patch
     status:
       recurso: Fúria  # máx. 100
@@ -7176,6 +7269,7 @@ campeoes:
     rotas: [Barão]
     alcance_ataque: 125
     fonte_classes: "wiki WR:Singed"
+    inabalavel_na_colecao: desconhecido
     fonte_7_3d: nota de patch
     status:
       recurso: Mana
@@ -7252,6 +7346,7 @@ campeoes:
     rotas: [Barão, Selva]
     alcance_ataque: 175
     fonte_classes: "wiki WR:Sion"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 355
@@ -7324,6 +7419,7 @@ campeoes:
     rotas: [Dragão]
     alcance_ataque: 500
     fonte_classes: "wiki WR:Sivir"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 340
@@ -7402,11 +7498,13 @@ campeoes:
     rotas: [Selva, Barão]
     alcance_ataque: 150
     fonte_classes: "wiki WR:Skarner"
+    inabalavel_na_colecao: sim
+    fonte_armadura_rm: "USU 27/11/2026 (página padrão com Inabalável)"
     status:
       recurso: Mana
       VdM: 360
-      nv1: {DdA: 62, PdH: 0, Vida: 660, Mana: 380, Armadura: 48, RM: 42, VdA: 0.80, AH: 0, RegVida: 9, RegMana: 12}
-      nv15: {DdA: 118, PdH: 0, Vida: 2508, Mana: 1080, Armadura: 113, RM: 71, VdA: 0.84, AH: 0, RegVida: 21, RegMana: 24}
+      nv1: {DdA: 62, PdH: 0, Vida: 660, Mana: 380, Armadura: 46, RM: 40, VdA: 0.80, AH: 0, RegVida: 9, RegMana: 12}
+      nv15: {DdA: 118, PdH: 0, Vida: 2508, Mana: 1080, Armadura: 109, RM: 68, VdA: 0.84, AH: 0, RegVida: 21, RegMana: 24}
       # runas da página padrão descontadas: Perseverança
     efeitos:
       Terra Arrasada:
@@ -7478,6 +7576,7 @@ campeoes:
     rotas: [Dragão]
     alcance_ataque: 550
     fonte_classes: "wiki WR:Smolder"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 335
@@ -7560,6 +7659,7 @@ campeoes:
     rotas: [Suporte]
     alcance_ataque: 550
     fonte_classes: "wiki WR:Sona"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 340
@@ -7624,6 +7724,7 @@ campeoes:
     rotas: [Suporte]
     alcance_ataque: 550
     fonte_classes: "wiki WR:Soraka"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 340
@@ -7683,6 +7784,7 @@ campeoes:
     rotas: [Meio, Suporte]
     alcance_ataque: 525
     fonte_classes: "wiki WR:Swain"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 355
@@ -7751,6 +7853,7 @@ campeoes:
     rotas: [Meio, Barão]
     alcance_ataque: 175
     fonte_classes: "wiki LoL:Sylas (Burst, Skirmisher)"
+    inabalavel_na_colecao: desconhecido
     # Campeão novo do 7.3f: status, passiva e habilidades lidos no modo Treino em 11/11/2026 (prints do usuário), como
     # os outros campeões. A página de runas padrão somava Perseverança (+10% Tenacidade) e Lenda: Linhagem (+1% de
     # Vampirismo Universal), descontadas. VdM: o painel mostra 557 (com o bônus da fonte); fica 350 como os demais até
@@ -7833,6 +7936,7 @@ campeoes:
     rotas: [Meio]
     alcance_ataque: 550
     fonte_classes: "wiki WR:Syndra"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 360
@@ -7905,6 +8009,7 @@ campeoes:
     rotas: [Selva, Meio]
     alcance_ataque: 525
     fonte_classes: "wiki WR:Taliyah"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 350
@@ -7979,6 +8084,7 @@ campeoes:
     rotas: [Meio, Selva]
     alcance_ataque: 125
     fonte_classes: "wiki WR:Talon"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 355
@@ -8046,6 +8152,7 @@ campeoes:
     rotas: [Barão, Meio]
     alcance_ataque: 500
     fonte_classes: "wiki WR:Teemo"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 355
@@ -8115,6 +8222,7 @@ campeoes:
     rotas: [Suporte]
     alcance_ataque: 450
     fonte_classes: "wiki WR:Thresh"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 345
@@ -8247,6 +8355,7 @@ campeoes:
     rotas: [Selva, Barão]
     alcance_ataque: 175
     fonte_classes: "wiki WR:Tryndamere"
+    inabalavel_na_colecao: desconhecido
     fonte_7_3b: nota de patch
     status:
       recurso: Fúria
@@ -8316,6 +8425,7 @@ campeoes:
     rotas: [Meio]
     alcance_ataque: 525
     fonte_classes: "wiki WR:Twisted Fate"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 355
@@ -8388,6 +8498,7 @@ campeoes:
     rotas: [Dragão, Selva]
     alcance_ataque: 550
     fonte_classes: "wiki WR:Twitch"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 340
@@ -8465,11 +8576,13 @@ campeoes:
     rotas: [Barão]
     alcance_ataque: 350
     fonte_classes: "wiki WR:Urgot"
+    inabalavel_na_colecao: sim
+    fonte_armadura_rm: "USU 27/11/2026 (página padrão com Inabalável)"
     status:
       recurso: Mana
       VdM: 340
-      nv1: {DdA: 62, PdH: 0, Vida: 660, Mana: 380, Armadura: 48, RM: 42, VdA: 0.75, AH: 0, RegVida: 15, RegMana: 12}
-      nv15: {DdA: 111, PdH: 0, Vida: 2564, Mana: 1080, Armadura: 120, RM: 71, VdA: 1.02, AH: 0, RegVida: 27, RegMana: 24}
+      nv1: {DdA: 62, PdH: 0, Vida: 660, Mana: 380, Armadura: 46, RM: 40, VdA: 0.75, AH: 0, RegVida: 15, RegMana: 12}
+      nv15: {DdA: 111, PdH: 0, Vida: 2564, Mana: 1080, Armadura: 116, RM: 68, VdA: 1.02, AH: 0, RegVida: 27, RegMana: 24}
     passiva:
       nome: Chamas Ecoantes
       tipos: []
@@ -8595,6 +8708,7 @@ campeoes:
     rotas: [Dragão]
     alcance_ataque: 550
     fonte_classes: "wiki WR:Vayne"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 335
@@ -8657,6 +8771,7 @@ campeoes:
     rotas: [Meio, Suporte]
     alcance_ataque: 550
     fonte_classes: "wiki WR:Veigar"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 360
@@ -8724,6 +8839,7 @@ campeoes:
     rotas: [Meio, Suporte]
     alcance_ataque: 525
     fonte_classes: "wiki WR:Vel'Koz"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 360
@@ -8788,6 +8904,7 @@ campeoes:
     rotas: [Meio]
     alcance_ataque: 550
     fonte_classes: "wiki WR:Vex"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 360
@@ -8855,6 +8972,7 @@ campeoes:
     rotas: [Selva]
     alcance_ataque: 125
     fonte_classes: "wiki WR:Vi"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 350
@@ -8927,6 +9045,7 @@ campeoes:
     rotas: [Selva, Barão]
     alcance_ataque: 200
     fonte_classes: "wiki WR:Viego"
+    inabalavel_na_colecao: desconhecido
     status:
       VdM: 345
       nv1: {DdA: 60, PdH: 0, Vida: 630, Armadura: 46, RM: 36, VdA: 0.80, AH: 0, RegVida: 8}
@@ -9001,6 +9120,7 @@ campeoes:
     rotas: [Meio]
     alcance_ataque: 525
     fonte_classes: "wiki WR:Viktor"
+    inabalavel_na_colecao: desconhecido
     fonte_7_3f: nota de patch
     status:
       recurso: Mana
@@ -9078,6 +9198,7 @@ campeoes:
     rotas: [Meio, Barão]
     alcance_ataque: 450
     fonte_classes: "wiki WR:Vladimir"
+    inabalavel_na_colecao: desconhecido
     status:
       VdM: 355
       nv1: {DdA: 52, PdH: 0, Vida: 630, Armadura: 37, RM: 36, VdA: 0.75, AH: 0, RegVida: 8}
@@ -9139,6 +9260,7 @@ campeoes:
     rotas: [Barão, Selva]
     alcance_ataque: 150
     fonte_classes: "wiki WR:Volibear"
+    inabalavel_na_colecao: desconhecido
     fonte_7_3b: nota de patch
     status:
       recurso: Mana
@@ -9217,6 +9339,7 @@ campeoes:
     rotas: [Selva, Barão]
     alcance_ataque: 125
     fonte_classes: "wiki WR:Warwick"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 345
@@ -9302,6 +9425,7 @@ campeoes:
     rotas: [Selva, Barão]
     alcance_ataque: 175
     fonte_classes: "wiki WR:Wukong"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 350
@@ -9377,6 +9501,7 @@ campeoes:
     rotas: [Dragão]
     alcance_ataque: 525
     fonte_classes: "wiki WR:Xayah"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 335
@@ -9440,6 +9565,7 @@ campeoes:
     rotas: [Selva]
     alcance_ataque: 175
     fonte_classes: "wiki WR:Xin Zhao"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 355
@@ -9514,6 +9640,7 @@ campeoes:
     rotas: [Meio, Barão]
     alcance_ataque: 175
     fonte_classes: "wiki WR:Yasuo"
+    inabalavel_na_colecao: desconhecido
     fonte_7_3f: nota de patch
     fonte_7_3b: nota de patch
     status:
@@ -9589,6 +9716,7 @@ campeoes:
     rotas: [Meio, Barão]
     alcance_ataque: 175
     fonte_classes: "wiki WR:Yone"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 355
@@ -9738,6 +9866,7 @@ campeoes:
     rotas: [Suporte]
     alcance_ataque: 425
     fonte_classes: "wiki WR:Yuumi"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 340
@@ -9832,6 +9961,7 @@ campeoes:
     rotas: [Meio, Barão, Selva]
     alcance_ataque: 125
     fonte_classes: "wiki WR:Zed"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Energia  # máx. 200
       VdM: 355
@@ -9891,6 +10021,7 @@ campeoes:
     rotas: [Dragão]
     alcance_ataque: 550
     fonte_classes: "wiki WR:Zeri"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 335
@@ -9955,6 +10086,7 @@ campeoes:
     rotas: [Meio]
     alcance_ataque: 550
     fonte_classes: "wiki WR:Ziggs"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 355
@@ -10016,6 +10148,7 @@ campeoes:
     rotas: [Suporte]
     alcance_ataque: 550
     fonte_classes: "wiki WR:Zilean"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 360
@@ -10081,6 +10214,7 @@ campeoes:
     rotas: [Meio]
     alcance_ataque: 550
     fonte_classes: "wiki WR:Zoe"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 360
@@ -10142,6 +10276,7 @@ campeoes:
     rotas: [Suporte, Meio]
     alcance_ataque: 575
     fonte_classes: "wiki WR:Zyra"
+    inabalavel_na_colecao: desconhecido
     status:
       recurso: Mana
       VdM: 360

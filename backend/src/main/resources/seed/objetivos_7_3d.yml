@@ -86,24 +86,48 @@ objetivos:
     aparece: {valor: 660, fonte: "RPN 6.2"}
     renasce: {valor: 210, fonte: "WR:Baron_pit"}
     vida: {valor: 9500, por_min: 180, fonte: "base: RPN 6.3; crescimento: EST"}
-    dda: {valor: 200, por_nivel: 22, fonte: "RPN 4.2"}
+    # Rodada 21.a: os danos foram medidos na Lillia (prints 01 e 02 de capturas/medidas-2026-11-24/), nível 15,
+    # Armadura 99, RM 54, erosão zerada, no modo Treino (o minuto não aparece). Cru = medido x (1 + resistência / 100).
+    # O minuto da medida é EST (20:00, `minuto_medida`): o DdA guarda o crescimento da RPN e passa pelo medido a 20:00.
+    minuto_medida: {valor: 20, fonte: "EST: o print do Treino não mostra o minuto; pedir dois prints em minutos diferentes"}
+    dda: {valor: 276, por_nivel: 22, fonte: "USU 24/11/2026: básico de 249 físico na Lillia (Armadura 99) = ~496 cru a 20:00 (minuto EST); crescimento: RPN 4.2"}
     armadura: {valor: 120, fonte: "WR:Baron_pit"}
     rm: {valor: 70, fonte: "WR:Baron_pit"}
-    velocidade_ataque: {valor: 0.5, fonte: "EST"}
+    velocidade_ataque: {valor: 1.0, fonte: "USU 24/11/2026: ~1 ataque por segundo"}
     alcance: {valor: 1100, fonte: "EST: o fosso inteiro"}
-    ciclo: {golpes: 5, fonte: "WR:Baron_pit: uma habilidade a cada 5 ou 6 ataques"}
+    # 3 básicos e 1 especial; os especiais seguem o rodízio pulso -> projéteis -> pulso -> lasers (USU 24/11/2026).
+    ciclo: {golpes: 3, rodizio: [pulso, projeteis, pulso, lasers], fonte: "USU 24/11/2026"}
+    # forma: fosso = todos os campeões no fosso, sem desvio; alvo = cai no alvo, um golpe após o outro; leque = feixes
+    # finos que saem do Barão em leque na direção do alvo e atravessam o fosso (print 00c). Danos crus (USU 24/11/2026):
+    # pulso 83 na RM 54 = ~128; projéteis 137, 98 e 97 (a erosão subia 0, 1, 2 entre eles; não fecha com um valor só:
+    # o 1º maior, ou dano pela distância; até haver mais medidas, a média 110,7) = ~170 cada; laser 276 = ~425 cada.
+    # Todos mágicos (o usuário disse que o especial é mágico). Ângulo, largura e intervalo: EST pelo print 00c.
     habilidades:
-      - {nome: Poça Ácida, dano: {tipo: magico, base: 120, dda: 0.25}, lentidao: 0.3, duracao: 1, fonte: "WR:Baron_pit; lentidão: EST"}
-      - {nome: Tentáculos, dano: {tipo: magico, base: 180, dda: 0.25}, arremessa: 1, fonte: "WR:Baron_pit"}
-    olhar: {reducao: 0.5, duracao: 5, fonte: "WR:Baron_pit"}
-    corrosao: {por_golpe: 3, duracao: 5, max: 50, fonte: "WR:Baron_pit"}
-    veneno: {duracao: 5, a_cada: 0.5, dano: 15, fonte: "WR:Baron_pit; dano: EST"}
+      - {id: pulso, nome: Pulso de Erosão, forma: fosso, dano: {tipo: magico, base: 128}, fonte: "USU 24/11/2026 (print 00a)"}
+      - {id: projeteis, nome: Projéteis do Vazio, forma: alvo, golpes: 3, intervalo: 0.4, dano: {tipo: magico, base: 170}, fonte: "USU 24/11/2026 (média de 137, 98 e 97); intervalo: EST"}
+      - {id: lasers, nome: Lasers, forma: leque, feixes: 3, angulo: 20, largura: 60, alcance: 1100, dano: {tipo: magico, base: 425}, fonte: "USU 24/11/2026 (print 00c); ângulo e largura: EST"}
+    # Olhar do Barão: todos os campeões no fosso, dos dois times; acaba ao sair dele.
+    olhar: {lentidao: 0.3, reducao: 0.8, fonte: "USU 24/11/2026 (print 00b)"}
+    # Erosão (simplificada): cada campeão no fosso com o Barão em combate ganha 1 acúmulo por segundo, 0,5 de Armadura
+    # e de RM cada, até 100; dura 7 s desde o último acúmulo e então zera de uma vez. É uma redução fixa ANTES dos % do
+    # total (Inabalável) e, no Ornn, passa pela Forja Viva como adicional negativa (−50 x 1,22 = −61 no nível 15).
+    # Medidas (USU 24/11/2026): K'Sante com Inabalável, sem itens 113/71 -> 61/19; com seis itens 314/282 -> 262/230;
+    # Ornn sem itens 116/68 -> 56/8 (−60) e −61 com itens.
+    # Modelo detalhado do usuário, ainda fora: cada básico (alternados), pulso, laser e projétil que acerta soma
+    # acúmulos (dois lasers que acertam tiram 2 de resistência, um por acerto).
+    erosao: {por_s: 1, por_acumulo: 0.5, max: 100, duracao: 7, fonte: "USU 24/11/2026"}
+    # O veneno da wiki (WR:Baron_pit) não aparece em nenhuma das medidas da Lillia: fica fora (suposição da 21.a).
     imune_controle: {valor: true, fonte: "WR:Baron_pit (marcado para testar)"}
     ouro: {valor: 200, fonte: "WR:Baron_pit"}
     xp: {valor: 800, fonte: "EST"}
   mao_do_barao:
     duracao: {valor: 120, fonte: "Guia do Rift (07/11/2026) (a RPN 6.2 dava 90 à primeira)"}
-    dda_pdh_por_min: {dda: 2, pdh: 3, base_dda: 24, base_pdh: 40, fonte: "EST: a página diz que cresce por minuto, sem números"}
+    # Medido na Lillia com e sem a Mão (prints 01 e 02): DdA 97 -> 139 (+42), PdH 630 -> 737 (+107 na ficha, ~82 cru
+    # sem os 30% do Capuz da Morte de Rabadon), Armadura 99 -> 118 (+19), RM 54 -> 72 (+18). O minuto não aparece no
+    # print: o valor é o medido em `minuto` (EST: o mesmo do Barão) e cresce por `por_min` (EST) a partir dele.
+    status:
+      medida: {dda: 42, pdh: 82, armadura: 19, rm: 18, minuto: 20, fonte: "Mão do Barão (USU, minuto ?): USU 24/11/2026, prints 01 e 02; minuto: EST"}
+      por_min: {dda: 2, pdh: 3, armadura: 0, rm: 0, fonte: "EST: a página diz que cresce por minuto, sem números"}
     tropas:
       reducao_contra_campeoes: {combatente: 0.65, conjuradora: 0.65, canhao: 0.35, fonte: "NP 7.3d (55–75% e 35%; o meio da faixa)"}
       dano_contra_tropas: {combatente: 0.90, outras: 0.25, fonte: "NP 7.3d"}

@@ -312,6 +312,8 @@ public class ArenaController {
         // Rodada 21: the whole section, as the planner's engine reads it (objectives.js mirrors ObjectiveRules)
         m.put("dragao", arena.riftRules().map("objetivos", "dragao"));
         m.put("anciao", arena.riftRules().map("objetivos", "anciao"));
+        // Rodada 21.a: Baron (his erosion, for the planner's reading in the pit)
+        m.put("barao", arena.riftRules().map("objetivos", "barao"));
         return m;
     }
 

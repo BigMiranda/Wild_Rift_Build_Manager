@@ -336,6 +336,8 @@ public final class ArenaModel {
         public String soul;
         public boolean elder;
         public boolean baron;
+        /** Rodada 21.a: stacks of Baron's erosion (the planner's reading in the pit; the map's fights make their own). */
+        public int erosion;
     }
 
     /**

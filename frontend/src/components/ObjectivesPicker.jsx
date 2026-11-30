@@ -22,14 +22,14 @@ export function useObjectiveRules() {
 /** The point of a minute with the objectives on top, computed here (only where the backend did not: old results). */
 export function withObjectives(point, objectives, rules) {
   if (!point || point.objectiveParts || !hasObjectives(objectives) || !rules) return point;
-  const parts = objectiveParts(objectives, rules, point.minute, point.total, point.base);
+  const parts = objectiveParts(objectives, rules, point.minute, point.total, point.base, point.flatScale);
   const delta = objectiveDelta(parts);
   const total = { ...point.total };
   Object.entries(delta).forEach(([k, v]) => { total[k] = (total[k] ?? 0) + v; });
   return { ...point, total, objectiveDelta: delta, objectiveParts: parts };
 }
 
-const COLORS = { oceano: '#3b8fd9', montanha: '#a0784a', infernal: '#e0632e', elder: '#8f6ad8', baron: '#9b4fc4' };
+const COLORS = { oceano: '#3b8fd9', montanha: '#a0784a', infernal: '#e0632e', elder: '#8f6ad8', baron: '#9b4fc4', erosion: '#6b4fa0' };
 
 /** Simple icons, one per objective, until the game's own come (the user sends them). */
 export function ObjectiveIcon({ kind, size = 22, soul = false }) {
@@ -41,6 +41,7 @@ export function ObjectiveIcon({ kind, size = 22, soul = false }) {
     infernal: <path d="M12 2.5c1 3.5 5 5.5 5 10.5a5 5 0 0 1-10 0c0-2.5 1.5-3.8 2.4-5.2.3 1.6 1 2.6 2 3.1C11 8.4 11.3 5.3 12 2.5z" fill={c} />,
     elder: <path d="m12 2.5 2.6 6.2 6.6.5-5 4.3 1.6 6.5L12 16.5 6.2 20l1.6-6.5-5-4.3 6.6-.5z" fill={c} />,
     baron: <g fill={c}><ellipse cx="12" cy="12" rx="9.5" ry="6" /><circle cx="12" cy="12" r="3" fill="#fff" /><circle cx="12" cy="12" r="1.4" fill={c} /></g>,
+    erosion: <g fill="none" stroke={c} strokeWidth="2"><path d="M12 3 4 6v6c0 4.5 3.4 7.8 8 9 4.6-1.2 8-4.5 8-9V6z" /><path d="m8 9 8 8M16 9l-3 3" /></g>,
   }[kind];
   return (
     <svg className="obj-icon" width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
@@ -51,7 +52,7 @@ export function ObjectiveIcon({ kind, size = 22, soul = false }) {
 }
 
 const fmtDelta = (delta) => Object.entries(delta ?? {}).filter(([, v]) => Math.abs(v) >= 0.5)
-  .map(([k, v]) => `+${n0(v)} ${t(`objectives.stat.${k}`) === `objectives.stat.${k}` ? k : t(`objectives.stat.${k}`)}`).join(', ');
+  .map(([k, v]) => `${v < 0 ? '−' : '+'}${n0(Math.abs(v))} ${t(`objectives.stat.${k}`) === `objectives.stat.${k}` ? k : t(`objectives.stat.${k}`)}`).join(', ');
 
 /** One line: what the objective gives now, with the values at the minute when there is a build. */
 function lineOf(part, key, withBuild) {
@@ -78,7 +79,8 @@ function sourceOf(key, rules) {
   if (ELEMENTS.includes(key)) return (drake.elementos ?? rules.elementos)?.[key]?.fonte;
   if (key.startsWith('soul:')) return (drake.almas ?? rules.almas)?.[key.slice(5)]?.fonte;
   if (key === 'elder') return rules.anciao?.buff?.fonte;
-  if (key === 'baron') return rules.mao_do_barao?.dda_pdh_por_min?.fonte;
+  if (key === 'baron') return rules.mao_do_barao?.status?.medida?.fonte;
+  if (key === 'erosion') return rules.barao?.erosao?.fonte;
   return null;
 }
 
@@ -102,8 +104,9 @@ export default function ObjectivesPicker({ value, onChange, compact, point, read
   const before = point ? beforeObjectives(point) : null;
   const minute = point?.minute ?? 0;
   // what each objective gives alone (on or off), so an off card says what it would give
-  const alone = (objectives, key) => (rules ? objectiveParts(objectives, rules, minute, before?.total ?? {}, before?.base ?? {})
-    .find((p) => p.source === key) : null);
+  const alone = (objectives, key) => (rules ? objectiveParts(objectives, rules, minute, before?.total ?? {}, before?.base ?? {},
+    point?.flatScale).find((p) => p.source === key) : null);
+  const erosion = Math.max(0, Math.min(100, Math.floor(Number(o.erosion) || 0)));
   const three = { oceano: 1, montanha: 1, infernal: 1 };
 
   const press = (key) => ({
@@ -148,6 +151,15 @@ export default function ObjectivesPicker({ value, onChange, compact, point, read
       <div className="obj-row obj-big">
         {card('elder', !!o.elder, () => set({ elder: !o.elder }), alone({ elder: true }, 'elder'))}
         {card('baron', !!o.baron, () => set({ baron: !o.baron }), alone({ baron: true }, 'baron'))}
+      </div>
+      <div className="obj-row obj-erosion" title={fullOf(alone({ erosion: erosion || 100 }, 'erosion'), 'erosion', rules, !!point)}>
+        <ObjectiveIcon kind="erosion" size={20} />
+        <label>
+          {t('objectives.erosion')}{' '}
+          <input type="number" min={0} max={100} step={10} value={erosion} disabled={readOnly} aria-label={t('objectives.erosion')}
+            onChange={(e) => set({ erosion: Math.max(0, Math.min(100, Math.floor(Number(e.target.value) || 0))) })} />
+        </label>
+        <small className="muted">{erosion > 0 ? lineOf(alone({ erosion }, 'erosion'), 'erosion', !!point) : t('objectives.line.erosion')}</small>
       </div>
     </div>
   );

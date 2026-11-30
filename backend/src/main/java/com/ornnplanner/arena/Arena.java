@@ -384,14 +384,14 @@ public class Arena {
         /** Tower: hits in a row on its aim; plates left; health at which the next one falls. */
         int streak;
         int plates;
-        /** Objective: basic attacks since its last ability. */
+        /** Objective: basic attacks since its last ability; Baron: until when it is fighting. */
         int cycle;
-        /** Baron's Gaze on this champion, its corrosion and the poison's next tick. */
-        double gazeUntil = -1;
-        double corrosion;
-        double corrosionUntil = -1;
-        double poisonUntil = -1;
-        double nextPoison;
+        double fightingUntil = -1;
+        /** Baron's erosion on this champion (stacks, until when they last, its next stack) and the Gaze's slow. */
+        int erosion;
+        double erosionUntil = -1;
+        double nextErosion;
+        double[] gazeSlow;
         /** Gold and experience of the match (the full map). */
         double gold;
         double xp;
@@ -5103,8 +5103,9 @@ public class Arena {
                 raw *= structureHit(a, t, raw);
                 critPart = 0;
             }
-            if ("objetivo".equals(t.role) && now < a.gazeUntil) {
-                raw *= 1 - rules.num(0.5, "objetivos", "barao", "olhar", "reducao");
+            if ("barao".equals(t.kind) && "objetivo".equals(t.role) && !a.npc && inBaronPit(a)) {
+                // Baron's Gaze: everyone in the pit deals less damage to him, until they leave it
+                raw *= 1 - rules.num(0.8, "objetivos", "barao", "olhar", "reducao");
             }
             if (!a.npc && !t.npc) {
                 lastChampionHit = now;
@@ -8276,11 +8277,10 @@ public class Arena {
         }
         if (b.baron) {
             Map<String, Object> h = rules.map("objetivos", "mao_do_barao");
-            Map<String, Object> g = map(h.get("dda_pdh_por_min"));
             double minute = riftOptions == null ? c.f.minute : clock() / 60;
             double until = now + Rules.num(h.get("duracao"));
-            c.statMods.add(new Object[] {Stats.ATTACK_DAMAGE, num(g.get("base_dda"), 0) + num(g.get("dda"), 0) * minute, until});
-            c.statMods.add(new Object[] {Stats.ABILITY_POWER, num(g.get("base_pdh"), 0) + num(g.get("pdh"), 0) * minute, until});
+            com.ornnplanner.engine.ObjectiveRules.baronHand(rules.map("objetivos"), minute)
+                    .forEach((stat, v) -> c.statMods.add(new Object[] {stat, v, until}));
             c.baronUntil = until;
             count(c, "mao_do_barao");
         }
@@ -8297,6 +8297,13 @@ public class Arena {
             nextSight = now + 0.1;
             sightCheck();
         }
+        U baron = null;
+        for (U b : units) {
+            if ("barao".equals(b.kind) && !b.dead) {
+                baron = b;
+                break;
+            }
+        }
         for (U c : units) {
             if (c.dead || c.npc) {
                 continue;
@@ -8307,7 +8314,7 @@ public class Arena {
                 }
                 fountain(c);
             }
-            baronAt(c);
+            baronAt(c, baron);
             if (c.soul != null || now < c.elderUntil) {
                 soulTick(c, second);
             }
@@ -8332,18 +8339,25 @@ public class Arena {
         }
     }
 
-    /** Inside the pit with Baron alive: his poison, while it lasts. */
-    private void baronAt(U c) {
-        if (now < c.poisonUntil && now >= c.nextPoison - 1e-9
-                && dist(c.x, c.y, rift.baronPit[0], rift.baronPit[1]) <= rift.baronPit[2]) {
-            Map<String, Object> v = rules.map("objetivos", "barao", "veneno");
-            c.nextPoison = now + num(v.get("a_cada"), 0.5);
-            for (U b : units) {
-                if ("barao".equals(b.kind)) {
-                    deal(b, c, num(v.get("dano"), 15), "magico", "Veneno de Barão", DOT, 0);
-                    break;
-                }
-            }
+    /**
+     * Inside the pit with Baron alive (Rodada 21.a): his Gaze slows everyone there, and while he fights each champion
+     * there takes a stack of erosion a second.
+     */
+    private void baronAt(U c, U baron) {
+        if (baron == null || !inBaronPit(c)) {
+            return;
+        }
+        double slow = rules.num(0.3, "objetivos", "barao", "olhar", "lentidao");
+        if (c.gazeSlow == null) {
+            c.gazeSlow = new double[] {slow, -1};
+        }
+        c.gazeSlow[1] = now + 0.1;
+        if (!c.slows.contains(c.gazeSlow)) {
+            c.slows.add(c.gazeSlow);
+        }
+        if (now < baron.fightingUntil && now >= c.nextErosion - 1e-9) {
+            c.nextErosion = now + 1 / Math.max(0.1, rules.num(1, "objetivos", "barao", "erosao", "por_s"));
+            erode(c);
         }
     }
 
@@ -8584,51 +8598,139 @@ public class Arena {
         if (aim == null) {
             return;
         }
-        u.nextAttack = now + 1 / Math.max(0.1, u.attackSpeed());
+        double swing = 1 / Math.max(0.1, u.attackSpeed());
+        u.nextAttack = now + swing;
         u.facing = Math.atan2(aim.y - u.y, aim.x - u.x);
+        if ("barao".equals(u.kind)) {
+            // Rodada 21.a: 3 basic attacks, then a special in the order of the seed's rotation
+            u.fightingUntil = now + swing + 0.5;
+            Map<String, Object> b = rules.map("objetivos", "barao");
+            if (u.cycle >= (int) num(map(b.get("ciclo")).get("golpes"), 3)) {
+                u.cycle = 0;
+                baronAbility(u, b, aim, pit);
+                return;
+            }
+            u.cycle++;
+        }
         deal(u, aim, u.stat(Stats.ATTACK_DAMAGE), "fisico", u.f.name, ATTACK, 0);
-        if (!"barao".equals(u.kind)) {
-            return;
-        }
-        Map<String, Object> b = rules.map("objetivos", "barao");
-        Map<String, Object> gaze = map(b.get("olhar"));
-        Map<String, Object> rot = map(b.get("corrosao"));
-        Map<String, Object> venom = map(b.get("veneno"));
-        for (U c : near(aim.team(), pit[0], pit[1], pit[2])) {
-            corrode(c, rot);
-        }
-        aim.gazeUntil = now + num(gaze.get("duracao"), 5);
-        aim.poisonUntil = now + num(venom.get("duracao"), 5);
-        u.cycle++;
-        if (u.cycle >= (int) num(map(b.get("ciclo")).get("golpes"), 5)) {
-            u.cycle = 0;
-            baronAbility(u, b, aim);
-        }
     }
 
-    private void corrode(U c, Map<String, Object> rot) {
-        double step = num(rot.get("por_golpe"), 3);
-        double until = now + num(rot.get("duracao"), 5);
-        c.corrosion = now < c.corrosionUntil ? Math.min(num(rot.get("max"), 50), c.corrosion + step) : step;
-        c.corrosionUntil = until;
-        c.statMods.removeIf(m -> "corrosao".equals(m.length > 3 ? m[3] : null));
-        c.statMods.add(new Object[] {Stats.ARMOR, -c.corrosion, until, "corrosao"});
-        c.statMods.add(new Object[] {Stats.MAGIC_RESIST, -c.corrosion, until, "corrosao"});
+    /** A champion standing in Baron's pit. */
+    private boolean inBaronPit(U c) {
+        double[] pit = rift.baronPit;
+        return dist(c.x, c.y, pit[0], pit[1]) <= pit[2];
+    }
+
+    /** Champions of both sides in Baron's pit, alive and targetable. */
+    private List<U> inPit(double[] pit) {
+        List<U> out = new ArrayList<>();
+        for (U c : units) {
+            if (!c.npc && !c.dead && c.targetable() && dist(c.x, c.y, pit[0], pit[1]) <= pit[2]) {
+                out.add(c);
+            }
+        }
+        return out;
+    }
+
+    /**
+     * Baron's erosion, one stack (Rodada 21.a): a fixed cut of Armor and MR that comes before the % of the total and,
+     * on a Living Forge, through it as a negative bonus, so the cut on the sheet is the stacks' value times the
+     * fighter's {@code flatScale} (the planner's same order). The stacks last a while after the last one, then all go.
+     */
+    void erode(U c) {
+        Map<String, Object> e = rules.map("objetivos", "barao", "erosao");
+        if (now >= c.erosionUntil) {
+            c.erosion = 0;
+        }
+        c.erosion = Math.min((int) num(e.get("max"), 100), c.erosion + 1);
+        c.erosionUntil = now + num(e.get("duracao"), 7);
+        c.statMods.removeIf(m -> "erosao".equals(m.length > 3 ? m[3] : null));
+        double cut = num(e.get("por_acumulo"), 0.5) * c.erosion;
+        for (String s : List.of(Stats.ARMOR, Stats.MAGIC_RESIST)) {
+            c.statMods.add(new Object[] {s, -cut * c.f.flatScale.getOrDefault(s, 1.0), c.erosionUntil, "erosao"});
+        }
     }
 
     @SuppressWarnings("unchecked")
-    private void baronAbility(U u, Map<String, Object> b, U aim) {
+    private void baronAbility(U u, Map<String, Object> b, U aim, double[] pit) {
         List<Map<String, Object>> abilities = (List<Map<String, Object>>) b.get("habilidades");
-        Map<String, Object> ab = abilities.get(u.attacks++ % abilities.size());
+        List<Object> order = (List<Object>) map(b.get("ciclo")).get("rodizio");
+        Map<String, Object> ab = abilities.get(0);
+        if (order != null && !order.isEmpty()) {
+            Object id = order.get(u.attacks % order.size());
+            for (Map<String, Object> a : abilities) {
+                if (id.equals(a.get("id"))) {
+                    ab = a;
+                }
+            }
+        } else {
+            ab = abilities.get(u.attacks % abilities.size());
+        }
+        u.attacks++;
         Map<String, Object> d = map(ab.get("dano"));
+        double dmg = num(d.get("base"), 0) + num(d.get("dda"), 0) * u.stat(Stats.ATTACK_DAMAGE);
+        String kind = type(d);
+        String label = u.f.name + " · " + ab.get("nome");
         event(u, "usou " + ab.get("nome"));
-        deal(u, aim, num(d.get("base"), 0) + num(d.get("dda"), 0) * u.stat(Stats.ATTACK_DAMAGE), type(d), u.f.name + " · " + ab.get("nome"), ABILITY, 0);
-        if (ab.get("arremessa") != null) {
-            airborne(aim, num(ab.get("arremessa"), 1), u);
+        String form = String.valueOf(ab.getOrDefault("forma", "alvo"));
+        if ("fosso".equals(form)) {
+            flash("circle", label, u, pit[0], pit[1], pit[2], null, null, null);
+            for (U c : inPit(pit)) {
+                deal(u, c, dmg, kind, label, ABILITY, 0);
+            }
+            return;
         }
-        if (ab.get("lentidao") != null) {
-            aim.slows.add(new double[] {num(ab.get("lentidao"), 0.3), now + num(ab.get("duracao"), 1)});
+        if ("leque".equals(form)) {
+            int beams = Math.max(1, (int) num(ab.get("feixes"), 3));
+            double spread = Math.toRadians(num(ab.get("angulo"), 20));
+            double length = num(ab.get("alcance"), 1100);
+            double width = num(ab.get("largura"), 60);
+            double toward = Math.atan2(aim.y - u.y, aim.x - u.x);
+            List<U> in = inPit(pit);
+            for (int i = 0; i < beams; i++) {
+                double a = toward + (i - (beams - 1) / 2.0) * spread;
+                double ex = u.x + Math.cos(a) * length;
+                double ey = u.y + Math.sin(a) * length;
+                flash("line", label, u, u.x, u.y, null, length, a, width);
+                for (U c : in) {
+                    if (!c.dead && segmentDistance(u.x, u.y, ex, ey, c.x, c.y) <= width / 2 + c.radius()) {
+                        deal(u, c, dmg, kind, label, ABILITY, 0);
+                    }
+                }
+            }
+            return;
         }
+        // alvo: falls on the target, one hit after the other, while it stays in the pit
+        int hits = Math.max(1, (int) num(ab.get("golpes"), 1));
+        double gap = num(ab.get("intervalo"), 0.4);
+        Map<String, Object> one = ab;
+        for (int i = 0; i < hits; i++) {
+            Runnable hit = () -> {
+                if (!u.dead && !aim.dead && aim.targetable() && dist(aim.x, aim.y, pit[0], pit[1]) <= pit[2]) {
+                    deal(u, aim, dmg, kind, label, ABILITY, 0);
+                    if (one.get("arremessa") != null) {
+                        airborne(aim, num(one.get("arremessa"), 1), u);
+                    }
+                    if (one.get("lentidao") != null) {
+                        aim.slows.add(new double[] {num(one.get("lentidao"), 0.3), now + num(one.get("duracao"), 1)});
+                    }
+                }
+            };
+            if (i == 0) {
+                hit.run();
+            } else {
+                at(now + i * gap, hit);
+            }
+        }
+    }
+
+    /** Distance from a point to the segment a-b. */
+    static double segmentDistance(double ax, double ay, double bx, double by, double px, double py) {
+        double dx = bx - ax;
+        double dy = by - ay;
+        double len2 = dx * dx + dy * dy;
+        double t = len2 <= 0 ? 0 : Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / len2));
+        return dist(ax + t * dx, ay + t * dy, px, py);
     }
 
     // ------------------------------------------------------------------ mechanics of the sheets
