@@ -14,6 +14,7 @@
 #
 #   ao_contato     ataques causam `dano` (+ `pdh` x PdH, + `vida_atual_alvo` x Vida atual do alvo) de `dano_tipo`
 #   a_cada_ataque  todo `n`º ataque causa `dano` (+ `dda_base`, `vida`, `dano_nv15`) de `dano_tipo`
+#     `area: true`: o efeito gera outra área de dano (Hidra Titânica): vale também para quem está no caminho do ataque
 #   lamina         Lâmina Arcana: o ataque depois de uma habilidade causa dano extra (recarga 1,5s): `dda_base`, `dda`,
 #                  `pdh`, `armadura_bonus`, `vida_max_alvo`; `cura_vida_max_alvo` / `cura_vida_bonus` / `cura_pdh`
 #   queimadura     habilidades queimam por `duracao` s: `por_s` + `pdh_por_s` x PdH + `vida_max_alvo_por_s`
@@ -98,7 +99,9 @@ itens:
   Arco Recurvo: [{tipo: ao_contato, dano: 15, dano_tipo: fisico}]
   Dente de Na'Shor: [{tipo: ao_contato, dano: 15, pdh: 0.2, dano_tipo: magico}]
   Espada do Rei Destruído: [{passiva: "Golpes Destrutivos", tipo: ao_contato, vida_atual_alvo: 0.08, dano_tipo: fisico}]
-  Hidra Titânica: [{tipo: a_cada_ataque, n: 2, dano: 25, vida_bonus: 0.03, dano_tipo: fisico}]
+  # area: o efeito gera outra área de dano (a onda, que acerta quem está à frente): vale também para quem está no
+  # caminho do ataque corpo a corpo, que de resto só leva o dano do ataque (Rodada 21.a, USU 24/11/2026)
+  Hidra Titânica: [{tipo: a_cada_ataque, n: 2, dano: 25, vida_bonus: 0.03, dano_tipo: fisico, area: true}]
   Mata-Cráquens: [{tipo: a_cada_ataque, n: 3, dano: 150, dano_nv15: 210, dano_tipo: fisico}]
   Quebracascos: [{passiva: "Marujo", tipo: a_cada_ataque, n: 4, dda_base: 1.6, vida: 0.05, dano_tipo: fisico}]
   Chuva de Canivete: [{tipo: a_cada_ataque, n: 4, dano: 100, dano_tipo: magico}]  # fonte_7_3d: nota de patch (120 → 100)

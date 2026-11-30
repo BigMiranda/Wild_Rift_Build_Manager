@@ -135,9 +135,10 @@ campeoes:
       dano: {tipo: magico, vida_max_alvo: 0.07, vida_max_alvo_nv15: 0.22}   # WR (pelo nível do Ornn)
       aumento_controle: 0.30                                                 # WR: +30% de duração
       # Rodada 10: o ataque do Ornn num alvo Frágil o LEVANTA (o usuário joga contando com isso) e quebra o Frágil. O
-      # arremesso encadeia com um em curso pela regra do airborne (o maior fim). Duração: ESTIMATIVA até o usuário
-      # confirmar (a wiki WR: não traz o número), 0,5 s. Antes: {efeito: empurra, empurra: 150}, nunca confirmado.
-      ataques: {efeito: arremessa, duracao: 0.5}
+      # arremesso encadeia com um em curso pela regra do airborne (o maior fim). Antes: {efeito: empurra, empurra: 150}.
+      # Rodada 21.a (USU 24/11/2026, medido): 0,5 s para dar o ataque (`espera`, qualquer que seja a velocidade de
+      # ataque) e 0,5 s com o inimigo no ar (era a estimativa da Rodada 10).
+      ataques: {efeito: arremessa, duracao: 0.5, espera: 0.5}
     mobilidade: {"3": avanco}
     habilidades:
       "1":

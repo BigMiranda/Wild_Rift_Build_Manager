@@ -109,3 +109,26 @@ contra uma leitura antiga, pedia a troca: nada a mudar no código.
   de novo na Rodada 19, depois da fórmula. Medir outra vez agora é uma rodada longa do Atlas: fica para quando os testes
   rodarem no fim da 21.a (as Partes 1 e 3 a 4 mudam o Barão, as bases e o ataque no caminho, que o Atlas não usa; a
   base do Ornn, sim: −4 / −3 de Armadura / RM no nível 15).
+
+## Parte 3: Frágil e o ataque no caminho (✅, testes não rodados)
+
+**Ataque no alvo Frágil** (`kits_7_3f.yml`, Ornn `fragil.ataques`): **0,5 s para dar o ataque** (campo novo `espera`,
+qualquer que seja a velocidade de ataque; `Arena.attack` troca a espera do ataque quando o alvo tem o Frágil do lado) e
+**0,5 s com o inimigo no ar** (a estimativa da Rodada 10 virou medida, USU 24/11/2026). O próximo ataque nunca sai antes
+do fim dessa espera.
+
+- **O aviso "⚠ antes do arremesso do Frágil"** (`PolicyRepository.oldBrittle`, que citava o Ornn pelo nome) saiu da
+  tela, como o prompt pede. **Atenção:** as IAs do Ornn treinadas antes da Rodada 10 (107 no banco, na época)
+  aprenderam com o empurrão, e nenhuma IA aprendeu com a espera de 0,5 s; o `Arena.RULES` não subiu (nenhuma outra tela
+  usa). Retreinar fica a critério do usuário (a campanha de IAs da Rodada 21 refaz todas).
+
+**Ataque corpo a corpo no caminho** (`Arena.meleeSegment`): quem está no segmento leva **só o dano do ataque** (com o
+crítico esperado). Nada de efeito ao contato: nem os itens (`onAttackItems`, que a Rodada 10 aplicava; o corte de cura da
+Serraespada é um deles), nem runas, nem o Frágil, que já eram só do alvo. **Exceção:** efeitos que geram outra área de
+dano valem normalmente: campo genérico `area: true` nos efeitos `a_cada_ataque` de `combate_7_3f.yml`, hoje só na
+**Hidra Titânica** (a onda que acerta quem está à frente), no mesmo ataque que a dispara no alvo.
+
+- 🎯 `ArenaLegibilityTest.theUnitOnTheWayTakesOnlyTheAttackAndAreaEffects`: Darius com um efeito ao contato e um de área
+  (dano verdadeiro, para a soma ser exata): o de contato soma só os acertos no alvo; o de área, alvo + caminho.
+- **Golden:** muda nos cenários com Ornn (a espera no Frágil) e nos de ataque corpo a corpo que atravessa alguém com item
+  de ao contato.

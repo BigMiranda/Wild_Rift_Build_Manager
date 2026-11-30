@@ -2720,6 +2720,14 @@ public class Arena {
         count(u, "ataque_iniciado");
         double interval = 1 / u.attackSpeed();
         double windup = num(u.kit("espera_ataque"), 0.25) * interval;
+        // Rodada 21.a (USU 24/11/2026): the attack that breaks the side's Brittle takes its own time to land
+        // (fragil.ataques.espera, 0.5 s for Ornn), whatever the attack speed
+        Map<String, Object> brittle = map(u.kit("fragil"));
+        Map<String, Object> onBrittle = brittle == null ? null : map(brittle.get("ataques"));
+        if (onBrittle != null && onBrittle.get("espera") != null && brittleOn(u, t, now)) {
+            windup = num(onBrittle.get("espera"), windup);
+            interval = Math.max(interval, windup);
+        }
         u.nextAttack = now + interval;
         u.busyUntil = now + windup;
         u.busyState = "attack";
@@ -2754,8 +2762,8 @@ public class Arena {
 
     /**
      * Wild Rift: a melee attack is a short segment from the attacker to its target, and the units on that segment (minions
-     * in the middle) take the attack too, at full damage, with the attacker's on-hit items (the same as the target's: the
-     * sheets name no other ones for secondary targets). The sheet's {@code ataque}, else the map's
+     * in the middle) take the attack too, at full damage, without its effects on contact (Rodada 21.a; only effects that
+     * make their own damage area, {@code area: true}). The sheet's {@code ataque}, else the map's
      * {@code ataque_corpo_a_corpo}: {forma: segmento, largura, acerta_no_caminho}. The segment is drawn on the map.
      */
     private void meleeSegment(U s, U t, double raw, double critPart, double crit) {
@@ -2794,11 +2802,25 @@ public class Arena {
             }
         }
         for (U v : onTheWay) {
+            // Rodada 21.a (USU 24/11/2026): only the attack's damage, no effect on contact (items, runes, Brittle); an
+            // effect that makes its own damage area (the Titanic Hydra's wave, `area: true`) reaches them as usual
             deal(s, v, raw, "fisico", "Ataque (no caminho)", ATTACK, critPart);
             if (!v.dead) {
-                onAttackItems(s, v, crit);
+                areaOnAttackItems(s, v);
             }
             count(s, "ataque_no_caminho");
+        }
+    }
+
+    /** The on-attack item effects with their own damage area ({@code area: true}) on a unit on the attack's path. */
+    private void areaOnAttackItems(U s, U v) {
+        for (ItemEffect e : s.f.effects) {
+            if (!v.dead && Boolean.TRUE.equals(e.p.get("area")) && "a_cada_ataque".equals(e.kind())
+                    && s.attacks % (int) num(e.p.get("n"), 3) == 0) {
+                deal(s, v, level(e.p, "dano", s.f.level) + num(e.p.get("dda_base"), 0) * s.base(Stats.ATTACK_DAMAGE)
+                        + num(e.p.get("vida"), 0) * s.maxHp + num(e.p.get("vida_bonus"), 0) * s.bonus(Stats.MAX_HEALTH),
+                        type(e.p), e.item, ITEM, 0);
+            }
         }
     }
 
