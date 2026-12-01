@@ -1062,6 +1062,9 @@ public class TimelineEngine {
             Map<String, Double> multComp = new LinkedHashMap<>();
             double totalGains = 0;
             for (RatioLine r : multiplierLines(stat, RefScope.TOTAL)) {
+                if (r.line.refFinal) {
+                    continue;
+                }
                 PassiveDetail d = detail(r);
                 d.refBase = base;
                 if (r.line.refOutsideItems) {
@@ -1147,6 +1150,26 @@ public class TimelineEngine {
                 s.attribution.forge.put(stat, forgeComp);
             }
             double total = base + pre + multipliers + forgeValue;
+            // % of the final total (escopo: final): after everything, seen by nothing, not amplified
+            double sumFinal = 0;
+            double finalGains = 0;
+            for (RatioLine r : multiplierLines(stat, RefScope.TOTAL)) {
+                if (!r.line.refFinal) {
+                    continue;
+                }
+                PassiveDetail d = detail(r);
+                d.refBase = base;
+                d.refItems = total - base;
+                d.refTotal = total;
+                d.value = r.line.ratioAt(level, minute) * total;
+                d.formula = fmt(r.line.ratioAt(level, minute)) + " × " + fmt(total) + " " + stat + " (total final) = "
+                        + fmt(d.value) + (r.line.conditional ? " (condicional)" : "");
+                add(multComp, lineKey(r), d.value);
+                finalGains += d.value;
+                sumFinal += r.line.ratioAt(level, minute);
+                Stats.merge(s.itemPassives, stat, d.value);
+            }
+            total += finalGains;
             // Rodada 21.a: how much one more point of flat bonus moves this total, by the same steps (the resolver is
             // linear in pre): a fixed cut before the multipliers, like Baron's erosion, goes through the Forge and the
             // % of the total (Inabalável) as the game does
@@ -1156,14 +1179,14 @@ public class TimelineEngine {
             }
             double sumTotal = 0;
             for (RatioLine r : multiplierLines(stat, RefScope.TOTAL)) {
-                if (!r.line.refOutsideItems) {
+                if (!r.line.refOutsideItems && !r.line.refFinal) {
                     sumTotal += r.line.ratioAt(level, minute);
                 }
             }
             double dBefore = (1 + f) * (1 + sumBonus * (1 + f));
             double dTotalGains = sumTotal * dBefore;
             double dBonusGains = sumBonus * ((1 + f) + dTotalGains);
-            s.flatScale.put(stat, (1 + f) * (1 + dBonusGains) + dTotalGains);
+            s.flatScale.put(stat, ((1 + f) * (1 + dBonusGains) + dTotalGains) * (1 + sumFinal));
             Map<String, Double> comp = new LinkedHashMap<>();
             add(comp, BASE_KEY, base);
             addAll(comp, preComp, 1);

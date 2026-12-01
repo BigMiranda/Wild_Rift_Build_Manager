@@ -97,7 +97,7 @@ class ObjectivesParityTest {
         fixture.put("rules", sub);
         fixture.put("cases", JSON.convertValue(cases, List.class));
         if (Boolean.getBoolean("parity.write") || !FIXTURE.exists()) {
-            JSON.writeValue(FIXTURE, fixture);
+            JSON.writerWithDefaultPrettyPrinter().writeValue(FIXTURE, fixture);
         }
         Map<String, Object> saved = JSON.readValue(FIXTURE, Map.class);
         assertEquals(JSON.convertValue(sub, Map.class), saved.get("rules"), "as regras do seed mudaram: gere a fixture de novo");

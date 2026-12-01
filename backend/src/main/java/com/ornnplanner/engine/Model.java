@@ -83,6 +83,12 @@ public final class Model {
          */
         public boolean refOutsideItems;
         /**
+         * Rodada 22 (from the 21.a tests): a % of the TOTAL read at the very end, after the % of bonus and the Living
+         * Forge, seen by no other multiplier and not amplified ({@code escopo: final}; Inabalável: 7% of the final
+         * total, the game's 666 -> 711).
+         */
+        public boolean refFinal;
+        /**
          * Conditional line with its own switch (a modeled item effect the build turns on or off by itself): it counts
          * whenever present, whatever the purchase's conditional choice (lines of an effect turned off are not added).
          */
@@ -212,6 +218,7 @@ public final class Model {
             c.levelRatios = levelRatios;
             c.refPre = refPre;
             c.refOutsideItems = refOutsideItems;
+            c.refFinal = refFinal;
             c.switched = switched;
             c.heldEvery = heldEvery;
             c.heldMax = heldMax;

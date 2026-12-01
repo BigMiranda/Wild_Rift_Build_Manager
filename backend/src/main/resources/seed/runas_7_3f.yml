@@ -378,6 +378,9 @@ runas:
     # por ela (antes era tratado como % das adicionais, amplificado pela Forja). A erosão do Barão vem antes: ⌈(109 − 50)
     # x 1,03⌉ = 61. Conferido no jogo (08/10/2026): Soldado v1 com botas de armadura, Duplaguarda + Aurora, 2 inimigos
     # próximos -> 711 / 465 (7% de 666 / 436 = 712,6 / 466,5, dentro de ±2).
+    # Rodada 22: `escopo: final`, o % do total FINAL (depois dos % do adicional, como a Duplaguarda, e da Forja), que
+    # nenhum outro multiplicador vê. Com `total` ele entrava antes da Duplaguarda, que o ampliava em 30%: 717,7 (o teste
+    # TimelineEngineTest, não rodado na 21.a, pegou).
     # Pelo minuto da partida: 1 inimigo na rota, 2 nas emboscadas (gank), 3 nas lutas em equipe; a build muda os degraus.
     opcao:
       nome: Campeões inimigos próximos
@@ -386,8 +389,8 @@ runas:
       padrao: 2
       por_tempo: [{inicio: 0, valor: 1}, {inicio: 5, valor: 2}, {inicio: 14, valor: 3}]
     efeitos:
-    - {passiva: Inabalável, tipo: Armadura, ratio: 0.03, ratio_por_opcao: 0.02, ref: Armadura, escopo: total}
-    - {passiva: Inabalável, tipo: Resistência Mágica, ratio: 0.03, ratio_por_opcao: 0.02, ref: Resistência Mágica, escopo: total}
+    - {passiva: Inabalável, tipo: Armadura, ratio: 0.03, ratio_por_opcao: 0.02, ref: Armadura, escopo: final}
+    - {passiva: Inabalável, tipo: Resistência Mágica, ratio: 0.03, ratio_por_opcao: 0.02, ref: Resistência Mágica, escopo: final}
   Ventos Revigorantes:
     arvore: Determinação
     linha: 2

@@ -166,6 +166,7 @@ public final class EffectSpec {
             s.refType = stat(l.get("ref"));
             Object scope = l.get("escopo");
             s.refScope = "bonus".equals(scope) ? RefScope.BONUS : "base".equals(scope) ? RefScope.BASE : RefScope.TOTAL;
+            s.refFinal = "final".equals(scope);
         } else {
             s.levelValues = values;
             s.value = 0.0;

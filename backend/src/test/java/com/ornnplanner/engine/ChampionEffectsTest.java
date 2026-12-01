@@ -124,8 +124,8 @@ class ChampionEffectsTest {
     void kSanteAllOutLosesHealthAndBonusResistances() {
         Map<String, Double> normal = stats("KSANTE", List.of(1, 2, 3), Map.of(), 15, Map.of(), 0, 1L, 2L);
         Map<String, Double> allOut = stats("KSANTE", List.of(1, 2, 3), Map.of("Forma Irrestrita", true), 15, Map.of(), 0, 1L, 2L);
-        assertEquals(113 + 40, normal.get(ARMOR), EPS);
-        assertEquals(113 + 40 * 0.25, allOut.get(ARMOR), EPS);
+        assertEquals(109 + 40, normal.get(ARMOR), EPS);   // Rodada 21.a: 109 medido sem Inabalável (era 113)
+        assertEquals(109 + 40 * 0.25, allOut.get(ARMOR), EPS);
         assertEquals((2704 + 150) * 0.7, allOut.get(MAX_HEALTH), EPS);
     }
 

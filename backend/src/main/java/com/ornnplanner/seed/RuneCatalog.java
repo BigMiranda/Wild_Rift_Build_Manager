@@ -329,6 +329,7 @@ public class RuneCatalog {
                 l.refType = code(str(e.get("ref")));
                 l.refScope = "bonus".equals(e.get("escopo")) ? RefScope.BONUS
                         : "base".equals(e.get("escopo")) ? RefScope.BASE : RefScope.TOTAL;
+                l.refFinal = "final".equals(e.get("escopo"));
             } else {
                 boolean far = ranged && e.get("valor_distancia") != null;
                 double base = num(e.get(far ? "valor_distancia" : "valor"));

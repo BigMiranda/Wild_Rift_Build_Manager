@@ -680,8 +680,11 @@ class TimelineEngineTest {
             }
             TimelineStep s = new TimelineEngine(ref).run(in).steps.get(2);
             double[] want = withRune ? new double[] {711, 465} : armorBoots[c];
-            assertEquals(want[0], s.stats.total.get(ARMOR), 2, "armor boots, case " + c);
-            assertEquals(want[1], s.stats.total.get(MAGIC_RESIST), 2, "armor boots MR, case " + c);
+            // Rodada 22: the rune is 7% of the FINAL total (escopo: final), so the engine's own error on the total without
+            // it (667.5 for 666, case 2) comes out 7% bigger, on top of the game's rounding (711 for 712.6): 3.5 of margin
+            double tol = withRune ? 3.5 : 2;
+            assertEquals(want[0], s.stats.total.get(ARMOR), tol, "armor boots, case " + c);
+            assertEquals(want[1], s.stats.total.get(MAGIC_RESIST), tol, "armor boots MR, case " + c);
         }
     }
 
