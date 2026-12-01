@@ -1951,3 +1951,15 @@ small.warn { color: var(--gold); }
 .gc-detour { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .gc-rejoin { color: var(--gold); }
 .gc-full { margin-top: 4px; }
+
+/* Rodada 23: o mapa do Draft e partida */
+.live-map .lm-clocks { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 6px; }
+.lm-clock { padding: 2px 8px; border-radius: 10px; border: 1px solid var(--border, #444); font-size: 13px; }
+.lm-clock.vivo { border-color: var(--gold); color: var(--gold); }
+.lm-clock.fora { opacity: 0.5; }
+.lm-layout { display: flex; gap: 12px; align-items: flex-start; flex-wrap: wrap; }
+.lm-roster { display: flex; flex-direction: column; gap: 4px; min-width: 170px; }
+.lm-chip { text-align: left; border-left: 4px solid; }
+.lm-chip.active { outline: 2px solid var(--gold); }
+.lm-svg { width: min(560px, 100%); aspect-ratio: 1; touch-action: none; cursor: crosshair; }
+.lm-tools { margin-top: 6px; gap: 6px; }

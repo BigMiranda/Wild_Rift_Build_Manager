@@ -302,6 +302,12 @@ public class ArenaController {
         return com.ornnplanner.arena.rift.RiftTemplates.all(arena.riftMap());
     }
 
+    /** Rodada 23: the full map's drawing (walls, bushes, lanes, river, pits, fountains), for Draft e partida's map. */
+    @GetMapping("/rift-map")
+    public Map<String, Object> riftMap() {
+        return arena.riftMap().drawing();
+    }
+
     /** The numbers of the objectives, for what the planner shows before any fight. */
     @GetMapping("/rift-rules")
     public Map<String, Object> riftRules() {
