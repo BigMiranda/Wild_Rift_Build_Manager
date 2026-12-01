@@ -30,28 +30,51 @@ tropas:
     super: {vida: 1600, vida_por_min: 60, dda: 190, dda_por_min: 5.0, armadura: 30, rm: 0, velocidade_ataque: 0.85, alcance: 170, ouro: 40, xp: 90, fonte: "PC (estimativa)"}
 
 torres:
-  ataques_seguidos: {valores: [1.0, 1.5, 2.1, 2.7], fonte: "NP 7.3d"}
+  # Rodada 21.a (USU 24/11/2026): tiros a cada 1 s; dano depois da Armadura (sequências de 4 tiros seguidos):
+  #   T1 no Sett (Armadura 112, 44 min) 212, 318, 445, 572; T2 e T3 no Sett 262, 393, 550, 707;
+  #   T1, T2 e T3 no Ornn (nível 14, Armadura 113, 1 min) 141, 211, 296, 380.
+  # O dano não depende do tempo: sobe a cada placa (barricada) que cai, até o limite (o Sett aos 44 min viu o limite; o
+  # Ornn a 1 min, a torre inteira). As duas hipóteses fecham as duas linhas: com a penetração de 50% da RPN 7.1, cru
+  # ~221 -> ~331 (T1) e ~409 (T2/T3); sem ela, ~300 -> ~450 e ~555. Ficou a da RPN (a única com fonte); para separar,
+  # falta uma medida num campeão de Armadura bem diferente (ver docs/rodada-21a.md).
+  ataques_seguidos: {valores: [1.0, 1.5, 2.1, 2.7], fonte: "NP 7.3d; USU 24/11/2026 confere (212, 318, 445, 572)"}
   bonus_contra_campeoes: {fonte: "RPN 7.0", nota: "0/25/50% por campeões inimigos por perto (nível 1/4/5): fora do modelo"}
-  penetracao_armadura: {valor: 0.5, fonte: "RPN 7.1"}
+  penetracao_armadura: {valor: 0.5, fonte: "RPN 7.1 (hipótese mantida na Rodada 21.a: as medidas não a separam da outra)"}
   anti_backdoor: {torre: 0.75, nexo: 0.80, fonte: "RPN 5.2"}    # redução de dano sem tropas aliadas por perto
   alcance: {valor: 750, fonte: "PC (estimativa)"}
-  velocidade_ataque: {valor: 0.83, fonte: "RPN 6.2 (0.74 contra tropas no meio)"}
+  velocidade_ataque: {valor: 1.0, fonte: "USU 24/11/2026: um tiro por segundo"}
+  # tiros de torre e nexo ativam os efeitos de dano sofrido (o armazenamento do W do Sett, a regeneração do Mundo)
+  ativa_dano_sofrido: {valor: true, fonte: "USU 24/11/2026"}
   dano_estrutura_pdh: {valor: 0.4, fonte: "RPN 4.4"}            # dano de campeão em estrutura: DdA + 40% do PdH
-  placas: {quantidade: 5, limiares: [0.90, 0.75, 0.55, 0.30, 0.0], ouro: 120, ate: 360, resistencia: 30, duracao: 20, por_inimigo: 5, caem_com_a_primeira_torre: true, fonte: "barricadas: limiares, 120 de ouro e +30 de Armadura e RM por 20 s na externa (+5 por inimigo perto, fora do modelo): Guia do Rift (07/11/2026); ate: RPN 6.2; caem com a primeira torre: regra pedida na Rodada 10, sem fonte escrita (EST, ver Para o usuário)"}
+  # Placas (barricadas): cada tipo de torre tem as suas (`placas` e `limiares` no tipo; estes são os da externa). A
+  # placa cai quando a Vida passa do limiar; dá Armadura e RM por 20 s, que se somam (Rodada 21.a: +20 fecha 39 -> 34
+  # -> 31 do Ornn na T2; era +30); o ouro só nas externas e até `ate`. Nenhuma placa cai com a primeira torre: o bônus
+  # dela é só ouro extra (USU 24/11/2026).
+  placas: {quantidade: 5, limiares: [0.90, 0.75, 0.55, 0.30, 0.0], ouro: 120, ate: 360, resistencia: 20, duracao: 20, por_inimigo: 5, caem_com_a_primeira_torre: false, primeira_torre_ouro: 100, fonte: "barricadas: limiares, 120 de ouro e Armadura e RM por 20 s (+5 por inimigo perto, fora do modelo): Guia do Rift (07/11/2026); ate: RPN 6.2; resistência +20: ajuste USU 24/11/2026; nenhuma cai com a primeira torre: USU 24/11/2026; primeira_torre_ouro: EST até o usuário informar"}
   defesa_inicio: {ate: 120, armadura: 50, rm: 50, rotas: [meio, barao], fonte: "RPN 3.3b"}
   barricadas: {valor: null, fonte: "Guia do Rift (07/11/2026): são as placas (ver placas)"}
+  # dda = com todas as placas, dda_max = sem nenhuma (cru, antes da penetração e da Armadura); cada placa caída soma
+  # (dda_max − dda) / placas. Resistências pelo ajuste ao Ornn com 203 de DdA, sem tropas (anti-backdoor 75%):
+  #   T1 34 na última placa -> Armadura ~50; T2 39 / 34 / 31 -> 30, +20, +40; T3 29 depois da placa da metade -> ~55
+  #   com a placa (+20); a T1 da rota do Dragão 55 a 44 -> ~8 a ~15 (rota_dragao_t1).
   tipos:
-    externa: {vida: 3500, armadura: 60, rm: 60, dda: 200, dda_ate: 325, dda_em: 1050, ouro_local: 200, ouro_global: 75, fonte: "armadura, RM: RPN 6.2h; dano: RPN 3.3b; ouro: RPN 3.3 e 3.1; vida: EST (registro antigo sem patch)"}
-    interna: {vida: 3000, armadura: 15, rm: 15, dda: 200, dda_passo: 8, dda_a_cada: 30, dda_de: 450, dda_passos: 25, ouro_local: 350, ouro_global: 25, fonte: "RPN 4.2, 6.2h e 7.0; ouro global: Guia do Rift (07/11/2026)"}
-    base: {vida: 3200, armadura: 30, rm: 30, dda: 200, dda_passo: 8, dda_a_cada: 30, dda_de: 450, dda_passos: 25, ouro_local: 200, ouro_global: 25, fonte: "RPN 3.3, 4.2, 5.2, 6.2h e 7.0; ouro global: Guia do Rift (07/11/2026)"}
-  nexo: {vida: 4000, armadura: 30, rm: 30, dda: 280, dda_passo: 8, dda_a_cada: 30, alcance: 750, fonte: "vida: NP 7.3a; dano: RPN 4.2; resistências e alcance: EST"}
+    externa: {vida: 3500, armadura: 50, rm: 50, dda: 221, dda_max: 331, rota_dragao_t1: {armadura: 10, rm: 10}, ouro_local: 200, ouro_global: 75, fonte: "dano e resistências: USU 24/11/2026 (ajuste); rota_dragao_t1: USU 24/11/2026 (55 a 44 de dano do Ornn); RM = Armadura: EST; ouro: RPN 3.3 e 3.1; vida: EST (registro antigo sem patch)"}
+    interna: {vida: 3000, armadura: 30, rm: 30, dda: 221, dda_max: 409, placas: 4, limiares: [0.75, 0.50, 0.25, 0.0], ouro_local: 350, ouro_global: 25, fonte: "dano e Armadura: USU 24/11/2026 (ajuste); placas: 4 (a última é o último quarto, USU 24/11/2026; o resto EST); RM = Armadura: EST; ouro: RPN 4.2, 6.2h e 7.0; ouro global: Guia do Rift (07/11/2026)"}
+    base: {vida: 3200, armadura: 35, rm: 35, dda: 221, dda_max: 409, placas: 2, limiares: [0.50, 0.0], ouro_local: 200, ouro_global: 25, fonte: "dano: USU 24/11/2026 (ajuste); Armadura: 29 de dano do Ornn com a placa da metade caída (+20) -> 35; placas: a da metade (USU), a outra EST; ouro: RPN 3.3, 4.2, 5.2, 6.2h e 7.0; ouro global: Guia do Rift (07/11/2026)"}
+  # Nexo (USU 24/11/2026): Sett aos 44 min 308, 432, 555, 678, 801, 924; Ornn às 3:30 215, 301, 387, 473, 559, 645.
+  # Rampa ×(1 + 0,4 por tiro seguido) até 6 tiros (×3,0); começa a 1 tiro/s e acelera até 5 tiros no tempo em que a
+  # torre dá 4 (1,25/s). O dano cru cresce com o tempo: 480 aos 44 min (Sett, penetração de 50%) e ~280 às 3:30
+  # (a Armadura do Ornn às 3:30 não está no print: ~61, EST) -> 262,5 + 2,5 a cada 30 s.
+  nexo: {vida: 4000, armadura: 30, rm: 30, dda: 262.5, dda_passo: 2.5, dda_a_cada: 30, alcance: 750, rampa: {passo: 0.4, tiros: 6}, velocidade_ataque: 1.0, velocidade_max: 1.25, fonte: "vida: NP 7.3a; dano, rampa e velocidade: USU 24/11/2026 (a Armadura do Ornn às 3:30 é EST); resistências e alcance: EST"}
 
 fonte_base:
   volta_s: {valor: 8, fonte: "PC (estimativa): a canalização de Voltar à base"}
   velocidade_na_base: {perto: 0.80, longe: 0.40, fonte: "Guia do Rift (07/11/2026): de 40% a 80% de Velocidade de Movimento entre a fonte e as torres do inibidor (80% junto da fonte, 40% nas torres: a ordem é EST)"}
   velocidade_inicio: {valor: 0.80, duracao: 10, fonte: "Guia do Rift (07/11/2026): +80% por 10 s até 0:30 (aplicado ao sair da fonte no começo da partida)"}
   velocidade_retorno: {valor: 0.30, duracao: 8, depois_de: 30, fonte: "Guia do Rift (07/11/2026): +30% por 8 s ao usar o Retorno depois de 0:30"}
-  laser_por_s: {valor: 800, fonte: "PC (estimativa)"}
+  # a fonte inimiga: 500 de dano verdadeiro a cada 0,1 s depois de 0,25 s pisando; não ativa o armazenamento de dano
+  # sofrido (o W do Sett), ativa a regeneração por dano sofrido (Mundo) (USU 24/11/2026)
+  laser: {dano: 500, a_cada: 0.1, apos: 0.25, ativa_dano_sofrido: false, fonte: "USU 24/11/2026"}
   cura_por_s: {valor: 0.12, fonte: "PC (estimativa)"}           # fração da Vida máxima
   mana_por_s: {valor: 0.12, fonte: "PC (estimativa)"}
 

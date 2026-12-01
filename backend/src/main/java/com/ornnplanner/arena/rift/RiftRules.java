@@ -5,6 +5,7 @@ import org.yaml.snakeyaml.Yaml;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -153,15 +154,52 @@ public final class RiftRules {
         return out;
     }
 
-    /** Attack damage of a tower of a kind at a second of the match. */
+    /** Attack damage of a tower of a kind at a second of the match, with all its plates (see the other one). */
     public double towerDamage(Map<String, Object> t, double second) {
+        return towerDamage(t, second, 1);
+    }
+
+    /**
+     * Attack damage of a tower of a kind (raw, before its armor penetration). Rodada 21.a (USU 24/11/2026): a tower's
+     * does not grow with the time but with each plate (barricade) fallen, by its health ({@code healthShare}): {@code dda}
+     * with all, {@code dda_max} with none. The Nexus (and a kind without {@code dda_max}) grows with the time.
+     */
+    public double towerDamage(Map<String, Object> t, double second, double healthShare) {
         double ad = value(t.get("dda"), 200);
-        if (t.get("dda_ate") != null) {
-            double top = value(t.get("dda_ate"), ad);
-            return ad + (top - ad) * Math.min(1, second / value(t.get("dda_em"), 1050));
+        if (t.get("dda_max") != null) {
+            List<Double> cuts = plateCuts(t);
+            if (cuts.isEmpty()) {
+                return value(t.get("dda_max"), ad);
+            }
+            return ad + (value(t.get("dda_max"), ad) - ad) * platesFallen(t, healthShare) / cuts.size();
         }
         double from = value(t.get("dda_de"), 0);
         double passes = Math.floor(Math.max(0, second - from) / value(t.get("dda_a_cada"), 30));
         return ad + value(t.get("dda_passo"), 0) * Math.min(passes, value(t.get("dda_passos"), 1000));
+    }
+
+    /** The health shares at which a tower kind's plates fall: its own {@code limiares}, else the outer ones of {@code placas}. */
+    public List<Double> plateCuts(Map<String, Object> t) {
+        Object own = t.get("limiares");
+        Map<String, Object> outer = map("torres", "placas");
+        Object cuts = own != null ? own : t.get("placas") instanceof Number || outer == null ? null : outer.get("limiares");
+        List<Double> out = new ArrayList<>();
+        if (cuts instanceof List) {
+            for (Object o : (List<?>) cuts) {
+                out.add(value(o, 0));
+            }
+        }
+        return out;
+    }
+
+    /** Plates of a tower kind already fallen at a health share. */
+    public int platesFallen(Map<String, Object> t, double healthShare) {
+        int n = 0;
+        for (double c : plateCuts(t)) {
+            if (healthShare <= c + 1e-9) {
+                n++;
+            }
+        }
+        return n;
     }
 }

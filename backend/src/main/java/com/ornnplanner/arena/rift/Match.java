@@ -247,7 +247,7 @@ public final class Match {
             double hp = RiftRules.value(m.get("vida"), 3000);
             int order = "externa".equals(s.kind) ? 1 : "interna".equals(s.kind) ? 2 : 3;
             Tower tw = new Tower(s.team, s.lane, s.kind, order, s.x, s.y, projected(s.lane, s.team, s.x, s.y), hp);
-            tw.plates = order == 1 ? 5 : 0;
+            tw.plates = rules.plateCuts(rules.map("torres", "tipos", s.kind)).size();   // Rodada 21.a: every kind has its own
             towers.add(tw);
         }
         for (Tower tw : towers) {
@@ -774,7 +774,8 @@ public final class Match {
                 Wave near = frontOf(1 - tw.team, tw.lane);
                 if (near != null && laneLength.get(tw.lane) - near.along - tw.along <= 750) {
                     Map<String, Object> m = rules.map("torres", "tipos", tw.kind);
-                    hitWave(near, rules.towerDamage(m, t) * RiftRules.value(rules.map("torres").get("velocidade_ataque"), 0.83) * STEP);
+                    hitWave(near, rules.towerDamage(m, t, tw.hp / Math.max(1, tw.maxHp))
+                            * RiftRules.value(rules.map("torres").get("velocidade_ataque"), 1) * STEP);
                 }
             }
         }
@@ -907,14 +908,14 @@ public final class Match {
 
     /** Damage on a tower or Nexus; a side's last hit pays. */
     private void hitStructure(Tower tw, double damage, Seat by) {
-        if (tw.plates > 0 && t < RiftRules.value(rules.map("torres", "placas").get("ate"), 360)) {
-            double next = tw.maxHp * (tw.plates - 1) / 5;
-            if (tw.hp - damage <= next) {
-                tw.plates--;
-                if (by != null) {
-                    by.gold += RiftRules.value(rules.map("torres", "placas").get("ouro"), 150);
-                }
+        if (tw.plates > 0 && tw.lane != null) {
+            // Rodada 21.a: each kind's plates fall by health; the gold only on the outer towers, until `ate`
+            Map<String, Object> kind = rules.map("torres", "tipos", tw.kind);
+            int left = rules.plateCuts(kind).size() - rules.platesFallen(kind, Math.max(0, tw.hp - damage) / tw.maxHp);
+            if (by != null && "externa".equals(tw.kind) && t < RiftRules.value(rules.map("torres", "placas").get("ate"), 360)) {
+                by.gold += (tw.plates - left) * RiftRules.value(rules.map("torres", "placas").get("ouro"), 120);
             }
+            tw.plates = Math.min(tw.plates, left);
         }
         tw.hp -= damage;
         if (tw.hp > 0) {
@@ -938,6 +939,9 @@ public final class Match {
         note(1 - tw.team, "torre " + tw.kind + " da rota " + tw.lane + " caiu");
         if (!firstTowerDown) {
             firstTowerDown = true;
+            if (by != null) {
+                by.gold += RiftRules.value(rules.map("torres", "placas").get("primeira_torre_ouro"), 0);
+            }
             if (Boolean.TRUE.equals(rules.map("torres", "placas").get("caem_com_a_primeira_torre"))) {
                 for (Tower o : towers) {
                     o.plates = 0;
@@ -1411,7 +1415,7 @@ public final class Match {
     private void tickTowerShots() {
         Map<String, Object> all = rules.map("torres");
         double reach = RiftRules.value(all.get("alcance"), 750);
-        double speed = RiftRules.value(all.get("velocidade_ataque"), 0.83);
+        double speed = RiftRules.value(all.get("velocidade_ataque"), 1);
         for (Tower tw : towers) {
             if (tw.hp <= 0 || t < tw.nextShot) {
                 continue;
@@ -1442,7 +1446,7 @@ public final class Match {
             List<?> ramp = (List<?>) rules.map("torres", "ataques_seguidos").get("valores");
             double mult = ((Number) ramp.get(Math.min(tw.streak, ramp.size() - 1))).doubleValue();
             Map<String, Object> kind = tw.lane == null ? rules.map("torres", "nexo") : rules.map("torres", "tipos", tw.kind);
-            aim.hp -= rules.towerDamage(kind, t) * mult / Math.max(1, aim.stats[0]);
+            aim.hp -= rules.towerDamage(kind, t, tw.hp / Math.max(1, tw.maxHp)) * mult / Math.max(1, aim.stats[0]);
             if (aim.hp <= 0) {
                 aim.dead = true;
                 aim.deaths++;

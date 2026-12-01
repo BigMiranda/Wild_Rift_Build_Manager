@@ -392,6 +392,9 @@ public class Arena {
         double erosionUntil = -1;
         double nextErosion;
         double[] gazeSlow;
+        /** Since when it stands in the enemy fountain (-1 = not there) and the fountain's next shot. */
+        double fountainSince = -1;
+        double nextFountain;
         /** Gold and experience of the match (the full map). */
         double gold;
         double xp;
@@ -3541,7 +3544,7 @@ public class Arena {
     /** {@code armazena} of a sheet: share of the damage dealt / taken kept for a while (against non champions, less). */
     private void store(U u, double dmg, boolean dealt, U other) {
         Map<String, Object> spec = map(u.kit("armazena"));
-        if (spec == null || dmg <= 0 || other.team() == u.team()) {
+        if (spec == null || dmg <= 0 || other.team() == u.team() || noStore) {
             return;
         }
         double share = num(spec.get(dealt ? "causado" : "sofrido"), 0);
@@ -7798,12 +7801,19 @@ public class Arena {
     private void tower(com.ornnplanner.arena.rift.RiftMap.Spot s) {
         Map<String, Object> t = rules.map("torres", "tipos", s.kind);
         Map<String, Object> all = rules.map("torres");
-        U u = npc("Torre " + s.kind, "torre", s.kind, s.team, s.x, s.y, statLine(t, Rules.num(t.get("vida")), rules.towerDamage(t, clock())), 0,
+        double[] line = statLine(t, Rules.num(t.get("vida")), rules.towerDamage(t, clock()));
+        Map<String, Object> dragonT1 = map(t.get("rota_dragao_t1"));
+        if (dragonT1 != null && "dragao".equals(s.lane)) {
+            // Rodada 21.a (USU 24/11/2026): the Dragon lane's outer tower is less resistant
+            line[2] = num(dragonT1.get("armadura"), line[2]);
+            line[3] = num(dragonT1.get("rm"), line[3]);
+        }
+        U u = npc("Torre " + s.kind, "torre", s.kind, s.team, s.x, s.y, line, 0,
                 Rules.num(all.get("velocidade_ataque")), Rules.num(all.get("alcance")), 110);
         u.lane = s.lane;
-        if ("externa".equals(s.kind) && clock() < num(map(all.get("placas")).get("ate"), 360)) {
-            u.plates = (int) num(map(all.get("placas")).get("quantidade"), 5);
-        }
+        structurePen(u);
+        // Rodada 21.a: every kind has its plates (barricades), which fall by health; the outer ones' gold ends at `ate`
+        u.plates = rules.plateCuts(t).size() - rules.platesFallen(t, 1);
         Map<String, Object> early = map(all.get("defesa_inicio"));
         double ends = num(early.get("ate"), 120) - clock();
         if (ends > 0 && ((List<?>) early.get("rotas")).contains(s.lane)) {
@@ -7814,8 +7824,18 @@ public class Arena {
 
     private void nexus(int team, double[] at) {
         Map<String, Object> t = rules.map("torres", "nexo");
-        npc("Nexo", "nexo", "nexo", team, at[0], at[1], statLine(t, Rules.num(t.get("vida")), rules.towerDamage(t, clock())), 0,
-                Rules.num(rules.map("torres").get("velocidade_ataque")), Rules.num(t.get("alcance")), 300);
+        U u = npc("Nexo", "nexo", "nexo", team, at[0], at[1], statLine(t, Rules.num(t.get("vida")), rules.towerDamage(t, clock())), 0,
+                rules.num(rules.num(1, "torres", "velocidade_ataque"), "torres", "nexo", "velocidade_ataque"), Rules.num(t.get("alcance")), 300);
+        structurePen(u);
+    }
+
+    /** The structures' armor penetration ({@code torres.penetracao_armadura}) on their sheet. */
+    private void structurePen(U u) {
+        double pen = 100 * rules.num(0, "torres", "penetracao_armadura");
+        if (pen > 0) {
+            u.f.total.put("% Armor Penetration", pen);
+            u.f.base.put("% Armor Penetration", pen);
+        }
     }
 
     private void wave() {
@@ -7971,6 +7991,13 @@ public class Arena {
             return;
         }
         firstTowerDown = true;
+        // Rodada 21.a (USU 24/11/2026): the first tower's bonus is only extra gold, to who took it
+        U by = lastHitter(t);
+        double bonus = num(rules.map("torres", "placas").get("primeira_torre_ouro"), 0);
+        if (by != null && bonus > 0) {
+            reward(by, bonus, 0);
+            event(by, "primeira torre da partida: +" + Math.round(bonus) + " de ouro");
+        }
         if (Boolean.TRUE.equals(rules.map("torres", "placas").get("caem_com_a_primeira_torre"))) {
             for (U u : units) {
                 if ("torre".equals(u.role) && !u.dead && u.plates > 0) {
@@ -7998,20 +8025,18 @@ public class Arena {
         if (!escorted) {
             mult = 1 - num(rules.map("torres", "anti_backdoor").get(tower ? "torre" : "nexo"), 0.75);
         }
-        if (t.plates > 0 && clock() < num(rules.map("torres", "placas").get("ate"), 360)) {
+        if (tower && t.plates > 0) {
+            // the barricades fall at fixed fractions of health (each kind's: Guia do Rift, Rodada 21.a); each gives armor
+            // and MR for a while, which add up; the gold only on the outer towers, until `ate`
             Map<String, Object> p = rules.map("torres", "placas");
-            // the barricades fall at fixed fractions of health (Guia do Rift: 90/75/55/30/0%); without the list, equal fifths
-            int total = (int) num(p.get("quantidade"), 5);
-            Object cuts = p.get("limiares");
-            double left = cuts instanceof List && ((List<?>) cuts).size() == total
-                    ? t.maxHp * ((Number) ((List<?>) cuts).get(total - t.plates)).doubleValue()
-                    : t.maxHp * (t.plates - 1) / 5;
-            if (t.hp - raw * mult <= left) {
-                t.plates--;
-                t.statMods.add(new Object[] {Stats.ARMOR, num(p.get("resistencia"), 20), now + num(p.get("duracao"), 10)});
-                t.statMods.add(new Object[] {Stats.MAGIC_RESIST, num(p.get("resistencia"), 20), now + num(p.get("duracao"), 10)});
-                if (!a.npc) {
-                    reward(a, num(p.get("ouro"), 150), 0);
+            Map<String, Object> kind = rules.map("torres", "tipos", t.kind);
+            int before = t.plates;
+            t.plates = rules.plateCuts(kind).size() - rules.platesFallen(kind, Math.max(0, t.hp - raw * mult) / t.maxHp);
+            for (int k = t.plates; k < before; k++) {
+                t.statMods.add(new Object[] {Stats.ARMOR, num(p.get("resistencia"), 20), now + num(p.get("duracao"), 20)});
+                t.statMods.add(new Object[] {Stats.MAGIC_RESIST, num(p.get("resistencia"), 20), now + num(p.get("duracao"), 20)});
+                if (!a.npc && "externa".equals(t.kind) && clock() < num(p.get("ate"), 360)) {
+                    reward(a, num(p.get("ouro"), 120), 0);
                 }
                 count(a, "placa");
             }
@@ -8336,6 +8361,7 @@ public class Arena {
                 }
                 fountain(c);
             }
+            enemyFountain(c);
             baronAt(c, baron);
             if (c.soul != null || now < c.elderUntil) {
                 soulTick(c, second);
@@ -8345,21 +8371,63 @@ public class Arena {
 
     private void fountain(U c) {
         double[] own = c.team() == 0 ? rift.fountainBlue : rift.fountainRed;
-        double[] other = c.team() == 0 ? rift.fountainRed : rift.fountainBlue;
         if (dist(c.x, c.y, own[0], own[1]) <= own[2]) {
             double h = rules.num(0.12, "fonte_base", "cura_por_s") * c.maxHp;
             heal(c, h, Map.of(key(c, "Fonte"), h));
         }
-        if (dist(c.x, c.y, other[0], other[1]) <= other[2]) {
-            c.hp -= rules.num(800, "fonte_base", "laser_por_s");
+    }
+
+    /**
+     * The enemy fountain (Rodada 21.a, USU 24/11/2026): after {@code apos} s standing in it, {@code dano} true damage
+     * every {@code a_cada} s, from the enemy Nexus; it does not feed the stored damage taken ({@code ativa_dano_sofrido:
+     * false}); the other effects of damage taken (a regeneration) see it.
+     */
+    private void enemyFountain(U c) {
+        double[] other = c.team() == 0 ? rift.fountainRed : rift.fountainBlue;
+        if (dist(c.x, c.y, other[0], other[1]) > other[2]) {
+            c.fountainSince = -1;
+            return;
+        }
+        Map<String, Object> laser = rules.map("fonte_base", "laser");
+        if (c.fountainSince < 0) {
+            c.fountainSince = now;
+            c.nextFountain = now + num(laser == null ? null : laser.get("apos"), 0.25);
+        }
+        if (now < c.nextFountain - 1e-9) {
+            return;
+        }
+        c.nextFountain = now + num(laser == null ? null : laser.get("a_cada"), 0.1);
+        double dmg = num(laser == null ? null : laser.get("dano"), 500);
+        U nexus = null;
+        for (U n : units) {
+            if ("nexo".equals(n.role) && n.team() != c.team() && !n.dead) {
+                nexus = n;
+                break;
+            }
+        }
+        if (nexus == null) {
+            c.hp -= dmg;
             if (c.hp <= 0) {
                 c.hp = 0;
                 c.dead = true;
                 c.r.deathTime = now;
                 event(c, "foi abatido pela fonte");
             }
+            return;
+        }
+        noStore = laser != null && Boolean.FALSE.equals(laser.get("ativa_dano_sofrido"));
+        try {
+            deal(nexus, c, dmg, "verdadeiro", "Fonte", DOT, 0);
+        } finally {
+            noStore = false;
+        }
+        if (c.dead) {
+            event(c, "foi abatido pela fonte");
         }
     }
+
+    /** Damage that does not feed {@code armazena} (the enemy fountain's, by its {@code ativa_dano_sofrido}). */
+    private boolean noStore;
 
     /**
      * Inside the pit with Baron alive (Rodada 21.a): his Gaze slows everyone there, and while he fights each champion
@@ -8569,10 +8637,20 @@ public class Arena {
         u.streak = aim == u.aim ? u.streak + 1 : 0;
         u.aim = aim;
         double mult = steps.get(Math.min(u.streak, steps.size() - 1)).doubleValue();
-        u.nextAttack = now + 1 / Math.max(0.1, u.attackSpeed());
+        double speed = u.attackSpeed();
+        boolean nexus = "nexo".equals(u.role);
+        Map<String, Object> t = nexus ? rules.map("torres", "nexo") : rules.map("torres", "tipos", u.kind);
+        Map<String, Object> nexusRamp = nexus ? map(t.get("rampa")) : null;
+        if (nexusRamp != null) {
+            // Rodada 21.a (USU 24/11/2026): x(1 + 0.4 a shot in a row) up to 6 shots, and faster up to 1.25 a second
+            int top = Math.max(1, (int) num(nexusRamp.get("tiros"), 6) - 1);
+            int k = Math.min(u.streak, top);
+            mult = 1 + num(nexusRamp.get("passo"), 0.4) * k;
+            speed += (num(t.get("velocidade_max"), speed) - speed) * k / top;
+        }
+        u.nextAttack = now + 1 / Math.max(0.1, speed);
         u.facing = Math.atan2(aim.y - u.y, aim.x - u.x);
-        Map<String, Object> t = "nexo".equals(u.role) ? rules.map("torres", "nexo") : rules.map("torres", "tipos", u.kind);
-        deal(u, aim, rules.towerDamage(t, clock()) * mult, "fisico", "Torre (sofrido)", ATTACK, 0);
+        deal(u, aim, rules.towerDamage(t, clock(), u.hp / Math.max(1, u.maxHp)) * mult, "fisico", "Torre (sofrido)", ATTACK, 0);
     }
 
     private void monsterStep(U u) {

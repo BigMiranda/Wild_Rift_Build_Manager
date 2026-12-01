@@ -132,3 +132,51 @@ dano valem normalmente: campo genérico `area: true` nos efeitos `a_cada_ataque`
   (dano verdadeiro, para a soma ser exata): o de contato soma só os acertos no alvo; o de área, alvo + caminho.
 - **Golden:** muda nos cenários com Ornn (a espera no Frágil) e nos de ataque corpo a corpo que atravessa alguém com item
   de ao contato.
+
+## Parte 4: torres, nexo e fonte (✅, testes não rodados)
+
+**Torres** (`objetivos_7_3d.yml`, `RiftRules.towerDamage` / `plateCuts` / `platesFallen`, `Arena.tower` / `towerStep` /
+`structureHit`, `Match`):
+
+- **1 tiro por segundo** (era 0,83); a rampa ×1 / 1,5 / 2,1 / 2,7 do seed confere com as sequências.
+- **O dano não depende mais do tempo:** `dda` com todas as placas, `dda_max` sem nenhuma, e cada placa caída (pela Vida da
+  torre) soma `(dda_max − dda) / placas`. Saíram `dda_ate` / `dda_em` / `dda_passo` das torres.
+- **A penetração de 50%** do seed (RPN 7.1) **não era aplicada**; agora é, na ficha das torres e do nexo. As duas hipóteses
+  fecham as duas linhas (Ornn a 1 min e Sett aos 44 min), porque cada uma tem um ponto só por tipo de torre:
+
+| hipótese | T1 cru (todas → nenhuma placa) | T2/T3 cru (limite) | Ornn 141 | Sett T1 212 | Sett T2/T3 262 |
+|---|---|---|---|---|---|
+| com 50% (escolhida, a da fonte) | 221 → 331 | 409 | 141,2 | 212,2 | 262,2 |
+| sem penetração | 300 → 450 | 555 | 141,0 | 212,3 | 261,8 |
+
+  **Para separar:** a mesma torre num campeão de Armadura bem diferente (ex.: ~40 e ~250) no mesmo estado de placas.
+- **Placas em todos os tipos** (suposição): externa 5 (os limiares do Guia), interna 4 (`[0,75, 0,5, 0,25, 0]`: "o último
+  quarto da última placa"), base 2 (`[0,5, 0]`: "a placa da metade da Vida"). Cada placa dá +20 de Armadura e RM por
+  20 s, que **se somam** (era +30); o ouro (120) só nas externas e até 6:00. **Nenhuma placa cai com a primeira torre**
+  (`caem_com_a_primeira_torre: false`); o bônus dela é só ouro, `primeira_torre_ouro: 100` (**EST**, ao último golpe).
+- **Resistências** (Ornn com 203 de DdA, sem tropas, anti-backdoor 75% mantido):
+
+| torre | medido | ajuste | erro |
+|---|---|---|---|
+| T1, última placa | 34 | Armadura 50 (era 60) | 33,8 |
+| T2 | 39 / 34 / 31 | 30 (era 15), +20 por placa somando | 39,0 / 33,8 / 30,8 (com +40; +35 daria 30,8 também) |
+| T3, depois da placa da metade | 29 | 35 (era 30) + 20 | 29,6 |
+| T1 da rota do Dragão | 55 a 44 | `rota_dragao_t1: {armadura: 10}` | 46,1 (55 pede ~8; 44, ~15: a faixa sugere outra regra, talvez a Armadura subindo nos primeiros minutos; falta medir) |
+
+  RM = Armadura em todas (EST: só a Armadura foi medida). A `defesa_inicio` (+50 até 2:00 no meio e no Barão) ficou.
+
+**Nexo:** dano cru que cresce com o tempo, `262,5 + 2,5 a cada 30 s` (480 aos 44 min, ~280 às 3:30, com a Armadura do
+Ornn às 3:30 **estimada** em 61: não está no print); rampa ×(1 + 0,4 por tiro seguido) até 6 tiros (×3,0), e a velocidade
+sobe de 1,0 a 1,25 tiro/s ao longo da rampa (`rampa`, `velocidade_max`).
+
+**Fonte inimiga:** `fonte_base.laser`: 500 de dano verdadeiro a cada 0,1 s depois de 0,25 s pisando (era 800 por
+segundo), vindo do nexo inimigo (`Arena.enemyFountain`). Campo de fonte de dano **`ativa_dano_sofrido`**: falso na
+fonte (o `armazena` das fichas, o W do Sett, não guarda; `Arena.noStore`), verdadeiro nas torres e no nexo. Os outros
+efeitos de dano sofrido (`ao_sofrer_dano`, a regeneração do Mundo) veem os dois.
+
+**A partida grossa** (`Match`) segue as mesmas regras: velocidade 1, dano pela Vida da torre, placas por tipo, ouro da
+primeira torre.
+
+- 🎯 `TowerMeasuresTest`: as sequências do Sett e do Ornn nas três torres e no nexo (±2%), o tempo não conta, a fonte
+  (0,25 s + 0,1 s, 500, sem armazenar). **Ainda sem teste de Arena com mapa** (o Sett guardando dano de torre e não de
+  fonte; o nexo a 1,25 tiro/s na luta): ficam para quando os testes rodarem.
