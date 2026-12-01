@@ -92,6 +92,12 @@ public final class DiscoveryModel {
 
     /** A kit as the screen shows it. */
     public static class KitView {
+        /** Rodada 22: the champion's purpose it serves best, its coherence (0-100) and whether it is out of purpose. */
+        public String purpose;
+        public String purposeName;
+        public Double coherence;
+        public boolean outOfPurpose;
+        public List<String> purposeFlags = new ArrayList<>();
         public List<Long> items = new ArrayList<>();
         public List<String> names = new ArrayList<>();
         public Long boots;

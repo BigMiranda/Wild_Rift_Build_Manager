@@ -34,6 +34,63 @@ A Vida do planejador: base 2.142 + itens 900 + runas 303 (Aperto 102, Cresciment
 
 O coletor (Rodada 21.e) já guarda a aba Runa de cada partida, o que ajuda a responder a primeira.
 
-## Parte 1 — Propósito da build
+## Parte 1 — Propósito da build ✅
 
-(em andamento)
+**Seed `propositos_7_3f.yml`** (EST, a conferir pelo usuário). 7 propósitos:
+- dano sustentado por ataques;
+- rajada;
+- dano contínuo por habilidades;
+- linha de frente que inicia;
+- duelista de rota lateral;
+- controle e proteção;
+- anti-carregador.
+
+Cada propósito tem:
+- **a condição de vitória:** as medidas da Parte 2 e os pesos delas;
+- **os grupos de status que precisa:** ex.: vida, armadura, aceleração, velocidade de movimento;
+- **os grupos que são resposta, não pico;**
+- **o ritmo de ouro:** atirador 1,10, suporte 0,86;
+- **quem o tem:** blocos sobre o perfil (classes, subclasses, rotas, funções e mínimos ou máximos dos números do
+  perfil). Nenhum nome de campeão.
+
+**Os propósitos de um campeão** (`PurposeModel.purposesOf`) vêm de três fontes:
+- as regras;
+- o arquétipo das builds salvas e meta dele (`arquetipos` no seed);
+- os propósitos descobertos da 21.b: cada grupo de builds vencedoras que lista o campeão vira o propósito do seed que
+  aqueles itens atendem melhor. Ainda vazio, porque a 21.b não tem dado.
+
+**Coerência (0 a 100):**
+- **O valor de cada item para o propósito:** o ouro dos seus status em cada grupo, vezes o peso do grupo, vezes quanto o
+  campeão converte o grupo. A conversão sai do perfil:
+  - dano físico × a parte física do dano;
+  - velocidade de ataque × a parte do dano que vem de ataques;
+  - crítico × ataques físicos;
+  - aceleração: no mínimo 0,4, porque toda ultimate usa;
+  - defesas: todos convertem.
+- **Os efeitos de combate** (ao contato, a cada ataque, lâmina...) valem 25% do custo, convertidos pelo grupo que pedem.
+- **A nota do item:** a eficiência dele sobre a média das 6 melhores da loja para aquele campeão e propósito.
+- **Os pesos:** os 2 primeiros itens pesam 2, a bota 1,5 e o resto 1.
+- **1º ou 2º item:**
+  - um item de resposta (≥ 75% do valor cru em grupos de resposta) sem contexto que peça perde metade;
+  - um item abaixo de 55% do melhor é apontado como "não entrega o pico".
+- **A sinergia entre itens** (`PurposeService.synergy`): o "trocar e recalcular a build inteira" da Rodada 8, ou seja, o
+  ouro que os outros itens e runas perdem sem o item. Soma até 0,2 na nota dele. Só na tela, porque custa uma linha do
+  tempo por item.
+
+**Na busca:**
+- **Descoberta:** as builds achadas ganham o propósito, a coerência e os apontamentos. Uma build fora do propósito
+  (coerência < 55) só fica à frente de uma coerente se vencer por **5 pontos** da nota; a nota medida não muda. A
+  "padrão" sai das coerentes. A tela mostra "⚠ fora do propósito" com o motivo.
+- **A busca também parte das guias do campeão** (cada caminho vira uma semente), junto com as builds meta e as salvas.
+- **A calculadora e o Atlas ainda não filtram pelo propósito.** A calculadora só mede ordens de um conjunto já
+  escolhido; o Atlas monta builds pelo modelo dele. Fica para a Parte 4, que faz as duas devolverem guias.
+
+**API:** `GET /api/propositos?campeao=` e `POST /api/propositos/coerencia` (build ou buildId, propósito opcional,
+contexto, sinergia). Só local.
+
+🎯 `PurposeTest` (4):
+- o Ornn tem "linha de frente que inicia";
+- num atirador (o que mais ataca, escolhido pelo perfil), o Anjo Guardião de 1º item dá nota menor, é apontado como
+  "1º item...", e a ordem com o Gume do Infinito primeiro é coerente;
+- o Terminus vale menos da metade num mago que quase não ataca, com os mesmos status crus;
+- a busca põe uma build fora do propósito à frente só com margem.

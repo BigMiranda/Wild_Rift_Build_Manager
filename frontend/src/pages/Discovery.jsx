@@ -301,7 +301,12 @@ export default function Discovery() {
                   {r.ranked.map((k, i) => (
                     <tr key={i}>
                       <td>{i + 1}</td>
-                      <td><KitIcons kit={k} /><br /><small className="muted">{[...k.names, k.bootsName].filter(Boolean).join(', ')}</small></td>
+                      <td><KitIcons kit={k} /><br /><small className="muted">{[...k.names, k.bootsName].filter(Boolean).join(', ')}</small>
+                        {k.purposeName && (
+                          <><br /><small className={k.outOfPurpose ? 'warn' : 'muted'} title={(k.purposeFlags ?? []).join(' · ') || t('purpose.help')}>
+                            {k.outOfPurpose ? `⚠ ${t('purpose.out')} · ` : ''}{t('purpose.label')}: {k.purposeName} · {t('purpose.coherence')} {num(k.coherence)}
+                          </small></>
+                        )}</td>
                       <td><b>{num(k.score)}</b>{k.archetypePenalty != null && <small className="muted" title={t('disc.archPenaltyHelp')}> −{num(k.archetypePenalty)}</small>}</td><td>{num(k.mean)}</td><td>{num(k.p20)}</td><td>{num(k.confirmed)}</td>
                       <td>{num(k.versatile)}</td>
                       <td>{k.novelty == null ? '—' : pct(k.novelty * 100)}</td><td>{pct(k.beatsKnown)}</td>

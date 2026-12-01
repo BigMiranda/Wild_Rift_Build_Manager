@@ -53,6 +53,8 @@ public class DiscoveryService {
     final com.ornnplanner.arena.calc.CalculatorService calc;
     final com.ornnplanner.seed.RuneCatalog runes;
     final com.ornnplanner.repo.DiscoveryRepository repo;
+    /** Rodada 22: the purposes (null in hand-built services). */
+    final org.springframework.beans.factory.ObjectProvider<com.ornnplanner.arena.purpose.PurposeService> purposes;
     private final Map<String, List<String>> families = new LinkedHashMap<>();
     private final ExecutorService runner = Executors.newSingleThreadExecutor(r -> {
         Thread t = new Thread(r, "discovery");
@@ -71,9 +73,11 @@ public class DiscoveryService {
                             ChampionProfiles profiles, BuildArchetypes archetypes, ArenaService arena,
                             com.ornnplanner.arena.calc.CalculatorService calc, com.ornnplanner.seed.RuneCatalog runes,
                             com.ornnplanner.repo.DiscoveryRepository repo,
+                            org.springframework.beans.factory.ObjectProvider<com.ornnplanner.arena.purpose.PurposeService> purposes,
                             @Value("${planner.seed.classification:classpath:seed/classificacao_7_3d.yml}") Resource file) {
         this.calc = calc;
         this.repo = repo;
+        this.purposes = purposes;
         this.runes = runes;
         this.planner = planner;
         this.builds = builds;
@@ -256,6 +260,14 @@ public class DiscoveryService {
             kv.keystone = m.keystone;
             res.known.add(kv);
         }
+        // Rodada 22: the champion's guides (each path a kit) also seed the search, as early as the meta's
+        for (com.ornnplanner.repo.DiscoveryRepository.GuideRow g : repo.guides(base.unitCode)) {
+            for (Funnel.Kit k : guideKits(g, ev)) {
+                if (r.seedsFromSaved && ev.allowed(k)) {
+                    seeds.add(k);
+                }
+            }
+        }
         // a champion that plays support also starts from support versions of its seeds: each support item's evolved
         // form first, with the first four items of the first two other seeds (Rodada 13)
         if (ev.supportOk) {
@@ -316,6 +328,7 @@ public class DiscoveryService {
         res.objective = DiscoveryModel.NOVELTY.equals(r.objective) ? DiscoveryModel.NOVELTY : DiscoveryModel.BEST;
         novelty(r, ev, res, job);
         res.support = bestSupport(ev);
+        purpose(res);
         publish(r, ev, res, budget, job);
         known(res, ev);
         res.seconds = (System.nanoTime() - t0) / 1e9;
@@ -454,6 +467,95 @@ public class DiscoveryService {
                             + "completa; fica a ordem da triagem (o item que mais vale primeiro).");
                 }
             }
+        }
+    }
+
+    /** The kits of a guide's paths: its finished items and boots, each path one kit (Rodada 22). */
+    static List<Funnel.Kit> guideKits(com.ornnplanner.repo.DiscoveryRepository.GuideRow g, Evaluator ev) {
+        List<Funnel.Kit> out = new ArrayList<>();
+        List<com.ornnplanner.arena.guide.Guide.Node> nodes;
+        try {
+            nodes = JSON.readValue(g.tree, new com.fasterxml.jackson.core.type.TypeReference<List<com.ornnplanner.arena.guide.Guide.Node>>() { });
+        } catch (Exception e) {
+            return out;
+        }
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        for (com.ornnplanner.arena.guide.Guide.Path p : com.ornnplanner.arena.guide.Guide.paths(nodes)) {
+            List<Long> items = new ArrayList<>();
+            Long boots = null;
+            for (com.ornnplanner.arena.guide.Guide.Node n : p.decisions) {
+                Model.ItemDef d = n.itemId == null ? null : ev.items.get(n.itemId);
+                if (d == null) {
+                    continue;
+                }
+                if (d.boots()) {
+                    boots = d.id;
+                } else if ("aprimorado".equals(d.section) && !items.contains(d.id)) {
+                    items.add(d.id);
+                }
+            }
+            Funnel.Kit k = new Funnel.Kit(items, boots);
+            if (!items.isEmpty() && seen.add(k.key())) {
+                out.add(k);
+            }
+        }
+        return out;
+    }
+
+    /**
+     * Rodada 22, part 1: each found kit's coherence with the champion's purposes; an incoherent kit goes ahead of a
+     * coherent one only if it beats it by the seed's margin (its measured score unchanged), marked "fora do propósito".
+     */
+    void purpose(DiscoveryModel.Result res) {
+        com.ornnplanner.arena.purpose.PurposeService ps = purposes == null ? null : purposes.getIfAvailable();
+        if (ps == null || res.ranked.isEmpty() || res.champion == null) {
+            return;
+        }
+        for (DiscoveryModel.KitView k : res.ranked) {
+            List<Long> ids = new ArrayList<>(k.order != null && !k.order.isEmpty() ? k.order : k.items);
+            if (k.boots != null && !ids.contains(k.boots)) {
+                ids.add(Math.min(2, ids.size()), k.boots);
+            }
+            com.ornnplanner.arena.purpose.PurposeModel.Coherence c = ps.coherence(res.champion, ids, java.util.Set.of());
+            if (c != null) {
+                k.purpose = c.purpose;
+                k.purposeName = c.purposeName;
+                k.coherence = c.score;
+                k.outOfPurpose = !c.coherent;
+                k.purposeFlags = c.flags;
+            }
+        }
+        List<RankedKit> wrapped = new ArrayList<>();
+        res.ranked.forEach(k -> wrapped.add(new RankedKit(k)));
+        List<RankedKit> again = com.ornnplanner.arena.purpose.PurposeModel.rank(wrapped, ps.model().margin());
+        boolean moved = false;
+        for (int i = 0; i < again.size(); i++) {
+            moved |= again.get(i).k != res.ranked.get(i);
+        }
+        if (moved) {
+            res.ranked.clear();
+            again.forEach(w -> res.ranked.add(w.k));
+            res.notes.add(String.format(java.util.Locale.ROOT, "Propósito: as builds fora do propósito do campeão só ficam à frente "
+                    + "das coerentes se vencerem por %.0f pontos; a ordem mudou.", ps.model().margin()));
+        }
+        res.standard = standard(res.ranked.stream().filter(k -> !k.outOfPurpose).collect(java.util.stream.Collectors.toList()).isEmpty()
+                ? res.ranked : res.ranked.stream().filter(k -> !k.outOfPurpose).collect(java.util.stream.Collectors.toList()));
+    }
+
+    /** A kit as the purpose's ranking reads it. */
+    static final class RankedKit implements com.ornnplanner.arena.purpose.PurposeModel.Ranked {
+        final DiscoveryModel.KitView k;
+
+        RankedKit(DiscoveryModel.KitView k) {
+            this.k = k;
+        }
+
+        public double score() {
+            return k.score;
+        }
+
+        public boolean coherent() {
+            return !k.outOfPurpose;
         }
     }
 

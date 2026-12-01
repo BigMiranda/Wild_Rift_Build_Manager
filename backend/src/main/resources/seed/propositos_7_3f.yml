@@ -1,0 +1,204 @@
+# Rodada 22, Parte 1: o propósito de uma build (o que ela tenta fazer), não o arquétipo (de que status ela é feita).
+#
+# Um propósito tem:
+#   vitoria     a condição de vitória: as medidas que precisam sair bem nas lutas (Parte 2), com o peso de cada uma.
+#               Medidas: dps (dano/s), sofrido (dano sofrido/s, menor é melhor), vivo (fração do tempo vivo),
+#               controle (s de controle aplicado), segura (inimigos perto de si x s), inicia (iniciou a luta),
+#               protege (cura e escudo em aliados/s), duelo (vence o 1x1), estruturas (dano a torres).
+#   precisa     os grupos de status de que precisa, com o peso (0 a 1). O valor de um item para o propósito é o ouro dos
+#               seus status em cada grupo x o peso do grupo x o quanto o campeão converte aquele grupo (abaixo).
+#   resposta    grupos que, para este propósito, são resposta e não pico: um item feito quase só deles (>= `resposta_parte`
+#               do seu valor cru) nos 2 primeiros itens só sobe se o contexto pedir aquela resposta.
+#   ritmo       ouro por minuto relativo ao padrão (1,0); os carregadores de ataque ganham mais ouro (a meta).
+#   campeoes    quem tem o propósito: uma lista de blocos; o campeão tem o propósito se passa em algum bloco (todos os
+#               campos de um bloco). Campos: classes, subclasses, rotas, funcoes (qualquer um da lista);
+#               min / max sobre os números do perfil (ChampionProfiles): ataques (a parte do dano por ataques),
+#               fisico, magico, explosao, alcance, mobilidade, controle (habilidades com controle), sustento
+#               (curas + escudos), vida15, armadura15, rm15. Nenhuma regra cita campeão.
+#
+# A coerência de uma build com um propósito (0 a 100): cada item vale a sua eficiência para o propósito (valor / custo)
+# sobre a média das `referencia_itens` melhores eficiências da loja para aquele campeão e propósito (até 1). Pesam mais
+# os 2 primeiros itens e a bota (`pesos_ordem`): são o que quase sempre se fecha numa partida vencível. Um 1º ou 2º item
+# de resposta sem contexto que peça perde `penalidade_resposta`; um 1º ou 2º item abaixo de `pico_minimo` não entrega o
+# pico do propósito e é apontado.
+patch: "7.3f"
+fonte: "EST: rascunho da Rodada 22 (docs/rodada-22.md); pesos meus, a conferir pelo usuário e pelos pesos aprendidos (21.b)"
+
+# O quanto um campeão converte cada grupo de status (0 a 1), pelo perfil. `1` = todos convertem.
+conversao:
+  dano_fisico: fisico
+  poder: magico
+  velocidade_ataque: ataques
+  critico: ataques_fisicos        # ataques x físico
+  roubo_vida: ataques
+  aceleracao: habilidades_ou_ultimate   # max(0,4, habilidades): toda ultimate usa
+  mana: habilidades
+  cura_escudo: sustento           # 1 com cura ou escudo no kit, senão 0,2
+  vida: 1
+  armadura: 1
+  rm: 1
+  reducao: 1
+  tenacidade: 1
+  velocidade_movimento: 1
+  vampirismo: 1
+
+# Status (os códigos internos de precos_status.yml) -> grupo.
+grupos:
+  "Attack Damage": dano_fisico
+  "Armor Penetration": dano_fisico
+  "% Armor Penetration": dano_fisico
+  "Ability Power": poder
+  "Magic Penetration": poder
+  "% Magic Penetration": poder
+  "% Attack Speed": velocidade_ataque
+  "% Critical Rate": critico
+  "% Lifesteal": roubo_vida
+  "% Omnivamp": vampirismo
+  "Ability Haste": aceleracao
+  "Ultimate Haste": aceleracao
+  "Basic Ability Haste": aceleracao
+  "% Basic Cooldown Reduction": aceleracao
+  "% Ultimate Cooldown Reduction": aceleracao
+  "Max Mana": mana
+  "% Mana Regeneration": mana
+  "% Heal and shield strength": cura_escudo
+  "Max Health": vida
+  "Shield": vida
+  "Magic Shield": rm
+  "Physical Shield": armadura
+  "% Health Regen": vida
+  "Armor": armadura
+  "Magic Resistance": rm
+  "% Damage Reduction": reducao
+  "% Physical Damage Reduction": armadura
+  "% Magic Damage Reduction": rm
+  "% Attack Damage Reduction": armadura
+  "% Critical Damage Reduction": armadura
+  "% Tenacity": tenacidade
+  "Move Speed": velocidade_movimento
+  "% Move Speed": velocidade_movimento
+
+# Efeitos de combate dos itens (combate_7_3f.yml, campo tipo) -> grupo cujo uso eles pedem. Um efeito vale
+# `efeito_ouro` do custo do item, convertido como o grupo (um efeito ao atacar num campeão que quase não ataca vale pouco).
+efeitos:
+  ao_contato: velocidade_ataque
+  a_cada_ataque: velocidade_ataque
+  critico: critico
+  lamina: aceleracao
+  golpe: aceleracao
+  queimadura: aceleracao
+  amplifica: dano
+  amplifica_alvo: dano
+  executa: dano
+  reduz_resistencia: dano
+  feridas: resposta
+  corta_escudo: resposta
+  reduz_vel_ataque: resposta
+  reduz_dano: armadura
+  espinhos: armadura
+  aura: vida
+efeito_ouro: 0.25
+
+referencia_itens: 6
+pesos_ordem: {primeiro: 2.0, segundo: 2.0, bota: 1.5, resto: 1.0}
+pico_minimo: 0.55
+resposta_parte: 0.75
+penalidade_resposta: 0.5
+# Uma build é coerente com um propósito a partir desta nota; a busca só põe uma incoerente à frente de uma coerente se ela
+# vencer por esta margem (em pontos da nota da build), e marca "fora do propósito".
+limiar: 55
+margem: 5
+
+propositos:
+  dano_sustentado_ataques:
+    nome: Dano sustentado por ataques
+    nome_en: Sustained damage by attacks
+    vitoria: {dps: 0.5, vivo: 0.3, duelo: 0.2}
+    precisa: {dano_fisico: 1.0, poder: 1.0, velocidade_ataque: 1.0, critico: 1.0, roubo_vida: 0.5, vampirismo: 0.4,
+              velocidade_movimento: 0.25, vida: 0.15, armadura: 0.1, rm: 0.1, aceleracao: 0.15}
+    resposta: [vida, armadura, rm, reducao, tenacidade]
+    ritmo: 1.10
+    campeoes:
+      - {classes: [Atirador]}
+      - {min: {ataques: 0.6, alcance: 450}}
+
+  rajada:
+    nome: Rajada
+    nome_en: Burst
+    vitoria: {dps: 0.6, vivo: 0.2, duelo: 0.2}
+    precisa: {dano_fisico: 1.0, poder: 1.0, aceleracao: 0.6, velocidade_movimento: 0.35, vida: 0.2, armadura: 0.1, rm: 0.1}
+    resposta: [vida, armadura, rm, reducao, tenacidade]
+    ritmo: 1.0
+    campeoes:
+      - {classes: [Assassino]}
+      - {classes: [Mago], min: {explosao: 0.4}}
+
+  dano_continuo_habilidades:
+    nome: Dano contínuo por habilidades
+    nome_en: Sustained ability damage
+    vitoria: {dps: 0.5, vivo: 0.3, controle: 0.2}
+    precisa: {poder: 1.0, dano_fisico: 1.0, aceleracao: 0.9, mana: 0.4, vida: 0.25, armadura: 0.1, rm: 0.1, velocidade_movimento: 0.2}
+    resposta: [armadura, rm, reducao, tenacidade]
+    ritmo: 1.0
+    campeoes:
+      - {classes: [Mago], max: {explosao: 0.4}}
+      - {max: {ataques: 0.35}, min: {magico: 0.6}}
+
+  linha_de_frente_que_inicia:
+    nome: Linha de frente que inicia
+    nome_en: Frontline initiator
+    # o Ornn do relatório do usuário: spammar a ultimate em luta, segurar 4 inimigos, fugir com velocidade
+    vitoria: {inicia: 0.3, segura: 0.3, vivo: 0.25, controle: 0.15}
+    precisa: {vida: 1.0, armadura: 0.9, rm: 0.9, reducao: 0.9, aceleracao: 0.8, velocidade_movimento: 0.6, tenacidade: 0.5,
+              dano_fisico: 0.15, poder: 0.15}
+    resposta: []
+    ritmo: 0.95
+    campeoes:
+      - {classes: [Tanque], min: {controle: 2}}
+      - {subclasses: [Vanguarda]}
+
+  duelista_lateral:
+    nome: Duelista de rota lateral
+    nome_en: Side-lane duelist
+    vitoria: {duelo: 0.45, estruturas: 0.3, vivo: 0.25}
+    precisa: {dano_fisico: 1.0, poder: 1.0, velocidade_ataque: 0.5, vida: 0.6, armadura: 0.5, rm: 0.4, roubo_vida: 0.5,
+              vampirismo: 0.6, aceleracao: 0.4, velocidade_movimento: 0.4}
+    resposta: [reducao, tenacidade]
+    ritmo: 1.0
+    campeoes:
+      - {classes: [Lutador], rotas: [Barão]}
+      - {subclasses: [Escaramuçador, Colosso], rotas: [Barão]}
+
+  controle_e_protecao:
+    nome: Controle e proteção
+    nome_en: Control and protection
+    vitoria: {protege: 0.45, controle: 0.35, vivo: 0.2}
+    precisa: {cura_escudo: 1.0, aceleracao: 1.0, vida: 0.5, armadura: 0.4, rm: 0.4, velocidade_movimento: 0.5, mana: 0.4, poder: 0.3}
+    resposta: []
+    ritmo: 0.86
+    campeoes:
+      - {classes: [Controlador]}
+      - {funcoes: [Suporte], min: {sustento: 2}}
+
+  anti_carregador:
+    nome: Anti-carregador
+    nome_en: Anti-carry
+    vitoria: {dps: 0.5, duelo: 0.3, vivo: 0.2}
+    precisa: {dano_fisico: 1.0, poder: 1.0, velocidade_movimento: 0.6, aceleracao: 0.5, vida: 0.2, armadura: 0.15, rm: 0.15}
+    resposta: [vida, armadura, rm, reducao, tenacidade]
+    ritmo: 1.0
+    campeoes:
+      - {classes: [Assassino], min: {mobilidade: 2}}
+      - {subclasses: [Escaramuçador], min: {mobilidade: 2}}
+
+# O arquétipo de uma build salva, meta ou de guia (BuildArchetypes) sugere o propósito dela: um campeão com builds desse
+# arquétipo ganha o propósito, mesmo sem passar nas regras acima.
+arquetipos:
+  critico: dano_sustentado_ataques
+  ao_acertar: dano_sustentado_ataques
+  letalidade: rajada
+  mago_explosivo: rajada
+  mago_continuo: dano_continuo_habilidades
+  tanque: linha_de_frente_que_inicia
+  lutador: duelista_lateral
+  suporte: controle_e_protecao
