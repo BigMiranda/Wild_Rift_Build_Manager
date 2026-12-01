@@ -52,6 +52,13 @@ public final class Match {
             return false;
         }
 
+        /**
+         * Rodada 22: before a seat shops, its guide may be read again with the match as it is (minute, gold against the
+         * lane opponent, the items the enemies finished): what is not bought yet can change. Nothing by default.
+         */
+        default void beforeShop(int seat, Match match) {
+        }
+
         /** What the purchases from step {@code from} to {@code to} are worth in gold (the quick comparison's gain). */
         default double itemGain(int seat, int from, int to) {
             return cost(seat, to) - cost(seat, from);
@@ -1255,6 +1262,7 @@ public final class Match {
 
     /** Buys what the gold covers, in the build's order and by the shop's rules. */
     private void shop(Seat s) {
+        world.beforeShop(s.index, this);
         boolean bought = false;
         while (canBuy(s)) {
             s.steps++;
@@ -1595,6 +1603,11 @@ public final class Match {
             s.waves.add(new double[] {Math.round(at[0]), Math.round(at[1]), w.team, w.hp.size()});
         }
         result.timeline.add(s);
+    }
+
+    /** The match's clock in minutes (Rodada 22: the guides read again at purchases). */
+    public double minute() {
+        return t / 60;
     }
 
     public List<Seat> seats() {

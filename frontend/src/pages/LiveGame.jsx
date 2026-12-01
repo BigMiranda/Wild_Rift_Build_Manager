@@ -13,6 +13,7 @@ import {
   mmssOf, parseClock, pushHistory, seriesBanned, setClock, stageOf, teamKey, toggleClock, updatePlayer,
 } from '../liveGame.js';
 import LivePanels from '../components/LivePanels.jsx';
+import LiveGuidePanel from '../components/LiveGuidePanel.jsx';
 import VoiceBar from '../components/VoiceBar.jsx';
 import PickLanes, { LikelyLane } from '../components/PickLanes.jsx';
 import DraftSteps from '../components/DraftSteps.jsx';
@@ -417,6 +418,7 @@ export default function LiveGame() {
           </div>
           <LivePanels game={game} champions={champions} profiles={profiles} items={items} formats={formats} selected={selected}
             unavailableFor={unavailableFor} onChange={change} panel={panel} onPanel={setPanel} draft={draft} />
+          <LiveGuidePanel game={game} ally={ally} enemy={enemy} selected={selected} profiles={profiles} items={items} minute={now / 60} />
           {game.events?.length > 0 && (
             <section className="panel live-events">
               <h4>{t('live.events')}</h4>

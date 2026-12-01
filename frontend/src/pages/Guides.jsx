@@ -9,8 +9,13 @@ import ShopBrowser from '../components/ShopBrowser.jsx';
 import ItemIcon from '../components/ItemIcon.jsx';
 import Help from '../components/Help.jsx';
 import GuideFlow from '../components/GuideFlow.jsx';
+import GuideCore from '../components/GuideCore.jsx';
 
-const COND_TYPES = ['inimigos_dano', 'inimigos_classe', 'inimigos_subclasse', 'inimigos_arquetipo', 'adversario_rota', 'adversario_subclasse', 'ouro', 'minuto', 'item_adversario'];
+const COND_TYPES = ['inimigos_dano', 'inimigos_classe', 'inimigos_subclasse', 'inimigos_arquetipo', 'inimigos_mecanica', 'adversario_rota', 'adversario_subclasse', 'adversario_mecanica', 'ouro', 'minuto', 'item_adversario', 'estilo', 'rota'];
+/** Rodada 22: the mechanics a composition is read by (the counter-mechanics seed and the profile). */
+const MECHANICS = ['cura', 'escudos', 'linha_sem_fuga', 'saltos_curtos', 'projeteis', 'dano_pct_vida', 'dano_verdadeiro', 'item_feridas', 'item_corta_escudo', 'item_de_lentidao', 'anula_projetil', 'linha_de_frente', 'split'];
+const STYLES = ['padrao', 'agressivo', 'cauteloso', 'enrolar', 'fugir', 'farmar'];
+const LANES = ['Barão', 'Selva', 'Meio', 'Dragão', 'Suporte'];
 const CLASSES = ['Tanque', 'Lutador', 'Assassino', 'Atirador', 'Mago', 'Controlador'];
 const ARCHETYPES = ['tanque', 'lutador', 'critico', 'ao_acertar', 'letalidade', 'mago_continuo', 'mago_explosivo', 'suporte', 'hibrido'];
 
@@ -59,7 +64,7 @@ function ConditionEditor({ node, onChange, itemsById }) {
       <select value={c.type} onChange={(e) => set({ type: e.target.value, value: e.target.value === 'inimigos_dano' ? 'magico' : e.target.value === 'ouro' ? 'frente' : '' })}>
         {COND_TYPES.map((x) => <option key={x} value={x}>{t(`guide.cond.${x}`)}</option>)}
       </select>
-      {['inimigos_dano', 'inimigos_classe', 'inimigos_subclasse', 'inimigos_arquetipo'].includes(c.type) && (
+      {['inimigos_dano', 'inimigos_classe', 'inimigos_subclasse', 'inimigos_arquetipo', 'inimigos_mecanica'].includes(c.type) && (
         <input type="number" min={1} max={5} value={c.count ?? 1} style={{ width: 44 }} onChange={(e) => set({ count: Number(e.target.value) || 1 })} title={t('guide.count')} />
       )}
       {c.type === 'inimigos_dano' && (
@@ -72,6 +77,11 @@ function ConditionEditor({ node, onChange, itemsById }) {
       {['inimigos_subclasse', 'adversario_subclasse'].includes(c.type) && (
         <input value={c.value ?? ''} placeholder={t('guide.subclassHint')} onChange={(e) => set({ value: e.target.value })} style={{ width: 200 }} />
       )}
+      {['inimigos_mecanica', 'adversario_mecanica'].includes(c.type) && (
+        <select value={c.value ?? ''} onChange={(e) => set({ value: e.target.value })}>{['', ...MECHANICS].map((x) => <option key={x} value={x}>{x ? t(`guide.mech.${x}`) : '—'}</option>)}</select>
+      )}
+      {c.type === 'estilo' && <select value={c.value ?? ''} onChange={(e) => set({ value: e.target.value })}>{['', ...STYLES].map((x) => <option key={x} value={x}>{x || '—'}</option>)}</select>}
+      {c.type === 'rota' && <select value={c.value ?? ''} onChange={(e) => set({ value: e.target.value })}>{['', ...LANES].map((x) => <option key={x} value={x}>{x || '—'}</option>)}</select>}
       {c.type === 'adversario_rota' && <input value={c.value ?? ''} placeholder={t('guide.laneHint')} onChange={(e) => set({ value: e.target.value })} style={{ width: 140 }} />}
       {c.type === 'ouro' && (
         <select value={c.value} onChange={(e) => set({ value: e.target.value })}>
@@ -126,7 +136,7 @@ function NodeList({ nodes, path, open, setOpen, onTree, tree, itemsById, depth =
             </>
           ) : (
             <div className="guide-row">
-              {n.decision === 'runas' ? <span>{t('guide.runes')}: <b>{n.runePage?.keystone ?? '—'}</b></span> : (
+              {n.decision === 'build' ? <span>↪ {t('guide.dec.build')}: <b>{n.buildName ?? `build ${n.buildId}`}</b></span> : n.decision === 'runas' ? <span>{t('guide.runes')}: <b>{n.runePage?.keystone ?? '—'}</b></span> : (
                 <span><ItemIcon id={n.itemId} size={22} /> {itemsById.get(n.itemId)?.name ?? n.itemId} <small className="muted">{t(`guide.dec.${n.decision ?? 'item'}`)}</small></span>
               )}
               <button className="icon" onClick={() => onTree(removeNode(tree, n.id))} aria-label={t('efx.remove')}>✕</button>
@@ -150,7 +160,18 @@ export default function Guides() {
   const [busy, setBusy] = useState(false);
   const [match, setMatch] = useState({ enemies: [], laneOpponent: '', goldDiff: 0, minute: 0 });
   const [reading, setReading] = useState(null);
+  const [shape, setShape] = useState(null);
+  const [paths, setPaths] = useState(null);
+  const [callBuild, setCallBuild] = useState('');
   const tiles = useMemo(() => buildTiles(items ?? []), [items]);
+  // Rodada 22: the guide as a core and branches (the server reads the tree as the match will)
+  useEffect(() => {
+    setShape(null);
+    setPaths(null);
+    if (!guide?.nodes?.length) return undefined;
+    const timer = setTimeout(() => api.post('/api/guides/forma', { guide }).then(setShape).catch(() => setShape(null)), 300);
+    return () => clearTimeout(timer);
+  }, [guide]);
 
   const reload = () => unit && api.get(`/api/guides?unit=${encodeURIComponent(unit)}`).then(setList).catch((e) => setMsg(e.message));
   useEffect(() => { reload(); setGuide(null); setEvaluation(null); setReading(null); }, [unit]);
@@ -214,6 +235,27 @@ export default function Guides() {
     }
   };
   const addRunes = () => addHere({ id: newId(), kind: 'decisao', decision: 'runas', runePage: draft.runePage });
+  const ownBuilds = builds.filter((b) => b.unitCode === unit && b.id !== draft.id);
+  const addCalledBuild = () => {
+    const b = ownBuilds.find((x) => String(x.id) === String(callBuild));
+    if (b) addHere({ id: newId(), kind: 'decisao', decision: 'build', buildId: b.id, buildName: b.name });
+  };
+  const buildName = (id) => builds.find((b) => b.id === id)?.name ?? `build ${id}`;
+  const linear = async () => {
+    try {
+      setPaths(await api.post('/api/guides/caminhos', { guide, build: draft }));
+    } catch (e) {
+      setMsg(e.message);
+    }
+  };
+  const saveAsBuild = async (b) => {
+    try {
+      await api.post('/api/builds', { ...b, id: null, folderId: draft.folderId });
+      setMsg(t('guide.savedAsBuild', { name: b.name }));
+    } catch (e) {
+      setMsg(e.message);
+    }
+  };
 
   return (
     <div className="guides">
@@ -244,8 +286,28 @@ export default function Guides() {
               <button className="link" onClick={() => setOpen([])}>{t('guide.root')}{open.length === 0 ? ` · ${t('guide.openBranch')}` : ''}</button>
               <NodeList nodes={guide.nodes} path={[]} open={open} setOpen={setOpen} onTree={PUBLIC ? () => {} : setTree} tree={guide.nodes} itemsById={itemsById} />
             </div>
-            {guide.nodes.length > 0 && (
+            {shape && (
               <details open>
+                <summary><b>{t('guide.coreAndBranches')}</b></summary>
+                <GuideCore shape={shape} itemName={(id) => itemsById.get(id)?.name ?? `item ${id}`} buildName={buildName} />
+                <div className="row">
+                  <button onClick={linear}>{t('guide.linear')}</button>
+                  <small className="muted">{t('guide.linearHelp')}</small>
+                </div>
+                {paths && (
+                  <ul className="small">
+                    {paths.map((p, i) => (
+                      <li key={i}>{p.quando.length ? p.quando.join(' · ') : t('guide.coreOnly')} <span className="muted">({Math.round(100 * p.peso)}%)</span>
+                        {' '}<span className="step-row">{p.ordem.map((id) => <ItemIcon key={id} id={id} size={18} />)}</span>
+                        {!PUBLIC && p.build && <button className="link" onClick={() => saveAsBuild(p.build)}>{t('guide.saveAsBuild')}</button>}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </details>
+            )}
+            {guide.nodes.length > 0 && (
+              <details>
                 <summary><b>{t('guide.flow')}</b></summary>
                 <GuideFlow nodes={guide.nodes} itemName={(id) => itemsById.get(id)?.name ?? `item ${id}`} />
               </details>
@@ -255,6 +317,15 @@ export default function Guides() {
             <div className="row">
               <button onClick={() => addHere(newCondition())}>{t('guide.addCondition')}</button>
               <button onClick={addRunes}>{t('guide.addRunes')}</button>
+              {ownBuilds.length > 0 && (
+                <span>
+                  <select value={callBuild} onChange={(e) => setCallBuild(e.target.value)} aria-label={t('guide.callBuild')}>
+                    <option value="">{t('guide.callBuild')}</option>
+                    {ownBuilds.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
+                  </select>
+                  <button disabled={!callBuild} onClick={addCalledBuild}>{t('guide.addCalled')}</button>
+                </span>
+              )}
               <small className="muted">{t('guide.shopHint')}</small>
             </div>
             <h4>{t('guide.evaluate')} <Help text={t('guide.evaluateHelp')} /></h4>

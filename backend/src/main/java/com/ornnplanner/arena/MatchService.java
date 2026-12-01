@@ -274,6 +274,7 @@ public class MatchService {
             p.xp = Math.round(s.xp);
             p.xpPerMin = Math.round(s.xp / minutes);
             p.purchases = s.purchases;
+            world.chosen.get(s.index).steps.forEach(st -> p.order.add(st.itemId));
         }
         m.towers.forEach(t -> r.towers.add(new double[] {t.team, t.x, t.y}));
         r.world = arena.riftMap().drawing();
@@ -381,10 +382,14 @@ public class MatchService {
     /** The match's world: real builds, the planner's shop, and fights on the arena at the fine step. */
     private final class Live implements Match.World {
         final List<MatchModel.Slot> slots;
+        /** Rodada 22: this match's own lists (a guide read again changes its seat's build in this match only). */
         final List<BuildRepository.Build> chosen;
         final List<List<Model.TimelineStep>> steps;
         final Model.ReferenceData ref;
         final Map<String, Arena.Input> inputs;
+        final List<String> roles;
+        final Map<Long, com.ornnplanner.arena.guide.GuideService.View> guideViews = new java.util.HashMap<>();
+        final double[] lastRead;
         long fightNanos;
 
         final List<String> names;
@@ -392,10 +397,102 @@ public class MatchService {
         Live(Draft d) {
             this.names = d.names;
             this.slots = d.slots;
-            this.chosen = d.chosen;
-            this.steps = d.steps;
+            this.chosen = new ArrayList<>(d.chosen);
+            this.steps = new ArrayList<>(d.steps);
             this.ref = d.ref;
             this.inputs = d.inputs;
+            this.roles = d.roles;
+            this.lastRead = new double[d.slots.size()];
+            java.util.Arrays.fill(lastRead, -1);
+        }
+
+        /** A guide seat's order in the fighters' cache key (another order is another fighter); empty for the others. */
+        private String orderKey(int seat) {
+            if (slots.get(seat).guideId == null) {
+                return "";
+            }
+            StringBuilder sb = new StringBuilder();
+            chosen.get(seat).steps.forEach(st -> sb.append(st.itemId).append(','));
+            return sb.toString();
+        }
+
+        /**
+         * Rodada 22 (the Rodada 9 pendency): the seat's guide read again before it shops, at most once a game minute,
+         * with the match as it is: the minute, its gold against the lane opponent's, the items each enemy finished so
+         * far, its lane and style. The purchases done stay; what is not bought yet follows the guide's new reading.
+         */
+        @Override
+        public void beforeShop(int seat, com.ornnplanner.arena.rift.Match m) {
+            Long guideId = slots.get(seat).guideId;
+            double minute = m.minute();
+            if (guideId == null || minute < lastRead[seat] + 1) {
+                return;
+            }
+            lastRead[seat] = minute;
+            com.ornnplanner.arena.guide.GuideService.View view = guideViews.computeIfAbsent(guideId, id -> guides.get(id));
+            List<com.ornnplanner.arena.rift.Match.Seat> seats = m.seats();
+            com.ornnplanner.arena.rift.Match.Seat me = seats.get(seat);
+            com.ornnplanner.arena.guide.Guide.Context ctx = new com.ornnplanner.arena.guide.Guide.Context();
+            ctx.minute = minute;
+            ctx.style = slots.get(seat).style;
+            ctx.lane = LANE_OF.getOrDefault(roles.get(seat), roles.get(seat));
+            for (int k = 0; k < seats.size(); k++) {
+                if (seats.get(k).team == me.team) {
+                    continue;
+                }
+                com.ornnplanner.arena.guide.Guide.Enemy e = guides.enemy(chosen.get(k));
+                e.items = finished(k, seats.get(k).steps);
+                ctx.enemies.add(e);
+                if (roles.get(k).equals(roles.get(seat))) {
+                    ctx.laneOpponent = e;
+                    ctx.goldDiff = me.gold - seats.get(k).gold;
+                }
+            }
+            BuildRepository.Build current = chosen.get(seat);
+            List<Long> bought = new ArrayList<>();
+            for (int i = 0; i < me.steps && i < steps.get(seat).size(); i++) {
+                Model.TimelineStep st = steps.get(seat).get(i);
+                if (!st.implied && !bought.contains(st.itemId)) {
+                    bought.add(st.itemId);
+                }
+            }
+            com.ornnplanner.arena.guide.GuideService.Reading r;
+            try {
+                r = guides.resolve(view, current, ctx);
+            } catch (RuntimeException e) {
+                return;
+            }
+            List<Long> order = new ArrayList<>(bought);
+            for (Long id : r.order) {
+                if (!order.contains(id)) {
+                    order.add(id);
+                }
+            }
+            List<Long> now = new ArrayList<>();
+            current.steps.forEach(st -> now.add(st.itemId));
+            if (order.equals(now) || order.size() < bought.size()) {
+                return;
+            }
+            BuildRepository.Build b = guides.withOrderPublic(current, order);
+            b.name = current.name;
+            List<Model.TimelineStep> again = planner.calculate(b).steps;
+            if (again.size() < me.steps) {
+                return;   // the new order would undo what is bought: keep the old one
+            }
+            chosen.set(seat, b);
+            steps.set(seat, again);
+        }
+
+        /** The finished items an enemy seat holds after this many steps of its timeline. */
+        private List<Long> finished(int seat, int done) {
+            List<Long> out = new ArrayList<>();
+            for (int i = 0; i < done && i < steps.get(seat).size(); i++) {
+                Model.ItemDef d = ref.items.get(steps.get(seat).get(i).itemId);
+                if (d != null && "aprimorado".equals(d.section) && !d.boots() && !out.contains(d.id)) {
+                    out.add(d.id);
+                }
+            }
+            return out;
         }
 
         /** How many purchases of the build are done after this many steps of its timeline (assumed parts do not count). */
@@ -421,7 +518,7 @@ public class MatchService {
 
         private Arena.Input input(int seat, int done, int level, double minute) {
             // everything that makes the fighter: the slot's minute is rounded the same way below
-            String key = seat + "|" + prefix(seat, done) + "|" + level + "|" + Math.max(1, Math.round(minute));
+            String key = seat + "|" + orderKey(seat) + "|" + prefix(seat, done) + "|" + level + "|" + Math.max(1, Math.round(minute));
             return inputs.computeIfAbsent(key, k -> {
                 Slot other = new Slot();
                 other.team = 1 - slots.get(seat).team;

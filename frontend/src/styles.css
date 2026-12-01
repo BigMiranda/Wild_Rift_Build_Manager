@@ -1939,3 +1939,15 @@ small.warn { color: var(--gold); }
 /* Rodada 22: as barras dos casos reais */
 .rc-bar { display: inline-flex; align-items: center; gap: 6px; min-width: 140px; }
 .rc-bar > span { display: inline-block; height: 8px; background: var(--accent, #4a90d9); border-radius: 4px; max-width: 100px; }
+
+/* Rodada 22: a guia como núcleo e ramos */
+.guide-core { display: flex; flex-direction: column; gap: 8px; margin: 8px 0; }
+.gc-line { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.gc-tag { font-weight: 600; min-width: 70px; }
+.gc-step { display: inline-flex; align-items: center; gap: 4px; }
+.gc-runes, .gc-style, .gc-build { font-size: 12px; padding: 2px 6px; border: 1px solid var(--border, #444); border-radius: 4px; }
+.gc-branch { border-left: 3px solid var(--gold); padding-left: 8px; margin-left: 24px; }
+.gc-branch.open { background: rgba(200, 170, 80, 0.06); }
+.gc-detour { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.gc-rejoin { color: var(--gold); }
+.gc-full { margin-top: 4px; }

@@ -171,3 +171,70 @@ Tela nova **Relatórios › Casos reais** (`pages/RealCases.jsx`, local), com o 
   campeão repetido; um "linha de frente" lido por iniciar, segurar e controlar, e as estruturas só no duelo de rota.
 - `RealCaseServiceTest`: uma rodada pequena de uma build do Ornn (2 adversários, duelo de rota e equipe, padrão e
   atrás: 8 lutas) dá o mesmo resultado duas vezes, sem erro, com a medida "segura".
+
+## Parte 3 — Guias como objeto próprio ✅
+
+**O modelo continua o mesmo JSON** (`build_guide.tree`): a árvore da Rodada 9 já é um grafo sem ciclos. Cada condição
+tem o "sim" e o "não", e os dois seguem com o que vem depois dela, que é o ponto onde os ramos se reencontram. Por isso
+as guias antigas abrem iguais, sem migração de dados.
+
+**Lido como build ramificada** (`GuideGraph`, puro):
+- **O núcleo** é o caminho padrão: nenhuma condição vale.
+- **Cada ramo** é outro caminho, cortado no pedaço que muda. Ele sai do núcleo depois do começo comum e reconecta onde os
+  passos restantes são iguais (comparados de trás para a frente), ou segue sozinho até o fim. Guarda os passos dele, os
+  do núcleo que substitui, o peso (as frequências) e o caminho inteiro.
+- **O grafo:** os nós (núcleo e passos dos ramos) e as arestas, com as condições na primeira aresta de cada ramo.
+
+**A reconexão é detectada ao salvar** (`Guide.normalize`): o fim comum dos dois lados de uma condição passa para depois
+dela. A leitura nunca muda; o teste confere em 300 árvores aleatórias.
+
+**Condições novas:**
+- `inimigos_mecanica` e `adversario_mecanica`: as vulnerabilidades e punições da contra-escolha (cura, escudos, dano
+  por % da Vida, anti-cura, anti-escudo...), mais `linha_de_frente` (tanque) e `split` (lutador ou escaramuçador do
+  Barão). Vêm de `GuideService.mechanics`, sem nome;
+- `estilo` (o estilo pedido);
+- `rota` (a minha rota).
+
+As da Rodada 9 continuam: adversário de rota, dano mágico ou físico, à frente ou atrás, minuto, item que o inimigo
+fechou.
+
+**Build chamada:** um passo `build` com o `buildId` de uma build salva. A partir dali entram os itens dela que ainda não
+foram comprados, na ordem dela. Vale para a leitura, a avaliação e os caminhos.
+
+**Exibição** (`components/GuideCore.jsx`):
+- o núcleo numa linha, com os ícones;
+- cada ramo só com o pedaço que muda: "se <condição>: depois de X, <itens> no lugar de Y → volta ao núcleo em Z";
+- um toque mostra a build completa daquele caminho.
+
+Usada na tela Build › Guias (pelo servidor, `POST /api/guides/forma`) e no site estático (`src/guideShape.js`, o espelho
+em JS, conferido contra o Java pela fixture `frontend/test/guia-forma.json`). A árvore completa continua dobrada
+embaixo.
+
+**As builds lineares continuam.** "Caminhos como builds" (`POST /api/guides/caminhos`) dá uma build linear por caminho,
+para comparar ou salvar.
+
+**Quem usa as guias:**
+- **A partida simulada relê a guia a cada compra** (a pendência da Rodada 9, resolvida). `Match.World.beforeShop`, no
+  máximo uma vez por minuto de jogo, lê a guia com:
+  - o minuto;
+  - o ouro contra o rival de rota;
+  - os itens que cada inimigo já fechou;
+  - a rota e o estilo do assento.
+
+  O que já foi comprado fica, e o resto segue a leitura nova. Cada partida tem as suas listas, e o cache dos lutadores
+  inclui a ordem: continua determinística. O resultado traz a ordem final de cada assento (`Player.order`).
+- **Draft e partida:** a guia do aliado escolhido, reduzida à partida (Parte 4), na etapa Partida (`LiveGuidePanel`).
+- **O site:** núcleo e ramos.
+- **O Atlas ainda não lê guias**, porque monta as builds pelo modelo dele. Fica registrado.
+
+🎯 `GuideGraphTest` (7):
+- a reconexão nunca muda uma leitura (300 árvores);
+- o fim comum vai para depois da condição;
+- o núcleo e um ramo que reconecta (saída, passos, no lugar de, volta, caminho, arestas);
+- um ramo até o fim;
+- as condições novas;
+- `-Dguides.db`: as guias salvas de uma cópia do banco leem igual depois da reconexão. No banco do usuário em
+  01/12/2026 eram 0 guias salvas;
+- a fixture do espelho JS.
+
+`guideShape.test.mjs` confere o JS.

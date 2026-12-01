@@ -84,4 +84,38 @@ public class GuideController {
     public GuideService.View suggest(@RequestBody GuideService.Suggest s) {
         return guides.suggest(s);
     }
+
+    public static class Reduce {
+        public GuideService.View guide;
+        public Long guideId;
+        public GuideService.DraftContext draft = new GuideService.DraftContext();
+    }
+
+    /**
+     * Rodada 22, part 4: a guide (given or saved) reduced to the branches of a match whose draft is known, with its core
+     * and branches, and its reading now (the purchases in order).
+     */
+    @PostMapping("/reduzir")
+    public java.util.Map<String, Object> reduce(@RequestBody Reduce r) {
+        GuideService.View g = r.guide != null ? r.guide : guides.get(r.guideId == null ? -1 : r.guideId);
+        GuideService.View reduced = guides.reduce(g, r.draft);
+        java.util.Map<String, Object> out = new java.util.LinkedHashMap<>();
+        out.put("guia", reduced);
+        out.put("forma", guides.shape(reduced));
+        out.put("caminhos", guides.linear(reduced, null));
+        return out;
+    }
+
+    /** Rodada 22: the guide as a core and its branches (only the piece that changes), and the graph. */
+    @PostMapping("/forma")
+    public com.ornnplanner.arena.guide.GuideGraph.Shape shape(@RequestBody Evaluate e) {
+        return guides.shape(e.guide);
+    }
+
+    /** Rodada 22: one linear build per path of the guide (on the given build, when there is one), to compare or save. */
+    @PostMapping("/caminhos")
+    public java.util.List<java.util.Map<String, Object>> linear(@RequestBody Evaluate e) {
+        BuildRepository.Build b = e.build != null ? e.build : e.buildId == null ? null : builds.findBuild(e.buildId).orElse(null);
+        return guides.linear(e.guide, b);
+    }
 }

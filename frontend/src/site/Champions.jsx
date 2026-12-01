@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ChampionAvatar } from '../components/ChampionAvatar.jsx';
 import ItemIcon from '../components/ItemIcon.jsx';
-import GuideFlow from '../components/GuideFlow.jsx';
+import GuideFlow, { conditionText } from '../components/GuideFlow.jsx';
+import GuideCore from '../components/GuideCore.jsx';
+import { guideShape } from '../guideShape.js';
 import DiscoveryNotes from '../components/DiscoveryNotes.jsx';
 import { archetypeLabel } from '../archetypes.js';
 import { t } from '../i18n.js';
@@ -131,9 +133,18 @@ export function BuildCard({ b, grades }) {
   );
 }
 
-/** A guide's tree as a flowchart (Rodada 13: it was nested lists). */
+/** A guide: its core and branches (Rodada 22), and the whole tree as a flowchart below (Rodada 13). */
 export function GuideTree({ nodes, items }) {
-  return <GuideFlow nodes={nodes} itemName={(id) => items?.[id] ?? `item ${id}`} />;
+  const itemName = (id) => items?.[id] ?? `item ${id}`;
+  return (
+    <>
+      <GuideCore shape={guideShape(nodes, (c) => conditionText(c, itemName).replace(/\?$/, ''))} itemName={itemName} />
+      <details>
+        <summary>Árvore completa</summary>
+        <GuideFlow nodes={nodes} itemName={itemName} />
+      </details>
+    </>
+  );
 }
 
 /** Um campeão: as builds (descobertas, públicas), filtros, as matchups da campanha e as guias. */

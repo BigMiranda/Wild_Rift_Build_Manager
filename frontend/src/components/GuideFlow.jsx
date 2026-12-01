@@ -19,6 +19,10 @@ export function conditionText(c, itemName = (id) => `item ${id}`) {
     case 'item_adversario': return `${t('guide.cond.item_adversario')} ${c.itemId ? itemName(c.itemId) : '—'}?`;
     case 'inimigos_subclasse': return `${many}${t('guide.cond.inimigos_subclasse')} ${subclasses(c.value)}?`;
     case 'adversario_subclasse': return `${t('guide.cond.adversario_subclasse')}: ${subclasses(c.value)}?`;
+    case 'inimigos_mecanica': return `${many}${t('guide.cond.inimigos_mecanica')} ${t(`guide.mech.${c.value}`)}?`;
+    case 'adversario_mecanica': return `${t('guide.cond.adversario_mecanica')} ${t(`guide.mech.${c.value}`)}?`;
+    case 'estilo': return `${t('guide.cond.estilo')} ${c.value || '—'}?`;
+    case 'rota': return `${t('guide.cond.rota')} ${c.value || '—'}?`;
     default: return `${String(c.type ?? '').replace(/_/g, ' ')}${c.value != null ? ` ${c.value}` : ''}?`;
   }
 }

@@ -98,6 +98,8 @@ public final class MatchModel {
         public int minions;
         public int monsters;
         public List<double[]> purchases = new ArrayList<>();
+        /** Rodada 22: the build's order at the end (a seat with a guide may have changed it while playing). */
+        public List<Long> order = new ArrayList<>();
     }
 
     public static class Result {

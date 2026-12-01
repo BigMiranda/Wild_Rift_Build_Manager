@@ -52,6 +52,9 @@ public class GuideService {
         public Long laneOpponent;
         public double goldDiff;
         public Double minute;
+        /** Rodada 22: the requested play style and my lane (null = unknown). */
+        public String style;
+        public String lane;
     }
 
     /** What a reading gives: the decisions on the way and the build they make. */
@@ -124,7 +127,8 @@ public class GuideService {
         g.id = v.id;
         g.unitCode = v.unitCode;
         g.name = v.name == null || v.name.isBlank() ? "Guia" : v.name.trim();
-        g.tree = write(v.nodes);
+        // Rodada 22: the reconnection is detected on save (the branches' common end goes after the condition)
+        g.tree = write(Guide.normalize(v.nodes));
         g.publico = v.publico;
         return view(repo.saveGuide(g));
     }
@@ -180,7 +184,50 @@ public class GuideService {
             }
         }
         e.damage = phys + mag < 1 ? null : phys > 2 * mag ? "fisico" : mag > 2 * phys ? "magico" : "misto";
+        e.mechanics = mechanics(e.champion);
         return e;
+    }
+
+    /** Rodada 22: the counter-mechanics (Rodada 20.b), absent in hand-built services. */
+    private org.springframework.beans.factory.ObjectProvider<com.ornnplanner.arena.draft.CounterMechanics> counter;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    void setCounter(org.springframework.beans.factory.ObjectProvider<com.ornnplanner.arena.draft.CounterMechanics> counter) {
+        this.counter = counter;
+    }
+
+    /**
+     * A champion's mechanics as the guide's conditions read them: the counter-mechanics' vulnerabilities and punishments
+     * of it (cura, escudos, dano_pct_vida, item_feridas...), linha_de_frente (a tank) and split (a fighter or skirmisher
+     * of the Baron lane). No name.
+     */
+    public List<String> mechanics(String champion) {
+        List<String> out = new ArrayList<>();
+        if (champion == null) {
+            return out;
+        }
+        com.ornnplanner.arena.draft.CounterMechanics cm = counter == null ? null : counter.getIfAvailable();
+        if (cm != null) {
+            try {
+                com.ornnplanner.arena.draft.CounterMechanics.Traits t = cm.traits().get(champion);
+                if (t != null) {
+                    out.addAll(t.vulnerabilities);
+                    out.addAll(t.punishments);
+                }
+            } catch (RuntimeException e) {
+                // the traits need the whole catalog: without them, only the profile's
+            }
+        }
+        com.ornnplanner.arena.fight.ChampionProfiles.Profile p = profiles.of(champion);
+        if (p != null) {
+            if (p.mainClasses.contains("Tanque")) {
+                out.add("linha_de_frente");
+            }
+            if (p.lanes.contains("Barão") && (p.mainClasses.contains("Lutador") || p.subclasses.contains("Escaramuçador"))) {
+                out.add("split");
+            }
+        }
+        return out;
     }
 
     public Guide.Context context(Match m) {
@@ -195,6 +242,8 @@ public class GuideService {
         }
         ctx.goldDiff = m.goldDiff;
         ctx.minute = m.minute == null ? 0 : m.minute;
+        ctx.style = m.style;
+        ctx.lane = m.lane;
         return ctx;
     }
 
@@ -204,7 +253,11 @@ public class GuideService {
      */
     public Reading resolve(View g, Match m) {
         BuildRepository.Build base = m.build != null ? m.build : find(m.buildId);
-        Guide.Context ctx = context(m);
+        return resolve(g, base, context(m));
+    }
+
+    /** A guide read in a context already made (the simulated match's, live: Rodada 22). */
+    public Reading resolve(View g, BuildRepository.Build base, Guide.Context ctx) {
         Reading r = new Reading();
         r.context = ctx;
         double start = ctx.minute;
@@ -212,22 +265,141 @@ public class GuideService {
             BuildRepository.Build b = withOrder(base, r.order);
             ctx.minute = Math.max(start, lastMinute(b));
             List<Guide.Node> path = Guide.read(g.nodes, ctx);
-            List<Guide.Node> buys = new ArrayList<>();
+            List<Long> buys = new ArrayList<>();
             for (Guide.Node n : path) {
                 if ("runas".equals(n.decision)) {
                     r.runePage = n.runePage;
-                } else if (n.itemId != null) {
-                    buys.add(n);
+                } else {
+                    buys.addAll(itemsOf(n, buys));
                 }
             }
             if (buys.size() <= r.order.size()) {
                 r.decisions = path;
                 break;
             }
-            r.order.add(buys.get(r.order.size()).itemId);
+            r.order.add(buys.get(r.order.size()));
             r.decisions = path;
         }
         return r;
+    }
+
+    /**
+     * The items a decision buys: its item, or (Rodada 22) the items of the build it calls that are not bought yet, in
+     * that build's order.
+     */
+    List<Long> itemsOf(Guide.Node n, List<Long> already) {
+        if ("build".equals(n.decision) && n.buildId != null) {
+            List<Long> out = new ArrayList<>();
+            builds.findBuild(n.buildId).ifPresent(b -> b.steps.forEach(st -> {
+                if (st.itemId != null && !st.sell() && !already.contains(st.itemId) && !out.contains(st.itemId)) {
+                    out.add(st.itemId);
+                }
+            }));
+            return out;
+        }
+        return n.itemId == null ? List.of() : List.of(n.itemId);
+    }
+
+    /**
+     * Rodada 22: an enemy known only by its champion (the draft: no build yet): class, subclasses, the damage by its
+     * profile and its mechanics.
+     */
+    public Guide.Enemy enemyOfChampion(String champion) {
+        Guide.Enemy e = new Guide.Enemy();
+        e.champion = champion;
+        com.ornnplanner.arena.fight.ChampionProfiles.Profile p = profiles.of(champion);
+        if (p != null) {
+            List<String> cs = profiles.classesOf(champion);
+            e.championClass = cs.isEmpty() ? null : cs.get(0);
+            e.subclasses = new ArrayList<>(p.subclasses);
+            e.damage = p.physical + p.magic < 1e-9 ? null : p.physical > 2 * p.magic ? "fisico" : p.magic > 2 * p.physical ? "magico" : "misto";
+        }
+        e.mechanics = mechanics(champion);
+        return e;
+    }
+
+    /** What the draft tells: the enemy champions, the lane opponent among them, my lane and style. */
+    public static class DraftContext {
+        public List<String> inimigos = new ArrayList<>();
+        public String adversario;
+        public String rota;
+        public String estilo;
+        public double minuto;
+        public double ouro;
+    }
+
+    public Guide.Context context(DraftContext d) {
+        Guide.Context ctx = new Guide.Context();
+        for (String c : d.inimigos) {
+            Guide.Enemy e = enemyOfChampion(c);
+            ctx.enemies.add(e);
+            if (c.equals(d.adversario)) {
+                ctx.laneOpponent = e;
+            }
+        }
+        if (ctx.laneOpponent == null && d.adversario != null) {
+            ctx.laneOpponent = enemyOfChampion(d.adversario);
+        }
+        ctx.lane = d.rota;
+        ctx.style = d.estilo;
+        ctx.minute = d.minuto;
+        ctx.goldDiff = d.ouro;
+        return ctx;
+    }
+
+    /** Rodada 22, part 4: the guide reduced to the branches of a match whose draft is known. */
+    public View reduce(View g, DraftContext d) {
+        View v = new View();
+        v.id = g.id;
+        v.unitCode = g.unitCode;
+        v.name = g.name;
+        v.publico = g.publico;
+        v.nodes = Guide.reduce(g.nodes, context(d), Guide.DRAFT);
+        return v;
+    }
+
+    /** Rodada 22: the guide as a core and its branches (only the piece that changes), and the graph. */
+    public GuideGraph.Shape shape(View g) {
+        return GuideGraph.shape(g.nodes);
+    }
+
+    /**
+     * Rodada 22: the linear builds of a guide, one per path (the "build completa daquele caminho"): the conditions taken,
+     * its weight, its order (called builds expanded) and the build itself on the base, to compare or save.
+     */
+    public List<Map<String, Object>> linear(View g, BuildRepository.Build base) {
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (GuideGraph.Walk w : GuideGraph.walks(g.nodes)) {
+            List<Long> order = new ArrayList<>();
+            BuildRepository.RunePage page = null;
+            for (Guide.Node n : w.steps) {
+                if ("runas".equals(n.decision)) {
+                    page = n.runePage;
+                } else {
+                    for (Long id : itemsOf(n, order)) {
+                        if (!order.contains(id)) {
+                            order.add(id);
+                        }
+                    }
+                }
+            }
+            Map<String, Object> row = new LinkedHashMap<>();
+            List<String> when = new ArrayList<>();
+            w.yes.forEach(c -> when.add(Guide.describe(c)));
+            row.put("quando", when);
+            row.put("peso", w.weight);
+            row.put("ordem", order);
+            if (base != null) {
+                BuildRepository.Build b = withOrder(base, order);
+                if (page != null) {
+                    b.runePage = page;
+                }
+                b.name = (g.name == null ? "Guia" : g.name) + (when.isEmpty() ? " (núcleo)" : " (" + String.join("; ", when) + ")");
+                row.put("build", b);
+            }
+            out.add(row);
+        }
+        return out;
     }
 
     public BuildRepository.Build withOrderPublic(BuildRepository.Build base, List<Long> order) {
@@ -272,8 +444,12 @@ public class GuideService {
             for (Guide.Node n : p.decisions) {
                 if ("runas".equals(n.decision)) {
                     page = n.runePage;
-                } else if (n.itemId != null && !order.contains(n.itemId)) {
-                    order.add(n.itemId);
+                } else {
+                    for (Long id : itemsOf(n, order)) {
+                        if (!order.contains(id)) {
+                            order.add(id);
+                        }
+                    }
                 }
             }
             BuildRepository.Build b = withOrder(base, order);
