@@ -392,6 +392,15 @@ public class Arena {
         double erosionUntil = -1;
         double nextErosion;
         double[] gazeSlow;
+        /** Rodada 21.b, while sampling: the behavior's sums (see trackBehavior). */
+        double bDistance;
+        int bTicks;
+        int bInReach;
+        int bRetreat;
+        int bTrades;
+        double bPrevDistance = -1;
+        double bDealt;
+        double bDealtAt = -10;
         /** Since when it stands in the enemy fountain (-1 = not there) and the fountain's next shot. */
         double fountainSince = -1;
         double nextFountain;
@@ -921,6 +930,18 @@ public class Arena {
         return this;
     }
 
+    /** Rodada 21.b: who made this fight, for the data set ({@link com.ornnplanner.learn.Samples}); "arena" by default. */
+    private String sampleKind = "arena";
+    /** Whether the fight feeds the data set (a sink is set when it starts): only then is the behavior tracked. */
+    private boolean sampling;
+    /** The first champion that hurt an enemy champion (the initiator), when sampling. */
+    private U initiator;
+
+    public Arena sampleKind(String kind) {
+        sampleKind = kind == null ? "arena" : kind;
+        return this;
+    }
+
     /** Also writes what each item and rune effect is worth as the fight starts ({@link FighterStats#effectValues}). */
     public Arena withEffectValues() {
         describeEffects = true;
@@ -1051,6 +1072,8 @@ public class Arena {
             startRift();
         }
         double nextFrame = 0;
+        sampling = com.ornnplanner.learn.Samples.active();
+        int sampleStep = 0;
         for (now = 0; now <= duration + 1e-9; now += DT) {
             if (!newSummons.isEmpty()) {
                 units.addAll(newSummons);
@@ -1083,6 +1106,9 @@ public class Arena {
             tickPeriodic();
             tickSafeZone();
             trackEvents();
+            if (sampling && sampleStep++ % 5 == 0) {
+                trackBehavior();
+            }
             trail();
             if (now >= nextFrame - 1e-9) {
                 frame();
@@ -1157,7 +1183,134 @@ public class Arena {
             result.terrain.add(rect("wall-bottom", "Parede", -1, length / 2, -halfWidth - 50, length, 100, 0));
         }
         result.ledger.addAll(ledger.values());
+        if (sampling) {
+            offerSamples();
+        }
         return result;
+    }
+
+    /**
+     * Rodada 21.b: every 0.1 s while sampling, how each champion plays: distance to the nearest enemy champion, time in
+     * its own attack reach of it, time stepping back from it while close, and its trades (a burst of damage after 2 s
+     * without dealing any). Never read by the fight.
+     */
+    private void trackBehavior() {
+        for (U u : units) {
+            if (u.npc || u.owner != null || u.dead || u.in.dummy != null) {
+                continue;
+            }
+            U near = null;
+            double best = Double.MAX_VALUE;
+            for (U v : units) {
+                if (v.npc || v.owner != null || v.dead || v.team() == u.team() || v.team() > 1) {
+                    continue;
+                }
+                double d = dist(u.x, u.y, v.x, v.y);
+                if (d < best) {
+                    best = d;
+                    near = v;
+                }
+            }
+            if (near == null) {
+                continue;
+            }
+            u.bDistance += best;
+            u.bTicks++;
+            if (best <= u.attackRange() + u.radius() + near.radius()) {
+                u.bInReach++;
+            }
+            if (u.bPrevDistance >= 0 && best > u.bPrevDistance + 15 && best < 900) {
+                u.bRetreat++;
+            }
+            u.bPrevDistance = best;
+            if (u.r.dealt > u.bDealt + 1e-9) {
+                if (now - u.bDealtAt > 2) {
+                    u.bTrades++;
+                }
+                u.bDealtAt = now;
+                u.bDealt = u.r.dealt;
+            }
+        }
+    }
+
+    /** Rodada 21.b: a row of the data set for each champion of the fight (not the ragdolls, summons or map units). */
+    private void offerSamples() {
+        if (result.duration < 1) {
+            return;   // a reading at second zero (effect values, ability values), not a fight
+        }
+        double length = Math.max(1e-6, result.duration);
+        for (U u : units) {
+            if (u.npc || u.owner != null || u.in.dummy != null) {
+                continue;
+            }
+            com.ornnplanner.learn.Samples.Fight f = new com.ornnplanner.learn.Samples.Fight();
+            f.kind = sampleKind;
+            f.champion = u.f.champion;
+            f.team = u.team();
+            f.lane = u.lane;
+            f.style = u.in.style;
+            f.level = u.f.level;
+            f.minute = u.f.minute;
+            for (Map<String, Object> it : u.r.items) {
+                if (it.get("name") != null) {
+                    f.items.add(String.valueOf(it.get("name")));
+                }
+            }
+            f.runes.addAll(u.r.runes);
+            f.spells.addAll(u.r.spells);
+            f.gold = u.gold;
+            f.xp = u.xp;
+            double mine = 0;
+            double mineMax = 0;
+            double theirs = 0;
+            double theirsMax = 0;
+            int enemiesAlive = 0;
+            for (U v : units) {
+                if (v == u || v.npc || v.owner != null) {
+                    continue;
+                }
+                if (v.team() == u.team()) {
+                    f.allies.add(v.f.champion);
+                } else {
+                    f.enemies.add(v.f.champion);
+                }
+            }
+            for (U v : units) {
+                if (v.npc || v.owner != null) {
+                    continue;
+                }
+                if (v.team() == u.team()) {
+                    mine += Math.max(0, v.hp);
+                    mineMax += v.maxHp;
+                } else {
+                    theirs += Math.max(0, v.hp);
+                    theirsMax += v.maxHp;
+                    if (!v.dead) {
+                        enemiesAlive++;
+                    }
+                }
+            }
+            Map<String, Double> m = f.measures;
+            m.put("dano_causado", u.r.dealt);
+            m.put("dano_recebido", u.r.taken);
+            m.put("tempo_vivo", u.r.deathTime == null ? length : u.r.deathTime);
+            m.put("duracao", length);
+            m.put("controle", u.r.events.getOrDefault("controle_causado", 0.0));
+            m.put("curas", u.r.healed);
+            m.put("escudos", u.r.shieldAbsorbed);
+            m.put("ouro", u.gold);
+            m.put("xp", u.xp);
+            m.put("distancia", u.bTicks == 0 ? 0 : u.bDistance / u.bTicks);
+            m.put("no_alcance", u.bTicks == 0 ? 0 : (double) u.bInReach / u.bTicks);
+            m.put("recuos", u.bTicks == 0 ? 0 : (double) u.bRetreat / u.bTicks);
+            m.put("trocas_por_min", u.bTrades / (length / 60));
+            m.put("iniciou", initiator == u ? 1.0 : 0.0);
+            m.put("ultimate", u.r.events.getOrDefault("habilidade_acertou:R", 0.0) + u.r.events.getOrDefault("habilidade_errou:R", 0.0));
+            f.survived = u.r.deathTime == null && !u.dead;
+            f.cleanWin = result.winner == u.team() && f.survived && enemiesAlive == 0;
+            f.advantage = (mineMax > 0 ? mine / mineMax : 0) - (theirsMax > 0 ? theirs / theirsMax : 0);
+            com.ornnplanner.learn.Samples.offer(f);
+        }
     }
 
     /**
@@ -5167,6 +5320,9 @@ public class Arena {
         }
         if (!a.npc && !t.npc && a.team() != t.team()) {
             a.lastHitChampion = now;
+            if (sampling && initiator == null) {
+                initiator = a.owner != null ? a.owner : a;
+            }
             if ("infernal".equals(a.soul) && now >= a.soulReady && rules != null) {
                 infernalSoul(a, t);
             }

@@ -19,7 +19,7 @@ import java.util.List;
 public class SchemaManager {
 
     private static final Logger log = LoggerFactory.getLogger(SchemaManager.class);
-    static final int VERSION = 33;
+    static final int VERSION = 34;
 
     private final JdbcTemplate jdbc;
     private final DataSource dataSource;
@@ -175,6 +175,8 @@ public class SchemaManager {
         // v32 (Rodada 20): live_game, draft_apelido and draft_tabelas are new tables, created by schema.sql
         // v33 (Rodada 21): ai_validation (the AIs' generalization matrices) and ai_training_queue (the mass training
         // campaign's queue) are new tables, created by schema.sql
+        // v34 (Rodada 21.b): amostra_luta, amostra_partida (the single data set), aprendizado and aprendizado_historico
+        // (what the system learned, and its calibration over time) are new tables, created by schema.sql
         // v16 / v17 / v18 / v24 / v25: arena_combo, arena_dummy, arena_guideline, ai_result, meta_build and build_discovery are new tables, created by schema.sql
         new ResourceDatabasePopulator(new ClassPathResource("schema.sql")).execute(dataSource);
         if (version < VERSION) {

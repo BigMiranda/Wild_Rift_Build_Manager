@@ -280,7 +280,40 @@ public class MatchService {
         r.left = d.left;
         r.runSeconds = (System.nanoTime() - start) / 1e9;
         r.fightSeconds = world.fightNanos / 1e9;
+        if (com.ornnplanner.learn.Samples.active()) {
+            com.ornnplanner.learn.Samples.offer(matchSample(r, slots));
+        }
         return r;
+    }
+
+    /** Rodada 21.b: the whole match as a row of the data set (compositions, builds, styles, result, gold gap at 10/15/20). */
+    static com.ornnplanner.learn.Samples.Match matchSample(MatchModel.Result r, List<MatchModel.Slot> slots) {
+        com.ornnplanner.learn.Samples.Match m = new com.ornnplanner.learn.Samples.Match();
+        for (MatchModel.Player p : r.players) {
+            (p.team == 0 ? m.blue : m.red).add(p.champion);
+            m.roles.add(p.role);
+            m.builds.add(p.build);
+            m.styles.add(p.seat < slots.size() ? slots.get(p.seat).style : null);
+        }
+        m.winner = r.winner;
+        m.minutes = r.seconds / 60;
+        double[] at = {600, 900, 1200};
+        Double[] gap = new Double[3];
+        for (MatchModel.Second s : r.timeline) {
+            for (int k = 0; k < 3; k++) {
+                if (gap[k] == null && s.t >= at[k] && s.gold != null) {
+                    double g = 0;
+                    for (int i = 0; i < s.gold.length && i < r.players.size(); i++) {
+                        g += r.players.get(i).team == 0 ? s.gold[i] : -s.gold[i];
+                    }
+                    gap[k] = g;
+                }
+            }
+        }
+        m.gold10 = gap[0];
+        m.gold15 = gap[1];
+        m.gold20 = gap[2];
+        return m;
     }
 
     /**

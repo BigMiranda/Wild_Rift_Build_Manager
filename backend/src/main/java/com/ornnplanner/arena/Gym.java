@@ -112,7 +112,7 @@ public final class Gym {
             }
             in.add(c);
         }
-        Arena a = new Arena(catalog, map).withoutFrames().withSafeZone(e.safeZone);
+        Arena a = new Arena(catalog, map).sampleKind("treino").withoutFrames().withSafeZone(e.safeZone);
         if (e.rift != null && riftMap != null) {
             a = a.withRift(riftMap, riftRules, e.rift);
         }

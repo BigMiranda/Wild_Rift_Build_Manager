@@ -30,3 +30,6 @@ capturas/wiki-cache/
 
 # Rodada 20: o que tools/importar_meta.py gera (a lista dos heróis sem correspondência)
 tools/meta_herois_faltando.json
+
+# Rodada 21.b: the data set exported by tools/aprender/exportar_amostras.py
+tools/aprender/saida/

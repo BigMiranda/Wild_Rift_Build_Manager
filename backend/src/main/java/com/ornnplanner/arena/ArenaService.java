@@ -155,7 +155,7 @@ public class ArenaService {
         List<Arena.Input> inputs = new ArrayList<>();
         inputs.add(duelist(champion, 0, 1000, (Map<String, Object>) kits.get(champion)));
         inputs.add(duelist(other, 1, 1900, (Map<String, Object>) kits.get(other)));
-        ArenaModel.Result r = new Arena(catalog, map).withoutFrames().run(inputs, List.of(), 30);
+        ArenaModel.Result r = new Arena(catalog, map).sampleKind("ficha").withoutFrames().run(inputs, List.of(), 30);
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("champion", champion);
         out.put("rival", other);
@@ -279,12 +279,12 @@ public class ArenaService {
 
     /** A fight on the single lane of prepared champions, numbers only, until a side falls. */
     public ArenaModel.Result runPlain(List<Arena.Input> inputs, double duration) {
-        return new Arena(catalog, map).withObjectives(rules, null).withoutFrames().run(new ArrayList<>(inputs), List.of(), duration);
+        return new Arena(catalog, map).sampleKind("luta").withObjectives(rules, null).withoutFrames().run(new ArrayList<>(inputs), List.of(), duration);
     }
 
     /** A fight of a whole match: prepared champions, on the full map, ended by a few seconds of quiet. */
     public ArenaModel.Result matchFight(List<Arena.Input> inputs, Scenario sc, double quiet) {
-        return arena(sc).withoutFrames().stopWhenQuiet(quiet).run(inputs, List.of(), sc.duration);
+        return arena(sc).sampleKind("partida").withoutFrames().stopWhenQuiet(quiet).run(inputs, List.of(), sc.duration);
     }
 
     /** The arena of a scenario: its map, safe zone and objectives. */
@@ -375,7 +375,7 @@ public class ArenaService {
 
     /** The same with orders of the timeline. */
     public ArenaModel.Result runInputs(List<Arena.Input> inputs, List<ArenaModel.Action> actions, double duration) {
-        return new Arena(catalog, map).withObjectives(rules, null).withoutFrames().stopWhenDead(0).run(inputs, actions, duration);
+        return new Arena(catalog, map).sampleKind("efetividade").withObjectives(rules, null).withoutFrames().stopWhenDead(0).run(inputs, actions, duration);
     }
 
     /**

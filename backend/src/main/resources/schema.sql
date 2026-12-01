@@ -443,3 +443,56 @@ CREATE TABLE IF NOT EXISTS ai_training_queue (
     updated_at  TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_ai_training_queue_status ON ai_training_queue (status);
+
+-- Version 34 (Rodada 21.b): the single data set (a row per champion per simulated fight, a row per whole simulated
+-- match; lists and measures as JSON, see tools/aprender/dicionario.md) and what the system learned from it.
+CREATE TABLE IF NOT EXISTS amostra_luta (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    created_at  TEXT NOT NULL,
+    patch       TEXT,
+    kind        TEXT,                             -- who made the fight: arena | liga | efetividade | atlas | partida ...
+    champion    TEXT NOT NULL,
+    team        INTEGER,
+    lane        TEXT,
+    style       TEXT,
+    level       INTEGER,
+    minute      REAL,
+    items       TEXT,
+    runes       TEXT,
+    spells      TEXT,
+    gold        REAL,
+    xp          REAL,
+    allies      TEXT,
+    enemies     TEXT,
+    measures    TEXT,
+    clean_win   INTEGER,
+    survived    INTEGER,
+    advantage   REAL
+);
+CREATE INDEX IF NOT EXISTS idx_amostra_luta_champion ON amostra_luta (champion);
+CREATE TABLE IF NOT EXISTS amostra_partida (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    created_at  TEXT NOT NULL,
+    patch       TEXT,
+    blue        TEXT,
+    red         TEXT,
+    roles       TEXT,
+    builds      TEXT,
+    styles      TEXT,
+    winner      INTEGER,
+    minutes     REAL,
+    gold10      REAL,
+    gold15      REAL,
+    gold20      REAL
+);
+CREATE TABLE IF NOT EXISTS aprendizado (
+    chave       TEXT PRIMARY KEY,                 -- calibracao | pesos | estilos | substituto
+    valor       TEXT NOT NULL,                    -- JSON
+    atualizado  TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS aprendizado_historico (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    data        TEXT NOT NULL,
+    chave       TEXT NOT NULL,
+    valor       TEXT NOT NULL                     -- JSON: the correlation by lane, the validation errors...
+);
