@@ -227,6 +227,16 @@ public class CounterMechanics {
         }
         durab.sort(Double::compare);
         double front = durab.isEmpty() ? 0 : durab.get((int) Math.floor(durab.size() * 0.7));
+        List<Double> health = new ArrayList<>();
+        List<Double> resist = new ArrayList<>();
+        for (ChampionProfiles.Profile p : all) {
+            health.add(p.healthLv15);
+            resist.add(p.armorLv15 + p.magicResistLv15);
+        }
+        health.sort(Double::compare);
+        resist.sort(Double::compare);
+        double healthBar = health.isEmpty() ? 0 : health.get((int) Math.floor(health.size() * 2 / 3.0));
+        double resistBar = resist.isEmpty() ? 0 : resist.get(resist.size() / 2);
         Map<Long, Model.ItemDef> items = planner.referenceData().items;
         for (ChampionProfiles.Profile p : all) {
             Map<String, Object> kit = (Map<String, Object>) kits.get(p.name);
@@ -236,6 +246,9 @@ public class CounterMechanics {
             fields.put("perfil.lentidao", (double) p.control.getOrDefault("lentidao", 0));
             fields.put("perfil.dano_verdadeiro", p.trueDamage);
             fields.put("perfil.linha_sem_fuga", durability(p) >= front && p.mobility == 0 ? 1.0 : 0.0);
+            // Rodada 22: much health, little resistance, no shield (punished by damage by % of max health)
+            fields.put("perfil.vida_alta_sem_escudo", p.healthLv15 >= healthBar && p.armorLv15 + p.magicResistLv15 <= resistBar
+                    && p.shields == 0 ? 1.0 : 0.0);
             fields.put("ficha.dano_pct_vida", (double) healthShareTerms(kit));
             Collection<Model.ItemDef> build = likelyBuild(p.name, items);
             Traits t = new Traits();
@@ -272,6 +285,18 @@ public class CounterMechanics {
                 for (Model.ItemDef d : build) {
                     for (Map<String, Object> e : combat.effects(d.name)) {
                         if (type.equals(e.get("tipo"))) {
+                            return true;
+                        }
+                    }
+                }
+                return false;
+            }
+            case "build.campo": {
+                // Rodada 22: the likely build has an item whose combat effect carries this field (vida_max_alvo...)
+                String key = String.valueOf(le.get("chave"));
+                for (Model.ItemDef d : build) {
+                    for (Map<String, Object> e : combat.effects(d.name)) {
+                        if (e.containsKey(key)) {
                             return true;
                         }
                     }

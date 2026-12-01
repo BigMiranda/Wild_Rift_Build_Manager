@@ -25,6 +25,9 @@
 #   build.efeito           a build provável tem um item com este tipo de efeito de combate (combate_7_3f.yml: feridas,
 #                          corta_escudo...)
 #   build.texto            a build provável tem um item cuja passiva (loja_7_3f.yml) casa com esta expressão
+#   build.campo            a build provável tem um item cujo efeito de combate tem esta chave (vida_max_alvo...)
+#   perfil.vida_alta_sem_escudo  Vida no nível 15 no terço de cima, Armadura + RM até a mediana e nenhum escudo no kit
+#                          (Rodada 22)
 #   por_campeao            lista de campeões (EST: um campo que as fichas ainda não têm)
 patch: "7.3f"
 fonte: "EST: rascunho da Rodada 20.b (docs/rodada-20b.md); limiares e pesos meus, a conferir pelo usuário"
@@ -55,6 +58,21 @@ vulnerabilidades:
     le: {campo: perfil.linha_sem_fuga}
     punida_por: [dano_verdadeiro, dano_pct_vida]
     peso: 0.5
+  # Rodada 22 (o caso do usuário: o Coração de Aço contra dano em % da Vida máxima). Vale para o campeão pelo kit;
+  # numa build que empilha Vida (o Ornn de Coração de Aço) a mesma vulnerabilidade aparece na guia como condição
+  # "inimigos com dano por % da Vida" (guide inimigos_mecanica dano_pct_vida), com as duas respostas abaixo.
+  vida_alta_sem_escudo:
+    nome: Vida máxima alta, pouca resistência e sem escudo
+    nome_en: High max health, low resistances and no shield
+    le: {campo: perfil.vida_alta_sem_escudo}
+    punida_por: [dano_pct_vida, dano_pct_vida_itens]
+    peso: 0.5
+    # Raridade (medida em 01/12/2026, fichas de kits_7_3f.yml e efeitos de combate_7_3f.yml): o anti-escudo está em 0 das
+    # 143 fichas e em 2 itens (Presa da Serpente, Tridente da Oceânide); o dano por % da Vida máxima, em 28 fichas e 4
+    # itens (Tormento de Liandry, Ruptor Divino, Eclipse, Redenção). O escudo proporcional à Vida quase nunca é punido.
+    respostas:
+      matar_antes: "mais dano para matar antes: Coração de Aço + Égide de Fogo Solar + corte de cura"
+      escudo_proporcional: "escudos que escalam com a Vida máxima: Rookern Lamárico + a bota de Armadura evoluída (Mobilização Blindada)"
   projeteis:
     nome: Depende de projéteis
     nome_en: Relies on projectiles
@@ -87,6 +105,10 @@ punicoes:
     nome: dano por % da Vida
     nome_en: damage by % of health
     le: {campo: ficha.dano_pct_vida, minimo: 1}
+  dano_pct_vida_itens:
+    nome: item de dano por % da Vida máxima na build provável
+    nome_en: a % max health damage item in the likely build
+    le: {campo: build.campo, chave: vida_max_alvo}
   anula_projetil:
     nome: anula projéteis
     nome_en: blocks projectiles

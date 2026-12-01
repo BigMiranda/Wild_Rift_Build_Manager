@@ -416,3 +416,110 @@ depois de confirmar os campeões.
   gravada em `src/test/resources/casos/caso-ornn-akshan-ordem.txt`. Se mudar, o teste mostra as medidas para revisar;
   `-Dcase.write=true` regrava, dizendo por quê;
 - **o caso inteiro, com a busca e os 25 min, é opcional** (`-Dcase.report=true`) e escreve `target/caso-ornn.md`.
+
+## Parte 7 — Teste em massa de uma guia (a nota da guia) ✅
+
+**A matriz** (`GuideMeasureService.matrix`):
+- os casos reais da Parte 2 (adversários de rota pela presença, composições pela meta, as exóticas com presença baixa
+  mas não zero entram no sorteio, ritmo atrás/padrão/à frente, os minutos-chave do orçamento);
+- **em cada célula a guia escolhe o ramo sozinha** pelas condições dela (o contexto do caso), como na partida.
+
+**A nota da guia:**
+- **a média** pesada pela presença;
+- **a robustez:** o P20 e os 5 piores casos, com a medida mais baixa de cada um;
+- **a cobertura:** o núcleo luta em todas as células (o cache faz isso sair de graça nas células do núcleo). Ela diz:
+  - em quantas células um ramo foi escolhido e em quantas ele foi melhor que o núcleo;
+  - em quantas o núcleo ficou abaixo de 40 sem ramo que o cobrisse.
+- **"Falta um ramo aqui"** vira sugestão: a condição que mais junta essas células e menos as boas, com as contagens.
+
+**Comparar guias** (`GuideMeasureService.compare`, `POST /api/guias/comparar`, tela "Comparar"): duas ou três guias do
+mesmo campeão (ou builds lidas como guias), nos mesmos casos e sementes, mostram:
+- a nota e a robustez;
+- os casos que cada uma vence;
+- os 8 casos em que mais diferem.
+
+**Reaproveitamento:** a tabela `caso_real_luta` guarda cada luta por patch, pela chave da build do caminho. Mudar um
+ramo só refaz as células em que aquele ramo é escolhido; as do núcleo e as de outros ramos vêm do cache.
+
+**Tempo de uma guia do Ornn** (guia A, sem cache, semente nova):
+
+| orçamento | lutas | tempo |
+|---|---|---|
+| rápido | 32 | 4 s |
+| padrão | 432 | ~90 s (Parte 5) |
+| completo | 11.232 | 1.438 s (24 min) |
+
+O completo usa todos os 26 com presença no Barão, 3 composições, 4 minutos, 4 lutas, 3 ritmos e 2 sementes.
+
+### Caso do usuário: o Coração de Aço contra dano em % da Vida máxima
+
+**Contra-escolha** (`contra_mecanicas_7_3f.yml`):
+- **a vulnerabilidade nova `vida_alta_sem_escudo`:** Vida no nível 15 no terço de cima, Armadura + RM até a mediana e
+  nenhum escudo no kit;
+- **ela é punida por** `dano_pct_vida` (a ficha) e pela punição nova `dano_pct_vida_itens`: a build provável tem um item
+  cujo efeito de combate tem `vida_max_alvo`, leitor novo `build.campo` em `CounterMechanics`;
+- **as duas respostas do usuário estão no seed:**
+  - "matar antes": Coração de Aço + Égide de Fogo Solar + corte de cura;
+  - "escudo proporcional à Vida": Rookern Lamúrico + a bota de Armadura evoluída, a Mobilização Blindada, com escudo
+    de 5% da Vida máxima.
+- **A raridade, medida nas fichas e na loja:**
+  - o anti-escudo está em **0 das 143 fichas e em 2 itens** (Presa da Serpente, Tridente da Oceânide);
+  - o dano por % da Vida máxima, em **28 fichas e 4 itens** (Tormento de Liandry, Ruptor Divino, Eclipse, Redenção).
+
+**As três guias** (todas com o mesmo núcleo: Coração de Aço, Passos de Mercúrio, Desespero Eterno, Força da Natureza,
+Armadura de Espinhos, Manto da Aurora):
+- **A:** o núcleo, sem ramo;
+- **B:** A + "inimigos com dano por % da Vida (kit ou itens prováveis)" → matar antes: Coração de Aço, Passos, Égide de
+  Fogo Solar, Armadura de Espinhos (o corte de cura), Desespero Eterno, Força da Natureza;
+- **C:** A + a mesma condição → escudo proporcional: Coração de Aço, Mobilização Blindada, Rookern Lamúrico, Desespero
+  Eterno, Força da Natureza, Armadura de Espinhos.
+
+A condição é lida das fichas (`vida_max_alvo`) e dos itens prováveis de cada inimigo (a progressão), sem nome de
+campeão.
+
+**Resultado** (orçamento padrão: 432 casos, as mesmas sementes, 161 s):
+
+| guia | nota | P20 | ramo escolhido em | ramo melhor que o núcleo | falta ramo | casos que vence |
+|---|---|---|---|---|---|---|
+| A | 62,5 | 52,2 | — | — | 5 | 101 |
+| B (matar antes) | 62,6 | 51,8 | 396 | 142 | 0 | 42 |
+| C (escudo proporcional) | **63,6** | 52,0 | 396 | **197** | 0 | 73 |
+
+Os outros casos (216) empatam entre duas ou três guias.
+
+**Para o vídeo, em poucas palavras:**
+- **Dano em % da Vida máxima aparece em quase toda partida.** Nos casos reais do Ornn no Barão, a condição valeu em
+  396 de 432 composições (92%): o espectador tem razão.
+- **Contra ele, o escudo proporcional à Vida (Rookern + Mobilização Blindada) é a melhor das duas respostas, mas por
+  pouco:**
+  - a guia C sobe a nota de 62,5 para 63,6;
+  - o ramo dela foi melhor que o Coração de Aço padrão em 197 dos 396 casos (50%);
+  - o "matar antes" (Égide + corte de cura cedo) quase não muda a nota (62,6) e foi melhor em só 142 (36%).
+- **Onde a resposta 2 mais ajuda: contra a Gwen**, que tem o dano em % da Vida no kit. No duelo de rota aos 20 min, a
+  C faz 74–78 contra 40–47 da A e da B. Contra o Mordekaiser ela às vezes perde, no 2 x 2 aos 8 min (52 contra 66).
+- **O anti-escudo é raríssimo:** 0 fichas e 2 itens no jogo todo. O escudo que escala com a Vida quase nunca é punido,
+  e o dano em % da Vida vem de 28 campeões e 4 itens.
+- **Nenhuma das duas respostas muda o P20** (os piores casos continuam os mesmos, ~52). Elas melhoram a média, não salvam
+  as partidas ruins.
+- **Confiança média:** são lutas curtas com as IAs da liga e as builds prováveis, e a diferença de 1 ponto está perto do
+  ruído de uma semente. Vale rodar no orçamento completo antes de afirmar no vídeo (24 min).
+
+`GuideCompareTest` (opcional: `-Dguide.compare=data/ornn-planner.db -Dguide.budget=padrao -Dguide.time=true`) escreve
+`target/guias-ornn.md`.
+
+## Ao fim da 22
+
+- **Commits:**
+  - fechamento da fase 21: `f6b0026`;
+  - Partes 1 a 6: `8de6c71`, `b2c104f`, `b328970`, `eaa9678`, `a22f538`, `7600c35`;
+  - Parte 7: este.
+- **Schema v35** (`caso_real_luta`).
+- **Perguntas ao usuário:**
+  - os 3 da paridade do Ornn (no começo deste doc);
+  - os 8 campeões a confirmar do caso do Akshan;
+  - se a "melhor build da IA" do relatório é a Senninha IA v2.
+- **Não feito** (registrado nas partes):
+  - "dentro da progressão" no critério de natural;
+  - as tabelas do draft reaproveitando os duelos;
+  - o Atlas lendo guias e filtrando pelo propósito;
+  - a constância das runas medida sem elas.
