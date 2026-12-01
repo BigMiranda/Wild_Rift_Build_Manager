@@ -5,8 +5,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## What this is
 
 A personal, 100% local tool for League of Legends: Wild Rift (originally focused on Ornn): plan item purchase order
-over time, price stats in gold, simulate fights, and train small AI policies in a 2D "Arena". It never touches the game
-(no ADB, screen reading or automation). The README (Portuguese, long) is the authoritative description of every
+over time, price stats in gold, simulate fights, and train small AI policies in a 2D "Arena". The app never touches the
+game (no ADB, screen reading or automation). The one exception, decided by the user on 2026-12-01, is the match-history
+collector `tools/coletor/` (`tools/coletor/LEIA-ME.md`): a separate script, run only by hand, that drives a phone over adb
+(a secondary account logged in) through the main account's finished matches and saves their end-of-match screens into
+`capturas/coletadas/`. Keep it out of the app and never run it during the user's own games. The README (Portuguese, long) is the authoritative description of every
 game rule that is modeled — read the relevant section before changing a formula.
 
 Language conventions: code, identifiers and code comments are in **English**; README, `docs/`, seed YAML content, UI

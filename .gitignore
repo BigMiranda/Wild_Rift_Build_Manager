@@ -33,3 +33,7 @@ tools/meta_herois_faltando.json
 
 # Rodada 21.b: the data set exported by tools/aprender/exportar_amostras.py
 tools/aprender/saida/
+
+# o coletor do histórico (tools/coletor/): os recortes das telas do jogo (o link do perfil fica fora do projeto)
+tools/coletor/referencias/
+tools/coletor/__pycache__/

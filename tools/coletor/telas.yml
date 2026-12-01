@@ -1,0 +1,126 @@
+# Mapa das telas do histórico de partidas do Wild Rift, para o coletor (tools/coletor/coletor.py).
+# Coordenadas em pixels da tela de referência (o celular do mapeamento de 01/12/2026, 2756 x 1268, paisagem);
+# em outra resolução o coletor escala x e y pela largura e pela altura.
+resolucao: [2756, 1268]
+
+# Esperas em segundos (o coletor multiplica todas por --devagar).
+esperas:
+  abrir_link: 6
+  aba: 3
+  partida: 4
+  estatisticas: 4
+  menu: 1.2
+  visao: 1.5
+  dica: 0.6
+  jogador: 1.5
+  categoria: 1.2
+  rolar: 1.2
+  voltar: 3
+
+perfil:
+  aba_partidas: [436, 1208]
+
+lista:
+  # A lista visível (y) e a coluna do botão de detalhes de cada partida.
+  y_visivel: [216, 1120]
+  botao_x: 2480
+  botao_raio: 44
+  primeiro_botao_y: 326
+  # A região de cada linha que identifica a partida (KDA, ouro, itens, data), relativa ao centro do botão.
+  chave: {x: [1050, 2200], dy: [-74, 60]}
+  # Uma rolagem lenta (sem inércia) anda exatamente a distância do arrasto.
+  rolar: {de: [1400, 1000], ate: [1400, 540], ms: 1500}
+  topo: {de: [1400, 400], ate: [1400, 1100], ms: 400}
+
+partida:
+  estatisticas: [264, 1146]
+  voltar: [240, 80]
+
+estatisticas:
+  voltar: [244, 60]
+  fechar_dica: [1376, 120]
+  abas: {dados: [270, 1208], runa: [800, 1208], item: [1314, 1208], grafico: [1852, 1208], progresso: [2444, 1208]}
+  dados:
+    menu: [2396, 88]
+    # O rótulo do menu (ícone e nome da visão aberta), para conferir a troca de visão.
+    rotulo: [2270, 56, 2530, 120]
+    # Cada visão: onde fica no menu, quantas colunas tem e em quais colunas a dica da barrinha traz algo que o
+    # print da tela não mostra (análise da partida de 30/11/2026 23:51, em 01/12/2026). As outras só repetem o número
+    # da barra ou uma conta com ele (ex.: "14/23", "25045/1 (dano sofrido/mortes)"), ou outra visão já tem a mesma dica.
+    # "coletar --todas-as-dicas" toca em todas.
+    visoes:
+      geral:  # dano a cada inimigo e por tipo; dano sofrido de cada inimigo; cura e escudos; fontes de ouro
+        menu: [2370, 178]
+        layout: cinco
+        dicas: [1, 2, 3, 5]
+        titulos: ["Dano causado", "Total de dano sofrido", "Total de cura e Escudo", "Participação em confrontos de equipe", "Total de ouro"]
+      equipe:  # controle forte e leve; dragões, barão, ancião e arauto em que participou; os que roubou
+        menu: [2370, 266]
+        layout: cinco
+        dicas: [3, 4, 5]
+        titulos: ["Participação em confrontos de equipe", "Total de cura e Escudo", "Duração do Controle de Grupo", "Participação no controle de Dragões", "Roubos de Dragão"]
+      dano_causado:  # abates por vítima; abates solo por vítima; torres e base
+        menu: [2370, 354]
+        layout: cinco
+        dicas: [3, 4, 5]
+        titulos: ["Dano", "Multiplicador de conversão de dano", "Abates de Campeões", "Abates solo", "Dano a estruturas"]
+      dano_sofrido:  # todo o dano sofrido de cada inimigo
+        menu: [2370, 442]
+        layout: cinco
+        dicas: [2]
+        titulos: ["Total de dano sofrido", "Dano pré-mitigação sofrido", "Dano sofrido por morte", "Taxa de mitigação de dano", "Mortes de alto valor"]
+      ouro:  # abate, recompensa e assistência; tropas e não tropas; épicos e outros; torres e objetivos
+        menu: [2370, 530]
+        layout: cinco
+        dicas: [2, 3, 4, 5]
+        titulos: ["Total de ouro", "Abates de Campeões", "Abates de tropas", "Abates de monstros", "Torres destruídas"]
+      visao:  # sentinelas colocadas e destruídas, por tipo
+        menu: [2370, 618]
+        layout: tres
+        dicas: [2, 3]
+        titulos: ["Placar de Visão", "Sentinelas posicionadas", "Sentinelas destruídas"]
+      exp:  # as dicas só repetem os números
+        menu: [2370, 706]
+        layout: cinco
+        dicas: []
+        titulos: ["EXP total", "Abates de Campeões", "Abates de tropas", "Abates de monstros", "Assistências"]
+    layouts:
+      cinco:
+        aliadas: [480, 670, 860, 1048, 1236]
+        inimigas: [1648, 1838, 2028, 2216, 2404]
+        icones: [504, 690, 880, 1070, 1260]
+      tres:
+        aliadas: [480, 794, 1110]
+        inimigas: [1648, 1962, 2276]
+        icones: [566, 880, 1194]
+    linhas: [346, 504, 662, 820, 980]
+    icones_y: 196
+    # Uma barra vazia (valor 0) tem o começo escuro; a dica dela só teria zeros. O brilho no começo da barra:
+    # vazias até 53, com valor a partir de 64 na partida analisada. Abaixo do limite, não toca.
+    barra_vazia_abaixo_de: 50
+  jogadores:
+    x_aliados: 430
+    x_inimigos: 2320
+    y: [280, 456, 630, 806, 980]
+  grafico:
+    ouro: [2240, 70]
+    exp: [2378, 70]
+  progresso:
+    equipe: [430, 242]
+    jogadores_x: 430
+    jogadores_y: [400, 558, 714, 872, 1030]
+    categorias:
+      combate: [1376, 248]
+      equipe: [1090, 402]
+      sobrevivencia: [1660, 402]
+      recursos: [1090, 622]
+      visao: [1660, 622]
+      crescimento: [1376, 768]
+    lista_baixo: {de: [1376, 1060], ate: [1376, 800], ms: 600}
+    lista_cima: {de: [1376, 820], ate: [1376, 1080], ms: 400}
+
+# Regiões que confirmam em que tela o coletor está (recortes de referencias/, gerados por "coletor.py referencias").
+conferir:
+  lista: [340, 1180, 540, 1240]
+  partida: [220, 1100, 310, 1190]
+  estatisticas: [296, 22, 584, 66]

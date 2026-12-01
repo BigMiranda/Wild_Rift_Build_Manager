@@ -1,0 +1,565 @@
+"""The match-history collector: opens the main account's profile on a phone over adb (a secondary account logged in)
+and saves every end-of-match screen of each match not collected yet.
+
+It only opens screens, taps and takes screenshots, like a person would; it reads nothing from the game's memory or
+network. It runs when the user starts it, never during a match of theirs. Reading the screenshots into data is the
+Rodada 23 reader's job; this one only collects.
+
+  python tools/coletor/coletor.py referencias lista.png partida.png estatisticas.png   # once, from three screenshots
+  python tools/coletor/coletor.py coletar                 # the new matches (stops at the first one already collected)
+  python tools/coletor/coletor.py coletar --limite 3 --sem-dicas
+  python tools/coletor/coletor.py coletar --historico     # also older ones not collected, going down the list
+
+The profile link and the phone's serial live outside the project, in the user's own folder
+(%APPDATA%/wrbm-coletor/config.yml on Windows, ~/.config/wrbm-coletor/config.yml elsewhere, or COLETOR_CONFIG):
+  link_perfil: https://wildrift.go.link/?type=FriendFinder&params=...
+  serial: ...            # optional, when more than one phone is plugged in
+"""
+import argparse
+import datetime
+import io
+import json
+import os
+import shutil
+import subprocess
+import sys
+import time
+
+import numpy as np
+import yaml
+from PIL import Image
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+OUT = os.path.join(ROOT, 'capturas', 'coletadas')
+REFS = os.path.join(HERE, 'referencias')
+# The screenshots are a temporary backup (the data read from them is what stays): WebP at quality 90 reads the same as
+# PNG and is about ten times smaller; they are deleted after RETENTION_DAYS (config: retencao_dias).
+EXT = '.webp'
+RETENTION_DAYS = 60
+
+
+def keep(img, path):
+    img.save(path, 'WEBP', quality=90, method=4)
+
+
+def open_shot(folder, stem):
+    for ext in (EXT, '.png'):
+        if os.path.exists(os.path.join(folder, stem + ext)):
+            return Image.open(os.path.join(folder, stem + ext))
+    raise Stop('não achei %s em %s' % (stem, folder))
+GAME = 'com.riotgames.league.wildrift'
+
+
+def config_path():
+    """The user's config, never inside the project (it holds their profile link)."""
+    if os.environ.get('COLETOR_CONFIG'):
+        return os.environ['COLETOR_CONFIG']
+    base = os.environ.get('APPDATA') or os.path.join(os.path.expanduser('~'), '.config')
+    return os.path.join(base, 'wrbm-coletor', 'config.yml')
+
+
+def load_config():
+    path = config_path()
+    if not os.path.exists(path):
+        raise Stop('falta a configuração em %s, com link_perfil (veja o LEIA-ME)' % path)
+    return yaml.safe_load(open(path, encoding='utf-8')) or {}
+
+
+LAST_SHOT = [None]
+
+
+class Stop(Exception):
+    """The collector stops here, saving the screen it did not expect."""
+
+
+def find_adb():
+    for c in (os.environ.get('ADB'), shutil.which('adb'),
+              os.path.join(os.environ.get('LOCALAPPDATA', ''), 'Android', 'Sdk', 'platform-tools', 'adb.exe'),
+              os.path.expanduser('~/Android/Sdk/platform-tools/adb')):
+        if c and os.path.isfile(c):
+            return c
+    raise Stop('adb não encontrado (defina ADB=<caminho do adb>)')
+
+
+class Phone:
+    def __init__(self, screens, serial=None, slow=1.0):
+        self.adb = [find_adb()] + (['-s', serial] if serial else [])
+        self.t = screens
+        self.slow = slow
+        self.ref_w, self.ref_h = screens['resolucao']
+        self.sx = self.sy = 1.0
+        self.last = None
+
+    def run(self, *args, binary=False, timeout=60):
+        r = subprocess.run(self.adb + list(args), capture_output=True, timeout=timeout)
+        if r.returncode != 0:
+            raise Stop('adb falhou: ' + r.stderr.decode(errors='replace').strip())
+        return r.stdout if binary else r.stdout.decode(errors='replace')
+
+    def wait(self, key):
+        time.sleep(self.t['esperas'][key] * self.slow)
+
+    def shot(self):
+        png = self.run('exec-out', 'screencap', '-p', binary=True)
+        img = Image.open(io.BytesIO(png)).convert('RGB')
+        w, h = img.size
+        if h > w:
+            raise Stop('a tela está em retrato: o jogo não está aberto em primeiro plano')
+        self.sx, self.sy = w / self.ref_w, h / self.ref_h
+        self.last = LAST_SHOT[0] = img
+        return img
+
+    def xy(self, p):
+        return int(round(p[0] * self.sx)), int(round(p[1] * self.sy))
+
+    def tap(self, p, wait=None):
+        self.in_game()
+        x, y = self.xy(p)
+        self.run('shell', 'input', 'tap', str(x), str(y))
+        if wait:
+            self.wait(wait)
+
+    def swipe(self, s, wait=None):
+        self.in_game()
+        (x1, y1), (x2, y2) = self.xy(s['de']), self.xy(s['ate'])
+        self.run('shell', 'input', 'swipe', str(x1), str(y1), str(x2), str(y2), str(s['ms']))
+        if wait:
+            self.wait(wait)
+
+    def in_game(self, force=False):
+        """Never touches anything but the game: stops when another app is in front (checked at most every 8 s)."""
+        if not force and time.time() - getattr(self, 'checked', 0) < 8:
+            return
+        self.checked = time.time()
+        out = self.run('shell', 'dumpsys', 'window')
+        focus = [line for line in out.splitlines() if 'mCurrentFocus' in line and 'null' not in line]
+        if not focus or GAME not in focus[-1]:
+            raise Stop('o Wild Rift não está em primeiro plano: ' + (focus[-1].strip() if focus else '?'))
+
+    def open_link(self, url):
+        self.run('shell', 'am', 'start', '-a', 'android.intent.action.VIEW', '-d', "'" + url + "'")
+        self.wait('abrir_link')
+
+
+# ---------- screen checks and the match key ----------
+
+def crop(img, box, sx=1.0, sy=1.0):
+    x1, y1, x2, y2 = box
+    return img.crop((int(x1 * sx), int(y1 * sy), int(x2 * sx), int(y2 * sy)))
+
+
+def gray(img, size=None):
+    if size:
+        img = img.resize(size)
+    return np.asarray(img.convert('L'), dtype=np.float32)
+
+
+def differs(a, b):
+    """Mean absolute difference of two grayscale arrays, 0-255."""
+    return float(np.mean(np.abs(a - b)))
+
+
+def make_refs(screens, files):
+    os.makedirs(REFS, exist_ok=True)
+    for name, path in zip(('lista', 'partida', 'estatisticas'), files):
+        img = Image.open(path).convert('RGB')
+        sx, sy = img.size[0] / screens['resolucao'][0], img.size[1] / screens['resolucao'][1]
+        crop(img, screens['conferir'][name], sx, sy).save(os.path.join(REFS, name + '.png'))
+    # The first match's details button, where it sits when the list is at the top.
+    lst = Image.open(files[0]).convert('RGB')
+    sx, sy = lst.size[0] / screens['resolucao'][0], lst.size[1] / screens['resolucao'][1]
+    x, r = screens['lista']['botao_x'], screens['lista']['botao_raio']
+    y = screens['lista']['primeiro_botao_y']
+    crop(lst, (x - r, y - r, x + r, y + r), sx, sy).save(os.path.join(REFS, 'botao.png'))
+    print('referências salvas em', REFS)
+
+
+def view_refs(folder):
+    screens = yaml.safe_load(open(os.path.join(HERE, 'telas.yml'), encoding='utf-8'))
+    box = screens['estatisticas']['dados']['rotulo']
+    for i, view in enumerate(screens['estatisticas']['dados']['visoes']):
+        img = open_shot(folder, '10-dados-%d-%s' % (i, view)).convert('RGB')
+        sx, sy = img.size[0] / screens['resolucao'][0], img.size[1] / screens['resolucao'][1]
+        crop(img, box, sx, sy).save(os.path.join(REFS, 'visao-%s.png' % view))
+    print('rótulos das visões salvos em', REFS)
+
+
+def on_screen(phone, name, tries=4):
+    ref = Image.open(os.path.join(REFS, name + '.png'))
+    for _ in range(tries):
+        img = phone.shot()
+        part = crop(img, phone.t['conferir'][name], phone.sx, phone.sy)
+        if differs(gray(part, ref.size), gray(ref)) < 22:
+            return img
+        time.sleep(1.0 * phone.slow)
+    raise Stop('a tela esperada (%s) não apareceu' % name)
+
+
+def find_buttons(screens, img, ref_button, sx, sy):
+    """The y (reference pixels) of each match's details button in the list, top to bottom."""
+    L = screens['lista']
+    x, r = L['botao_x'], L['botao_raio']
+    y0, y1 = L['y_visivel']
+    strip = gray(crop(img, (x - r, y0, x + r, y1), sx, sy), (2 * r, y1 - y0))
+    tpl = gray(ref_button, (2 * r, 2 * r))
+    scores = []
+    for y in range(0, strip.shape[0] - 2 * r, 2):
+        scores.append((differs(strip[y:y + 2 * r], tpl), y))
+    found = []
+    for s, y in sorted(scores):
+        if s > 18:
+            break
+        if all(abs(y - f) > 3 * r for f in found):
+            found.append(y)
+    return sorted(y0 + y + r for y in found)
+
+
+def match_key(screens, img, y, sx, sy):
+    k = screens['lista']['chave']
+    box = (k['x'][0], y + k['dy'][0], k['x'][1], y + k['dy'][1])
+    if box[1] < screens['lista']['y_visivel'][0] or box[3] > screens['lista']['y_visivel'][1]:
+        return None, None
+    part = crop(img, box, sx, sy)
+    return part, gray(part, (230, 27))
+
+
+class Index:
+    """The matches already collected (capturas/coletadas/indice.json): the key of each, from its list row."""
+
+    def __init__(self):
+        self.path = os.path.join(OUT, 'indice.json')
+        self.items = json.load(open(self.path, encoding='utf-8')) if os.path.exists(self.path) else []
+        self.keys = [np.array(i['chave'], dtype=np.float32) for i in self.items]
+
+    def known(self, key):
+        return any(differs(key, k) < 9 for k in self.keys)
+
+    def add(self, folder, key):
+        self.items.append({'pasta': folder, 'chave': np.round(key).astype(int).tolist()})
+        self.keys.append(key)
+        os.makedirs(OUT, exist_ok=True)
+        json.dump(self.items, open(self.path, 'w', encoding='utf-8'))
+
+
+# ---------- one match ----------
+
+def select_view(p, view, v):
+    """Picks a Dados view in the menu and checks the menu's label changed (retries: a tap can be eaten by a tooltip)."""
+    S = p.t['estatisticas']
+    ref_path = os.path.join(REFS, 'visao-%s.png' % view)
+    ref = Image.open(ref_path) if os.path.exists(ref_path) else None
+    for _ in range(3):
+        p.tap(S['dados']['menu'], 'menu')
+        p.tap(v['menu'], 'visao')
+        img = p.shot()
+        if ref is None:
+            return img
+        if differs(gray(crop(img, S['dados']['rotulo'], p.sx, p.sy), ref.size), gray(ref)) < 18:
+            return img
+        p.tap(S['fechar_dica'], 'dica')
+    raise Stop('a visão %s não abriu no menu da aba Dados' % view)
+
+
+def empty_bar(p, base, at, limit):
+    """A bar with value 0: the start of its track is dark (measured on the screenshot already taken)."""
+    x, y = p.xy(at)
+    a = np.asarray(base.crop((x - int(62 * p.sx), y - 2, x - int(52 * p.sx), y + 3)), dtype=np.int16)
+    return float(np.median(a.max(axis=2).max(axis=1))) < limit
+
+
+class Match:
+    def __init__(self, phone, folder):
+        self.p = phone
+        self.dir = folder
+        self.files = []
+        os.makedirs(folder, exist_ok=True)
+
+    def save(self, name, what, img=None, **extra):
+        img = img or self.p.shot()
+        keep(img, os.path.join(self.dir, name + EXT))
+        self.files.append(dict({'arquivo': name + EXT, 'mostra': what}, **extra))
+        return img
+
+    def tooltip(self, base, name, what, at):
+        """Taps a bar and keeps only what changed on screen (the tooltip), cropped from the full screenshot."""
+        p = self.p
+        p.tap(at, 'dica')
+        img = p.shot()
+        # Only near the tap and below the header: the background behind the title is animated.
+        x, y = p.xy(at)
+        x0, y0 = max(0, x - int(700 * p.sx)), max(int(200 * p.sy), y - int(320 * p.sy))
+        x1, y1 = min(img.size[0], x + int(700 * p.sx)), min(img.size[1], y + int(320 * p.sy))
+        d = np.abs(gray(img.crop((x0, y0, x1, y1))) - gray(base.crop((x0, y0, x1, y1)))) > 28
+        ys, xs = np.nonzero(d)
+        xs, ys = xs + x0, ys + y0
+        if len(xs) < 200:
+            self.files.append({'arquivo': None, 'mostra': what, 'toque': list(at), 'dica': False})
+            return
+        m = 12
+        box = (max(0, xs.min() - m), max(0, ys.min() - m), min(img.size[0], xs.max() + m), min(img.size[1], ys.max() + m))
+        keep(img.crop(box), os.path.join(self.dir, name + EXT))
+        self.files.append({'arquivo': name + EXT, 'mostra': what, 'toque': list(at), 'recorte': [int(v) for v in box]})
+
+    def collect(self, tips='uteis', progress=False):
+        p, T = self.p, self.p.t
+        S = T['estatisticas']
+        self.save('01-placar', 'placar da partida: KDA, ouro, feitiços, itens e runa de cada jogador, duração')
+        p.tap(T['partida']['estatisticas'], 'estatisticas')
+        on_screen(p, 'estatisticas')
+
+        # Dados: the seven views, and the tooltip of the bars whose tooltip adds something (telas.yml).
+        D = S['dados']
+        p.tap(S['abas']['dados'], 'aba')
+        for i, (view, v) in enumerate(D['visoes'].items()):
+            base = self.save('10-dados-%d-%s' % (i, view), 'Dados, visão ' + view, select_view(p, view, v))
+            if tips == 'nenhuma':
+                continue
+            layout = D['layouts'][v['layout']]
+            wanted = range(1, len(layout['aliadas']) + 1) if tips == 'todas' else v['dicas']
+            for side, cols in (('a', layout['aliadas']), ('i', layout['inimigas'])):
+                for r, y in enumerate(D['linhas']):
+                    for c in wanted:
+                        x = cols[c - 1]
+                        what = 'dica da barrinha: visão %s, %s %d, coluna %d (%s)' % (
+                            view, 'aliado' if side == 'a' else 'inimigo', r + 1, c, v['titulos'][c - 1])
+                        if empty_bar(p, base, (x, y), D['barra_vazia_abaixo_de']):
+                            self.files.append({'arquivo': None, 'mostra': what, 'toque': [x, y], 'barra_vazia': True})
+                            continue
+                        self.tooltip(base, '11-dica-%s-%s%d-col%d' % (view, side, r + 1, c), what, (x, y))
+                        p.tap(S['fechar_dica'], 'dica')
+
+        # Runa and Item: one screen per player.
+        J = S['jogadores']
+        for tab, n in (('runa', 20), ('item', 30)):
+            p.tap(S['abas'][tab], 'aba')
+            for side, x in (('a', J['x_aliados']), ('i', J['x_inimigos'])):
+                for r, y in enumerate(J['y']):
+                    p.tap((x, y), 'jogador')
+                    self.save('%d-%s-%s%d' % (n, tab, side, r + 1), '%s do %s %d' % (
+                        'runas' if tab == 'runa' else 'itens', 'aliado' if side == 'a' else 'inimigo', r + 1))
+
+        # Gráfico: gold and XP over the whole match, with the objectives' track.
+        G = S['grafico']
+        p.tap(S['abas']['grafico'], 'aba')
+        p.tap(G['ouro'], 'visao')
+        self.save('40-grafico-ouro', 'gráfico da diferença de ouro, com a trilha de abates e objetivos')
+        p.tap(G['exp'], 'visao')
+        self.save('41-grafico-exp', 'gráfico da diferença de experiência, com a trilha de abates e objetivos')
+        p.tap(G['ouro'], 'visao')
+
+        # Progresso repeats the Dados columns (per player, and the team's sums): off unless asked.
+        P = S['progresso']
+        if progress:
+            p.tap(S['abas']['progresso'], 'aba')
+        subjects = [] if not progress else [('equipe', P['equipe'])] + [('par%d' % (i + 1), (P['jogadores_x'], y)) for i, y in enumerate(P['jogadores_y'])]
+        for who, at in subjects:
+            p.tap(at, 'jogador')
+            for cat, cat_at in P['categorias'].items():
+                p.tap(cat_at, 'categoria')
+                p.swipe(P['lista_cima'], 'rolar')
+                self.save('50-progresso-%s-%s-a' % (who, cat), 'Progresso, %s, %s (início da lista)' % (who, cat))
+                p.swipe(P['lista_baixo'], 'rolar')
+                self.save('50-progresso-%s-%s-b' % (who, cat), 'Progresso, %s, %s (fim da lista)' % (who, cat))
+
+        p.tap(S['voltar'], 'voltar')
+        on_screen(p, 'partida')
+        p.tap(T['partida']['voltar'], 'voltar')
+        on_screen(p, 'lista')
+
+
+# ---------- the columns' titles (once) ----------
+
+def titles(args):
+    """On a match's Estatísticas › Dados screen: taps each column's icon in the seven views and saves the tooltips
+    (capturas/coletadas/titulos/), to name the columns in telas.yml once."""
+    screens = yaml.safe_load(open(os.path.join(HERE, 'telas.yml'), encoding='utf-8'))
+    cfg = load_config()
+    p = Phone(screens, cfg.get('serial'), args.devagar)
+    on_screen(p, 'estatisticas')
+    S = screens['estatisticas']
+    m = Match(p, os.path.join(OUT, 'titulos'))
+    p.tap(S['abas']['dados'], 'aba')
+    for i, (view, v) in enumerate(S['dados']['visoes'].items()):
+        if args.visoes and view not in args.visoes.split(','):
+            continue
+        base = m.save('%d-%s' % (i, view), 'Dados, visão ' + view, select_view(p, view, v))
+        for c, x in enumerate(S['dados']['layouts'][v['layout']]['icones']):
+            m.tooltip(base, '%d-%s-col%d' % (i, view, c + 1), 'título da coluna %d, visão %s' % (c + 1, view),
+                      (x, S['dados']['icones_y']))
+            p.tap(S['fechar_dica'], 'dica')
+    json.dump(m.files, open(os.path.join(m.dir, 'manifesto.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    print('títulos salvos em', m.dir)
+
+
+# ---------- retention ----------
+
+def prune(days):
+    """Deletes the screenshots of matches collected more than `days` ago; the manifest, the index and the data read
+    from them (dados*.json, Rodada 23's reader) stay. Says which ones had not been read yet."""
+    if not os.path.isdir(OUT) or days <= 0:
+        return
+    limit = time.time() - days * 86400
+    for name in sorted(os.listdir(OUT)):
+        folder = os.path.join(OUT, name)
+        manifest = os.path.join(folder, 'manifesto.json')
+        if not os.path.isfile(manifest):
+            continue
+        meta = json.load(open(manifest, encoding='utf-8'))
+        if not isinstance(meta, dict) or 'coletado_em' not in meta or meta.get('prints_apagadas_em'):
+            continue
+        when = datetime.datetime.fromisoformat(meta['coletado_em']).timestamp()
+        if when > limit:
+            continue
+        images = [f for f in os.listdir(folder) if f.lower().endswith(('.webp', '.png'))]
+        for f in images:
+            os.remove(os.path.join(folder, f))
+        meta['prints_apagadas_em'] = datetime.datetime.now().isoformat(timespec='seconds')
+        json.dump(meta, open(manifest, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+        read = any(f.startswith('dados') and f.endswith('.json') for f in os.listdir(folder))
+        print('prints de %s apagadas (%d arquivos)%s' % (name, len(images), '' if read else
+                                                         ' - atenção: esta partida ainda não tinha sido lida'))
+
+
+def compact():
+    """Converts the PNGs of matches collected before the WebP change, and fixes their manifests."""
+    if not os.path.isdir(OUT):
+        return
+    for name in sorted(os.listdir(OUT)):
+        folder = os.path.join(OUT, name)
+        if not os.path.isdir(folder):
+            continue
+        pngs = [f for f in os.listdir(folder) if f.endswith('.png')]
+        before = sum(os.path.getsize(os.path.join(folder, f)) for f in pngs)
+        for f in pngs:
+            keep(Image.open(os.path.join(folder, f)).convert('RGB'), os.path.join(folder, f[:-4] + EXT))
+            os.remove(os.path.join(folder, f))
+        manifest = os.path.join(folder, 'manifesto.json')
+        if pngs and os.path.isfile(manifest):
+            text = open(manifest, encoding='utf-8').read().replace('.png"', EXT + '"')
+            open(manifest, 'w', encoding='utf-8').write(text)
+        if pngs:
+            after = sum(os.path.getsize(os.path.join(folder, f[:-4] + EXT)) for f in pngs)
+            print('%s: %d prints, %.0f MB -> %.0f MB' % (name, len(pngs), before / 1e6, after / 1e6))
+
+
+# ---------- the run ----------
+
+def collect(args):
+    screens = yaml.safe_load(open(os.path.join(HERE, 'telas.yml'), encoding='utf-8'))
+    cfg = load_config()
+    prune(int(cfg.get('retencao_dias', RETENTION_DAYS)))
+    if not os.path.exists(os.path.join(REFS, 'botao.png')):
+        raise Stop('faltam as referências das telas: rode "coletor.py referencias" (veja o LEIA-ME)')
+    p = Phone(screens, cfg.get('serial'), args.devagar)
+    p.in_game(force=True)
+    index = Index()
+    p.open_link(cfg['link_perfil'])
+    p.tap(screens['perfil']['aba_partidas'], 'aba')
+    on_screen(p, 'lista')
+    button = Image.open(os.path.join(REFS, 'botao.png'))
+
+    done, scrolls, seen_bottom = 0, 0, 0
+    while done < args.limite:
+        img = p.shot()
+        new_here = None
+        stop_here = False
+        for y in find_buttons(screens, img, button, p.sx, p.sy):
+            part, key = match_key(screens, img, y, p.sx, p.sy)
+            if key is None:
+                continue
+            if index.known(key):
+                if not args.historico:
+                    stop_here = True
+                    break
+                continue
+            new_here = (y, part, key)
+            break
+        if stop_here:
+            print('chegou a uma partida já coletada: fim')
+            break
+        if new_here is None:
+            before = gray(img, (200, 92))
+            p.swipe(screens['lista']['rolar'], 'rolar')
+            scrolls += 1
+            if differs(gray(p.shot(), (200, 92)), before) < 3:
+                seen_bottom += 1
+                if seen_bottom >= 2:
+                    print('fim da lista')
+                    break
+            continue
+        y, part, key = new_here
+        folder = os.path.join(OUT, datetime.datetime.now().strftime('%Y-%m-%d_%H%M%S'))
+        m = Match(p, folder)
+        keep(part, os.path.join(folder, '00-linha-da-lista' + EXT))
+        m.files.append({'arquivo': '00-linha-da-lista' + EXT, 'mostra': 'a linha da partida no histórico (KDA, ouro, itens, data e hora)'})
+        p.tap((screens['lista']['botao_x'], y), 'partida')
+        on_screen(p, 'partida')
+        started = time.time()
+        m.collect(tips='nenhuma' if args.sem_dicas else 'todas' if args.todas_as_dicas else 'uteis',
+                  progress=args.com_progresso)
+        json.dump({'coletado_em': datetime.datetime.now().isoformat(timespec='seconds'),
+                   'segundos': round(time.time() - started), 'resolucao': list(p.last.size),
+                   'arquivos': m.files}, open(os.path.join(folder, 'manifesto.json'), 'w', encoding='utf-8'),
+                  ensure_ascii=False, indent=1)
+        index.add(os.path.basename(folder), key)
+        done += 1
+        print('partida %d coletada em %s (%d s)' % (done, folder, time.time() - started))
+        # Back on the list, which the game may have moved to the top: scroll back to where this match was.
+        p.swipe(screens['lista']['topo'], 'rolar')
+        for _ in range(scrolls):
+            p.swipe(screens['lista']['rolar'], 'rolar')
+    print('%d partida(s) coletada(s)' % done)
+
+
+def main():
+    ap = argparse.ArgumentParser(description='Coletor do histórico de partidas (Wild Rift, por adb).')
+    sub = ap.add_subparsers(dest='cmd', required=True)
+    r = sub.add_parser('referencias', help='recorta as referências das telas de três prints')
+    r.add_argument('lista')
+    r.add_argument('partida')
+    r.add_argument('estatisticas')
+    c = sub.add_parser('coletar', help='coleta as partidas ainda não coletadas')
+    c.add_argument('--limite', type=int, default=10)
+    c.add_argument('--historico', action='store_true', help='não para na primeira já coletada; desce a lista')
+    c.add_argument('--sem-dicas', action='store_true', help='não toca nas barrinhas da aba Dados (bem mais rápido)')
+    c.add_argument('--todas-as-dicas', action='store_true', help='toca em todas as barrinhas, não só nas úteis')
+    c.add_argument('--com-progresso', action='store_true', help='também a aba Progresso (repete os números da aba Dados)')
+    c.add_argument('--devagar', type=float, default=1.0, help='multiplica todas as esperas')
+    t = sub.add_parser('titulos', help='uma vez, na tela de Estatísticas: os títulos das colunas da aba Dados')
+    t.add_argument('--devagar', type=float, default=1.0)
+    t.add_argument('--visoes', help='só estas visões, separadas por vírgula')
+    v = sub.add_parser('referencias-visoes', help='recorta o rótulo do menu de cada visão dos prints de uma partida coletada')
+    v.add_argument('pasta')
+    sub.add_parser('compactar', help='converte para WebP as prints PNG de coletas antigas')
+    lp = sub.add_parser('limpar', help='apaga as prints das partidas coletadas há mais de N dias (padrão: retencao_dias ou 60)')
+    lp.add_argument('--dias', type=int)
+    a = ap.parse_args()
+    try:
+        if a.cmd == 'referencias':
+            make_refs(yaml.safe_load(open(os.path.join(HERE, 'telas.yml'), encoding='utf-8')), [a.lista, a.partida, a.estatisticas])
+        elif a.cmd == 'compactar':
+            compact()
+        elif a.cmd == 'limpar':
+            days = a.dias
+            if days is None:
+                cfg = load_config() if os.path.exists(config_path()) else {}
+                days = int(cfg.get('retencao_dias', RETENTION_DAYS))
+            prune(days)
+        elif a.cmd == 'referencias-visoes':
+            view_refs(a.pasta)
+        elif a.cmd == 'titulos':
+            titles(a)
+        else:
+            collect(a)
+    except Stop as e:
+        print('parou:', e)
+        if a.cmd == 'coletar' and LAST_SHOT[0] is not None:
+            os.makedirs(OUT, exist_ok=True)
+            LAST_SHOT[0].save(os.path.join(OUT, 'ultimo-erro.png'))
+            print('a última tela vista está em', os.path.join(OUT, 'ultimo-erro.png'))
+        sys.exit(1)
+
+
+if __name__ == '__main__':
+    main()

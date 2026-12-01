@@ -1,0 +1,95 @@
+# Coletor do histórico de partidas
+
+Abre o perfil da conta principal num celular ligado por USB (com a conta secundária logada no jogo) e salva, de cada
+partida ainda não coletada, todas as telas do fim da partida. Ele só abre telas, toca e tira print, como uma pessoa
+faria. Não lê a memória nem a rede do jogo e não joga.
+
+> Isto vai contra os termos da Riot, que não permitem automação do cliente. O risco recai sobre a conta secundária e
+> pode chegar ao aparelho; quem decidiu correr esse risco foi o dono do projeto (01/12/2026). O resto da ferramenta
+> continua sem tocar no jogo; o coletor é um script à parte que só roda quando você o chama.
+
+## O que precisa
+
+- O `adb` do Android SDK (`%LOCALAPPDATA%\Android\Sdk\platform-tools\adb.exe`, achado sozinho; ou `ADB=<caminho>`), a
+  depuração USB ligada e o computador autorizado no celular.
+- Python com `numpy`, `Pillow` e `pyyaml`.
+- A configuração, **fora do projeto** (ela tem o link do seu perfil): `%APPDATA%\wrbm-coletor\config.yml` no Windows,
+  `~/.config/wrbm-coletor/config.yml` nos outros, ou o caminho em `COLETOR_CONFIG`:
+
+  ```yaml
+  link_perfil: https://wildrift.go.link/?type=FriendFinder&params=<o id do perfil>&adj_t=...
+  serial: <só se houver mais de um celular ligado>
+  retencao_dias: 60       # depois disso as prints são apagadas
+  ```
+
+- As referências das telas (`tools/coletor/referencias/`, fora do git), recortadas uma vez de três prints do próprio
+  celular: a lista de partidas no topo, o placar de uma partida e a tela de Estatísticas.
+
+  ```
+  python tools/coletor/coletor.py referencias lista.png placar.png estatisticas.png
+  ```
+
+## Como usar
+
+Com o jogo aberto no saguão, na conta secundária, e o celular ligado:
+
+```
+python tools/coletor/coletor.py coletar                  # as partidas novas (para na primeira já coletada)
+python tools/coletor/coletor.py coletar --sem-dicas      # sem tocar nas barrinhas da aba Dados
+python tools/coletor/coletor.py coletar --todas-as-dicas # toca em todas as barrinhas (~25 minutos por partida)
+python tools/coletor/coletor.py coletar --historico --limite 20   # desce a lista atrás das antigas
+python tools/coletor/coletor.py coletar --devagar 1.5    # celular lento: todas as esperas x 1,5
+python tools/coletor/coletor.py limpar                   # apaga as prints com mais de 60 dias (o coletar já faz isso)
+```
+
+Com as dicas úteis e sem a aba Progresso, uma partida leva uns 10 minutos e ocupa uns 12 MB.
+
+Ele para sozinho, sem tocar em mais nada, se outro app estiver na frente ou se uma tela esperada não aparecer; a última
+tela vista fica em `capturas/coletadas/ultimo-erro.png`.
+
+## O que salva
+
+Uma pasta por partida em `capturas/coletadas/<AAAA-MM-DD_HHMMSS>/` (a hora da coleta) com um `manifesto.json` que diz
+o que cada arquivo mostra. As prints são **backup temporário**: ficam em WebP (qualidade 90, lê igual ao PNG e ocupa
+um décimo) e são apagadas depois de `retencao_dias` (60 por padrão, na configuração), ficando o manifesto. O que fica
+de verdade são os dados que o leitor da Rodada 23 tira delas (`dados.json` e o banco local).
+
+| arquivo | tela |
+|---|---|
+| `00-linha-da-lista.webp` | a linha da partida no histórico: KDA, ouro, itens, data e hora (também identifica a partida) |
+| `01-placar.webp` | o placar: duração, abates por equipe, KDA, ouro, os dois feitiços, a runa e os itens dos 10 |
+| `10-dados-<n>-<visão>.webp` | a aba Dados nas sete visões: geral, equipe, dano causado, dano sofrido, ouro, visão, EXP |
+| `11-dica-<visão>-<a\|i><linha>-col<n>.webp` | o recorte da dica das barrinhas que trazem detalhe (abaixo) |
+| `20-runa-<a\|i><n>.webp` | a aba Runa de cada jogador (os números de cada runa) |
+| `30-item-<a\|i><n>.webp` | a aba Item de cada jogador (os números de cada item) |
+| `40-grafico-ouro.webp`, `41-grafico-exp.webp` | a diferença de ouro e de EXP minuto a minuto, com a trilha de abates e objetivos de cada equipe |
+| `50-progresso-<quem>-<categoria>-<a\|b>.webp` | só com `--com-progresso`: a aba Progresso (as mesmas colunas da aba Dados, por par de rota e somadas por equipe) |
+
+O gráfico não abre dica ao toque: os valores saem da posição dos pontos no print em resolução cheia.
+
+`capturas/coletadas/indice.json` guarda a chave de cada partida coletada (a sua linha no histórico, reduzida), para não
+coletar a mesma duas vezes.
+
+## As barrinhas da aba Dados
+
+Os títulos das colunas foram lidos uma vez (`coletor.py titulos`, na tela de Estatísticas) e estão em
+`telas.yml › estatisticas.dados.visoes.<visão>.titulos`. Por padrão o coletor só toca nas barrinhas cuja dica traz
+algo que o print da tela não mostra (`dicas` de cada visão, análise de 01/12/2026), e pula as barras vazias (valor 0):
+
+| visão | colunas tocadas | o que a dica traz |
+|---|---|---|
+| Geral | Dano causado, Total de dano sofrido, Total de cura e Escudo, Total de ouro | o dano a cada inimigo e por tipo (físico, mágico, verdadeiro); o dano sofrido de cada inimigo; autocura, cura em aliados, escudo em si e em aliados; renda passiva, tropas, campeões, monstros, torres e outras fontes |
+| Equipe | Duração do Controle de Grupo, Participação no controle de Dragões, Roubos de Dragão | controle forte e leve; dragões elementais, Barão, Ancião e Arauto (participou e roubou) |
+| Dano causado | Abates de Campeões, Abates solo, Dano a estruturas | quem abateu quem (abates e abates solo por vítima); dano a torres e à base |
+| Dano sofrido | Dano pré-mitigação sofrido | o dano sofrido de cada inimigo antes da mitigação |
+| Ouro | Abates de Campeões, Abates de tropas, Abates de monstros, Torres destruídas | ouro por abate, recompensa e assistência; tropas e o resto; monstros épicos e outros; torres e objetivos |
+| Visão | Sentinelas posicionadas, Sentinelas destruídas | sentinelas de controle e comuns |
+| EXP | nenhuma | as dicas só repetem os números da tela |
+
+As outras repetem o número da barra, uma conta com ele (ex.: "14/23", "25045/1 (dano sofrido/mortes)") ou a dica de
+outra visão. `--todas-as-dicas` toca em todas.
+
+## Telas e coordenadas
+
+`telas.yml` tem o mapa das telas na resolução do celular do mapeamento (2756 x 1268); em outra resolução o coletor
+escala as coordenadas. Se o jogo mudar a interface, é ali que se ajusta.

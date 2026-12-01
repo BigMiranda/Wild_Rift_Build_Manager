@@ -1,7 +1,8 @@
 # Ornn Build Timing Planner
 
 Ferramenta pessoal, 100% local, para planejar e comparar a **ordem de compra de itens do Ornn** (tank/suporte) no
-League of Legends: Wild Rift. Ela **não interage com o jogo** (sem ADB, leitura de tela ou automação): é uma
+League of Legends: Wild Rift. Ela **não interage com o jogo** (sem ADB, leitura de tela ou automação; a única exceção é o
+coletor do histórico, `tools/coletor/`, um script à parte que só roda quando chamado: veja o seu LEIA-ME): é uma
 calculadora que mostra **em que minuto e nível** cada compra acontece e quais os **status efetivos** naquele ponto,
 calculando passivas percentuais **de forma dinâmica**, no contexto real da build.
 
