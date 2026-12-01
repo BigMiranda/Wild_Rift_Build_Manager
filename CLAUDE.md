@@ -203,6 +203,26 @@ Backend: Spring Boot 2.7 (web + jdbc), Java 11, package `com.ornnplanner`. **No 
   tactical_stand for the effectiveness ragdolls). Objectives in the planner: `engine/ObjectiveRules` (the fights' rule;
   `RiftRules.dragonDelta` delegates) adds the source "Objetivos" when the build carries `objectives`; the frontend mirror
   is `objectives.js` (parity fixture `frontend/test/objetivos-paridade.json`); one selector, `ObjectivesPicker`.
+- Rodada 22 (`docs/rodada-22.md`): `arena/purpose/`. A build's purpose (`propositos_7_3f.yml`, `PurposeModel` pure,
+  `PurposeService`): who has which purpose by the profile, the coherence of an order (0-100, the first two items and the
+  boots weigh more); the Discovery marks builds out of purpose (ahead only by a margin) and splits natural / science lists.
+  Real cases (`casos_reais_7_3f.yml`, `RealCaseModel`, `RealCaseService`): the lane opponents and compositions by the
+  meta's presence, the league's AIs, lane duel / 2x2 / team fight / escape, behind / standard / ahead, read by the
+  purpose's victory measures (`Arena.measured` gives each fight's rows; measures `segura`, `estruturas`); fights cached by
+  patch in table `caso_real_luta` (`CACHE_RULES`). `nota_builds` duels are on against the lane by presence. Guides as
+  branched builds: `GuideGraph` (core and branches from the same tree JSON; `Guide.normalize` hoists common starts and
+  ends on save), conditions `inimigos_mecanica` / `adversario_mecanica` / `estilo` / `rota`, the "build" step (a called
+  build), the simulated match re-reads a guide at each purchase (`Match.World.beforeShop`), `Guide.reduce` to a draft;
+  `GuideAssembly` + `GuideAssemblyService` (Discovery / calculator -> a guide from real cases), `GuideMeasureService`
+  (a guide's note, report and comparison), `UserCaseService` (the user's case of the screenshot). Frontend mirror
+  `guideShape.js` (fixture `frontend/test/guia-forma.json`). The Inabalável reads the FINAL total (`StatLine.refFinal`,
+  `escopo: final`).
+- Rodada 23 (`docs/rodada-23.md`): Draft e partida's match stage: the Rift map (`LiveMapPanel`, `liveMap.js`,
+  `GET /api/arena/rift-map`), "the best way to play now" (`arena/draft/SituationService`, `situacoes_7_3f.yml`: the Arena
+  on the map with the ally's AI in each style, plus the dying counts), and "Fim da partida" (`ImportedMatchService`,
+  tables `partida_importada*`, schema v36): screenshots sent or collected by `tools/coletor` (after the risk warning),
+  read by `tools/leitor/ler_print.py` (digit models `glifos.json` trained from the screenshots; `python -m unittest
+  tools/leitor/test_ler_print.py`), champions confirmed by the user.
 - `arena/calc/` — the build calculator: `BuildSearch` (beam over purchase orders, apart from how an order is measured), `GameTree` (maximin, fictitious play), `CalculatorService` (`api/CalculatorController`).
 - `arena/fight/ChampionProfiles` and `BuildArchetypes` (`api/ArchetypeController`) — the profile computed from a champion's sheet, and a
   build's archetype by the gold of its items' stats; rules in `classificacao_<patch>.yml`, never by name.
