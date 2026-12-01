@@ -197,3 +197,38 @@ primeira torre.
   (`ObjectiveIcon`) os usa no lugar dos SVG, tingidos pela cor do elemento com uma máscara CSS; a alma ganha o anel
   tracejado. Ancião, Barão e a erosão continuam desenhados.
 - 🎯 `TowerMeasuresTest.dragonPanelAndSharedBuffs`.
+
+## Parte 6: paridade com uma partida real (✅ escrito, a conferir quando os testes rodarem)
+
+Prints `12`, `13`, `14` e `19`: Ranqueada Lendária de **15:43**, vitória 33 × 18. Aos **14:20** (`13`), Ornn nível 12,
+2/3/6, com **Armadura de Espinhos, Égide de Fogo Solar, Placa Gargolítica e Mobilização Blindada** (a linha de baixo
+tem só as botas; o **Cristal de Rubi** aparece no placar do fim, `14`: veio depois, como o prompt dizia). Dragões do
+time no alto do `13`: **Infernal e Oceano** (conferido: a chama e a onda ao lado do placar). Runas (`19`): Aperto dos
+Mortos-Vivos, Demolir, Ventos Revigorantes, Crescimento Excessivo e Golpe Desleal; Aperto +112 e Crescimento +221 de
+Vida no fim.
+
+**Ficha do jogo:** Vida 3.446, DdA 108, Armadura 315, RM 114, VdA 0,81, AH 40, VdM 390.
+
+🎯 `RealMatchParityTest` (Spring, banco novo): `PlannerService.snapshot` com os 4 itens no nível 12 aos 14:20, a página
+de runas e os dois dragões nos objetivos; os acúmulos no ritmo do fim (Aperto 112 / 8 por ativação, Crescimento 221 / 3
+por acúmulo, ambos ÷ 15:43, ~91% aos 14:20). Confere Vida ±1%, Armadura e RM ±2 e a VdA pela fórmula da Arena (0,811).
+
+- **Suposição:** o "Aumento de Vida 221" do Crescimento Excessivo foi lido como só os acúmulos (3 cada); se ele já
+  inclui os 3% de Vida máxima dos 30 acúmulos, o planejador soma ~100 de Vida a mais. O teste dirá qual.
+- **DdA 108:** a base do Ornn no nível 12 pela interpolação linear é 106, e o Infernal dá +4% (110,2). O prompt não
+  pediu tolerância para o DdA; fica para o relatório quando o teste rodar (a curva de crescimento por nível do WR pode
+  não ser linear, como a Armadura 113 do nível 14 da Parte 1 já sugeria).
+- AH 40 e VdM 390 não entram no teste: AH vem de itens e do Égide/Placa (o seed tem os valores), VdM tem a mesma
+  questão da medida fora da base.
+
+## Ao fim da 21.a
+
+- Commits: Parte 1 `65f3227`, 2 `4e72fee`, 3 `2e9002b`, 4 `e6d95d4`, 5 `a07922d`, 6 (este).
+- **Testes não rodados** (pedido do usuário). Ao rodar: `BaronMeasuresTest`, `ObjectivesParityTest` (+ `npm test`),
+  `AttackSpeedFormulaTest`, `ArenaLegibilityTest`, `TowerMeasuresTest`, `RealMatchParityTest`; e o golden
+  (`ArenaRegressionTest`, `ArenaPolicyMigrationTest`) vai mudar onde há Barão, torres, nexo, fonte, Ornn (bases e espera
+  no Frágil), os 7 campeões corrigidos e ataques corpo a corpo que atravessam alguém: regravar com
+  `-Darena.golden.write=true`, mostrando a diferença.
+- **Perguntas ao usuário:** o minuto dos prints `01`/`02` (Mão do Barão); onde estão os prints do Treino de 10/10; as
+  resistências da Mão; uma medida de torre num campeão de Armadura bem diferente (penetração de 50% ou não); a Armadura
+  do Ornn às 3:30 (nexo); o ouro da primeira torre; a T1 da rota do Dragão (55 → 44); quantas placas têm T2 e T3.
