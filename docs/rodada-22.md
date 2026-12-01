@@ -238,3 +238,52 @@ para comparar ou salvar.
 - a fixture do espelho JS.
 
 `guideShape.test.mjs` confere o JS.
+
+## Parte 4 — Recomendar guias, não builds inteiras ✅
+
+**A Descoberta e a calculadora devolvem uma guia** (`GuideAssemblyService`, `POST /api/guias/montar`):
+- **As candidatas:**
+  - na Descoberta: a padrão (natural) primeiro, depois as outras naturais;
+  - na calculadora: a melhor ordem e as alternativas;
+  - ou ordens dadas.
+- **Elas lutam os casos reais do campeão** (Parte 2), as mesmas lutas para todas.
+- **O núcleo** é a primeira candidata: os 2 primeiros itens e a bota dela são o que quase sempre se fecha numa partida
+  vencível.
+- **Os ramos** (`GuideAssembly`, puro): cada condição que separa os casos é testada; ela vira ramo quando:
+  - cobre entre 10% e 90% do peso dos casos;
+  - outra candidata vence o núcleo por 3 pontos ou mais nos casos em que ela vale.
+
+  As condições são lidas do caso, sem nome:
+  - a subclasse e as mecânicas do adversário de rota;
+  - as mecânicas do time inimigo (1 a 3 com cada uma);
+  - o dano dominante (2 a 4).
+
+  Os maiores ganhos x cobertura primeiro, até 4 ramos. Um ramo cujos casos já estejam 80% cobertos por um anterior fica
+  de fora.
+- **A árvore é normalizada:** o começo comum vai para antes da condição (novo na `Guide.normalize`, que também não muda
+  leitura) e o fim comum para depois. Assim cada ramo fica só com o pedaço que muda.
+- **A nota da guia:** cada caso lê o ramo dele; ao lado, a nota do núcleo sozinho.
+
+**Entrega aos poucos:** o trabalho publica a guia depois do núcleo e de novo depois de cada candidata. A tela mostra o
+núcleo e os ramos conforme chegam, com o progresso no sino.
+
+O painel "Montar uma guia pelos casos reais" (`GuideAssemblyPanel`) está em três telas:
+- **Descoberta:** usa as builds achadas;
+- **calculadora:** a melhor ordem e as alternativas;
+- **Build › Guias:** a última Descoberta do campeão.
+
+"Abrir como guia" leva a guia montada ao editor, para salvar.
+
+**Composição dos dois lados:**
+- com o draft (`draft` no pedido), os casos são os da partida: só o adversário de rota e os campeões do draft. Isso
+  reduz o raio da busca;
+- a guia sai reduzida aos ramos daquela partida (`Guide.reduce`: as condições que o draft decide viram o ramo delas e
+  ficam as do jogo, como ouro, minuto e itens fechados);
+- o Draft e partida usa a mesma redução (`POST /api/guides/reduzir`), na guia do aliado (Parte 3).
+
+🎯 `GuideAssemblyTest` (2):
+- uma candidata que vence o núcleo por 25 pontos só contra adversário que se cura vira o ramo "mecânica cura", com 40%
+  de cobertura. A árvore vira núcleo 1, 2, bota, 3, com o ramo só no 4º item (7), e a nota da guia passa a do núcleo;
+- sem ganho de 3 pontos, nenhum ramo.
+
+`GuideGraphTest` continua (a normalização com o começo comum não muda leitura).

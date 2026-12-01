@@ -10,6 +10,7 @@ import ItemIcon from '../components/ItemIcon.jsx';
 import Help from '../components/Help.jsx';
 import GuideFlow from '../components/GuideFlow.jsx';
 import GuideCore from '../components/GuideCore.jsx';
+import GuideAssemblyPanel, { ASSEMBLED_KEY } from '../components/GuideAssemblyPanel.jsx';
 
 const COND_TYPES = ['inimigos_dano', 'inimigos_classe', 'inimigos_subclasse', 'inimigos_arquetipo', 'inimigos_mecanica', 'adversario_rota', 'adversario_subclasse', 'adversario_mecanica', 'ouro', 'minuto', 'item_adversario', 'estilo', 'rota'];
 /** Rodada 22: the mechanics a composition is read by (the counter-mechanics seed and the profile). */
@@ -175,6 +176,20 @@ export default function Guides() {
 
   const reload = () => unit && api.get(`/api/guides?unit=${encodeURIComponent(unit)}`).then(setList).catch((e) => setMsg(e.message));
   useEffect(() => { reload(); setGuide(null); setEvaluation(null); setReading(null); }, [unit]);
+  // Rodada 22, part 4: a guide assembled in the Discovery or the calculator waits here to be opened
+  useEffect(() => {
+    const raw = localStorage.getItem(ASSEMBLED_KEY);
+    if (!raw || !unit) return;
+    try {
+      const g = JSON.parse(raw);
+      if (g.unitCode === unit) {
+        setGuide({ ...g, id: null, nodes: withIds(g.nodes) });
+        localStorage.removeItem(ASSEMBLED_KEY);
+      }
+    } catch {
+      localStorage.removeItem(ASSEMBLED_KEY);
+    }
+  }, [unit]);
   if (!draft) return null;
 
   const setTree = (nodes) => { setGuide((g) => ({ ...g, nodes })); setEvaluation(null); setReading(null); };
@@ -267,6 +282,15 @@ export default function Guides() {
           {!PUBLIC && <button disabled={busy} onClick={suggest} title={t('guide.suggestHelp')}>{t('guide.suggest')}</button>}
         </div>
         {PUBLIC && list.length === 0 && <p className="muted small">{t('pub.noGuides')}</p>}
+        {!PUBLIC && (
+          <details>
+            <summary>{t('assemble.title')}</summary>
+            <p className="small muted">{t('assemble.discHelp')}</p>
+            <GuideAssemblyPanel label="guias" request={{ build: draft, fonte: 'descoberta' }}
+              itemName={(id) => itemsById.get(id)?.name ?? `item ${id}`}
+              onUse={(g) => { setGuide({ ...g, id: null, nodes: withIds(g.nodes) }); setOpen([]); }} />
+          </details>
+        )}
         {msg && <p className="small muted">{msg}</p>}
       </section>
       {guide && (

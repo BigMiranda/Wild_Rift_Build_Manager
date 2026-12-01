@@ -10,6 +10,9 @@ import WholeDelta from '../components/WholeDelta.jsx';
 import Help from '../components/Help.jsx';
 import { useBuild } from '../buildContext.jsx';
 import { navigate } from '../router.js';
+import GuideAssemblyPanel from '../components/GuideAssemblyPanel.jsx';
+/** The calculator only runs locally; the guide's assembly too. */
+const PUBLIC_CALC = false;
 
 const STORE = 'ornn-planner-calculator';
 const DEFAULT_MINUTES = '1, 2, 3, 4, 8, 12, 16, 20';
@@ -76,7 +79,8 @@ export function StepRow({ line, against }) {
 
 /** The build calculator: the best order against a target, and the tree of both sides' choices. */
 export default function Calculator() {
-  const { openDraft } = useBuild();
+  const { openDraft, itemsById } = useBuild();
+  const itemNames = itemsById ? Object.fromEntries([...itemsById.entries()].map(([k, v]) => [k, v.name])) : null;
   const [form, setForm] = useState(initial);
   const [builds, setBuilds] = useState([]);
   const [estimate, setEstimate] = useState(null);
@@ -229,6 +233,14 @@ export default function Calculator() {
         </div>
         {(error || job?.error) && <p className="error">{error ?? job.error}</p>}
       </section>
+      {a?.best && !PUBLIC_CALC && (
+        <section className="panel">
+          <h3>{t('assemble.title')}</h3>
+          <p className="small muted">{t('assemble.calcHelp')}</p>
+          <GuideAssemblyPanel label="calc" request={{ buildId: Number(form.buildId), fonte: 'calculadora', jobId: job.id }}
+            itemName={(id) => itemNames?.[id] ?? `item ${id}`} />
+        </section>
+      )}
       {a?.best && (
         <section className="panel">
           <h3>{t('calc.best')}</h3>

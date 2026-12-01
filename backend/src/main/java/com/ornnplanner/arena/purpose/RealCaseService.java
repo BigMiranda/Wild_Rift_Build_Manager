@@ -48,6 +48,8 @@ public class RealCaseService {
     /** One measured case. */
     public static class Cell {
         public RealCaseModel.Case kase;
+        /** Which build fought (a guide's path, a candidate): its label. */
+        public String build;
         public double score;
         public Map<String, Double> parts = new LinkedHashMap<>();
         public Map<String, Double> measures = new LinkedHashMap<>();
@@ -119,6 +121,10 @@ public class RealCaseService {
 
     public Map<String, Object> seed() {
         return seed;
+    }
+
+    public PurposeService purposes() {
+        return purposes;
     }
 
     // ------------------------------------------------------------------ the cases
@@ -255,6 +261,18 @@ public class RealCaseService {
     /** The same with a budget given (the tests', the guide's matrix). */
     public Report measure(BuildRepository.Build build, String purpose, String lane, RealCaseModel.Budget budget, long seed,
                           Progress progress, BooleanSupplier stop) {
+        return measure(k -> build, build, purpose, lane, budget, seed, null, progress, stop);
+    }
+
+    /**
+     * Rodada 22, parts 4 and 7: the real cases with a build per case ({@code builds}: a guide's path chosen by the case,
+     * or a candidate), on the presence given ({@code presence} null = the meta's; a draft narrows it). {@code reference}
+     * names the champion and the purpose.
+     */
+    public Report measure(java.util.function.Function<RealCaseModel.Case, BuildRepository.Build> builds, BuildRepository.Build reference,
+                          String purpose, String lane, RealCaseModel.Budget budget, long seed, Map<String, Map<String, Double>> presence,
+                          Progress progress, BooleanSupplier stop) {
+        BuildRepository.Build build = reference;
         long t0 = System.nanoTime();
         String champion = purposes.championOf(build.unitCode);
         if (champion == null) {
@@ -278,7 +296,7 @@ public class RealCaseService {
             victory = Map.of("vivo", 0.5, "duelo", 0.5);
             rep.notes.add("Sem propósito conhecido: a nota usa só vivo e duelo.");
         }
-        List<RealCaseModel.Case> cases = RealCaseModel.cases(champion, rep.lane, presence(), budget, seed);
+        List<RealCaseModel.Case> cases = RealCaseModel.cases(champion, rep.lane, presence == null ? presence() : presence, budget, seed);
         int threads = Math.max(1, Math.min(Runtime.getRuntime().availableProcessors() - 1, 8));
         ExecutorService pool = Executors.newFixedThreadPool(threads, r -> {
             Thread t = new Thread(r, "caso-real");
@@ -295,7 +313,9 @@ public class RealCaseService {
                 if (stop != null && stop.getAsBoolean()) {
                     return;
                 }
-                out[idx] = fight(build, champion, rep.lane, cases.get(idx), vict);
+                BuildRepository.Build b = builds.apply(cases.get(idx));
+                out[idx] = fight(b, champion, rep.lane, cases.get(idx), vict);
+                out[idx].build = b.name;
                 int d = done.incrementAndGet();
                 if (progress != null) {
                     progress.done(d, cases.size());

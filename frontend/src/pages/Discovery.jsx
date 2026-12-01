@@ -14,6 +14,7 @@ import { BuildLink } from '../components/BuildPreview.jsx';
 import MetaBuilds from '../components/MetaBuilds.jsx';
 import DiscoveryNotes from '../components/DiscoveryNotes.jsx';
 import { archetypeOptions } from '../archetypes.js';
+import GuideAssemblyPanel from '../components/GuideAssemblyPanel.jsx';
 
 const STORE = 'ornn-planner-discovery';
 const AXES = ['arquetipo', 'dano', 'durabilidade', 'passivas'];
@@ -343,6 +344,15 @@ export default function Discovery() {
                   {curve.series.map((s, i) => <Line key={i} dataKey={`s${i}`} name={s.name} stroke={SERIES_COLORS[i % SERIES_COLORS.length]} dot isAnimationActive={false} />)}
                 </LineChart>
               </ResponsiveContainer>
+            </section>
+          )}
+
+          {!PUBLIC && (
+            <section className="panel">
+              <h3>{t('assemble.title')}</h3>
+              <p className="small muted">{t('assemble.discHelp')}</p>
+              <GuideAssemblyPanel label="disc" request={{ buildId: Number(form.buildId), fonte: 'descoberta', jobId: job?.id ?? null }}
+                itemName={(id) => (items ?? []).find((i) => i.id === id)?.name ?? `item ${id}`} />
             </section>
           )}
 

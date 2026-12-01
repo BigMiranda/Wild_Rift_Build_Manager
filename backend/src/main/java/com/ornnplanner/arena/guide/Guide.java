@@ -263,6 +263,13 @@ public final class Guide {
             }
             n.then = normalize(n.then);
             n.otherwise = normalize(n.otherwise);
+            // the common start goes before the condition (both sides buy it first)
+            while (!n.then.isEmpty() && !n.otherwise.isEmpty() && !"condicao".equals(n.then.get(0).kind)
+                    && !"condicao".equals(n.otherwise.get(0).kind) && sameStep(n.then.get(0), n.otherwise.get(0))) {
+                out.add(n.then.get(0));
+                n.then = new ArrayList<>(n.then.subList(1, n.then.size()));
+                n.otherwise = new ArrayList<>(n.otherwise.subList(1, n.otherwise.size()));
+            }
             List<Node> common = new ArrayList<>();
             while (!n.then.isEmpty() && !n.otherwise.isEmpty()) {
                 Node a = n.then.get(n.then.size() - 1);
