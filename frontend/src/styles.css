@@ -1932,3 +1932,4 @@ fieldset.plain { border: 0; padding: 0; margin: 0; min-width: 0; }
 .kit-proof.warn b { color: #c9922b; }
 .kit-proof.fail b { color: #d24b4b; }
 .kit-dot.proof { background: #d24b4b; color: #fff; }
+.kit-dot.suspect { background: #7a5bd1; color: #fff; }

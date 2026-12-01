@@ -26,6 +26,7 @@ import Atlas from './pages/Atlas.jsx';
 import LiveGame from './pages/LiveGame.jsx';
 import Campaigns from './pages/Campaigns.jsx';
 import KitsReview from './pages/KitsReview.jsx';
+import Learned from './pages/Learned.jsx';
 import Guides from './pages/Guides.jsx';
 import Ranking from './pages/Ranking.jsx';
 import Effectiveness from './pages/Effectiveness.jsx';
@@ -252,6 +253,7 @@ function Shell({ meta, items, reload, error, settingsBox }) {
       {pane('admin/fichas', () => <KitsReview />)}
       {pane('admin/efetividade', () => <Effectiveness items={items} />)}
       {pane('admin/campanhas', () => <Campaigns />)}
+      {pane('admin/aprendizado', () => <Learned />)}
       {pane('builds/comunidade', () => main(<Community />))}
       {pane('builds/sobre', () => (
         <>

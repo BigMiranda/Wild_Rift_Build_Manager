@@ -574,11 +574,18 @@ export default function KitsReview() {
   const [open, setOpen] = useState(null);
   const [marks, setMarks] = useState({});
   const [proof, setProof] = useState(null);
+  const [suspects, setSuspects] = useState({});
   const load = () => {
     api.get('/api/arena/kits/review').then(setRows).catch((e) => setError(e.message));
     api.get('/api/arena/kits/marks').then(setMarks).catch(() => {});
     // the proof of life runs every sheet once (some seconds), then the backend keeps it
     api.get('/api/arena/kits/proof').then((l) => setProof(Object.fromEntries(l.map((r) => [r.champion, r])))).catch(() => setProof({}));
+    // Rodada 21.b: the calibration's suspicions (simulation vs the Chinese meta), when learned
+    api.get('/api/aprendizado/suspeitas').then((l) => {
+      const by = {};
+      l.forEach((x) => { (by[x.campeao] ??= []).push(x); });
+      setSuspects(by);
+    }).catch(() => {});
   };
   const saveMark = (champion, m) => {
     setMarks((prev) => ({ ...prev, [champion]: m }));
@@ -643,6 +650,11 @@ export default function KitsReview() {
             {flagged(marks[r.champion]) && <span className="kit-dot flag">🚩</span>}
             {r.problems.length > 0 && <span className="kit-dot cc" title={r.problems.join('; ')}>!</span>}
             {r.estimated > 0 && <span className="kit-dot est" title={t('kits.estCount', { n: r.estimated })}>{r.estimated}</span>}
+            {suspects[r.champion] && (
+              <span className="kit-dot suspect" title={suspects[r.champion].map((x) => t('kits.suspect', {
+                role: x.funcao, sim: Math.round(x.simulado * 100), real: Math.round(x.real * 100), causes: (x.causas ?? []).join(', ') || '—',
+              })).join('\n')}>?</span>
+            )}
             {proof?.[r.champion]?.fails > 0 && (
               <span className="kit-dot proof" title={t('kits.proof.tile', { fails: proof[r.champion].fails, warns: proof[r.champion].warns })}>
                 ✖{proof[r.champion].fails}

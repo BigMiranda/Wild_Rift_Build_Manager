@@ -117,6 +117,64 @@ public final class BuildSearch {
         return kept;
     }
 
+    /**
+     * Rodada 21.b, part 5: the beam guided by a surrogate (a prediction of an order's score without fighting). At each
+     * depth every child is ranked by the surrogate; only the {@code keep} best of them and every {@code exploreEvery}-th of
+     * the rest (a little exploration, so the search is not stuck in what the model already believes) are measured for
+     * real, and the {@code width} best measured go on. {@code measured[0]} counts the real measures.
+     */
+    public static List<Ranked> guidedBeam(Oracle o, java.util.function.ToDoubleFunction<List<Long>> surrogate, List<Long> candidates,
+                                          List<Long> required, int length, int width, int keep, int exploreEvery,
+                                          double[] minutes, int[] measured) {
+        List<List<Long>> frontier = new ArrayList<>();
+        frontier.add(new ArrayList<>());
+        List<Ranked> kept = new ArrayList<>();
+        for (int depth = 0; depth < length; depth++) {
+            List<List<Long>> children = new ArrayList<>();
+            int slotsLeft = length - depth - 1;
+            for (List<Long> prefix : frontier) {
+                long missing = required.stream().filter(r -> !prefix.contains(r)).count();
+                for (long item : candidates) {
+                    if (prefix.contains(item) || missing > slotsLeft && !required.contains(item)) {
+                        continue;
+                    }
+                    List<Long> order = new ArrayList<>(prefix);
+                    order.add(item);
+                    if (o.allowed(order)) {
+                        children.add(order);
+                    }
+                }
+            }
+            if (children.isEmpty()) {
+                break;
+            }
+            List<List<Long>> ranked = new ArrayList<>(children);
+            ranked.sort(Comparator.comparingDouble((List<Long> c) -> -surrogate.applyAsDouble(c)));
+            List<Ranked> next = new ArrayList<>();
+            for (int i = 0; i < ranked.size() && !o.stopped(); i++) {
+                if (i < keep || exploreEvery > 0 && (i - keep) % exploreEvery == 0) {
+                    next.add(measure(o, ranked.get(i), minutes));
+                    if (measured != null) {
+                        measured[0]++;
+                    }
+                }
+            }
+            if (next.isEmpty()) {
+                break;
+            }
+            next.sort(Comparator.comparingDouble((Ranked r) -> -r.score));
+            kept = new ArrayList<>(next.subList(0, Math.min(width, next.size())));
+            frontier = new ArrayList<>();
+            for (Ranked r : kept) {
+                frontier.add(r.order);
+            }
+            if (o.stopped()) {
+                break;
+            }
+        }
+        return kept;
+    }
+
     // ------------------------------------------------------------------ steps (Rodada 9, parte 0)
 
     /** What a step of an order is: a finished item, boots (tier 2 or 3) or a component bought on its own. */

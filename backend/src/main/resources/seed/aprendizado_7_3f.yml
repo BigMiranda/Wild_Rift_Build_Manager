@@ -1,0 +1,36 @@
+# Rodada 21.b: o ponto de partida e a reserva dos critérios aprendidos. Quando faltar dado (ou o aprendido não prever
+# melhor na validação), estes pesos valem. São o que os seeds escritos à mão já diziam, em espírito: o Barão e o Meio
+# trocam e sobrevivem, a Selva controla e inicia, o Dragão causa dano e vive, o Suporte controla e protege.
+#
+# As medidas são as médias das lutas curtas do campeão (amostra_luta), padronizadas entre os campeões da função:
+#   dps        dano causado por segundo
+#   sofrido    dano recebido por segundo (peso negativo = sofrer menos é melhor)
+#   vivo       fração da luta vivo
+#   controle   segundos de controle causados por segundo de luta
+#   protege    cura e escudo por segundo
+#   trocas     trocas por minuto
+#   inicia     fração das lutas em que foi o primeiro a ferir um campeão
+# O alvo é a vitória do campeão na partida inteira simulada (amostra_partida) naquela função.
+fonte: "Rodada 21.b (EST: o ponto de partida escrito à mão)"
+minimo_campeoes: 8          # menos campeões com dado numa função: fica o seed
+minimo_partidas: 3          # partidas por campeão e função para contar a vitória dele
+minimo_lutas: 5             # lutas curtas por campeão para contar as medidas
+dobras: 5                   # validação cruzada
+medidas: [dps, sofrido, vivo, controle, protege, trocas, inicia]
+pesos:
+  barao:   {dps: 0.30, sofrido: -0.20, vivo: 0.30, controle: 0.10, protege: 0.05, trocas: 0.15, inicia: 0.05}
+  selva:   {dps: 0.25, sofrido: -0.10, vivo: 0.20, controle: 0.25, protege: 0.00, trocas: 0.05, inicia: 0.20}
+  meio:    {dps: 0.40, sofrido: -0.15, vivo: 0.25, controle: 0.15, protege: 0.00, trocas: 0.10, inicia: 0.05}
+  dupla:   {dps: 0.45, sofrido: -0.15, vivo: 0.30, controle: 0.05, protege: 0.00, trocas: 0.05, inicia: 0.00}
+  suporte: {dps: 0.10, sofrido: -0.10, vivo: 0.20, controle: 0.35, protege: 0.30, trocas: 0.00, inicia: 0.15}
+# Rodada 21.b, parte 4: as medidas de comportamento que agrupam os estilos (as mesmas de amostra_luta) e a faixa de k
+estilos:
+  medidas: [distancia, no_alcance, recuos, trocas_por_min, iniciou, ultimate]
+  k_min: 2
+  k_max: 6
+  minimo_lutas: 60
+# Rodada 21.b, parte 5: o substituto da busca (prevê a vantagem no fim da luta pelos itens e runas)
+substituto:
+  itens_max: 80
+  runas_max: 40
+  minimo_lutas: 80
