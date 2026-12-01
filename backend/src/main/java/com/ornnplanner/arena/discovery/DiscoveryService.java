@@ -291,6 +291,7 @@ public class DiscoveryService {
             ev.support.stream().filter(i -> ev.screen.containsKey(i) && !shortlist.contains(i)).forEach(shortlist::add);
         }
         // stages 2 to 4: the genetic search, quick fights, full battery, confirmation
+        budget.search.natural = naturalShare();
         Funnel.Result fr = Funnel.search(ev, shortlist, ev.boots, seeds, budget.search);
         res.quickRuns = fr.quickRuns;
         res.fullRuns = fr.fullRuns;
@@ -538,8 +539,32 @@ public class DiscoveryService {
             res.notes.add(String.format(java.util.Locale.ROOT, "Propósito: as builds fora do propósito do campeão só ficam à frente "
                     + "das coerentes se vencerem por %.0f pontos; a ordem mudou.", ps.model().margin()));
         }
-        res.standard = standard(res.ranked.stream().filter(k -> !k.outOfPurpose).collect(java.util.stream.Collectors.toList()).isEmpty()
-                ? res.ranked : res.ranked.stream().filter(k -> !k.outOfPurpose).collect(java.util.stream.Collectors.toList()));
+        List<DiscoveryModel.KitView> natural = new ArrayList<>();
+        res.ranked.stream().filter(k -> !k.outOfPurpose).forEach(natural::add);
+        res.standard = standard(natural.isEmpty() ? res.ranked : natural);
+        res.natural = natural;
+        // science: out of purpose and ahead of the best natural one by the margin
+        double best = natural.stream().mapToDouble(k -> k.score).max().orElse(Double.NEGATIVE_INFINITY);
+        for (DiscoveryModel.KitView k : res.ranked) {
+            if (!k.outOfPurpose || k.score < best + ps.model().scienceMargin()) {
+                continue;
+            }
+            DiscoveryModel.ScienceView sv = new DiscoveryModel.ScienceView();
+            sv.kit = k;
+            sv.margin = k.score - best;
+            sv.reason = String.format(java.util.Locale.ROOT, "venceu a melhor natural por %.1f pontos na nota medida; fora do propósito %s%s",
+                    sv.margin, k.purposeName == null ? "" : "(" + k.purposeName + ", coerência " + Math.round(k.coherence == null ? 0 : k.coherence) + ")",
+                    k.purposeFlags.isEmpty() ? "" : ": " + String.join("; ", k.purposeFlags));
+            boolean steady = k.p20 != null && k.mean != null && k.p20 >= k.mean - 10;
+            sv.confidence = res.lowConfidence ? "baixa (ficha C ou D)" : k.confirmed == null ? "média (sem confirmação)" : steady ? "alta" : "média (varia entre cenários)";
+            res.science.add(sv);
+        }
+    }
+
+    /** The share of the search's children spent on natural kits (0 without the purposes). */
+    double naturalShare() {
+        com.ornnplanner.arena.purpose.PurposeService ps = purposes == null ? null : purposes.getIfAvailable();
+        return ps == null ? 0 : ps.model().naturalShare();
     }
 
     /** A kit as the purpose's ranking reads it. */
@@ -1284,6 +1309,26 @@ public class DiscoveryService {
                 }
             }
             return its.isEmpty() ? null : new Funnel.Kit(its, bt);
+        }
+
+        /** Rodada 22: coherent with the champion's purpose (cached by kit); true without the purposes. */
+        final Map<String, Boolean> natural = new ConcurrentHashMap<>();
+
+        @Override
+        public boolean natural(Funnel.Kit k) {
+            com.ornnplanner.arena.purpose.PurposeService ps = s.purposes == null ? null : s.purposes.getIfAvailable();
+            String champion = s.scorer.championOf(base);
+            if (ps == null || champion == null) {
+                return true;
+            }
+            return natural.computeIfAbsent(k.key(), key -> {
+                List<Long> ids = new ArrayList<>(k.items);
+                if (k.boots != null) {
+                    ids.add(Math.min(2, ids.size()), k.boots);
+                }
+                com.ornnplanner.arena.purpose.PurposeModel.Coherence c = ps.coherence(champion, ids, Set.of());
+                return c == null || c.coherent;
+            });
         }
 
         @Override

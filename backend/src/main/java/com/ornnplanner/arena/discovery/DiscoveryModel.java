@@ -91,6 +91,15 @@ public final class DiscoveryModel {
     }
 
     /** A kit as the screen shows it. */
+    /** Rodada 22: a science build: out of purpose, but it beat the best natural one in the measures. */
+    public static class ScienceView {
+        public KitView kit;
+        public String reason;
+        public double margin;
+        public String confidence;
+        public String warning = "a conferir no jogo";
+    }
+
     public static class KitView {
         /** Rodada 22: the champion's purpose it serves best, its coherence (0-100) and whether it is out of purpose. */
         public String purpose;
@@ -192,6 +201,9 @@ public final class DiscoveryModel {
         public List<Map<String, Object>> shortlist = new ArrayList<>();
         /** The robust default build: the best mean whose P20 is acceptable. */
         public KitView standard;
+        /** Rodada 22: the natural builds (coherent with the champion's purpose) and the science ones, apart. */
+        public List<KitView> natural = new ArrayList<>();
+        public List<ScienceView> science = new ArrayList<>();
         /** The best support build (Rodada 13), ranked apart: it plays with the support pace. Null = none. */
         public KitView support;
         public List<KitView> ranked = new ArrayList<>();

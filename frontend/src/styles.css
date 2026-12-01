@@ -1936,3 +1936,6 @@ fieldset.plain { border: 0; padding: 0; margin: 0; min-width: 0; }
 
 /* Rodada 22: a build fora do propósito do campeão */
 small.warn { color: var(--gold); }
+/* Rodada 22: as barras dos casos reais */
+.rc-bar { display: inline-flex; align-items: center; gap: 6px; min-width: 140px; }
+.rc-bar > span { display: inline-block; height: 8px; background: var(--accent, #4a90d9); border-radius: 4px; max-width: 100px; }

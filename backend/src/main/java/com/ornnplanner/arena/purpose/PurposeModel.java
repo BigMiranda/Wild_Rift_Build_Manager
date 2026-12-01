@@ -122,6 +122,16 @@ public final class PurposeModel {
         return num(seed.get("margem"), 5);
     }
 
+    /** The share of the search's children spent on natural (coherent) kits. */
+    public double naturalShare() {
+        return num(seed.get("naturais"), 0.8);
+    }
+
+    /** How much a science build must beat the best natural one by. */
+    public double scienceMargin() {
+        return num(seed.get("margem_ciencia"), 5);
+    }
+
     public String name(String purpose) {
         Map<String, Object> p = purposes.get(purpose);
         return p == null ? purpose : String.valueOf(p.getOrDefault("nome", purpose));

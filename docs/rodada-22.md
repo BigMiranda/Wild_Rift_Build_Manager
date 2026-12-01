@@ -94,3 +94,80 @@ contexto, sinergia). Só local.
   "1º item...", e a ordem com o Gume do Infinito primeiro é coerente;
 - o Terminus vale menos da metade num mago que quase não ataca, com os mesmos status crus;
 - a busca põe uma build fora do propósito à frente só com margem.
+
+## Parte 2 — Testes contra casos reais ✅
+
+**Seed `casos_reais_7_3f.yml`** (EST): os orçamentos, os ritmos, a duração e as escalas das medidas.
+
+| orçamento | adversários | composições | minutos | ritmos |
+|---|---|---|---|---|
+| rápido | 4 | 1 | 10 e 18 | padrão |
+| padrão | 6 | 2 | 8, 14 e 20 | atrás, padrão e à frente |
+| completo | todos com presença | 3 | 8, 14, 20 e 26 | os três, com 2 sementes |
+
+Os quatro tipos de luta entram em todos os orçamentos.
+
+**Os casos** (`RealCaseModel.cases`, puro, determinístico pela semente):
+- **Os adversários de rota:** os mais presentes na rota pela meta. Sem meta, todos os que têm a rota no seed, com peso
+  igual.
+- **Cada composição:** um campeão por rota para cada lado, sorteado pela presença, sem repetir.
+- **O peso de um caso:** a presença do adversário, dividida pelos casos dele.
+
+**As lutas** (`RealCaseService`): o cenário da liga (`LeagueService.scenario`), com a build testada no lugar do jogador
+pela linha do tempo do planejador no minuto.
+- **Os tipos:**
+  - duelo de rota no mapa inteiro, com tropas e torres; no Meio, no Barão e no Dragão;
+  - 2 x 2 com o caçador de cada lado;
+  - luta de equipe 3 x 3;
+  - fuga.
+- **Os outros:** a build provável de cada um (a progressão).
+- **O cérebro:** `auto` para todos (as IAs da liga).
+- **O ritmo:** o ouro e a XP por minuto x 0,8 / 0,9 atrás e x 1,2 / 1,1 à frente.
+- **Em paralelo:** cada luta é determinística pela sua semente, então duas rodadas dão o mesmo relatório.
+
+**A medida segue o propósito.** A Arena devolve as medidas de cada luta a quem pedir (`Arena.measured`, a mesma linha das
+amostras da 21.b, sem depender da gravação global) e ganhou duas:
+- **`segura`:** inimigos a até 600 de distância, x segundos;
+- **`estruturas`:** dano a torres e ao nexo. É só contador e não muda a luta; as impressões da Arena não mudaram.
+
+`RealCaseModel.read` leva cada medida de vitória do propósito a 0..1 pelas escalas (dps, sofrido, vivo, controle,
+segura, inicia, protege, duelo, estruturas) e pesa pelo propósito. Ex.: "linha de frente que inicia" mede quantas vezes
+inicia, quantos segura e por quanto tempo, quanto vive e o controle.
+
+**O relatório:**
+- a nota 0 a 100: a do ritmo padrão, pesada pela presença;
+- a nota por ritmo, por tipo de luta e por adversário;
+- o P20 (robustez);
+- os 5 piores casos com as medidas.
+
+Tela nova **Relatórios › Casos reais** (`pages/RealCases.jsx`, local), com o progresso no sino. API: `POST
+/api/casos-reais`, `GET /{id}`, `/{id}/parar`, `GET /previa`.
+
+**Os duelos da nota de build estão ligados** (`nota_builds_7_3d.yml › duelos.peso` 0,15):
+- contra os campeões com presença na rota da build, os mais presentes primeiro, até `maximo: 4`;
+- cada adversário com a build provável dele e a IA da liga;
+- o peso de cada duelo é a presença;
+- sem a meta nem os casos reais, valem os representantes de classe de antes.
+
+**Os bonecos da Efetividade continuam** como teste controlado.
+
+**Builds naturais e de ciência:**
+- **A Descoberta devolve duas listas** (`Result.natural`, `Result.science`):
+  - naturais: as coerentes com o propósito;
+  - ciência: as fora do propósito que venceram a melhor natural por 5 pontos, com o motivo medido, a margem, a
+    confiança e o aviso "a conferir no jogo". Elas nunca viram a "padrão".
+- **O orçamento da busca:** `Funnel` deixa de lado um filho fora do propósito com chance de 0,8 (`naturais` em
+  propositos_7_3f.yml). Assim ~80% vai para as naturais e o resto explora.
+- **A tela da Descoberta** tem a seção "Ciência".
+
+**Não feito nesta parte** (registrado):
+- "Dentro da progressão" não entra no critério de natural: natural é só coerente com o propósito. A progressão (Rodada
+  19) ainda não diz se uma build está "no caminho provável".
+- As tabelas do draft ainda medem os duelos de novo, em vez de reaproveitar estes.
+- O "todos no completo" dos duelos: a nota de build não sabe o orçamento, então vale o `maximo`.
+
+🎯
+- `RealCaseModelTest` (3): os mais presentes primeiro e os pesos somando 1; as composições determinísticas e sem
+  campeão repetido; um "linha de frente" lido por iniciar, segurar e controlar, e as estruturas só no duelo de rota.
+- `RealCaseServiceTest`: uma rodada pequena de uma build do Ornn (2 adversários, duelo de rota e equipe, padrão e
+  atrás: 8 lutas) dá o mesmo resultado duas vezes, sem erro, com a medida "segura".

@@ -346,6 +346,23 @@ export default function Discovery() {
             </section>
           )}
 
+          {r.science?.length > 0 && (
+            <section className="panel">
+              <h3>{t('disc.science')} <Help text={t('disc.scienceHelp')} /></h3>
+              <table className="table">
+                <thead><tr><th>{t('disc.kit')}</th><th>{t('disc.scienceMargin')}</th><th>{t('disc.scienceConfidence')}</th><th>{t('disc.scienceWhy')}</th></tr></thead>
+                <tbody>
+                  {r.science.map((sv, i) => (
+                    <tr key={i}>
+                      <td><KitIcons kit={sv.kit} /></td><td>+{num(sv.margin)}</td><td><small>{sv.confidence}</small></td>
+                      <td><small>{sv.reason} · <b>{sv.warning}</b></small></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </section>
+          )}
+
           <section className="panel">
             <h3>{t('disc.niches')} <Help text={t('disc.nichesHelp')} /></h3>
             <table className="table">

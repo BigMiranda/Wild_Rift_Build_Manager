@@ -398,6 +398,8 @@ public class Arena {
         int bInReach;
         int bRetreat;
         int bTrades;
+        /** Rodada 22: enemy champions within {@link #HOLD_RANGE} of it, summed every 0.1 s (x 0.1 = enemies x s). */
+        int bHold;
         double bPrevDistance = -1;
         double bDealt;
         double bDealtAt = -10;
@@ -942,6 +944,18 @@ public class Arena {
         return this;
     }
 
+    /** Rodada 22: who wants this fight's rows (the real cases), apart from the data set's sink. */
+    private java.util.function.Consumer<com.ornnplanner.learn.Samples.Fight> measured;
+
+    /** Rodada 22: the rows of this fight (one per champion, with the measures) go to this listener too. */
+    public Arena measured(java.util.function.Consumer<com.ornnplanner.learn.Samples.Fight> listener) {
+        measured = listener;
+        return this;
+    }
+
+    /** Rodada 22: how near an enemy counts as held by a champion ("segura N inimigos"). */
+    static final double HOLD_RANGE = 600;
+
     /** Also writes what each item and rune effect is worth as the fight starts ({@link FighterStats#effectValues}). */
     public Arena withEffectValues() {
         describeEffects = true;
@@ -1072,7 +1086,7 @@ public class Arena {
             startRift();
         }
         double nextFrame = 0;
-        sampling = com.ornnplanner.learn.Samples.active();
+        sampling = com.ornnplanner.learn.Samples.active() || measured != null;
         int sampleStep = 0;
         for (now = 0; now <= duration + 1e-9; now += DT) {
             if (!newSummons.isEmpty()) {
@@ -1216,6 +1230,12 @@ public class Arena {
             }
             u.bDistance += best;
             u.bTicks++;
+            for (U v : units) {
+                if (!v.npc && v.owner == null && !v.dead && v.team() != u.team() && v.team() <= 1
+                        && dist(u.x, u.y, v.x, v.y) <= HOLD_RANGE) {
+                    u.bHold++;
+                }
+            }
             if (best <= u.attackRange() + u.radius() + near.radius()) {
                 u.bInReach++;
             }
@@ -1306,10 +1326,18 @@ public class Arena {
             m.put("trocas_por_min", u.bTrades / (length / 60));
             m.put("iniciou", initiator == u ? 1.0 : 0.0);
             m.put("ultimate", u.r.events.getOrDefault("habilidade_acertou:R", 0.0) + u.r.events.getOrDefault("habilidade_errou:R", 0.0));
+            // Rodada 22: enemies held near it x seconds, and the damage to structures
+            m.put("segura", u.bHold * 0.1);
+            m.put("estruturas", u.r.events.getOrDefault("dano_estruturas", 0.0));
             f.survived = u.r.deathTime == null && !u.dead;
             f.cleanWin = result.winner == u.team() && f.survived && enemiesAlive == 0;
             f.advantage = (mineMax > 0 ? mine / mineMax : 0) - (theirsMax > 0 ? theirs / theirsMax : 0);
-            com.ornnplanner.learn.Samples.offer(f);
+            if (com.ornnplanner.learn.Samples.active()) {
+                com.ornnplanner.learn.Samples.offer(f);
+            }
+            if (measured != null) {
+                measured.accept(f);
+            }
         }
     }
 
@@ -5331,6 +5359,9 @@ public class Arena {
             if (t.role != null) {
                 raw *= structureHit(a, t, raw);
                 critPart = 0;
+                if (("torre".equals(t.role) || "nexo".equals(t.role)) && !a.npc) {
+                    count(a.owner != null ? a.owner : a, "dano_estruturas", raw);   // Rodada 22 (counter only)
+                }
             }
             if ("barao".equals(t.kind) && "objetivo".equals(t.role) && !a.npc && inBaronPit(a)) {
                 // Baron's Gaze: everyone in the pit deals less damage to him, until they leave it

@@ -1,0 +1,41 @@
+# Rodada 22, Parte 2: testes de build contra casos reais (adversários prováveis), não contra bonecos de arquétipo.
+#
+# Um caso é: o adversário de rota (os campeões com presença na rota, pela meta; sem meta, todos os que têm a rota no
+# seed), a composição inimiga e aliada (sorteadas pela presença por rota), o tipo de luta, o minuto-chave e o ritmo.
+# As lutas usam as IAs da liga (cérebro `auto`) e as builds prováveis dos outros (a progressão natural, Rodada 19).
+# A build testada entra pela linha do tempo do planejador no minuto, com o ouro e a XP por minuto x o ritmo.
+#
+# A nota de um caso é a condição de vitória do propósito da build (propositos_7_3f.yml › vitoria): cada medida levada a
+# 0..1 pelas escalas abaixo e pesada. A nota da build é a média pesada pela presença do adversário de rota e da
+# composição, de 0 a 100.
+patch: "7.3f"
+fonte: "EST: rascunho da Rodada 22; escalas e orçamentos meus, a conferir"
+
+orcamentos:
+  rapido:   {adversarios: 4, composicoes: 1, minutos: [10, 18], tipos: [rota, dupla, equipe, fuga], ritmos: [padrao], sementes: 1}
+  padrao:   {adversarios: 6, composicoes: 2, minutos: [8, 14, 20], tipos: [rota, dupla, equipe, fuga], ritmos: [atras, padrao, frente], sementes: 1}
+  completo: {adversarios: 0, composicoes: 3, minutos: [8, 14, 20, 26], tipos: [rota, dupla, equipe, fuga], ritmos: [atras, padrao, frente], sementes: 2}
+# adversarios: 0 = todos com presença na rota
+
+# O ritmo: o ouro e a XP por minuto da build testada x estes fatores (o relatório do usuário: "não pode ficar atrás").
+ritmos:
+  atras:  {ouro: 0.8, xp: 0.9}
+  padrao: {ouro: 1.0, xp: 1.0}
+  frente: {ouro: 1.2, xp: 1.1}
+
+# Duração das lutas (s) e o cérebro de todos.
+duracao: {rota: 40, dupla: 30, equipe: 30, fuga: 20}
+cerebro: auto
+# Equipe: 3 x 3 (a build, o adversário de rota e dois de cada composição).
+equipe: {por_lado: 3, distancia: 700}
+
+# As medidas levadas a 0..1 (os nomes da vitória dos propósitos). Por segundo de luta.
+escalas:
+  dps: {base: 120, por_minuto: 18}        # dano/s a campeões que vale 1
+  sofrido: {base: 150, por_minuto: 20}    # dano sofrido/s que vale 0 (menos é melhor)
+  controle: 0.4                           # s de controle por s de luta que vale 1 (4 s a cada 10 s)
+  segura: 2.0                             # inimigos perto (600) em média que vale 1
+  protege: {base: 30, por_minuto: 5}      # cura e escudo/s que vale 1
+  estruturas: {base: 60, por_minuto: 10}  # dano a torres/s que vale 1 (só nas lutas de rota)
+
+# As builds naturais x de ciência (a parte do orçamento e a margem) ficam em propositos_7_3f.yml.

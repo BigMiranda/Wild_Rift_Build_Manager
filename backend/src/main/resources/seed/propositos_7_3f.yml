@@ -108,6 +108,12 @@ penalidade_resposta: 0.5
 # vencer por esta margem (em pontos da nota da build), e marca "fora do propósito".
 limiar: 55
 margem: 5
+# Builds naturais x de ciência (Parte 2): as naturais são as coerentes com o propósito; a busca gasta `naturais` dos
+# filhos nelas (um filho fora do propósito é deixado de lado com essa chance) e guarda o resto para explorar. Uma build
+# de ciência (fora do propósito) só entra na lista dela se vencer a melhor natural por `margem_ciencia` pontos; nunca
+# entra na guia padrão sem o usuário promover.
+naturais: 0.8
+margem_ciencia: 5
 
 propositos:
   dano_sustentado_ataques:

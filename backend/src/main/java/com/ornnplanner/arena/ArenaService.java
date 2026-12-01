@@ -392,6 +392,21 @@ public class ArenaService {
         return out;
     }
 
+    /**
+     * Rodada 22: a scenario without frames whose rows (one per champion, with the behavior's measures) go to
+     * {@code listener}; the inputs prepared once can be run again with another seed by {@link #runMeasured(List, Scenario,
+     * java.util.function.Consumer)}.
+     */
+    public ArenaModel.Result runMeasured(Scenario sc, java.util.function.Consumer<com.ornnplanner.learn.Samples.Fight> listener) {
+        return runMeasured(prepare(sc), sc, listener);
+    }
+
+    public ArenaModel.Result runMeasured(List<Arena.Input> inputs, Scenario sc,
+                                         java.util.function.Consumer<com.ornnplanner.learn.Samples.Fight> listener) {
+        return arena(sc).sampleKind("caso").withoutFrames().measured(listener)
+                .run(new ArrayList<>(inputs), sc.actions == null ? List.of() : sc.actions, duration(sc));
+    }
+
     /** The same fight without frames (numbers only). */
     public ArenaModel.Result runQuiet(Scenario sc) {
         List<Arena.Input> inputs = prepare(sc);

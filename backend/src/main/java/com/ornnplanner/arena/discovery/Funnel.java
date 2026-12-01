@@ -89,6 +89,14 @@ public final class Funnel {
 
         boolean stopped();
 
+        /**
+         * Rodada 22: whether a kit is "natural" (coherent with the champion's purpose); the search spends
+         * {@link Config#natural} of its children on natural ones and keeps the rest to explore the others (science).
+         */
+        default boolean natural(Kit k) {
+            return true;
+        }
+
         /** Progress of a stage (for the bar); may ignore. */
         default void progress(String stage, int done, int total) {
         }
@@ -156,6 +164,8 @@ public final class Funnel {
         /** Random children that skip the surrogate's cut (the jokers of the search). */
         public int randomChildren = 2;
         public double crossover = 0.5;
+        /** Rodada 22: the chance an unnatural child is set aside (0 = none: every child counts, as before). */
+        public double natural = 0;
         public boolean surrogate = true;
         public double ridgeLambda = 1.0;
         /** Finalists confirmed (plus each niche's best). */
@@ -288,6 +298,9 @@ public final class Funnel {
                 Entry p2 = tournament(population, rnd);
                 Kit k = rnd.nextDouble() < c.crossover ? cross(p1.kit, p2.kit, c.length, rnd) : p1.kit;
                 k = mutate(k, items, boots, rnd);
+                if (c.natural > 0 && !ev.natural(k) && rnd.nextDouble() < c.natural) {
+                    continue;
+                }
                 if (ev.allowed(k) && !seen.containsKey(k.key())) {
                     children.add(entry(k, "child", g, seen));
                 }

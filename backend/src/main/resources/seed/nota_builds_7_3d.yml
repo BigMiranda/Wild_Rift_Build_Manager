@@ -78,9 +78,13 @@ utilidade:
 corrida:
   relatorio: corrida      # efetividade_7_3d.yml: atacantes que morrem
 
+# Rodada 22, Parte 2: ligados. Contra os campeões com presença na rota da build (a meta; sem meta, os que têm a rota no
+# seed), os mais presentes primeiro, até `maximo`; cada um com a build provável dele (a progressão natural) e a IA da
+# liga; o peso de cada duelo é a presença. Só na leitura completa (a bateria), não nas rápidas.
 duelos:
-  peso: 0
+  peso: 0.15
   duracao: 45
+  maximo: 4
 
 # Os minutos da nota robusta e o peso de cada um (decrescente: quem morre cedo não chega ao último item).
 minutos: [10, 15, 20, fim]

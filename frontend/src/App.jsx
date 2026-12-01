@@ -27,6 +27,7 @@ import LiveGame from './pages/LiveGame.jsx';
 import Campaigns from './pages/Campaigns.jsx';
 import KitsReview from './pages/KitsReview.jsx';
 import Learned from './pages/Learned.jsx';
+import RealCases from './pages/RealCases.jsx';
 import Guides from './pages/Guides.jsx';
 import Ranking from './pages/Ranking.jsx';
 import Effectiveness from './pages/Effectiveness.jsx';
@@ -231,6 +232,7 @@ function Shell({ meta, items, reload, error, settingsBox }) {
       {pane('relatorios/analise', () => main(<><Analysis /><PassivesSection /></>))}
       {pane('relatorios/campeao', () => main(<ChampionReport />))}
       {pane('relatorios/efetividade', () => main(<EffectivenessSection />))}
+      {pane('relatorios/casos-reais', () => main(<RealCases />))}
       {pane('relatorios/relevancia', () => main(<RelevanceSection />))}
       {pane('relatorios/ouro', () => main(<EffectiveGoldSection />))}
       {pane('relatorios/ranking', () => <Ranking items={items} />)}

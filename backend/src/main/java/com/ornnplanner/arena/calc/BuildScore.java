@@ -151,6 +151,14 @@ public class BuildScore {
         return rules;
     }
 
+    /** Rodada 22: the real cases (the lane opponents of the duels); absent in hand-built scorers. */
+    private org.springframework.beans.factory.ObjectProvider<com.ornnplanner.arena.purpose.RealCaseService> cases;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    void setCases(org.springframework.beans.factory.ObjectProvider<com.ornnplanner.arena.purpose.RealCaseService> cases) {
+        this.cases = cases;
+    }
+
     // ------------------------------------------------------------------ weights
 
     /** The champion's main class (the first of its official ones, or the suggested one); Especialista when unknown. */
@@ -463,12 +471,50 @@ public class BuildScore {
         return o == null || o.limit <= 0 || l.size() <= o.limit ? l : new ArrayList<>(l.subList(0, o.limit));
     }
 
-    /** x1 against the representatives of each class (sheets A or B) with a saved build, at the same minute. */
+    /**
+     * x1 at the same minute. Rodada 22: against everyone with presence in the build's lane (the meta's, the most present
+     * first, up to {@code duelos.maximo}), each with its likely build (the natural progression) and the league's AI,
+     * weighted by presence; without the real cases, as before, the representatives of each class (sheets A or B) with a
+     * saved build.
+     */
     @SuppressWarnings("unchecked")
     private void duels(BuildRepository.Build build, double minute, Score s) {
         Map<String, Object> cfg = (Map<String, Object>) rules.getOrDefault("duelos", Map.of());
         double duration = num(cfg.get("duracao"), 45);
-        for (BuildRepository.Build rival : representatives(championOf(build))) {
+        com.ornnplanner.arena.purpose.RealCaseService rc = cases == null ? null : cases.getIfAvailable();
+        String champion = championOf(build);
+        if (rc != null && champion != null) {
+            Map<String, Double> opponents = rc.laneOpponents(champion, null, (int) num(cfg.get("maximo"), 6));
+            if (!opponents.isEmpty()) {
+                long sample = 1;
+                for (Map.Entry<String, Double> o : opponents.entrySet()) {
+                    ArenaModel.Slot me = slot(build, minute, 0);
+                    me.brain = com.ornnplanner.arena.BrainDefaults.of("descoberta");
+                    ArenaModel.Slot them = rc.opponentSlot(o.getKey(), champion, minute, sample++, me.brain);
+                    ArenaModel.Scenario sc = new ArenaModel.Scenario();
+                    sc.fighters = List.of(me, them);
+                    List<Arena.Input> in = arena.prepareSlots(sc);
+                    Arena.Input a = in.get(0).copy();
+                    Arena.Input b = in.get(1).copy();
+                    a.x = 4600;
+                    a.y = 0;
+                    b.x = 5400;
+                    b.y = 0;
+                    ArenaModel.Result res = arena.runPlain(List.of(a, b), duration);
+                    ArenaModel.FighterStats us = res.fighters.get(0);
+                    ArenaModel.FighterStats other = res.fighters.get(1);
+                    Reading r = new Reading();
+                    r.part = DUELS;
+                    r.key = "x1:" + o.getKey();
+                    r.name = String.format(java.util.Locale.ROOT, "x1 %s (presença %.0f%% na rota)", o.getKey(), 100 * o.getValue());
+                    r.weight = o.getValue();
+                    r.points = 100 * (Math.max(0, us.health) / Math.max(1, us.maxHealth) - Math.max(0, other.health) / Math.max(1, other.maxHealth));
+                    s.readings.add(r);
+                }
+                return;
+            }
+        }
+        for (BuildRepository.Build rival : representatives(champion)) {
             ArenaModel.Slot me = slot(build, minute, 0);
             ArenaModel.Slot them = slot(rival, minute, 1);
             ArenaModel.Scenario sc = new ArenaModel.Scenario();
