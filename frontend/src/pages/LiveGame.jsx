@@ -15,6 +15,7 @@ import {
 import LivePanels from '../components/LivePanels.jsx';
 import LiveGuidePanel from '../components/LiveGuidePanel.jsx';
 import LiveMapPanel from '../components/LiveMapPanel.jsx';
+import LiveSituationPanel from '../components/LiveSituationPanel.jsx';
 import VoiceBar from '../components/VoiceBar.jsx';
 import PickLanes, { LikelyLane } from '../components/PickLanes.jsx';
 import DraftSteps from '../components/DraftSteps.jsx';
@@ -414,6 +415,7 @@ export default function LiveGame() {
           </div>
           {sel && <p className="live-sel small">{t('live.selected', { name: sel.champion })}</p>}
           <LiveMapPanel game={game} onChange={change} now={now} ally={ally} />
+          <LiveSituationPanel game={game} ally={ally} enemy={enemy} selected={selected} now={now} />
           <div className="live-teams">
             {team(ally)}
             {team(enemy)}

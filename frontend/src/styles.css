@@ -1963,3 +1963,8 @@ small.warn { color: var(--gold); }
 .lm-chip.active { outline: 2px solid var(--gold); }
 .lm-svg { width: min(560px, 100%); aspect-ratio: 1; touch-action: none; cursor: crosshair; }
 .lm-tools { margin-top: 6px; gap: 6px; }
+
+/* Rodada 23: as opções da situação */
+.sit-options li { margin-bottom: 6px; }
+.sit-options .good { color: #6fcf73; }
+.sit-options .bad { color: #e5534b; }

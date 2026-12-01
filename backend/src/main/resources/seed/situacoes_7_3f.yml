@@ -1,0 +1,44 @@
+# Rodada 23, Parte 2: "Qual a melhor forma de jogar agora?" (Draft e partida, etapa Partida). O app avalia as opções do
+# aliado escolhido e ordena pelo valor para o TIME em ouro equivalente, não só por não morrer. Tudo EST (a conferir).
+#
+# As opções de luta são a Arena com o mapa a partir das posições, da Vida, dos itens, dos níveis e das recargas
+# informados; cada uma é a IA do campeão (cérebro auto) com o estilo pedido na entrada (Rodada 21: agressivo, fugir,
+# enrolar, farmar). Nada de regra nova por opção: o estilo é a única diferença. As outras duas são contas.
+patch: "7.3f"
+fonte: "EST: rascunho da Rodada 23 (docs/rodada-23.md); valores meus, a conferir pelo usuário"
+
+# Quem entra na luta local: os campeões a até este raio do aliado (unidades do mapa).
+raio: 2600
+sementes: 3
+# Sem posição informada: o aliado fica no meio do mapa e os outros ficam fora (a confiança cai).
+
+opcoes:
+  lutar:          {estilo: agressivo, duracao: 15, nome: lutar, nome_en: fight}
+  fugir:          {estilo: fugir, duracao: 12, nome: fugir já, nome_en: run now}
+  enrolar:        {estilo: enrolar, duracao: 15, nome: enrolar, nome_en: stall}
+  farmar:         {estilo: farmar, duracao: 12, nome: farmar a onda e sair, nome_en: farm the wave and leave}
+  morrer_rapido:  {calculo: renascer, nome: morrer rápido, nome_en: die fast}
+  morrer_torre:   {calculo: abate_negado, nome: morrer para a torre ou para tropas, nome_en: die to the tower or minions}
+
+# O valor em ouro equivalente
+valor:
+  # ouro de um abate (objetivos_7_3d.yml › ouro.abate: 225, 150, 100...) mais a recompensa por série: +60 por abate
+  # seguido além de 2, até +500 (EST; sem a recompensa visível, estimada pelo KDA)
+  abate_base: 300
+  recompensa_por_abate_seguido: 60
+  recompensa_max: 500
+  # cada segundo morto custa o que o time deixa de ganhar com um a menos (EST: ~1/5 do ouro por minuto do time)
+  segundo_morto: 2.5
+  # cada inimigo preso perto de si por 1 s vale isso para o time em outro lado (objetivo, torre ou onda)
+  inimigo_preso_por_s: 6
+  # uma onda de tropas pega antes de recuar
+  onda: 180
+  # o próximo objetivo em ouro para o time (o valor de estar vivo quando ele nasce)
+  objetivos: {dragao: 600, arauto: 500, barao: 1500}
+  # "morrer rápido" só é opção quando a morte é provável (a chance de morrer lutando e fugindo)
+  morte_provavel: 0.6
+  # renascer: macro_7_3d.yml › renascer_base + renascer_por_nivel x nível
+
+# Confiança: baixa quando uma ficha envolvida é de qualidade C ou D (geometria EST) ou falta informação (posição, itens).
+confianca:
+  fichas_baixas: [C, D]
