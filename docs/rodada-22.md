@@ -356,3 +356,63 @@ Yone); a seção passa a ler só esses.
 
 🎯 O relatório roda pelo teste opcional `GuideReportTest` (`-Dguide.report=data/ornn-planner.db -Dguide.build=56
 -Dguide.budget=padrao`). Ele escreve `target/relatorio-guia.md` e `.json` numa cópia do banco.
+
+## Parte 6 — Caso do usuário: o Ornn do print ✅
+
+`UserCaseService` lê o caso (`docs/casos/caso-ornn-21min-akshan.yml`).
+
+**Os campeões marcados `?` ou "provável" ainda não foram confirmados pelo usuário.** O caso rodou com os prováveis
+(Viktor, Ezreal, Milio, Zyra, Hwei) e, nos `?`, com um campeão da classe da dica (tanque, mago) ou do dano dos itens,
+o mais presente na meta. O teste roda sem a meta, para dar o mesmo resultado em qualquer máquina, e sem ela a escolha
+caiu na ordem dos nomes: Akali (o "?" de Eclipse, Youmuu e Dança da Morte), Alistar (o tanque) e Ahri (o mago de
+explosão, MVP). **Falta confirmar os 8.**
+
+**As medidas pelo propósito "linha de frente que inicia":**
+- **1 x 2:** o Ornn contra as duas maiores ameaças do print juntas (as de mais ouro: o Akshan e o mago de explosão),
+  20 s; quanto vive;
+- **5 x 5:** os dez com os itens do print, 30 s; quantos o Ornn segura por perto, se inicia, e se o time aliado vence;
+- **aos 25 min**, com os inimigos na progressão provável a partir dos itens do print.
+
+Cada medida em 3 sementes. A nota junta vivo (35%), vitória (25%), segura (20%) e inicia (20%).
+
+**Os candidatos:**
+- a build real;
+- a hipótese do usuário;
+- as 2 melhores da busca nos 3 espaços livres: 3 botas x 28 pares dos itens que mais servem ao propósito, 168 lutas de
+  triagem.
+
+| candidato | bota e 2 últimos | nota | vivo 1 x 2 (s) | segura | vitória 5 x 5 | vitória aos 25 |
+|---|---|---|---|---|---|---|
+| busca 2 | Passos de Mercúrio, Presságio de Randuin, Armadura de Espinhos | 70 | 18,9 | 1,24 | 100% | 100% |
+| busca 1 | Passos de Mercúrio, Manto da Aurora, Armadura de Espinhos | 70 | 19,0 | 1,21 | 100% | 100% |
+| **hipótese do usuário** | Esmagadores Acorrentados, Duplaguarda de Amaranto, Manto da Aurora | **68** | 18,6 | 0,97 | 100% | 100% |
+| build real | Passos de Mercúrio, Força da Natureza, Gema Ardente | 33 | 8,7 | 0,49 | 33% | 67% |
+
+84 lutas na medida final + 168 na triagem, 47 s.
+
+**O porquê, troca a troca** (cada item da hipótese no lugar do item real, o resto igual):
+- **Duplaguarda de Amaranto no lugar da Força da Natureza:** +4,3 s vivo contra o Akshan e a Ahri juntos, +67 pp de
+  vitória no 5 x 5, +0,6 inimigo seguro. **É a troca que mais pesa**, e confirma o que o usuário disse: faltou Armadura
+  contra o Akshan de Lorde Dominik.
+- **Manto da Aurora no lugar da Gema Ardente:** +3,5 s vivo, −17 pp de vitória.
+- **Esmagadores Acorrentados no lugar dos Passos de Mercúrio:** nada mudou (0,0 s; 0 pp).
+
+**A primeira compra** dos três (pelo ouro do Ornn no print): Passos de Mercúrio. É a bota da busca, que ela já tinha.
+
+**A hipótese perde para a busca?** Só por 2 pontos (vivo +0,3 s, segura +0,3), dentro do ruído de 3 sementes. A
+confiança é **baixa**: 8 campeões a confirmar, e "inicia" ficou 0% para todos (a IA de luta não abriu nenhum 5 x 5 com
+o Ornn).
+
+**A leitura:** a hipótese do usuário e as da busca empatam, e todas vencem a build real com folga. O que decide é sair
+da Força da Natureza: a Duplaguarda (do usuário) ou o Presságio de Randuin com a Armadura de Espinhos (da busca), todos
+com Armadura.
+
+**Ramo sugerido para a guia do Ornn:** "3 ou mais inimigos com dano mágico" e "inimigos com dano por % da Vida" → a
+melhor do caso, reconectando ao núcleo nos 3 itens fixos (`Report.branch`). Não foi gravado como guia: o usuário decide
+depois de confirmar os campeões.
+
+🎯 `UserCaseTest`:
+- **o caso vira teste fixo:** com 2 sementes, sem busca e sem a meta, a ordem dos candidatos (build real x hipótese) é
+  gravada em `src/test/resources/casos/caso-ornn-akshan-ordem.txt`. Se mudar, o teste mostra as medidas para revisar;
+  `-Dcase.write=true` regrava, dizendo por quê;
+- **o caso inteiro, com a busca e os 25 min, é opcional** (`-Dcase.report=true`) e escreve `target/caso-ornn.md`.
