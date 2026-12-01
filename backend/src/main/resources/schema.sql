@@ -496,3 +496,18 @@ CREATE TABLE IF NOT EXISTS aprendizado_historico (
     chave       TEXT NOT NULL,
     valor       TEXT NOT NULL                     -- JSON: the correlation by lane, the validation errors...
 );
+
+-- Version 35 (Rodada 22): the real cases' fights (a build x a case), kept by patch. The key holds the build (items,
+-- runes, spells, pace), the case, the purpose's victory weights and the items set aside; the cache's rules version goes
+-- up when the fights change (RealCaseService.CACHE_RULES).
+CREATE TABLE IF NOT EXISTS caso_real_luta (
+    patch       TEXT NOT NULL,
+    chave       TEXT NOT NULL,
+    score       REAL NOT NULL,
+    parts       TEXT,
+    measures    TEXT,
+    advantage   REAL,
+    survived    INTEGER,
+    created_at  TEXT NOT NULL,
+    PRIMARY KEY (patch, chave)
+);

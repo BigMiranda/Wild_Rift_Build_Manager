@@ -172,7 +172,7 @@ public class GuideAssemblyService {
             BuildRepository.Build b = guides.withOrderPublic(base, cands.get(c).order);
             b.name = cands.get(c).label;
             final int done0 = j.done;
-            RealCaseService.Report rep = cases.measure(k -> b, b, null, lane, budget, r.semente, presence,
+            RealCaseService.Report rep = cases.measure(k -> b, b, null, lane, budget, r.semente, presence, null,
                     (d, t) -> j.done = done0 + d, () -> j.stop);
             for (RealCaseService.Cell cell : rep.cells) {
                 Integer at = index.get(cell.kase.key());

@@ -91,8 +91,12 @@ public class RealCaseService {
         public volatile boolean stop;
     }
 
+    /** Goes up when the fights change (the cache of caso_real_luta is then stale). */
+    public static final int CACHE_RULES = 1;
+
     private final Map<String, Object> seed;
     private final MetaStats meta;
+    private org.springframework.jdbc.core.JdbcTemplate jdbc;
     private final ChampionProfiles profiles;
     private final LeagueService league;
     private final ArenaService arena;
@@ -121,6 +125,21 @@ public class RealCaseService {
 
     public Map<String, Object> seed() {
         return seed;
+    }
+
+    /** Rodada 22, part 7: the fights' cache (absent in hand-built services). */
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void setJdbc(org.springframework.jdbc.core.JdbcTemplate jdbc) {
+        this.jdbc = jdbc;
+    }
+
+    /** Forgets the cached fights (after a change in the Arena, the sheets or the AIs). */
+    public int clearCache() {
+        return jdbc == null ? 0 : jdbc.update("DELETE FROM caso_real_luta");
+    }
+
+    private String patch() {
+        return String.valueOf(seed.getOrDefault("patch", "7.3f"));
     }
 
     public PurposeService purposes() {
@@ -261,7 +280,7 @@ public class RealCaseService {
     /** The same with a budget given (the tests', the guide's matrix). */
     public Report measure(BuildRepository.Build build, String purpose, String lane, RealCaseModel.Budget budget, long seed,
                           Progress progress, BooleanSupplier stop) {
-        return measure(k -> build, build, purpose, lane, budget, seed, null, progress, stop);
+        return measure(k -> build, build, purpose, lane, budget, seed, null, null, progress, stop);
     }
 
     /**
@@ -271,7 +290,7 @@ public class RealCaseService {
      */
     public Report measure(java.util.function.Function<RealCaseModel.Case, BuildRepository.Build> builds, BuildRepository.Build reference,
                           String purpose, String lane, RealCaseModel.Budget budget, long seed, Map<String, Map<String, Double>> presence,
-                          Progress progress, BooleanSupplier stop) {
+                          java.util.Set<Long> exclude, Progress progress, BooleanSupplier stop) {
         BuildRepository.Build build = reference;
         long t0 = System.nanoTime();
         String champion = purposes.championOf(build.unitCode);
@@ -314,7 +333,7 @@ public class RealCaseService {
                     return;
                 }
                 BuildRepository.Build b = builds.apply(cases.get(idx));
-                out[idx] = fight(b, champion, rep.lane, cases.get(idx), vict);
+                out[idx] = cached(b, champion, rep.lane, cases.get(idx), vict, exclude);
                 out[idx].build = b.name;
                 int d = done.incrementAndGet();
                 if (progress != null) {
@@ -370,9 +389,77 @@ public class RealCaseService {
         rep.worst = new ArrayList<>(sorted.subList(0, Math.min(5, sorted.size())));
     }
 
+    /** A case's fight from the cache, or fought and kept. */
+    Cell cached(BuildRepository.Build build, String champion, String lane, RealCaseModel.Case k, Map<String, Double> victory,
+                java.util.Set<Long> exclude) {
+        String key = null;
+        if (jdbc != null) {
+            try {
+                Map<String, Object> fp = new LinkedHashMap<>();
+                List<Object> steps = new ArrayList<>();
+                build.steps.forEach(st -> steps.add(List.of(String.valueOf(st.itemId), st.sell(), st.includeConditional)));
+                fp.put("v", CACHE_RULES);
+                fp.put("c", champion);
+                fp.put("l", lane);
+                fp.put("k", k.key());
+                fp.put("s", k.sample);
+                fp.put("steps", steps);
+                fp.put("r", build.runePage);
+                fp.put("sp", build.spells);
+                fp.put("g", build.goldPerMin);
+                fp.put("x", build.xpPerMin);
+                fp.put("o", build.objectives);
+                fp.put("w", new java.util.TreeMap<>(victory));
+                fp.put("e", exclude == null ? List.of() : new java.util.TreeSet<>(exclude));
+                fp.put("esc", seed.get("escalas"));
+                fp.put("d", seed.get("duracao"));
+                key = sha(JSON.writeValueAsString(fp));
+                List<Map<String, Object>> rows = jdbc.queryForList("SELECT * FROM caso_real_luta WHERE patch = ? AND chave = ?", patch(), key);
+                if (!rows.isEmpty()) {
+                    Map<String, Object> row = rows.get(0);
+                    Cell c = new Cell();
+                    c.kase = k;
+                    c.score = ((Number) row.get("score")).doubleValue();
+                    c.parts = JSON.readValue(String.valueOf(row.get("parts")), new com.fasterxml.jackson.core.type.TypeReference<LinkedHashMap<String, Double>>() { });
+                    c.measures = JSON.readValue(String.valueOf(row.get("measures")), new com.fasterxml.jackson.core.type.TypeReference<LinkedHashMap<String, Double>>() { });
+                    c.advantage = row.get("advantage") == null ? 0 : ((Number) row.get("advantage")).doubleValue();
+                    c.survived = row.get("survived") != null && ((Number) row.get("survived")).intValue() == 1;
+                    return c;
+                }
+            } catch (Exception e) {
+                key = null;
+            }
+        }
+        Cell c = fight(build, champion, lane, k, victory, exclude);
+        if (key != null && c.error == null) {
+            try {
+                jdbc.update("INSERT OR REPLACE INTO caso_real_luta (patch, chave, score, parts, measures, advantage, survived, created_at)"
+                        + " VALUES (?, ?, ?, ?, ?, ?, ?, ?)", patch(), key, c.score, JSON.writeValueAsString(c.parts),
+                        JSON.writeValueAsString(c.measures), c.advantage, c.survived ? 1 : 0, java.time.Instant.now().toString());
+            } catch (Exception e) {
+                // the cache is only a shortcut
+            }
+        }
+        return c;
+    }
+
+    static String sha(String s) {
+        try {
+            byte[] d = java.security.MessageDigest.getInstance("SHA-256").digest(s.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            StringBuilder sb = new StringBuilder();
+            for (byte b : d) {
+                sb.append(String.format("%02x", b));
+            }
+            return sb.toString();
+        } catch (java.security.NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
     /** One case fought: the scenario of the league's bout with the build in the player's slot. */
     @SuppressWarnings("unchecked")
-    Cell fight(BuildRepository.Build build, String champion, String lane, RealCaseModel.Case k, Map<String, Double> victory) {
+    Cell fight(BuildRepository.Build build, String champion, String lane, RealCaseModel.Case k, Map<String, Double> victory,
+               java.util.Set<Long> exclude) {
         Cell c = new Cell();
         c.kase = k;
         try {
@@ -407,6 +494,7 @@ public class RealCaseService {
             ArenaModel.Slot me = sc.fighters.get(0);
             me.build = paced(build, k.pace);
             me.holdItems = null;
+            me.excludeItems = exclude == null || exclude.isEmpty() ? null : new java.util.LinkedHashSet<>(exclude);
             me.minute = k.minute;
             me.brain = brain;
             if ("equipe".equals(k.type)) {

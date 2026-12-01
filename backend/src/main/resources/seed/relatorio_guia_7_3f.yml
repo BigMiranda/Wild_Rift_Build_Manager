@@ -1,0 +1,47 @@
+# Rodada 22, Partes 5 e 7: o relatório de uma guia, nas seções do relatório do usuário (docs/relatorio-usuario-ornn.md),
+# e o teste em massa (a nota da guia). Cada frase vem de um modelo abaixo com o número e a fonte da medida; nada de
+# texto inventado. {fonte} = "casos reais: N lutas, orçamento X".
+patch: "7.3f"
+fonte: "EST: rascunho da Rodada 22"
+
+# O que a guia precisa cobrir (Pontos fracos de itens): o primeiro item do caminho principal que dá cada coisa.
+#   efeito       um tipo de efeito de combate do item (combate_7_3f.yml)
+#   bota_status  uma bota com este status
+#   status       um item com este status (o primeiro com pelo menos `minimo`)
+cobertura:
+  - {chave: corte_de_cura, nome: corte de cura, efeito: feridas}
+  - {chave: bota_de_armadura, nome: bota de Armadura, bota_status: Armor}
+  - {chave: bota_de_rm, nome: bota de Resistência Mágica, bota_status: Magic Resistance}
+  - {chave: anti_escudo, nome: anti-escudo, efeito: corta_escudo}
+  - {chave: menos_velocidade_de_ataque, nome: redução da Velocidade de Ataque inimiga, efeito: reduz_vel_ataque}
+
+# Constância: passivas de itens e runas com recarga a partir disto (s) entram; os itens são medidos com e sem.
+recarga_longa: 20
+# A constância mede só estes tipos de luta (as que dependem das passivas prontas).
+constancia_tipos: [equipe, dupla]
+
+# Teste em massa (Parte 7)
+massa:
+  # uma célula do núcleo abaixo desta nota (0 a 100) e sem ramo que a cubra = "falta um ramo aqui"
+  falta_ramo_abaixo: 40
+  # o grupo de células sem ramo precisa de ao menos tantas para virar sugestão
+  minimo_celulas: 2
+  # os minutos-chave e os orçamentos do teste em massa (os de casos_reais_7_3f.yml, com estes minutos)
+  minutos: [8, 14, 20, 26]
+
+# Os modelos (pt-BR). Os {nomes} vêm das medidas.
+modelos:
+  como_jogar: "{proposito}. Nas lutas de equipe: inicia {inicia}% das vezes, segura em média {segura} inimigos por perto, fica vivo {vivo}% da luta e usa a ultimate a cada {ult} s."
+  matchup_bom: "Bom contra {campeao}: nota {nota} (média {media}); {medida} {valor} contra {valor_medio} na média."
+  matchup_ruim: "Ruim contra {campeao}: nota {nota} (média {media}); {medida} {valor} contra {valor_medio} na média."
+  mecanica_ruim: "Ruim contra quem tem {mecanica}: nota {nota} em {n} casos, contra {media} nos outros."
+  falta_item: "Sem {coisa} {quando}."
+  tem_item: "{coisa}: {item}, o {posicao}º item."
+  constancia_item: "Depende de {fonte_passiva} (recarga de {recarga} s): com ela a nota é {com}, sem ela {sem} ({delta} pontos)."
+  constancia_runa: "Depende de {fonte_passiva} (recarga de {recarga} s); a runa não é medida sem ela."
+  constancia_nada: "Nenhuma passiva de recarga longa no caminho principal: o poder não oscila com elas."
+  ritmo: "Atrás {atras}, padrão {padrao}, à frente {frente}: {leitura}."
+  ritmo_cai: "cai {queda} pontos atrás"
+  ritmo_estavel: "quase não depende de ritmo"
+  split: "Contra duelistas de rota lateral: nota {nota} em {n} casos (média {media})."
+  split_nenhum: "Nenhum caso com duelista de rota lateral neste orçamento."

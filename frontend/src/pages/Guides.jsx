@@ -11,6 +11,7 @@ import Help from '../components/Help.jsx';
 import GuideFlow from '../components/GuideFlow.jsx';
 import GuideCore from '../components/GuideCore.jsx';
 import GuideAssemblyPanel, { ASSEMBLED_KEY } from '../components/GuideAssemblyPanel.jsx';
+import GuideMeasurePanel from '../components/GuideMeasurePanel.jsx';
 
 const COND_TYPES = ['inimigos_dano', 'inimigos_classe', 'inimigos_subclasse', 'inimigos_arquetipo', 'inimigos_mecanica', 'adversario_rota', 'adversario_subclasse', 'adversario_mecanica', 'ouro', 'minuto', 'item_adversario', 'estilo', 'rota'];
 /** Rodada 22: the mechanics a composition is read by (the counter-mechanics seed and the profile). */
@@ -352,6 +353,8 @@ export default function Guides() {
               )}
               <small className="muted">{t('guide.shopHint')}</small>
             </div>
+            <h4>{t('gm.title')} <Help text={t('gm.help')} /></h4>
+            <GuideMeasurePanel guide={guide} draft={draft} guides={list} builds={builds.filter((b) => b.unitCode === unit)} />
             <h4>{t('guide.evaluate')} <Help text={t('guide.evaluateHelp')} /></h4>
             <button disabled={busy || !guide.nodes.length} onClick={evaluate}>{busy ? t('compare.calculating') : t('guide.evaluate')}</button>
             {evaluation && (

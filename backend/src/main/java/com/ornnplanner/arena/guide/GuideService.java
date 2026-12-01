@@ -198,8 +198,8 @@ public class GuideService {
 
     /**
      * A champion's mechanics as the guide's conditions read them: the counter-mechanics' vulnerabilities and punishments
-     * of it (cura, escudos, dano_pct_vida, item_feridas...), linha_de_frente (a tank) and split (a fighter or skirmisher
-     * of the Baron lane). No name.
+     * of it (cura, escudos, dano_pct_vida, item_feridas...), linha_de_frente (a tank) and split (a skirmisher of the
+     * Baron lane). No name.
      */
     public List<String> mechanics(String champion) {
         List<String> out = new ArrayList<>();
@@ -223,7 +223,9 @@ public class GuideService {
             if (p.mainClasses.contains("Tanque")) {
                 out.add("linha_de_frente");
             }
-            if (p.lanes.contains("Barão") && (p.mainClasses.contains("Lutador") || p.subclasses.contains("Escaramuçador"))) {
+            // split: a skirmisher of the Baron lane (the duelists that win 1 x 1 and push alone; the first reading, any
+            // fighter of the lane, marked every Baron opponent)
+            if (p.lanes.contains("Barão") && p.subclasses.contains("Escaramuçador")) {
                 out.add("split");
             }
         }
@@ -287,7 +289,7 @@ public class GuideService {
      * The items a decision buys: its item, or (Rodada 22) the items of the build it calls that are not bought yet, in
      * that build's order.
      */
-    List<Long> itemsOf(Guide.Node n, List<Long> already) {
+    public List<Long> itemsOf(Guide.Node n, List<Long> already) {
         if ("build".equals(n.decision) && n.buildId != null) {
             List<Long> out = new ArrayList<>();
             builds.findBuild(n.buildId).ifPresent(b -> b.steps.forEach(st -> {

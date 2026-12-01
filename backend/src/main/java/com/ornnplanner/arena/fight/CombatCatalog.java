@@ -87,4 +87,9 @@ public class CombatCatalog {
     public Map<String, List<Map<String, Object>>> items() {
         return items;
     }
+
+    /** Rodada 22: every trigger ("Item|Effect", rune or champion effect name), for the guide report's constancy. */
+    public Map<String, Map<String, Object>> triggers() {
+        return triggers;
+    }
 }

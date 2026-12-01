@@ -287,3 +287,72 @@ O painel "Montar uma guia pelos casos reais" (`GuideAssemblyPanel`) está em tr�
 - sem ganho de 3 pontos, nenhum ramo.
 
 `GuideGraphTest` continua (a normalização com o começo comum não muda leitura).
+
+## Parte 5 — O relatório da guia ✅
+
+**A guia medida nos casos reais** (`GuideMeasureService.matrix`):
+- cada caso lê o ramo dele, como a partida leria (o contexto do caso: os inimigos, o adversário de rota, a rota, o
+  minuto). A build daquele caminho luta;
+- o núcleo também luta em todos os casos (a cobertura, Parte 7).
+
+**O cache das lutas** (tabela nova `caso_real_luta`, schema **v35**, fora da exportação pública):
+- **a chave:** a build (itens, runas, feitiços, ritmo, objetivos), o caso, os pesos do propósito, os itens deixados de
+  lado e as escalas;
+- **por patch;**
+- `CACHE_RULES` sobe quando as lutas mudam. `DELETE /api/guias/cache` limpa.
+
+O núcleo nos casos do próprio núcleo e as rodadas repetidas saem do cache.
+
+**O relatório** (`GuideMeasureService.report`, modelos em `relatorio_guia_7_3f.yml`). Cada frase traz o número e a
+fonte ("casos reais: N lutas, orçamento X"):
+- **Propósito e como jogar:** nas lutas de equipe, quantas vezes inicia, quantos segura por perto, quanto fica vivo, a
+  cada quantos segundos usa a ultimate.
+- **Matchups bons e ruins:**
+  - os 3 melhores e os 3 piores adversários, cada um com a medida que mais se afasta da média da guia;
+  - as mecânicas do adversário em que a nota cai 5 ou mais pontos.
+- **Pontos fracos de itens:** o primeiro item do núcleo que dá cada cobertura do seed (corte de cura, bota de
+  Armadura, bota de RM, anti-escudo, redução da Velocidade de Ataque inimiga), ou "sem".
+- **Constância:**
+  - as passivas de itens com recarga a partir de 20 s são medidas com e sem o item, nas lutas de equipe e 2 x 2
+    (`Slot.excludeItems`);
+  - as runas com recarga longa aparecem, mas não são medidas sem elas (o `excludeItems` é só de itens).
+- **Depende de ritmo:** atrás, padrão e à frente.
+- **Contra split:** a nota contra escaramuçadores do Barão.
+
+Na tela: Build › Guias › "A guia nos casos reais" (`GuideMeasurePanel`): Relatório, Teste em massa e Comparar. Uma
+build salva também pode ser lida como guia, com só o núcleo. API: `POST /api/guias/relatorio`, `/nota`, `/comparar`,
+`GET /api/guias/medida/{id}`.
+
+### O relatório gerado x o do usuário (Ornn, "Senninha IA v2")
+
+A "melhor build da IA" do relatório do usuário é a **Senninha IA v2**. Pelo que o texto descreve: Ímpeto Gradual,
+Chamuscar, o Salva-Vidas do Manto da Meia-noite, a bota de armadura e o Coração Congelado só no fim. Lida como guia de
+núcleo só, no orçamento padrão: **432 lutas em 89 s, nota 69, P20 57.**
+
+Os 6 adversários mais presentes do Barão na meta: Aatrox, Sett, Darius, Mordekaiser, Gwen e Garen.
+
+| o usuário | o relatório gerado | bate? |
+|---|---|---|
+| "spammar iniciação com a Ult em TF", "segurar 4 players" | inicia 23% das lutas de equipe, segura 2,2 inimigos por perto em média, vive a luta inteira, ultimate a cada 20 s | em parte: segura e sobrevive, mas inicia pouco (a IA de luta decide quando entrar) |
+| "Ruim por não ter coração congelado, bota de armor ou corta cura mais cedo" | sem corte de cura; bota de Armadura no 4º item; Coração Congelado no 5º | **bate** |
+| "Difícil... cooldowns longos nas passivas... Ímpeto Gradual e Salva Vidas" | depende do Manto da Meia-noite (90 s): 69 com, 67 sem; depende do Ímpeto Gradual (21 s), não medido sem ele | **bate**. O Salva-Vidas pesa pouco aqui (2 pontos): nos casos o Ornn quase não cai abaixo de 30% |
+| "Quem faz Quebracascos e consegue te solar (Renekton, Sett)" ruins | Sett é o 2º **melhor** (73) | **não bate**. As builds prováveis dos adversários vêm da progressão, que quase não leva Quebracascos; e o duelo de rota de 40 s não mede o split da torre |
+| bons: "soladores com pouca pressão de torre (... Mordekaiser, Darius ...)" | Darius bom (71); Mordekaiser entre os ruins (67) | metade |
+| "vencedor de x1 como Fiora e Gwen... essa build não é tão ruim" | Gwen 66, abaixo da média, mas perto | bate de leve |
+| "não pode ficar atrás com essa build" | atrás 68, padrão 69, à frente 69: quase não depende de ritmo | **não bate**. O ritmo muda o ouro e a XP em 20% e 10%, e as lutas curtas dos casos não acumulam a desvantagem de uma partida |
+| "Ruim contra fast auto attackers feedados, como uma Jinx com Lulu" | fora: os casos são de rota (adversários do Barão); o "à frente" é da build, não do inimigo | não medido |
+
+**O que o relatório mostra que o texto não tinha:** pior contra quem tem "linha sem fuga" (62 contra 70: os tanques
+sem fuga, Garen e Mordekaiser, que nenhum dos dois consegue matar), e o 2 x 2 é o tipo de luta mais fraco (65).
+
+**Por que não bate em três pontos:**
+1. Os casos usam as builds prováveis da progressão, não as de quem "faz Quebracascos" de propósito.
+2. A fuga e o duelo são curtos (20 a 40 s): o split e o "ficar atrás" são da partida inteira.
+3. A IA de luta inicia pouco. Isso é medida da IA, não da build.
+
+**Uma correção desta parte:** "split" marcava todo lutador do Barão, e o relatório acima pôs os 432 casos em "contra
+split". Agora split é escaramuçador do Barão (Ambessa, Fiora, Gwen, Jax, K'Sante, Riven, Tryndamere, Viego, Yasuo e
+Yone); a seção passa a ler só esses.
+
+🎯 O relatório roda pelo teste opcional `GuideReportTest` (`-Dguide.report=data/ornn-planner.db -Dguide.build=56
+-Dguide.budget=padrao`). Ele escreve `target/relatorio-guia.md` e `.json` numa cópia do banco.
