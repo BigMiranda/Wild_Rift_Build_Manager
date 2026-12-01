@@ -68,3 +68,52 @@ itens.
 
 Uma correção no caminho: uma luta de menos de 1 s (o aliado com pouca Vida cai na hora) não gera as linhas de medida
 da Arena. A morte e os abates passaram a vir do resultado da luta.
+
+## Parte 3 — Leitura das prints e das partidas coletadas ✅ (o essencial; o resto fica em recortes)
+
+**O leitor** (`tools/leitor/ler_print.py`, numpy + Pillow; o OpenCV não está nesta máquina):
+- lê uma pasta coletada pelo manifesto (`ler <pasta>`, ou `ler-tudo` para as que ainda não têm `dados.json`);
+- grava o **registro compacto** `dados.json` ao lado das prints (leitor, versão, data, avisos).
+
+**Números por modelos de dígito, não OCR genérico:**
+- cada célula é cortada nas regiões fixas de `tools/coletor/telas.yml` e binarizada (texto claro no painel escuro);
+- os glifos são separados por colunas e cada um é comparado com os modelos de `glifos.json` (14 caracteres: dígitos,
+  ponto, vírgula, %, k);
+- os modelos saem das próprias prints com um gabarito escrito à mão: `treinar <pasta> casos/gabarito-treino.json`, as
+  visões Geral e Equipe da partida de 30/11 23:51 e o rótulo do gráfico.
+
+**Regras do próprio formato** (corrigiram os erros do primeiro treino, que acertava 54%):
+- o espaço entre palavras é proporcional à altura da linha (o "1" estreito deixa vão);
+- separador seguido de 3 dígitos é o ponto de milhar, de 1 ou 2 é a vírgula decimal;
+- um glifo que começa na metade de baixo da linha é sempre separador;
+- nada vem depois do "%", e o "%" partido em dois é juntado.
+
+**Taxa de acerto** (texto inteiro da célula):
+
+| conjunto | acertos |
+|---|---|
+| **visões que o leitor nunca viu** (Dano causado e Ouro) | **100 de 100** |
+| as visões do treino | 99 de 100 |
+
+A outra partida coletada sai coerente (o ouro do jogador, 16.269, bate com o histórico).
+
+**O que lê agora:**
+- **Dados:** as 7 visões, cada célula com o texto, o número, a % e a confiança, e o título da coluna;
+- **Gráficos de ouro e EXP:** a escala pelo rótulo do eixo (7,5k, 4,5k, 38,0k...) e os pontos minuto a minuto pela
+  posição (o de ouro da partida de 30/11: 0, 0, +1.000... +7.800 no fim).
+
+**Fica em recortes** (listados em `dados.json › recortes`, para uma próxima rodada ou para a pessoa):
+- o placar (KDA, feitiços, itens);
+- as dicas das barrinhas;
+- as abas Runa e Item.
+
+Elas têm o mesmo tipo de número, mas com posições que variam por linha; o caminho é o mesmo (regiões + glifos).
+
+**Nomes de jogadores:** não são lidos; ficam no recorte. **Campeões:** não são lidos (os retratos usam skins). A
+importação pede a confirmação na tela (Parte 4).
+
+🎯 `tools/leitor/test_ler_print.py` (`python -m unittest`), pulado sem `capturas/casos-leitor/`:
+- ≥ 98% nas visões que o leitor nunca viu;
+- ≥ 97% nas de treino;
+- o formato dos números;
+- o gráfico de ouro (20 pontos, começa perto de 0, termina em ~7,8k).
