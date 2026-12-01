@@ -511,3 +511,28 @@ CREATE TABLE IF NOT EXISTS caso_real_luta (
     created_at  TEXT NOT NULL,
     PRIMARY KEY (patch, chave)
 );
+
+-- Version 36 (Rodada 23): the matches imported from the end-of-match screens (collected by tools/coletor or sent as
+-- screenshots), read by tools/leitor and confirmed by the user (the champions, the result). The numbers of each player
+-- (the Dados views) are a JSON; the charts are in the match's. Never exported (other players' data).
+CREATE TABLE IF NOT EXISTS partida_importada (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    pasta       TEXT NOT NULL UNIQUE,
+    origem      TEXT,                             -- coletor | prints
+    coletado_em TEXT,
+    lido_em     TEXT,
+    resultado   TEXT,                             -- vitoria | derrota
+    meu_lado    TEXT,                             -- a (allies) | i
+    meu_indice  INTEGER,
+    graficos    TEXT,                             -- JSON
+    nota        TEXT,
+    created_at  TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS partida_importada_jogador (
+    partida_id  INTEGER NOT NULL,
+    lado        TEXT NOT NULL,                    -- a | i
+    n           INTEGER NOT NULL,                 -- 1..5, the order of the screens
+    campeao     TEXT,
+    medidas     TEXT,                             -- JSON: view -> column title -> {valor, pct}
+    PRIMARY KEY (partida_id, lado, n)
+);

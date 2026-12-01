@@ -277,6 +277,76 @@ def read_folder(folder, reader=None):
     return out
 
 
+# ------------------------------------------------------------------ uploaded screenshots
+
+REFS = os.path.join(ROOT, 'tools', 'coletor', 'referencias')
+SUBTITLE = (296, 66, 600, 96)   # under "ESTATÍSTICAS": Comparação de atributo | Runa | Item | Gráfico | Progresso
+
+
+def similar(img, ref_path, box):
+    if not os.path.exists(ref_path):
+        return 999.0
+    ref = Image.open(ref_path).convert('L')
+    sx, sy = img.size[0] / 2756, img.size[1] / 1268
+    part = img.crop((int(box[0] * sx), int(box[1] * sy), int(box[2] * sx), int(box[3] * sy))).convert('L').resize(ref.size)
+    return float(np.mean(np.abs(np.asarray(part, dtype=np.float32) - np.asarray(ref, dtype=np.float32))))
+
+
+def tab_refs(folder):
+    """The references of the Estatísticas tabs' subtitles, cut from a collected folder (once)."""
+    os.makedirs(REFS, exist_ok=True)
+    for tab, stem in (('dados', '10-dados-0'), ('runa', '20-runa'), ('item', '30-item'), ('grafico', '40-grafico')):
+        name = next((f for f in sorted(os.listdir(folder)) if f.startswith(stem)), None)
+        if name:
+            img = load(os.path.join(folder, name))
+            sx, sy = img.size[0] / 2756, img.size[1] / 1268
+            img.crop((int(SUBTITLE[0] * sx), int(SUBTITLE[1] * sy), int(SUBTITLE[2] * sx), int(SUBTITLE[3] * sy))).save(
+                os.path.join(REFS, 'aba-%s.png' % tab))
+    print('referências das abas salvas em', REFS)
+
+
+def identify(folder):
+    """Uploaded screenshots: which screen each one is (the scoreboard, a Dados view, Runa, Item, a chart), named and
+    listed in a manifesto.json as the collector would, so the same reading applies."""
+    sc = screens()
+    files = []
+    counts = {}
+    for name in sorted(os.listdir(folder)):
+        if not name.lower().endswith(('.png', '.jpg', '.jpeg', '.webp')) or name.startswith(('0', '1', '2', '3', '4')) and '-' in name[:4]:
+            continue
+        img = load(os.path.join(folder, name))
+        what = None
+        if similar(img, os.path.join(REFS, 'estatisticas.png'), sc['conferir']['estatisticas']) < 30:
+            tabs = {t: similar(img, os.path.join(REFS, 'aba-%s.png' % t), SUBTITLE) for t in ('dados', 'runa', 'item', 'grafico')}
+            tab = min(tabs, key=tabs.get)
+            if tab == 'dados':
+                views = {v: similar(img, os.path.join(REFS, 'visao-%s.png' % v), sc['estatisticas']['dados']['rotulo'])
+                         for v in sc['estatisticas']['dados']['visoes']}
+                v = min(views, key=views.get)
+                idx = list(sc['estatisticas']['dados']['visoes']).index(v)
+                what = ('10-dados-%d-%s' % (idx, v), 'Dados, visão ' + v)
+            elif tab == 'grafico':
+                n = counts.get('g', 0)
+                counts['g'] = n + 1
+                what = ('40-grafico-ouro' if n == 0 else '41-grafico-exp', 'gráfico (o primeiro enviado é lido como o de ouro)')
+            else:
+                n = counts.get(tab, 0) + 1
+                counts[tab] = n
+                what = ('%s-%s-a%d' % ('20' if tab == 'runa' else '30', tab, n), 'aba ' + tab)
+        elif similar(img, os.path.join(REFS, 'partida.png'), sc['conferir']['partida']) < 30:
+            what = ('01-placar', 'placar da partida')
+        if what is None:
+            files.append({'arquivo': name, 'mostra': 'tela não reconhecida'})
+            continue
+        ext = os.path.splitext(name)[1].lower()
+        target = what[0] + ext
+        os.replace(os.path.join(folder, name), os.path.join(folder, target))
+        files.append({'arquivo': target, 'mostra': what[1], 'enviada_como': name})
+    manifest = {'coletado_em': datetime.datetime.now().isoformat(timespec='seconds'), 'origem': 'prints enviadas', 'arquivos': files}
+    json.dump(manifest, open(os.path.join(folder, 'manifesto.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    return manifest
+
+
 # ------------------------------------------------------------------ training
 
 def train(folder, truth_path):
@@ -326,12 +396,22 @@ def main():
     r = sub.add_parser('ler')
     r.add_argument('pasta')
     sub.add_parser('ler-tudo')
+    i = sub.add_parser('identificar', help='prints enviadas: reconhece cada tela, escreve o manifesto e lê')
+    i.add_argument('pasta')
+    ra = sub.add_parser('referencias-abas', help='as referências das abas de Estatísticas, de uma pasta coletada')
+    ra.add_argument('pasta')
     t = sub.add_parser('treinar')
     t.add_argument('pasta')
     t.add_argument('gabarito')
     a = ap.parse_args()
     if a.cmd == 'treinar':
         train(a.pasta, a.gabarito)
+    elif a.cmd == 'referencias-abas':
+        tab_refs(a.pasta)
+    elif a.cmd == 'identificar':
+        m = identify(a.pasta)
+        out = read_folder(a.pasta)
+        print(json.dumps({'pasta': out['pasta'], 'telas': [f['mostra'] for f in m['arquivos']], 'avisos': out['avisos']}, ensure_ascii=False))
     elif a.cmd == 'ler':
         out = read_folder(a.pasta)
         print(json.dumps({'pasta': out['pasta'], 'avisos': out['avisos'], 'visoes': list(out['dados'])}, ensure_ascii=False))

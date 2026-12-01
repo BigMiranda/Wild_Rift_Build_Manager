@@ -19,7 +19,7 @@ import java.util.List;
 public class SchemaManager {
 
     private static final Logger log = LoggerFactory.getLogger(SchemaManager.class);
-    static final int VERSION = 35;
+    static final int VERSION = 36;
 
     private final JdbcTemplate jdbc;
     private final DataSource dataSource;
@@ -179,6 +179,8 @@ public class SchemaManager {
         // (what the system learned, and its calibration over time) are new tables, created by schema.sql
         // v35 (Rodada 22): caso_real_luta (the real cases' fights, kept by patch: changing a guide's branch redoes only
         // the cases that branch is chosen in) is a new table, created by schema.sql
+        // v36 (Rodada 23): partida_importada and partida_importada_jogador (the end-of-match screens read and confirmed)
+        // are new tables, created by schema.sql
         // v16 / v17 / v18 / v24 / v25: arena_combo, arena_dummy, arena_guideline, ai_result, meta_build and build_discovery are new tables, created by schema.sql
         new ResourceDatabasePopulator(new ClassPathResource("schema.sql")).execute(dataSource);
         if (version < VERSION) {

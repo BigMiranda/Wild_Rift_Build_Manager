@@ -57,7 +57,8 @@ public class PublicExporter {
 
     /** Tables the public version never reads: dropped. */
     static final List<String> DROPPED = List.of("arena_dummy", "arena_guideline", "macro_policy", "atlas_run",
-            "live_game", "draft_apelido", "draft_tabelas", "amostra_luta", "amostra_partida", "aprendizado", "aprendizado_historico", "caso_real_luta");
+            "live_game", "draft_apelido", "draft_tabelas", "amostra_luta", "amostra_partida", "aprendizado", "aprendizado_historico", "caso_real_luta", "partida_importada",
+            "partida_importada_jogador");
     /** Columns no public read touches: dropped (table → columns). */
     static final Map<String, List<String>> DROPPED_COLUMNS = Map.of("build", List.of("include_conditional"));
 

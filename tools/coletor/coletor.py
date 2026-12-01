@@ -392,6 +392,36 @@ def titles(args):
     print('títulos salvos em', m.dir)
 
 
+# ---------- the app's check (Rodada 23, part 4) ----------
+
+def check():
+    """What the app's button checks before collecting: adb, an authorized phone, the game in front, the config with the
+    link, the screens' references. Prints one JSON line."""
+    out = {'adb': None, 'aparelho': None, 'jogo': False, 'config': False, 'referencias': False, 'ok': False, 'falta': []}
+    try:
+        adb = find_adb()
+        out['adb'] = adb
+        r = subprocess.run([adb, 'devices'], capture_output=True, timeout=20)
+        devices = [line.split()[0] for line in r.stdout.decode(errors='replace').splitlines()[1:] if line.strip().endswith('device')]
+        out['aparelho'] = devices[0] if devices else None
+        if devices:
+            w = subprocess.run([adb, '-s', devices[0], 'shell', 'dumpsys', 'window'], capture_output=True, timeout=20)
+            focus = [line for line in w.stdout.decode(errors='replace').splitlines() if 'mCurrentFocus' in line and 'null' not in line]
+            out['jogo'] = bool(focus) and GAME in focus[-1]
+    except Exception as e:
+        out['erro_adb'] = str(e)
+    out['config'] = os.path.exists(config_path())
+    out['config_caminho'] = config_path()
+    out['referencias'] = os.path.exists(os.path.join(REFS, 'botao.png'))
+    for key, msg in (('adb', 'o adb do Android SDK'), ('aparelho', 'um celular ligado e autorizado (depuração USB)'),
+                     ('jogo', 'o Wild Rift aberto no celular, em primeiro plano'), ('config', 'a configuração com o link do perfil'),
+                     ('referencias', 'as referências das telas (coletor.py referencias)')):
+        if not out[key]:
+            out['falta'].append(msg)
+    out['ok'] = not out['falta']
+    print(json.dumps(out, ensure_ascii=False))
+
+
 # ---------- retention ----------
 
 def prune(days):
@@ -532,6 +562,7 @@ def main():
     v = sub.add_parser('referencias-visoes', help='recorta o rótulo do menu de cada visão dos prints de uma partida coletada')
     v.add_argument('pasta')
     sub.add_parser('compactar', help='converte para WebP as prints PNG de coletas antigas')
+    sub.add_parser('verificar', help='o que o botão do app confere antes de coletar (uma linha JSON)')
     lp = sub.add_parser('limpar', help='apaga as prints das partidas coletadas há mais de N dias (padrão: retencao_dias ou 60)')
     lp.add_argument('--dias', type=int)
     a = ap.parse_args()
@@ -540,6 +571,8 @@ def main():
             make_refs(yaml.safe_load(open(os.path.join(HERE, 'telas.yml'), encoding='utf-8')), [a.lista, a.partida, a.estatisticas])
         elif a.cmd == 'compactar':
             compact()
+        elif a.cmd == 'verificar':
+            check()
         elif a.cmd == 'limpar':
             days = a.dias
             if days is None:

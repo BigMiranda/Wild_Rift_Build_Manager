@@ -117,3 +117,52 @@ importação pede a confirmação na tela (Parte 4).
 - ≥ 97% nas de treino;
 - o formato dos números;
 - o gráfico de ouro (20 pontos, começa perto de 0, termina em ~7,8k).
+
+## Parte 4 — Importar as partidas do fim: prints avulsas e o coletor ✅
+
+Na tela **Draft e partida**, a área dobrável **"Fim da partida"** (`LiveEndPanel`; só local:
+`/api/partidas-importadas`, `ImportedMatchService`).
+
+**Enviar prints:**
+- escolher ou arrastar as telas do fim da partida que o usuário tirou;
+- elas vão para `capturas/enviadas/<data>/`;
+- o leitor reconhece cada uma (`ler_print.py identificar`): o placar, a aba de Estatísticas pelo subtítulo, a visão de
+  Dados pelo rótulo do menu (as referências das abas: `ler_print.py referencias-abas <pasta coletada>`, uma vez). Depois
+  escreve o manifesto e lê como uma pasta do coletor. Conferido com 5 prints de uma pasta coletada, renomeadas: todas
+  reconhecidas.
+
+**Coletar do celular:**
+- o botão abre o aviso do prompt (os Termos da Riot, o risco de banimento da conta, do aparelho e do IP, o controle total
+  pela depuração USB, nunca durante uma partida, processo invasivo). Ele só libera com a caixa "Entendo os riscos"
+  marcada, e volta a cada sessão do app; a API também recusa sem o `entendoOsRiscos`;
+- **antes de rodar, confere e diz o que falta** (`coletor.py verificar`): o adb, um celular autorizado, o Wild Rift em
+  primeiro plano, a configuração com o link e as referências;
+- roda `coletor.py coletar --limite N` como tarefa (o sino e o log ao vivo) e depois `ler_print.py ler-tudo`.
+
+**Confirmar antes de gravar:**
+- uma pasta lida mostra a visão Geral dos 10 (números e %), a curva de ouro, e pede os 10 campeões (os retratos usam
+  skins: não são lidos), quem é o usuário e o resultado;
+- grava em `partida_importada` e `partida_importada_jogador` (schema **v36**, fora da exportação pública: são dados de
+  outros jogadores), com cada número por visão e coluna.
+
+**A lista das partidas importadas** tem o filtro por campeão e por resultado.
+
+**O link do perfil fica fora do projeto e do banco:** a tela lê e grava `%APPDATA%\wrbm-coletor\config.yml` (o link e
+a retenção das prints) e mostra o caminho.
+
+**Exportação** (`tools/aprender/exportar_partidas.py`):
+- `partidas.csv`: as curvas de ouro e EXP;
+- `partidas_jogadores.csv`: cada número como `<visão>.<coluna>`;
+- Parquet quando houver pandas e pyarrow;
+- o banco é aberto só para leitura.
+
+**Não feito** (registrado):
+- **a partida importada ainda não vira uma partida acompanhada `live_game` "encerrada"**, nem alimenta a progressão
+  (fonte `historico`), os casos reais ou a calibração da 21.b. Falta ler os itens do placar (ficaram em recortes, Parte
+  3), e sem eles a progressão não tem o que aprender;
+- **o conferidor de status pela tela do Treino** e a leitura do minimapa e da tela de carregamento continuam como o
+  prompt pede, sem código ainda. As prints delas existem em `capturas/medidas-2026-11-24/` e o caminho é o mesmo do
+  leitor (regiões + glifos).
+
+🎯 `ImportedMatchServiceTest`: uma pasta lida confirmada e gravada aparece na lista com o filtro por campeão e resultado,
+com os 10 jogadores e os números; gravar de novo substitui.
