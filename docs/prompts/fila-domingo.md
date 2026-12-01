@@ -14,8 +14,8 @@ O usuário pode reordenar, pausar (`aguardando o usuário`) ou acrescentar linha
 | # | prompt | anexos que precisam existir | depende de | status |
 |---|---|---|---|---|
 | 1 | `prompt-patch-7-3g-e-impacto.md` | — | — | pendente |
-| 2 | `prompt-rodada-21a-medidas-do-jogo.md` | `capturas/medidas-2026-11-24/`, `docs/conferir-status.md` | — | feito (commits 65f3227 a este; testes a rodar no fim da fase 21) |
-| 3 | `prompt-rodada-21d-revisao-das-fichas.md` — **só a Parte 1 e o item 1 da Parte 2** (prova de vida e causas gerais) | — | 2 | pendente |
+| 2 | `prompt-rodada-21a-medidas-do-jogo.md` | `capturas/medidas-2026-11-24/`, `docs/conferir-status.md` | — | feito (commits 65f3227 a 194fe59; testes a rodar no fim da fase 21) |
+| 3 | `prompt-rodada-21d-revisao-das-fichas.md` — **só a Parte 1 e o item 1 da Parte 2** (prova de vida e causas gerais) | — | 2 | feito (30/11, com o usuário; testes a rodar no fim da fase 21) |
 | 4 | `prompt-rodada-21b-criterios-aprendidos.md` | — | 2 | pendente |
 | 5 | `prompt-rodada-21c-estacao-de-campanhas.md` — o código e o doc; repositório, chaves e credenciais ficam para o usuário | — | — | pendente |
 | 6 | `prompt-rodada-22-proposito-e-guias.md` | `docs/relatorio-usuario-ornn.md`, `docs/casos/caso-ornn-21min-akshan.yml`, `capturas/ao-vivo/placar-ornn-akshan.png` | 4 | pendente |

@@ -335,6 +335,12 @@ public class ArenaController {
     }
 
     /** Admin › Fichas: a 30 s test duel of a sheet against a rival (Ornn by default). */
+    /** Rodada 21.d: the sheets' proof of life (every one; the first call runs them all, then it is kept). */
+    @GetMapping("/kits/proof")
+    public List<com.ornnplanner.arena.KitProofOfLife.Row> kitProof(@RequestParam(required = false) String champion) {
+        return champion == null || champion.isBlank() ? arena.kitProof() : List.of(arena.kitProof(champion));
+    }
+
     @GetMapping("/kits/duel")
     public Map<String, Object> kitDuel(@RequestParam String champion, @RequestParam(required = false) String rival) {
         return arena.kitDuel(champion, rival);

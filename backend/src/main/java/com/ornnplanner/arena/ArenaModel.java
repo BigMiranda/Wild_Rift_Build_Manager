@@ -743,6 +743,11 @@ public final class ArenaModel {
         public List<String> cc = new ArrayList<>();
         /** Shield given (on the user or allies). */
         public double shield;
+        /** Rodada 21.d: health healed (on the user or allies) and the effects it applied, counted by kind (controle,
+         * lentidao, invocacao, proprio), for the sheets' proof of life. */
+        public double heal;
+        @JsonInclude(JsonInclude.Include.NON_EMPTY)
+        public Map<String, Double> applied = new LinkedHashMap<>();
         /** Targets hit by each zone of the ability. */
         @JsonInclude(JsonInclude.Include.NON_EMPTY)
         public Map<String, Integer> zones = new LinkedHashMap<>();

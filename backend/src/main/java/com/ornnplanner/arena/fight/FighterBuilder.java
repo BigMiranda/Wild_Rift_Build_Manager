@@ -86,6 +86,11 @@ public class FighterBuilder {
     private final com.ornnplanner.seed.ItemEffectCatalog itemEffects;
     private final com.ornnplanner.seed.RuneCatalog runes;
 
+    /** The champions' seed entries (the kits' proof of life reads their ability texts). */
+    public ChampionCatalog champions() {
+        return champions;
+    }
+
     public FighterBuilder(BuildRepository builds, PlannerService planner, ChampionCatalog champions, CombatCatalog catalog,
                           com.ornnplanner.seed.ItemEffectCatalog itemEffects, com.ornnplanner.seed.RuneCatalog runes) {
         this.builds = builds;

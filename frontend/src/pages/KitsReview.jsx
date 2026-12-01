@@ -316,6 +316,19 @@ function ReviewMark({ value, onChange, label, cls = '' }) {
 
 // ------------------------------------------------------------------ cards
 
+/** Rodada 21.d: the proof of life of a part of the kit (✔ / ⚠ / ✖ and why), from /api/arena/kits/proof. */
+const PROOF_SYMBOL = { ok: '✔', warn: '⚠', fail: '✖' };
+function ProofLine({ cell }) {
+  if (!cell) return null;
+  const extra = [cell.casts ? t('kits.proof.casts', { n: cell.casts }) : null, cell.hits ? t('kits.proof.hits', { n: cell.hits }) : null,
+    cell.applied?.length ? cell.applied.join(', ') : null].filter(Boolean).join(' · ');
+  return (
+    <div className={`kit-proof ${cell.mark}`} title={extra}>
+      <b>{PROOF_SYMBOL[cell.mark]}</b> {t('kits.proof.title')}{cell.why ? `: ${cell.why}` : ''}
+    </div>
+  );
+}
+
 function CardHead({ slot, title, sub, right }) {
   return (
     <div className="kit-card-head">
@@ -363,7 +376,7 @@ function RecastBlock({ a, kit }) {
   );
 }
 
-function AbilityCard({ slot, a, kit, game, onPreview, mark, form }) {
+function AbilityCard({ slot, a, kit, game, onPreview, mark, form, proof }) {
   const est = String(a.fontes ?? '').includes('EST');
   return (
     <div className={`kit-card ${mark?.props.value?.revisar ? 'flagged' : ''} ${form ? 'form' : ''}`}>
@@ -379,12 +392,13 @@ function AbilityCard({ slot, a, kit, game, onPreview, mark, form }) {
       <div className="kit-src">{est && <span className="kit-tag est">EST</span>} {a.fontes}</div>
       {game && <details className="kit-game"><summary>{t('kits.gameText')}</summary>{game.texto}</details>}
       <button className="kit-play" onClick={onPreview}>▶ {t('kits.preview.one')}</button>
+      <ProofLine cell={proof} />
       {mark}
     </div>
   );
 }
 
-function AttackCard({ kit, onPreview, mark }) {
+function AttackCard({ kit, onPreview, mark, proof }) {
   const ranged = kit.velocidade_projetil != null;
   return (
     <div className={`kit-card ${mark?.props.value?.revisar ? 'flagged' : ''}`}>
@@ -397,12 +411,13 @@ function AttackCard({ kit, onPreview, mark }) {
         <span>corpo <b>{kit.raio ?? 65}</b></span>
       </div>
       <button className="kit-play" onClick={onPreview}>▶ {t('kits.preview.attack')}</button>
+      <ProofLine cell={proof} />
       {mark}
     </div>
   );
 }
 
-function PassiveCard({ row, game, mark }) {
+function PassiveCard({ row, game, mark, proof }) {
   return (
     <div className={`kit-card passive ${mark?.props.value?.revisar ? 'flagged' : ''}`}>
       <CardHead slot="P" title={game?.nome ?? t('kits.passive')} sub={t('kits.passive')} />
@@ -414,6 +429,7 @@ function PassiveCard({ row, game, mark }) {
         </>
       )}
       {game?.texto && <details className="kit-game" open><summary>{t('kits.gameText')}</summary>{game.texto}</details>}
+      <ProofLine cell={proof} />
       {mark}
     </div>
   );
@@ -464,7 +480,8 @@ function Duel({ champion }) {
   );
 }
 
-function Detail({ row, code, mark, onMark }) {
+function Detail({ row, code, mark, onMark, proof }) {
+  const cell = (part) => proof?.cells?.[part];
   const markOf = (slot) => (
     <ReviewMark value={mark?.habilidades?.[slot]}
       onChange={(v) => onMark({ ...mark, habilidades: { ...mark?.habilidades, [slot]: v } })} />
@@ -506,15 +523,16 @@ function Detail({ row, code, mark, onMark }) {
         </div>
       </div>
       <div className="kit-cards">
-        <PassiveCard row={row} game={game?.passiva} mark={markOf('P')} />
-        <AttackCard kit={kit} onPreview={() => preview(row.champion, code, kit, [], t('kits.attack'))} mark={markOf('AA')} />
+        <PassiveCard row={row} game={game?.passiva} mark={markOf('P')} proof={cell('P')} />
+        <AttackCard kit={kit} onPreview={() => preview(row.champion, code, kit, [], t('kits.attack'))} mark={markOf('AA')} proof={cell('AA')} />
         {SLOTS.map((s, i) => (baseAbilities[s]
-          ? <AbilityCard key={s} slot={s} a={baseAbilities[s]} kit={kit} game={game?.habilidades?.[i]} mark={markOf(s)}
+          ? <AbilityCard key={s} slot={s} a={baseAbilities[s]} kit={kit} game={game?.habilidades?.[i]} mark={markOf(s)} proof={cell(s)}
               onPreview={() => preview(row.champion, code, kit, [{ slot: s, form: base }], `${s} · ${baseAbilities[s].nome}`)} />
           : (
             <div key={s} className={`kit-card missing ${mark?.habilidades?.[s]?.revisar ? 'flagged' : ''}`}>
               <CardHead slot={s} title={game?.habilidades?.[i]?.nome ?? '—'} sub={t('kits.missing')} />
               {game?.habilidades?.[i] && <details className="kit-game" open><summary>{t('kits.gameText')}</summary>{game.habilidades[i].texto}</details>}
+              <ProofLine cell={cell(s)} />
               {markOf(s)}
             </div>
           )))}
@@ -555,9 +573,12 @@ export default function KitsReview() {
   const [filter, setFilter] = useState({ text: '', quality: '', only: '' });
   const [open, setOpen] = useState(null);
   const [marks, setMarks] = useState({});
+  const [proof, setProof] = useState(null);
   const load = () => {
     api.get('/api/arena/kits/review').then(setRows).catch((e) => setError(e.message));
     api.get('/api/arena/kits/marks').then(setMarks).catch(() => {});
+    // the proof of life runs every sheet once (some seconds), then the backend keeps it
+    api.get('/api/arena/kits/proof').then((l) => setProof(Object.fromEntries(l.map((r) => [r.champion, r])))).catch(() => setProof({}));
   };
   const saveMark = (champion, m) => {
     setMarks((prev) => ({ ...prev, [champion]: m }));
@@ -574,8 +595,11 @@ export default function KitsReview() {
     if (filter.only === 'gaps' && !r.gaps.length) return false;
     if (filter.only === 'est' && !r.estimated) return false;
     if (filter.only === 'marked' && !flagged(marks[r.champion])) return false;
+    if (filter.only === 'proof' && !(proof?.[r.champion]?.fails > 0)) return false;
     return true;
-  }), [rows, filter, marks]);
+  }).sort((a, b) => (filter.only === 'proof' ? Number(flagged(marks[b.champion])) - Number(flagged(marks[a.champion])) : 0)),
+  [rows, filter, marks, proof]);
+  const proofFails = proof ? Object.values(proof).filter((r) => r.fails > 0).length : null;
   const markedCount = (rows ?? []).filter((r) => flagged(marks[r.champion])).length;
   const qualities = useMemo(() => [...new Set((rows ?? []).map((r) => r.quality).filter(Boolean))].sort(), [rows]);
   const current = rows?.find((r) => r.champion === open);
@@ -599,12 +623,14 @@ export default function KitsReview() {
           <option value="gaps">{t('kits.onlyGaps')}</option>
           <option value="est">{t('kits.onlyEst')}</option>
           <option value="marked">🚩 {t('kits.onlyMarked')} · {markedCount}</option>
+          <option value="proof">✖ {t('kits.onlyProof')}{proofFails != null ? ` · ${proofFails}` : ''}</option>
         </select>
         <button onClick={load}>{t('kits.reload')}</button>
       </div>
       <p className="muted small">🚩 {t('kits.mark.hint')}</p>
+      <p className="muted small">{proof ? t('kits.proof.hint') : t('kits.proof.loading')}</p>
       {current && <Detail row={current} code={codes[current.champion]} mark={marks[current.champion]}
-        onMark={(m) => saveMark(current.champion, m)} />}
+        onMark={(m) => saveMark(current.champion, m)} proof={proof?.[current.champion]} />}
       <div className="kit-grid">
         {shown.map((r) => (
           <button key={r.champion} className={`kit-tile ${open === r.champion ? 'active' : ''} ${flagged(marks[r.champion]) ? 'flagged' : ''}`}
@@ -617,6 +643,11 @@ export default function KitsReview() {
             {flagged(marks[r.champion]) && <span className="kit-dot flag">🚩</span>}
             {r.problems.length > 0 && <span className="kit-dot cc" title={r.problems.join('; ')}>!</span>}
             {r.estimated > 0 && <span className="kit-dot est" title={t('kits.estCount', { n: r.estimated })}>{r.estimated}</span>}
+            {proof?.[r.champion]?.fails > 0 && (
+              <span className="kit-dot proof" title={t('kits.proof.tile', { fails: proof[r.champion].fails, warns: proof[r.champion].warns })}>
+                ✖{proof[r.champion].fails}
+              </span>
+            )}
           </button>
         ))}
       </div>

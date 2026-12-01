@@ -3218,6 +3218,7 @@ public class Arena {
                 return;
             }
             perform(u, slot, ab, rank, t, fx, fy, strong, order);
+            castHeal(u, slot, ab, rank);
             Map<String, Object> rec = map(ab.get("reconjurar"));
             if (rec != null && rec.get("versoes") != null) {
                 u.recastStep.put(slot, 0);
@@ -3386,6 +3387,10 @@ public class Arena {
                 if (t == null || t.dead) {
                     return;
                 }
+                if (recordFrames) {
+                    // Rodada 21.d (general cause): a targeted ability shows on the map, a stroke to its target
+                    flash("line", label, u, u.x, u.y, null, Math.max(1, dist(u.x, u.y, t.x, t.y)), Math.atan2(t.y - u.y, t.x - u.x), 30.0);
+                }
                 if (Boolean.TRUE.equals(ab.get("salta"))) {
                     double a = Math.atan2(u.y - t.y, u.x - t.x);
                     u.x = t.x + Math.cos(a) * (t.radius() + u.radius());
@@ -3417,6 +3422,10 @@ public class Arena {
                 break;
             }
             case "ataque": {
+                if (recordFrames) {
+                    // Rodada 21.d (general cause): the empowered attack, armed, shows as a ring on the champion
+                    flash("circle", label, u, u.x, u.y, u.radius() + 30, null, null, null);
+                }
                 u.empowered = slot;
                 u.empoweredUntil = now + num(ab.get("janela"), 4);
                 u.empoweredRange = num(ab.get("alcance_extra"), 0);
@@ -3565,6 +3574,9 @@ public class Arena {
     private void effects(U s, U t, Map<String, Object> ef, int rank, String source) {
         double brittleBoost = 1;
         boolean immobilize = immobilizesNow(ef);
+        if (immobilize && t.team() != s.team()) {
+            noteApplied(s, source, "controle");
+        }
         if (immobilize && t.brittleBy != null && now < t.brittleUntil && t.brittleBy.team() == s.team()) {
             Map<String, Object> fr = map(t.brittleBy.kit("fragil"));
             brittleBoost = 1 + num(fr == null ? null : fr.get("aumento_controle"), 0.3);
@@ -3572,6 +3584,7 @@ public class Arena {
         }
         if (ef.get("lentidao") != null) {
             count(s, "cc_aplicado:lentidao");
+            noteApplied(s, source, "lentidao");
             t.slows.add(new double[] {val(ef, "lentidao", rank, s.f.level, 0), now + val(ef, "duracao", rank, s.f.level, 1)});
             controlled(s, t, false);
         }
@@ -3840,7 +3853,42 @@ public class Arena {
         flash("line", label, u, u.x, u.y, null, d, a, dash.hitRadius * 2);
     }
 
+    /**
+     * Rodada 21.d (a general cause of the proof of life): an ability's {@code cura} outside the self form heals its caster
+     * when it lands, a channel over its ticks while it lasts. Before, only {@code forma: proprio} read it (8 sheets
+     * declared a heal that never came). Heals on allies are the sheets' own fields (part 2, item 2).
+     */
+    private void castHeal(U u, String slot, Map<String, Object> ab, int rank) {
+        Map<String, Object> c = map(ab.get("cura"));
+        if (c == null || "proprio".equals(ab.get("forma")) || u.dead) {
+            return;
+        }
+        double total = formula(c, u, u, rank);
+        String src = key(u, slot + " · " + ab.get("nome"));
+        if (!"canal".equals(ab.get("forma"))) {
+            heal(u, total, Map.of(src, total));
+            return;
+        }
+        double interval = Math.max(0.1, num(ab.get("intervalo"), 0.5));
+        int ticks = Math.max(1, (int) Math.round(val(ab, "duracao", rank, u.f.level, 1) / interval));
+        double each = total / ticks;
+        String state = "cast:" + slot;
+        for (int k = 1; k <= ticks; k++) {
+            at(now + k * interval, () -> {
+                if (!u.dead && (state.equals(u.busyState) || now <= u.busyUntil + 1e-9)) {
+                    heal(u, each, Map.of(src, each));
+                }
+            });
+        }
+    }
+
     private void selfBuff(U u, String slot, Map<String, Object> ab, int rank, boolean strong) {
+        noteApplied(u, "proprio");
+        // Rodada 21.d (general cause): an effect on the champion itself shows on the map, a ring around it at the cast
+        if (recordFrames) {
+            flash("circle", ab.get("nome") + " (" + u.f.champion + ")", u, u.x, u.y,
+                    num(ab.get("raio"), num(ab.get("alcance"), u.radius() + 40)), null, null, null);
+        }
         double danger = strong && "calor".equals(resType(u)) ? 1.5 : 1;
         double duration = val(ab, "duracao", rank, u.f.level, 0);
         String src = key(u, slot + " · " + ab.get("nome"));
@@ -5471,6 +5519,10 @@ public class Arena {
             double sh = total > 0 ? e.getValue() / total : 0;
             led(e.getKey()).healed += effective * sh;
             led(e.getKey()).healLost += cut * sh;
+            ArenaModel.Use use = recordFrames ? useOfKey(e.getKey()) : null;
+            if (use != null) {
+                use.heal += amount * (1 - gw) * sh;   // what it tried to heal: a full ally still shows the heal
+            }
         }
     }
 
@@ -5498,6 +5550,36 @@ public class Arena {
             }
         }
         return 1;
+    }
+
+    /** The use a ledger key ("owner|slot · name") belongs to, or null. */
+    private ArenaModel.Use useOfKey(String key) {
+        int bar = key == null ? -1 : key.indexOf('|');
+        if (bar <= 0 || !key.substring(0, bar).chars().allMatch(Character::isDigit)) {
+            return null;
+        }
+        int owner = Integer.parseInt(key.substring(0, bar));
+        return owner < units.size() ? useOf(units.get(owner), key.substring(bar + 1)) : null;
+    }
+
+    /** Rodada 21.d: an effect of a kind applied by the last cast of `by` (its owner's, for a summon), frames only. */
+    private void noteApplied(U by, String kind) {
+        noteApplied(by, null, kind);
+    }
+
+    /** The same, on the use its source ("slot · name") belongs to when given, else on the last cast. */
+    private void noteApplied(U by, String source, String kind) {
+        if (!recordFrames || by == null) {
+            return;
+        }
+        U o = by.owner != null ? by.owner : by;
+        ArenaModel.Use use = source != null ? useOf(o, source) : null;
+        if (use == null && o.lastCast != null) {
+            use = o.lastUse.get(o.lastCast);
+        }
+        if (use != null) {
+            use.applied.merge(kind, 1.0, Double::sum);
+        }
     }
 
     private void addShield(U s, double amount, String source, double until, String type) {
@@ -9487,6 +9569,7 @@ public class Arena {
             }
             newSummons.add(s);
             count(owner, "invocou:" + f.name);
+            noteApplied(owner, "invocacao");
         }
     }
 
@@ -9648,6 +9731,7 @@ public class Arena {
             return;
         }
         count(by, "cc_aplicado:" + type);
+        noteApplied(by, "controle");
         if (recordFrames && by.lastCast != null && by.lastUse.containsKey(by.lastCast)) {
             by.lastUse.get(by.lastCast).cc.add(type + " " + String.format(java.util.Locale.ROOT, "%.2f", seconds)
                     .replace('.', ',') + "s em " + t.f.name);

@@ -1,0 +1,29 @@
+# Rodada 21.d: falhas conhecidas da prova de vida (KitProofOfLifeTest). Uma correção tira a linha.
+Urgot|AA
+Gragas|R
+Yasuo|2
+Sylas|R
+Jayce|3
+Annie|R
+Ashe|3
+Aurelion Sol|AA
+Aurelion Sol|2
+Bardo|3
+Heimerdinger|R
+Kalista|2
+Kalista|R
+Nidalee|R
+Nunu e Willump|3
+Nunu e Willump|R
+Rell|R
+Ryze|R
+Soraka|2
+Taliyah|R
+Talon|3
+Twisted Fate|R
+Yunara|R
+Yuumi|2
+Yuumi|R
+Zoe|R
+Zyra|1
+Zyra|2

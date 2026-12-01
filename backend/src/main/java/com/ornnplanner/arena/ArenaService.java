@@ -177,6 +177,36 @@ public class ArenaService {
         return out;
     }
 
+    /** Rodada 21.d: the proof of life of every sheet (cached until the sheets change, i.e. the backend restarts). */
+    private volatile List<KitProofOfLife.Row> proof;
+
+    public List<KitProofOfLife.Row> kitProof() {
+        List<KitProofOfLife.Row> p = proof;
+        if (p == null) {
+            synchronized (this) {
+                if (proof == null) {
+                    proof = proofOfLife().all();
+                }
+                p = proof;
+            }
+        }
+        return p;
+    }
+
+    /** The proof of life of one sheet, run now (after a fix in the sheet file, on a restarted backend). */
+    public KitProofOfLife.Row kitProof(String champion) {
+        if (!kits.containsKey(champion)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "sem ficha: " + champion);
+        }
+        return proofOfLife().check(champion);
+    }
+
+    private KitProofOfLife proofOfLife() {
+        com.ornnplanner.seed.ChampionCatalog champions = combat.champions();
+        return new KitProofOfLife(catalog, map, kits,
+                name -> champions.find(com.ornnplanner.seed.ChampionCatalog.code(name)).orElse(null));
+    }
+
     private static Arena.Input duelist(String name, int team, double x, Map<String, Object> kit) {
         Fighter f = new Fighter();
         f.name = name + (team == 0 ? " (azul)" : " (vermelho)");

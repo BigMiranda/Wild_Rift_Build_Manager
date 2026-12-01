@@ -5,15 +5,64 @@ o ponto exato onde parou e o que falta, na ordem. Quem retomar começa por **"On
 
 ## Onde parou
 
-**29/11/2026, 12:58 — preparação (12:36 às 12:47) e triagem das marcas (12:48 às 12:58), todas as 103 marcas.**
+**30/11/2026 — Parte 1 (prova de vida) feita e Parte 2, item 1 (causas gerais) feito.** Próximo: Parte 2, item 2
+(efeitos em aliado de verdade), depois os itens 3 a 7 em lotes de ~10 campeões, na ordem da matriz (🚩 primeiro).
 
-- Feito: o passo "confira se a revisão agendada de 22/11 rodou" (abaixo), a recuperação da parte 3a da Rodada 18 e
-  a fila dos assinalados 🚩.
-- **Ainda não começou:** a Parte 1 (prova de vida, `KitProofOfLifeTest`, matriz 143 × 6). Nenhuma ficha foi mexida.
-- Triagem campeão a campeão: **as 103 marcas** (seção "Triagem das marcas"): 13 resolvidas ou provavelmente resolvidas pela parte 3a (conferir na tela e desmarcar), o resto aberto com o que falta. Nenhuma ficha editada.
-- Causas gerais que a triagem já mostra: alcance global (Ashe, Ezreal, Jinx, Lux, Sion R), `ricochete` (Brand R, Lissandra 1, Miss Fortune 1, Nami 2), `avanco_dirigivel` (Sion R, Kennen 3, Nunu 2), esquivar ataques (Shen 2), projéteis mirados que viraram `alvo` teleguiado (Kassadin 1, Annie 1), `ida_e_volta` (Graves 1, Ahri 1), habilidades `proprio` sem raio para desenhar (Teemo 3, Shen 2, Poppy 2), estruturas no mapa que o motor não tem (parede do Yasuo, terreno do Jarvan IV) e, a mais frequente, habilidades em aliado feitas `proprio` sem `alcance` (Kayle R, Karma 3, Lulu 3 e R, Milio 2, 3 e R, Morgana 3): a Parte 2, item 2, resolve as marcas delas de uma vez.
-- **Habilidades que não existem na ficha** (16, conferidas por varredura em 29/11; a triagem acima subestima algumas): Yasuo 2, Sylas R, Ashe 3, Bardo 3, Heimerdinger R, Kalista 2 e R, Nidalee R, Ryze R, Soraka 2, Taliyah R, Talon 3, Twisted Fate R, Yunara R, Yuumi 2, Zoe R, Zyra 2. Nas marcas de Kalista, Ashe 3, Bardo 3, Yasuo 2, Zyra 2 e Heimerdinger R, o problema não é desenho: a habilidade falta inteira. A prova de vida deve dar ✖ "nunca conjurou" nelas.
-- **Próximo passo:** Parte 1, a partir do cenário do boneco parado da prévia (Rodada 18, parte 2c).
+- **A matriz 143 × 6** está em [`prova-de-vida.md`](prova-de-vida.md) (gerada pelo `KitProofOfLifeTest`, 🚩 na frente).
+- Triagem de 29/11 (abaixo) continua valendo: as 103 marcas e as 16 habilidades que faltam.
+
+## Parte 1 — a prova de vida (30/11)
+
+- **`arena/KitProofOfLife`** (puro, sem Spring): cada campeão no piloto automático por 20 s em três cenários — boneco
+  parado (a prévia), boneco que anda de lado (`behavior: anda`, para linhas e avanços) e 2 × 2 com um aliado (um boneco
+  aliado parado e um inimigo que ataca, para escudos, curas e fortalecimentos em aliado). Nível 15, os postos máximos
+  (4/4/4/3), os status do duelo da tela (3000 de Vida, 150 de DdA, 100 de PdH, 90/63 de resistências), bonecos sem
+  resistência e com 50.000 de Vida (o dano lido é o cru).
+- **O que confere por parte (AA, P, 1, 2, 3, R):**
+  - AA: algum ataque básico acertou;
+  - P: a ficha tem um campo de mecânica de passiva (`passiva`, `marcas`, `acumulos`, `armazena`...); sem ele, ⚠;
+  - 1/2/3/R: **existe** na ficha; **conjurou** (o registro de usos da Arena, `Use`); **acertou** um campeão
+    (`habilidade_acertou`); **dano** por conjuração no boneco parado = o do texto do jogo no posto máximo ±5% (o
+    `AbilityParser`, que é a "linha do texto"; o `AbilityTextParity` citado no prompt não existe; habilidades que leem a
+    Vida do alvo ficam de fora); **efeitos declarados aplicados** — dano, controle, lentidão, escudo, cura, invocação
+    (`Use` ganhou `heal` e `applied`, atribuídos pela fonte da habilidade, só com quadros); **aparece na reprodução**
+    (alguma forma com o nome da habilidade no replay; invocações, piscar, teleporte, elemental e anexar se mostram
+    sozinhos).
+  - ✖ = não existe / nunca conjurou / declarado e não aplicado / nenhum ataque acertou; ⚠ = nunca acertou, dano fora
+    dos ±5%, nada desenhado, passiva sem modelo; ✔ o resto.
+- **`KitProofOfLifeTest`**: as falhas de hoje (28) estão em `src/test/resources/arena/prova-de-vida-conhecidos.txt`; uma
+  ✖ nova quebra o build; uma corrigida aparece no log ("tire da lista"). `-Dkit.proof.write=true` regrava a lista e a
+  matriz. Determinística (conferido no Ornn).
+- **Tela Admin › Fichas:** cada cartão (P, AA, 1, 2, 3, R, e os que faltam) mostra a linha "✔/⚠/✖ prova de vida: o
+  motivo" (com conjurações, acertos e efeitos no título); o mosaico mostra "✖n" nos campeões com falha; o filtro
+  **"falha na prova de vida"** lista só eles, os 🚩 primeiro. `GET /api/arena/kits/proof` (todas, guardadas depois da
+  primeira vez; `?champion=` roda uma agora), só local.
+
+## Parte 2, item 1 — causas gerais (30/11)
+
+| matriz | ✔ | ⚠ | ✖ |
+|---|---|---|---|
+| primeira leitura (atribuição pela última conjuração, boneco de 1 milhão de Vida) | 426 | 362 | 70 |
+| medição corrigida (efeito atribuído pela fonte; cura contada mesmo em aliado de Vida cheia; % da Vida do alvo fora da paridade) — **antes** | 467 | 355 | 36 |
+| cura fora da forma `proprio` | 471 | 359 | 28 |
+| desenho das habilidades `alvo` e `ataque` e anel do `proprio` — **depois** | 556 | 274 | 28 |
+
+- **A `cura` da ficha só era lida na forma `proprio`.** Nas formas linha, alvo, zonas e canal ela nunca acontecia
+  (Janna R, Kha'Zix 2, Master Yi 2, Nunu 1, Rakan 1, Rengar 2, Senna 1, Soraka 1): `Arena.castHeal` cura o campeão
+  quando a habilidade sai (no canal, em tiques enquanto ele dura). **8 células ✖ resolvidas.** A cura em aliados
+  (Janna R, Rakan 1, Senna 1, Soraka 1 curam aliados também) é o item 2.
+- **Habilidades sem nada na reprodução:** as `alvo` (69) e os ataques fortalecidos (`ataque`, 29) não desenhavam nada
+  no instante em que saem; as `proprio` só desenhavam se tivessem raio. Agora: um traço até o alvo, um anel no campeão
+  ao armar o ataque, e um anel no campeão em todo efeito em si (`selfBuff`). **111 células ⚠ → ✔** (de 115 para 4:
+  Fiora 2, Rengar 3, Thresh 1 e Gnar 2/3 ficam para os lotes).
+- **Não é causa geral:** as 134 diferenças de dano contra o texto (quase todas acima: reconjurações somadas numa
+  conjuração, zonas com várias partes, tiques que o texto conta por golpe; poucas abaixo) e as 135 passivas sem modelo
+  (item 3). Ficam para os lotes por campeão.
+- **As 28 ✖ que sobraram:** 17 habilidades que não existem (as 16 da varredura de 29/11 + Soraka 2), Urgot e Aurelion Sol
+  sem ataque básico que acerte, Aurelion Sol 2 nunca conjura (`avanco`), Annie R e Zyra 1 sem dano (invocação),
+  Jayce 3 (forma), Gragas R, Rell R, Yuumi R sem controle, Nunu 3 e R sem lentidão.
+- **Golden:** as mudanças de luta (a cura fora do `proprio`) mudam os cenários com esses 8 campeões; os desenhos só mudam
+  quadros (e o contador de ids de forma, quando há quadros).
 
 **Pontos de partida da Parte 1** (lidos em 29/11):
 - `ArenaService.kitDuel` (`GET /api/arena/kits/duel`): o duelo de 30 s da tela, lado a lado com o
@@ -343,9 +392,10 @@ primeiro, pela ordem do prompt).
 
 ## O que falta, na ordem
 
-1. Parte 1 — prova de vida: cenários (boneco parado, boneco que anda de lado, 2x2 com aliado), as 6 colunas (AA, P,
-   1, 2, 3, R) com conjurou / acertou / dano ±5% / efeitos aplicados / aparece na reprodução; matriz aqui; marca e
-   filtro na tela Admin › Fichas; `KitProofOfLifeTest` com a lista do que já falha como "conhecido".
-2. Parte 2 — correções: causas gerais, efeitos em aliado, passivas genéricas, reconjurações e cargas, controles
-   condicionais, os D, geometria `EST` → wiki. Lotes de ~10 campeões, um commit cada.
-3. Parte 3 — qualidade B/C/D, IA de classe usando o que foi corrigido, lista "refazer campanha".
+1. ~~Parte 1 — prova de vida~~ (✅ 30/11) e ~~Parte 2, item 1 — causas gerais~~ (✅ 30/11).
+2. Parte 2, item 2 — efeitos em aliado de verdade (`proprio` sem `alcance` em aliados; a cura em aliados de Janna R,
+   Rakan 1, Senna 1, Soraka 1); conferir no 2 × 2 da prova de vida.
+3. Parte 2, itens 3 a 7 — passivas genéricas (135 ⚠), reconjurações e cargas (boa parte dos 134 ⚠ de dano), controles
+   condicionais, os D, geometria `EST` → wiki. Lotes de ~10 campeões, um commit cada, na ordem da matriz (🚩 primeiro),
+   tirando cada correção da lista de conhecidos.
+4. Parte 3 — qualidade B/C/D, IA de classe usando o que foi corrigido, lista "refazer campanha".

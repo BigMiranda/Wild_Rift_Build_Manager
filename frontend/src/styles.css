@@ -1925,3 +1925,10 @@ fieldset.plain { border: 0; padding: 0; margin: 0; min-width: 0; }
 }
 /* the last card of a row opens its description to the left, so it stays on the screen */
 .obj-row > .obj-card:last-child .obj-pop { left: auto; right: 0; }
+
+/* Rodada 21.d: the sheets' proof of life */
+.kit-proof { font-size: 12px; margin: 4px 0; padding: 3px 6px; border-radius: 6px; background: var(--panel-2, rgba(127, 127, 127, .08)); }
+.kit-proof.ok b { color: #3a9d5d; }
+.kit-proof.warn b { color: #c9922b; }
+.kit-proof.fail b { color: #d24b4b; }
+.kit-dot.proof { background: #d24b4b; color: #fff; }
