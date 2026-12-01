@@ -180,3 +180,20 @@ primeira torre.
 - 🎯 `TowerMeasuresTest`: as sequências do Sett e do Ornn nas três torres e no nexo (±2%), o tempo não conta, a fonte
   (0,25 s + 0,1 s, 500, sem armazenar). **Ainda sem teste de Arena com mapa** (o Sett guardando dano de torre e não de
   fonte; o nexo a 1,25 tiro/s na luta): ficam para quando os testes rodarem.
+
+## Parte 5: selva, dragões e o painel do dragão (✅, testes não rodados)
+
+- **Buffs azul e vermelho compartilhados** (print `11`): `selva.buffs.compartilha: {aliados: 1, raio: 1000}` (raio
+  **EST**). Na luta com mapa (`Arena.monsterKilled`), quem abate o acampamento recebe o buff e o aliado campeão mais
+  próximo dentro do raio também (o mesmo buff, evoluído ou não, com a duração cheia). A partida grossa (`Match`) não
+  modela os buffs da selva: nada a mudar lá.
+- **Painel do Dragão Infernal** (print `05`): surge aos 6:00, renasce em 4:15, os elementais deixam de surgir aos 18:30,
+  Matador de Dragões +4% de DdA e PdH. **Tudo já batia** com `objetivos_7_3d.yml` (360, 255, 1110 e o 4% do Infernal):
+  só ganhou a fonte "USU 24/11/2026 (print 05)".
+- **Ícones dos elementos:** os 3 do canto superior esquerdo do print `05`, na ordem da tela **Infernal (realçado),
+  Montanha, Oceano** (conferido: a chama, o "V" da montanha e a onda), recortados como branco sobre transparente
+  (alfa pela luminância acima do fundo, só pixels sem saturação) em 48 × 48 e embutidos em `frontend/src/drakeIcons.js`
+  (base64, ~1,3 KB cada; funciona também no site estático, que não tem rota de imagens). O seletor de objetivos
+  (`ObjectiveIcon`) os usa no lugar dos SVG, tingidos pela cor do elemento com uma máscara CSS; a alma ganha o anel
+  tracejado. Ancião, Barão e a erosão continuam desenhados.
+- 🎯 `TowerMeasuresTest.dragonPanelAndSharedBuffs`.

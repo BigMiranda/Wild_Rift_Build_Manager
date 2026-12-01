@@ -93,6 +93,9 @@ selva:
     Krugs: {vida: 2300, vida_ate: 3200, dda: 60, dda_ate: 110, armadura: 25, rm: 0, renasce: 110, ouro: 95, xp: 150, fonte: "EST; renasce: Guia do Rift (07/11/2026)"}
     Gromp: {vida: 2300, vida_ate: 3200, dda: 80, dda_ate: 130, armadura: 0, rm: 0, renasce: 110, ouro: 95, xp: 150, fonte: "EST; renasce: Guia do Rift (07/11/2026)"}
   buffs:
+    # quem pega o buff o divide com 1 aliado que esteja na área (o print 11 mostra os dois timers em dois campeões);
+    # na partida simulada, o aliado mais próximo dentro do raio (raio: EST)
+    compartilha: {aliados: 1, raio: 1000, fonte: "USU 24/11/2026 (print 11); raio: EST"}
     vermelho: {duracao: 90, lentidao: 0.20, queimadura: [11, 25], fonte: "WR:Monster"}
     vermelho_evoluido: {duracao: 90, dda: 10, pdh: 30, lentidao: 0.30, queimadura: [16.5, 37.5], fonte: "WR:Monster"}
     azul: {duracao: 90, aceleracao: 15, fonte: "WR:Monster"}
@@ -156,9 +159,9 @@ objetivos:
       dano_contra_tropas: {combatente: 0.90, outras: 0.25, fonte: "NP 7.3d"}
       dano_contra_torres: {valor: 0.30, fonte: "NP 7.3d"}
   dragao:
-    aparece: {valor: 360, fonte: "RPN 6.2"}
-    renasce: {valor: 255, fonte: "Guia do Rift (07/11/2026) (era 270, RPN 4.2)"}
-    some: {valor: 1110, em_luta: 1130, fonte: "Guia do Rift (07/11/2026): 18:30 (era 17:30, RPN 4.2); em luta: +20 s, como antes (EST)"}
+    aparece: {valor: 360, fonte: "RPN 6.2; USU 24/11/2026 (painel do dragão, print 05: 6min)"}
+    renasce: {valor: 255, fonte: "Guia do Rift (07/11/2026) (era 270, RPN 4.2); USU 24/11/2026 (print 05: 4min e 15s)"}
+    some: {valor: 1110, em_luta: 1130, fonte: "Guia do Rift (07/11/2026): 18:30 (era 17:30, RPN 4.2); USU 24/11/2026 (print 05: 18:30); em luta: +20 s, como antes (EST)"}
     elementais_por_partida: {valor: 3, fonte: "Guia do Rift (07/11/2026): até 3, sem repetir; o terreno muda depois do 1º (fora do modelo)"}
     vida: {valor: 4000, por_nivel: 180, fonte: "RPN 4.2"}
     dda: {valor: 110, por_nivel: 12, fonte: "EST"}
@@ -180,7 +183,7 @@ objetivos:
         status:
           - {stat: "Attack Damage", ratio: 0.04, ref: "Attack Damage", escopo: total}
           - {stat: "Ability Power", ratio: 0.04, ref: "Ability Power", escopo: total}
-        fonte: "print do usuário (05/11/2026): receba 4% de Dano de Ataque e Poder de Habilidade"
+        fonte: "print do usuário (05/11/2026): receba 4% de Dano de Ataque e Poder de Habilidade; USU 24/11/2026 (print 05, Matador de Dragões: 4%)"
       montanha:
         status:
           - {stat: "Armor", valor: 4}

@@ -8162,6 +8162,21 @@ public class Arena {
             if (buff != null) {
                 boolean grown = clock() >= num(rules.map("selva", "evolucao").get("aos"), 480);
                 crest(by, String.valueOf(buff) + (grown ? "_evoluido" : ""));
+                // Rodada 21.a (USU 24/11/2026, print 11): the buff is shared with the nearest ally in the area
+                Map<String, Object> share = rules.map("selva", "buffs", "compartilha");
+                int allies = share == null ? 0 : (int) num(share.get("aliados"), 1);
+                double radius = share == null ? 0 : num(share.get("raio"), 1000);
+                List<U> near = new ArrayList<>();
+                for (U c : units) {
+                    if (c != by && !c.npc && !c.dead && c.team() == by.team() && dist(c.x, c.y, by.x, by.y) <= radius) {
+                        near.add(c);
+                    }
+                }
+                near.sort(java.util.Comparator.comparingDouble(c -> dist(c.x, c.y, by.x, by.y)));
+                for (U c : near.subList(0, Math.min(allies, near.size()))) {
+                    crest(c, String.valueOf(buff) + (grown ? "_evoluido" : ""));
+                    event(c, "dividiu o buff " + buff + " de " + by.f.name);
+                }
             }
         }
         double back = Rules.num(m.get("renasce"));

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { api } from '../api.js';
 import { t } from '../i18n.js';
 import { n0 } from '../format.js';
+import { DRAKE_ICONS } from '../drakeIcons.js';
 import {
   ELEMENTS, TRADE, beforeObjectives, emptyObjectives, hasObjectives, objectiveDelta, objectiveParts, soulOf, taken,
 } from '../objectives.js';
@@ -31,9 +32,24 @@ export function withObjectives(point, objectives, rules) {
 
 const COLORS = { oceano: '#3b8fd9', montanha: '#a0784a', infernal: '#e0632e', elder: '#8f6ad8', baron: '#9b4fc4', erosion: '#6b4fa0' };
 
-/** Simple icons, one per objective, until the game's own come (the user sends them). */
+/**
+ * One icon per objective: the drakes' are the game's (Rodada 21.a, cropped from the dragon panel), white tinted by the
+ * element's color through a CSS mask; Elder, Baron and erosion keep simple drawings.
+ */
 export function ObjectiveIcon({ kind, size = 22, soul = false }) {
   const c = COLORS[kind] ?? 'currentColor';
+  const game = DRAKE_ICONS[kind];
+  if (game) {
+    const inner = soul ? size * 0.62 : size;
+    const mask = { WebkitMaskImage: `url(${game})`, maskImage: `url(${game})`, WebkitMaskSize: 'contain', maskSize: 'contain',
+      WebkitMaskRepeat: 'no-repeat', maskRepeat: 'no-repeat', WebkitMaskPosition: 'center', maskPosition: 'center' };
+    return (
+      <span className="obj-icon obj-icon-game" aria-hidden="true"
+        style={{ width: size, height: size, borderColor: soul ? c : 'transparent' }}>
+        <span style={{ width: inner, height: inner, background: c, ...mask }} />
+      </span>
+    );
+  }
   const ring = soul ? <circle cx="12" cy="12" r="10.5" fill="none" stroke={c} strokeWidth="1.6" strokeDasharray="3 2" /> : null;
   const body = {
     oceano: <path d="M12 3c3 4 6 7.5 6 11a6 6 0 0 1-12 0c0-3.5 3-7 6-11z" fill={c} />,

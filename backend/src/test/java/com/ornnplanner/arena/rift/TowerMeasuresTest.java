@@ -72,6 +72,19 @@ class TowerMeasuresTest {
     }
 
     @Test
+    @SuppressWarnings("unchecked")
+    void dragonPanelAndSharedBuffs() {
+        // Rodada 21.a, part 5 (print 05): spawns at 6:00, comes back in 4:15, elemental drakes stop at 18:30, the
+        // Infernal's Dragon Slayer gives 4% AD and AP; the jungle buffs are shared with one ally in the area (print 11)
+        assertEquals(360, RULES.num(0, "objetivos", "dragao", "aparece"), 1e-9);
+        assertEquals(255, RULES.num(0, "objetivos", "dragao", "renasce"), 1e-9);
+        assertEquals(1110, RULES.num(0, "objetivos", "dragao", "some"), 1e-9);
+        List<Map<String, Object>> infernal = (List<Map<String, Object>>) RULES.map("objetivos", "dragao", "elementos", "infernal").get("status");
+        assertEquals(0.04, RiftRules.value(infernal.get(0).get("ratio"), 0), 1e-9);
+        assertEquals(1, RiftRules.value(RULES.map("selva", "buffs", "compartilha").get("aliados"), 0), 1e-9);
+    }
+
+    @Test
     void fountainAndPlatesRules() {
         Map<String, Object> laser = RULES.map("fonte_base", "laser");
         assertEquals(500, RiftRules.value(laser.get("dano"), 0), 1e-9);
