@@ -208,3 +208,19 @@ A imagem separou só 35 partidas das 50.
 referências de `referencias/campeoes/` (`linha.py retrato`). Das 50 partidas da temporada, 21 são de Ornn, todas
 achadas; o rosto de barba das partidas recentes é K'Sante. Coletar as 21, com as dicas úteis, leva umas 5 h (cerca de
 15 min por partida). A coleta ficou para o usuário rodar (01/12).
+
+**Só um dia** (`coletar --dia 2026-11-22`): pula as linhas de outras datas e para ao passar do dia. As 2 de Ornn de
+22/11, sem dicas, levaram 166 s e 168 s cada.
+
+**A lista ao voltar de uma partida:** o jogo a mostra onde ela ficou. O coletor antes subia ao topo e descia de novo
+(uns 90 s entre uma partida e outra, no fim da lista). Agora segue dali: se todas as linhas visíveis forem mais velhas
+que a partida que acabou de coletar, sobe um pouco (`lista.subir`); se a lista estiver acima, desce como sempre, porque
+as linhas já coletadas são puladas. Isso foi observado pelo usuário e ainda não rodou numa coleta.
+
+**A escala dos gráficos:** os rótulos do eixo têm fonte própria. Os dígitos da aba Dados liam 10,5k como "70,5k" e
+9,0k como "0,0k", e a curva de ouro saía 6,7 vezes maior. A fonte do eixo ganhou modelos próprios
+(`glifos-grafico.json`, `ler_print.py treinar-grafico`), treinados com os 24 rótulos dos 8 gráficos (ouro e EXP de 4
+partidas). Os três rótulos acima do zero (3, 2 e 1 degraus) votam no degrau: a escala é a que dois deles confirmam.
+Cada gráfico lido sem ter entrado no treino deu a escala certa (8/8).
+
+🎯 `ChartAxisTest`: os 24 rótulos e o voto que corrige um rótulo mal lido.

@@ -66,5 +66,37 @@ class ReaderTest(unittest.TestCase):
         self.assertGreater(pts[14], 5000)              # the jump after 13:30
 
 
+AXES = os.path.join(L.ROOT, 'capturas', 'casos-leitor', 'eixos')
+
+
+@unittest.skipUnless(os.path.isdir(AXES), 'sem capturas/casos-leitor/eixos (as prints não são versionadas)')
+class ChartAxisTest(unittest.TestCase):
+    """The axis labels of 8 charts (gold and XP of 4 matches): their own font, and the scale the three labels agree on.
+    The Dados tab's digits read 10,5k as 70,5k and 9,0k as 0,0k (01/12/2026)."""
+
+    def test_every_axis_label(self):
+        truth = json.load(open(os.path.join(HERE, 'casos', 'gabarito-eixos.json'), encoding='utf-8'))
+        reader = L.chart_reader()
+        for name, text in truth['eixos'].items():
+            self.assertEqual(text, reader.text(L.load(os.path.join(AXES, name)))[0], name)
+
+    def test_the_scale_from_three_labels(self):
+        reader = L.chart_reader()
+
+        class Fake:
+            """A chart whose labels read 70,5k | 7,0k | 3,5k: the misread top is outvoted."""
+            def __init__(self):
+                self.k = 0
+
+            def text(self, img):
+                self.k += 1
+                return ['70,5k', '7,0k', '3,5k'][self.k - 1], 0.5
+        from PIL import Image
+        top, _, conf = L.chart_scale(Fake(), Image.new('RGB', (2756, 1268)))
+        self.assertEqual(10500, top)
+        self.assertEqual(1.0, conf)
+        self.assertIsNotNone(reader)
+
+
 if __name__ == '__main__':
     unittest.main()

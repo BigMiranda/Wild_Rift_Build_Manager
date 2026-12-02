@@ -605,12 +605,21 @@ def collect(args):
     button = Image.open(os.path.join(REFS, 'botao.png'))
     history = args.historico or bool(args.dia)
 
-    done, scrolls, seen_bottom = 0, 0, 0
+    done, seen_bottom, climbs = 0, 0, 0
+    last = None   # the date of the match just collected: the list comes back where it was left
     while done < args.limite:
         img = p.shot()
         new_here = None
         stop_here = False
-        for y in find_buttons(screens, img, button, p.sx, p.sy):
+        rows = find_buttons(screens, img, button, p.sx, p.sy)
+        dates = [d for d in (read_row(screens, img, y, p.sx, p.sy, types)[0] for y in rows) if d]
+        if last and dates and max(dates) < last and climbs < 6:
+            # back lower than where the match was (every row older than it): up a little, never the whole list
+            p.swipe(screens['lista']['subir'], 'rolar')
+            climbs += 1
+            continue
+        climbs = 0
+        for y in rows:
             part, key = match_key(screens, img, y, p.sx, p.sy)
             if key is None:
                 continue
@@ -639,7 +648,6 @@ def collect(args):
         if new_here is None:
             before = gray(img, (200, 92))
             p.swipe(screens['lista']['rolar'], 'rolar')
-            scrolls += 1
             if differs(gray(p.shot(), (200, 92)), before) < 3:
                 seen_bottom += 1
                 if seen_bottom >= 2:
@@ -665,10 +673,8 @@ def collect(args):
         index.add(os.path.basename(folder), key, date, kind)
         done += 1
         print('partida %d coletada em %s (%d s)' % (done, folder, time.time() - started))
-        # Back on the list, which the game may have moved: to the top, then down to where this match was.
-        to_top(p, screens)
-        for _ in range(scrolls):
-            p.swipe(screens['lista']['rolar'], 'rolar')
+        # Back on the list, the game shows it where it was left (01/12/2026): go on from there, the dates say where.
+        last = date
     print('%d partida(s) coletada(s)' % done)
 
 

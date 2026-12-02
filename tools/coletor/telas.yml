@@ -36,6 +36,8 @@ lista:
   retrato: {x: [250, 340], dy: [-75, 15]}
   # Uma rolagem lenta (sem inércia) anda exatamente a distância do arrasto.
   rolar: {de: [1400, 1000], ate: [1400, 540], ms: 1500}
+  # A mesma rolagem para cima: quando a lista volta de uma partida um pouco abaixo de onde estava.
+  subir: {de: [1400, 540], ate: [1400, 1000], ms: 1500}
   topo: {de: [1400, 400], ate: [1400, 1100], ms: 400}
 
 partida:

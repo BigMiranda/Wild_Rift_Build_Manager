@@ -25,6 +25,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 SCREENS = os.path.join(ROOT, 'tools', 'coletor', 'telas.yml')
 GLYPHS = os.path.join(HERE, 'glifos.json')
+# The charts' axis labels have a font of their own (thinner than the Dados tab's): their own digit models.
+CHART_GLYPHS = os.path.join(HERE, 'glifos-grafico.json')
+# The three labels above the zero line (2756 x 1268): the top one is 3 steps, the next 2, the last 1.
+AXIS_LABELS = ((400, 3), (486, 2), (572, 1))
+AXIS_X = (262, 378)
 VERSION = 1
 SIZE = (8, 14)
 
@@ -211,17 +216,39 @@ def read_view(reader, img, sc, view):
 
 # ------------------------------------------------------------------ the charts
 
-def read_chart(reader, img):
-    """The difference chart (gold or XP): the dots minute by minute, the scale by the top label (7,5k...)."""
+def axis_crop(img, y):
+    sx, sy = img.size[0] / 2756, img.size[1] / 1268
+    return img.crop((int(AXIS_X[0] * sx), int((y - 17) * sy), int(AXIS_X[1] * sx), int((y + 17) * sy)))
+
+
+def chart_reader():
+    return Reader(json.load(open(CHART_GLYPHS, encoding='utf-8'))) if os.path.exists(CHART_GLYPHS) else None
+
+
+def chart_scale(reader, img):
+    """The top of the axis from its three labels: each one says the step (top / 3, middle / 2, last / 1); the step two of
+    them agree on wins (a misread digit in one label does not move the scale), else the top label's."""
+    reads = []
+    for y, k in AXIS_LABELS:
+        text, conf = reader.text(axis_crop(img, y))
+        v = number(text)
+        reads.append((text, conf, v / k if v else None))
+    steps = [r[2] for r in reads if r[2]]
+    agreed = [st for st in steps if sum(1 for o in steps if abs(o - st) < 1) >= 2]
+    step = agreed[0] if agreed else (reads[0][2] or 2500.0)
+    conf = 1.0 if agreed else reads[0][1]
+    return 3 * step, ' | '.join(r[0] for r in reads), conf
+
+
+def read_chart(reader, img, scale_reader=None):
+    """The difference chart (gold or XP): the dots minute by minute, the scale by the axis labels (7,5k...)."""
     sx, sy = img.size[0] / 2756, img.size[1] / 1268
     a = np.asarray(img, dtype=np.int16)
     # the plot area and the zero line (2756 x 1268): the four grid steps of the axis are 86 px apart
     x0, x1 = int(390 * sx), int(2360 * sx)
     zero = 656 * sy
     step = 86 * sy
-    label = img.crop((int(290 * sx), int(385 * sy), int(380 * sx), int(415 * sy)))
-    text, conf = reader.text(label)
-    top = number(text) or 7500.0
+    top, text, conf = chart_scale(scale_reader or chart_reader() or reader, img)
     # the dots: near white pixels in the plot, grouped by column runs
     region = a[int(360 * sy):int(950 * sy), x0:x1]
     white = (region.min(axis=2) > 225)
@@ -390,6 +417,22 @@ def train(folder, truth_path):
           % (len(models), ''.join(models), used, skipped))
 
 
+def train_chart(folder, truth_path):
+    """The axis font's models: {"<crop file>": "10,5k", ...} with the crops of the axis labels (axis_crop)."""
+    truth = json.load(open(truth_path, encoding='utf-8'))
+    acc = {}
+    for name, text in truth.items():
+        _, feats, _ = tokens(load(os.path.join(folder, name)))
+        if len(feats) != len(text):
+            print('pulei', name, len(feats), text)
+            continue
+        for ch, f in zip(text, feats):
+            acc.setdefault(ch, []).append(f)
+    models = {ch: np.mean(fs, axis=0).round(4).tolist() for ch, fs in sorted(acc.items())}
+    json.dump(models, open(CHART_GLYPHS, 'w', encoding='utf-8'))
+    print('modelos do eixo: %s' % ''.join(models))
+
+
 def main():
     ap = argparse.ArgumentParser(description='Leitor das telas do fim da partida (Rodada 23).')
     sub = ap.add_subparsers(dest='cmd', required=True)
@@ -400,6 +443,9 @@ def main():
     i.add_argument('pasta')
     ra = sub.add_parser('referencias-abas', help='as referências das abas de Estatísticas, de uma pasta coletada')
     ra.add_argument('pasta')
+    tg = sub.add_parser('treinar-grafico', help='os dígitos do eixo dos gráficos, de recortes e do gabarito')
+    tg.add_argument('pasta')
+    tg.add_argument('gabarito')
     t = sub.add_parser('treinar')
     t.add_argument('pasta')
     t.add_argument('gabarito')
@@ -420,7 +466,8 @@ def main():
         reader = Reader(json.load(open(GLYPHS, encoding='utf-8')))
         for name in sorted(os.listdir(base)):
             folder = os.path.join(base, name)
-            if os.path.isfile(os.path.join(folder, 'manifesto.json')) and not os.path.exists(os.path.join(folder, 'dados.json')):
+            # "titulos" holds the Dados columns' titles (coletor.py titulos), not a match
+            if name != 'titulos' and os.path.isfile(os.path.join(folder, 'manifesto.json')) and not os.path.exists(os.path.join(folder, 'dados.json')):
                 try:
                     out = read_folder(folder, reader)
                     print('lida:', name, out['avisos'])
