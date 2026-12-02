@@ -30,6 +30,8 @@ import java.util.concurrent.atomic.AtomicLong;
  * (tools/coletor, run here only when the user starts it, after the risk warning) are read by tools/leitor into a compact
  * record; the user confirms the champions and the result before it is saved (tables partida_importada and
  * partida_importada_jogador). The collector's profile link lives in the user's own folder, never in the database.
+ * A match is one record by its date and time (read from the history row, `data_hora`): saving it from another folder
+ * replaces the older record; its type (`tipo`) keeps the queues apart.
  */
 @Service
 @Profile("!" + PublicMode.PROFILE)
@@ -77,29 +79,64 @@ public class ImportedMatchService {
     public List<Map<String, Object>> folders() throws IOException {
         List<Map<String, Object>> out = new ArrayList<>();
         Map<String, Long> imported = new LinkedHashMap<>();
-        jdbc.query("SELECT id, pasta FROM partida_importada", rs -> {
+        Map<String, Long> byDate = new LinkedHashMap<>();
+        jdbc.query("SELECT id, pasta, data_hora FROM partida_importada", rs -> {
             imported.put(rs.getString("pasta"), rs.getLong("id"));
+            if (rs.getString("data_hora") != null) {
+                byDate.put(rs.getString("data_hora"), rs.getLong("id"));
+            }
         });
+        Map<String, Integer> dates = new LinkedHashMap<>();
         for (Path base : List.of(collected(), sent())) {
             if (!Files.isDirectory(base)) {
                 continue;
             }
             try (var st = Files.list(base)) {
                 for (Path p : (Iterable<Path>) st.sorted()::iterator) {
-                    if (!Files.isDirectory(p) || !Files.exists(p.resolve("manifesto.json")) && !base.equals(sent())) {
-                        continue;
+                    if (!Files.isDirectory(p) || !Files.exists(p.resolve("manifesto.json")) && !base.equals(sent())
+                            || p.getFileName().toString().equals("titulos")) {
+                        continue;   // "titulos" holds the Dados columns' titles (coletor.py titulos), not a match
                     }
                     Map<String, Object> m = new LinkedHashMap<>();
                     String key = root.relativize(p).toString().replace('\\', '/');
                     m.put("pasta", key);
                     m.put("origem", base.equals(sent()) ? "prints" : "coletor");
                     m.put("lida", Files.exists(p.resolve("dados.json")));
-                    m.put("importada", imported.get(key));
+                    Map<String, Object> man = manifest(p);
+                    Object date = man.get("data_hora");
+                    m.put("data_hora", date);
+                    m.put("tipo", man.get("tipo"));
+                    Long id = imported.get(key);
+                    m.put("importada", id != null ? id : date != null ? byDate.get(String.valueOf(date)) : null);
+                    if (date != null) {
+                        dates.merge(String.valueOf(date), 1, Integer::sum);
+                    }
                     out.add(m);
                 }
             }
         }
+        // the same match collected twice (or sent and collected): the later folders say so
+        Map<String, Integer> seen = new LinkedHashMap<>();
+        for (Map<String, Object> m : out) {
+            Object date = m.get("data_hora");
+            if (date != null && dates.getOrDefault(String.valueOf(date), 0) > 1) {
+                m.put("repetida", seen.merge(String.valueOf(date), 1, Integer::sum) > 1);
+            }
+        }
         return out;
+    }
+
+    /** The folder's manifest (the collector's: when, the match's date and type); empty for sent screenshots. */
+    private Map<String, Object> manifest(Path p) {
+        try {
+            Path f = p.resolve("manifesto.json");
+            if (Files.exists(f)) {
+                return JSON.readValue(Files.readString(f, StandardCharsets.UTF_8), new TypeReference<Map<String, Object>>() { });
+            }
+        } catch (IOException e) {
+            // an unreadable manifest is a folder without date
+        }
+        return Map.of();
     }
 
     private Path folder(String key) {
@@ -147,11 +184,17 @@ public class ImportedMatchService {
     @SuppressWarnings("unchecked")
     public long save(Save s) throws IOException, InterruptedException {
         Map<String, Object> d = read(s.pasta, false);
-        jdbc.update("DELETE FROM partida_importada_jogador WHERE partida_id IN (SELECT id FROM partida_importada WHERE pasta = ?)", s.pasta);
-        jdbc.update("DELETE FROM partida_importada WHERE pasta = ?", s.pasta);
-        jdbc.update("INSERT INTO partida_importada (pasta, origem, coletado_em, lido_em, resultado, meu_lado, meu_indice, graficos, nota, created_at)"
-                        + " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", s.pasta, s.pasta.contains("enviadas") ? "prints" : "coletor",
-                d.get("coletado_em"), d.get("lido_em"), s.resultado, s.meuLado, s.meuIndice, JSON.writeValueAsString(d.get("graficos")),
+        Map<String, Object> man = manifest(folder(s.pasta));
+        Object date = d.getOrDefault("data_hora", man.get("data_hora"));
+        Object kind = d.getOrDefault("tipo", man.get("tipo"));
+        // one record per match: the same folder, or the same match (its date and time) from another folder
+        String same = "SELECT id FROM partida_importada WHERE pasta = ?" + (date != null ? " OR data_hora = ?" : "");
+        Object[] sameArgs = date != null ? new Object[] {s.pasta, date} : new Object[] {s.pasta};
+        jdbc.update("DELETE FROM partida_importada_jogador WHERE partida_id IN (" + same + ")", sameArgs);
+        jdbc.update("DELETE FROM partida_importada WHERE id IN (" + same + ")", sameArgs);
+        jdbc.update("INSERT INTO partida_importada (pasta, origem, coletado_em, data_hora, tipo, lido_em, resultado, meu_lado, meu_indice, graficos, nota, created_at)"
+                        + " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", s.pasta, s.pasta.contains("enviadas") ? "prints" : "coletor",
+                d.get("coletado_em"), date, kind, d.get("lido_em"), s.resultado, s.meuLado, s.meuIndice, JSON.writeValueAsString(d.get("graficos")),
                 s.nota, Instant.now().toString());
         long id = jdbc.queryForObject("SELECT id FROM partida_importada WHERE pasta = ?", Long.class, s.pasta);
         Map<String, Object> views = (Map<String, Object>) d.getOrDefault("dados", Map.of());
@@ -180,9 +223,13 @@ public class ImportedMatchService {
         return id;
     }
 
-    /** The imported matches, newest first, by champion and result when asked. */
     public List<Map<String, Object>> imported(String champion, String result) {
-        StringBuilder sql = new StringBuilder("SELECT p.id, p.pasta, p.coletado_em, p.resultado, p.meu_lado, p.meu_indice, "
+        return imported(champion, result, null);
+    }
+
+    /** The imported matches, newest first (by the match's date, else when collected), by champion, result and type. */
+    public List<Map<String, Object>> imported(String champion, String result, String kind) {
+        StringBuilder sql = new StringBuilder("SELECT p.id, p.pasta, p.coletado_em, p.data_hora, p.tipo, p.resultado, p.meu_lado, p.meu_indice, "
                 + "(SELECT group_concat(campeao, ', ') FROM partida_importada_jogador j WHERE j.partida_id = p.id AND j.lado = 'a') aliados, "
                 + "(SELECT group_concat(campeao, ', ') FROM partida_importada_jogador j WHERE j.partida_id = p.id AND j.lado = 'i') inimigos "
                 + "FROM partida_importada p WHERE 1 = 1");
@@ -195,7 +242,11 @@ public class ImportedMatchService {
             sql.append(" AND p.resultado = ?");
             args.add(result);
         }
-        sql.append(" ORDER BY p.coletado_em DESC, p.id DESC");
+        if (kind != null && !kind.isBlank()) {
+            sql.append(" AND p.tipo = ?");
+            args.add(kind);
+        }
+        sql.append(" ORDER BY coalesce(p.data_hora, p.coletado_em) DESC, p.id DESC");
         return jdbc.queryForList(sql.toString(), args.toArray());
     }
 

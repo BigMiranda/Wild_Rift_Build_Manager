@@ -9,6 +9,11 @@ Rodada 23 reader's job; this one only collects.
   python tools/coletor/coletor.py coletar                 # the new matches (stops at the first one already collected)
   python tools/coletor/coletor.py coletar --limite 3 --sem-dicas
   python tools/coletor/coletor.py coletar --historico     # also older ones not collected, going down the list
+  python tools/coletor/coletor.py coletar --historico --campeao Ornn   # only the matches played with Ornn
+
+A match is known by the date and time of its list row (read by linha.py), which no two matches share; the row's image
+is only the fallback when the date does not read. The row's type label (Ranqueadas, Ranqueadas Lendárias...) goes to
+the manifest with the date: each queue has its own levels.
 
 The profile link and the phone's serial live outside the project, in the user's own folder
 (%APPDATA%/wrbm-coletor/config.yml on Windows, ~/.config/wrbm-coletor/config.yml elsewhere, or COLETOR_CONFIG):
@@ -28,6 +33,8 @@ import time
 import numpy as np
 import yaml
 from PIL import Image
+
+import linha
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -225,21 +232,100 @@ def match_key(screens, img, y, sx, sy):
 
 
 class Index:
-    """The matches already collected (capturas/coletadas/indice.json): the key of each, from its list row."""
+    """The matches already collected (capturas/coletadas/indice.json): of each, the date and time of its list row (the
+    identity), its type and the row's image key (the fallback when a date does not read). Entries from before the
+    date was read get it from the folder's saved row; their type when the list shows them again."""
 
-    def __init__(self):
-        self.path = os.path.join(OUT, 'indice.json')
+    def __init__(self, out=None):
+        self.out = out or OUT
+        self.path = os.path.join(self.out, 'indice.json')
         self.items = json.load(open(self.path, encoding='utf-8')) if os.path.exists(self.path) else []
         self.keys = [np.array(i['chave'], dtype=np.float32) for i in self.items]
+        if self.migrate():
+            self.save()
 
-    def known(self, key):
-        return any(differs(key, k) < 9 for k in self.keys)
+    def migrate(self, screens=None):
+        screens = screens or yaml.safe_load(open(os.path.join(HERE, 'telas.yml'), encoding='utf-8'))
+        L = screens['lista']
+        changed = False
+        for item in self.items:
+            folder = os.path.join(self.out, item['pasta'])
+            if item.get('data_hora'):
+                fill_manifest(folder, item)
+                continue
+            try:
+                row = open_shot(folder, '00-linha-da-lista').convert('RGB')
+            except Stop:
+                continue
+            if row.size[0] != L['chave']['x'][1] - L['chave']['x'][0]:
+                continue   # a whole row (saved since the date is read) has its date in the manifest
+            x0, dy0 = L['data']['x'][0] - L['chave']['x'][0], L['data']['dy'][0] - L['chave']['dy'][0]
+            date = linha.read_date(row.crop((x0, dy0, x0 + L['data']['x'][1] - L['data']['x'][0],
+                                             dy0 + L['data']['dy'][1] - L['data']['dy'][0])))
+            if date:
+                item['data_hora'] = date
+                item.setdefault('tipo', None)
+                fill_manifest(folder, item)
+                changed = True
+        return changed
 
-    def add(self, folder, key):
-        self.items.append({'pasta': folder, 'chave': np.round(key).astype(int).tolist()})
+    def find(self, date, key):
+        """The index entry of this row: by its date when it reads, else by the image key."""
+        if date:
+            return next((i for i in self.items if i.get('data_hora') == date), None)
+        return next((i for i, k in zip(self.items, self.keys) if differs(key, k) < 9), None)
+
+    def known(self, date, key, kind=None):
+        item = self.find(date, key)
+        if item is not None and kind and not item.get('tipo'):
+            item['tipo'] = kind
+            self.save()
+            update_manifest(os.path.join(self.out, item['pasta']), {'tipo': kind})
+        return item is not None
+
+    def add(self, folder, key, date=None, kind=None):
+        self.items.append({'pasta': folder, 'data_hora': date, 'tipo': kind, 'chave': np.round(key).astype(int).tolist()})
         self.keys.append(key)
-        os.makedirs(OUT, exist_ok=True)
+        self.save()
+
+    def save(self):
+        os.makedirs(self.out, exist_ok=True)
         json.dump(self.items, open(self.path, 'w', encoding='utf-8'))
+
+
+def fill_manifest(folder, item):
+    """A manifest from before the date was read gets the index's date and type (what the app reads)."""
+    path = os.path.join(folder, 'manifesto.json')
+    if not os.path.exists(path):
+        return
+    m = json.load(open(path, encoding='utf-8'))
+    missing = {k: item.get(k) for k in ('data_hora', 'tipo') if item.get(k) and not m.get(k)}
+    if missing:
+        update_manifest(folder, missing)
+
+
+def update_manifest(folder, fields):
+    path = os.path.join(folder, 'manifesto.json')
+    if not os.path.exists(path):
+        return
+    m = json.load(open(path, encoding='utf-8'))
+    m.update(fields)
+    json.dump(m, open(path, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+
+
+def read_row(screens, img, y, sx, sy, types):
+    """The date and time ('2026-11-30T23:51') and the type of the row at y; (None, None) when off the list."""
+    date_crop, type_crop = linha.row_crops(screens, img, y, sx, sy)
+    if date_crop is None:
+        return None, None
+    return linha.read_date(date_crop), types.name(type_crop)
+
+
+def whole_row(screens, img, y, sx, sy):
+    """The whole list row (avatar, result, type, KDA, gold, items, date), saved with the match."""
+    L = screens['lista']
+    y0, y1 = max(L['y_visivel'][0], y - 100), min(L['y_visivel'][1], y + 100)
+    return crop(img, (170, y0, 2410, y1), sx, sy)
 
 
 # ---------- one match ----------
@@ -475,6 +561,17 @@ def compact():
 
 # ---------- the run ----------
 
+def open_list(p, screens, tries=3):
+    """Taps PARTIDAS until the list shows: a tap while the profile still loads is lost."""
+    for k in range(tries):
+        p.tap(screens['perfil']['aba_partidas'], 'aba')
+        try:
+            return on_screen(p, 'lista')
+        except Stop:
+            if k == tries - 1:
+                raise
+
+
 def collect(args):
     screens = yaml.safe_load(open(os.path.join(HERE, 'telas.yml'), encoding='utf-8'))
     cfg = load_config()
@@ -484,9 +581,14 @@ def collect(args):
     p = Phone(screens, cfg.get('serial'), args.devagar)
     p.in_game(force=True)
     index = Index()
+    types = linha.Types()
+    champion = None
+    if args.campeao:
+        champion = linha.champion_refs(args.campeao)
+        if not champion:
+            raise Stop('sem retrato de %s: rode "linha.py retrato %s <print-da-lista> <linha>" (veja o LEIA-ME)' % (args.campeao, args.campeao))
     p.open_link(cfg['link_perfil'])
-    p.tap(screens['perfil']['aba_partidas'], 'aba')
-    on_screen(p, 'lista')
+    open_list(p, screens)
     button = Image.open(os.path.join(REFS, 'botao.png'))
 
     done, scrolls, seen_bottom = 0, 0, 0
@@ -498,12 +600,17 @@ def collect(args):
             part, key = match_key(screens, img, y, p.sx, p.sy)
             if key is None:
                 continue
-            if index.known(key):
+            date, kind = read_row(screens, img, y, p.sx, p.sy, types)
+            if index.known(date, key, kind):
                 if not args.historico:
                     stop_here = True
                     break
                 continue
-            new_here = (y, part, key)
+            if champion is not None:
+                portrait = linha.portrait_crop(screens, img, y, p.sx, p.sy)
+                if portrait is None or not linha.is_champion(portrait, champion):
+                    continue
+            new_here = (y, key, date, kind)
             break
         if stop_here:
             print('chegou a uma partida já coletada: fim')
@@ -518,21 +625,23 @@ def collect(args):
                     print('fim da lista')
                     break
             continue
-        y, part, key = new_here
+        y, key, date, kind = new_here
         folder = os.path.join(OUT, datetime.datetime.now().strftime('%Y-%m-%d_%H%M%S'))
         m = Match(p, folder)
-        keep(part, os.path.join(folder, '00-linha-da-lista' + EXT))
-        m.files.append({'arquivo': '00-linha-da-lista' + EXT, 'mostra': 'a linha da partida no histórico (KDA, ouro, itens, data e hora)'})
+        keep(whole_row(screens, img, y, p.sx, p.sy), os.path.join(folder, '00-linha-da-lista' + EXT))
+        m.files.append({'arquivo': '00-linha-da-lista' + EXT, 'mostra': 'a linha da partida no histórico (resultado, tipo, KDA, ouro, itens, data e hora)'})
+        print('partida de %s (%s)' % (date or 'data não lida', kind))
         p.tap((screens['lista']['botao_x'], y), 'partida')
         on_screen(p, 'partida')
         started = time.time()
         m.collect(tips='nenhuma' if args.sem_dicas else 'todas' if args.todas_as_dicas else 'uteis',
                   progress=args.com_progresso)
         json.dump({'coletado_em': datetime.datetime.now().isoformat(timespec='seconds'),
+                   'data_hora': date, 'tipo': kind, 'campeao': args.campeao,
                    'segundos': round(time.time() - started), 'resolucao': list(p.last.size),
                    'arquivos': m.files}, open(os.path.join(folder, 'manifesto.json'), 'w', encoding='utf-8'),
                   ensure_ascii=False, indent=1)
-        index.add(os.path.basename(folder), key)
+        index.add(os.path.basename(folder), key, date, kind)
         done += 1
         print('partida %d coletada em %s (%d s)' % (done, folder, time.time() - started))
         # Back on the list, which the game may have moved to the top: scroll back to where this match was.
@@ -552,6 +661,7 @@ def main():
     c = sub.add_parser('coletar', help='coleta as partidas ainda não coletadas')
     c.add_argument('--limite', type=int, default=10)
     c.add_argument('--historico', action='store_true', help='não para na primeira já coletada; desce a lista')
+    c.add_argument('--campeao', help='só as partidas jogadas com este campeão (pelo retrato da linha: referencias/campeoes/)')
     c.add_argument('--sem-dicas', action='store_true', help='não toca nas barrinhas da aba Dados (bem mais rápido)')
     c.add_argument('--todas-as-dicas', action='store_true', help='toca em todas as barrinhas, não só nas úteis')
     c.add_argument('--com-progresso', action='store_true', help='também a aba Progresso (repete os números da aba Dados)')

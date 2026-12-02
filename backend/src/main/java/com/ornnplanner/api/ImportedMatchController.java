@@ -76,8 +76,9 @@ public class ImportedMatchController {
     }
 
     @GetMapping
-    public List<Map<String, Object>> imported(@RequestParam(required = false) String campeao, @RequestParam(required = false) String resultado) {
-        return matches.imported(campeao, resultado);
+    public List<Map<String, Object>> imported(@RequestParam(required = false) String campeao, @RequestParam(required = false) String resultado,
+                                              @RequestParam(required = false) String tipo) {
+        return matches.imported(campeao, resultado, tipo);
     }
 
     @GetMapping("/{id}")

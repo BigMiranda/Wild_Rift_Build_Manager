@@ -28,6 +28,12 @@ lista:
   primeiro_botao_y: 326
   # A região de cada linha que identifica a partida (KDA, ouro, itens, data), relativa ao centro do botão.
   chave: {x: [1050, 2200], dy: [-74, 60]}
+  # A data e hora da partida (a identidade dela: a chave do índice) e o rótulo do tipo (Ranqueadas, Ranqueadas
+  # Lendárias...), lidos por tools/coletor/linha.py.
+  data: {x: [1810, 2180], dy: [-70, -20]}
+  tipo: {x: [395, 760], dy: [14, 56]}
+  # O retrato do campeão jogado (coletar --campeao): a skin dele, comparada às referências de referencias/campeoes/.
+  retrato: {x: [250, 340], dy: [-75, 15]}
   # Uma rolagem lenta (sem inércia) anda exatamente a distância do arrasto.
   rolar: {de: [1400, 1000], ate: [1400, 540], ms: 1500}
   topo: {de: [1400, 400], ate: [1400, 1100], ms: 400}

@@ -49,9 +49,8 @@ class ImportedMatchServiceTest {
         }
         Files.writeString(folder.resolve("dados.json"), "{\"pasta\": \"2026-12-01_020352\", \"coletado_em\": \"2026-12-01T02:03:52\", "
                 + "\"dados\": {\"geral\": {" + rows + "}}, \"graficos\": {\"ouro\": {\"pontos\": [0, 500, 1200]}}, \"avisos\": []}", StandardCharsets.UTF_8);
-        List<Map<String, Object>> folders = matches.folders();
-        assertEquals(1, folders.size());
-        assertEquals(true, folders.get(0).get("lida"));
+        Map<String, Object> listed = matches.folders().stream().filter(m -> String.valueOf(m.get("pasta")).endsWith("2026-12-01_020352")).findFirst().orElseThrow();
+        assertEquals(true, listed.get("lida"));
         ImportedMatchService.Save s = new ImportedMatchService.Save();
         s.pasta = "capturas/coletadas/2026-12-01_020352";
         String[] champs = {"Ornn", "Lee Sin", "Ahri", "Jinx", "Lulu", "Darius", "Vi", "Zed", "Ezreal", "Thresh"};
@@ -67,10 +66,42 @@ class ImportedMatchServiceTest {
         List<?> players = (List<?>) m.get("jogadores");
         assertEquals(10, players.size());
         assertTrue(String.valueOf(((Map<?, ?>) players.get(0)).get("medidas")).contains("Dano causado"));
-        assertEquals(id, ((Number) matches.folders().get(0).get("importada")).longValue());
+        assertEquals(id, ((Number) matches.folders().stream().filter(f -> String.valueOf(f.get("pasta")).endsWith("2026-12-01_020352"))
+                .findFirst().orElseThrow().get("importada")).longValue());
         // saving again replaces it
-        assertEquals(1, matches.imported(null, null).size());
+        assertEquals(1, matches.imported("Ornn", null).size());
         matches.save(s);
-        assertEquals(1, matches.imported(null, null).size());
+        assertEquals(1, matches.imported("Ornn", null).size());
+    }
+
+    @Test
+    void theSameMatchFromTwoFoldersIsOneRecord() throws Exception {
+        String[] folders = {"2026-12-02_100000", "2026-12-02_110000"};
+        for (String f : folders) {
+            Path folder = root.resolve("capturas/coletadas/" + f);
+            Files.createDirectories(folder);
+            String man = "{\"coletado_em\": \"2026-12-02T10:00:00\", \"data_hora\": \"2026-11-28T17:21\", \"tipo\": \"Ranqueadas Lendárias\", \"arquivos\": []}";
+            Files.writeString(folder.resolve("manifesto.json"), man, StandardCharsets.UTF_8);
+            Files.writeString(folder.resolve("dados.json"), "{\"pasta\": \"" + f + "\", \"data_hora\": \"2026-11-28T17:21\", "
+                    + "\"tipo\": \"Ranqueadas Lendárias\", \"dados\": {}, \"graficos\": {}, \"avisos\": []}", StandardCharsets.UTF_8);
+        }
+        List<Map<String, Object>> listed = matches.folders();
+        Map<String, Object> second = listed.stream().filter(m -> String.valueOf(m.get("pasta")).endsWith(folders[1])).findFirst().orElseThrow();
+        assertEquals("2026-11-28T17:21", second.get("data_hora"));
+        assertEquals(true, second.get("repetida"));
+        for (String f : folders) {
+            ImportedMatchService.Save s = new ImportedMatchService.Save();
+            s.pasta = "capturas/coletadas/" + f;
+            s.resultado = "derrota";
+            matches.save(s);
+        }
+        List<Map<String, Object>> legendary = matches.imported(null, null, "Ranqueadas Lendárias");
+        assertEquals(1, legendary.size());
+        assertEquals("capturas/coletadas/" + folders[1], legendary.get(0).get("pasta"));
+        assertEquals("2026-11-28T17:21", legendary.get(0).get("data_hora"));
+        assertEquals(0, matches.imported(null, null, "Ranqueadas").size());
+        // the first folder now shows the match imported from the second
+        Map<String, Object> first = matches.folders().stream().filter(m -> String.valueOf(m.get("pasta")).endsWith(folders[0])).findFirst().orElseThrow();
+        assertEquals(((Number) legendary.get(0).get("id")).longValue(), ((Number) first.get("importada")).longValue());
     }
 }

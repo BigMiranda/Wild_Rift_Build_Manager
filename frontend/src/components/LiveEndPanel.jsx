@@ -5,6 +5,8 @@ import { useTask } from '../tasks.js';
 
 const KEYS = ['a1', 'a2', 'a3', 'a4', 'a5', 'i1', 'i2', 'i3', 'i4', 'i5'];
 const fmt = (v) => (v == null ? '—' : Number(v).toLocaleString('pt-BR'));
+/** '2026-11-30T23:51' -> '30/11/2026 23:51' (the match's own date, read from its history row). */
+const when = (d) => (d ? `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)} ${d.slice(11, 16)}` : null);
 
 /** The risk warning of the collector (the prompt's text): the button only works with the box ticked, every session. */
 function Warning({ onCancel, onGo }) {
@@ -85,7 +87,7 @@ export default function LiveEndPanel() {
   const [open, setOpen] = useState(null);
   const [data, setData] = useState(null);
   const [imported, setImported] = useState([]);
-  const [filter, setFilter] = useState({ campeao: '', resultado: '' });
+  const [filter, setFilter] = useState({ campeao: '', resultado: '', tipo: '' });
   const [champions, setChampions] = useState([]);
   const [warning, setWarning] = useState(false);
   const [check, setCheck] = useState(null);
@@ -96,11 +98,13 @@ export default function LiveEndPanel() {
   const [error, setError] = useState(null);
   const timer = useRef(null);
   const collecting = job?.state === 'rodando';
+  // the types seen (Ranqueadas, Ranqueadas Lendárias...): each queue has its own levels, so the list filters by it
+  const types = [...new Set(folders.map((f) => f.tipo).filter(Boolean))].sort();
   useTask('coletor', collecting, { label: t('end.task'), path: '/simulacoes/draft' });
 
   const reload = () => {
     api.get('/api/partidas-importadas/pastas').then(setFolders).catch((e) => setError(e.message));
-    api.get(`/api/partidas-importadas?campeao=${encodeURIComponent(filter.campeao)}&resultado=${filter.resultado}`).then(setImported).catch(() => {});
+    api.get(`/api/partidas-importadas?campeao=${encodeURIComponent(filter.campeao)}&resultado=${filter.resultado}&tipo=${encodeURIComponent(filter.tipo)}`).then(setImported).catch(() => {});
   };
   useEffect(() => {
     reload();
@@ -206,8 +210,8 @@ export default function LiveEndPanel() {
         <ul className="small">
           {folders.map((f) => (
             <li key={f.pasta}>
-              <button className="link" onClick={() => openFolder(f)}>{f.pasta.split('/').pop()}</button>
-              {' '}<span className="muted">{t(`end.origin.${f.origem}`)} · {f.lida ? t('end.read') : t('end.unread')}{f.importada ? ` · ${t('end.imported')}` : ''}</span>
+              <button className="link" onClick={() => openFolder(f)}>{when(f.data_hora) ?? f.pasta.split('/').pop()}</button>
+              {' '}<span className="muted">{f.tipo ? `${f.tipo} · ` : ''}{t(`end.origin.${f.origem}`)} · {f.lida ? t('end.read') : t('end.unread')}{f.importada ? ` · ${t('end.imported')}` : ''}{f.repetida ? ` · ${t('end.repeated')}` : ''}</span>
               {f.lida && <button className="link" onClick={() => openFolder(f, true)}>{t('end.readAgain')}</button>}
             </li>
           ))}
@@ -220,9 +224,13 @@ export default function LiveEndPanel() {
           <select value={filter.resultado} onChange={(e) => setFilter({ ...filter, resultado: e.target.value })}>
             <option value="">{t('end.result')}</option><option value="vitoria">{t('end.win')}</option><option value="derrota">{t('end.loss')}</option>
           </select>
+          <select value={filter.tipo} onChange={(e) => setFilter({ ...filter, tipo: e.target.value })}>
+            <option value="">{t('end.type')}</option>
+            {types.map((k) => <option key={k} value={k}>{k}</option>)}
+          </select>
         </div>
         <ul className="small">
-          {imported.map((m) => <li key={m.id}>{m.coletado_em?.slice(0, 16).replace('T', ' ')} · {m.resultado ? t(`end.${m.resultado === 'vitoria' ? 'win' : 'loss'}`) : '—'} · {m.aliados} × {m.inimigos}</li>)}
+          {imported.map((m) => <li key={m.id}>{when(m.data_hora) ?? m.coletado_em?.slice(0, 16).replace('T', ' ')}{m.tipo ? ` · ${m.tipo}` : ''} · {m.resultado ? t(`end.${m.resultado === 'vitoria' ? 'win' : 'loss'}`) : '—'} · {m.aliados} × {m.inimigos}</li>)}
         </ul>
       </details>
       {warning && <Warning onCancel={() => setWarning(false)} onGo={startCollect} />}

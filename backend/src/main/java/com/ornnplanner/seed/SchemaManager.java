@@ -19,7 +19,7 @@ import java.util.List;
 public class SchemaManager {
 
     private static final Logger log = LoggerFactory.getLogger(SchemaManager.class);
-    static final int VERSION = 36;
+    static final int VERSION = 37;
 
     private final JdbcTemplate jdbc;
     private final DataSource dataSource;
@@ -181,6 +181,12 @@ public class SchemaManager {
         // the cases that branch is chosen in) is a new table, created by schema.sql
         // v36 (Rodada 23): partida_importada and partida_importada_jogador (the end-of-match screens read and confirmed)
         // are new tables, created by schema.sql
+        if (version < 37 && tableExists("partida_importada") && !columnExists("partida_importada", "data_hora")) {
+            // v37 (Rodada 23): the match's date and time (its identity, read from the history row) and its type
+            // (Ranqueadas, Ranqueadas Lendárias...: each queue has its own levels)
+            jdbc.execute("ALTER TABLE partida_importada ADD COLUMN data_hora TEXT");
+            jdbc.execute("ALTER TABLE partida_importada ADD COLUMN tipo TEXT");
+        }
         // v16 / v17 / v18 / v24 / v25: arena_combo, arena_dummy, arena_guideline, ai_result, meta_build and build_discovery are new tables, created by schema.sql
         new ResourceDatabasePopulator(new ClassPathResource("schema.sql")).execute(dataSource);
         if (version < VERSION) {

@@ -254,7 +254,7 @@ def read_folder(folder, reader=None):
     reader = reader or Reader(json.load(open(GLYPHS, encoding='utf-8')))
     manifest = json.load(open(os.path.join(folder, 'manifesto.json'), encoding='utf-8'))
     out = {'pasta': os.path.basename(os.path.normpath(folder)), 'leitor': VERSION, 'lido_em': datetime.datetime.now().isoformat(timespec='seconds'),
-           'coletado_em': manifest.get('coletado_em'), 'dados': {}, 'graficos': {}, 'recortes': {}, 'avisos': []}
+           'coletado_em': manifest.get('coletado_em'), 'data_hora': manifest.get('data_hora'), 'tipo': manifest.get('tipo'), 'dados': {}, 'graficos': {}, 'recortes': {}, 'avisos': []}
     files = {f['arquivo']: f for f in manifest.get('arquivos', []) if f.get('arquivo')}
     for i, view in enumerate(sc['estatisticas']['dados']['visoes']):
         name = next((f for f in files if f.startswith('10-dados-%d-%s' % (i, view))), None)

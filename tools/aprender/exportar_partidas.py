@@ -3,7 +3,7 @@ analyses and the machine learning, next to the simulated samples of Rodada 21.b 
 
   python tools/aprender/exportar_partidas.py [--banco backend/data/ornn-planner.db] [--saida tools/aprender/saida]
 
-Writes partidas.csv (one row per match: when, result, my side and seat, the gold and XP curves) and
+Writes partidas.csv (one row per match: when, the match's date and type, result, my side and seat, the gold and XP curves) and
 partidas_jogadores.csv (one row per player: the match, side, seat, champion and every number of the Dados views as
 <view>.<column>[.pct]). Parquet too when pandas and pyarrow are installed. The database is opened read-only.
 """
@@ -27,10 +27,10 @@ def main():
     matches = [dict(r) for r in con.execute('SELECT * FROM partida_importada ORDER BY id')]
     with open(os.path.join(a.saida, 'partidas.csv'), 'w', newline='', encoding='utf-8') as f:
         w = csv.writer(f)
-        w.writerow(['id', 'pasta', 'origem', 'coletado_em', 'resultado', 'meu_lado', 'meu_indice', 'ouro_por_minuto', 'exp_por_minuto'])
+        w.writerow(['id', 'pasta', 'origem', 'coletado_em', 'data_hora', 'tipo', 'resultado', 'meu_lado', 'meu_indice', 'ouro_por_minuto', 'exp_por_minuto'])
         for m in matches:
             g = json.loads(m['graficos'] or '{}')
-            w.writerow([m['id'], m['pasta'], m['origem'], m['coletado_em'], m['resultado'], m['meu_lado'], m['meu_indice'],
+            w.writerow([m['id'], m['pasta'], m['origem'], m['coletado_em'], m.get('data_hora'), m.get('tipo'), m['resultado'], m['meu_lado'], m['meu_indice'],
                         ';'.join(str(int(v)) for v in g.get('ouro', {}).get('pontos', [])),
                         ';'.join(str(int(v)) for v in g.get('exp', {}).get('pontos', []))])
     rows = []

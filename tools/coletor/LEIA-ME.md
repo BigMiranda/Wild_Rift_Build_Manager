@@ -56,7 +56,7 @@ de verdade são os dados que o leitor da Rodada 23 tira delas (`dados.json` e o 
 
 | arquivo | tela |
 |---|---|
-| `00-linha-da-lista.webp` | a linha da partida no histórico: KDA, ouro, itens, data e hora (também identifica a partida) |
+| `00-linha-da-lista.webp` | a linha inteira da partida no histórico: resultado, tipo, KDA, ouro, itens, data e hora |
 | `01-placar.webp` | o placar: duração, abates por equipe, KDA, ouro, os dois feitiços, a runa e os itens dos 10 |
 | `10-dados-<n>-<visão>.webp` | a aba Dados nas sete visões: geral, equipe, dano causado, dano sofrido, ouro, visão, EXP |
 | `11-dica-<visão>-<a\|i><linha>-col<n>.webp` | o recorte da dica das barrinhas que trazem detalhe (abaixo) |
@@ -67,8 +67,28 @@ de verdade são os dados que o leitor da Rodada 23 tira delas (`dados.json` e o 
 
 O gráfico não abre dica ao toque: os valores saem da posição dos pontos no print em resolução cheia.
 
-`capturas/coletadas/indice.json` guarda a chave de cada partida coletada (a sua linha no histórico, reduzida), para não
-coletar a mesma duas vezes.
+## Como sabe que uma partida já foi coletada
+
+Pela **data e hora** da linha no histórico (duas partidas não começam no mesmo minuto). `linha.py` lê a data com
+modelos dos dígitos da fonte da lista (`glifos-data.json`, treinados de 35 linhas, 35/35 certas também nas que ficaram
+fora do treino). `capturas/coletadas/indice.json` guarda, de cada partida coletada, `data_hora`, `tipo` e a imagem
+reduzida da linha; a imagem só decide quando a data não for lida.
+
+A chave só pela imagem, usada antes, errava nos dois sentidos numa lista de 50 partidas: uma faixa de luz do fundo fez
+a mesma partida parecer duas, e partidas diferentes com a mesma cara (mesmo campeão, itens parecidos) pareceram a
+mesma. Ela achou só 35 das 50.
+
+O **tipo** da partida sai do rótulo abaixo de VITÓRIA/DERROTA. Ranqueadas e Ranqueadas Lendárias têm níveis
+diferentes, por isso ficam separadas. O catálogo é `tipos.json`: a imagem de cada rótulo, comparada pela máscara do
+texto. Um rótulo que nunca apareceu vira `tipo-N`, com a imagem em `referencias/tipo-N.png`. Para dar nome a ele:
+
+    python tools/coletor/linha.py nomear tipo-3 "Normal"
+
+A data e o tipo vão para o `manifesto.json` e o `dados.json`. No app, a mesma partida vinda de duas pastas (coletada
+duas vezes, ou enviada e coletada) é um registro só.
+
+    python tools/coletor/linha.py ler <print-da-lista.png>     # data, hora e tipo de cada linha
+    python -m unittest tools/coletor/test_coletor.py
 
 ## As barrinhas da aba Dados
 

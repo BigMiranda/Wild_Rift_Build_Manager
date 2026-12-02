@@ -222,7 +222,10 @@ Backend: Spring Boot 2.7 (web + jdbc), Java 11, package `com.ornnplanner`. **No 
   on the map with the ally's AI in each style, plus the dying counts), and "Fim da partida" (`ImportedMatchService`,
   tables `partida_importada*`, schema v36): screenshots sent or collected by `tools/coletor` (after the risk warning),
   read by `tools/leitor/ler_print.py` (digit models `glifos.json` trained from the screenshots; `python -m unittest
-  tools/leitor/test_ler_print.py`), champions confirmed by the user.
+  tools/leitor/test_ler_print.py`), champions confirmed by the user. A match is identified by the date and time of its
+  history row (`tools/coletor/linha.py`, models `glifos-data.json`), and its type (Ranqueadas / Ranqueadas Lendárias...)
+  comes from the row label (catalog `tipos.json`). The index, the manifest and `partida_importada.data_hora/tipo`
+  (schema v37: one record per match) carry both; `python -m unittest tools/coletor/test_coletor.py`.
 - `arena/calc/` — the build calculator: `BuildSearch` (beam over purchase orders, apart from how an order is measured), `GameTree` (maximin, fictitious play), `CalculatorService` (`api/CalculatorController`).
 - `arena/fight/ChampionProfiles` and `BuildArchetypes` (`api/ArchetypeController`) — the profile computed from a champion's sheet, and a
   build's archetype by the gold of its items' stats; rules in `classificacao_<patch>.yml`, never by name.

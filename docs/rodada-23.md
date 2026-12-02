@@ -166,3 +166,40 @@ a retenção das prints) e mostra o caminho.
 
 🎯 `ImportedMatchServiceTest`: uma pasta lida confirmada e gravada aparece na lista com o filtro por campeão e resultado,
 com os 10 jogadores e os números; gravar de novo substitui.
+
+### Parte 4.b — A partida pela data e hora, e o tipo dela ✅ (01/12, pedido do usuário)
+
+**A identidade da partida é a data e a hora da linha no histórico.** Antes era a imagem reduzida da linha. Numa lista
+de 50 partidas (22/11 a 30/11), essa imagem errava nos dois sentidos:
+- uma faixa de luz do fundo fez a mesma partida (26/11 00:52) parecer duas;
+- partidas diferentes e parecidas foram tomadas pela mesma (a de 22/11 22:39 sumiu).
+
+A imagem separou só 35 partidas das 50.
+
+**A leitura da linha** (`tools/coletor/linha.py`):
+- **data e hora:** os glifos da fonte da lista (`glifos-data.json`, inclusive `/` e `:`) e o formato `dd/mm/aaaa hh:mm`,
+  validado como data. Treinado com metade das 35 linhas recortadas, acertou 35/35; o modelo final usa todas;
+- **tipo:** o rótulo abaixo de VITÓRIA/DERROTA, por um catálogo de máscaras do texto (`tipos.json`: Ranqueadas,
+  Ranqueadas Lendárias). A pior distância dentro do mesmo tipo foi 0,033 e a menor até o outro tipo foi 0,074; o corte
+  ficou em 0,05;
+- um rótulo que nunca apareceu vira `tipo-N`, que o usuário nomeia (`linha.py nomear`).
+
+**O coletor:**
+- o índice guarda `data_hora` e `tipo`, e a imagem fica só como reserva para quando a data não for lida;
+- as entradas antigas ganham a data lida da linha salva, e o tipo quando a lista as mostra de novo;
+- o manifesto e o `dados.json` levam `data_hora` e `tipo`;
+- `00-linha-da-lista` passa a ser a linha inteira (com o tipo);
+- o toque em PARTIDAS é repetido quando o perfil ainda carrega.
+
+**O app** (schema **v37**: `partida_importada.data_hora` e `tipo`, com índice):
+- gravar a mesma partida a partir de outra pasta substitui o registro (um registro por partida);
+- a lista de pastas mostra a data, o tipo e "partida repetida";
+- a das importadas ordena pela data da partida e filtra por tipo;
+- a exportação CSV leva as duas colunas.
+
+🎯 `test_coletor.py`:
+- o índice reconhece pela data mesmo com a imagem mudada, e separa partidas de cara igual;
+- o tipo chega a uma entrada antiga;
+- as 35 datas e tipos das linhas, e uma print da lista inteira, são lidos certos.
+
+`ImportedMatchServiceTest`: duas pastas da mesma partida viram um registro, filtrado por tipo.

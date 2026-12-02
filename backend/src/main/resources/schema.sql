@@ -520,6 +520,8 @@ CREATE TABLE IF NOT EXISTS partida_importada (
     pasta       TEXT NOT NULL UNIQUE,
     origem      TEXT,                             -- coletor | prints
     coletado_em TEXT,
+    data_hora   TEXT,                             -- the match's date and time (history row): one record per match
+    tipo        TEXT,                             -- Ranqueadas | Ranqueadas Lendárias | ... (the row's label)
     lido_em     TEXT,
     resultado   TEXT,                             -- vitoria | derrota
     meu_lado    TEXT,                             -- a (allies) | i
@@ -528,6 +530,7 @@ CREATE TABLE IF NOT EXISTS partida_importada (
     nota        TEXT,
     created_at  TEXT NOT NULL
 );
+CREATE INDEX IF NOT EXISTS partida_importada_data_hora ON partida_importada (data_hora);
 CREATE TABLE IF NOT EXISTS partida_importada_jogador (
     partida_id  INTEGER NOT NULL,
     lado        TEXT NOT NULL,                    -- a | i
