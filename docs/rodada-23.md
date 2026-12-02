@@ -203,3 +203,8 @@ A imagem separou só 35 partidas das 50.
 - as 35 datas e tipos das linhas, e uma print da lista inteira, são lidos certos.
 
 `ImportedMatchServiceTest`: duas pastas da mesma partida viram um registro, filtrado por tipo.
+
+**Só um campeão** (`coletar --campeao Ornn`): o retrato da linha (a skin), normalizado pelo brilho, contra as
+referências de `referencias/campeoes/` (`linha.py retrato`). Das 50 partidas da temporada, 21 são de Ornn, todas
+achadas; o rosto de barba das partidas recentes é K'Sante. Coletar as 21, com as dicas úteis, leva umas 5 h (cerca de
+15 min por partida). A coleta ficou para o usuário rodar (01/12).

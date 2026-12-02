@@ -88,6 +88,20 @@ A data e o tipo vão para o `manifesto.json` e o `dados.json`. No app, a mesma p
 duas vezes, ou enviada e coletada) é um registro só.
 
     python tools/coletor/linha.py ler <print-da-lista.png>     # data, hora e tipo de cada linha
+
+## Só as partidas de um campeão
+
+    python tools/coletor/coletor.py coletar --historico --campeao Ornn
+
+O coletor reconhece o campeão pelo retrato da linha, que é a skin usada. A referência fica em
+`referencias/campeoes/Ornn.png`. Uma skin nova ganha a sua referência, tirada de uma print da lista (a linha 1 é a de
+cima):
+
+    python tools/coletor/linha.py retrato Ornn <print-da-lista.png> 2
+
+O retrato é comparado depois de normalizado pelo brilho, porque as linhas apagam nas bordas da lista. Na temporada até
+30/11/2026, as 21 linhas de Ornn ficaram a no máximo 0,33 da referência, e todos os outros campeões a 0,92 ou mais
+(corte: 0,6).
     python -m unittest tools/coletor/test_coletor.py
 
 ## As barrinhas da aba Dados
