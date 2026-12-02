@@ -103,5 +103,31 @@ class RowTest(unittest.TestCase):
         self.assertTrue(seen['2026-11-22T22:39'])
 
 
+class ForegroundTest(unittest.TestCase):
+    """A notification takes the focus for a few seconds: wait for the game, stop only if it does not come back."""
+
+    def phone(self, focuses):
+        p = coletor.Phone.__new__(coletor.Phone)
+        seq = iter(focuses)
+        p.focus = lambda: next(seq)
+        return p
+
+    def setUp(self):
+        self.sleep = coletor.time.sleep
+        coletor.time.sleep = lambda s: None
+
+    def tearDown(self):
+        coletor.time.sleep = self.sleep
+
+    def test_a_banner_that_goes_away(self):
+        game = 'mCurrentFocus=Window{1 u0 %s/UnityPlayerActivity}' % coletor.GAME
+        self.phone([None, None, game]).in_game(force=True)
+
+    def test_another_app_that_stays(self):
+        other = 'mCurrentFocus=Window{2 u0 com.whatsapp/Conversation}'
+        with self.assertRaises(coletor.Stop):
+            self.phone([other] * 100).in_game(force=True, grace=0)
+
+
 if __name__ == '__main__':
     unittest.main()

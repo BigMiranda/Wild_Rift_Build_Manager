@@ -135,15 +135,32 @@ class Phone:
         if wait:
             self.wait(wait)
 
-    def in_game(self, force=False):
-        """Never touches anything but the game: stops when another app is in front (checked at most every 8 s)."""
-        if not force and time.time() - getattr(self, 'checked', 0) < 8:
-            return
-        self.checked = time.time()
+    def focus(self):
         out = self.run('shell', 'dumpsys', 'window')
         focus = [line for line in out.splitlines() if 'mCurrentFocus' in line and 'null' not in line]
-        if not focus or GAME not in focus[-1]:
-            raise Stop('o Wild Rift não está em primeiro plano: ' + (focus[-1].strip() if focus else '?'))
+        return focus[-1].strip() if focus else None
+
+    def in_game(self, force=False, grace=30):
+        """Never touches anything but the game: stops when another app is in front (checked at most every 8 s).
+        A notification banner takes the focus for a few seconds (a WhatsApp message stopped a run, 02/12/2026): it
+        waits, touching nothing, up to `grace` s for the game to come back before stopping."""
+        if not force and time.time() - getattr(self, 'checked', 0) < 8:
+            return
+        focus = self.focus()
+        until = time.time() + grace
+        warned = False
+        while (not focus or GAME not in focus) and time.time() < until:
+            if not warned:
+                print('o jogo saiu do primeiro plano (%s): esperando até %d s, sem tocar em nada' % (focus or '?', grace))
+                warned = True
+            time.sleep(2)
+            focus = self.focus()
+        if not focus or GAME not in focus:
+            raise Stop('o Wild Rift não está em primeiro plano: ' + (focus or '?'))
+        if warned:
+            print('o jogo voltou ao primeiro plano: seguindo')
+            time.sleep(2)   # the banner's slide out
+        self.checked = time.time()
 
     def open_link(self, url):
         self.run('shell', 'am', 'start', '-a', 'android.intent.action.VIEW', '-d', "'" + url + "'")

@@ -45,7 +45,10 @@ python tools/coletor/coletor.py limpar                   # apaga as prints com m
 Com as dicas úteis e sem a aba Progresso, uma partida leva uns 10 minutos e ocupa uns 12 MB.
 
 Ele para sozinho, sem tocar em mais nada, se outro app estiver na frente ou se uma tela esperada não aparecer; a última
-tela vista fica em `capturas/coletadas/ultimo-erro.png`.
+tela vista fica em `capturas/coletadas/ultimo-erro.png`. Uma notificação (uma mensagem do WhatsApp, por exemplo) tira
+o jogo do primeiro plano por alguns segundos: ele espera até 30 s, sem tocar em nada, e só para se o jogo não voltar.
+Deixar o celular no modo Não perturbe evita até essa espera. A partida interrompida não entra no índice: na próxima
+execução ela é coletada de novo, numa pasta nova.
 
 ## O que salva
 
