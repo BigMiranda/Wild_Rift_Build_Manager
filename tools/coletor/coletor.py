@@ -10,6 +10,7 @@ Rodada 23 reader's job; this one only collects.
   python tools/coletor/coletor.py coletar --limite 3 --sem-dicas
   python tools/coletor/coletor.py coletar --historico     # also older ones not collected, going down the list
   python tools/coletor/coletor.py coletar --historico --campeao Ornn   # only the matches played with Ornn
+  python tools/coletor/coletor.py coletar --dia 2026-11-22 --campeao Ornn --sem-dicas   # only one day's
 
 A match is known by the date and time of its list row (read by linha.py), which no two matches share; the row's image
 is only the fallback when the date does not read. The row's type label (Ranqueadas, Ranqueadas Lendárias...) goes to
@@ -561,6 +562,17 @@ def compact():
 
 # ---------- the run ----------
 
+def to_top(p, screens, most=30):
+    """Flings the list up until it stops moving: the game keeps the list where it was left, even at the bottom."""
+    before = gray(p.shot(), (200, 92))
+    for _ in range(most):
+        p.swipe(screens['lista']['topo'], 'rolar')
+        now = gray(p.shot(), (200, 92))
+        if differs(now, before) < 3:
+            return
+        before = now
+
+
 def open_list(p, screens, tries=3):
     """Taps PARTIDAS until the list shows: a tap while the profile still loads is lost."""
     for k in range(tries):
@@ -589,7 +601,9 @@ def collect(args):
             raise Stop('sem retrato de %s: rode "linha.py retrato %s <print-da-lista> <linha>" (veja o LEIA-ME)' % (args.campeao, args.campeao))
     p.open_link(cfg['link_perfil'])
     open_list(p, screens)
+    to_top(p, screens)
     button = Image.open(os.path.join(REFS, 'botao.png'))
+    history = args.historico or bool(args.dia)
 
     done, scrolls, seen_bottom = 0, 0, 0
     while done < args.limite:
@@ -601,9 +615,16 @@ def collect(args):
             if key is None:
                 continue
             date, kind = read_row(screens, img, y, p.sx, p.sy, types)
+            if args.dia:
+                # the list goes from the newest down: past the day, nothing more of it below
+                if date is None or date[:10] > args.dia:
+                    continue
+                if date[:10] < args.dia:
+                    stop_here = 'passou do dia %s: fim' % args.dia
+                    break
             if index.known(date, key, kind):
-                if not args.historico:
-                    stop_here = True
+                if not history:
+                    stop_here = 'chegou a uma partida já coletada: fim'
                     break
                 continue
             if champion is not None:
@@ -613,7 +634,7 @@ def collect(args):
             new_here = (y, key, date, kind)
             break
         if stop_here:
-            print('chegou a uma partida já coletada: fim')
+            print(stop_here)
             break
         if new_here is None:
             before = gray(img, (200, 92))
@@ -644,8 +665,8 @@ def collect(args):
         index.add(os.path.basename(folder), key, date, kind)
         done += 1
         print('partida %d coletada em %s (%d s)' % (done, folder, time.time() - started))
-        # Back on the list, which the game may have moved to the top: scroll back to where this match was.
-        p.swipe(screens['lista']['topo'], 'rolar')
+        # Back on the list, which the game may have moved: to the top, then down to where this match was.
+        to_top(p, screens)
         for _ in range(scrolls):
             p.swipe(screens['lista']['rolar'], 'rolar')
     print('%d partida(s) coletada(s)' % done)
@@ -661,6 +682,7 @@ def main():
     c = sub.add_parser('coletar', help='coleta as partidas ainda não coletadas')
     c.add_argument('--limite', type=int, default=10)
     c.add_argument('--historico', action='store_true', help='não para na primeira já coletada; desce a lista')
+    c.add_argument('--dia', help='só as partidas deste dia (AAAA-MM-DD, pela data lida da linha); desce a lista como --historico')
     c.add_argument('--campeao', help='só as partidas jogadas com este campeão (pelo retrato da linha: referencias/campeoes/)')
     c.add_argument('--sem-dicas', action='store_true', help='não toca nas barrinhas da aba Dados (bem mais rápido)')
     c.add_argument('--todas-as-dicas', action='store_true', help='toca em todas as barrinhas, não só nas úteis')

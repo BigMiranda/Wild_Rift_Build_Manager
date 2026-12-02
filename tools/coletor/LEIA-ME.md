@@ -93,6 +93,13 @@ duas vezes, ou enviada e coletada) é um registro só.
 
     python tools/coletor/coletor.py coletar --historico --campeao Ornn
 
+Para um dia só, pela data lida de cada linha (a lista vai da mais nova para a mais velha, então para ao passar do dia):
+
+    python tools/coletor/coletor.py coletar --dia 2026-11-22 --campeao Ornn --sem-dicas
+
+O coletor sempre leva a lista ao topo antes de começar e ao voltar de cada partida, porque o jogo guarda a lista onde
+ela ficou, até no fim.
+
 O coletor reconhece o campeão pelo retrato da linha, que é a skin usada. A referência fica em
 `referencias/campeoes/Ornn.png`. Uma skin nova ganha a sua referência, tirada de uma print da lista (a linha 1 é a de
 cima):
