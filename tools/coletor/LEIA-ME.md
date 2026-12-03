@@ -40,8 +40,17 @@ python tools/coletor/coletor.py coletar --todas-as-dicas # toca em todas as barr
 python tools/coletor/coletor.py coletar --historico --limite 20   # desce a lista atrás das antigas
 python tools/coletor/coletor.py coletar --devagar 1.5    # celular lento: todas as esperas x 1,5
 python tools/coletor/coletor.py limpar                   # apaga as prints com mais de 60 dias (o coletar já faz isso)
+python tools/coletor/coletor.py coletar --recoletar --limite 60  # também de novo as coletadas antes das correções
 python tools/coletor/coletor.py medir --visao geral --calibrar   # na tela de Estatísticas: cronometra uma visão
 ```
+
+**Recoletar:** `--recoletar` coleta de novo as partidas já coletadas antes de 02/12/2026 22:50, quando o coletor ainda
+salvava às vezes a dica anterior com o nome da barra seguinte (o dano pré-mitigação dos inimigos 2 e 3 se perdia) e
+era quase três vezes mais lento. Desce a lista como `--historico` e, no caminho, também coleta as que faltam.
+`--recoletar 2026-12-05` ou `--recoletar 2026-12-05T18:00` usa outro corte: o que conta é quando a pasta mais nova da
+partida foi coletada (o `coletado_em` do manifesto, ou o nome da pasta). A pasta antiga fica e o índice ganha a nova;
+o app trata as duas pastas como uma partida só, e a nova não é recoletada uma terceira vez. Em 02/12/2026 eram 33
+partidas para recoletar e umas 16 que faltavam: umas 3 h 20 min no total (cerca de 4 min cada).
 
 Com as dicas úteis e sem a aba Progresso, uma partida leva uns 4 minutos (223 s nas telas da partida, mais uns 15 s na
 lista) e ocupa uns 8 MB. Até 02/12/2026 levava uns 11 minutos.

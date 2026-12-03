@@ -292,3 +292,12 @@ partidas coletadas devagar.
 
 🎯 `test_coletor.py › StaleTooltipTest`: o toque que fecha a dica vai junto com o da barra seguinte, a print é só da
 faixa de linhas da dica, e o recorte é salvo ao lado.
+
+**Recoletar** (`coletar --recoletar [corte]`): coleta de novo as partidas cuja pasta mais nova foi coletada antes do
+corte (padrão `FIXED_AT` = 02/12/2026 22:50, antes das correções do fechar dica e da velocidade). A decisão de cada
+linha da lista ficou numa função só (`decide`: novo, de novo, pula, fim); a pasta antiga fica, o índice ganha uma
+entrada por pasta (`Index.entries`) e o app já trata as duas pastas como um registro. Em 02/12: 33 das 34 partidas do
+índice seriam recoletadas. Ainda não rodou no celular (o usuário pediu para não acessar o celular até liberar).
+
+🎯 `test_coletor.py › RecollectTest`: só as antigas voltam, uma vez; sem a opção nada muda; a data da pasta vem do
+manifesto ou do nome.

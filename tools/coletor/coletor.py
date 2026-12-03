@@ -11,6 +11,7 @@ Rodada 23 reader's job; this one only collects.
   python tools/coletor/coletor.py coletar --historico     # also older ones not collected, going down the list
   python tools/coletor/coletor.py coletar --historico --campeao Ornn   # only the matches played with Ornn
   python tools/coletor/coletor.py coletar --dia 2026-11-22 --campeao Ornn --sem-dicas   # only one day's
+  python tools/coletor/coletor.py coletar --recoletar --limite 60   # also again the ones collected before FIXED_AT
   python tools/coletor/coletor.py medir --visao geral --calibrar   # on a match's Estatísticas: one view, timed
 
 A match is known by the date and time of its list row (read by linha.py), which no two matches share; the row's image
@@ -48,6 +49,10 @@ REFS = os.path.join(HERE, 'referencias')
 # PNG and is about ten times smaller; they are deleted after RETENTION_DAYS (config: retencao_dias).
 EXT = '.webp'
 RETENTION_DAYS = 60
+# Matches collected before this moment (02/12/2026) came from a collector that sometimes saved the last tooltip again
+# under the next bar's name (the pre-mitigation damage of enemies 2 and 3 was lost) and, in one fast test, took the
+# Dados screens mid-count: `coletar --recoletar` collects them again.
+FIXED_AT = '2026-12-02T22:50'
 
 
 def keep(img, path):
@@ -346,9 +351,33 @@ class Index:
 
     def find(self, date, key):
         """The index entry of this row: by its date when it reads, else by the image key."""
+        found = self.entries(date, key)
+        return found[0] if found else None
+
+    def entries(self, date, key):
+        """Every index entry of this row: a match collected again has one per folder (the old one stays)."""
         if date:
-            return next((i for i in self.items if i.get('data_hora') == date), None)
-        return next((i for i, k in zip(self.items, self.keys) if differs(key, k) < 9), None)
+            return [i for i in self.items if i.get('data_hora') == date]
+        return [i for i, k in zip(self.items, self.keys) if differs(key, k) < 9]
+
+    def collected_at(self, item):
+        """When a folder was collected ("AAAA-MM-DDTHH:MM"): its manifest, else its name (the collection's start)."""
+        try:
+            when = json.load(open(os.path.join(self.out, item['pasta'], 'manifesto.json'), encoding='utf-8')).get('coletado_em')
+        except (OSError, ValueError):
+            when = None
+        if when:
+            return when[:16]
+        try:
+            return datetime.datetime.strptime(item['pasta'][:17], '%Y-%m-%d_%H%M%S').isoformat(timespec='minutes')
+        except ValueError:
+            return ''
+
+    def stale(self, date, key, before):
+        """Known, but every folder of it was collected before `before` (a date or a date and time, ISO): to collect
+        again (`coletar --recoletar`)."""
+        found = self.entries(date, key)
+        return bool(found) and max(self.collected_at(i) for i in found) < before
 
     def known(self, date, key, kind=None):
         item = self.find(date, key)
@@ -812,6 +841,15 @@ def open_list(p, screens, tries=3):
                 raise
 
 
+def decide(index, date, key, kind, history, before=None):
+    """What the list does with a row: 'novo' (not collected), 'de novo' (collected, but only before `before`:
+    --recoletar), 'pula' (collected, going down the list) or 'fim' (collected: the new ones are over)."""
+    again = bool(before) and index.stale(date, key, before)
+    if index.known(date, key, kind) and not again:
+        return 'pula' if history else 'fim'
+    return 'de novo' if again else 'novo'
+
+
 def collect(args):
     screens = yaml.safe_load(open(os.path.join(HERE, 'telas.yml'), encoding='utf-8'))
     cfg = load_config()
@@ -831,7 +869,7 @@ def collect(args):
     open_list(p, screens)
     to_top(p, screens)
     button = Image.open(os.path.join(REFS, 'botao.png'))
-    history = args.historico or bool(args.dia)
+    history = args.historico or bool(args.dia) or bool(args.recoletar)
 
     done, seen_bottom, climbs = 0, 0, 0
     last = None   # the date of the match just collected: the list comes back where it was left
@@ -859,16 +897,18 @@ def collect(args):
                 if date[:10] < args.dia:
                     stop_here = 'passou do dia %s: fim' % args.dia
                     break
-            if index.known(date, key, kind):
-                if not history:
-                    stop_here = 'chegou a uma partida já coletada: fim'
-                    break
+            what = decide(index, date, key, kind, history, args.recoletar)
+            if what == 'fim':
+                stop_here = 'chegou a uma partida já coletada: fim'
+                break
+            if what == 'pula':
                 continue
+            again = what == 'de novo'
             if champion is not None:
                 portrait = linha.portrait_crop(screens, img, y, p.sx, p.sy)
                 if portrait is None or not linha.is_champion(portrait, champion):
                     continue
-            new_here = (y, key, date, kind)
+            new_here = (y, key, date, kind, again)
             break
         if stop_here:
             print(stop_here)
@@ -882,12 +922,12 @@ def collect(args):
                     print('fim da lista')
                     break
             continue
-        y, key, date, kind = new_here
+        y, key, date, kind, again = new_here
         folder = os.path.join(OUT, datetime.datetime.now().strftime('%Y-%m-%d_%H%M%S'))
         m = Match(p, folder)
         keep(whole_row(screens, img, y, p.sx, p.sy), os.path.join(folder, '00-linha-da-lista' + EXT))
         m.files.append({'arquivo': '00-linha-da-lista' + EXT, 'mostra': 'a linha da partida no histórico (resultado, tipo, KDA, ouro, itens, data e hora)'})
-        print('partida de %s (%s)' % (date or 'data não lida', kind))
+        print('partida de %s (%s)%s' % (date or 'data não lida', kind, ', de novo: a pasta anterior fica' if again else ''))
         p.tap((screens['lista']['botao_x'], y), 'partida')
         on_screen(p, 'partida')
         started = time.time()
@@ -921,6 +961,9 @@ def main():
     c.add_argument('--sem-dicas', action='store_true', help='não toca nas barrinhas da aba Dados (bem mais rápido)')
     c.add_argument('--todas-as-dicas', action='store_true', help='toca em todas as barrinhas, não só nas úteis')
     c.add_argument('--com-progresso', action='store_true', help='também a aba Progresso (repete os números da aba Dados)')
+    c.add_argument('--recoletar', nargs='?', const=FIXED_AT, metavar='AAAA-MM-DD[THH:MM]',
+                   help='coleta de novo as partidas já coletadas antes deste momento (sem valor: %s, as coletadas antes '
+                        'das correções do coletor); a pasta antiga fica; desce a lista como --historico' % FIXED_AT)
     c.add_argument('--devagar', type=float, default=1.0, help='multiplica todas as esperas')
     t = sub.add_parser('titulos', help='uma vez, na tela de Estatísticas: os títulos das colunas da aba Dados')
     t.add_argument('--devagar', type=float, default=1.0)

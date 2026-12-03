@@ -53,6 +53,54 @@ class IndexTest(unittest.TestCase):
         self.assertEqual('Ranqueadas Lendárias', json.load(open(os.path.join(self.dir, 'a', 'manifesto.json'), encoding='utf-8'))['tipo'])
 
 
+class RecollectTest(unittest.TestCase):
+    """coletar --recoletar: a match whose every folder was collected before the cutoff is collected again (a new
+    folder; the old one stays), once; the others are skipped as always."""
+
+    def setUp(self):
+        self.dir = tempfile.mkdtemp()
+
+    def tearDown(self):
+        shutil.rmtree(self.dir)
+
+    def folder(self, name, when=None):
+        os.makedirs(os.path.join(self.dir, name))
+        man = {'arquivos': []}
+        if when:
+            man['coletado_em'] = when
+        json.dump(man, open(os.path.join(self.dir, name, 'manifesto.json'), 'w'))
+
+    def test_only_the_old_ones_again(self):
+        ix = coletor.Index(self.dir)
+        key = np.zeros((27, 230), dtype=np.float32)
+        old, new = '2026-11-24T21:39', '2026-11-24T21:18'
+        self.folder('2026-12-02_215230', '2026-12-02T22:03:19')   # the old collector
+        self.folder('2026-12-02_225410', '2026-12-02T22:58:03')   # after the fixes
+        ix.add('2026-12-02_215230', key, old, 'Ranqueadas Lendárias')
+        ix.add('2026-12-02_225410', key + 50, new, 'Ranqueadas Lendárias')
+        cut = coletor.FIXED_AT
+        self.assertEqual('de novo', coletor.decide(ix, old, key, None, True, cut))
+        self.assertEqual('pula', coletor.decide(ix, new, key + 50, None, True, cut))
+        self.assertEqual('novo', coletor.decide(ix, '2026-11-23T20:00', key + 90, None, True, cut))
+        # without --recoletar nothing changes: known is skipped going down, and ends the new ones otherwise
+        self.assertEqual('pula', coletor.decide(ix, old, key, None, True))
+        self.assertEqual('fim', coletor.decide(ix, old, key, None, False))
+        # collected again: the new folder joins the index and the match is not collected a third time
+        self.folder('2026-12-03_100000', '2026-12-03T10:04:00')
+        ix.add('2026-12-03_100000', key, old, 'Ranqueadas Lendárias')
+        self.assertEqual('pula', coletor.decide(ix, old, key, None, True, cut))
+        self.assertEqual(2, len(ix.entries(old, key)))
+
+    def test_when_a_folder_was_collected(self):
+        ix = coletor.Index(self.dir)
+        self.folder('2026-12-01_020352')   # an old manifest without coletado_em: the folder's name
+        self.assertEqual('2026-12-01T02:03', ix.collected_at({'pasta': '2026-12-01_020352'}))
+        # a cutoff that is only a day: every folder of the days before it
+        ix.add('2026-12-01_020352', np.zeros((27, 230), dtype=np.float32), '2026-11-30T23:51', None)
+        self.assertTrue(ix.stale('2026-11-30T23:51', None, '2026-12-02'))
+        self.assertFalse(ix.stale('2026-11-30T23:51', None, '2026-12-01'))
+
+
 @unittest.skipUnless(os.path.isdir(ROWS), 'sem capturas/casos-leitor/linhas (as prints não são versionadas)')
 class RowTest(unittest.TestCase):
 
