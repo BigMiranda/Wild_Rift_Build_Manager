@@ -216,11 +216,65 @@ public class ImportedMatchService {
                     }
                     measures.put(v.getKey(), cols);
                 }
+                Map<String, Object> tips = tips((Map<String, Object>) d.get("dicas"), key, s.campeoes);
+                if (!tips.isEmpty()) {
+                    measures.put("dicas", tips);
+                }
                 jdbc.update("INSERT INTO partida_importada_jogador (partida_id, lado, n, campeao, medidas) VALUES (?, ?, ?, ?, ?)", id, side, n,
                         s.campeoes.get(key), JSON.writeValueAsString(measures));
             }
         }
         return id;
+    }
+
+    /**
+     * A player's tooltips (the reader's "dicas", Rodada 23 part 4.c): view -> column title -> the opponent rows (who,
+     * with the confirmed champion, the number, and for the damage bars its split by type) or the labeled numbers. A
+     * tooltip saved twice by the collector ("repetida_de") is left out.
+     */
+    @SuppressWarnings("unchecked")
+    static Map<String, Object> tips(Map<String, Object> all, String player, Map<String, String> champions) {
+        Map<String, Object> out = new LinkedHashMap<>();
+        Map<String, Object> mine = all == null ? null : (Map<String, Object>) all.get(player);
+        if (mine == null) {
+            return out;
+        }
+        for (Map.Entry<String, Object> view : mine.entrySet()) {
+            Map<String, Object> cols = new LinkedHashMap<>();
+            for (Map.Entry<String, Object> col : ((Map<String, Object>) view.getValue()).entrySet()) {
+                Map<String, Object> tip = (Map<String, Object>) col.getValue();
+                if (tip.get("repetida_de") != null) {
+                    continue;
+                }
+                Map<String, Object> x = new LinkedHashMap<>();
+                x.put("tipo", tip.get("tipo"));
+                if (tip.get("valores") != null) {
+                    x.put("valores", tip.get("valores"));
+                }
+                if (tip.get("linhas") != null) {
+                    List<Map<String, Object>> rows = new ArrayList<>();
+                    for (Map<String, Object> r : (List<Map<String, Object>>) tip.get("linhas")) {
+                        Map<String, Object> row = new LinkedHashMap<>();
+                        row.put("jogador", r.get("jogador"));
+                        row.put("campeao", r.get("jogador") == null ? null : champions.get(String.valueOf(r.get("jogador"))));
+                        row.put("valor", r.get("valor"));
+                        if (r.get("dano") != null) {
+                            row.put("dano", r.get("dano"));
+                        }
+                        rows.add(row);
+                    }
+                    x.put("linhas", rows);
+                }
+                if (tip.get("confere") != null) {
+                    x.put("confere", tip.get("confere"));
+                }
+                cols.put(col.getKey(), x);
+            }
+            if (!cols.isEmpty()) {
+                out.put(view.getKey(), cols);
+            }
+        }
+        return out;
     }
 
     public List<Map<String, Object>> imported(String champion, String result) {

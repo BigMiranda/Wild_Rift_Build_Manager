@@ -47,6 +47,9 @@ partida:
 estatisticas:
   voltar: [244, 60]
   fechar_dica: [1376, 120]
+  # Fechar a dica tocando no cabeçalho longe dela: as dos aliados vão até x 1822, as dos inimigos começam em x 1108
+  # (todas as coletas até 02/12/2026). A dica alta do inimigo 1 em "Dano sofrido" cobria o meio e não fechava.
+  fechar_dica_lados: {a: [2000, 120], i: [900, 120]}
   abas: {dados: [270, 1208], runa: [800, 1208], item: [1314, 1208], grafico: [1852, 1208], progresso: [2444, 1208]}
   dados:
     menu: [2396, 88]

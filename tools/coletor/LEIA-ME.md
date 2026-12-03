@@ -133,6 +133,13 @@ algo que o print da tela não mostra (`dicas` de cada visão, análise de 01/12/
 As outras repetem o número da barra, uma conta com ele (ex.: "14/23", "25045/1 (dano sofrido/mortes)") ou a dica de
 outra visão. `--todas-as-dicas` toca em todas.
 
+**Fechar a dica (02/12/2026):** a dica de um aliado chega até x 1822 e a de um inimigo começa em x 1108, então um
+toque fixo para fechar às vezes caía em cima da dica aberta, que não fechava, e o toque seguinte salvava a mesma dica
+de novo (em 17 partidas, o "Dano pré-mitigação sofrido" do inimigo 2 era cópia do inimigo 1). Agora o coletor fecha
+tocando do lado oposto ao da linha (`fechar_dica_lados` em `telas.yml`), e, se o recorte novo sai no mesmo lugar e
+quase igual ao anterior, toca no meio e no outro lado e abre a dica de novo. O leitor marca as cópias que já estão nas
+pastas antigas (`repetida_de`), e o app as deixa de fora; essas dicas perdidas não voltam sem coletar a partida de novo.
+
 ## Telas e coordenadas
 
 `telas.yml` tem o mapa das telas na resolução do celular do mapeamento (2756 x 1268); em outra resolução o coletor

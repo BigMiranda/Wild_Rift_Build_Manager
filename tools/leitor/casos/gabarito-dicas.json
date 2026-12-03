@@ -1,0 +1,79 @@
+{
+ "_nota": "Dicas conferidas a olho e pela soma da célula (02/12/2026). Os recortes ficam em capturas/casos-leitor/dicas/.",
+ "retratos": "10-dados-0-geral.webp",
+ "barras": {
+  "2026-12-02_193446_11-dica-geral-a1-col1.webp": {
+   "lado": "i",
+   "valores": [
+    9413,
+    5807,
+    3804,
+    3312,
+    924
+   ],
+   "jogadores": [
+    "i1",
+    "i2",
+    "i3",
+    "i5",
+    "i4"
+   ],
+   "partes_primeira": {
+    "fisico": 0.41,
+    "magico": 0.58,
+    "verdadeiro": 0.01
+   }
+  },
+  "2026-12-02_190216_11-dica-geral-i2-col1.webp": {
+   "lado": "a",
+   "primeiro": 10964
+  },
+  "2026-12-02_174509_11-dica-geral-a2-col2.webp": {
+   "lado": "i",
+   "valores": [
+    9383,
+    7987,
+    4199,
+    4111,
+    2028
+   ]
+  }
+ },
+ "abates": {
+  "2026-12-02_182845_11-dica-dano_causado-i4-col4.webp": [
+   1
+  ]
+ },
+ "rotulos": {
+  "2026-12-02_193446_11-dica-equipe-a4-col4.webp": [
+   0,
+   1,
+   0,
+   0
+  ],
+  "2026-12-02_170152_11-dica-ouro-a5-col3.webp": [
+   765,
+   735
+  ]
+ },
+ "repetida": {
+  "arquivos": [
+   "2026-12-02_193446_11-dica-dano_sofrido-i1-col2.webp",
+   "2026-12-02_193446_11-dica-dano_sofrido-i2-col2.webp"
+  ],
+  "recortes": [
+   [
+    1343,
+    188,
+    1889,
+    639
+   ],
+   [
+    1343,
+    188,
+    1889,
+    639
+   ]
+  ]
+ }
+}

@@ -224,3 +224,47 @@ partidas). Os três rótulos acima do zero (3, 2 e 1 degraus) votam no degrau: a
 Cada gráfico lido sem ter entrado no treino deu a escala certa (8/8).
 
 🎯 `ChartAxisTest`: os 24 rótulos e o voto que corrige um rótulo mal lido.
+
+### Parte 4.c — O que as dicas trazem: o dano por tipo e por inimigo ✅ (02/12, pedido do usuário)
+
+O coletor já guardava o recorte de cada dica útil (`11-dica-<visão>-<a|i><linha>-col<n>.webp`), mas ninguém o lia.
+`tools/leitor/dicas.py` lê as três formas de dica e grava o resultado em `dados.json › dicas`
+(`{jogador: {visão: {título da coluna: dica}}}`):
+
+- **barras** (dano causado, dano sofrido, pré-mitigação): um retrato, uma barra empilhada e o total em amarelo. O
+  retrato é comparado aos 10 retratos da aba Dados (rosto 16 x 16 normalizado, em algumas escalas e deslocamentos, e a
+  melhor permutação entre as linhas): diz de qual inimigo é cada linha. A barra é medida pelas cores: físico (222, 145,
+  71), mágico (119, 108, 246), verdadeiro (237, 230, 214), trilho (28, 39, 51). A maior barra enche o trilho, então a
+  parte preenchida de cada uma é o número dela sobre o maior: na amostra, erro mediano de 0,46% (95% abaixo de 1,4%).
+  A proporção de cada cor vezes o total dá o **dano numérico de cada tipo** (`dano: {fisico, magico, verdadeiro}`,
+  arredondado pelos maiores restos para somar o total exato).
+- **abates** (abates de campeões, abates solo): o retrato do jogador, o da vítima e a contagem; o cabeçalho "Total de
+  abates" não vira linha.
+- **rotulos** (equipe, ouro, visão, cura): rótulos fixos com números amarelos, na ordem de `KINDS`.
+
+Os números amarelos têm fonte própria (`glifos-dicas.json`, modelos tirados por agrupamento e nomeados a olho; dois 7
+encostados têm modelo "77", e dígitos encostados são partidos pela largura). Cada dica é conferida contra a célula da
+aba Dados que ela explica (`SUMS`): a soma tem de ser igual (dano causado, ouro, controle...), no máximo a célula (o
+dano sofrido também conta tropas e torres) ou o primeiro rótulo (sentinelas). `confere` e os avisos dizem quando não
+bate.
+
+**Resultado nas 22 partidas de 02/12:** em 485 de 504 dicas de barras as linhas somam a célula; das 19 que não
+somam, 17 são cópias (abaixo) e 2 são de dano sofrido com tropas e torres. As outras formas não dão aviso, salvo 13 de
+sentinelas posicionadas (9 da pasta antiga de 01/12, cuja dica é o texto da pontuação de visão, e 4 em que a aba Dados
+lê ",2" em vez de 12) e 3 de abates, de células "1 1" que agora a aba Dados lê como 11.
+
+**A dica que não fechou:** o toque fixo para fechar às vezes caía sobre a dica aberta; o toque seguinte salvava a
+mesma dica com o nome da linha seguinte. O leitor marca a cópia (`repetida_de`: mesma visão, mesma coluna, mesmo
+recorte e imagem quase igual), e o app a deixa de fora. O coletor agora fecha do lado oposto ao da linha e, se o
+recorte novo é a dica velha, toca no meio e no outro lado e abre de novo (`tools/coletor/LEIA-ME.md`). Isso ainda não
+rodou no celular. O pré-mitigação dos inimigos 2 e 3 das partidas já coletadas ficou perdido.
+
+**No app:** `ImportedMatchService.save` guarda as dicas de cada jogador em `medidas.dicas`, com o campeão confirmado
+de cada linha (`campeao`) e o dano por tipo; sem mudar o esquema. O leitor passou à versão 2 (`ler-tudo` relê as
+pastas lidas pela versão anterior).
+
+🎯 `test_dicas.py` (recortes em `capturas/casos-leitor/dicas/`, não versionados; gabarito em
+`tools/leitor/casos/gabarito-dicas.json`): os números, jogadores e partes de três dicas de barras, a barra contra o
+número, o cabeçalho de abates, duas dicas de rótulos (painel translúcido e recorte largo) e a dica salva duas vezes.
+`test_coletor.py › StaleTooltipTest`: a dica velha faz o coletor fechar dos dois lados e tocar de novo.
+`ImportedMatchServiceTest`: o campeão e o dano mágico de uma linha chegam às medidas; a cópia fica de fora.

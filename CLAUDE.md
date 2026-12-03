@@ -225,7 +225,10 @@ Backend: Spring Boot 2.7 (web + jdbc), Java 11, package `com.ornnplanner`. **No 
   tools/leitor/test_ler_print.py`), champions confirmed by the user. A match is identified by the date and time of its
   history row (`tools/coletor/linha.py`, models `glifos-data.json`), and its type (Ranqueadas / Ranqueadas Lendárias...)
   comes from the row label (catalog `tipos.json`). The index, the manifest and `partida_importada.data_hora/tipo`
-  (schema v37: one record per match) carry both; `python -m unittest tools/coletor/test_coletor.py`.
+  (schema v37: one record per match) carry both; `python -m unittest tools/coletor/test_coletor.py`. The tooltips
+  (part 4.c): `tools/leitor/dicas.py` (yellow digits `glifos-dicas.json`; bars split into physical / magic / true damage
+  by their colored lengths; portraits matched to players from the Dados view; rows checked against the Dados cell) into
+  `dados.json › dicas`, kept in the player's `medidas.dicas`; `python -m unittest tools/leitor/test_dicas.py`.
 - `arena/calc/` — the build calculator: `BuildSearch` (beam over purchase orders, apart from how an order is measured), `GameTree` (maximin, fictitious play), `CalculatorService` (`api/CalculatorController`).
 - `arena/fight/ChampionProfiles` and `BuildArchetypes` (`api/ArchetypeController`) — the profile computed from a champion's sheet, and a
   build's archetype by the gold of its items' stats; rules in `classificacao_<patch>.yml`, never by name.

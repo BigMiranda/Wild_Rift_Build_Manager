@@ -385,12 +385,20 @@ class Match:
         self.files.append(dict({'arquivo': name + EXT, 'mostra': what}, **extra))
         return img
 
-    def tooltip(self, base, name, what, at):
-        """Taps a bar and keeps only what changed on screen (the tooltip), cropped from the full screenshot."""
+    def close_tip(self, side, other=False):
+        """Closes a tooltip by tapping the header away from it: the tall tooltip of the first enemy's bar in the
+        "Dano sofrido" view covered the middle of the header, where the tap to close went, and stayed open; the next
+        bar's tap fell on it (02/12/2026). `other`: the middle too, then the other side, for one that stayed open."""
+        S = self.p.t['estatisticas']
+        sides = S.get('fechar_dica_lados', {})
+        self.p.tap(sides.get(side, S['fechar_dica']), 'dica')
+        if other:
+            self.p.tap(S['fechar_dica'], 'dica')
+            self.p.tap(sides.get('i' if side == 'a' else 'a', S['fechar_dica']), 'dica')
+
+    def tip_box(self, base, img, at):
+        """What changed near the tap and below the header (the background behind the title is animated): the box."""
         p = self.p
-        p.tap(at, 'dica')
-        img = p.shot()
-        # Only near the tap and below the header: the background behind the title is animated.
         x, y = p.xy(at)
         x0, y0 = max(0, x - int(700 * p.sx)), max(int(200 * p.sy), y - int(320 * p.sy))
         x1, y1 = min(img.size[0], x + int(700 * p.sx)), min(img.size[1], y + int(320 * p.sy))
@@ -398,10 +406,29 @@ class Match:
         ys, xs = np.nonzero(d)
         xs, ys = xs + x0, ys + y0
         if len(xs) < 200:
+            return None
+        m = 12
+        return (max(0, xs.min() - m), max(0, ys.min() - m), min(img.size[0], xs.max() + m), min(img.size[1], ys.max() + m))
+
+    def tooltip(self, base, name, what, at, side=None):
+        """Taps a bar and keeps only what changed on screen (the tooltip), cropped from the full screenshot."""
+        p = self.p
+        p.tap(at, 'dica')
+        img = p.shot()
+        box = self.tip_box(base, img, at)
+        last = getattr(self, 'last_tip', None)
+        if box and last and max(abs(u - v) for u, v in zip(box, last[0])) <= 4                 and differs(gray(img.crop(box), (64, 64)), last[1]) < 4:
+            # the very tooltip of the last bar: it did not close and this tap fell on it. Close it, tap again.
+            print('a dica anterior não fechou: fechando de novo (%s)' % name)
+            self.close_tip(side, other=True)
+            p.tap(at, 'dica')
+            img = p.shot()
+            box = self.tip_box(base, img, at)
+        if box is None:
+            self.last_tip = None
             self.files.append({'arquivo': None, 'mostra': what, 'toque': list(at), 'dica': False})
             return
-        m = 12
-        box = (max(0, xs.min() - m), max(0, ys.min() - m), min(img.size[0], xs.max() + m), min(img.size[1], ys.max() + m))
+        self.last_tip = (box, gray(img.crop(box), (64, 64)))
         keep(img.crop(box), os.path.join(self.dir, name + EXT))
         self.files.append({'arquivo': name + EXT, 'mostra': what, 'toque': list(at), 'recorte': [int(v) for v in box]})
 
@@ -430,8 +457,8 @@ class Match:
                         if empty_bar(p, base, (x, y), D['barra_vazia_abaixo_de']):
                             self.files.append({'arquivo': None, 'mostra': what, 'toque': [x, y], 'barra_vazia': True})
                             continue
-                        self.tooltip(base, '11-dica-%s-%s%d-col%d' % (view, side, r + 1, c), what, (x, y))
-                        p.tap(S['fechar_dica'], 'dica')
+                        self.tooltip(base, '11-dica-%s-%s%d-col%d' % (view, side, r + 1, c), what, (x, y), side)
+                        self.close_tip(side)
 
         # Runa and Item: one screen per player.
         J = S['jogadores']

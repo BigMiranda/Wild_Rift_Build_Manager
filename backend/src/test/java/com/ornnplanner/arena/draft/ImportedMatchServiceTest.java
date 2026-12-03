@@ -47,8 +47,13 @@ class ImportedMatchServiceTest {
             rows.append(k == 0 ? "" : ",").append('"').append(keys[k]).append("\": [{\"coluna\": \"Dano causado\", \"texto\": \"27.377 25%\", \"valor\": ")
                     .append(1000 * (k + 1)).append(", \"pct\": 25, \"confianca\": 0.9}]");
         }
+        // the tooltips (Rodada 23, part 4.c): a1's damage to each enemy by type, and a tooltip the collector saved twice
+        String tips = "\"dicas\": {\"a1\": {\"geral\": {\"Dano causado\": {\"tipo\": \"barras\", \"confere\": true, \"linhas\": ["
+                + "{\"jogador\": \"i3\", \"valor\": 9413, \"dano\": {\"fisico\": 3862, \"magico\": 5431, \"verdadeiro\": 121}}]}}},"
+                + " \"i2\": {\"dano_sofrido\": {\"Dano pré-mitigação sofrido\": {\"tipo\": \"barras\", \"repetida_de\": \"i1\"}}}}, ";
         Files.writeString(folder.resolve("dados.json"), "{\"pasta\": \"2026-12-01_020352\", \"coletado_em\": \"2026-12-01T02:03:52\", "
-                + "\"dados\": {\"geral\": {" + rows + "}}, \"graficos\": {\"ouro\": {\"pontos\": [0, 500, 1200]}}, \"avisos\": []}", StandardCharsets.UTF_8);
+                + tips + "\"dados\": {\"geral\": {" + rows + "}}, \"graficos\": {\"ouro\": {\"pontos\": [0, 500, 1200]}}, \"avisos\": []}",
+                StandardCharsets.UTF_8);
         Map<String, Object> listed = matches.folders().stream().filter(m -> String.valueOf(m.get("pasta")).endsWith("2026-12-01_020352")).findFirst().orElseThrow();
         assertEquals(true, listed.get("lida"));
         ImportedMatchService.Save s = new ImportedMatchService.Save();
@@ -66,6 +71,11 @@ class ImportedMatchServiceTest {
         List<?> players = (List<?>) m.get("jogadores");
         assertEquals(10, players.size());
         assertTrue(String.valueOf(((Map<?, ?>) players.get(0)).get("medidas")).contains("Dano causado"));
+        // a1's tooltip row names the confirmed champion of i3 and keeps the split by type; the repeated one is left out
+        String a1 = String.valueOf(((Map<?, ?>) players.get(0)).get("medidas"));
+        assertTrue(a1.contains("\"campeao\":\"Zed\"") && a1.contains("\"magico\":5431"), a1);
+        String i2 = String.valueOf(((Map<?, ?>) players.get(6)).get("medidas"));
+        assertTrue(!i2.contains("dicas"), i2);
         assertEquals(id, ((Number) matches.folders().stream().filter(f -> String.valueOf(f.get("pasta")).endsWith("2026-12-01_020352"))
                 .findFirst().orElseThrow().get("importada")).longValue());
         // saving again replaces it

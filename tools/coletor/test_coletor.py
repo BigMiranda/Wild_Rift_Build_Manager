@@ -129,5 +129,52 @@ class ForegroundTest(unittest.TestCase):
             self.phone([other] * 100).in_game(force=True, grace=0)
 
 
+class StaleTooltipTest(unittest.TestCase):
+    """A tooltip that did not close: the next bar's tap falls on it and the screen is the same tooltip again (the first
+    enemy's in "Dano sofrido", 02/12/2026). It closes it away from it and taps again."""
+
+    def setUp(self):
+        self.dir = tempfile.mkdtemp()
+
+    def tearDown(self):
+        shutil.rmtree(self.dir, ignore_errors=True)
+
+    def screen(self, box, shade):
+        img = Image.new('RGB', (2756, 1268), (17, 20, 28))
+        img.paste(Image.new('RGB', (box[2] - box[0], box[3] - box[1]), shade), box[:2])
+        # something that is not flat, so that two tooltips differ by content too
+        img.paste(Image.new('RGB', (40, 20), (230, 190, 80)), (box[0] + 30 + shade[0] % 50, box[1] + 40))
+        return img
+
+    def test_the_stale_tooltip_is_closed_and_tapped_again(self):
+        base = Image.new('RGB', (2756, 1268), (17, 20, 28))
+        first = self.screen((1340, 200, 1889, 639), (60, 60, 60))
+        second = self.screen((1340, 216, 1889, 798), (90, 90, 90))
+        shots = iter([first, first, second])
+        taps = []
+
+        class FakePhone:
+            sx = sy = 1.0
+            t = {'estatisticas': {'fechar_dica': [1376, 120], 'fechar_dica_lados': {'a': [2000, 120], 'i': [900, 120]}}}
+
+            def xy(self, p):
+                return int(p[0]), int(p[1])
+
+            def tap(self, p, wait=None):
+                taps.append(tuple(p))
+
+            def shot(self):
+                return next(shots)
+
+        m = coletor.Match(FakePhone(), self.dir)
+        m.tooltip(base, 'i1', 'dica i1', (1838, 346), 'i')
+        m.close_tip('i')
+        m.tooltip(base, 'i2', 'dica i2', (1838, 504), 'i')
+        self.assertEqual(['i1.webp', 'i2.webp'], [f['arquivo'] for f in m.files])
+        self.assertEqual(216 - 12, m.files[1]['recorte'][1])   # the second tooltip's own crop, not the first's again
+        # i1, closed on the left; i2 fell on i1's tooltip; closed left, middle and right; i2 again
+        self.assertEqual([(1838, 346), (900, 120), (1838, 504), (900, 120), (1376, 120), (2000, 120), (1838, 504)], taps)
+
+
 if __name__ == '__main__':
     unittest.main()

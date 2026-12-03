@@ -4,11 +4,12 @@ dados.json, next to the screenshots. Numbers are read with digit models cut from
 is fixed), not a generic OCR: each glyph of a number is compared with the models of tools/leitor/glifos.json.
 
   python tools/leitor/ler_print.py ler capturas/coletadas/2026-12-01_020352
-  python tools/leitor/ler_print.py ler-tudo                      # every collected folder without a dados.json
+  python tools/leitor/ler_print.py ler-tudo                      # every collected folder not read (or read by an older version)
   python tools/leitor/ler_print.py treinar <pasta> <gabarito.json>    # the digit models, from known values
 
-What it reads now: the seven views of the Dados tab (each cell's number and %), and the gold and XP difference
-charts (minute by minute, by the dots' position). Every value carries its confidence (0..1). Players' names are kept
+What it reads now: the seven views of the Dados tab (each cell's number and %), the gold and XP difference
+charts (minute by minute, by the dots' position), and the bars' tooltips (dicas.py: the damage to and from each
+opponent split by type, the kills of each victim, and the labeled numbers). Every value carries its confidence (0..1). Players' names are kept
 as the crops' file, never read as text.
 """
 import argparse
@@ -21,6 +22,9 @@ import numpy as np
 import yaml
 from PIL import Image
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import dicas  # noqa: E402
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 SCREENS = os.path.join(ROOT, 'tools', 'coletor', 'telas.yml')
@@ -30,7 +34,7 @@ CHART_GLYPHS = os.path.join(HERE, 'glifos-grafico.json')
 # The three labels above the zero line (2756 x 1268): the top one is 3 steps, the next 2, the last 1.
 AXIS_LABELS = ((400, 3), (486, 2), (572, 1))
 AXIS_X = (262, 378)
-VERSION = 1
+VERSION = 2   # 2: the tooltips (dicas.py); ler-tudo reads again the folders read by an older version
 SIZE = (8, 14)
 
 
@@ -111,7 +115,8 @@ class Reader:
         i = int(np.argmin(d))
         srt = np.sort(d)
         conf = 1.0 if len(srt) < 2 else float(max(0.0, min(1.0, (srt[1] - srt[0]) / max(1e-6, srt[1]))))
-        return self.chars[i], conf
+        # several models of one character are "1", "1_1", "1_2"...; a model of two touching glyphs is "77"
+        return self.chars[i].split('_')[0], conf
 
     def text(self, img):
         mask, feats, words = tokens(img)
@@ -204,6 +209,11 @@ def read_view(reader, img, sc, view):
                 crop = img.crop((int(x0 * sx), int(y0 * sy), int(x1 * sx), int(y1 * sy)))
                 text, conf = reader.text(crop)
                 parts = text.split(' ')
+                if len(parts) == 2 and not any(q.endswith('%') for q in parts):
+                    # a cell holds a number and its share, or one number: two words without a share are one number
+                    # whose narrow "1" left a wide gap ("1 1" was 11, 02/12/2026)
+                    parts = [parts[0] + parts[1]]
+                    text = parts[0]
                 value = number(parts[0]) if parts and parts[0] else None
                 pct = number(parts[1]) if len(parts) > 1 and parts[1].endswith('%') else (number(parts[0]) if parts[0].endswith('%') else None)
                 if parts and parts[0].endswith('%') and len(parts) == 1:
@@ -289,6 +299,12 @@ def read_folder(folder, reader=None):
             out['avisos'].append('falta a visão ' + view)
             continue
         out['dados'][view] = read_view(reader, load(os.path.join(folder, name)), sc, view)
+    tips = dicas.load_models()
+    if tips:
+        name = next((f for f in files if f.startswith('10-dados-0')), None)
+        out['dicas'], warnings = dicas.read_tips(folder, files, out['dados'], dicas.TipReader(Reader(tips)),
+                                                 load(os.path.join(folder, name)) if name else None)
+        out['avisos'] += warnings
     for key, stem in (('ouro', '40-grafico-ouro'), ('exp', '41-grafico-exp')):
         name = next((f for f in files if f.startswith(stem)), None)
         if name:
@@ -433,6 +449,17 @@ def train_chart(folder, truth_path):
     print('modelos do eixo: %s' % ''.join(models))
 
 
+def stale(folder):
+    """A folder to read: never read, or read by an older version of the reader."""
+    path = os.path.join(folder, 'dados.json')
+    if not os.path.exists(path):
+        return True
+    try:
+        return json.load(open(path, encoding='utf-8')).get('leitor', 0) < VERSION
+    except ValueError:
+        return True
+
+
 def main():
     ap = argparse.ArgumentParser(description='Leitor das telas do fim da partida (Rodada 23).')
     sub = ap.add_subparsers(dest='cmd', required=True)
@@ -467,7 +494,7 @@ def main():
         for name in sorted(os.listdir(base)):
             folder = os.path.join(base, name)
             # "titulos" holds the Dados columns' titles (coletor.py titulos), not a match
-            if name != 'titulos' and os.path.isfile(os.path.join(folder, 'manifesto.json')) and not os.path.exists(os.path.join(folder, 'dados.json')):
+            if name != 'titulos' and os.path.isfile(os.path.join(folder, 'manifesto.json')) and stale(folder):
                 try:
                     out = read_folder(folder, reader)
                     print('lida:', name, out['avisos'])
