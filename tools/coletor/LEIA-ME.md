@@ -40,9 +40,34 @@ python tools/coletor/coletor.py coletar --todas-as-dicas # toca em todas as barr
 python tools/coletor/coletor.py coletar --historico --limite 20   # desce a lista atrás das antigas
 python tools/coletor/coletor.py coletar --devagar 1.5    # celular lento: todas as esperas x 1,5
 python tools/coletor/coletor.py limpar                   # apaga as prints com mais de 60 dias (o coletar já faz isso)
+python tools/coletor/coletor.py medir --visao geral --calibrar   # na tela de Estatísticas: cronometra uma visão
 ```
 
-Com as dicas úteis e sem a aba Progresso, uma partida leva uns 10 minutos e ocupa uns 12 MB.
+Com as dicas úteis e sem a aba Progresso, uma partida leva uns 4 minutos (223 s nas telas da partida, mais uns 15 s na
+lista) e ocupa uns 8 MB. Até 02/12/2026 levava uns 11 minutos.
+
+**Por que ficou mais rápido (02/12/2026):** o tempo ia quase todo nas prints e nas esperas, não nos toques (um toque
+custa ~0,1 s). Medido no celular do mapeamento:
+
+| etapa | antes | agora |
+|---|---|---|
+| print | 1,8 s (PNG feito no celular) | 0,86 s (os pixels crus por `gzip -1`); 0,54 s só a faixa de linhas onde a dica pode estar |
+| esperas de uma dica | 0,6 s para abrir + 0,6 s depois de fechar | 0,3 + 0,1 s |
+| toques | um comando adb cada | o toque que fecha a dica anterior, o toque na barra, a espera e a print num comando só |
+| salvar em WebP | 1,1 s por tela inteira, no meio da coleta | ao lado, enquanto o celular trabalha |
+| uma dica | ~4,3 s | 1,22 s |
+
+As esperas foram medidas, não chutadas (`medir --calibrar` e a tela em resolução cheia contra a mesma tela parada): a
+dica fecha na hora e abre inteira em 0,3 s (com 0,2 s a barra ainda se desenha e a divisão por tipo muda); a tela de
+outro jogador para em 0,1 s; uma aba em 0,3 s; o gráfico em 0,5 s. **A aba Dados conta os números e as barras até
+~1,1 s depois de trocar de visão:** uma print tirada antes disso dá células erradas e estraga o recorte de todas as
+dicas da visão (o primeiro teste rápido saiu assim: as dicas somavam 1,5-2,5% a mais que a célula). Por isso a visão
+espera 1,4 s e o coletor ainda relê as linhas da tabela até nada mudar antes de usar a print (`settled`). Comparar telas
+reduzidas não vê essa contagem; resolução cheia vê (duas telas paradas diferem em 0 pixels).
+
+Na partida de 24/11 21:18 coletada assim, todas as dicas que dá para conferir somaram a célula da aba Dados (a única
+exceção foi uma célula que a aba Dados leu errado), sem nenhuma repetida, e a leitura da aba Dados ficou no nível das
+partidas coletadas devagar.
 
 Ele para sozinho, sem tocar em mais nada, se outro app estiver na frente ou se uma tela esperada não aparecer; a última
 tela vista fica em `capturas/coletadas/ultimo-erro.png`. Uma notificação (uma mensagem do WhatsApp, por exemplo) tira

@@ -3,16 +3,21 @@
 # em outra resolução o coletor escala x e y pela largura e pela altura.
 resolucao: [2756, 1268]
 
-# Esperas em segundos (o coletor multiplica todas por --devagar).
+# Esperas em segundos (o coletor multiplica todas por --devagar). As marcadas foram medidas em 02/12/2026
+# (`coletor.py medir --calibrar`, a leitura das dicas e a tela em resolução cheia contra a tela parada): a menor
+# espera em que nada mais muda, com folga. Atenção: a tela reduzida não vê a contagem dos números.
 esperas:
   abrir_link: 6
-  aba: 3
+  aba: 0.6           # medida: parada em 0,3 s (era 3)
   partida: 4
-  estatisticas: 4
-  menu: 1.2
-  visao: 1.5
-  dica: 0.6
-  jogador: 1.5
+  estatisticas: 1.5  # seguida da conferência da tela, que espera mais se precisar (era 4)
+  menu: 0.5          # medida com a visão (era 1,2 + 1,5)
+  visao: 1.4         # medida: os números e as barras contam até ~1,1 s depois da troca; o coletor ainda confere
+                     # que a tabela parou antes de usar a print (select_view › settled)
+  grafico: 0.8       # medida: a troca ouro / EXP do gráfico para em 0,5 s
+  dica: 0.1          # medida: depois do toque que fecha uma dica; fecha na hora (era 0,6)
+  dica_abrir: 0.3    # medida: do toque na barrinha até a print; com 0,2 s a barra ainda se desenha (era 0,6)
+  jogador: 0.3       # medida: a tela do outro jogador está parada em 0,1 s (era 1,5)
   categoria: 1.2
   rolar: 1.2
   voltar: 3

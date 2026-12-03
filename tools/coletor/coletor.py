@@ -11,6 +11,7 @@ Rodada 23 reader's job; this one only collects.
   python tools/coletor/coletor.py coletar --historico     # also older ones not collected, going down the list
   python tools/coletor/coletor.py coletar --historico --campeao Ornn   # only the matches played with Ornn
   python tools/coletor/coletor.py coletar --dia 2026-11-22 --campeao Ornn --sem-dicas   # only one day's
+  python tools/coletor/coletor.py medir --visao geral --calibrar   # on a match's Estatísticas: one view, timed
 
 A match is known by the date and time of its list row (read by linha.py), which no two matches share; the row's image
 is only the fallback when the date does not read. The row's type label (Ranqueadas, Ranqueadas Lendárias...) goes to
@@ -30,6 +31,8 @@ import shutil
 import subprocess
 import sys
 import time
+import zlib
+from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 import yaml
@@ -98,6 +101,8 @@ class Phone:
         self.ref_w, self.ref_h = screens['resolucao']
         self.sx = self.sy = 1.0
         self.last = None
+        # The raw screenshot's layout once known: (header bytes, width, height); False = the phone has no gzip, use PNG
+        self.raw = None
 
     def run(self, *args, binary=False, timeout=60):
         r = subprocess.run(self.adb + list(args), capture_output=True, timeout=timeout)
@@ -105,18 +110,70 @@ class Phone:
             raise Stop('adb falhou: ' + r.stderr.decode(errors='replace').strip())
         return r.stdout if binary else r.stdout.decode(errors='replace')
 
-    def wait(self, key):
-        time.sleep(self.t['esperas'][key] * self.slow)
+    def secs(self, wait):
+        """A wait: a key of telas.yml's esperas or seconds."""
+        return (wait if isinstance(wait, (int, float)) else self.t['esperas'][wait]) * self.slow
 
-    def shot(self):
-        png = self.run('exec-out', 'screencap', '-p', binary=True)
-        img = Image.open(io.BytesIO(png)).convert('RGB')
+    def wait(self, key):
+        time.sleep(self.secs(key))
+
+    def shot(self, rows=None, before=''):
+        """The screen. The phone's PNG took 1.8 s (encoding it on the phone); the raw pixels through gzip -1 take 0.7 s,
+        and only the band of rows a tooltip can be in 0.5 s (02/12/2026). `rows` (phone pixels): only those rows are
+        read, the rest of the image is black. `before`: shell commands run first in the same adb call (taps, sleeps)."""
+        if self.raw is False:
+            if before:
+                self.run('shell', before.rstrip('; '))
+            return self._keep(Image.open(io.BytesIO(self.run('exec-out', 'screencap', '-p', binary=True))).convert('RGB'))
+        cut = ''
+        if rows and self.raw:
+            hdr, w, h = self.raw
+            y0, y1 = max(0, int(rows[0])), min(h, int(rows[1]))
+            cut = ' | tail -c +%d | head -c %d' % (hdr + y0 * w * 4 + 1, (y1 - y0) * w * 4)
+        data = self.run('exec-out', before + 'screencap' + cut + ' | gzip -1', binary=True)
+        try:
+            data = zlib.decompress(data, 16 + zlib.MAX_WBITS)
+        except zlib.error:
+            if self.raw is None:   # no gzip on this phone: PNG from now on
+                self.raw = False
+                return self.shot()
+            raise Stop('a print crua do celular não veio inteira')
+        if cut:
+            hdr, w, h = self.raw
+            band = Image.frombuffer('RGBA', (w, y1 - y0), data, 'raw', 'RGBA', 0, 1).convert('RGB')
+            img = Image.new('RGB', (w, h))
+            img.paste(band, (0, y0))
+            return self._keep(img, whole=False)
+        w, h, fmt = (int(v) for v in np.frombuffer(data[:12], dtype='<u4'))
+        hdr = len(data) - w * h * 4
+        if fmt != 1 or hdr not in (12, 16):   # not RGBA_8888
+            if self.raw is None:
+                self.raw = False
+                return self.shot()
+            raise Stop('a print crua do celular veio num formato inesperado (%d)' % fmt)
+        self.raw = (hdr, w, h)
+        return self._keep(Image.frombuffer('RGBA', (w, h), data[hdr:], 'raw', 'RGBA', 0, 1).convert('RGB'))
+
+    def _keep(self, img, whole=True):
         w, h = img.size
         if h > w:
             raise Stop('a tela está em retrato: o jogo não está aberto em primeiro plano')
         self.sx, self.sy = w / self.ref_w, h / self.ref_h
-        self.last = LAST_SHOT[0] = img
+        self.last = img
+        if whole:
+            LAST_SHOT[0] = img
         return img
+
+    def tap_shot(self, steps, rows=None):
+        """Taps and waits, then the screenshot, in one adb call: [(point, wait), ...] (each adb call costs ~0.1 s)."""
+        self.in_game()
+        before = ''
+        for at, wait in steps:
+            x, y = self.xy(at)
+            before += 'input tap %d %d; ' % (x, y)
+            if wait:
+                before += 'sleep %.2f; ' % self.secs(wait)
+        return self.shot(rows, before)
 
     def xy(self, p):
         return int(round(p[0] * self.sx)), int(round(p[1] * self.sy))
@@ -354,15 +411,27 @@ def select_view(p, view, v):
     ref_path = os.path.join(REFS, 'visao-%s.png' % view)
     ref = Image.open(ref_path) if os.path.exists(ref_path) else None
     for _ in range(3):
-        p.tap(S['dados']['menu'], 'menu')
-        p.tap(v['menu'], 'visao')
-        img = p.shot()
+        img = p.tap_shot([(S['dados']['menu'], 'menu'), (v['menu'], 'visao')])
         if ref is None:
             return img
         if differs(gray(crop(img, S['dados']['rotulo'], p.sx, p.sy), ref.size), gray(ref)) < 18:
-            return img
+            return settled(p, img)
         p.tap(S['fechar_dica'], 'dica')
     raise Stop('a visão %s não abriu no menu da aba Dados' % view)
+
+
+def settled(p, img, most=5):
+    """The Dados numbers and bars count up for about a second after a view switch (02/12/2026: still moving at 0.8 s,
+    still at 1.1 s). A screen taken mid-count gives wrong cells, and every tooltip of the view is cut against it: the
+    table's rows are read again until nothing changed (two still screens differ in 0 pixels)."""
+    y0, y1 = int(200 * p.sy), int(1100 * p.sy)
+    for _ in range(most):
+        again = p.shot((y0, y1))
+        box = (0, y0, img.size[0], y1)
+        if int(np.sum(np.abs(gray(again.crop(box)) - gray(img.crop(box))) > 28)) < 50:
+            return img
+        img = p.shot()
+    raise Stop('a aba Dados não parou de mudar')
 
 
 def empty_bar(p, base, at, limit):
@@ -377,11 +446,26 @@ class Match:
         self.p = phone
         self.dir = folder
         self.files = []
+        self.closing = []   # the taps that close the last tooltip, sent with the next bar's tap (one adb call)
+        # Saving a screen as WebP takes 1.1 s on the PC (a tooltip's crop 0.15 s): it runs beside the phone's work
+        self.pool = ThreadPoolExecutor(2)
+        self.jobs = []
         os.makedirs(folder, exist_ok=True)
+
+    def store(self, img, name):
+        self.jobs.append(self.pool.submit(keep, img, os.path.join(self.dir, name + EXT)))
+
+    def finish(self):
+        """Waits for the files still being saved (and raises what failed)."""
+        self.flush()
+        for j in self.jobs:
+            j.result()
+        self.jobs = []
+        self.pool.shutdown()
 
     def save(self, name, what, img=None, **extra):
         img = img or self.p.shot()
-        keep(img, os.path.join(self.dir, name + EXT))
+        self.store(img, name)
         self.files.append(dict({'arquivo': name + EXT, 'mostra': what}, **extra))
         return img
 
@@ -391,10 +475,27 @@ class Match:
         bar's tap fell on it (02/12/2026). `other`: the middle too, then the other side, for one that stayed open."""
         S = self.p.t['estatisticas']
         sides = S.get('fechar_dica_lados', {})
-        self.p.tap(sides.get(side, S['fechar_dica']), 'dica')
+        self.closing = [(sides.get(side, S['fechar_dica']), 'dica')]
         if other:
-            self.p.tap(S['fechar_dica'], 'dica')
-            self.p.tap(sides.get('i' if side == 'a' else 'a', S['fechar_dica']), 'dica')
+            self.closing += [(S['fechar_dica'], 'dica'), (sides.get('i' if side == 'a' else 'a', S['fechar_dica']), 'dica')]
+
+    def flush(self):
+        """The closing taps still waiting for a next bar (at the end of a view)."""
+        for at, wait in self.closing:
+            self.p.tap(at, wait)
+        self.closing = []
+
+    def tip_rows(self, at):
+        """The rows tip_box looks at (and its margin): the only part of the screen a tooltip's screenshot reads."""
+        p = self.p
+        y = at[1] * p.sy
+        return int(max(200 * p.sy, y - 320 * p.sy)) - 16, int(min(p.ref_h * p.sy, y + 320 * p.sy)) + 16
+
+    def tap_tip(self, at):
+        """The closing taps of the last tooltip, this bar's tap and the screenshot of its rows, in one adb call."""
+        img = self.p.tap_shot(self.closing + [(at, 'dica_abrir')], self.tip_rows(at))
+        self.closing = []
+        return img
 
     def tip_box(self, base, img, at):
         """What changed near the tap and below the header (the background behind the title is animated): the box."""
@@ -412,24 +513,22 @@ class Match:
 
     def tooltip(self, base, name, what, at, side=None):
         """Taps a bar and keeps only what changed on screen (the tooltip), cropped from the full screenshot."""
-        p = self.p
-        p.tap(at, 'dica')
-        img = p.shot()
+        img = self.tap_tip(at)
         box = self.tip_box(base, img, at)
         last = getattr(self, 'last_tip', None)
-        if box and last and max(abs(u - v) for u, v in zip(box, last[0])) <= 4                 and differs(gray(img.crop(box), (64, 64)), last[1]) < 4:
+        stale = box and last and max(abs(u - v) for u, v in zip(box, last[0])) <= 4
+        if stale and differs(gray(img.crop(box), (64, 64)), last[1]) < 4:
             # the very tooltip of the last bar: it did not close and this tap fell on it. Close it, tap again.
             print('a dica anterior não fechou: fechando de novo (%s)' % name)
             self.close_tip(side, other=True)
-            p.tap(at, 'dica')
-            img = p.shot()
+            img = self.tap_tip(at)
             box = self.tip_box(base, img, at)
         if box is None:
             self.last_tip = None
             self.files.append({'arquivo': None, 'mostra': what, 'toque': list(at), 'dica': False})
             return
         self.last_tip = (box, gray(img.crop(box), (64, 64)))
-        keep(img.crop(box), os.path.join(self.dir, name + EXT))
+        self.store(img.crop(box), name)
         self.files.append({'arquivo': name + EXT, 'mostra': what, 'toque': list(at), 'recorte': [int(v) for v in box]})
 
     def collect(self, tips='uteis', progress=False):
@@ -443,9 +542,17 @@ class Match:
         D = S['dados']
         p.tap(S['abas']['dados'], 'aba')
         for i, (view, v) in enumerate(D['visoes'].items()):
-            base = self.save('10-dados-%d-%s' % (i, view), 'Dados, visão ' + view, select_view(p, view, v))
-            if tips == 'nenhuma':
-                continue
+            self.view(i, view, v, tips)
+
+        # Runa and Item: one screen per player.
+        self.players_and_charts(progress)
+
+    def view(self, i, view, v, tips='uteis'):
+        """One Dados view: its screen, and the tooltips of the bars whose tooltip adds something (telas.yml)."""
+        p = self.p
+        D = p.t['estatisticas']['dados']
+        base = self.save('10-dados-%d-%s' % (i, view), 'Dados, visão ' + view, select_view(p, view, v))
+        if tips != 'nenhuma':
             layout = D['layouts'][v['layout']]
             wanted = range(1, len(layout['aliadas']) + 1) if tips == 'todas' else v['dicas']
             for side, cols in (('a', layout['aliadas']), ('i', layout['inimigas'])):
@@ -459,25 +566,27 @@ class Match:
                             continue
                         self.tooltip(base, '11-dica-%s-%s%d-col%d' % (view, side, r + 1, c), what, (x, y), side)
                         self.close_tip(side)
+            self.flush()
+        return base
 
-        # Runa and Item: one screen per player.
+    def players_and_charts(self, progress):
+        p, T = self.p, self.p.t
+        S = T['estatisticas']
         J = S['jogadores']
         for tab, n in (('runa', 20), ('item', 30)):
             p.tap(S['abas'][tab], 'aba')
             for side, x in (('a', J['x_aliados']), ('i', J['x_inimigos'])):
                 for r, y in enumerate(J['y']):
-                    p.tap((x, y), 'jogador')
                     self.save('%d-%s-%s%d' % (n, tab, side, r + 1), '%s do %s %d' % (
-                        'runas' if tab == 'runa' else 'itens', 'aliado' if side == 'a' else 'inimigo', r + 1))
+                        'runas' if tab == 'runa' else 'itens', 'aliado' if side == 'a' else 'inimigo', r + 1),
+                        p.tap_shot([((x, y), 'jogador')]))
 
         # Gráfico: gold and XP over the whole match, with the objectives' track.
         G = S['grafico']
         p.tap(S['abas']['grafico'], 'aba')
-        p.tap(G['ouro'], 'visao')
-        self.save('40-grafico-ouro', 'gráfico da diferença de ouro, com a trilha de abates e objetivos')
-        p.tap(G['exp'], 'visao')
-        self.save('41-grafico-exp', 'gráfico da diferença de experiência, com a trilha de abates e objetivos')
-        p.tap(G['ouro'], 'visao')
+        self.save('40-grafico-ouro', 'gráfico da diferença de ouro, com a trilha de abates e objetivos', p.tap_shot([(G['ouro'], 'grafico')]))
+        self.save('41-grafico-exp', 'gráfico da diferença de experiência, com a trilha de abates e objetivos', p.tap_shot([(G['exp'], 'grafico')]))
+        p.tap(G['ouro'], 'grafico')
 
         # Progresso repeats the Dados columns (per player, and the team's sums): off unless asked.
         P = S['progresso']
@@ -497,6 +606,7 @@ class Match:
         on_screen(p, 'partida')
         p.tap(T['partida']['voltar'], 'voltar')
         on_screen(p, 'lista')
+        self.finish()
 
 
 # ---------- the columns' titles (once) ----------
@@ -519,8 +629,82 @@ def titles(args):
             m.tooltip(base, '%d-%s-col%d' % (i, view, c + 1), 'título da coluna %d, visão %s' % (c + 1, view),
                       (x, S['dados']['icones_y']))
             p.tap(S['fechar_dica'], 'dica')
+    m.finish()
     json.dump(m.files, open(os.path.join(m.dir, 'manifesto.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     print('títulos salvos em', m.dir)
+
+
+# ---------- the speed of a view (02/12/2026) ----------
+
+def calibrate(p, m, base, v):
+    """How long a tooltip takes to open and to close: for each wait, the screen against a tooltip given 1 s (open), the
+    screen without it (close), and the next bar's tooltip after closing the last one with that wait (in a row).
+    0 = the same screen; the collector's own check of a stale tooltip used < 4."""
+    D, S = p.t['estatisticas']['dados'], p.t['estatisticas']
+    col = D['layouts'][v['layout']]['aliadas'][v['dicas'][0] - 1]
+    bar1, bar2 = (col, D['linhas'][0]), (col, D['linhas'][1])
+    close = S.get('fechar_dica_lados', {}).get('a', S['fechar_dica'])
+
+    def ref(bar):
+        img = p.tap_shot([(bar, 1.0)], m.tip_rows(bar))
+        box = m.tip_box(base, img, bar)
+        p.tap(close, 1.0)
+        if box is None:
+            raise Stop('a dica da barra %s não abriu' % (bar,))
+        return box, gray(img.crop(box), (64, 64))
+
+    box1, ref1 = ref(bar1)
+    box2, ref2 = ref(bar2)
+    empty1 = gray(base.crop(box1), (64, 64))
+    delays = (0, 0.05, 0.1, 0.15, 0.2, 0.3, 0.45)
+    print('espera   abrir  fechar  em sequência   (0 = igual à referência; o mesmo toque 3 vezes, o pior)')
+    rows = []
+    for d in delays:
+        opened, closed, chain = [], [], []
+        for _ in range(3):
+            img = p.tap_shot([(bar1, d)], m.tip_rows(bar1))
+            opened.append(differs(gray(img.crop(box1), (64, 64)), ref1))
+            img = p.tap_shot([(close, d)], m.tip_rows(bar1))
+            closed.append(differs(gray(img.crop(box1), (64, 64)), empty1))
+            p.wait(1.0)
+            p.tap(bar1, 1.0)
+            img = p.tap_shot([(close, d), (bar2, 1.0)], m.tip_rows(bar2))
+            chain.append(differs(gray(img.crop(box2), (64, 64)), ref2))
+            p.tap(close, 1.0)
+        rows.append((d, max(opened), max(closed), max(chain)))
+        print('%5.2f s  %6.1f  %6.1f  %6.1f' % rows[-1])
+    first = lambda k: next((r[0] for r in rows if all(x[k] < 4 for x in rows if x[0] >= r[0])), None)
+    print('sugestão: dica_abrir %s s, dica %s s (a menor espera a partir da qual tudo fica abaixo de 4)'
+          % (first(1), max(first(2) or 0, first(3) or 0)))
+
+
+def measure(args):
+    """On a match's Estatísticas screen: one Dados view's tooltips, timed, into capturas/coletadas/teste-velocidade/
+    (the index is not touched). --calibrar first measures how long a tooltip takes to open and close."""
+    screens = yaml.safe_load(open(os.path.join(HERE, 'telas.yml'), encoding='utf-8'))
+    for kv in (args.esperas or '').split(','):
+        if kv:
+            k, val = kv.split('=')
+            screens['esperas'][k] = float(val)
+    p = Phone(screens, load_config().get('serial'), args.devagar)
+    on_screen(p, 'estatisticas')
+    S = screens['estatisticas']
+    views = list(S['dados']['visoes'].items())
+    i = [k for k, _ in views].index(args.visao)
+    folder = os.path.join(OUT, 'teste-velocidade', datetime.datetime.now().strftime('%Y-%m-%d_%H%M%S'))
+    m = Match(p, folder)
+    p.tap(S['abas']['dados'], 'aba')
+    if args.calibrar:
+        calibrate(p, m, select_view(p, args.visao, views[i][1]), views[i][1])
+    started = time.time()
+    m.view(i, args.visao, views[i][1])
+    looked = time.time() - started
+    m.finish()
+    tips = [f for f in m.files if 'toque' in f and not f.get('barra_vazia')]
+    json.dump({'segundos': round(looked, 1), 'esperas': screens['esperas'], 'arquivos': m.files},
+              open(os.path.join(folder, 'manifesto.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    print('visão %s: %d dicas em %.1f s (%.2f s por dica; salvar terminou %.1f s depois) -> %s'
+          % (args.visao, len(tips), looked, looked / max(1, len(tips)), time.time() - started - looked, folder))
 
 
 # ---------- the app's check (Rodada 23, part 4) ----------
@@ -741,6 +925,11 @@ def main():
     t = sub.add_parser('titulos', help='uma vez, na tela de Estatísticas: os títulos das colunas da aba Dados')
     t.add_argument('--devagar', type=float, default=1.0)
     t.add_argument('--visoes', help='só estas visões, separadas por vírgula')
+    md = sub.add_parser('medir', help='na tela de Estatísticas de uma partida: cronometra as dicas de uma visão (sem tocar no índice)')
+    md.add_argument('--visao', default='geral')
+    md.add_argument('--calibrar', action='store_true', help='antes, mede quanto a dica leva para abrir e fechar')
+    md.add_argument('--esperas', help='troca esperas de telas.yml só nesta medida, ex.: dica_abrir=0.2,dica=0.2')
+    md.add_argument('--devagar', type=float, default=1.0)
     v = sub.add_parser('referencias-visoes', help='recorta o rótulo do menu de cada visão dos prints de uma partida coletada')
     v.add_argument('pasta')
     sub.add_parser('compactar', help='converte para WebP as prints PNG de coletas antigas')
@@ -765,6 +954,8 @@ def main():
             view_refs(a.pasta)
         elif a.cmd == 'titulos':
             titles(a)
+        elif a.cmd == 'medir':
+            measure(a)
         else:
             collect(a)
     except Stop as e:

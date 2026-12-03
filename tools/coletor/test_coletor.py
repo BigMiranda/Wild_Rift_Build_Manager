@@ -153,8 +153,11 @@ class StaleTooltipTest(unittest.TestCase):
         shots = iter([first, first, second])
         taps = []
 
+        bands = []
+
         class FakePhone:
             sx = sy = 1.0
+            ref_h = 1268
             t = {'estatisticas': {'fechar_dica': [1376, 120], 'fechar_dica_lados': {'a': [2000, 120], 'i': [900, 120]}}}
 
             def xy(self, p):
@@ -163,14 +166,20 @@ class StaleTooltipTest(unittest.TestCase):
             def tap(self, p, wait=None):
                 taps.append(tuple(p))
 
-            def shot(self):
+            def tap_shot(self, steps, rows=None):
+                # the closing taps of the last tooltip go in the same adb call as the next bar's tap
+                taps.extend(tuple(at) for at, _ in steps)
+                bands.append(rows)
                 return next(shots)
 
         m = coletor.Match(FakePhone(), self.dir)
         m.tooltip(base, 'i1', 'dica i1', (1838, 346), 'i')
         m.close_tip('i')
         m.tooltip(base, 'i2', 'dica i2', (1838, 504), 'i')
+        m.finish()
         self.assertEqual(['i1.webp', 'i2.webp'], [f['arquivo'] for f in m.files])
+        self.assertTrue(os.path.exists(os.path.join(self.dir, 'i2.webp')))   # saved beside the phone's work
+        self.assertEqual((184, 840), bands[-1])   # only the rows a tooltip of the bar at y 504 can be in
         self.assertEqual(216 - 12, m.files[1]['recorte'][1])   # the second tooltip's own crop, not the first's again
         # i1, closed on the left; i2 fell on i1's tooltip; closed left, middle and right; i2 again
         self.assertEqual([(1838, 346), (900, 120), (1838, 504), (900, 120), (1376, 120), (2000, 120), (1838, 504)], taps)

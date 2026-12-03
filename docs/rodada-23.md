@@ -268,3 +268,27 @@ pastas lidas pela versão anterior).
 número, o cabeçalho de abates, duas dicas de rótulos (painel translúcido e recorte largo) e a dica salva duas vezes.
 `test_coletor.py › StaleTooltipTest`: a dica velha faz o coletor fechar dos dois lados e tocar de novo.
 `ImportedMatchServiceTest`: o campeão e o dano mágico de uma linha chegam às medidas; a cópia fica de fora.
+
+### Parte 4.d — A coleta três vezes mais rápida ✅ (02/12, pedido do usuário)
+
+Uma partida com as dicas úteis levava ~660 s nas telas da partida; agora leva ~223 s (uns 4 minutos com a lista). O
+tempo não estava nos toques (~0,1 s) e sim nas prints e nas esperas. A print passou do PNG feito no celular (1,8 s)
+aos pixels crus por `gzip -1` (0,86 s), e a de uma dica lê só a faixa de linhas onde ela pode estar (0,54 s). O
+toque que fecha a dica anterior, o toque na barra, a espera e a print vão num comando adb só, e o WebP é salvo numa
+linha de execução ao lado. As esperas foram medidas no celular (`coletor.py medir --calibrar`, e a tela em resolução
+cheia contra a tela parada): dica 0,3 s para abrir e 0,1 s depois de fechar (eram 0,6 + 0,6), jogador 0,3 s (1,5), aba
+0,6 s (3), visão 0,5 + 1,4 s (1,2 + 1,5), gráfico 0,8 s.
+
+Uma dica passou de ~4,3 s a 1,22 s. Numa visão (Geral, 39 dicas) com 0,3/0,1 s, a leitura ficou igual à da coleta
+lenta em 38 de 39 dicas, o mesmo que duas coletas lentas entre si; com 0,2/0 s, 33 de 39 (a barra ainda se desenha).
+
+**A contagem da aba Dados:** depois de trocar de visão, os números e as barras sobem até o valor por ~1,1 s. O primeiro
+teste da partida inteira, com a visão a 0,8 s, tirou a print no meio: as dicas somavam 1,5-2,5% a mais que a célula, os
+abates um a mais, e o recorte das dicas pegou a tabela inteira. A comparação em tela reduzida da calibração não tinha
+visto isso. Agora a visão espera 1,4 s e `select_view › settled` relê as linhas da tabela até nada mudar (duas telas
+paradas diferem em 0 pixels). Coletada de novo, a mesma partida (24/11 21:18) teve todas as dicas conferíveis somando a
+célula, salvo uma célula que a aba Dados leu errado ("15.95619,77"), nenhuma repetida, e a aba Dados no nível das
+partidas coletadas devagar.
+
+🎯 `test_coletor.py › StaleTooltipTest`: o toque que fecha a dica vai junto com o da barra seguinte, a print é só da
+faixa de linhas da dica, e o recorte é salvo ao lado.
