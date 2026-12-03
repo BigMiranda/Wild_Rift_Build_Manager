@@ -34,7 +34,7 @@ CHART_GLYPHS = os.path.join(HERE, 'glifos-grafico.json')
 # The three labels above the zero line (2756 x 1268): the top one is 3 steps, the next 2, the last 1.
 AXIS_LABELS = ((400, 3), (486, 2), (572, 1))
 AXIS_X = (262, 378)
-VERSION = 2   # 2: the tooltips (dicas.py); ler-tudo reads again the folders read by an older version
+VERSION = 3   # 2: the tooltips (dicas.py); 3: the broken "%" and the gold "1"; ler-tudo reads again older readings
 SIZE = (8, 14)
 
 
@@ -110,8 +110,10 @@ class Reader:
         self.chars = list(models.keys())
         self.m = np.array([models[c] for c in self.chars], dtype=np.float32)
 
-    def char(self, f):
+    def char(self, f, exclude=''):
         d = np.abs(self.m - f).sum(axis=1)
+        if exclude:
+            d = np.where([c.split('_')[0] in exclude for c in self.chars], np.inf, d)
         i = int(np.argmin(d))
         srt = np.sort(d)
         conf = 1.0 if len(srt) < 2 else float(max(0.0, min(1.0, (srt[1] - srt[0]) / max(1e-6, srt[1]))))
@@ -122,23 +124,34 @@ class Reader:
         mask, feats, words = tokens(img)
         if not feats:
             return '', 0.0
+        boxes = [b for w in words for b in w]
+        top = min(b[2] for b in boxes)
+        h = max(b[3] for b in boxes) - top
         out = []
         confs = []
         k = 0
         for w in words:
             s = ''
-            for gi, box in enumerate(w):
+            pct, pct_conf = self.broken_percent(mask, w, top, h)
+            for gi, box in enumerate(w[:len(w) - pct]):
                 f = feats[k]
                 if f[-1] > 0.5 * 4:
                     # a glyph that starts in the lower half of the line is a separator, never a digit
                     c, conf = '.', 1.0
+                elif box[3] - box[2] >= 0.6 * h:
+                    # nor is a glyph as tall as the line a separator: the gold "1" of a cell's best read as "." (12 -> ,2)
+                    c, conf = self.char(f, exclude='.,')
                 else:
                     c, conf = self.char(f)
-                if c == '%' and gi > 0 and box[0] - w[gi - 1][1] <= 1 and s and s[-1].isdigit():
-                    s = s[:-1]   # the "%" broken in two glyphs: the piece stuck to it is not a digit
+                if c == '%' and gi > 0 and box[0] - w[gi - 1][1] <= 1 and s and s[-1] != '%':
+                    s = s[:-1]   # the "%" broken in two glyphs: the piece stuck to it is no digit nor "k" (36k%)
                 s += c
                 confs.append(conf)
                 k += 1
+            if pct:
+                s += '%'
+                confs.append(pct_conf)
+                k += pct
             s = separators(s)
             if '%' in s:
                 s = s[:s.index('%') + 1].replace('.%', '%').replace(',%', '%')
@@ -146,6 +159,24 @@ class Reader:
             if '%' in s:
                 break   # nothing comes after the share in a cell
         return ' '.join(out), float(min(confs))
+
+    def broken_percent(self, mask, word, top, h):
+        """How many glyphs at the end of a word are one "%" broken by the threshold into 3 or 4 pieces up to 2 px apart,
+        one of them a ring shorter than the line (read as ",77" + "1" or "9.k,": 20% -> 20,771, 03/12/2026), and the
+        "%"'s confidence; (0, 0) if none."""
+        if '%' not in self.chars:
+            return 0, 0.0
+        for n in (4, 3):
+            if len(word) <= n:
+                continue
+            tail = word[-n:]
+            if any(b[0] - a[1] > 2 for a, b in zip(tail, tail[1:])) or all(b[3] - b[2] >= 0.6 * h for b in tail):
+                continue
+            box = (tail[0][0], tail[-1][1], min(b[2] for b in tail), max(b[3] for b in tail))
+            c, conf = self.char(features(mask, box, top, h))
+            if c == '%':
+                return n, conf
+        return 0, 0.0
 
 
 def separators(word):
@@ -214,6 +245,10 @@ def read_view(reader, img, sc, view):
                     # whose narrow "1" left a wide gap ("1 1" was 11, 02/12/2026)
                     parts = [parts[0] + parts[1]]
                     text = parts[0]
+                elif len(parts) > 2 and parts[-1].endswith('%') and all(q == '1' for q in parts[1:-1]):
+                    # the same wide gap after a "1" inside the share ("1 1%" was 11%, 03/12/2026)
+                    parts = [parts[0], ''.join(parts[1:])]
+                    text = ' '.join(parts)
                 value = number(parts[0]) if parts and parts[0] else None
                 pct = number(parts[1]) if len(parts) > 1 and parts[1].endswith('%') else (number(parts[0]) if parts[0].endswith('%') else None)
                 if parts and parts[0].endswith('%') and len(parts) == 1:
