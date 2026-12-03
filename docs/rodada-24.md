@@ -31,6 +31,17 @@ usuário avisar.
   resultado (a ler do placar: VITÓRIA ou DERROTA). Os números já servem para a Parte 2 antes da confirmação; os
   campeões, só depois dela.
 
+**Os 10 campeões pelo retrato** (hoje são digitados, sem o retrato à vista; os retratos usam skins, e os ícones do LoL
+de PC do Data Dragon não os reconhecem):
+- **o retrato ao lado de cada campo da confirmação:** o recorte do rosto de cada jogador na tela Dados (o leitor das
+  dicas já sabe onde fica), para o usuário ver a skin e escolher o campeão;
+- **cada confirmação ensina o reconhecimento:** o retrato confirmado vira uma referência daquele campeão com aquela skin
+  (uma biblioteca local, como `referencias/campeoes/` do coletor). Numa partida nova, cada campo já vem sugerido pela
+  referência mais próxima, com a distância; acima de um corte, fica em branco;
+- **a correção é sempre do usuário,** também depois de gravar: corrigir um campeão corrige a referência e a partida;
+- **na importação em lote,** as partidas cujos 10 retratos têm referência próxima entram com os campeões sugeridos,
+  marcadas "a conferir"; as outras ficam "a confirmar". Sem isso, confirmar 50 partidas é digitar 500 nomes.
+
 **O formulário** (por partida, só do usuário; tabela nova, fora da exportação pública):
 - **oponente de rota:** nível de habilidade, de 1 a 5;
 - **fase de rotas:** dificuldade, de 1 a 5, e uma nota;
