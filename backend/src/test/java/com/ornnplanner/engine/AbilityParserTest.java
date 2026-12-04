@@ -35,9 +35,9 @@ class AbilityParserTest {
         assertEquals(80 + 40, garen.get(0).damage.at(2, total, base), EPS);
         // W: a shield, no damage
         assertNull(garen.get(1).damage);
-        // E: (13/17/21/25 + 25/30/35/40% AD) x 8 hits
+        // E: (10/13/16/19 + 30/36/42/48% AD) x 8 hits (7.3g; before: 13/17/21/25 + 25/30/35/40%, 448 at rank 3)
         assertEquals(8, garen.get(2).damage.hits);
-        assertEquals((21 + 0.35 * 100) * 8, garen.get(2).damage.at(3, total, base), EPS);
+        assertEquals((16 + 0.42 * 100) * 8, garen.get(2).damage.at(3, total, base), EPS);
         assertEquals(8.5, garen.get(0).cooldown[1], EPS);
     }
 

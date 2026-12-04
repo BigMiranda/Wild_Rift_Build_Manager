@@ -74,10 +74,11 @@ class SavedBuildsReportTest {
                     }
                 }
                 if (at != null && at.total != null) {
-                    out.append(String.format(Locale.ROOT, "  aos %2.0f: nv %d, Vida %.0f, Arm %.0f, RM %.0f, DdA %.0f, PdH %.0f%n",
-                            m, at.level, at.total.getOrDefault("Vida Máxima", 0.0), at.total.getOrDefault("Armadura", 0.0),
-                            at.total.getOrDefault("Resistência Mágica", 0.0), at.total.getOrDefault("Dano de Ataque", 0.0),
-                            at.total.getOrDefault("Poder de Habilidade", 0.0)));
+                    // the timeline's keys are the engine's (Stats), not the shop's names
+                    out.append(String.format(Locale.ROOT, "  aos %2.0f: nv %d, Vida %.0f, Arm %.0f, RM %.0f, DdA %.0f, PdH %.0f, VdA %.0f%%%n",
+                            m, at.level, at.total.getOrDefault(Stats.MAX_HEALTH, 0.0), at.total.getOrDefault(Stats.ARMOR, 0.0),
+                            at.total.getOrDefault(Stats.MAGIC_RESIST, 0.0), at.total.getOrDefault(Stats.ATTACK_DAMAGE, 0.0),
+                            at.total.getOrDefault(Stats.ABILITY_POWER, 0.0), at.total.getOrDefault("% Attack Speed", 0.0)));
                 }
             }
         }
