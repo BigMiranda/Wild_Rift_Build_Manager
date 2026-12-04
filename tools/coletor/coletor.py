@@ -844,9 +844,12 @@ def open_list(p, screens, tries=3):
                 raise
 
 
-def decide(index, date, key, kind, history, before=None):
+def decide(index, date, key, kind, history, before=None, mine=()):
     """What the list does with a row: 'novo' (not collected), 'de novo' (collected, but only before `before`:
-    --recoletar), 'pula' (collected, going down the list) or 'fim' (collected: the new ones are over)."""
+    --recoletar), 'pula' (collected, going down the list, or collected by this same run: `mine`, its folders) or
+    'fim' (collected before this run: the new ones are over)."""
+    if mine and any(i['pasta'] in mine for i in index.entries(date, key)):
+        return 'pula'
     again = bool(before) and index.stale(date, key, before)
     if index.known(date, key, kind) and not again:
         return 'pula' if history else 'fim'
@@ -876,6 +879,7 @@ def collect(args):
 
     done, seen_bottom, climbs = 0, 0, 0
     last = None   # the date of the match just collected: the list comes back where it was left
+    mine = set()  # the folders of this run: back on the list, the match just collected is not the end of the new ones
     while done < args.limite:
         img = p.shot()
         new_here = None
@@ -900,7 +904,7 @@ def collect(args):
                 if date[:10] < args.dia:
                     stop_here = 'passou do dia %s: fim' % args.dia
                     break
-            what = decide(index, date, key, kind, history, args.recoletar)
+            what = decide(index, date, key, kind, history, args.recoletar, mine)
             if what == 'fim':
                 stop_here = 'chegou a uma partida já coletada: fim'
                 break
@@ -942,6 +946,7 @@ def collect(args):
                    'arquivos': m.files}, open(os.path.join(folder, 'manifesto.json'), 'w', encoding='utf-8'),
                   ensure_ascii=False, indent=1)
         index.add(os.path.basename(folder), key, date, kind)
+        mine.add(os.path.basename(folder))
         done += 1
         print('partida %d coletada em %s (%d s)' % (done, folder, time.time() - started))
         # Back on the list, the game shows it where it was left (01/12/2026): go on from there, the dates say where.

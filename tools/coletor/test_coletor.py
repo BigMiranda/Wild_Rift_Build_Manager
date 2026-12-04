@@ -91,6 +91,20 @@ class RecollectTest(unittest.TestCase):
         self.assertEqual('pula', coletor.decide(ix, old, key, None, True, cut))
         self.assertEqual(2, len(ix.entries(old, key)))
 
+    def test_the_match_just_collected_does_not_end_the_new_ones(self):
+        ix = coletor.Index(self.dir)
+        key = np.zeros((27, 230), dtype=np.float32)
+        before, now = '2026-11-30T23:51', '2026-12-04T02:22'
+        self.folder('2026-12-01_020352', '2026-12-01T02:10:00')
+        ix.add('2026-12-01_020352', key, before, 'Ranqueadas')
+        self.folder('2026-12-04_182253', '2026-12-04T18:30:00')
+        ix.add('2026-12-04_182253', key + 50, now, 'Ranqueadas')
+        mine = {'2026-12-04_182253'}
+        # back on the list: the one this run collected is skipped, the next new one is collected, the old one ends it
+        self.assertEqual('pula', coletor.decide(ix, now, key + 50, None, False, None, mine))
+        self.assertEqual('novo', coletor.decide(ix, '2026-12-03T21:00', key + 90, None, False, None, mine))
+        self.assertEqual('fim', coletor.decide(ix, before, key, None, False, None, mine))
+
     def test_when_a_folder_was_collected(self):
         ix = coletor.Index(self.dir)
         self.folder('2026-12-01_020352')   # an old manifest without coletado_em: the folder's name
