@@ -40,14 +40,14 @@ function aliases(text) {
   return out;
 }
 
-const champions = keysUnder(seed('campeoes_7_3f.yml'), 'campeoes');
-const items = keysUnder(seed('loja_7_3f.yml'), 'itens').map((name, i) => ({ id: i + 1, name }));
+const champions = keysUnder(seed('campeoes_7_3g.yml'), 'campeoes');
+const items = keysUnder(seed('loja_7_3g.yml'), 'itens').map((name, i) => ({ id: i + 1, name }));
 const itemId = (name) => items.find((i) => i.name === name)?.id;
 const lexicon = buildLexicon({
   champions,
-  spells: keysUnder(seed('feiticos_7_3f.yml'), 'feiticos'),
-  keystones: keysUnder(seed('runas_7_3f.yml'), 'fundamentais'),
-  runes: keysUnder(seed('runas_7_3f.yml'), 'runas'),
+  spells: keysUnder(seed('feiticos_7_3g.yml'), 'feiticos'),
+  keystones: keysUnder(seed('runas_7_3g.yml'), 'fundamentais'),
+  runes: keysUnder(seed('runas_7_3g.yml'), 'runas'),
   items,
   aliases: aliases(seed('apelidos_7_3f.yml')),
 });
@@ -145,8 +145,8 @@ test('every intent shows each field with what was heard', () => {
 });
 
 test('a nickname of the seed must point at something of the catalogs', () => {
-  const names = new Set([...champions, ...items.map((i) => i.name), ...keysUnder(seed('feiticos_7_3f.yml'), 'feiticos'),
-    ...keysUnder(seed('runas_7_3f.yml'), 'fundamentais'), ...keysUnder(seed('runas_7_3f.yml'), 'runas')]);
+  const names = new Set([...champions, ...items.map((i) => i.name), ...keysUnder(seed('feiticos_7_3g.yml'), 'feiticos'),
+    ...keysUnder(seed('runas_7_3g.yml'), 'fundamentais'), ...keysUnder(seed('runas_7_3g.yml'), 'runas')]);
   const bad = aliases(seed('apelidos_7_3f.yml'))
     .filter((a) => ['campeoes', 'feiticos', 'runas', 'itens'].includes(a.kind) && !names.has(a.target));
   assert.deepEqual(bad, []);

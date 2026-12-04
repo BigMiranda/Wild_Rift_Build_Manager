@@ -19,7 +19,7 @@ As fontes (as mesmas que tier lists como a do Wild Legends usam), lidas em 18/11
 Por isso:
   - o nome do campeão vem do arquivo de correspondência `--herois` (padrão tools/meta_herois.json), que o usuário
     mantém: {"10001": "Garen", "奥恩": "Ornn", ...} (chave = heroId ou o nome chinês; valor = o nome de
-    campeoes_7_3f.yml). Os heróis sem correspondência vão para tools/meta_herois_faltando.json, para preencher;
+    campeoes_7_3g.yml). Os heróis sem correspondência vão para tools/meta_herois_faltando.json, para preencher;
   - Rodada 20.b: quando nem o heroId nem o nome chinês casam, casa pelo pinyin: o `alias` do herói (pinyin sem tons nem
     espaços) contra o pinyin dos nomes chineses do arquivo de correspondência. Sem biblioteca: o pinyin de cada caractere
     é aprendido da própria lista de heróis (o nome chinês de cada herói alinhado com as sílabas do alias dele, quando a

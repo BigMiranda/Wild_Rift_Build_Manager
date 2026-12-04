@@ -44,7 +44,7 @@ class BaronMeasuresTest {
             ref.xpTable.put(i, (double) (i - 1));
         }
         rules = RiftRules.load(new ClassPathResource("seed/objetivos_7_3d.yml")).map("objetivos");
-        runes = new RuneCatalog(new ClassPathResource("seed/runas_7_3f.yml"), new ClassPathResource("seed/feiticos_7_3f.yml"),
+        runes = new RuneCatalog(new ClassPathResource("seed/runas_7_3g.yml"), new ClassPathResource("seed/feiticos_7_3g.yml"),
                 new ClassPathResource("seed/precos_status.yml"));
     }
 

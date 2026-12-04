@@ -46,7 +46,7 @@ public class SlowEstimator {
     private final double maxTargets;
 
     @SuppressWarnings("unchecked")
-    public SlowEstimator(@Value("${planner.seed.kits:classpath:seed/kits_7_3f.yml}") Resource kitsFile,
+    public SlowEstimator(@Value("${planner.seed.kits:classpath:seed/kits_7_3g.yml}") Resource kitsFile,
                          @Value("${planner.seed.slows:classpath:seed/lentidao_7_3f.yml}") Resource slowFile) {
         Map<String, Object> rules;
         try (InputStream k = kitsFile.getInputStream(); InputStream s = slowFile.getInputStream()) {

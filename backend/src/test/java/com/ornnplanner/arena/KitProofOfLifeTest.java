@@ -37,14 +37,14 @@ class KitProofOfLifeTest {
     @BeforeAll
     @SuppressWarnings("unchecked")
     static void load() throws Exception {
-        CombatCatalog catalog = new CombatCatalog(new ClassPathResource("seed/combate_7_3f.yml"));
+        CombatCatalog catalog = new CombatCatalog(new ClassPathResource("seed/combate_7_3g.yml"));
         Map<String, Object> map;
-        try (InputStream in = new ClassPathResource("seed/kits_7_3f.yml").getInputStream()) {
+        try (InputStream in = new ClassPathResource("seed/kits_7_3g.yml").getInputStream()) {
             Map<String, Object> root = new Yaml().load(in);
             kits = (Map<String, Object>) root.get("campeoes");
             map = (Map<String, Object>) root.get("mapa");
         }
-        ChampionCatalog champions = new ChampionCatalog(new ClassPathResource("seed/campeoes_7_3f.yml"),
+        ChampionCatalog champions = new ChampionCatalog(new ClassPathResource("seed/campeoes_7_3g.yml"),
                 new ClassPathResource("seed/precos_status.yml"));
         proof = new KitProofOfLife(catalog, map, kits, name -> champions.find(ChampionCatalog.code(name)).orElse(null));
     }

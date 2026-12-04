@@ -552,7 +552,7 @@ public class GuideMeasureService {
             for (String rune : runes) {
                 double cd = longestCooldown(null, rune);
                 if (cd >= longCd) {
-                    s4.sentences.add(fill(tpl.get("constancia_runa"), Map.of("fonte_passiva", rune, "recarga", n0(cd))) + " (combate_7_3f.yml)");
+                    s4.sentences.add(fill(tpl.get("constancia_runa"), Map.of("fonte_passiva", rune, "recarga", n0(cd))) + " (combate_7_3g.yml)");
                 }
             }
         }

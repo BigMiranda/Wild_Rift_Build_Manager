@@ -22,7 +22,7 @@ import sys
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TABELA = os.path.join(RAIZ, "docs", "conferir-status.md")
-SEED = os.path.join(RAIZ, "backend", "src", "main", "resources", "seed", "campeoes_7_3f.yml")
+SEED = os.path.join(RAIZ, "backend", "src", "main", "resources", "seed", "campeoes_7_3g.yml")
 SIM = {"sim", "s", "x", "yes"}
 NAO = {"não", "nao", "n", "no"}
 

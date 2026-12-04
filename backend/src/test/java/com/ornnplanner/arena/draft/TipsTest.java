@@ -17,7 +17,7 @@ class TipsTest {
 
     @SuppressWarnings("unchecked")
     private static Map<String, Object> ability(String champion, String slot) throws Exception {
-        try (InputStream in = new ClassPathResource("seed/kits_7_3f.yml").getInputStream()) {
+        try (InputStream in = new ClassPathResource("seed/kits_7_3g.yml").getInputStream()) {
             Map<String, Object> kits = (Map<String, Object>) ((Map<String, Object>) new Yaml().load(in)).get("campeoes");
             Map<String, Object> sheet = (Map<String, Object>) kits.get(champion);
             return (Map<String, Object>) ((Map<String, Object>) sheet.get("habilidades")).get(slot);

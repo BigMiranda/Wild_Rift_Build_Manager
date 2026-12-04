@@ -102,6 +102,7 @@ public class RealCaseService {
     private final ArenaService arena;
     private final PurposeService purposes;
     private final Map<Long, Job> jobs = new ConcurrentHashMap<>();
+    private String gamePatch;
     private final AtomicLong ids = new AtomicLong();
     private final ExecutorService runner = Executors.newSingleThreadExecutor(r -> {
         Thread t = new Thread(r, "casos-reais");
@@ -133,13 +134,19 @@ public class RealCaseService {
         this.jdbc = jdbc;
     }
 
+    /** The game patch of the catalogs (the cache key): a patch update makes the cached fights stale. */
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void setChampions(com.ornnplanner.seed.ChampionCatalog champions) {
+        this.gamePatch = champions.patch();
+    }
+
     /** Forgets the cached fights (after a change in the Arena, the sheets or the AIs). */
     public int clearCache() {
         return jdbc == null ? 0 : jdbc.update("DELETE FROM caso_real_luta");
     }
 
     private String patch() {
-        return String.valueOf(seed.getOrDefault("patch", "7.3f"));
+        return gamePatch != null ? gamePatch : String.valueOf(seed.getOrDefault("patch", "7.3f"));
     }
 
     public PurposeService purposes() {

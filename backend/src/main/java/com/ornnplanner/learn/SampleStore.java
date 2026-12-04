@@ -50,7 +50,7 @@ public class SampleStore {
     public SampleStore(JdbcTemplate jdbc, @Value("${planner.learn.fight-share:0.2}") double share,
                        @Value("${planner.learn.max-rows:200000}") int maxRows,
                        @Value("${planner.learn.enabled:true}") boolean enabled,
-                       @Value("${planner.seed.champions:classpath:seed/campeoes_7_3f.yml}") String championsFile) {
+                       @Value("${planner.seed.champions:classpath:seed/campeoes_7_3g.yml}") String championsFile) {
         this.jdbc = jdbc;
         this.share = share;
         this.maxRows = maxRows;

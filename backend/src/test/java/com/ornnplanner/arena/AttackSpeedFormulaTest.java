@@ -23,7 +23,7 @@ class AttackSpeedFormulaTest {
     @BeforeAll
     @SuppressWarnings("unchecked")
     static void load() throws Exception {
-        try (InputStream in = new ClassPathResource("seed/campeoes_7_3f.yml").getInputStream()) {
+        try (InputStream in = new ClassPathResource("seed/campeoes_7_3g.yml").getInputStream()) {
             Map<String, Object> root = new Yaml().load(in);
             champions = root.containsKey("campeoes") ? (Map<String, Object>) root.get("campeoes") : root;
         }

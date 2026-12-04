@@ -20,7 +20,7 @@ class FirstEncounterTest {
     @SuppressWarnings("unchecked")
     void aboutTwelveStartsFitTheStartingGold() throws Exception {
         Map<String, Object> shop;
-        try (InputStream in = new ClassPathResource("seed/loja_7_3f.yml").getInputStream()) {
+        try (InputStream in = new ClassPathResource("seed/loja_7_3g.yml").getInputStream()) {
             shop = (Map<String, Object>) ((Map<String, Object>) new Yaml().load(in)).get("itens");
         }
         List<String> all = new ArrayList<>();

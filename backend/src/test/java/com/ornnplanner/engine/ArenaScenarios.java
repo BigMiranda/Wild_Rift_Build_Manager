@@ -35,7 +35,7 @@ final class ArenaScenarios {
     static {
         try {
             // -Darena.patch=7_3d: the same scenarios on an older patch's seeds (to compare a patch update)
-            String patch = System.getProperty("arena.patch", "7_3f");
+            String patch = System.getProperty("arena.patch", "7_3g");
             CATALOG = new CombatCatalog(new ClassPathResource("seed/combate_" + patch + ".yml"));
             try (InputStream in = new ClassPathResource("seed/kits_" + patch + ".yml").getInputStream()) {
                 Map<String, Object> root = new Yaml().load(in);

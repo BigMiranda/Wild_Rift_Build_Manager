@@ -1,5 +1,5 @@
 {
- "_leia": "Correspondência heroId ou nome chinês do servidor chinês -> nome de campeoes_7_3f.yml, para tools/importar_meta.py. Os ids 10001 e 10002 foram conferidos na lista de heróis em 18/11/2026. Os nomes chineses (os do LoL em chinês, com variantes nos incertos) foram preenchidos em 20/11/2026 sem acesso à lista: o que não casar vai para tools/meta_herois_faltando.json; acrescente aqui o heroId -> nome.",
+ "_leia": "Correspondência heroId ou nome chinês do servidor chinês -> nome de campeoes_7_3g.yml, para tools/importar_meta.py. Os ids 10001 e 10002 foram conferidos na lista de heróis em 18/11/2026. Os nomes chineses (os do LoL em chinês, com variantes nos incertos) foram preenchidos em 20/11/2026 sem acesso à lista: o que não casar vai para tools/meta_herois_faltando.json; acrescente aqui o heroId -> nome.",
  "10001": "Garen",
  "10002": "Aatrox",
  "亚托克斯": "Aatrox",
