@@ -1,0 +1,24 @@
+# Rodada 24, Parte 1: o calendário dos patches. Cada partida importada recebe o patch pela data e hora da linha do
+# histórico (o último patch cujo início é anterior a ela); o usuário pode corrigir na tela da partida.
+#
+# As telas do fim da partida não mostram o patch. As datas são as das notas oficiais (docs/patches/), exceto onde a
+# linha diz outra coisa. Uma partida anterior ao primeiro início fica sem patch.
+patches:
+  - patch: "7.3"
+    inicio: "2026-09-21"
+  - patch: "7.3a"
+    inicio: "2026-09-29"
+  - patch: "7.3b"
+    inicio: "2026-10-14"
+  - patch: "7.3c"
+    inicio: "2026-10-21"
+  - patch: "7.3d"
+    inicio: "2026-10-28"
+  - patch: "7.3e"
+    inicio: "2026-11-04"
+  - patch: "7.3f"
+    inicio: "2026-11-11"
+  # a nota oficial do 7.3g é de 25/11/2026, mas o usuário informou (03/12/2026) que as partidas coletadas desde 22/11
+  # já são do 7.3g: o início fica na primeira delas
+  - patch: "7.3g"
+    inicio: "2026-11-22"

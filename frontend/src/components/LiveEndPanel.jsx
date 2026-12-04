@@ -2,11 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import { api } from '../api.js';
 import { t } from '../i18n.js';
 import { useTask } from '../tasks.js';
+import RealMatchEditor, { KEYS, when } from './RealMatchEditor.jsx';
+import WinFactorsPanel from './WinFactorsPanel.jsx';
 
-const KEYS = ['a1', 'a2', 'a3', 'a4', 'a5', 'i1', 'i2', 'i3', 'i4', 'i5'];
 const fmt = (v) => (v == null ? '—' : Number(v).toLocaleString('pt-BR'));
-/** '2026-11-30T23:51' -> '30/11/2026 23:51' (the match's own date, read from its history row). */
-const when = (d) => (d ? `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)} ${d.slice(11, 16)}` : null);
 
 /** The risk warning of the collector (the prompt's text): the button only works with the box ticked, every session. */
 function Warning({ onCancel, onGo }) {
@@ -82,12 +81,16 @@ function Confirm({ folder, data, champions, onSaved }) {
  * (the collector, after the risk warning); read, confirm the champions and the result, save. The profile link is kept
  * in the user's own folder (never in the database).
  */
-export default function LiveEndPanel() {
+export default function LiveEndPanel({ onOpenGame, startOpen = false }) {
   const [folders, setFolders] = useState([]);
   const [open, setOpen] = useState(null);
   const [data, setData] = useState(null);
   const [imported, setImported] = useState([]);
-  const [filter, setFilter] = useState({ campeao: '', resultado: '', tipo: '' });
+  const [filter, setFilter] = useState({ campeao: '', resultado: '', tipo: '', patch: '', estado: '' });
+  const [editing, setEditing] = useState(null);
+  const [games, setGames] = useState([]);
+  // bumped when a job ends (the batch import retrains): the win factors reload
+  const [trained, setTrained] = useState(0);
   const [champions, setChampions] = useState([]);
   const [warning, setWarning] = useState(false);
   const [check, setCheck] = useState(null);
@@ -101,13 +104,19 @@ export default function LiveEndPanel() {
   const [error, setError] = useState(null);
   const timer = useRef(null);
   const collecting = job?.state === 'rodando';
+  // the patches seen, for the filter
+  const patches = [...new Set(imported.map((m) => m.patch).filter(Boolean))].sort();
+  const shown = imported.filter((m) => !filter.estado || (m.fonte === 'importada' && (m.estado ?? 'confirmada') === filter.estado));
+  const pending = imported.filter((m) => m.fonte === 'importada' && m.estado && m.estado !== 'confirmada').length;
   // the types seen (Ranqueadas, Ranqueadas Lendárias...): each queue has its own levels, so the list filters by it
   const types = [...new Set(folders.map((f) => f.tipo).filter(Boolean))].sort();
   useTask('coletor', collecting, { label: t('end.task'), path: '/simulacoes/draft' });
 
   const reload = () => {
     api.get('/api/partidas-importadas/pastas').then(setFolders).catch((e) => setError(e.message));
-    api.get(`/api/partidas-importadas?campeao=${encodeURIComponent(filter.campeao)}&resultado=${filter.resultado}&tipo=${encodeURIComponent(filter.tipo)}`).then(setImported).catch(() => {});
+    api.get(`/api/partidas-importadas/reais?campeao=${encodeURIComponent(filter.campeao)}&resultado=${filter.resultado}&tipo=${encodeURIComponent(filter.tipo)}&patch=${encodeURIComponent(filter.patch)}`)
+      .then(setImported).catch(() => {});
+    api.get('/api/draft/jogos').then(setGames).catch(() => {});
   };
   useEffect(() => {
     reload();
@@ -159,21 +168,34 @@ export default function LiveEndPanel() {
       const c = await api.get('/api/partidas-importadas/coletor/verificar');
       setCheck(c);
       if (!c.ok) return;
-      const j = await api.post('/api/partidas-importadas/coletor', { entendoOsRiscos: true, limite: Number(limit) || 5, historico: history });
-      setJob(j);
-      clearInterval(timer.current);
-      timer.current = setInterval(async () => {
-        const now = await api.get(`/api/partidas-importadas/coletor/${j.id}`);
-        setJob(now);
-        if (now.state !== 'rodando') {
-          clearInterval(timer.current);
-          reload();
-        }
-      }, 2000);
+      follow(await api.post('/api/partidas-importadas/coletor', { entendoOsRiscos: true, limite: Number(limit) || 5, historico: history }));
     } catch (e) {
       setError(e.message);
     }
   };
+  /** A job of the backend (the collector, the batch import): its log every 2 s until it ends. */
+  const follow = (j) => {
+    setJob(j);
+    clearInterval(timer.current);
+    timer.current = setInterval(async () => {
+      const now = await api.get(`/api/partidas-importadas/coletor/${j.id}`);
+      setJob(now);
+      if (now.state !== 'rodando') {
+        clearInterval(timer.current);
+        reload();
+        setTrained((n) => n + 1);
+      }
+    }, 2000);
+  };
+  const importAll = async (again = false) => {
+    setError(null);
+    try {
+      follow(await api.post('/api/partidas-importadas/importar-tudo', { deNovo: again }));
+    } catch (e) {
+      setError(e.message);
+    }
+  };
+  const unimported = folders.filter((f) => f.lida && !f.importada && !f.repetida).length;
   const configDirty = !!config && !!savedConfig && ((config.link_perfil ?? '').trim() !== (savedConfig.link_perfil ?? '').trim()
     || (config.retencao_dias ?? null) !== (savedConfig.retencao_dias ?? null));
   const saveConfig = async () => {
@@ -185,7 +207,7 @@ export default function LiveEndPanel() {
 
   return (
     <section className="panel live-end">
-      <details>
+      <details open={startOpen || undefined}>
         <summary><b>{t('end.title')}</b> <small className="muted">{t('end.help')}</small></summary>
         {error && <div className="error">{error}</div>}
         <div className="row">
@@ -199,6 +221,8 @@ export default function LiveEndPanel() {
             <input type="checkbox" checked={history} onChange={(e) => setHistory(e.target.checked)} /> {t('end.history')}
           </label>
           <button disabled={collecting} onClick={() => setWarning(true)}>📱 {t('end.collect')}</button>
+          <button disabled={collecting || unimported === 0} onClick={() => importAll(false)} title={t('real.importAllHelp')}>{t('real.importAll', { n: unimported })}</button>
+          <button disabled={collecting || imported.length === 0} onClick={() => importAll(true)} title={t('real.rereadHelp')}>{t('real.reread')}</button>
           {collecting && <button onClick={() => api.post(`/api/partidas-importadas/coletor/${job.id}/parar`)}>{t('rc.stop')}</button>}
         </div>
         {check && !check.ok && <div className="error">{t('end.missing')}: {check.falta.join('; ')}</div>}
@@ -217,18 +241,21 @@ export default function LiveEndPanel() {
           </div>
         )}
         <h4>{t('end.folders')}</h4>
+        <details className="small">
+        <summary>{t('real.foldersCount', { n: folders.length, u: unimported })}</summary>
         <ul className="small">
           {folders.map((f) => (
             <li key={f.pasta}>
-              <button className="link" onClick={() => openFolder(f)}>{when(f.data_hora) ?? f.pasta.split('/').pop()}</button>
+              <button className="link" onClick={() => (f.importada ? setEditing(f.importada) : openFolder(f))}>{when(f.data_hora) ?? f.pasta.split('/').pop()}</button>
               {' '}<span className="muted">{f.tipo ? `${f.tipo} · ` : ''}{t(`end.origin.${f.origem}`)} · {f.lida ? t('end.read') : t('end.unread')}{f.importada ? ` · ${t('end.imported')}` : ''}{f.repetida ? ` · ${t('end.repeated')}` : ''}</span>
               {f.lida && <button className="link" onClick={() => openFolder(f, true)}>{t('end.readAgain')}</button>}
             </li>
           ))}
         </ul>
+        </details>
         {busy && <p className="muted">{t('end.reading')}</p>}
         {open && data && <Confirm folder={open} data={data} champions={champions} onSaved={() => { setOpen(null); setData(null); reload(); }} />}
-        <h4>{t('end.importedTitle')}</h4>
+        <h4>{t('real.title')} <small className="muted">{t('real.count', { n: imported.length, p: pending })}</small></h4>
         <div className="row small">
           <input list="end-champions" placeholder={t('end.champion')} value={filter.campeao} onChange={(e) => setFilter({ ...filter, campeao: e.target.value })} />
           <select value={filter.resultado} onChange={(e) => setFilter({ ...filter, resultado: e.target.value })}>
@@ -238,10 +265,37 @@ export default function LiveEndPanel() {
             <option value="">{t('end.type')}</option>
             {types.map((k) => <option key={k} value={k}>{k}</option>)}
           </select>
+          <select value={filter.patch} onChange={(e) => setFilter({ ...filter, patch: e.target.value })}>
+            <option value="">{t('real.patch')}</option>
+            {patches.map((k) => <option key={k} value={k}>{k}</option>)}
+          </select>
+          <select value={filter.estado} onChange={(e) => setFilter({ ...filter, estado: e.target.value })}>
+            <option value="">{t('real.state')}</option>
+            {['a_confirmar', 'a_conferir', 'confirmada'].map((k) => <option key={k} value={k}>{t(`real.state.${k}`)}</option>)}
+          </select>
         </div>
-        <ul className="small">
-          {imported.map((m) => <li key={m.id}>{when(m.data_hora) ?? m.coletado_em?.slice(0, 16).replace('T', ' ')}{m.tipo ? ` · ${m.tipo}` : ''} · {m.resultado ? t(`end.${m.resultado === 'vitoria' ? 'win' : 'loss'}`) : '—'} · {m.aliados} × {m.inimigos}</li>)}
+        {editing && <RealMatchEditor id={editing} games={games} onClose={() => setEditing(null)} onSaved={reload} />}
+        <ul className="small real-list">
+          {shown.map((m) => (
+            <li key={m.fonte === 'importada' ? `p${m.id}` : `g${m.live_game_id}`} className={m.fonte === 'importada' && m.id === editing ? 'active' : ''}>
+              <button className="link" onClick={() => (m.fonte === 'importada' ? setEditing(m.id) : onOpenGame?.(m.live_game_id))}>
+                {when(m.data_hora) ?? m.coletado_em?.slice(0, 16).replace('T', ' ') ?? m.nome}
+              </button>
+              {m.fonte === 'importada' ? (
+                <>
+                  {' '}<span className={`real-state ${m.estado ?? 'confirmada'}`}>{t(`real.state.${m.estado ?? 'confirmada'}`)}</span>
+                  {' '}<span className="muted">{m.tipo ? `${m.tipo} · ` : ''}{m.patch ? `${m.patch} · ` : ''}</span>
+                  {m.resultado ? t(`end.${m.resultado === 'vitoria' ? 'win' : 'loss'}`) : '—'}
+                  {m.meu_campeao ? ` · ${m.meu_campeao}` : ''} · <span className="muted">{m.aliados} × {m.inimigos}</span>
+                  {m.anotada ? ` · ${t('real.annotated')}` : ''}{m.live_game_id ? ` · ${t('real.linked')}` : ''}
+                </>
+              ) : (
+                <> <span className="real-state followed">{t('real.followedMark')}</span> <span className="muted">{m.nome} · {m.aliados} × {m.inimigos}</span></>
+              )}
+            </li>
+          ))}
         </ul>
+        <WinFactorsPanel tipo={filter.tipo} patch={filter.patch} version={trained} />
       </details>
       {warning && <Warning onCancel={() => setWarning(false)} onGo={startCollect} />}
     </section>

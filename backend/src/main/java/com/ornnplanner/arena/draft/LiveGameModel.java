@@ -53,6 +53,8 @@ public final class LiveGameModel {
         /** The clock: the game second the user set and the wall time (ms) it was set at; running while not paused. */
         public Clock clock = new Clock();
         public List<Event> events = new ArrayList<>();
+        /** Rodada 24: the user marked it a real match (one played, not a simulation): it joins Partidas reais. */
+        public boolean real;
         public String createdAt;
         public String updatedAt;
 

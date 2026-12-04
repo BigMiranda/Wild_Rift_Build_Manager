@@ -1,9 +1,14 @@
 package com.ornnplanner.api;
 
 import com.ornnplanner.arena.draft.ImportedMatchService;
+import com.ornnplanner.arena.draft.WinFactorsService;
 import com.ornnplanner.publico.PublicMode;
 import org.springframework.context.annotation.Profile;
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.core.io.Resource;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -26,9 +31,30 @@ import java.util.Map;
 public class ImportedMatchController {
 
     private final ImportedMatchService matches;
+    private final WinFactorsService winFactors;
 
-    public ImportedMatchController(ImportedMatchService matches) {
+    public ImportedMatchController(ImportedMatchService matches, WinFactorsService winFactors) {
         this.matches = matches;
+        this.winFactors = winFactors;
+    }
+
+    /** Rodada 24, part 2: the last training of what weighs on the win (of a type and patch, or all), and its history. */
+    @GetMapping("/vitoria")
+    public Map<String, Object> winFactors(@RequestParam(required = false) String tipo, @RequestParam(required = false) String patch) {
+        try {
+            return winFactors.latest(tipo, patch);
+        } catch (Exception e) {
+            throw bad(e);
+        }
+    }
+
+    @PostMapping("/vitoria/treinar")
+    public Map<String, Object> trainWinFactors(@RequestBody Map<String, Object> body) {
+        try {
+            return winFactors.train((String) body.get("tipo"), (String) body.get("patch"));
+        } catch (Exception e) {
+            throw bad(e);
+        }
     }
 
     private static ResponseStatusException bad(Exception e) {
@@ -84,6 +110,43 @@ public class ImportedMatchController {
     @GetMapping("/{id}")
     public Map<String, Object> match(@PathVariable long id) {
         return matches.match(id);
+    }
+
+    /** Rodada 24: the imported matches and the followed ones marked real. */
+    @GetMapping("/reais")
+    public List<Map<String, Object>> real(@RequestParam(required = false) String campeao, @RequestParam(required = false) String resultado,
+                                          @RequestParam(required = false) String tipo, @RequestParam(required = false) String patch) {
+        return matches.real(campeao, resultado, tipo, patch);
+    }
+
+    /** Rodada 24: every read folder not in the database yet, with the reader's suggestions (a job, like the collector). */
+    @PostMapping("/importar-tudo")
+    public ImportedMatchService.Job importAll(@RequestBody(required = false) Map<String, Object> body) {
+        return matches.importAll(body != null && Boolean.TRUE.equals(body.get("deNovo")));
+    }
+
+    @GetMapping("/{id}/retratos/{key}")
+    public ResponseEntity<Resource> portrait(@PathVariable long id, @PathVariable String key) {
+        try {
+            return ResponseEntity.ok().contentType(MediaType.IMAGE_PNG).body(new FileSystemResource(matches.portrait(id, key)));
+        } catch (Exception e) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage());
+        }
+    }
+
+    @PutMapping("/{id}/anotacao")
+    public Map<String, Object> annotate(@PathVariable long id, @RequestBody Map<String, Object> form) {
+        try {
+            return matches.saveAnnotation(id, form);
+        } catch (Exception e) {
+            throw bad(e);
+        }
+    }
+
+    @PutMapping("/{id}/vinculo")
+    public void link(@PathVariable long id, @RequestBody Map<String, Object> body) {
+        Object g = body.get("liveGameId");
+        matches.link(id, g instanceof Number ? ((Number) g).longValue() : null);
     }
 
     @GetMapping("/coletor/verificar")

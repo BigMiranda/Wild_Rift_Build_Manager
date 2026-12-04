@@ -1976,3 +1976,34 @@ small.warn { color: var(--gold); }
 .end-confirm tr.active { outline: 1px solid var(--gold); }
 .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.6); display: flex; align-items: center; justify-content: center; z-index: 50; }
 .modal { background: var(--panel, #16202b); border: 1px solid var(--gold); border-radius: 8px; padding: 16px 20px; }
+
+/* Rodada 24: real matches (the list, the editor with the portraits, the user's form) */
+.real-state { font-size: 11px; padding: 0 6px; border-radius: 8px; border: 1px solid var(--line, #445); }
+.real-state.a_confirmar { color: #f0a050; border-color: #f0a050; }
+.real-state.a_conferir { color: #e0d060; border-color: #e0d060; }
+.real-state.confirmada { color: #70c080; border-color: #70c080; }
+.real-state.followed { color: #70a8e0; border-color: #70a8e0; }
+.real-list li.active { outline: 1px solid var(--gold); }
+.real-match { border: 1px solid var(--line, #334); border-radius: 6px; padding: 8px; margin: 8px 0; }
+.real-portrait { border-radius: 50%; display: block; }
+.real-players tr.active { outline: 1px solid var(--gold); }
+.real-players input.suggested { border-color: #e0d060; }
+.real-players .chip { font-size: 11px; padding: 1px 6px; margin: 0 2px; }
+.real-players .chip.on { border-color: var(--gold); }
+.real-form h5 { margin: 10px 0 4px; }
+.real-impact { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px 10px; }
+.real-moment { flex-wrap: wrap; gap: 4px; }
+.real-targets { height: 3.2em; }
+.real-build-who { min-width: 110px; }
+.real-form .grow, .real-build .grow { flex: 1; }
+.real-scroll { overflow-x: auto; }
+.real-match .real-players td input:not([type]) { width: 130px; min-width: 130px; }
+.real-players th.real-col { max-width: 90px; white-space: normal; font-size: 10px; }
+.real-players .chip { display: inline-block; white-space: nowrap; }
+.win-factors { margin-top: 12px; }
+.win-bar { display: inline-block; height: 8px; background: var(--gold); border-radius: 2px; vertical-align: middle; }
+.win-table td.good { color: #70c080; }
+.win-table td.bad { color: #e07070; }
+.win-table tr.muted td { opacity: .55; }
+.win-out { border-left: 3px solid var(--gold); padding-left: 6px; }
+.real-gear { font-size: 10px; min-width: 260px; max-width: 360px; white-space: normal; }

@@ -37,6 +37,7 @@ public class LiveGameRepository {
             m.put("version", g.version);
             m.put("blue", g.blue.champions());
             m.put("red", g.red.champions());
+            m.put("real", g.real);
             m.put("createdAt", rs.getString("created_at"));
             m.put("updatedAt", rs.getString("updated_at"));
             return m;

@@ -528,7 +528,12 @@ CREATE TABLE IF NOT EXISTS partida_importada (
     meu_indice  INTEGER,
     graficos    TEXT,                             -- JSON
     nota        TEXT,
-    created_at  TEXT NOT NULL
+    created_at  TEXT NOT NULL,
+    estado      TEXT,                             -- Rodada 24: confirmada | a_conferir (all ten suggested) | a_confirmar
+    sugestoes   TEXT,                             -- JSON: the reader's suggestion per player (tools/leitor/partida.py)
+    patch       TEXT,                             -- by the date (calendario_patches.yml) or the user's
+    patch_manual INTEGER,                         -- 1 = the user set the patch
+    live_game_id INTEGER                          -- the followed match (live_game) it is the same as
 );
 CREATE INDEX IF NOT EXISTS partida_importada_data_hora ON partida_importada (data_hora);
 CREATE TABLE IF NOT EXISTS partida_importada_jogador (
@@ -538,4 +543,26 @@ CREATE TABLE IF NOT EXISTS partida_importada_jogador (
     campeao     TEXT,
     medidas     TEXT,                             -- JSON: view -> column title -> {valor, pct}
     PRIMARY KEY (partida_id, lado, n)
+);
+
+-- Version 38 (Rodada 24): the user's form of a real match (lane opponent, lane phase, team fight impact, key moments,
+-- hidden or swapped builds), a JSON (ImportedMatchService.ANNOTATION). The user's own reading; never exported.
+CREATE TABLE IF NOT EXISTS partida_anotacao (
+    partida_id  INTEGER PRIMARY KEY,
+    dados       TEXT NOT NULL,
+    updated_at  TEXT NOT NULL
+);
+
+-- Rodada 24, Parte 2: each training of "what weighs on the win" (tools/analise/vitoria.py), to follow the accuracy as
+-- the base of real matches grows. Never exported.
+CREATE TABLE IF NOT EXISTS vitoria_modelo (
+    id               INTEGER PRIMARY KEY AUTOINCREMENT,
+    criado_em        TEXT NOT NULL,
+    filtro           TEXT NOT NULL,               -- tipo=...;patch=...
+    partidas         INTEGER,
+    vitorias         INTEGER,
+    acerto_base      REAL,                        -- always the most common result
+    acerto_logistica REAL,                        -- leaving one match out
+    acerto_arvores   REAL,
+    resultado        TEXT NOT NULL                -- JSON: the whole report
 );

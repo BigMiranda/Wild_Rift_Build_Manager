@@ -36,6 +36,35 @@ class ImportedMatchServiceTest {
     @Autowired
     ImportedMatchService matches;
 
+    @Autowired
+    LiveGameRepository games;
+
+    @Test
+    void aFollowedMatchMarkedRealIsListedUntilTheImportedOneOfTheSameTimeIsLinked() throws Exception {
+        LiveGameModel.Game g = new LiveGameModel.Game();
+        g.name = "Acompanhada real";
+        g.real = true;
+        long gid = games.save(g).id;
+        java.util.function.Supplier<Boolean> listed = () -> matches.real(null, null, null, null).stream()
+                .anyMatch(m -> "acompanhada".equals(m.get("fonte")) && ((Number) m.get("live_game_id")).longValue() == gid);
+        assertTrue(listed.get());
+        // the imported match played at the same time (this machine's clock) is the same one: linked, listed once
+        String now = java.time.LocalDateTime.now().toString().substring(0, 16);
+        Path folder = root.resolve("capturas/coletadas/2026-12-05_000000");
+        Files.createDirectories(folder);
+        Files.writeString(folder.resolve("manifesto.json"), "{\"data_hora\": \"" + now + "\", \"tipo\": \"Escaramuça\", \"arquivos\": []}", StandardCharsets.UTF_8);
+        Files.writeString(folder.resolve("dados.json"), "{\"data_hora\": \"" + now + "\", \"tipo\": \"Escaramuça\", \"dados\": {}, \"graficos\": {}}",
+                StandardCharsets.UTF_8);
+        ImportedMatchService.Save s = new ImportedMatchService.Save();
+        s.pasta = "capturas/coletadas/2026-12-05_000000";
+        s.confirmar = false;
+        long id = matches.save(s);
+        assertEquals(gid, ((Number) matches.match(id).get("live_game_id")).longValue());
+        assertTrue(!listed.get());
+        matches.link(id, null);
+        assertTrue(listed.get());
+    }
+
     @Test
     void aConfirmedMatchIsSavedAndListed() throws Exception {
         Path folder = root.resolve("capturas/coletadas/2026-12-01_020352");
@@ -78,10 +107,45 @@ class ImportedMatchServiceTest {
         assertTrue(!i2.contains("dicas"), i2);
         assertEquals(id, ((Number) matches.folders().stream().filter(f -> String.valueOf(f.get("pasta")).endsWith("2026-12-01_020352"))
                 .findFirst().orElseThrow().get("importada")).longValue());
-        // saving again replaces it
+        // saving again updates it in place: the same id, the form kept (Rodada 24)
         assertEquals(1, matches.imported("Ornn", null).size());
+        matches.saveAnnotation(id, Map.of("fase_rotas", Map.of("dificuldade", 4, "nota", "perdi a rota")));
+        assertEquals(id, matches.save(s));
+        assertEquals(1, matches.imported("Ornn", null).size());
+        assertEquals(Map.of("dificuldade", 4, "nota", "perdi a rota"), matches.match(id).get("anotacao") instanceof Map
+                ? ((Map<?, ?>) matches.match(id).get("anotacao")).get("fase_rotas") : null);
+        // confirmed with the ten champions; without a date, no patch from the calendar
+        assertEquals("confirmada", matches.match(id).get("estado"));
+        assertEquals(null, matches.match(id).get("patch"));
+    }
+
+    @Test
+    void aBatchMatchWaitsForTheUserAndThePatchComesFromTheDate() throws Exception {
+        Path folder = root.resolve("capturas/coletadas/2026-12-04_192626");
+        Files.createDirectories(folder);
+        Files.writeString(folder.resolve("manifesto.json"), "{\"data_hora\": \"2026-12-03T23:39\", \"tipo\": \"Normal\", \"arquivos\": []}", StandardCharsets.UTF_8);
+        Files.writeString(folder.resolve("dados.json"), "{\"data_hora\": \"2026-12-03T23:39\", \"tipo\": \"Normal\", \"dados\": {}, \"graficos\": {}}",
+                StandardCharsets.UTF_8);
+        ImportedMatchService.Save s = new ImportedMatchService.Save();
+        s.pasta = "capturas/coletadas/2026-12-04_192626";
+        s.confirmar = false;
+        s.resultado = "derrota";
+        s.campeoes.put("a3", "Lux");
+        s.sugestoes = Map.of("a3", Map.of("campeao", "Lux", "distancia", 0.19, "fonte", "icone"));
+        long id = matches.save(s);
+        Map<String, Object> m = matches.match(id);
+        assertEquals("a_confirmar", m.get("estado"));
+        assertEquals("7.3g", m.get("patch"));
+        assertEquals("Lux", ((Map<?, ?>) ((Map<?, ?>) m.get("sugestoes")).get("a3")).get("campeao"));
+        // the user's patch prevails, also over a later save without one
+        s.patch = "7.3f";
+        s.confirmar = true;
         matches.save(s);
-        assertEquals(1, matches.imported("Ornn", null).size());
+        s.patch = null;
+        matches.save(s);
+        assertEquals("7.3f", matches.match(id).get("patch"));
+        assertEquals(1, matches.real(null, null, null, "7.3f").size());
+        assertEquals(0, matches.real(null, null, null, "7.3g").size());
     }
 
     @Test

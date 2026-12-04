@@ -178,6 +178,7 @@ export default function LiveGame() {
                   <button type="button" onClick={() => open(g.id)}>
                     <strong>{g.name}</strong>
                     <small className="muted"> · {formats?.formats?.find((f) => f.key === g.mode)?.name ?? g.mode}</small>
+                    {g.real && <small className="real-state followed"> {t('real.followedMark')}</small>}
                     <span className="live-list-champs">
                       {g.blue.map((c) => <ChampionAvatar key={`b${c}`} name={c} size={22} />)}
                       <span className="muted"> × </span>
@@ -189,6 +190,7 @@ export default function LiveGame() {
             </ul>
           )}
         </section>
+        <LiveEndPanel onOpenGame={open} startOpen />
       </div>
     );
   }
@@ -327,6 +329,9 @@ export default function LiveGame() {
             {t('live.allyIs', { side: t(`live.side.${ally}`) })} ⇄
           </button>
           {fmt?.fearless && game.id && <button type="button" onClick={nextInSeries}>{t('live.series.next')}</button>}
+          <label className="check" title={t('real.markHelp')}>
+            <input type="checkbox" checked={!!game.real} onChange={(e) => change({ ...clone(game), real: e.target.checked })} /> {t('real.mark')}
+          </label>
           {game.id && <button type="button" className="danger" onClick={remove}>{t('live.delete')}</button>}
         </div>
         {fmt?.source && <p className="muted small">{t('live.formatSource', { source: fmt.source })}</p>}
@@ -441,7 +446,7 @@ export default function LiveGame() {
           <div className="stage-nav">
             <button type="button" onClick={() => goStage('carregamento')}>‹ {t('stage.carregamento')}</button>
           </div>
-          <LiveEndPanel />
+          <LiveEndPanel onOpenGame={open} />
         </>
       )}
 

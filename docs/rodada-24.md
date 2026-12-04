@@ -1,7 +1,7 @@
 # Rodada 24 — Partidas reais: anotações do jogador, o que pesa na vitória e a simulação contra o real
 
-Proposta de 03/12/2026, combinada com o usuário na conversa da recoleta. Nada implementado ainda: começa quando o
-usuário avisar.
+Proposta de 03/12/2026, combinada com o usuário na conversa da recoleta. O desenvolvimento começou em 04/12/2026, a
+pedido do usuário.
 
 ## O ponto de partida
 
@@ -22,7 +22,7 @@ usuário avisar.
 - **Na tela:** Draft e partida ganha a lista "Partidas reais" (as importadas e as marcadas), com o filtro de hoje
   (campeão, resultado, tipo) e a marca "real" editável nas acompanhadas.
 
-## Parte 1 — Importar em lote e o formulário de cada partida ⏳
+## Parte 1 — Importar em lote e o formulário de cada partida ✅
 
 **Importar em lote:**
 - um botão importa todas as pastas lidas ainda fora do banco;
@@ -70,7 +70,57 @@ de PC do Data Dragon não os reconhecem):
   aplicadas). A data já está em cada pasta, então o patch pode ser preenchido depois sem coletar de novo;
 - serve para as Partes 2 e 3: filtrar ou separar por patch, e simular cada partida com as regras do patch dela.
 
-## Parte 2 — O que pesa na vitória ⏳
+### Como ficou (04/12/2026)
+
+- **O leitor da partida** (`tools/leitor/partida.py`, testes em `test_partida.py`):
+  - **resultado pela cor do título do placar:** vermelho é DERROTA, azul é VITÓRIA. Nas 93 pastas coletadas, as duas
+    cores se separaram sem nenhum caso duvidoso;
+  - **quem é o usuário:** a faixa amarela à esquerda da linha dele no placar. O time do usuário é sempre o da
+    esquerda: a1 em 47 das 59 partidas, e as outras 12 entre a2 e a5;
+  - **os retratos:** recortados da visão geral de Dados para `<pasta>/retratos/a1.png`… e comparados com duas
+    bibliotecas:
+    - os retratos que o usuário confirmou (`capturas/retratos/`, fora do git como as prints): o mesmo retrato em
+      partidas diferentes fica a no máximo 0,12; campeões diferentes ficam a 0,5 ou mais. O corte é 0,30;
+    - os ícones padrão do seed (`seed/campeoes/`): reconhecem bem a skin padrão (Lux a 0,19, Kayn a 0,25) e mal as
+      outras skins. Sugere abaixo de 0,35, ou abaixo de 0,60 quando o segundo campeão fica 0,15 ou mais atrás.
+
+    As três opções mais próximas aparecem sempre ao lado do campo, com a distância.
+- **Banco, schema v38:**
+  - `partida_importada` ganhou:
+    - `estado`: confirmada, a conferir (os 10 sugeridos) ou a confirmar;
+    - `sugestoes`, `patch` e `patch_manual`;
+    - `live_game_id`: a partida acompanhada que é a mesma.
+  - A tabela nova `partida_anotacao` guarda o formulário e fica fora da exportação pública.
+  - Gravar de novo atualiza o registro no lugar: o id, o formulário e o vínculo continuam.
+- **O calendário dos patches** (`seed/calendario_patches.yml`, `PatchCalendar`):
+  - as datas são as das notas oficiais;
+  - o 7.3g começa em 22/11, porque o usuário informou que as partidas desde então já são do 7.3g, embora a nota seja
+    de 25/11;
+  - o patch escolhido pelo usuário prevalece, também nas gravações seguintes.
+- **Importar em lote:**
+  - `POST /api/partidas-importadas/importar-tudo` roda como tarefa, com o registro na tela, e a coleta pelo celular
+    também importa no fim;
+  - a primeira rodada importou as 59 partidas lidas: 33 vitórias e 26 derrotas, todas do 7.3g e "a confirmar";
+  - os ícones sugeriram 341 dos 590 campeões. Nenhuma partida teve os 10 sugeridos, porque ainda não havia retrato
+    confirmado;
+  - cada confirmação ensina a skin, e a sugestão melhora a partir da partida seguinte.
+- **Na tela** (Draft e partida › Fim da partida, aberto também na lista de partidas):
+  - **"Partidas reais":** as importadas e as acompanhadas marcadas "partida real" (caixa no cabeçalho da partida). Os
+    filtros são campeão, resultado, tipo, patch e situação;
+  - **ao abrir uma partida:**
+    - os 10 retratos ao lado dos campos, com as opções sugeridas e os números da visão geral;
+    - o resultado e você, já marcados pelo placar;
+    - o patch;
+    - o vínculo com a partida acompanhada (automático pela hora, até 60 min; editável);
+  - **o formulário:**
+    - oponente de rota e nível;
+    - dificuldade e nota da fase de rotas;
+    - impacto de −2 a +2 dos 10;
+    - momentos-chave: quem, habilidade (do kit do campeão escolhido), item, runa ou feitiço, alvos, o que impediu, fase
+      e nota;
+    - build escondida ou trocada, só dos jogadores marcados: o caso, a build de verdade e o item que alternava.
+
+## Parte 2 — O que pesa na vitória ✅
 
 **Os dados:**
 - uma linha por partida: a diferença entre o time do usuário e o inimigo, e entre o usuário e o oponente de rota;
@@ -89,6 +139,42 @@ de PC do Data Dragon não os reconhecem):
 - em cada partida, onde ela ficou fora do normal do usuário.
 
 Com poucas partidas a tela diz "parece pesar", nunca "decide".
+
+### Como ficou (04/12/2026)
+
+- **O treino** (`tools/analise/vitoria.py`, testes em `test_vitoria.py`) lê o banco só para leitura e devolve um JSON;
+  `WinFactorsService` o roda depois de cada importação em lote e quando o usuário pede, e guarda cada treino na tabela
+  `vitoria_modelo` (fora da exportação pública).
+- **Sem XGBoost:** a máquina não tem xgboost, scikit-learn nem scipy, e nada é instalado. Os dois modelos são escritos
+  em numpy:
+  - regressão logística com L2, ajustada por Newton;
+  - árvores de profundidade 2 em boosting, com folhas de Newton (o mesmo princípio do XGBoost, raso e com poucas
+    rodadas);
+  - a importância por SHAP: exata na logística (coeficiente × desvio da média) e, nas árvores, o TreeSHAP por caminho
+    calculado enumerando os subconjuntos (profundidade 2 deixa isso barato); o teste confere que a soma dá a previsão;
+  - a estabilidade do sinal em 200 reamostragens: uma métrica que troca de sinal em mais de 20% delas fica cinza.
+- **As métricas** são a diferença do time do usuário para o inimigo:
+  - **processo:** ouro e EXP aos 10 min (pelas curvas), por minuto: tropas, monstros, dano a campeões, dano sofrido e
+    cura e escudo; controle de grupo, dano sofrido por morte, mitigação, mortes de alto valor, visão e sentinelas, e a
+    participação do usuário em lutas;
+  - **resultado** (ouro total, abates, ouro de torres, dano a estruturas, dragões): só contexto, nunca no modelo;
+  - **as do formulário** (dificuldade da rota, nível do oponente, impacto, o usuário contra o oponente de rota) entram
+    quando 70% das partidas as tiverem; até lá a tela diz que estão fora;
+  - só treina com 8 partidas ou mais, e pelo menos 3 vitórias e 3 derrotas.
+- **Primeiro treino**, nas 59 partidas (33 vitórias), deixando uma de fora:
+  - chutar sempre "vitória" acerta 56%;
+  - a regressão logística acerta 92% (perda log 0,30) e as árvores, 85% (0,37);
+  - pesaram mais, com o sinal estável:
+    - o dano sofrido por minuto (mais atrapalha);
+    - a cura e escudo por minuto, o dano sofrido por morte e o dano a campeões por minuto (mais ajuda);
+    - depois a participação em lutas, os monstros e a mitigação.
+- **A ressalva da tela:** são associações. O dano sofrido, por exemplo, também cresce quando o inimigo já está na
+  frente, e as métricas por minuto carregam um pouco do resultado.
+- **Na tela** (Fim da partida, abaixo das partidas reais):
+  - a tabela de pesos, com a barra do SHAP somado dos dois modelos, a direção, o sinal mantido e as médias nas
+    vitórias e nas derrotas;
+  - o contexto e o histórico do acerto;
+  - em cada partida aberta, "fora do seu normal": os números do próprio usuário a 1,5 desvio ou mais da média dele.
 
 ## Parte 3 — A simulação contra o real ⏳
 

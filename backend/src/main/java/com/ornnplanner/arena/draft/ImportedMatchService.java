@@ -48,7 +48,14 @@ public class ImportedMatchService {
         public volatile Process process;
     }
 
+    static final List<String> KEYS = List.of("a1", "a2", "a3", "a4", "a5", "i1", "i2", "i3", "i4", "i5");
+    /** A followed match and the imported one are the same when their starts are this close (minutes). */
+    static final long LINK_MINUTES = 60;
+
     private final JdbcTemplate jdbc;
+    private final LiveGameRepository games;
+    private final WinFactorsService winFactors;
+    private final PatchCalendar calendar = PatchCalendar.load();
     private final Path root;
     private final String python;
     private final Map<Long, Job> jobs = new ConcurrentHashMap<>();
@@ -59,9 +66,11 @@ public class ImportedMatchService {
         return t;
     });
 
-    public ImportedMatchService(JdbcTemplate jdbc, @Value("${planner.project-root:..}") String root,
-                                @Value("${planner.python:python}") String python) {
+    public ImportedMatchService(JdbcTemplate jdbc, LiveGameRepository games, WinFactorsService winFactors,
+                                @Value("${planner.project-root:..}") String root, @Value("${planner.python:python}") String python) {
         this.jdbc = jdbc;
+        this.games = games;
+        this.winFactors = winFactors;
         this.root = Path.of(root).toAbsolutePath().normalize();
         this.python = python;
     }
@@ -173,31 +182,66 @@ public class ImportedMatchService {
 
     public static class Save {
         public String pasta;
-        /** a1..a5, i1..i5 -> champion (confirmed by the user). */
+        /** a1..a5, i1..i5 -> champion (confirmed by the user, or the reader's suggestion in a batch import). */
         public Map<String, String> campeoes = new LinkedHashMap<>();
         public String resultado;
         public String meuLado = "a";
         public Integer meuIndice;
         public String nota;
+        /** Rodada 24: the patch the user set (null = the calendar's, or the one the user set before). */
+        public String patch;
+        /** Rodada 24: false in the batch import (the champions are suggestions: "a conferir" / "a confirmar"). */
+        public boolean confirmar = true;
+        /** Rodada 24: the reader's suggestions (tools/leitor/partida.py), kept for the confirmation screen. */
+        public Object sugestoes;
     }
 
-    /** The confirmed match: the record and the ten players (their numbers by view and column). */
+    /**
+     * The match saved: the record and the ten players (their numbers by view and column). One record per match: an
+     * earlier record of the same folder or the same date and time is updated in place (its id, its form and its link
+     * stay); a second one is merged into it. Saved by the user, the filled champions become portrait references.
+     */
     @SuppressWarnings("unchecked")
     public long save(Save s) throws IOException, InterruptedException {
         Map<String, Object> d = read(s.pasta, false);
         Map<String, Object> man = manifest(folder(s.pasta));
         Object date = d.getOrDefault("data_hora", man.get("data_hora"));
         Object kind = d.getOrDefault("tipo", man.get("tipo"));
-        // one record per match: the same folder, or the same match (its date and time) from another folder
-        String same = "SELECT id FROM partida_importada WHERE pasta = ?" + (date != null ? " OR data_hora = ?" : "");
-        Object[] sameArgs = date != null ? new Object[] {s.pasta, date} : new Object[] {s.pasta};
-        jdbc.update("DELETE FROM partida_importada_jogador WHERE partida_id IN (" + same + ")", sameArgs);
-        jdbc.update("DELETE FROM partida_importada WHERE id IN (" + same + ")", sameArgs);
-        jdbc.update("INSERT INTO partida_importada (pasta, origem, coletado_em, data_hora, tipo, lido_em, resultado, meu_lado, meu_indice, graficos, nota, created_at)"
-                        + " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", s.pasta, s.pasta.contains("enviadas") ? "prints" : "coletor",
-                d.get("coletado_em"), date, kind, d.get("lido_em"), s.resultado, s.meuLado, s.meuIndice, JSON.writeValueAsString(d.get("graficos")),
-                s.nota, Instant.now().toString());
-        long id = jdbc.queryForObject("SELECT id FROM partida_importada WHERE pasta = ?", Long.class, s.pasta);
+        String same = "SELECT id, patch, patch_manual, sugestoes, live_game_id FROM partida_importada WHERE pasta = ?"
+                + (date != null ? " OR data_hora = ?" : "") + " ORDER BY id";
+        List<Map<String, Object>> found = date != null ? jdbc.queryForList(same, s.pasta, date) : jdbc.queryForList(same, s.pasta);
+        Map<String, Object> old = found.isEmpty() ? Map.of() : found.get(0);
+        Long id = found.isEmpty() ? null : ((Number) old.get("id")).longValue();
+        for (Map<String, Object> other : found.subList(Math.min(1, found.size()), found.size())) {
+            long o = ((Number) other.get("id")).longValue();
+            jdbc.update("UPDATE OR IGNORE partida_anotacao SET partida_id = ? WHERE partida_id = ?", id, o);
+            jdbc.update("DELETE FROM partida_anotacao WHERE partida_id = ?", o);
+            jdbc.update("DELETE FROM partida_importada_jogador WHERE partida_id = ?", o);
+            jdbc.update("DELETE FROM partida_importada WHERE id = ?", o);
+        }
+        boolean all = KEYS.stream().allMatch(k -> s.campeoes.get(k) != null && !s.campeoes.get(k).isBlank());
+        String state = s.confirmar ? (all ? "confirmada" : "a_confirmar") : (all ? "a_conferir" : "a_confirmar");
+        boolean manual = s.patch != null && !s.patch.isBlank();
+        boolean keptManual = !manual && old.get("patch_manual") != null && ((Number) old.get("patch_manual")).intValue() == 1;
+        String patch = manual ? s.patch.trim() : keptManual ? (String) old.get("patch") : calendar.patchAt(date == null ? null : String.valueOf(date));
+        String suggestions = s.sugestoes != null ? JSON.writeValueAsString(s.sugestoes) : (String) old.get("sugestoes");
+        Long link = old.get("live_game_id") != null ? Long.valueOf(((Number) old.get("live_game_id")).longValue()) : linkFor(date == null ? null : String.valueOf(date));
+        Object[] values = {s.pasta, s.pasta.contains("enviadas") ? "prints" : "coletor", d.get("coletado_em"), date, kind, d.get("lido_em"), s.resultado,
+                s.meuLado, s.meuIndice, JSON.writeValueAsString(d.get("graficos")), s.nota, state, suggestions, patch, manual || keptManual ? 1 : null, link};
+        String cols = "pasta = ?, origem = ?, coletado_em = ?, data_hora = ?, tipo = ?, lido_em = ?, resultado = ?, meu_lado = ?, meu_indice = ?, "
+                + "graficos = ?, nota = ?, estado = ?, sugestoes = ?, patch = ?, patch_manual = ?, live_game_id = ?";
+        if (id == null) {
+            Object[] withDate = java.util.Arrays.copyOf(values, values.length + 1);
+            withDate[values.length] = Instant.now().toString();
+            jdbc.update("INSERT INTO partida_importada (pasta, origem, coletado_em, data_hora, tipo, lido_em, resultado, meu_lado, meu_indice, graficos, nota, "
+                    + "estado, sugestoes, patch, patch_manual, live_game_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", withDate);
+            id = jdbc.queryForObject("SELECT id FROM partida_importada WHERE pasta = ?", Long.class, s.pasta);
+        } else {
+            Object[] withId = java.util.Arrays.copyOf(values, values.length + 1);
+            withId[values.length] = id;
+            jdbc.update("UPDATE partida_importada SET " + cols + " WHERE id = ?", withId);
+        }
+        jdbc.update("DELETE FROM partida_importada_jogador WHERE partida_id = ?", id);
         Map<String, Object> views = (Map<String, Object>) d.getOrDefault("dados", Map.of());
         for (String side : List.of("a", "i")) {
             for (int n = 1; n <= 5; n++) {
@@ -208,24 +252,84 @@ public class ImportedMatchService {
                     if (cells == null) {
                         continue;
                     }
-                    Map<String, Object> cols = new LinkedHashMap<>();
+                    Map<String, Object> cols2 = new LinkedHashMap<>();
                     for (Map<String, Object> c : cells) {
                         Map<String, Object> x = new LinkedHashMap<>();
                         x.put("valor", c.get("valor"));
                         x.put("pct", c.get("pct"));
-                        cols.put(String.valueOf(c.get("coluna")), x);
+                        cols2.put(String.valueOf(c.get("coluna")), x);
                     }
-                    measures.put(v.getKey(), cols);
+                    measures.put(v.getKey(), cols2);
                 }
                 Map<String, Object> tips = tips((Map<String, Object>) d.get("dicas"), key, s.campeoes);
                 if (!tips.isEmpty()) {
                     measures.put("dicas", tips);
                 }
+                // Rodada 24, part 3: the end items, runes and spells read from the icons (tools/leitor/partida.py)
+                Object gear = d.get("equipamento") instanceof Map ? ((Map<String, Object>) d.get("equipamento")).get(key) : null;
+                if (gear != null) {
+                    measures.put("equipamento", gear);
+                }
+                String champ = s.campeoes.get(key);
                 jdbc.update("INSERT INTO partida_importada_jogador (partida_id, lado, n, campeao, medidas) VALUES (?, ?, ?, ?, ?)", id, side, n,
-                        s.campeoes.get(key), JSON.writeValueAsString(measures));
+                        champ == null || champ.isBlank() ? null : champ.trim(), JSON.writeValueAsString(measures));
             }
         }
+        if (s.confirmar) {
+            teach(s.pasta, s.campeoes);
+        }
         return id;
+    }
+
+    /** The confirmed champions become the portraits' references (tools/leitor/partida.py ensinar); never fatal. */
+    void teach(String folderKey, Map<String, String> champions) {
+        Path tool = root.resolve("tools/leitor/partida.py");
+        if (!Files.exists(tool) || champions.values().stream().allMatch(c -> c == null || c.isBlank())) {
+            return;
+        }
+        try {
+            run(List.of(python, tool.toString(), "ensinar", folderKey, JSON.writeValueAsString(champions)), null);
+        } catch (Exception e) {
+            // the references only speed up the next confirmations: the match is saved without them
+        }
+    }
+
+    /** The followed match (live_game) started closest to `date`, within {@link #LINK_MINUTES}, not linked yet. */
+    Long linkFor(String date) {
+        if (date == null) {
+            return null;
+        }
+        java.time.LocalDateTime when;
+        try {
+            when = java.time.LocalDateTime.parse(date.length() == 16 ? date + ":00" : date);
+        } catch (java.time.format.DateTimeParseException e) {
+            return null;
+        }
+        List<Long> linked = jdbc.queryForList("SELECT live_game_id FROM partida_importada WHERE live_game_id IS NOT NULL", Long.class);
+        Long best = null;
+        long bestGap = LINK_MINUTES + 1;
+        for (Map<String, Object> g : games.list()) {
+            java.time.LocalDateTime start = localStart(g.get("createdAt"));
+            long id = ((Number) g.get("id")).longValue();
+            if (start == null || linked.contains(id)) {
+                continue;
+            }
+            long gap = Math.abs(java.time.Duration.between(start, when).toMinutes());
+            if (gap < bestGap) {
+                best = id;
+                bestGap = gap;
+            }
+        }
+        return best;
+    }
+
+    /** A followed match's start (stored in UTC) in this machine's time, the clock of the history rows. */
+    static java.time.LocalDateTime localStart(Object createdAt) {
+        try {
+            return createdAt == null ? null : java.time.LocalDateTime.ofInstant(Instant.parse(String.valueOf(createdAt)), java.time.ZoneId.systemDefault());
+        } catch (java.time.format.DateTimeParseException e) {
+            return null;
+        }
     }
 
     /**
@@ -282,11 +386,18 @@ public class ImportedMatchService {
         return imported(champion, result, null);
     }
 
-    /** The imported matches, newest first (by the match's date, else when collected), by champion, result and type. */
     public List<Map<String, Object>> imported(String champion, String result, String kind) {
+        return imported(champion, result, kind, null);
+    }
+
+    /** The imported matches, newest first (by the match's date, else when collected), by champion, result, type and patch. */
+    public List<Map<String, Object>> imported(String champion, String result, String kind, String patch) {
         StringBuilder sql = new StringBuilder("SELECT p.id, p.pasta, p.coletado_em, p.data_hora, p.tipo, p.resultado, p.meu_lado, p.meu_indice, "
-                + "(SELECT group_concat(campeao, ', ') FROM partida_importada_jogador j WHERE j.partida_id = p.id AND j.lado = 'a') aliados, "
-                + "(SELECT group_concat(campeao, ', ') FROM partida_importada_jogador j WHERE j.partida_id = p.id AND j.lado = 'i') inimigos "
+                + "p.estado, p.patch, p.live_game_id, "
+                + "(SELECT group_concat(coalesce(campeao, '?'), ', ') FROM partida_importada_jogador j WHERE j.partida_id = p.id AND j.lado = 'a') aliados, "
+                + "(SELECT group_concat(coalesce(campeao, '?'), ', ') FROM partida_importada_jogador j WHERE j.partida_id = p.id AND j.lado = 'i') inimigos, "
+                + "(SELECT j.campeao FROM partida_importada_jogador j WHERE j.partida_id = p.id AND j.lado = p.meu_lado AND j.n = p.meu_indice) meu_campeao, "
+                + "EXISTS (SELECT 1 FROM partida_anotacao a WHERE a.partida_id = p.id) anotada "
                 + "FROM partida_importada p WHERE 1 = 1");
         List<Object> args = new ArrayList<>();
         if (champion != null && !champion.isBlank()) {
@@ -301,14 +412,283 @@ public class ImportedMatchService {
             sql.append(" AND p.tipo = ?");
             args.add(kind);
         }
+        if (patch != null && !patch.isBlank()) {
+            sql.append(" AND p.patch = ?");
+            args.add(patch);
+        }
         sql.append(" ORDER BY coalesce(p.data_hora, p.coletado_em) DESC, p.id DESC");
         return jdbc.queryForList(sql.toString(), args.toArray());
     }
 
+    /**
+     * Rodada 24: the real matches, newest first: every imported match, and the followed matches (Draft e partida) the
+     * user marked real that no imported match is linked to. The filters apply to both (a followed match has no result
+     * or type: with those filters only imported ones are listed).
+     */
+    public List<Map<String, Object>> real(String champion, String result, String kind, String patch) {
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (Map<String, Object> m : imported(champion, result, kind, patch)) {
+            Map<String, Object> x = new LinkedHashMap<>(m);
+            x.put("fonte", "importada");
+            out.add(x);
+        }
+        boolean onlyImported = result != null && !result.isBlank() || kind != null && !kind.isBlank() || patch != null && !patch.isBlank();
+        if (!onlyImported) {
+            List<Long> linked = jdbc.queryForList("SELECT live_game_id FROM partida_importada WHERE live_game_id IS NOT NULL", Long.class);
+            for (Map<String, Object> g : games.list()) {
+                if (!Boolean.TRUE.equals(g.get("real")) || linked.contains(((Number) g.get("id")).longValue())) {
+                    continue;
+                }
+                List<?> blue = (List<?>) g.get("blue");
+                List<?> red = (List<?>) g.get("red");
+                if (champion != null && !champion.isBlank() && !blue.contains(champion) && !red.contains(champion)) {
+                    continue;
+                }
+                java.time.LocalDateTime start = localStart(g.get("createdAt"));
+                Map<String, Object> x = new LinkedHashMap<>();
+                x.put("fonte", "acompanhada");
+                x.put("live_game_id", g.get("id"));
+                x.put("nome", g.get("name"));
+                x.put("data_hora", start == null ? null : start.toString().substring(0, 16));
+                x.put("aliados", String.join(", ", blue.stream().map(String::valueOf).toArray(String[]::new)));
+                x.put("inimigos", String.join(", ", red.stream().map(String::valueOf).toArray(String[]::new)));
+                out.add(x);
+            }
+            out.sort((a, b) -> String.valueOf(b.get("data_hora")).compareTo(String.valueOf(a.get("data_hora"))));
+        }
+        return out;
+    }
+
+    @SuppressWarnings("unchecked")
     public Map<String, Object> match(long id) {
         Map<String, Object> m = new LinkedHashMap<>(jdbc.queryForMap("SELECT * FROM partida_importada WHERE id = ?", id));
         m.put("jogadores", jdbc.queryForList("SELECT lado, n, campeao, medidas FROM partida_importada_jogador WHERE partida_id = ? ORDER BY lado, n", id));
+        try {
+            m.put("sugestoes", m.get("sugestoes") == null ? null : JSON.readValue((String) m.get("sugestoes"), Map.class));
+            m.put("graficos", m.get("graficos") == null ? null : JSON.readValue((String) m.get("graficos"), Map.class));
+        } catch (IOException e) {
+            m.put("sugestoes", null);
+        }
+        Map<String, Object> portraits = new LinkedHashMap<>();
+        Path dir = root.resolve(String.valueOf(m.get("pasta"))).resolve("retratos");
+        for (String k : KEYS) {
+            if (Files.exists(dir.resolve(k + ".png"))) {
+                portraits.put(k, "/api/partidas-importadas/" + id + "/retratos/" + k);
+            }
+        }
+        m.put("retratos", portraits);
+        m.put("anotacao", annotation(id));
+        m.put("patches", calendar.patches());
+        m.put("patch_calendario", calendar.patchAt((String) m.get("data_hora")));
         return m;
+    }
+
+    /** A player's portrait cropped by the reader (`<pasta>/retratos/a1.png`). */
+    public Path portrait(long id, String key) {
+        if (!KEYS.contains(key)) {
+            throw new IllegalArgumentException("Jogador desconhecido: " + key);
+        }
+        String folderKey = jdbc.queryForObject("SELECT pasta FROM partida_importada WHERE id = ?", String.class, id);
+        Path p = folder(folderKey).resolve("retratos").resolve(key + ".png");
+        if (!Files.exists(p)) {
+            throw new IllegalArgumentException("Sem retrato: " + key);
+        }
+        return p;
+    }
+
+    // ------------------------------------------------------------------ the user's form (Rodada 24)
+
+    /**
+     * The form of a match, only the user's (table partida_anotacao), a JSON object:
+     * <pre>
+     * oponente_rota: {jogador: "i3", habilidade: 1..5}
+     * fase_rotas:    {dificuldade: 1..5, nota}
+     * impacto:       {a1: -2..2, ..., i5}                      (team fights)
+     * momentos:      [{quem: "a1", tipo: habilidade|item|runa|feitico, nome, alvos: ["i2"], impediu, fase: rota|objetivo|luta, nota}]
+     * builds:        {i3: {caso: vendeu_tudo|trocou|alternava, itens: [...], entrava, no_lugar_de, nota}}
+     * </pre>
+     */
+    @SuppressWarnings("unchecked")
+    public Map<String, Object> annotation(long id) {
+        List<String> rows = jdbc.queryForList("SELECT dados FROM partida_anotacao WHERE partida_id = ?", String.class, id);
+        if (rows.isEmpty()) {
+            return null;
+        }
+        try {
+            return JSON.readValue(rows.get(0), Map.class);
+        } catch (IOException e) {
+            return null;
+        }
+    }
+
+    public Map<String, Object> saveAnnotation(long id, Map<String, Object> form) throws IOException {
+        jdbc.queryForObject("SELECT id FROM partida_importada WHERE id = ?", Long.class, id);   // the match exists
+        jdbc.update("INSERT INTO partida_anotacao (partida_id, dados, updated_at) VALUES (?, ?, ?) "
+                + "ON CONFLICT(partida_id) DO UPDATE SET dados = excluded.dados, updated_at = excluded.updated_at", id, JSON.writeValueAsString(form), Instant.now().toString());
+        return annotation(id);
+    }
+
+    /** The followed match an imported one is the same as (null unlinks it). */
+    public void link(long id, Long liveGameId) {
+        jdbc.update("UPDATE partida_importada SET live_game_id = ? WHERE id = ?", liveGameId, id);
+    }
+
+    // ------------------------------------------------------------------ the batch import (Rodada 24)
+
+    /** Imports every read folder not in the database yet (a job: the reader of portraits runs over all of them). */
+    public Job importAll() {
+        return importAll(false);
+    }
+
+    /**
+     * As {@link #importAll()}; `again` also reads the imported folders again (the loadout, the suggestions with the
+     * portraits confirmed since), keeping what the user saved: the confirmed matches stay as they are, and the others
+     * keep their filled champions and take the new suggestions only where blank.
+     */
+    public Job importAll(boolean again) {
+        Job j = new Job();
+        j.id = ids.incrementAndGet();
+        jobs.put(j.id, j);
+        runner.submit(() -> {
+            try {
+                if (again) {
+                    rereadImported(j);
+                }
+                importPending(j);
+                j.state = "pronto";
+            } catch (Exception e) {
+                if (!"parado".equals(j.state)) {
+                    j.state = "erro";
+                    j.error = e.getMessage();
+                }
+            }
+        });
+        return j;
+    }
+
+    @SuppressWarnings("unchecked")
+    void rereadImported(Job j) throws IOException, InterruptedException {
+        List<Map<String, Object>> rows = jdbc.queryForList("SELECT id, pasta, estado, resultado, meu_lado, meu_indice, nota FROM partida_importada ORDER BY id");
+        if (rows.isEmpty()) {
+            return;
+        }
+        j.log.add("relendo " + rows.size() + " partidas já importadas: o equipamento e as sugestões...");
+        List<String> cmd = new ArrayList<>(List.of(python, "-u", root.resolve("tools/leitor/partida.py").toString(), "lote"));
+        for (Map<String, Object> r : rows) {
+            cmd.add(String.valueOf(r.get("pasta")));
+        }
+        Map<String, Map<String, Object>> byFolder = new LinkedHashMap<>();
+        for (String line : run(cmd, j, false).split("\n")) {
+            if (line.trim().startsWith("{")) {
+                Map<String, Object> r = JSON.readValue(line, new TypeReference<Map<String, Object>>() { });
+                byFolder.put(String.valueOf(r.get("pasta")), r);
+            }
+        }
+        int n = 0;
+        for (Map<String, Object> r : rows) {
+            Map<String, Object> read = byFolder.get(String.valueOf(r.get("pasta")));
+            if (read == null || read.get("erro") != null) {
+                continue;
+            }
+            long id = ((Number) r.get("id")).longValue();
+            Save s = new Save();
+            s.pasta = String.valueOf(r.get("pasta"));
+            s.resultado = (String) r.get("resultado");
+            s.meuLado = r.get("meu_lado") == null ? "a" : (String) r.get("meu_lado");
+            s.meuIndice = r.get("meu_indice") == null ? null : ((Number) r.get("meu_indice")).intValue();
+            s.nota = (String) r.get("nota");
+            boolean confirmed = "confirmada".equals(r.get("estado"));
+            s.confirmar = confirmed;
+            Map<String, Object> sug = (Map<String, Object>) read.getOrDefault("sugestoes", Map.of());
+            for (Map<String, Object> p : jdbc.queryForList("SELECT lado, n, campeao FROM partida_importada_jogador WHERE partida_id = ?", id)) {
+                String k = p.get("lado") + String.valueOf(p.get("n"));
+                Object c = p.get("campeao");
+                if (c == null && !confirmed && sug.get(k) instanceof Map) {
+                    c = ((Map<String, Object>) sug.get(k)).get("campeao");
+                }
+                if (c != null) {
+                    s.campeoes.put(k, String.valueOf(c));
+                }
+            }
+            s.sugestoes = sug;
+            if (s.resultado == null) {
+                s.resultado = (String) read.get("resultado");
+            }
+            save(s);
+            n++;
+        }
+        j.log.add(n + " partidas relidas");
+    }
+
+    /**
+     * The read folders not imported (the same match twice: its last folder) go in with what the reader gives: the
+     * numbers, the curves, the date, the type, the result and the user from the scoreboard, and each champion the
+     * portraits suggest. Ten suggested: "a conferir"; otherwise "a confirmar".
+     */
+    @SuppressWarnings("unchecked")
+    int importPending(Job j) throws IOException, InterruptedException {
+        Map<String, String> pick = new LinkedHashMap<>();
+        for (Map<String, Object> f : folders()) {
+            if (Boolean.TRUE.equals(f.get("lida")) && f.get("importada") == null) {
+                pick.put(f.get("data_hora") != null ? String.valueOf(f.get("data_hora")) : String.valueOf(f.get("pasta")), String.valueOf(f.get("pasta")));
+            }
+        }
+        if (pick.isEmpty()) {
+            j.log.add("nenhuma partida lida fora do banco");
+            return 0;
+        }
+        j.log.add("importando " + pick.size() + " partidas: lendo o placar e os retratos...");
+        List<String> cmd = new ArrayList<>(List.of(python, "-u", root.resolve("tools/leitor/partida.py").toString(), "lote"));
+        cmd.addAll(pick.values());
+        String out = run(cmd, j, false);
+        int n = 0;
+        for (String line : out.split("\n")) {
+            if (!line.trim().startsWith("{")) {
+                continue;
+            }
+            Map<String, Object> r = JSON.readValue(line, new TypeReference<Map<String, Object>>() { });
+            if (r.get("erro") != null) {
+                j.log.add("falhou: " + r.get("pasta") + " (" + r.get("erro") + ")");
+                continue;
+            }
+            Save s = new Save();
+            s.pasta = String.valueOf(r.get("pasta"));
+            s.confirmar = false;
+            s.resultado = (String) r.get("resultado");
+            String me = (String) r.get("meu");
+            if (me != null) {
+                s.meuLado = me.substring(0, 1);
+                s.meuIndice = Integer.parseInt(me.substring(1));
+            } else {
+                s.meuIndice = null;
+            }
+            Map<String, Object> sug = (Map<String, Object>) r.getOrDefault("sugestoes", Map.of());
+            int suggested = 0;
+            for (String k : KEYS) {
+                Object c = sug.get(k) instanceof Map ? ((Map<String, Object>) sug.get(k)).get("campeao") : null;
+                if (c != null) {
+                    s.campeoes.put(k, String.valueOf(c));
+                    suggested++;
+                }
+            }
+            s.sugestoes = sug;
+            save(s);
+            n++;
+            j.log.add("importada: " + s.pasta.substring(s.pasta.lastIndexOf('/') + 1) + " · " + (s.resultado == null ? "resultado ?" : s.resultado)
+                    + " · " + suggested + " de 10 campeões sugeridos");
+        }
+        j.log.add(n + " partidas importadas");
+        if (n > 0 && Files.exists(root.resolve("tools/analise/vitoria.py"))) {
+            j.log.add("retreinando o que pesa na vitória...");
+            try {
+                Map<String, Object> w = winFactors.train(null, null);
+                Map<String, Object> last = (Map<String, Object>) w.get("ultimo");
+                j.log.add("treinado com " + (last == null ? "?" : last.get("partidas")) + " partidas");
+            } catch (Exception e) {
+                j.log.add("o treino do que pesa na vitória falhou: " + e.getMessage());
+            }
+        }
+        return n;
     }
 
     // ------------------------------------------------------------------ the collector
@@ -334,6 +714,7 @@ public class ImportedMatchService {
                 }
                 run(cmd, j);
                 run(List.of(python, "-u", root.resolve("tools/leitor/ler_print.py").toString(), "ler-tudo"), j);
+                importPending(j);   // Rodada 24: the new matches go in "a conferir" / "a confirmar"
                 j.state = "pronto";
             } catch (Exception e) {
                 if (!"parado".equals(j.state)) {   // stopped by the user: the killed process is not an error
@@ -359,6 +740,11 @@ public class ImportedMatchService {
 
     /** Runs a tool from the project's root; its output (also to the job's log). Fails on a non-zero exit. */
     String run(List<String> cmd, Job job) throws IOException, InterruptedException {
+        return run(cmd, job, true);
+    }
+
+    /** As {@link #run(List, Job)}; `echo` = false keeps the output out of the job's log (the job can still stop it). */
+    String run(List<String> cmd, Job job, boolean echo) throws IOException, InterruptedException {
         ProcessBuilder pb = new ProcessBuilder(cmd).directory(root.toFile()).redirectErrorStream(true);
         pb.environment().put("PYTHONIOENCODING", "utf-8");
         Process p = pb.start();
@@ -370,7 +756,7 @@ public class ImportedMatchService {
             String line;
             while ((line = r.readLine()) != null) {
                 out.append(line).append('\n');
-                if (job != null) {
+                if (job != null && echo) {
                     job.log.add(line);
                 }
             }

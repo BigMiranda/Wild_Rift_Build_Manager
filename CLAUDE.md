@@ -229,6 +229,17 @@ Backend: Spring Boot 2.7 (web + jdbc), Java 11, package `com.ornnplanner`. **No 
   (part 4.c): `tools/leitor/dicas.py` (yellow digits `glifos-dicas.json`; bars split into physical / magic / true damage
   by their colored lengths; portraits matched to players from the Dados view; rows checked against the Dados cell) into
   `dados.json › dicas`, kept in the player's `medidas.dicas`; `python -m unittest tools/leitor/test_dicas.py`.
+- Rodada 24 (`docs/rodada-24.md`): real matches. Part 1: `tools/leitor/partida.py` reads the scoreboard (result by the
+  title's color, the user by the yellow bar) and crops the ten Dados portraits, suggesting champions from the user's
+  confirmed portraits (`capturas/retratos/`, taught on each confirmation) or the seed's default icons; the batch import
+  (`ImportedMatchService.importPending`, also at the end of a collection) saves every read folder "a conferir" /
+  "a confirmar" (schema v38: `estado`, `sugestoes`, `patch` from `seed/calendario_patches.yml` (`PatchCalendar`) or the
+  user's, `live_game_id`); saving again updates in place. The user's form is table `partida_anotacao` (JSON, never
+  exported); `LiveGameModel.Game.real` marks a followed match real. Screen: `components/RealMatchEditor.jsx` inside
+  `LiveEndPanel` ("Partidas reais"). `python -m unittest tools/leitor/test_partida.py`.
+  Part 2: `tools/analise/vitoria.py` (numpy only: L2 logistic + depth-2 boosted trees, leave-one-out accuracy, TreeSHAP,
+  sign stability by bootstrap; result metrics are context, never features) run by `WinFactorsService` after each batch
+  import, kept in table `vitoria_modelo`; screen `components/WinFactorsPanel.jsx`. `python -m unittest tools/analise/test_vitoria.py`.
 - `arena/calc/` — the build calculator: `BuildSearch` (beam over purchase orders, apart from how an order is measured), `GameTree` (maximin, fictitious play), `CalculatorService` (`api/CalculatorController`).
 - `arena/fight/ChampionProfiles` and `BuildArchetypes` (`api/ArchetypeController`) — the profile computed from a champion's sheet, and a
   build's archetype by the gold of its items' stats; rules in `classificacao_<patch>.yml`, never by name.

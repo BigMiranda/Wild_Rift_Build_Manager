@@ -19,7 +19,7 @@ import java.util.List;
 public class SchemaManager {
 
     private static final Logger log = LoggerFactory.getLogger(SchemaManager.class);
-    static final int VERSION = 37;
+    static final int VERSION = 38;
 
     private final JdbcTemplate jdbc;
     private final DataSource dataSource;
@@ -186,6 +186,16 @@ public class SchemaManager {
             // (Ranqueadas, Ranqueadas Lendárias...: each queue has its own levels)
             jdbc.execute("ALTER TABLE partida_importada ADD COLUMN data_hora TEXT");
             jdbc.execute("ALTER TABLE partida_importada ADD COLUMN tipo TEXT");
+        }
+        if (version < 38 && tableExists("partida_importada") && !columnExists("partida_importada", "estado")) {
+            // v38 (Rodada 24): the batch import (state, the reader's suggestions), the patch by the calendar (or the
+            // user's), the followed match it is the same as; the user's form is the new table partida_anotacao
+            jdbc.execute("ALTER TABLE partida_importada ADD COLUMN estado TEXT");
+            jdbc.execute("ALTER TABLE partida_importada ADD COLUMN sugestoes TEXT");
+            jdbc.execute("ALTER TABLE partida_importada ADD COLUMN patch TEXT");
+            jdbc.execute("ALTER TABLE partida_importada ADD COLUMN patch_manual INTEGER");
+            jdbc.execute("ALTER TABLE partida_importada ADD COLUMN live_game_id INTEGER");
+            jdbc.execute("UPDATE partida_importada SET estado = 'confirmada'");
         }
         // v16 / v17 / v18 / v24 / v25: arena_combo, arena_dummy, arena_guideline, ai_result, meta_build and build_discovery are new tables, created by schema.sql
         new ResourceDatabasePopulator(new ClassPathResource("schema.sql")).execute(dataSource);
