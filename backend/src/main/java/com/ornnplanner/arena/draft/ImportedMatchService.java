@@ -44,6 +44,7 @@ public class ImportedMatchService {
         public String state = "rodando";
         public List<String> log = new ArrayList<>();
         public String error;
+        @com.fasterxml.jackson.annotation.JsonIgnore   // the job is polled while it runs: the process is not JSON
         public volatile Process process;
     }
 

@@ -95,6 +95,8 @@ export default function LiveEndPanel() {
   const [config, setConfig] = useState(null);
   const [savedConfig, setSavedConfig] = useState(null);
   const [limit, setLimit] = useState(5);
+  // also the older matches not collected yet: goes down the whole list, skipping the collected ones
+  const [history, setHistory] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const timer = useRef(null);
@@ -157,7 +159,7 @@ export default function LiveEndPanel() {
       const c = await api.get('/api/partidas-importadas/coletor/verificar');
       setCheck(c);
       if (!c.ok) return;
-      const j = await api.post('/api/partidas-importadas/coletor', { entendoOsRiscos: true, limite: Number(limit) || 5 });
+      const j = await api.post('/api/partidas-importadas/coletor', { entendoOsRiscos: true, limite: Number(limit) || 5, historico: history });
       setJob(j);
       clearInterval(timer.current);
       timer.current = setInterval(async () => {
@@ -192,6 +194,9 @@ export default function LiveEndPanel() {
           </label>
           <label className="field">{t('end.limit')}
             <input type="number" min={1} max={30} value={limit} onChange={(e) => setLimit(e.target.value)} style={{ width: 60 }} />
+          </label>
+          <label className="field small" title={t('end.historyHelp')}>
+            <input type="checkbox" checked={history} onChange={(e) => setHistory(e.target.checked)} /> {t('end.history')}
           </label>
           <button disabled={collecting} onClick={() => setWarning(true)}>📱 {t('end.collect')}</button>
           {collecting && <button onClick={() => api.post(`/api/partidas-importadas/coletor/${job.id}/parar`)}>{t('rc.stop')}</button>}
