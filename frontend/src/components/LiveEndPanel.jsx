@@ -93,6 +93,7 @@ export default function LiveEndPanel() {
   const [check, setCheck] = useState(null);
   const [job, setJob] = useState(null);
   const [config, setConfig] = useState(null);
+  const [savedConfig, setSavedConfig] = useState(null);
   const [limit, setLimit] = useState(5);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
@@ -109,7 +110,7 @@ export default function LiveEndPanel() {
   useEffect(() => {
     reload();
     api.get('/api/champions/profiles').then((ps) => setChampions(ps.map((p) => p.name).sort())).catch(() => {});
-    api.get('/api/partidas-importadas/config').then(setConfig).catch(() => {});
+    api.get('/api/partidas-importadas/config').then((c) => { setConfig(c); setSavedConfig(c); }).catch(() => {});
     return () => clearInterval(timer.current);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -151,6 +152,8 @@ export default function LiveEndPanel() {
     setWarning(false);
     setError(null);
     try {
+      // a link typed but not saved yet: the collector reads it from the file, so save it first
+      if (configDirty) await saveConfig();
       const c = await api.get('/api/partidas-importadas/coletor/verificar');
       setCheck(c);
       if (!c.ok) return;
@@ -169,13 +172,14 @@ export default function LiveEndPanel() {
       setError(e.message);
     }
   };
+  const configDirty = !!config && !!savedConfig && ((config.link_perfil ?? '').trim() !== (savedConfig.link_perfil ?? '').trim()
+    || (config.retencao_dias ?? null) !== (savedConfig.retencao_dias ?? null));
   const saveConfig = async () => {
-    try {
-      setConfig(await api.put('/api/partidas-importadas/config', config));
-    } catch (e) {
-      setError(e.message);
-    }
+    const c = await api.put('/api/partidas-importadas/config', config);
+    setConfig(c);
+    setSavedConfig(c);
   };
+  const saveConfigClick = () => saveConfig().catch((e) => setError(e.message));
 
   return (
     <section className="panel live-end">
@@ -202,7 +206,8 @@ export default function LiveEndPanel() {
             <label className="field">{t('end.retention')}
               <input type="number" min={1} value={config.retencao_dias ?? 60} onChange={(e) => setConfig({ ...config, retencao_dias: Number(e.target.value) })} style={{ width: 70 }} />
             </label>
-            <button onClick={saveConfig}>{t('end.saveConfig')}</button>
+            <button onClick={saveConfigClick} disabled={!configDirty}>{t('end.saveConfig')}</button>
+            {configDirty && <small className="muted">{t('end.unsaved')}</small>}
             <small className="muted">{t('end.linkWhere', { path: config.caminho })}</small>
           </div>
         )}

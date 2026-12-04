@@ -51,7 +51,24 @@ de PC do Data Dragon não os reconhecem):
     (do catálogo da loja), uma runa ou um feitiço;
   - quem ela atingiu e o que impediu (ex.: "a ultimate do Ornn como iniciação", "o teleporte para a luta");
   - a fase: rota, objetivo ou luta de equipe;
-  - uma nota livre.
+  - uma nota livre;
+- **build escondida ou trocada**, por jogador (pedido de 04/12/2026). A tela de itens do fim mostra só o que ele tinha
+  no fim, e isso pode enganar:
+  - **o que aconteceu:** vendeu tudo no fim; vendeu e comprou outros itens, sem o mesmo impacto; ou ficou alternando
+    itens durante a partida para ver qual pesava mais;
+  - **a build de verdade:** o usuário informa a versão da build antes do fim (os itens, do catálogo da loja), que vale
+    no lugar da lida;
+  - **o item que alternava:** qual item entrava e saía quando sobrava ouro, e no lugar de qual (ex.: comprar o Sinal
+    de Sterak enquanto o Anjo Guardião recarregava);
+  - **na análise:** o jogador marcado sem a build de verdade fica fora da leitura de itens (Parte 3) e da
+    progressão; com ela, entra com a informada e a marca de "informada pelo usuário".
+
+**O patch de cada partida** (hoje não é guardado; as telas do fim não mostram o patch):
+- um calendário dos patches com a data de início de cada um (um YAML do seed); cada partida recebe o patch pela data e
+  hora da linha do histórico, e o usuário pode corrigir;
+- as 50 de hoje são do **7.3g** (informado pelo usuário), mas a base do app ainda é o 7.3f (as notas do 7.3g não foram
+  aplicadas). A data já está em cada pasta, então o patch pode ser preenchido depois sem coletar de novo;
+- serve para as Partes 2 e 3: filtrar ou separar por patch, e simular cada partida com as regras do patch dela.
 
 ## Parte 2 — O que pesa na vitória ⏳
 
@@ -79,7 +96,8 @@ Com poucas partidas a tela diz "parece pesar", nunca "decide".
 falta o leitor delas).
 
 **A calibração:**
-- simular cada partida real com as builds, runas e feitiços usados, contra a composição real e no tempo real;
+- simular cada partida real com as builds, runas e feitiços usados (a build informada quando o jogador está marcado
+  com a build escondida ou trocada; sem ela, o jogador fica de fora), contra a composição real e no tempo real;
 - comparar o previsto (dano, durabilidade, a corrida) com o que aconteceu;
 - se a previsão acompanha o real, a troca de um item por vez (a medida de hoje) vale como o impacto de cada item, runa
   e feitiço naquela partida; se não acompanha, a calibração mostra onde o simulador erra.

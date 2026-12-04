@@ -754,11 +754,14 @@ def check():
             out['jogo'] = bool(focus) and GAME in focus[-1]
     except Exception as e:
         out['erro_adb'] = str(e)
-    out['config'] = os.path.exists(config_path())
+    try:
+        out['config'] = bool((load_config().get('link_perfil') or '').strip())
+    except Exception:
+        out['config'] = False
     out['config_caminho'] = config_path()
     out['referencias'] = os.path.exists(os.path.join(REFS, 'botao.png'))
     for key, msg in (('adb', 'o adb do Android SDK'), ('aparelho', 'um celular ligado e autorizado (depuração USB)'),
-                     ('jogo', 'o Wild Rift aberto no celular, em primeiro plano'), ('config', 'a configuração com o link do perfil'),
+                     ('jogo', 'o Wild Rift aberto no celular, em primeiro plano'), ('config', 'o link do perfil, salvo na configuração'),
                      ('referencias', 'as referências das telas (coletor.py referencias)')):
         if not out[key]:
             out['falta'].append(msg)
