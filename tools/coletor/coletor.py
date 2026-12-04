@@ -856,6 +856,12 @@ def decide(index, date, key, kind, history, before=None, mine=()):
     return 'de novo' if again else 'novo'
 
 
+def past_oldest(index, dates):
+    """Whether every date read on the screen is older than the oldest match collected (an empty index never is)."""
+    known = [i.get('data_hora') for i in index.items if i.get('data_hora')]
+    return bool(known) and bool(dates) and max(dates) < min(known)
+
+
 def collect(args):
     screens = yaml.safe_load(open(os.path.join(HERE, 'telas.yml'), encoding='utf-8'))
     cfg = load_config()
@@ -876,6 +882,8 @@ def collect(args):
     to_top(p, screens)
     button = Image.open(os.path.join(REFS, 'botao.png'))
     history = args.historico or bool(args.dia) or bool(args.recoletar)
+    # --historico fills the gaps between collected matches: below the oldest one collected it stops
+    bounded = args.historico and not args.dia and not args.recoletar and not args.ate_o_fim
 
     done, seen_bottom, climbs = 0, 0, 0
     last = None   # the date of the match just collected: the list comes back where it was left
@@ -891,7 +899,12 @@ def collect(args):
             p.swipe(screens['lista']['subir'], 'rolar')
             climbs += 1
             continue
-        climbs = 0
+        # found again (or gave up climbing): from here the list only goes down. Keeping `last` made every screen below
+        # it climb again, up and down forever (04/12/2026)
+        climbs, last = 0, None
+        if bounded and past_oldest(index, dates):
+            print('passou da partida mais antiga já coletada: fim (--ate-o-fim desce a lista inteira)')
+            break
         for y in rows:
             part, key = match_key(screens, img, y, p.sx, p.sy)
             if key is None:
@@ -963,7 +976,9 @@ def main():
     r.add_argument('estatisticas')
     c = sub.add_parser('coletar', help='coleta as partidas ainda não coletadas')
     c.add_argument('--limite', type=int, default=10)
-    c.add_argument('--historico', action='store_true', help='não para na primeira já coletada; desce a lista')
+    c.add_argument('--historico', action='store_true',
+                   help='não para na primeira já coletada; desce a lista até a mais antiga já coletada')
+    c.add_argument('--ate-o-fim', action='store_true', help='com --historico: desce a lista inteira, também abaixo da mais antiga coletada')
     c.add_argument('--dia', help='só as partidas deste dia (AAAA-MM-DD, pela data lida da linha); desce a lista como --historico')
     c.add_argument('--campeao', help='só as partidas jogadas com este campeão (pelo retrato da linha: referencias/campeoes/)')
     c.add_argument('--sem-dicas', action='store_true', help='não toca nas barrinhas da aba Dados (bem mais rápido)')

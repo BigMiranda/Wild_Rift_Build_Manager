@@ -37,7 +37,8 @@ Com o jogo aberto no saguão, na conta secundária, e o celular ligado:
 python tools/coletor/coletor.py coletar                  # as partidas novas (para na primeira já coletada)
 python tools/coletor/coletor.py coletar --sem-dicas      # sem tocar nas barrinhas da aba Dados
 python tools/coletor/coletor.py coletar --todas-as-dicas # toca em todas as barrinhas (~25 minutos por partida)
-python tools/coletor/coletor.py coletar --historico --limite 20   # desce a lista atrás das antigas
+python tools/coletor/coletor.py coletar --historico --limite 20   # desce a lista atrás das antigas, até a mais antiga já coletada
+python tools/coletor/coletor.py coletar --historico --ate-o-fim  # desce a lista inteira, também abaixo da mais antiga coletada
 python tools/coletor/coletor.py coletar --devagar 1.5    # celular lento: todas as esperas x 1,5
 python tools/coletor/coletor.py limpar                   # apaga as prints com mais de 60 dias (o coletar já faz isso)
 python tools/coletor/coletor.py coletar --recoletar --limite 60  # também de novo as coletadas antes das correções

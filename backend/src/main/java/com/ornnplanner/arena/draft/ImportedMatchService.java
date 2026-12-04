@@ -336,8 +336,10 @@ public class ImportedMatchService {
                 run(List.of(python, "-u", root.resolve("tools/leitor/ler_print.py").toString(), "ler-tudo"), j);
                 j.state = "pronto";
             } catch (Exception e) {
-                j.state = "erro";
-                j.error = e.getMessage();
+                if (!"parado".equals(j.state)) {   // stopped by the user: the killed process is not an error
+                    j.state = "erro";
+                    j.error = e.getMessage();
+                }
             }
         });
         return j;

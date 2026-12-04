@@ -105,6 +105,15 @@ class RecollectTest(unittest.TestCase):
         self.assertEqual('novo', coletor.decide(ix, '2026-12-03T21:00', key + 90, None, False, None, mine))
         self.assertEqual('fim', coletor.decide(ix, before, key, None, False, None, mine))
 
+    def test_the_history_stops_below_the_oldest_collected(self):
+        ix = coletor.Index(self.dir)
+        self.assertFalse(coletor.past_oldest(ix, ['2026-11-01T10:00']))   # nothing collected yet: the whole list
+        self.folder('2026-12-01_020352', '2026-12-01T02:10:00')
+        ix.add('2026-12-01_020352', np.zeros((27, 230), dtype=np.float32), '2026-11-22T21:56', 'Ranqueadas')
+        self.assertFalse(coletor.past_oldest(ix, ['2026-11-22T22:12', '2026-11-22T21:56', '2026-11-21T20:00']))
+        self.assertTrue(coletor.past_oldest(ix, ['2026-11-22T21:30', '2026-11-21T20:00']))
+        self.assertFalse(coletor.past_oldest(ix, []))   # no date read on the screen: go on
+
     def test_when_a_folder_was_collected(self):
         ix = coletor.Index(self.dir)
         self.folder('2026-12-01_020352')   # an old manifest without coletado_em: the folder's name
