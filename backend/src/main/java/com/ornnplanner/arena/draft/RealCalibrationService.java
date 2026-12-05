@@ -1,0 +1,570 @@
+package com.ornnplanner.arena.draft;
+
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.ornnplanner.arena.ArenaModel;
+import com.ornnplanner.arena.ArenaService;
+import com.ornnplanner.arena.league.LeagueService;
+import com.ornnplanner.learn.Samples;
+import com.ornnplanner.publico.PublicMode;
+import com.ornnplanner.repo.BuildRepository;
+import com.ornnplanner.seed.RuneCatalog;
+import com.ornnplanner.service.PlannerService;
+import org.springframework.context.annotation.Profile;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Service;
+
+import java.io.IOException;
+import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.atomic.AtomicLong;
+
+/**
+ * Rodada 24, part 3: the simulation against the real matches. Every confirmed match (the ten champions known, the
+ * items read, no hidden build left without the real one) is fought as a five against five team fight in the Arena,
+ * each player with the items, runes and spells read off its end screens, at the match's length and at a level by its
+ * share of the match's experience. The players' shares of their team (damage dealt, damage taken, healing and
+ * shields) are set against the Dados screen's, and the fight's winner against the match's ({@link RealCalibrationModel}).
+ *
+ * <p>A team fight is not a whole match: the comparison says where the simulator follows the real game in who does what
+ * inside a team, and how far one fight with the end items stands for the match. Only when it follows does a swap of one
+ * item at a time ({@link #impact}) say something of that item in that match.
+ */
+@Service
+@Profile("!" + PublicMode.PROFILE)
+public class RealCalibrationService {
+
+    private static final ObjectMapper JSON = new ObjectMapper();
+    static final int SEEDS = 3;
+    static final double DURATION = 40;
+    static final double CENTER = 5000;
+    static final double DISTANCE = 700;
+    /** The level's reference: experience per minute of a player with the match's mean experience. */
+    static final double XP_PER_MIN = 700;
+    static final List<String> FRONT = List.of("Tanque", "Lutador");
+
+    private final JdbcTemplate jdbc;
+    private final ArenaService arena;
+    private final LeagueService league;
+    private final PlannerService planner;
+    private final RuneCatalog runes;
+    private final Map<Long, ImportedMatchService.Job> jobs = new ConcurrentHashMap<>();
+    private final AtomicLong ids = new AtomicLong();
+    private final ExecutorService runner = Executors.newSingleThreadExecutor(r -> {
+        Thread t = new Thread(r, "calibracao-real");
+        t.setDaemon(true);
+        return t;
+    });
+
+    public RealCalibrationService(JdbcTemplate jdbc, ArenaService arena, LeagueService league, PlannerService planner, RuneCatalog runes) {
+        this.jdbc = jdbc;
+        this.arena = arena;
+        this.league = league;
+        this.planner = planner;
+        this.runes = runes;
+    }
+
+    /** One player of a real match, ready to fight. */
+    public static class Player {
+        public String key;
+        public int team;
+        public String champion;
+        public String cls;
+        public List<Long> items = new ArrayList<>();
+        public List<String> itemNames = new ArrayList<>();
+        public BuildRepository.RunePage page;
+        public List<String> spells = new ArrayList<>();
+        public double xpFactor = 1;
+        /** dano / sofrido / cura, from the Dados screen. */
+        public Map<String, Double> real = new LinkedHashMap<>();
+    }
+
+    /** A real match ready to fight, or why it is left out. */
+    public static class Ready {
+        public long id;
+        public String date;
+        public boolean won;
+        /** The user's player (a1..i5). */
+        public String me;
+        public double minute;
+        public List<Player> players = new ArrayList<>();
+        public String skip;
+        public List<String> unknown = new ArrayList<>();
+    }
+
+    /** The mean of a match's fights: each player's measures and the user's side's advantage. */
+    static class Fought {
+        Map<String, Map<String, Double>> measures = new LinkedHashMap<>();
+        double advantage;
+        int fights;
+    }
+
+    // ------------------------------------------------------------------ the matches
+
+    /** Every confirmed match, ready or with the reason it is left out. */
+    public List<Ready> matches() {
+        Map<String, Long> ids = new LinkedHashMap<>();
+        planner.itemViews().forEach(i -> ids.put(i.name, i.id));
+        List<Ready> out = new ArrayList<>();
+        for (Map<String, Object> m : jdbc.queryForList("SELECT id, data_hora, resultado, meu_lado, meu_indice, graficos FROM partida_importada "
+                + "WHERE estado = 'confirmada' ORDER BY data_hora, id")) {
+            out.add(ready(m, ids));
+        }
+        return out;
+    }
+
+    public Ready match(long id) {
+        Map<String, Long> ids = new LinkedHashMap<>();
+        planner.itemViews().forEach(i -> ids.put(i.name, i.id));
+        return ready(jdbc.queryForMap("SELECT id, data_hora, resultado, meu_lado, meu_indice, graficos FROM partida_importada WHERE id = ?", id), ids);
+    }
+
+    @SuppressWarnings("unchecked")
+    Ready ready(Map<String, Object> m, Map<String, Long> itemIds) {
+        Ready r = new Ready();
+        r.id = ((Number) m.get("id")).longValue();
+        r.date = m.get("data_hora") == null ? null : String.valueOf(m.get("data_hora"));
+        String mySide = m.get("meu_lado") == null ? "a" : String.valueOf(m.get("meu_lado"));
+        r.won = "vitoria".equals(m.get("resultado"));
+        r.me = m.get("meu_indice") == null ? null : mySide + m.get("meu_indice");
+        if (!"a".equals(mySide)) {
+            r.won = !r.won;   // team 0 is always the left side ("a")
+        }
+        Map<String, Object> charts = read(m.get("graficos"));
+        List<Object> points = (List<Object>) ((Map<String, Object>) charts.getOrDefault("ouro", Map.of())).getOrDefault("pontos", List.of());
+        r.minute = Math.max(5, Math.min(35, points.size() > 1 ? points.size() - 1 : 18));
+        Map<String, Object> notes = read(jdbc.queryForList("SELECT dados FROM partida_anotacao WHERE partida_id = ?", String.class, r.id)
+                .stream().findFirst().orElse(null));
+        Map<String, Object> builds = (Map<String, Object>) notes.getOrDefault("builds", Map.of());
+        RuneCatalog.CatalogDto cat = runes.catalog();
+        double expSum = 0;
+        int expN = 0;
+        List<Map<String, Object>> rows = jdbc.queryForList("SELECT lado, n, campeao, medidas FROM partida_importada_jogador WHERE partida_id = ? ORDER BY lado, n", r.id);
+        List<Double> exps = new ArrayList<>();
+        for (Map<String, Object> row : rows) {
+            Player p = new Player();
+            p.key = row.get("lado") + String.valueOf(row.get("n"));
+            p.team = "a".equals(row.get("lado")) ? 0 : 1;
+            p.champion = row.get("campeao") == null ? null : String.valueOf(row.get("campeao")).trim();
+            if (p.champion == null || p.champion.isEmpty()) {
+                r.skip = "falta o campeão de " + p.key;
+                return r;
+            }
+            String known = known(p.champion);
+            if (known == null) {
+                r.skip = p.champion + " (" + p.key + ") não tem ficha na Arena";
+                return r;
+            }
+            p.champion = known;
+            p.cls = league.mainClass(p.champion);
+            Map<String, Object> measures = read(row.get("medidas"));
+            Map<String, Object> general = (Map<String, Object>) measures.getOrDefault("geral", Map.of());
+            for (Map.Entry<String, String> e : RealCalibrationModel.MEASURES.entrySet()) {
+                Object v = ((Map<String, Object>) general.getOrDefault(e.getValue(), Map.of())).get("valor");
+                if (v instanceof Number) {
+                    p.real.put(e.getKey(), ((Number) v).doubleValue());
+                }
+            }
+            Object exp = ((Map<String, Object>) ((Map<String, Object>) measures.getOrDefault("exp", Map.of())).getOrDefault("EXP total", Map.of())).get("valor");
+            exps.add(exp instanceof Number ? ((Number) exp).doubleValue() : null);
+            if (exp instanceof Number) {
+                expSum += ((Number) exp).doubleValue();
+                expN++;
+            }
+            Map<String, Object> gear = (Map<String, Object>) measures.getOrDefault("equipamento", Map.of());
+            List<String> names = new ArrayList<>();
+            Map<String, Object> told = (Map<String, Object>) builds.get(p.key);
+            if (told != null && told.get("caso") != null) {
+                List<Object> real = (List<Object>) told.getOrDefault("itens", List.of());
+                for (Object o : real) {
+                    if (o != null && !String.valueOf(o).isBlank()) {
+                        names.add(String.valueOf(o).trim());
+                    }
+                }
+                if (names.isEmpty()) {
+                    r.skip = p.key + " (" + p.champion + ") tem a build escondida ou trocada, sem a build de verdade";
+                    return r;
+                }
+            } else {
+                for (Object o : (List<Object>) gear.getOrDefault("itens", List.of())) {
+                    if (o instanceof Map && ((Map<String, Object>) o).get("nome") != null) {
+                        names.add(String.valueOf(((Map<String, Object>) o).get("nome")));
+                    }
+                }
+            }
+            for (String n : names) {
+                Long id = itemIds.get(n);
+                if (id == null) {
+                    r.unknown.add(n);
+                } else {
+                    p.items.add(id);
+                    p.itemNames.add(n);
+                }
+            }
+            List<String> runeNames = new ArrayList<>();
+            for (Object o : (List<Object>) gear.getOrDefault("runas", List.of())) {
+                runeNames.add(o instanceof Map ? (String) ((Map<String, Object>) o).get("nome") : null);
+            }
+            p.page = RealCalibrationModel.runePage(runeNames, cat.keystones, cat.runes);
+            for (Object o : (List<Object>) gear.getOrDefault("feiticos", List.of())) {
+                if (o instanceof Map && ((Map<String, Object>) o).get("nome") != null) {
+                    p.spells.add(String.valueOf(((Map<String, Object>) o).get("nome")));
+                }
+            }
+            r.players.add(p);
+        }
+        if (r.players.size() != 10) {
+            r.skip = "a partida não tem os 10 jogadores";
+            return r;
+        }
+        if (r.players.stream().allMatch(p -> p.items.isEmpty())) {
+            r.skip = "sem os itens lidos (releia as importadas)";
+            return r;
+        }
+        double mean = expN == 0 ? 0 : expSum / expN;
+        for (int i = 0; i < r.players.size(); i++) {
+            Double e = exps.get(i);
+            r.players.get(i).xpFactor = e == null || mean <= 0 ? 1 : Math.max(0.6, Math.min(1.5, e / mean));
+        }
+        return r;
+    }
+
+    /** The champion's name as the Arena knows it (null = no sheet: the fight would leave it out). */
+    private String known(String champion) {
+        for (String c : league.withSheet()) {
+            if (c.equalsIgnoreCase(champion)) {
+                return c;
+            }
+        }
+        return null;
+    }
+
+    // ------------------------------------------------------------------ the fight
+
+    /** The team fight of a real match; `without` leaves one item of one player out (key, item id). */
+    ArenaModel.Scenario scenario(Ready r, int seed, String withoutKey, Long withoutItem) {
+        ArenaModel.Scenario sc = new ArenaModel.Scenario();
+        sc.name = "Partida real " + r.id + " (" + seed + ")";
+        sc.duration = DURATION;
+        Random rnd = new Random(r.id * 7919 + seed);
+        int[] front = new int[2];
+        int[] back = new int[2];
+        for (Player p : r.players) {
+            BuildRepository.Build b = JSON.convertValue(league.base(p.champion), BuildRepository.Build.class);
+            b.id = null;
+            b.runePage = p.page;
+            if (!p.spells.isEmpty()) {
+                b.spells = new ArrayList<>(p.spells);
+            }
+            b.xpPerMin = XP_PER_MIN * p.xpFactor;
+            b.matchEnd = null;
+            ArenaModel.Slot s = new ArenaModel.Slot();
+            s.team = p.team;
+            s.build = b;
+            s.minute = r.minute;
+            s.brain = "auto";
+            List<Long> items = new ArrayList<>(p.items);
+            if (p.key.equals(withoutKey) && withoutItem != null) {
+                items.remove(withoutItem);
+            }
+            s.holdItems = items;
+            boolean isFront = p.cls != null && FRONT.contains(p.cls);
+            int k = isFront ? front[p.team]++ : back[p.team]++;
+            double depth = DISTANCE / 2 + (isFront ? 0 : 160) + 50 * (k / 3);
+            s.x = CENTER + (p.team == 0 ? -depth : depth) + rnd.nextInt(61) - 30;
+            s.y = (k % 3 - 1) * 170.0 + (isFront ? 0 : 85) + rnd.nextInt(81) - 40;
+            sc.fighters.add(s);
+        }
+        return sc;
+    }
+
+    /** The mean over the seeds (run in parallel; each fight is deterministic). */
+    Fought fight(Ready r, int seeds, String withoutKey, Long withoutItem, ExecutorService pool) throws Exception {
+        List<Future<List<Samples.Fight>>> fs = new ArrayList<>();
+        for (int s = 0; s < seeds; s++) {
+            final int seed = s;
+            fs.add(pool.submit(() -> {
+                List<Samples.Fight> rows = Collections.synchronizedList(new ArrayList<>());
+                arena.runMeasured(scenario(r, seed, withoutKey, withoutItem), rows::add);
+                return rows;
+            }));
+        }
+        Fought out = new Fought();
+        for (Future<List<Samples.Fight>> f : fs) {
+            List<Samples.Fight> rows = f.get();
+            Map<String, Integer> seen = new LinkedHashMap<>();
+            boolean adv = false;
+            for (Samples.Fight row : rows) {
+                Player p = find(r, row.team, row.champion, seen);
+                if (p == null) {
+                    continue;
+                }
+                Map<String, Double> m = out.measures.computeIfAbsent(p.key, k -> new LinkedHashMap<>());
+                m.merge("dano", row.measures.getOrDefault("dano_causado", 0.0) / seeds, Double::sum);
+                m.merge("sofrido", row.measures.getOrDefault("dano_recebido", 0.0) / seeds, Double::sum);
+                m.merge("cura", (row.measures.getOrDefault("curas", 0.0) + row.measures.getOrDefault("escudos", 0.0)) / seeds, Double::sum);
+                m.merge("vivo", (row.survived ? 1.0 : 0.0) / seeds, Double::sum);
+                if (row.team == 0 && !adv) {
+                    out.advantage += row.advantage / seeds;
+                    adv = true;
+                }
+            }
+            out.fights++;
+        }
+        return out;
+    }
+
+    private static Player find(Ready r, int team, String champion, Map<String, Integer> seen) {
+        int skip = seen.merge(team + "|" + champion, 1, Integer::sum) - 1;
+        for (Player p : r.players) {
+            if (p.team == team && p.champion.equalsIgnoreCase(champion) && skip-- == 0) {
+                return p;
+            }
+        }
+        return null;
+    }
+
+    private static ExecutorService pool() {
+        int threads = Math.max(1, Math.min(Runtime.getRuntime().availableProcessors() - 1, 8));
+        return Executors.newFixedThreadPool(threads, r -> {
+            Thread t = new Thread(r, "calibracao-luta");
+            t.setDaemon(true);
+            return t;
+        });
+    }
+
+    // ------------------------------------------------------------------ the calibration
+
+    public ImportedMatchService.Job start(int seeds) {
+        ImportedMatchService.Job j = new ImportedMatchService.Job();
+        j.id = ids.incrementAndGet();
+        jobs.put(j.id, j);
+        runner.submit(() -> {
+            try {
+                calibrate(Math.max(1, Math.min(8, seeds)), j);
+                j.state = "pronto";
+            } catch (Exception e) {
+                j.state = "erro";
+                j.error = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
+            }
+        });
+        return j;
+    }
+
+    public ImportedMatchService.Job job(long id) {
+        return jobs.get(id);
+    }
+
+    /** Fights every ready match and keeps the comparison (table calibracao_real). */
+    public Map<String, Object> calibrate(int seeds, ImportedMatchService.Job j) throws Exception {
+        List<Ready> all = matches();
+        List<Ready> ready = new ArrayList<>();
+        List<Map<String, Object>> left = new ArrayList<>();
+        for (Ready r : all) {
+            if (r.skip == null) {
+                ready.add(r);
+            } else {
+                left.add(Map.of("id", r.id, "data_hora", String.valueOf(r.date), "motivo", r.skip));
+            }
+        }
+        log(j, all.size() + " partidas confirmadas; " + ready.size() + " prontas para a luta.");
+        List<RealCalibrationModel.Pair> pairs = new ArrayList<>();
+        List<Map<String, Object>> rows = new ArrayList<>();
+        int hits = 0;
+        Set<String> unknown = new LinkedHashSet<>();
+        ExecutorService pool = pool();
+        try {
+            for (Ready r : ready) {
+                if (j != null && "parado".equals(j.state)) {
+                    break;
+                }
+                Fought f = fight(r, seeds, null, null, pool);
+                unknown.addAll(r.unknown);
+                boolean predictedWin = f.advantage > 0;
+                if (predictedWin == r.won) {
+                    hits++;
+                }
+                Map<String, Object> row = new LinkedHashMap<>();
+                row.put("id", r.id);
+                row.put("data_hora", r.date);
+                row.put("minuto", r.minute);
+                row.put("venceu", r.won);
+                row.put("meu", r.me);
+                row.put("vantagem", RealCalibrationModel.round(f.advantage, 3));
+                row.put("acertou", predictedWin == r.won);
+                List<String> absent = new ArrayList<>();
+                for (Player p : r.players) {
+                    if (!f.measures.containsKey(p.key)) {
+                        absent.add(p.key + " · " + p.champion);
+                    }
+                }
+                if (!absent.isEmpty()) {
+                    row.put("fora_da_luta", absent);
+                }
+                List<Map<String, Object>> players = new ArrayList<>();
+                for (int team = 0; team < 2; team++) {
+                    List<Player> side = new ArrayList<>();
+                    for (Player p : r.players) {
+                        if (p.team == team) {
+                            side.add(p);
+                        }
+                    }
+                    Map<String, double[]> predicted = new LinkedHashMap<>();
+                    Map<String, double[]> real = new LinkedHashMap<>();
+                    for (String m : RealCalibrationModel.MEASURES.keySet()) {
+                        double[] a = new double[side.size()];
+                        double[] b = new double[side.size()];
+                        boolean complete = true;
+                        for (int i = 0; i < side.size(); i++) {
+                            a[i] = f.measures.getOrDefault(side.get(i).key, Map.of()).getOrDefault(m, 0.0);
+                            Double v = side.get(i).real.get(m);
+                            complete &= v != null;
+                            b[i] = v == null ? 0 : v;
+                        }
+                        predicted.put(m, RealCalibrationModel.shares(a));
+                        real.put(m, complete ? RealCalibrationModel.shares(b) : null);
+                    }
+                    for (int i = 0; i < side.size(); i++) {
+                        Player p = side.get(i);
+                        Map<String, Object> pr = new LinkedHashMap<>();
+                        pr.put("jogador", p.key);
+                        pr.put("campeao", p.champion);
+                        pr.put("classe", p.cls);
+                        pr.put("itens", p.itemNames);
+                        Map<String, Object> cmp = new LinkedHashMap<>();
+                        for (String m : RealCalibrationModel.MEASURES.keySet()) {
+                            double pv = predicted.get(m)[i];
+                            Double rv = real.get(m) == null ? null : real.get(m)[i];
+                            Map<String, Object> c = new LinkedHashMap<>();
+                            c.put("previsto", RealCalibrationModel.round(100 * pv, 1));
+                            c.put("real", rv == null ? null : RealCalibrationModel.round(100 * rv, 1));
+                            cmp.put(m, c);
+                            if (rv != null && f.measures.containsKey(p.key)) {
+                                pairs.add(new RealCalibrationModel.Pair(m, p.cls, pv, rv));
+                            }
+                        }
+                        pr.put("parcelas", cmp);
+                        pr.put("vivo", RealCalibrationModel.round(f.measures.getOrDefault(p.key, Map.of()).getOrDefault("vivo", 0.0), 2));
+                        players.add(pr);
+                    }
+                }
+                row.put("jogadores", players);
+                rows.add(row);
+                log(j, "partida " + r.id + " (" + r.date + "): " + (r.won ? "vitória" : "derrota") + ", a luta deu "
+                        + (predictedWin ? "vitória" : "derrota") + " (vantagem " + Math.round(100 * f.advantage) + ").");
+            }
+        } finally {
+            pool.shutdownNow();
+        }
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("criado_em", LocalDateTime.now().truncatedTo(ChronoUnit.SECONDS).toString());
+        out.put("sementes", seeds);
+        out.put("partidas", rows.size());
+        out.put("vencedor_acerto", rows.isEmpty() ? null : RealCalibrationModel.round((double) hits / rows.size(), 3));
+        int wins = (int) rows.stream().filter(x -> Boolean.TRUE.equals(x.get("venceu"))).count();
+        out.put("vencedor_base", rows.isEmpty() ? null : RealCalibrationModel.round((double) Math.max(wins, rows.size() - wins) / rows.size(), 3));
+        out.put("parcelas", RealCalibrationModel.agreement(pairs));
+        out.put("acompanha", follows(out));
+        out.put("itens_desconhecidos", new ArrayList<>(unknown));
+        out.put("fora", left);
+        out.put("lutas", rows);
+        jdbc.update("INSERT INTO calibracao_real (criado_em, partidas, resultado) VALUES (?, ?, ?)", out.get("criado_em"), rows.size(),
+                JSON.writeValueAsString(out));
+        log(j, "pronto: " + rows.size() + " partidas comparadas.");
+        return out;
+    }
+
+    /**
+     * Whether the simulation follows the real game well enough for the item swaps to mean something: 8 matches or
+     * more, and the damage shares ranked alike (Spearman 0.5 or more).
+     */
+    @SuppressWarnings("unchecked")
+    static boolean follows(Map<String, Object> out) {
+        Object rho = ((Map<String, Object>) ((Map<String, Object>) out.get("parcelas")).get("dano")).get("spearman");
+        return ((Number) out.get("partidas")).intValue() >= 8 && rho instanceof Number && ((Number) rho).doubleValue() >= 0.5;
+    }
+
+    /** The last calibration (null = none yet) and the number of confirmed matches ready to fight. */
+    public Map<String, Object> latest() throws IOException {
+        Map<String, Object> out = new LinkedHashMap<>();
+        List<String> last = jdbc.queryForList("SELECT resultado FROM calibracao_real ORDER BY id DESC LIMIT 1", String.class);
+        out.put("ultimo", last.isEmpty() ? null : JSON.readValue(last.get(0), new TypeReference<Map<String, Object>>() { }));
+        out.put("historico", jdbc.queryForList("SELECT criado_em, partidas FROM calibracao_real ORDER BY id"));
+        Integer confirmed = jdbc.queryForObject("SELECT COUNT(*) FROM partida_importada WHERE estado = 'confirmada'", Integer.class);
+        out.put("confirmadas", confirmed);
+        return out;
+    }
+
+    /**
+     * Each item of one player in one real match: the same team fight without it, against the fight with it (the
+     * user's side's advantage, and the player's damage dealt and taken). The calibration says how far to trust it.
+     */
+    public Map<String, Object> impact(long matchId, String key, int seeds) throws Exception {
+        Ready r = match(matchId);
+        if (r.skip != null) {
+            throw new IllegalArgumentException("Partida fora da calibração: " + r.skip + ".");
+        }
+        Player p = r.players.stream().filter(x -> x.key.equals(key)).findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Jogador " + key + " não está na partida."));
+        int n = Math.max(1, Math.min(8, seeds));
+        ExecutorService pool = pool();
+        try {
+            Fought base = fight(r, n, null, null, pool);
+            double sign = p.team == 0 ? 1 : -1;
+            List<Map<String, Object>> items = new ArrayList<>();
+            for (int i = 0; i < p.items.size(); i++) {
+                Fought f = fight(r, n, key, p.items.get(i), pool);
+                Map<String, Object> row = new LinkedHashMap<>();
+                row.put("item", p.itemNames.get(i));
+                row.put("vantagem", RealCalibrationModel.round(sign * (base.advantage - f.advantage), 3));
+                row.put("dano", Math.round(base.measures.get(key).get("dano") - f.measures.get(key).get("dano")));
+                row.put("sofrido", Math.round(base.measures.get(key).get("sofrido") - f.measures.get(key).get("sofrido")));
+                items.add(row);
+            }
+            items.sort((a, b) -> Double.compare(((Number) b.get("vantagem")).doubleValue(), ((Number) a.get("vantagem")).doubleValue()));
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("partida", matchId);
+            out.put("jogador", key);
+            out.put("campeao", p.champion);
+            out.put("sementes", n);
+            out.put("vantagem", RealCalibrationModel.round(sign * base.advantage, 3));
+            out.put("itens", items);
+            return out;
+        } finally {
+            pool.shutdownNow();
+        }
+    }
+
+    private static void log(ImportedMatchService.Job j, String line) {
+        if (j != null) {
+            j.log.add(line);
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> read(Object json) {
+        if (json == null) {
+            return Map.of();
+        }
+        if (json instanceof Map) {
+            return (Map<String, Object>) json;
+        }
+        try {
+            return JSON.readValue(String.valueOf(json), new TypeReference<Map<String, Object>>() { });
+        } catch (IOException e) {
+            return Map.of();
+        }
+    }
+}

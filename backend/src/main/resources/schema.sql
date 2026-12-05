@@ -566,3 +566,11 @@ CREATE TABLE IF NOT EXISTS vitoria_modelo (
     acerto_arvores   REAL,
     resultado        TEXT NOT NULL                -- JSON: the whole report
 );
+
+-- Rodada 24, part 3: the simulation against the real matches (RealCalibrationService), one row per calibration.
+CREATE TABLE IF NOT EXISTS calibracao_real (
+    id        INTEGER PRIMARY KEY AUTOINCREMENT,
+    criado_em TEXT NOT NULL,
+    partidas  INTEGER,
+    resultado TEXT NOT NULL                       -- JSON: the comparison and every match's fight
+);

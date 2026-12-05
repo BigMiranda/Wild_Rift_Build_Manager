@@ -2006,4 +2006,12 @@ small.warn { color: var(--gold); }
 .win-table td.bad { color: #e07070; }
 .win-table tr.muted td { opacity: .55; }
 .win-out { border-left: 3px solid var(--gold); padding-left: 6px; }
+.calibration { margin-top: 16px; }
+.calibration .good { color: #70c080; }
+.calibration .bad { color: #e07070; }
+.calib-fights { list-style: none; padding-left: 0; }
+.calib-fights > li { margin: 4px 0; }
+.calib-players tr.calib-me td { background: rgba(240, 190, 60, .08); }
+.calib-impact { margin: 6px 0 10px; }
+.calib-table td.calib-classes { white-space: normal; min-width: 260px; }
 .real-gear { font-size: 10px; min-width: 260px; max-width: 360px; white-space: normal; }

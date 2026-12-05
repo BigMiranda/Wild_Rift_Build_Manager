@@ -240,6 +240,12 @@ Backend: Spring Boot 2.7 (web + jdbc), Java 11, package `com.ornnplanner`. **No 
   Part 2: `tools/analise/vitoria.py` (numpy only: L2 logistic + depth-2 boosted trees, leave-one-out accuracy, TreeSHAP,
   sign stability by bootstrap; result metrics are context, never features) run by `WinFactorsService` after each batch
   import, kept in table `vitoria_modelo`; screen `components/WinFactorsPanel.jsx`. `python -m unittest tools/analise/test_vitoria.py`.
+  Part 3: `partida.py` also reads each player's items / runes / spells (`medidas.equipamento`); `RealCalibrationService`
+  (+ pure `RealCalibrationModel`) fights every confirmed match as a 5 x 5 team fight with them (in-memory builds,
+  `holdItems`, level by the player's share of the match's XP) and compares each player's team share of damage dealt /
+  taken / healing with the Dados screen (Spearman, error, bias by class) and the winner; table `calibracao_real`,
+  `/api/partidas-importadas/calibracao` (+ `/impacto`: one player's items left out one by one); screen
+  `components/CalibrationPanel.jsx`.
 - `arena/calc/` — the build calculator: `BuildSearch` (beam over purchase orders, apart from how an order is measured), `GameTree` (maximin, fictitious play), `CalculatorService` (`api/CalculatorController`).
 - `arena/fight/ChampionProfiles` and `BuildArchetypes` (`api/ArchetypeController`) — the profile computed from a champion's sheet, and a
   build's archetype by the gold of its items' stats; rules in `classificacao_<patch>.yml`, never by name.

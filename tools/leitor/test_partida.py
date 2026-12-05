@@ -75,3 +75,50 @@ class LibraryTest(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class LoadoutTest(unittest.TestCase):
+    """The item, rune and spell reader (part 3) on screens drawn from the seed's own icons."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.libs = P.icon_library()
+
+    def paste(self, img, folder, name, box):
+        ic = Image.open(os.path.join(P.SEED, folder, name)).convert('RGB').resize((box[2] - box[0], box[3] - box[1]))
+        img.paste(ic, box[:2])
+
+    def test_items_in_their_slots_and_empty_slots_left_out(self):
+        manifest = json.load(open(os.path.join(P.SEED, 'icones', 'manifest.json'), encoding='utf-8'))
+        names = list(manifest)[10:13]
+        img = Image.new('RGB', (2756, 1268), (17, 20, 28))
+        y = P.SIDE_ROWS[1]
+        for k, n in enumerate(names):
+            x = P.ITEM_X['i'] + P.ITEM_STEP * k
+            self.paste(img, 'icones', manifest[n], (x, y - 20, x + P.ITEM_SIZE, y + 21))
+        out = P.read_items(img, self.libs)
+        self.assertEqual([r['nome'] for r in out['i2']], names)
+        self.assertEqual(out['a1'], [])
+
+    def test_runes_in_their_circles(self):
+        manifest = json.load(open(os.path.join(P.SEED, 'runas', 'manifest.json'), encoding='utf-8'))
+        names = [n for n, f in manifest.items() if 'cinza' not in f and not f.startswith('arvore')][:5]
+        img = Image.new('RGB', (2756, 1268), (17, 20, 28))
+        y = P.SIDE_ROWS[0]
+        for x, r, n in zip(P.RUNE_X['a'], P.RUNE_R, names):
+            self.paste(img, 'runas', manifest[n], (x - r, y - r, x + r, y + r))
+        out = P.read_runes(img, self.libs)
+        self.assertEqual([r and r['nome'] for r in out['a1']], names)
+
+    def test_spells_on_the_scoreboard(self):
+        names, _ = self.libs['feiticos']
+        import yaml
+        table = yaml.safe_load(open(os.path.join(P.SEED, 'feiticos_7_3g.yml'), encoding='utf-8'))
+        table = table.get('feiticos', table)
+        pick = names[:2]
+        img = Image.new('RGB', (2756, 1268), (17, 20, 28))
+        x, y = P.SPELL_X['i'], P.SPELL_Y[4]
+        for yy, n in zip((y, y + P.SPELL_GAP), pick):
+            self.paste(img, 'feiticos', table[n]['icone'], (x - 25, yy - 25, x + 25, yy + 25))
+        out = P.read_spells(img, self.libs)
+        self.assertEqual([s and s['nome'] for s in out['i5']], pick)

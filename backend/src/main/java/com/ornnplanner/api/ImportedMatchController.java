@@ -1,6 +1,7 @@
 package com.ornnplanner.api;
 
 import com.ornnplanner.arena.draft.ImportedMatchService;
+import com.ornnplanner.arena.draft.RealCalibrationService;
 import com.ornnplanner.arena.draft.WinFactorsService;
 import com.ornnplanner.publico.PublicMode;
 import org.springframework.context.annotation.Profile;
@@ -32,10 +33,49 @@ public class ImportedMatchController {
 
     private final ImportedMatchService matches;
     private final WinFactorsService winFactors;
+    private final RealCalibrationService calibration;
 
-    public ImportedMatchController(ImportedMatchService matches, WinFactorsService winFactors) {
+    public ImportedMatchController(ImportedMatchService matches, WinFactorsService winFactors, RealCalibrationService calibration) {
         this.matches = matches;
         this.winFactors = winFactors;
+        this.calibration = calibration;
+    }
+
+    /** Rodada 24, part 3: the last calibration of the simulation against the real matches. */
+    @GetMapping("/calibracao")
+    public Map<String, Object> calibration() {
+        try {
+            return calibration.latest();
+        } catch (Exception e) {
+            throw bad(e);
+        }
+    }
+
+    /** Fights every confirmed match again (a job, polled at /calibracao/tarefa/{id}). */
+    @PostMapping("/calibracao")
+    public ImportedMatchService.Job calibrate(@RequestBody(required = false) Map<String, Object> body) {
+        Object seeds = body == null ? null : body.get("sementes");
+        return calibration.start(seeds instanceof Number ? ((Number) seeds).intValue() : 3);
+    }
+
+    @GetMapping("/calibracao/tarefa/{id}")
+    public ImportedMatchService.Job calibrationJob(@PathVariable long id) {
+        ImportedMatchService.Job j = calibration.job(id);
+        if (j == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
+        return j;
+    }
+
+    /** Each item of one player of one real match: the same team fight without it. */
+    @PostMapping("/calibracao/impacto")
+    public Map<String, Object> itemImpact(@RequestBody Map<String, Object> body) {
+        try {
+            return calibration.impact(((Number) body.get("partida")).longValue(), String.valueOf(body.get("jogador")),
+                    body.get("sementes") instanceof Number ? ((Number) body.get("sementes")).intValue() : 3);
+        } catch (Exception e) {
+            throw bad(e);
+        }
     }
 
     /** Rodada 24, part 2: the last training of what weighs on the win (of a type and patch, or all), and its history. */

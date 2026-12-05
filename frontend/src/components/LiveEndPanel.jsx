@@ -4,6 +4,7 @@ import { t } from '../i18n.js';
 import { useTask } from '../tasks.js';
 import RealMatchEditor, { KEYS, when } from './RealMatchEditor.jsx';
 import WinFactorsPanel from './WinFactorsPanel.jsx';
+import CalibrationPanel from './CalibrationPanel.jsx';
 
 const fmt = (v) => (v == null ? '—' : Number(v).toLocaleString('pt-BR'));
 
@@ -296,6 +297,7 @@ export default function LiveEndPanel({ onOpenGame, startOpen = false }) {
           ))}
         </ul>
         <WinFactorsPanel tipo={filter.tipo} patch={filter.patch} version={trained} />
+        <CalibrationPanel />
       </details>
       {warning && <Warning onCancel={() => setWarning(false)} onGo={startCollect} />}
     </section>

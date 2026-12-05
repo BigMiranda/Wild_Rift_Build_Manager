@@ -176,7 +176,7 @@ Com poucas partidas a tela diz "parece pesar", nunca "decide".
   - o contexto e o histórico do acerto;
   - em cada partida aberta, "fora do seu normal": os números do próprio usuário a 1,5 desvio ou mais da média dele.
 
-## Parte 3 — A simulação contra o real ⏳
+## Parte 3 — A simulação contra o real ✅
 
 **Antes:** ler os itens, as runas e os feitiços de cada jogador (as telas `20-runa-*` e `30-item-*` já são coletadas;
 falta o leitor delas).
@@ -189,6 +189,54 @@ falta o leitor delas).
   e feitiço naquela partida; se não acompanha, a calibração mostra onde o simulador erra.
 
 Com dados reais sozinhos não dá para isolar um item: ele aparece em poucas partidas e sempre junto de outros.
+
+### Como ficou (04/12/2026)
+
+- **O leitor do equipamento** (`tools/leitor/partida.py`, junto do leitor da Parte 1):
+  - lê os itens das colunas laterais da tela `30-item-*`, as runas da `20-runa-*` (a fundamental e as quatro) e os
+    feitiços do placar, comparando com os ícones do seed;
+  - guarda tudo em `dados.json › equipamento` e na `medidas.equipamento` de cada jogador; "Reler as importadas" relê as
+    partidas que já estavam no banco;
+  - nas 59 partidas: 3 jogadores sem nenhum item lido e 1 runa duvidosa em 2.950;
+  - os testes desenham telas com os próprios ícones do seed e conferem o que volta.
+- **A calibração** (`RealCalibrationService`, a matemática em `RealCalibrationModel`):
+  - toda partida **confirmada** vira uma luta de equipe 5 contra 5 na Arena:
+    - cada jogador com os itens, as runas e os feitiços lidos, no minuto em que a partida acabou;
+    - o nível pela parte do jogador na EXP da partida;
+    - o cérebro automático;
+    - 3 sementes, que mudam só as posições;
+  - **ficam de fora, com o motivo:**
+    - partida com campeão em branco;
+    - campeão que a Arena não conhece: a luta o deixaria de fora sem avisar (hoje a Rek'Sai, que ainda não está no
+      catálogo do 7.3g);
+    - jogador marcado com build escondida ou trocada sem a build de verdade.
+
+    A build informada no formulário substitui a lida.
+  - **compara:**
+    - a parcela de cada jogador no próprio time (dano causado, dano sofrido, cura e escudo), simulada contra a da tela
+      de Dados: Spearman, erro médio em pontos e viés por classe. O viés do time inteiro é sempre zero, porque as
+      parcelas somam 100;
+    - o vencedor da luta (a vantagem de vida no fim) contra o resultado da partida, ao lado do acerto de chutar
+      sempre o resultado mais comum;
+  - **"acompanha" o real** com 8 partidas ou mais e Spearman de 0,5 ou mais na parcela de dano. Só então a troca de
+    um item por vez (`POST /calibracao/impacto`: a mesma luta sem cada item de um jogador) diz algo daquele item
+    naquela partida. Antes disso, a tela avisa que é do simulador;
+  - cada calibração fica na tabela `calibracao_real` (fora da exportação pública). O teste confere que a mesma luta
+    dá os mesmos números.
+- **Na tela** (Fim da partida, abaixo do que pesa na vitória):
+  - o resumo, a tabela por medida e as partidas de fora;
+  - cada luta com as parcelas simulada / real dos 10 e, embaixo, "Cada item de fora" para qualquer jogador.
+- **Ainda não rodou no banco de verdade:** nenhuma partida está confirmada. Numa cópia do banco, 12 partidas foram
+  confirmadas à força, com os campeões em branco preenchidos pela sugestão ou por um campeão qualquer (só para
+  exercitar):
+  - das 12, 9 lutaram (3 tinham a Rek'Sai);
+  - a luta apontou o vencedor em 78%; chutar acerta 67%;
+  - o Spearman ficou em 0,43 no dano causado, 0,62 no dano sofrido e 0,27 na cura e escudo;
+  - o erro médio ficou em 9, 6 e 15 pontos;
+  - na cura e escudo, o simulador dá parcela demais aos atiradores e lutadores, e de menos aos controladores e
+    tanques.
+
+  Com campeões em parte inventados esses números não valem como calibração; servem de ordem de grandeza.
 
 ## Ordem
 
