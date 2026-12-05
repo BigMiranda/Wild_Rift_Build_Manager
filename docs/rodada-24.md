@@ -283,6 +283,41 @@ dado se corrige clicando nele.
   - `POST /{id}/confirmar-campeoes`;
   - `PUT /{id}/resumo` {resultado, meu, patch, nota}.
 
+### Depois da revisão (05/12/2026)
+
+- **As barras de dano e sofrido por tipo:** a dica lida sobre a célula de Dados (Rodada 23, parte 4.c) traz, por
+  Campeão, o físico, o mágico e o verdadeiro. A barra soma os três de cada jogador, em laranja, roxo e branco; o que o
+  total de Dados tem além dos Campeões listados (torres, tropas, monstros, mais de 2%) fica cinza. O título da barra dá
+  os números e as porcentagens. Os 640 jogadores têm a dica; quando a célula de Dados não foi lida, a barra usa o total
+  da dica.
+- **A bota no último espaço:** o jogo sempre põe a bota no 6º espaço, comprada quando for; o leitor pula os espaços
+  vazios, então a bota de quem tinha 4 itens aparecia no 5º. Agora os 5 primeiros espaços têm os outros itens na
+  ordem lida e o 6º, a bota (a categoria Botas do catálogo, encantamentos incluídos). A correção do 6º espaço só lista
+  botas, e a dos outros, nunca. O lugar da bota não diz quando ela foi comprada: nada usa a ordem dos espaços hoje
+  (a calibração segura os itens como um conjunto), e nada deve tirar dela o momento da bota.
+- **XGBoost:** instalado com a permissão do usuário (`pip install --user xgboost`, que trouxe o scipy; o numpy ficou no
+  1.26.4, que o pandas da máquina pede). As árvores do modelo da vitória passam a ser o XGBoost pela API nativa (o
+  invólucro do scikit-learn pediria o scikit-learn): profundidade 2, 60 rodadas, eta 0,1, método exato e uma thread
+  (determinístico), SHAP pelo `pred_contribs`. Sem o XGBoost (outro computador), as árvores em numpy de antes. A tela
+  diz qual rodou. Nas 64 partidas, deixando uma de fora: XGBoost 83%, as árvores em numpy 86%, a logística 86%, chutar
+  58%; as mesmas métricas no topo, na mesma ordem (dano sofrido por minuto, dano sofrido por morte, cura e escudo,
+  dano a Campeões, participação).
+- **A luta que nunca acabava:** a primeira calibração com as 64 partidas confirmadas parou com `StackOverflowError` na
+  partida de 28/11 18:57. A Yuumi tinha Cajado Aquafluxo (dispara "ao curar ou proteger um aliado") e Eco Harmônico
+  (cura aliados pelo Poder de Habilidade). O delta de um efeito disparado é a ficha com ele ligado menos desligado, e os
+  40 de PdH da Corredeira subiam a cura do Eco: a Corredeira ganhava "cura 10 e cura em aliados 10" como se fossem
+  dela, curava um aliado e disparava a si mesma, sem recarga, para sempre. Correção na Arena: dentro dos efeitos "ao
+  curar aliado", o que eles dão a um aliado não os dispara de novo (`Arena.allyHelped`). Os testes de ouro não mudaram.
+  Teste: `RealCalibrationServiceTest.aSupportWhoseAllyHealsSetEachOtherOffStillFights` (estoura sem a correção).
+  Fica para depois: o delta de um efeito ainda leva a cura e o escudo que outros efeitos ganham com os status dele.
+- **A primeira calibração com as partidas confirmadas** (60 lutadas, 3 sementes; fora: 2 com "vendeu tudo" sem a build
+  de verdade, 2 com Rek'Sai, sem ficha na Arena):
+  - o vencedor: a luta acerta 73%, chutar o mais comum 58%;
+  - a parcela de cada jogador no time, Spearman: dano 0,41 (erro médio 9 pontos), sofrido 0,52 (5,8), cura e escudo
+    0,28 (14,6). A tela ainda diz "não acompanha" (o critério é dano ≥ 0,5), então as trocas de item não valem ainda;
+  - os vieses maiores: a cura e escudo dos Controladores sai 19 pontos abaixo do real (as curas e escudos de suporte da
+    Arena são fracos ou pouco usados), o dano dos Especialistas 7 abaixo.
+
 ## Ordem
 
 1. Parte 1 (importação em lote e o formulário);

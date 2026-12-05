@@ -110,6 +110,31 @@ class RealCalibrationServiceTest {
     }
 
     @Test
+    void aSupportWhoseAllyHealsSetEachOtherOffStillFights() throws Exception {
+        // a real match (28/11): Cajado Aquafluxo fires on helping an ally, and its AP raised Yuumi's other ally heals,
+        // read as its own; the fight overflowed the stack
+        long id = insert("capturas/coletadas/calibra-55555", "confirmada", true);
+        List<Map<String, String>> yuumi = List.of(Map.of("nome", "Foice da Névoa Negra"), Map.of("nome", "Turíbulo Ardente"),
+                Map.of("nome", "Eco Harmônico"), Map.of("nome", "Cajado Aquafluxo"), Map.of("nome", "Bênção de Mikael"), Map.of("nome", "Lucidez Escarlate"));
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("geral", Map.of("Dano causado", Map.of("valor", 5000.0), "Total de dano sofrido", Map.of("valor", 9000.0),
+                "Total de cura e Escudo", Map.of("valor", 15000.0)));
+        m.put("exp", Map.of("EXP total", Map.of("valor", 100000.0)));
+        m.put("equipamento", Map.of("itens", yuumi, "runas", List.of(Map.of("nome", "Aery"), Map.of("nome", "Faixa de Fluxo de Mana"),
+                Map.of("nome", "Transcendência"), Map.of("nome", "Chamuscar"), Map.of("nome", "Revitalizar")), "feiticos", List.of(Map.of("nome", "Curar"), Map.of("nome", "Flash"))));
+        jdbc.update("UPDATE partida_importada_jogador SET campeao = 'Yuumi', medidas = ? WHERE partida_id = ? AND lado = 'a' AND n = 5",
+                JSON.writeValueAsString(m), id);
+        RealCalibrationService.Ready r = calibration.match(id);
+        assertNull(r.skip);
+        java.util.concurrent.ExecutorService pool = java.util.concurrent.Executors.newFixedThreadPool(2);
+        try {
+            assertNotNull(calibration.fight(r, 1, null, null, pool));
+        } finally {
+            pool.shutdownNow();
+        }
+    }
+
+    @Test
     @SuppressWarnings("unchecked")
     void theUsersCorrectionsReplaceAKindOfTheLoadoutRead() {
         Map<String, Object> read = Map.of("itens", List.of(Map.of("nome", "Coração de Aço")), "runas", List.of(Map.of("nome", "Brutal")),

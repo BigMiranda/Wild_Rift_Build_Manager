@@ -6361,8 +6361,22 @@ public class Arena {
         }
     }
 
+    /** Inside the "healed or shielded an ally" triggers: what they give an ally does not set them off again. */
+    private boolean helpingAllies;
+
     private void allyHelped(U u) {
-        fireAll(u, "ao_curar_aliado", null);
+        // an "on helping an ally" effect that itself heals or shields an ally (with no cooldown) would fire itself forever
+        // (Cajado Aquafluxo's AP raised the support's other ally heals, and that rise was read as its own: a real match's
+        // fight overflowed the stack)
+        if (helpingAllies) {
+            return;
+        }
+        helpingAllies = true;
+        try {
+            fireAll(u, "ao_curar_aliado", null);
+        } finally {
+            helpingAllies = false;
+        }
     }
 
     /** A champion died: its killer and whoever hit it in the last 3s get their kill triggers. */

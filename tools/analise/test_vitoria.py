@@ -52,6 +52,26 @@ class ModelsTest(unittest.TestCase):
         logit = np.log(V.boost_predict(model, X[:5]) / (1 - V.boost_predict(model, X[:5])))
         np.testing.assert_allclose(expected + phi.sum(axis=1), logit, atol=1e-6)
 
+    @unittest.skipIf(V.xgboost is None, 'xgboost is not installed')
+    def test_xgboost_and_the_numpy_trees_find_the_same_metric(self):
+        for use in (True, False):
+            out = V.train(synthetic(), bootstraps=5, use_xgboost=use)
+            self.assertEqual(out['modelos']['arvores']['motor'].split()[0], 'xgboost' if use else 'numpy')
+            top = max(out['importancia'], key=lambda r: r['shap_arvores'])
+            self.assertEqual(top['chave'], 'ouro_10')
+            self.assertGreater(out['modelos']['arvores']['acerto'], out['modelos']['base']['acerto'])
+
+    @unittest.skipIf(V.xgboost is None, 'xgboost is not installed')
+    def test_xgboost_shap_adds_up_to_the_prediction_and_repeats(self):
+        rng = np.random.default_rng(1)
+        X = rng.normal(size=(40, 4))
+        y = (X[:, 0] + 0.5 * X[:, 1] > 0).astype(float)
+        model = V.xgb_fit(X, y)
+        p = V.xgb_predict(model, X[:5])
+        bias = model.predict(V.xgboost.DMatrix(X[:5]), pred_contribs=True)[:, -1]
+        np.testing.assert_allclose(bias + V.xgb_shap(model, X[:5]).sum(axis=1), np.log(p / (1 - p)), atol=1e-4)
+        np.testing.assert_array_equal(p, V.xgb_predict(V.xgb_fit(X, y), X[:5]))
+
     def test_few_matches_do_not_train(self):
         out = V.train(synthetic(n=5))
         self.assertIn('aviso', out)

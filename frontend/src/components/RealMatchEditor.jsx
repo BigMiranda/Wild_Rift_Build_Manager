@@ -31,12 +31,28 @@ export function loadCatalogs() {
         items: names,
         itens: names,   // the slots' kind names (itens / runas / feiticos)
         itemId: Object.fromEntries(items.map((i) => [i.name, i.id])),
+        boots: new Set(items.filter((i) => (i.category ?? '').includes('Botas')).map((i) => i.name)),
         runas: [...new Set([...(runes.keystones ?? []), ...(runes.runes ?? [])].map((r) => r.name))].sort(),
         feiticos: (runes.spells ?? []).map((s) => s.name).sort(),
       };
     }).catch((e) => { catalogs = null; throw e; });
   }
   return catalogs;
+}
+
+/**
+ * The six item slots as the game shows them: the boots always in the last one (whenever they were bought, so their place
+ * says nothing about when), the other items in the first five in the order read. The reader leaves empty slots out.
+ */
+export const BOOT_SLOT = 5;
+export function itemSlots(list, nameOf, boots) {
+  const isBoot = (e) => !!boots?.has(nameOf(e));
+  const rest = list.filter((e) => e != null && nameOf(e) && !isBoot(e));
+  const boot = list.find((e) => e != null && isBoot(e));
+  const out = rest.slice(0, BOOT_SLOT);
+  while (out.length < BOOT_SLOT) out.push(null);
+  out.push(boot ?? rest[BOOT_SLOT] ?? null);
+  return out;
 }
 
 /** "a1 · Ornn" */
@@ -75,25 +91,27 @@ function Slots({ kind, slots, cat, open, onOpen, sizes }) {
 /** The correction of one slot: the name read, a search of the kind's catalog, empty, back to the reading. */
 function SlotEditor({ kind, slot, slots, cat, onApply, onReset, onClose, fixed }) {
   const [value, setValue] = useState(slots[slot]?.name ?? '');
-  const list = cat?.[kind] ?? [];
+  // items: the last slot takes only boots, the other five never
+  const list = kind !== 'itens' ? cat?.[kind] ?? [] : (cat?.items ?? []).filter((n) => (slot === BOOT_SLOT) === !!cat?.boots.has(n));
   const read = slots[slot]?.read;
   const apply = (name) => {
     const names = slots.map((s) => s.name ?? null);
     while (names.length <= slot) names.push(null);
     names[slot] = name || null;
-    onApply(kind === 'itens' ? names.filter(Boolean) : names);
+    onApply(names);
   };
   return (
     <div className="real-strip">
       <span className="muted">{t(`real.sb.slot.${kind}`, { n: slot + 1 })}:</span>
       {read ? <> <GearIcon kind={kind} name={read.nome} size={22} cat={cat} /> {t('real.sb.read', { name: read.nome, d: read.distancia })}</> : <span className="muted"> {t('real.sb.readNone')}</span>}
-      <datalist id={`real-${kind}-list`}>{list.map((n) => <option key={n} value={n} />)}</datalist>
-      <input list={`real-${kind}-list`} value={value} autoFocus placeholder={t('real.sb.search')}
+      <datalist id={`real-${kind}-list-${slot}`}>{list.map((n) => <option key={n} value={n} />)}</datalist>
+      <input list={`real-${kind}-list-${slot}`} value={value} autoFocus placeholder={t('real.sb.search')}
         onChange={(e) => setValue(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && list.includes(value) && apply(value)} />
       <button type="button" className="primary" disabled={!list.includes(value)} onClick={() => apply(value)}>{t('real.sb.swap')}</button>
       <button type="button" onClick={() => apply(null)}>{t(kind === 'itens' ? 'real.sb.empty' : 'real.sb.unknown')}</button>
       {fixed && <button type="button" className="link" onClick={onReset}>{t('real.sb.backToRead')}</button>}
       <button type="button" className="link" onClick={onClose}>✕</button>
+      {kind === 'itens' && slot === BOOT_SLOT && <small className="muted real-strip-help">{t('real.sb.bootSlot')}</small>}
     </div>
   );
 }
@@ -272,12 +290,32 @@ function MatchForm({ id, form, champs, cat, onSaved }) {
 }
 
 // the bars of each player: the Dados screen's general view
+/** The tooltip's total over the champions it lists (when the Dados cell itself was not read). */
+const tipTotal = (x, view) => {
+  const lines = x.dicas?.geral?.[view]?.linhas;
+  return lines?.length ? lines.reduce((n, l) => n + (l.valor ?? 0), 0) : undefined;
+};
 const BARS = [
-  { key: 'dano', label: 'real.sb.dealt', get: (x) => x.geral?.['Dano causado']?.valor },
-  { key: 'sofrido', label: 'real.sb.taken', get: (x) => x.geral?.['Total de dano sofrido']?.valor },
+  { key: 'dano', label: 'real.sb.dealt', get: (x) => x.geral?.['Dano causado']?.valor ?? tipTotal(x, 'Dano causado'), tip: 'Dano causado' },
+  { key: 'sofrido', label: 'real.sb.taken', get: (x) => x.geral?.['Total de dano sofrido']?.valor ?? tipTotal(x, 'Total de dano sofrido'), tip: 'Total de dano sofrido' },
   { key: 'cura', label: 'real.sb.healed', get: (x) => x.geral?.['Total de cura e Escudo']?.valor },
   { key: 'ouro', label: 'real.sb.gold', get: (x) => x.geral?.['Total de ouro']?.valor },
 ];
+const DAMAGE_TYPES = ['fisico', 'magico', 'verdadeiro'];
+
+/**
+ * The bar's split by damage type, from the tooltip read over the Dados cell (Rodada 23, part 4.c): the champions it lists,
+ * each with its physical / magic / true lengths. What the Dados total has beyond them (towers, minions, monsters) is "rest".
+ */
+const typesOf = (x, b, total) => {
+  const lines = b.tip && x.dicas?.geral?.[b.tip]?.linhas;
+  if (!lines?.length || total == null) return null;
+  const sum = Object.fromEntries(DAMAGE_TYPES.map((k) => [k, lines.reduce((n, l) => n + (l.dano?.[k] ?? 0), 0)]));
+  const typed = DAMAGE_TYPES.reduce((n, k) => n + sum[k], 0);
+  if (!typed) return null;
+  const rest = total - typed;
+  return { ...sum, resto: rest > 0.02 * total ? rest : 0 };
+};
 
 /**
  * Rodada 24 (review): an imported match as the game's end screen: the result, the two teams side by side, each player
@@ -331,8 +369,12 @@ export default function RealMatchEditor({ id, onClose, onSaved, games = [] }) {
 
   /** A player's slots of a kind: the correction if any, else the reading (with its doubts). */
   const slotsOf = (k, kind) => {
-    const read = players[k]?.x.equipamento?.[kind] ?? [];
-    const fix = form.correcoes?.[k]?.[kind];
+    let read = players[k]?.x.equipamento?.[kind] ?? [];
+    let fix = form.correcoes?.[k]?.[kind];
+    if (kind === 'itens') {
+      read = itemSlots(read, (e) => e?.nome, cat?.boots);
+      fix = fix && itemSlots(fix, (n) => n, cat?.boots);
+    }
     const n = SLOTS[kind];
     const out = [];
     for (let i = 0; i < n; i++) {
@@ -396,10 +438,18 @@ export default function RealMatchEditor({ id, onClose, onSaved, games = [] }) {
         <div className="real-bars">
           {BARS.map((b) => {
             const v = b.get(p.x);
+            const split = typesOf(p.x, b, v);
+            const parts = split ? [...DAMAGE_TYPES, 'resto'].filter((k) => split[k] > 0) : [];
+            const lines = parts.map((k) => `${t(`real.sb.dmg.${k}`)}: ${num(split[k])} (${Math.round((100 * split[k]) / v)}%)`);
+            const title = [`${t(b.label)}: ${num(v)}`, ...lines].join('\n');
             return (
-              <div key={b.key} className={`real-bar ${b.key}`} title={`${t(b.label)}: ${num(v)}`}>
+              <div key={b.key} className={`real-bar ${b.key}`} title={title}>
                 <span className="real-bar-label">{t(b.label)}</span>
-                <span className="real-bar-track"><span style={{ width: `${v == null ? 0 : (100 * v) / max[b.key]}%` }} /></span>
+                <span className="real-bar-track">
+                  {split
+                    ? parts.map((k) => <span key={k} className={`dmg-${k}`} style={{ width: `${(100 * split[k]) / max[b.key]}%` }} />)
+                    : <span style={{ width: `${v == null ? 0 : (100 * v) / max[b.key]}%` }} />}
+                </span>
                 <span className="real-bar-value">{short(v)}</span>
               </div>
             );
@@ -458,6 +508,9 @@ export default function RealMatchEditor({ id, onClose, onSaved, games = [] }) {
         </div>
       </div>
       <p className="muted small">{t('real.sb.help')}</p>
+      <div className="real-dmg-legend">
+        {[...DAMAGE_TYPES, 'resto'].map((k) => <span key={k} title={t(`real.sb.dmg.${k}`)}><i className={`dmg-${k}`} />{t(k === 'resto' ? 'real.sb.dmg.restoShort' : `real.sb.dmg.${k}`)}</span>)}
+      </div>
       {error && <div className="error">{error}</div>}
       <div className="real-teams">
         <div className="real-team ally">

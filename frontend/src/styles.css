@@ -2069,7 +2069,15 @@ small.warn { color: var(--gold); }
 .real-bars { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px 10px; margin-top: 4px; }
 .real-bar { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 4px; font-size: 10px; color: var(--muted); }
 .real-bar-track { height: 5px; background: rgba(255, 255, 255, .06); border-radius: 3px; overflow: hidden; }
-.real-bar-track > span { display: block; height: 100%; border-radius: 3px; }
+.real-bar-track { display: flex; }
+.real-bar-track > span { display: block; height: 100%; border-radius: 3px; flex: none; }
+.real-bar-track > span[class^="dmg-"] { border-radius: 0; }
+.real-bars .real-bar .real-bar-track > span.dmg-fisico, .real-dmg-legend i.dmg-fisico { background: #f08c3c; }
+.real-bars .real-bar .real-bar-track > span.dmg-magico, .real-dmg-legend i.dmg-magico { background: #a07af0; }
+.real-bars .real-bar .real-bar-track > span.dmg-verdadeiro, .real-dmg-legend i.dmg-verdadeiro { background: #e6e9ee; }
+.real-bars .real-bar .real-bar-track > span.dmg-resto, .real-dmg-legend i.dmg-resto { background: rgba(255, 255, 255, .22); }
+.real-dmg-legend { display: flex; gap: 10px; font-size: 10px; color: var(--muted); }
+.real-dmg-legend i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 3px; vertical-align: middle; }
 .real-bar.dano .real-bar-track > span { background: #d95926; }
 .real-bar.sofrido .real-bar-track > span { background: #8a9bb0; }
 .real-bar.cura .real-bar-track > span { background: #6fd486; }

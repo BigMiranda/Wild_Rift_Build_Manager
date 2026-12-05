@@ -237,7 +237,8 @@ Backend: Spring Boot 2.7 (web + jdbc), Java 11, package `com.ornnplanner`. **No 
   user's, `live_game_id`); saving again updates in place. The user's form is table `partida_anotacao` (JSON, never
   exported); `LiveGameModel.Game.real` marks a followed match real. Screen: `components/RealMatchEditor.jsx` inside
   `LiveEndPanel` ("Partidas reais"). `python -m unittest tools/leitor/test_partida.py`.
-  Part 2: `tools/analise/vitoria.py` (numpy only: L2 logistic + depth-2 boosted trees, leave-one-out accuracy, TreeSHAP,
+  Part 2: `tools/analise/vitoria.py` (L2 logistic in numpy + depth-2 boosted trees by XGBoost's native API, numpy trees when
+  it is missing; leave-one-out accuracy, TreeSHAP,
   sign stability by bootstrap; result metrics are context, never features) run by `WinFactorsService` after each batch
   import, kept in table `vitoria_modelo`; screen `components/WinFactorsPanel.jsx`. `python -m unittest tools/analise/test_vitoria.py`.
   Part 3: `partida.py` also reads each player's items / runes / spells (`medidas.equipamento`); `RealCalibrationService`
@@ -251,6 +252,8 @@ Backend: Spring Boot 2.7 (web + jdbc), Java 11, package `com.ornnplanner`. **No 
   as the game's end screen (`RealMatchEditor.jsx`: click a champion / icon to fix it, "build mudou?" per player); loadout
   fixes in the form's `correcoes` (the calibration reads them); the form saves by parts (`PUT /anotacao` merges keys).
   JSON for the reader goes through `@file` arguments (Windows drops a JSON's quotes on the command line).
+  The damage bars split by type from the tooltips (`medidas.dicas`); boots always in the 6th item slot (their place says
+  nothing about when they were bought).
 - `arena/calc/` — the build calculator: `BuildSearch` (beam over purchase orders, apart from how an order is measured), `GameTree` (maximin, fictitious play), `CalculatorService` (`api/CalculatorController`).
 - `arena/fight/ChampionProfiles` and `BuildArchetypes` (`api/ArchetypeController`) — the profile computed from a champion's sheet, and a
   build's archetype by the gold of its items' stats; rules in `classificacao_<patch>.yml`, never by name.

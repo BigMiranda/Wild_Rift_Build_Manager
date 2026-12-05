@@ -8,10 +8,11 @@ The metrics come in two groups:
   - resultado: the consequences of winning (total gold, kills, towers, damage to structures, dragons): shown as context,
     never modeled (they would "explain" the win by the win).
 
-Two models over the process metrics, both in numpy only (no XGBoost / scikit-learn on this machine, and nothing is
-installed): a regularized logistic regression and shallow boosted trees (depth 2, logistic loss, Newton leaves: the
-XGBoost recipe). Accuracy by leaving one match out, against always guessing the most common result. Importance by SHAP:
-exact Shapley values per tree (path-dependent, as TreeSHAP), and for the logistic model w * (x - mean). The sign's
+Two models over the process metrics: a regularized logistic regression (numpy) and shallow boosted trees (depth 2,
+logistic loss): XGBoost when it is installed (the user allowed it on 2026-12-05), else the same recipe in numpy (Newton
+leaves). Accuracy by leaving one match out, against always guessing the most common result. Importance by SHAP:
+XGBoost's own TreeSHAP (`pred_contribs`) or, in numpy, exact Shapley values per tree (path-dependent), and for the
+logistic model w * (x - mean). The sign's
 stability over bootstrap resamples is the uncertainty shown. With a few dozen matches this says "seems to weigh", never
 "decides".
 """
@@ -24,6 +25,11 @@ import sqlite3
 import sys
 
 import numpy as np
+
+try:
+    import xgboost
+except ImportError:   # another computer without it: the numpy trees
+    xgboost = None
 
 # (key, label, view, column, how): how = soma (team sum), media (team mean), pct (the cell's percent), por_min (sum per minute)
 PROCESS = [
@@ -313,6 +319,33 @@ def boost_shap(model, X):
     return out
 
 
+# shallow and slow on purpose (a few dozen matches); one thread and the exact method keep it deterministic. The native
+# API: XGBoost's scikit-learn wrapper would need scikit-learn too.
+XGB_PARAMS = {'objective': 'binary:logistic', 'max_depth': 2, 'eta': 0.1, 'min_child_weight': 1.0, 'lambda': 1.0,
+              'tree_method': 'exact', 'nthread': 1, 'seed': 0}
+XGB_ROUNDS = 60
+
+
+def xgb_fit(X, y):
+    return xgboost.train(XGB_PARAMS, xgboost.DMatrix(X, label=y), num_boost_round=XGB_ROUNDS)
+
+
+def xgb_predict(model, X):
+    return model.predict(xgboost.DMatrix(X))
+
+
+def xgb_shap(model, X):
+    """TreeSHAP in log-odds, one column per metric (XGBoost's last column, the bias, is left out)."""
+    return model.predict(xgboost.DMatrix(X), pred_contribs=True)[:, :-1]
+
+
+def trees_engine(use_xgboost=None):
+    """(name, fit, predict, shap) of the boosted trees: XGBoost when installed, else the numpy recipe."""
+    if (xgboost is not None) if use_xgboost is None else use_xgboost:
+        return 'xgboost ' + xgboost.__version__, xgb_fit, xgb_predict, xgb_shap
+    return 'numpy', boost_fit, boost_predict, boost_shap
+
+
 def loo(fit, predict, X, y):
     """Leaving one match out: the predicted chance of each match by a model that never saw it."""
     out = np.empty(len(y))
@@ -330,7 +363,7 @@ def scores(p, y):
 
 # ------------------------------------------------------------------ the report
 
-def train(matches, bootstraps=200, seed=7):
+def train(matches, bootstraps=200, seed=7, use_xgboost=None):
     labels = {k: lab for k, lab, *_ in PROCESS + RESULT}
     labels.update(dict(FORM))
     rows = [features(m) for m in matches]
@@ -366,13 +399,14 @@ def train(matches, bootstraps=200, seed=7):
     base = max(y.mean(), 1 - y.mean())
     out['modelos']['base'] = {'acerto': round(float(base), 3), 'descricao': 'sempre o resultado mais comum'}
     p_log = loo(lambda a, b: logistic_fit(a, b), logistic_predict, Z, y)
-    p_tree = loo(lambda a, b: boost_fit(a, b), boost_predict, Z, y)
+    engine, tree_fit, tree_predict, tree_shap = trees_engine(use_xgboost)
+    p_tree = loo(tree_fit, tree_predict, Z, y)
     out['modelos']['logistica'] = scores(p_log, y)
-    out['modelos']['arvores'] = scores(p_tree, y)
+    out['modelos']['arvores'] = {**scores(p_tree, y), 'motor': engine}
     # the full models, their SHAP and the sign's stability over resamples
     w = logistic_fit(Z, y)
-    tree = boost_fit(Z, y)
-    shap_tree = boost_shap(tree, Z)
+    tree = tree_fit(Z, y)
+    shap_tree = tree_shap(tree, Z)
     shap_log = Z * w[1:]
     rng = np.random.default_rng(seed)
     signs = np.zeros(len(keys))

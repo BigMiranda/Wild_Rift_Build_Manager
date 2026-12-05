@@ -57,7 +57,7 @@ export default function WinFactorsPanel({ tipo = '', patch = '', version = 0 }) 
         <>
           <p className="small">
             {t('win.base', { n: r.partidas, w: r.vitorias, l: r.partidas - r.vitorias })}{' '}
-            {t('win.accuracy', { log: pct(r.modelos.logistica?.acerto), tree: pct(r.modelos.arvores?.acerto), base: pct(r.modelos.base?.acerto) })}
+            {t('win.accuracy', { log: pct(r.modelos.logistica?.acerto), tree: pct(r.modelos.arvores?.acerto), base: pct(r.modelos.base?.acerto), engine: r.modelos.arvores?.motor ?? 'numpy' })}
           </p>
           <p className="muted small">{t('win.caveat')}</p>
           <table className="data small win-table">
