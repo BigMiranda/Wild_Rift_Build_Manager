@@ -310,6 +310,15 @@ dado se corrige clicando nele.
   curar aliado", o que eles dão a um aliado não os dispara de novo (`Arena.allyHelped`). Os testes de ouro não mudaram.
   Teste: `RealCalibrationServiceTest.aSupportWhoseAllyHealsSetEachOtherOffStillFights` (estoura sem a correção).
   Fica para depois: o delta de um efeito ainda leva a cura e o escudo que outros efeitos ganham com os status dele.
+- **O delta de um efeito só leva a cura e o escudo dele:** a causa da luta que nunca acabava. O delta continua sendo a
+  ficha com o efeito ligado menos desligado, mas a cura, a cura em aliados, os escudos (comum, mágico, físico, em
+  aliados) e a estase, que a Arena dá de uma vez a cada disparo, só ficam nele quando as linhas do próprio efeito são
+  desse tipo (as linhas condicionais do efeito do item, da runa ou do campeão, ou as linhas condicionais da passiva da
+  loja). O resto (PdH, Aceleração...) fica como antes. A Corredeira agora dá só +40 de PdH e +15 de Aceleração; a cura a
+  mais que esse PdH daria por outro efeito deixa de ser dada como uma cura da Corredeira a cada disparo
+  (`FighterBuilder.Triggered.own`, `FighterBuilder.ONE_SHOT`, que a Arena passou a usar). A trava de `Arena.allyHelped`
+  fica, por garantia. Os testes de ouro não mudaram. Teste: `TriggerOneShotDeltaTest` (sem a correção, a Corredeira
+  tem "Heal 10, Ally Heal 10").
 - **A primeira calibração com as partidas confirmadas** (60 lutadas, 3 sementes; fora: 2 com "vendeu tudo" sem a build
   de verdade, 2 com Rek'Sai, sem ficha na Arena):
   - o vencedor: a luta acerta 73%, chutar o mais comum 58%;

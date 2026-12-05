@@ -5819,8 +5819,7 @@ public class Arena {
     // ------------------------------------------------------------------ planner effects: triggers
 
     /** Effective stats of a trigger given at once (not stats while it is on). */
-    private static final Set<String> ONE_SHOT = Set.of("Shield", "Magic Shield", "Physical Shield", "Heal",
-            "Ally Shield", "Ally Heal", "Stasis");
+    private static final Set<String> ONE_SHOT = FighterBuilder.ONE_SHOT;
 
     /** A conditional effect of the build in the fight: when it fires, what it gives, what it did. */
     private final class T {

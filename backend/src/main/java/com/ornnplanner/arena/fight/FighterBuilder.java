@@ -121,6 +121,8 @@ public class FighterBuilder {
         /** Second of the fight at which it turns on, set by hand on the scenario (instead of its trigger). */
         public Double fixedAt;
         Long itemId;
+        /** Stat codes its own lines give: a one-shot kind (heal, shield, stasis) enters its delta only when listed. */
+        Set<String> own = new LinkedHashSet<>();
 
         /** Counts the whole fight as the build says: no trigger, it depends on the match (kills, stacks, mana). */
         public boolean followsBuild() {
@@ -203,7 +205,9 @@ public class FighterBuilder {
             MinutePoint p1 = planner.snapshot(variant(r.build, all, t, formsOff), r.items, r.level, r.minute, r.extra, r.edits);
             p1.total.forEach((stat, v) -> {
                 double d = Stats.remove(stat, v, p0.total.getOrDefault(stat, 0.0));   // the part that, combined, gives v
-                if (Math.abs(d) > 1e-9) {
+                // a heal or shield another effect gains from this one's stats (Eco Harmonico's ally heal from
+                // Corredeira's AP) is not this one's to give at each activation
+                if (Math.abs(d) > 1e-9 && (!ONE_SHOT.contains(stat) || t.own.contains(stat))) {
                     t.delta.put(stat, d);
                 }
             });
@@ -237,7 +241,7 @@ public class FighterBuilder {
                 }
                 String key = com.ornnplanner.seed.ItemEffectCatalog.key(name, e.name);
                 Boolean on = b.itemSetup == null ? null : b.itemSetup.conditional.get(key);
-                out.add(triggered(key, name, e.name, "item", on != null ? on : e.defaultOn, id));
+                out.add(triggered(key, name, e.name, "item", on != null ? on : e.defaultOn, id, e.conditionalStatCodes()));
             }
             Boolean purchase = null;
             for (BuildRepository.Step s : b.steps == null ? List.<BuildRepository.Step>of() : b.steps) {
@@ -249,7 +253,8 @@ public class FighterBuilder {
                 if (r.off(id, passive)) {
                     continue;
                 }
-                out.add(triggered(name + "|" + passive, name, passive, "loja", purchase == null || purchase, id));
+                out.add(triggered(name + "|" + passive, name, passive, "loja", purchase == null || purchase, id,
+                        shopPassiveStats(id, passive)));
             }
         }
         if (b.runePage != null) {
@@ -257,7 +262,7 @@ public class FighterBuilder {
                 com.ornnplanner.seed.RuneCatalog.Rune rune = runes.find(name).orElse(null);
                 if (rune != null && rune.hasConditional) {
                     boolean on = b.runePage.conditional == null || !Boolean.FALSE.equals(b.runePage.conditional.get(name));
-                    out.add(triggered(name, name, name, "runa", on, null));
+                    out.add(triggered(name, name, name, "runa", on, null, runes.conditionalStats(name)));
                 }
             }
         }
@@ -266,13 +271,19 @@ public class FighterBuilder {
                 continue;
             }
             Boolean on = b.championSetup == null ? null : b.championSetup.conditional.get(e.name);
-            out.add(triggered(e.name, e.name, e.name, "campeao", on != null ? on : e.defaultOn, null));
+            out.add(triggered(e.name, e.name, e.name, "campeao", on != null ? on : e.defaultOn, null, e.conditionalStatCodes()));
         }
         return out;
     }
 
-    private Triggered triggered(String key, String source, String effect, String kind, boolean buildOn, Long itemId) {
+    /** Effective stats a trigger gives at once (not stats while it is on); the arena reads them so. */
+    public static final Set<String> ONE_SHOT = Set.of("Shield", "Magic Shield", "Physical Shield", "Heal",
+            "Ally Shield", "Ally Heal", "Stasis");
+
+    private Triggered triggered(String key, String source, String effect, String kind, boolean buildOn, Long itemId,
+                                Set<String> own) {
         Triggered t = new Triggered();
+        t.own.addAll(own);
         t.key = key;
         t.source = source;
         t.effect = effect;
@@ -303,6 +314,22 @@ public class FighterBuilder {
     }
 
     private final Map<Long, List<String>> shopConditional = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** Stat codes of an item's conditional shop lines of one passive. */
+    private Set<String> shopPassiveStats(long id, String passive) {
+        Set<String> out = new LinkedHashSet<>();
+        for (PlannerService.ItemView v : planner.itemViews()) {
+            if (v.id != id) {
+                continue;
+            }
+            for (com.ornnplanner.engine.Model.StatLine l : v.stats) {
+                if (l.conditional && !l.switched && passive.equals(l.passive)) {
+                    out.add(l.type);
+                }
+            }
+        }
+        return out;
+    }
 
     /**
      * The build with the switches of its conditional effects set: the ones the fight decides off (or {@code onlyOn}

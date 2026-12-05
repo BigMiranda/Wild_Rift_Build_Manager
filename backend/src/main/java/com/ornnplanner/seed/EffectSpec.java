@@ -52,10 +52,17 @@ public final class EffectSpec {
         /** Lines in words ("+25/30/35/40% da Armadura total"). */
         public List<String> summary = new ArrayList<>();
         transient List<Map<String, Object>> lines = new ArrayList<>();
+        /** Stat codes its conditional lines give ("Heal", "Ability Power"...). */
+        transient java.util.Set<String> conditionalStats = new java.util.LinkedHashSet<>();
 
         /** The lines as in the seed file (tipo, valor, ratio, ref...), read-only. */
         public List<Map<String, Object>> rawLines() {
             return java.util.Collections.unmodifiableList(lines);
+        }
+
+        /** The stat codes its conditional lines give (what switching it on adds by itself), read-only. */
+        public java.util.Set<String> conditionalStatCodes() {
+            return java.util.Collections.unmodifiableSet(conditionalStats);
         }
     }
 
@@ -81,6 +88,9 @@ public final class EffectSpec {
             }
             f.lines.add(line);
             f.summary.add(describe(line));
+            if (Boolean.TRUE.equals(line.get("condicional"))) {
+                f.conditionalStats.add(stat(line.get("tipo")));
+            }
         }
         f.hasConditional = f.lines.stream().anyMatch(l -> Boolean.TRUE.equals(l.get("condicional")));
         Map<String, Object> o = (Map<String, Object>) e.get("opcao");

@@ -420,6 +420,24 @@ public class RuneCatalog {
         return r.rate.maxStacks == null ? total : Math.min(r.rate.maxStacks, total);
     }
 
+    /** The stat codes a rune's conditional lines give (its effects and its conditional stack rate). */
+    public java.util.Set<String> conditionalStats(String name) {
+        Rune r = byName.get(name);
+        java.util.Set<String> out = new java.util.LinkedHashSet<>();
+        if (r == null) {
+            return out;
+        }
+        for (Map<String, Object> e : r.effectsRaw) {
+            if (Boolean.TRUE.equals(e.get("condicional"))) {
+                out.add(code(str(e.get("tipo"))));
+            }
+        }
+        if (r.rate != null && r.rate.conditional && r.rate.stat != null) {
+            out.add(r.rate.stat);
+        }
+        return out;
+    }
+
     private String code(String shopName) {
         return statCodes.getOrDefault(shopName, shopName);
     }
