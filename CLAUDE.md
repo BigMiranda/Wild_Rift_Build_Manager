@@ -254,6 +254,8 @@ Backend: Spring Boot 2.7 (web + jdbc), Java 11, package `com.ornnplanner`. **No 
   JSON for the reader goes through `@file` arguments (Windows drops a JSON's quotes on the command line).
   The damage bars split by type from the tooltips (`medidas.dicas`); boots always in the 6th item slot (their place says
   nothing about when they were bought).
+  AIs trained on another computer come back by `tools/importar_ias_treinadas.py` (policies, validations, finished queue
+  rows, history; ids remapped; `docs/treino-em-outro-computador.md`; `python -m unittest tools/test_importar_ias_treinadas.py`).
 - `arena/calc/` — the build calculator: `BuildSearch` (beam over purchase orders, apart from how an order is measured), `GameTree` (maximin, fictitious play), `CalculatorService` (`api/CalculatorController`).
 - `arena/fight/ChampionProfiles` and `BuildArchetypes` (`api/ArchetypeController`) — the profile computed from a champion's sheet, and a
   build's archetype by the gold of its items' stats; rules in `classificacao_<patch>.yml`, never by name.
