@@ -108,4 +108,17 @@ class RealCalibrationServiceTest {
         Map<String, Object> impact = calibration.impact(ok, "a1", 1);
         assertEquals(2, ((List<Object>) impact.get("itens")).size());
     }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void theUsersCorrectionsReplaceAKindOfTheLoadoutRead() {
+        Map<String, Object> read = Map.of("itens", List.of(Map.of("nome", "Coração de Aço")), "runas", List.of(Map.of("nome", "Brutal")),
+                "feiticos", List.of(Map.of("nome", "Flash"), Map.of("nome", "Teleporte")));
+        assertEquals(read, RealCalibrationService.corrected(read, null));
+        Map<String, Object> fixed = RealCalibrationService.corrected(read, Map.of("itens", java.util.Arrays.asList("Égide de Fogo Solar", "", null),
+                "runas", java.util.Arrays.asList(null, "Brutal")));
+        assertEquals(List.of(Map.of("nome", "Égide de Fogo Solar")), fixed.get("itens"));
+        assertEquals(java.util.Arrays.asList(null, Map.of("nome", "Brutal")), fixed.get("runas"));
+        assertEquals(read.get("feiticos"), fixed.get("feiticos"));
+    }
 }

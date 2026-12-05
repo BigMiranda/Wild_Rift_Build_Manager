@@ -238,6 +238,51 @@ Com dados reais sozinhos não dá para isolar um item: ele aparece em poucas par
 
   Com campeões em parte inventados esses números não valem como calibração; servem de ordem de grandeza.
 
+## Revisão das partidas ✅ (depois da parte 3)
+
+O pedido: a tela de partidas estava ruim de revisar. Os campeões deviam ser confirmados numa tela à parte, onde uma
+confirmação vale para todas as ocorrências; a partida devia imitar o fim de partida do jogo, com os ícones; e cada
+dado se corrige clicando nele.
+
+- **Confirmar campeões** (botão ao lado de "Partidas reais", `components/ChampionGroups.jsx`):
+  - junta os retratos ainda não confirmados de todas as partidas em grupos do mesmo rosto (`partida.py grupos`). Os
+    retratos são recortes da mesma tela, então o mesmo campeão com a mesma skin fica a no máximo ~0,12 de distância e
+    dois campeões a pelo menos ~0,5 (medido em 120 jogadores confirmados); o corte do grupo é 0,25;
+  - cada grupo sugere o campeão de um retrato já confirmado (abaixo de 0,30), senão o que o leitor sugeriu para a
+    maioria; "Confirmar os N grupos iguais a um retrato confirmado" confirma esses de uma vez;
+  - um rosto que não é do grupo sai com um clique e fica para depois;
+  - no banco de hoje: 520 retratos pendentes viram 128 grupos (o maior com 23), 67 deles já com o nome vindo de um
+    retrato confirmado; o agrupamento leva ~2,4 s.
+- **A confirmação é por jogador** (schema v39: `partida_importada_jogador.confirmado`). A partida fica "confirmada"
+  quando os 10 estão confirmados; "a conferir" com os 10 preenchidos; senão "a confirmar". Reler as importadas mantém
+  quem foi confirmado. As partidas confirmadas antes ficam com os 10 confirmados.
+- **Os retratos não estavam sendo ensinados:** o Java passava os campeões em JSON na linha de comando, e o Windows
+  perde as aspas. Agora vão num arquivo (`@arquivo`), num só processo por confirmação (`ensinar-lote`), fora da
+  resposta (uma fila de uma linha só, porque cada execução grava o `indice.json`).
+- **A partida como o fim de partida do jogo** (`RealMatchEditor.jsx`):
+  - o resultado grande no topo (clique troca), o patch (o do calendário ou o escolhido), a partida acompanhada e a
+    nota, que se grava ao sair do campo;
+  - os dois times lado a lado, cada jogador com o retrato recortado, o campeão, os feitiços, a runa principal e as
+    quatro runas, os 6 itens e as barras de dano, sofrido, cura e escudo e ouro (da visão geral de Dados), mais abates
+    e participação;
+  - **clicar no campeão** abre as opções do retrato, a busca de qualquer campeão e "Sou eu". Um campeão não
+    confirmado aparece em amarelo com "?"; "Confirmar os N sugeridos" aceita a tela como está;
+  - **clicar num ícone** abre a correção: o que foi lido (com a distância), a busca, espaço vazio / não sei e voltar
+    ao lido. Borda laranja tracejada: o leitor só aceitou o ícone por estar à frente do segundo (vale conferir). As
+    correções ficam no formulário (`correcoes`), e a calibração as usa no lugar do lido;
+  - **"build mudou?"**, ao lado dos itens de cada um: vendeu tudo / trocou / alternava, com a build de verdade em
+    ícones;
+  - o formulário (oponente de rota, fase de rotas, impacto, momentos) fica embaixo, recolhido. O formulário agora é
+    gravado por partes (`PUT /anotacao` junta as chaves enviadas; `null` apaga uma), então o placar e o formulário
+    não se sobrescrevem.
+- **A lista** mostra o resultado em cor e os 10 campeões em ícones.
+- Novos endpoints:
+  - `GET /retratos/grupos`;
+  - `POST /retratos/confirmar` {campeao, membros};
+  - `PUT /{id}/jogador/{chave}`;
+  - `POST /{id}/confirmar-campeoes`;
+  - `PUT /{id}/resumo` {resultado, meu, patch, nota}.
+
 ## Ordem
 
 1. Parte 1 (importação em lote e o formulário);

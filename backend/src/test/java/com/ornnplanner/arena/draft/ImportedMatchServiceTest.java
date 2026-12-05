@@ -178,4 +178,80 @@ class ImportedMatchServiceTest {
         Map<String, Object> first = matches.folders().stream().filter(m -> String.valueOf(m.get("pasta")).endsWith(folders[0])).findFirst().orElseThrow();
         assertEquals(((Number) legendary.get(0).get("id")).longValue(), ((Number) first.get("importada")).longValue());
     }
+
+    /** Rodada 24 (review): champions confirmed per player across matches, the state from them, the header and the form's parts. */
+    @Test
+    @SuppressWarnings("unchecked")
+    void playersConfirmedAcrossMatchesMakeTheirMatchesConfirmed() throws Exception {
+        long[] ids = new long[2];
+        for (int i = 0; i < 2; i++) {
+            String f = "2026-12-05_10000" + i;
+            Path folder = root.resolve("capturas/coletadas/" + f);
+            Files.createDirectories(folder);
+            Files.writeString(folder.resolve("dados.json"), "{\"data_hora\": \"2026-12-05T1" + i + ":00\", \"dados\": {}, \"graficos\": {}}", StandardCharsets.UTF_8);
+            ImportedMatchService.Save s = new ImportedMatchService.Save();
+            s.pasta = "capturas/coletadas/" + f;
+            s.confirmar = false;
+            for (String k : ImportedMatchService.KEYS) {
+                s.campeoes.put(k, "Campeão " + k);
+            }
+            ids[i] = matches.save(s);
+            assertEquals("a_conferir", matches.match(ids[i]).get("estado"));
+        }
+        // the same portrait in both matches: one confirmation reaches both
+        matches.confirmPlayers("Ornn", List.of(Map.of("partida", ids[0], "jogador", "a1"), Map.of("partida", ids[1], "jogador", "i2")));
+        List<Map<String, Object>> players = (List<Map<String, Object>>) matches.match(ids[1]).get("jogadores");
+        Map<String, Object> i2 = players.stream().filter(p -> "i".equals(p.get("lado")) && ((Number) p.get("n")).intValue() == 2).findFirst().orElseThrow();
+        assertEquals("Ornn", i2.get("campeao"));
+        assertEquals(1, ((Number) i2.get("confirmado")).intValue());
+        assertEquals("a_conferir", matches.match(ids[1]).get("estado"));
+        assertEquals("confirmada", matches.confirmMatch(ids[0]));
+        // a reread keeps who was confirmed
+        ImportedMatchService.Save again = new ImportedMatchService.Save();
+        again.pasta = "capturas/coletadas/2026-12-05_100001";
+        again.confirmar = false;
+        again.confirmados = java.util.Set.of("i2");
+        for (String k : ImportedMatchService.KEYS) {
+            again.campeoes.put(k, "i2".equals(k) ? "Ornn" : "Campeão " + k);
+        }
+        matches.save(again);
+        long confirmed = ((List<Map<String, Object>>) matches.match(ids[1]).get("jogadores")).stream()
+                .filter(p -> p.get("confirmado") != null).count();
+        assertEquals(1, confirmed);
+
+        matches.updateSummary(ids[1], Map.of("resultado", "vitoria", "meu", "a4", "patch", "7.3f"));
+        Map<String, Object> m = matches.match(ids[1]);
+        assertEquals("vitoria", m.get("resultado"));
+        assertEquals(4, ((Number) m.get("meu_indice")).intValue());
+        assertEquals("7.3f", m.get("patch"));
+        java.util.HashMap<String, Object> back = new java.util.HashMap<>();
+        back.put("patch", "");
+        matches.updateSummary(ids[1], back);
+        assertEquals("7.3g", matches.match(ids[1]).get("patch"));   // back to the calendar's
+
+        // the scoreboard and the form save their own parts of the form
+        matches.saveAnnotation(ids[1], Map.of("builds", Map.of("i3", Map.of("caso", "vendeu_tudo"))));
+        matches.saveAnnotation(ids[1], Map.of("impacto", Map.of("a1", 2)));
+        Map<String, Object> form = matches.annotation(ids[1]);
+        assertTrue(form.containsKey("builds") && form.containsKey("impacto"));
+        java.util.HashMap<String, Object> drop = new java.util.HashMap<>();
+        drop.put("builds", null);
+        matches.saveAnnotation(ids[1], drop);
+        assertEquals(List.of("impacto"), List.copyOf(matches.annotation(ids[1]).keySet()));
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void theGroupsSuggestionComesFromTheConfirmedPortraitsFirst() {
+        Map<String, Object> member = Map.of("campeao", "Lux", "sugestao",
+                Map.of("opcoes", List.of(Map.of("campeao", "Lux", "distancia", 0.4, "fonte", "icone"), Map.of("campeao", "Ahri", "distancia", 0.7, "fonte", "icone"))));
+        Map<String, Object> g = ImportedMatchService.group(List.of(member, member), null, List.of());
+        assertEquals("Lux", g.get("campeao"));
+        assertEquals("leitor", g.get("fonte"));
+        g = ImportedMatchService.group(List.of(member), Map.of("campeao", "Seraphine", "distancia", 0.05),
+                List.of(Map.of("campeao", "Seraphine", "distancia", 0.05)));
+        assertEquals("Seraphine", g.get("campeao"));
+        assertEquals("confirmado", g.get("fonte"));
+        assertEquals("Seraphine", ((List<Map<String, Object>>) (List<?>) g.get("opcoes")).get(0).get("campeao"));
+    }
 }

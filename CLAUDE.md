@@ -246,6 +246,11 @@ Backend: Spring Boot 2.7 (web + jdbc), Java 11, package `com.ornnplanner`. **No 
   taken / healing with the Dados screen (Spearman, error, bias by class) and the winner; table `calibracao_real`,
   `/api/partidas-importadas/calibracao` (+ `/impacto`: one player's items left out one by one); screen
   `components/CalibrationPanel.jsx`.
+  Review: champions confirmed per player (schema v39 `partida_importada_jogador.confirmado`; a match is "confirmada" when
+  all ten are), in portrait groups across matches (`partida.py grupos`, `components/ChampionGroups.jsx`); the match shown
+  as the game's end screen (`RealMatchEditor.jsx`: click a champion / icon to fix it, "build mudou?" per player); loadout
+  fixes in the form's `correcoes` (the calibration reads them); the form saves by parts (`PUT /anotacao` merges keys).
+  JSON for the reader goes through `@file` arguments (Windows drops a JSON's quotes on the command line).
 - `arena/calc/` — the build calculator: `BuildSearch` (beam over purchase orders, apart from how an order is measured), `GameTree` (maximin, fictitious play), `CalculatorService` (`api/CalculatorController`).
 - `arena/fight/ChampionProfiles` and `BuildArchetypes` (`api/ArchetypeController`) — the profile computed from a champion's sheet, and a
   build's archetype by the gold of its items' stats; rules in `classificacao_<patch>.yml`, never by name.

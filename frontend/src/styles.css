@@ -2015,3 +2015,85 @@ small.warn { color: var(--gold); }
 .calib-impact { margin: 6px 0 10px; }
 .calib-table td.calib-classes { white-space: normal; min-width: 260px; }
 .real-gear { font-size: 10px; min-width: 260px; max-width: 360px; white-space: normal; }
+
+/* Rodada 24 (review): an imported match as the game's end screen, and the champions confirmed by portrait group */
+.real-board { padding: 10px; background: linear-gradient(180deg, rgba(19, 37, 58, .55), rgba(6, 13, 23, .2)); }
+.real-board-head { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.real-board-info { flex: 1; min-width: 260px; display: flex; flex-direction: column; gap: 4px; }
+.real-board-actions { display: flex; align-items: center; gap: 8px; }
+.real-result { font-size: 22px; font-weight: 700; letter-spacing: 2px; padding: 4px 16px; border-radius: 4px; border: 1px solid var(--border-strong);
+  background: var(--surface-2); cursor: pointer; }
+.real-result.vitoria { color: #7fb8ff; border-color: #3987e5; background: rgba(57, 135, 229, .12); }
+.real-result.derrota { color: #ff8f85; border-color: #c0504a; background: rgba(192, 80, 74, .12); }
+.real-result.none { color: var(--muted); border-style: dashed; }
+.real-note { min-width: 180px; flex: 1; }
+.field-inline { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); }
+.real-teams { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 10px; margin: 8px 0; }
+.real-team { display: flex; flex-direction: column; gap: 4px; }
+.real-team-head { font-weight: 600; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; padding: 3px 8px; border-radius: 3px;
+  background: var(--surface-2); color: var(--text-2); }
+.real-team-head.vitoria { background: rgba(57, 135, 229, .18); color: #9cc8ff; }
+.real-team-head.derrota { background: rgba(192, 80, 74, .18); color: #ffaaa3; }
+.real-player { position: relative; border: 1px solid var(--border); border-left: 4px solid transparent; border-radius: 4px; padding: 5px 8px;
+  background: rgba(12, 24, 38, .85); }
+.real-team.ally .real-player { border-left-color: rgba(57, 135, 229, .55); }
+.real-team.enemy .real-player { border-left-color: rgba(192, 80, 74, .55); }
+.real-player.me { border-left-color: #f0be3c; background: rgba(240, 190, 60, .07); }
+.real-player.editing { border-color: var(--gold); }
+.real-player-row { display: flex; gap: 8px; align-items: center; }
+.real-player-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.real-player-top { display: flex; align-items: baseline; gap: 8px; }
+.real-champ { background: none; border: none; padding: 0; color: var(--text); font-weight: 600; font-size: 14px; cursor: pointer; text-align: left; }
+.real-champ:hover { color: var(--gold-bright); text-decoration: underline; }
+.real-champ.guess { color: #e0d060; font-style: italic; text-decoration: underline dashed; }
+.real-champ.missing { color: #f0a050; }
+.real-q { display: inline-block; margin-left: 4px; font-size: 10px; font-style: normal; border: 1px solid currentColor; border-radius: 50%;
+  width: 14px; height: 14px; line-height: 12px; text-align: center; }
+.real-you { font-size: 10px; text-transform: uppercase; color: #1a1200; background: #f0be3c; border-radius: 3px; padding: 0 5px; }
+.real-kda { font-size: 11px; margin-left: auto; white-space: nowrap; }
+.real-player-gear { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.real-slots { display: inline-flex; align-items: center; gap: 2px; }
+.real-icon { background: none; border: 1px solid transparent; border-radius: 4px; padding: 1px; cursor: pointer; line-height: 0; }
+.real-icon:hover, .real-icon.open { border-color: var(--gold); }
+.real-icon.doubt { border-color: #f0a050; border-style: dashed; }
+.real-icon.fixed { border-color: #70c080; }
+.real-slot { display: inline-grid; place-items: center; border: 1px dashed var(--border-strong); border-radius: 4px; color: var(--muted); font-size: 11px;
+  background: rgba(255, 255, 255, .03); }
+.real-slots.runas .real-slot, .real-slots.runas .real-slot.unknown { border-radius: 50%; }
+.real-slot.unknown { border-style: solid; border-color: #f0a050; color: #f0a050; }
+.real-build-btn { font-size: 11px; padding: 1px 7px; border-radius: 10px; border: 1px dashed var(--border-strong); background: none; color: var(--muted);
+  cursor: pointer; margin-left: auto; }
+.real-build-btn:hover { color: var(--text); border-color: var(--gold); }
+.real-build-btn.on { border-style: solid; border-color: #f0a050; color: #f0a050; }
+.real-true-build { display: flex; align-items: center; gap: 3px; }
+.real-bars { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px 10px; margin-top: 4px; }
+.real-bar { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 4px; font-size: 10px; color: var(--muted); }
+.real-bar-track { height: 5px; background: rgba(255, 255, 255, .06); border-radius: 3px; overflow: hidden; }
+.real-bar-track > span { display: block; height: 100%; border-radius: 3px; }
+.real-bar.dano .real-bar-track > span { background: #d95926; }
+.real-bar.sofrido .real-bar-track > span { background: #8a9bb0; }
+.real-bar.cura .real-bar-track > span { background: #6fd486; }
+.real-bar.ouro .real-bar-track > span { background: var(--gold); }
+.real-bar-value { color: var(--text-2); font-variant-numeric: tabular-nums; }
+.real-strip { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 6px; padding: 6px; border-radius: 4px;
+  background: var(--surface-2); border: 1px solid var(--border-strong); font-size: 12px; }
+.real-strip input { min-width: 180px; }
+.real-strip-help { flex-basis: 100%; }
+.real-option { display: inline-flex; align-items: center; gap: 4px; }
+.real-option.on { border-color: var(--gold); }
+.real-list-result.vitoria { color: #7fb8ff; }
+.real-list-result.derrota { color: #ff8f85; }
+.real-list-team { display: inline-flex; align-items: center; gap: 1px; vertical-align: middle; }
+.real-list-team .champ-avatar { border-width: 1px; }
+.champ-groups { border: 1px solid var(--border-strong); border-radius: 6px; padding: 8px 10px; margin: 8px 0; }
+.champ-group-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 8px; }
+.champ-group { display: flex; flex-direction: column; gap: 6px; padding: 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); }
+.champ-group.known { border-color: rgba(111, 207, 151, .5); }
+.champ-group-faces { display: flex; flex-wrap: wrap; gap: 3px; align-items: center; }
+.champ-group-face { padding: 0; border: 2px solid transparent; border-radius: 50%; background: none; cursor: pointer; line-height: 0; }
+.champ-group-face img { border-radius: 50%; }
+.champ-group-face:hover { border-color: var(--gold); }
+.champ-group-face.out { opacity: .3; border-color: #c0504a; }
+.champ-group-pick { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.champ-group-pick input { flex: 1; min-width: 140px; }
+.champ-group-count { font-weight: 700; color: var(--gold-bright); margin-right: 4px; }

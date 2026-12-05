@@ -122,3 +122,38 @@ class LoadoutTest(unittest.TestCase):
             self.paste(img, 'feiticos', table[n]['icone'], (x - 25, yy - 25, x + 25, yy + 25))
         out = P.read_spells(img, self.libs)
         self.assertEqual([s and s['nome'] for s in out['i5']], pick)
+
+
+class GroupTest(unittest.TestCase):
+    """The review screen's groups: the same face in several matches is one group, and a confirmed one names it."""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        rng = np.random.default_rng(7)
+        self.faces = [rng.integers(0, 255, (P.CROP, P.CROP, 3)).astype(np.uint8) for _ in range(2)]
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def file(self, name, face, noise):
+        rng = np.random.default_rng(len(name))
+        a = np.clip(self.faces[face].astype(np.int16) + rng.integers(-noise, noise + 1, self.faces[face].shape), 0, 255).astype(np.uint8)
+        path = os.path.join(self.tmp, name + '.png')
+        Image.fromarray(a).save(path)
+        return path
+
+    def test_the_same_face_is_one_group_named_by_a_confirmed_one(self):
+        pending = [{'ref': '1/a1', 'arquivo': self.file('p1', 0, 6)}, {'ref': '2/i3', 'arquivo': self.file('p22', 1, 6)},
+                   {'ref': '3/a2', 'arquivo': self.file('p333', 0, 6)}]
+        confirmed = [{'campeao': 'Ornn', 'arquivo': self.file('c4444', 0, 6)}]
+        out = P.group(pending, confirmed)['grupos']
+        self.assertEqual([g['membros'] for g in out], [['1/a1', '3/a2'], ['2/i3']])
+        self.assertEqual(out[0]['sugestao']['campeao'], 'Ornn')
+        self.assertIsNone(out[1]['sugestao'])          # far from every confirmed portrait
+        self.assertEqual(out[1]['opcoes'][0]['campeao'], 'Ornn')
+
+    def test_a_json_argument_from_a_file(self):
+        path = os.path.join(self.tmp, 'x.json')
+        json.dump({'a1': "K'Sante"}, open(path, 'w', encoding='utf-8'))
+        self.assertEqual(P.json_arg('@' + path), {'a1': "K'Sante"})
+        self.assertEqual(P.json_arg('{"a1": "Ornn"}'), {'a1': 'Ornn'})

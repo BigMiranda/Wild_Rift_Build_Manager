@@ -19,7 +19,7 @@ import java.util.List;
 public class SchemaManager {
 
     private static final Logger log = LoggerFactory.getLogger(SchemaManager.class);
-    static final int VERSION = 38;
+    static final int VERSION = 39;
 
     private final JdbcTemplate jdbc;
     private final DataSource dataSource;
@@ -199,6 +199,13 @@ public class SchemaManager {
         }
         // v16 / v17 / v18 / v24 / v25: arena_combo, arena_dummy, arena_guideline, ai_result, meta_build and build_discovery are new tables, created by schema.sql
         new ResourceDatabasePopulator(new ClassPathResource("schema.sql")).execute(dataSource);
+        if (version < 39 && tableExists("partida_importada_jogador") && !columnExists("partida_importada_jogador", "confirmado")) {
+            // v39 (Rodada 24, review screen): the champion confirmed per player (the confirmation of a portrait group
+            // reaches every match it is in); the players of the matches confirmed before are confirmed
+            jdbc.execute("ALTER TABLE partida_importada_jogador ADD COLUMN confirmado INTEGER");
+            jdbc.execute("UPDATE partida_importada_jogador SET confirmado = 1 WHERE campeao IS NOT NULL AND partida_id IN "
+                    + "(SELECT id FROM partida_importada WHERE estado IS NULL OR estado = 'confirmada')");
+        }
         if (version < VERSION) {
             jdbc.execute("PRAGMA user_version = " + VERSION);
         }

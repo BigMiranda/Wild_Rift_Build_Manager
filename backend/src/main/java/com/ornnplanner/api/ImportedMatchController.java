@@ -183,6 +183,61 @@ public class ImportedMatchController {
         }
     }
 
+    /** Rodada 24 (review): the unconfirmed players in groups of the same portrait, across every match. */
+    @GetMapping("/retratos/grupos")
+    public Map<String, Object> portraitGroups() {
+        try {
+            return matches.portraitGroups();
+        } catch (Exception e) {
+            throw bad(e);
+        }
+    }
+
+    /** One champion for players of several matches: {campeao, membros: [{partida, jogador}]}. */
+    @PostMapping("/retratos/confirmar")
+    @SuppressWarnings("unchecked")
+    public Map<String, Object> confirmPortraits(@RequestBody Map<String, Object> body) {
+        try {
+            List<Map<String, Object>> members = (List<Map<String, Object>>) body.getOrDefault("membros", List.of());
+            return Map.of("partidas", matches.confirmPlayers((String) body.get("campeao"), members));
+        } catch (Exception e) {
+            throw bad(e);
+        }
+    }
+
+    /** One player's champion, from the scoreboard: {campeao}. */
+    @PutMapping("/{id}/jogador/{key}")
+    public Map<String, Object> setChampion(@PathVariable long id, @PathVariable String key, @RequestBody Map<String, Object> body) {
+        try {
+            matches.confirmPlayers((String) body.get("campeao"), List.of(Map.of("partida", id, "jogador", key)));
+            return matches.match(id);
+        } catch (Exception e) {
+            throw bad(e);
+        }
+    }
+
+    /** The match's filled champions confirmed as they are. */
+    @PostMapping("/{id}/confirmar-campeoes")
+    public Map<String, Object> confirmMatch(@PathVariable long id) {
+        try {
+            matches.confirmMatch(id);
+            return matches.match(id);
+        } catch (Exception e) {
+            throw bad(e);
+        }
+    }
+
+    /** The scoreboard's header: {resultado?, meu?, patch?, nota?} (only the keys sent change). */
+    @PutMapping("/{id}/resumo")
+    public Map<String, Object> summary(@PathVariable long id, @RequestBody Map<String, Object> body) {
+        try {
+            matches.updateSummary(id, body);
+            return matches.match(id);
+        } catch (Exception e) {
+            throw bad(e);
+        }
+    }
+
     @PutMapping("/{id}/vinculo")
     public void link(@PathVariable long id, @RequestBody Map<String, Object> body) {
         Object g = body.get("liveGameId");

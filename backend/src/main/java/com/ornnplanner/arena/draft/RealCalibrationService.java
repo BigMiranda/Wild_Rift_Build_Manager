@@ -148,6 +148,7 @@ public class RealCalibrationService {
         Map<String, Object> notes = read(jdbc.queryForList("SELECT dados FROM partida_anotacao WHERE partida_id = ?", String.class, r.id)
                 .stream().findFirst().orElse(null));
         Map<String, Object> builds = (Map<String, Object>) notes.getOrDefault("builds", Map.of());
+        Map<String, Object> fixes = (Map<String, Object>) notes.getOrDefault("correcoes", Map.of());
         RuneCatalog.CatalogDto cat = runes.catalog();
         double expSum = 0;
         int expN = 0;
@@ -183,7 +184,8 @@ public class RealCalibrationService {
                 expSum += ((Number) exp).doubleValue();
                 expN++;
             }
-            Map<String, Object> gear = (Map<String, Object>) measures.getOrDefault("equipamento", Map.of());
+            Map<String, Object> gear = corrected((Map<String, Object>) measures.getOrDefault("equipamento", Map.of()),
+                    (Map<String, Object>) fixes.get(p.key));
             List<String> names = new ArrayList<>();
             Map<String, Object> told = (Map<String, Object>) builds.get(p.key);
             if (told != null && told.get("caso") != null) {
@@ -239,6 +241,34 @@ public class RealCalibrationService {
             r.players.get(i).xpFactor = e == null || mean <= 0 ? 1 : Math.max(0.6, Math.min(1.5, e / mean));
         }
         return r;
+    }
+
+    /**
+     * The loadout read, with what the user corrected on the scoreboard (`correcoes` of the form: a kind's whole list
+     * replaces the read one; a blank name is an empty or unknown slot).
+     */
+    @SuppressWarnings("unchecked")
+    static Map<String, Object> corrected(Map<String, Object> read, Map<String, Object> fix) {
+        if (fix == null || fix.isEmpty()) {
+            return read;
+        }
+        Map<String, Object> out = new LinkedHashMap<>(read);
+        for (String kind : List.of("itens", "runas", "feiticos")) {
+            if (!(fix.get(kind) instanceof List)) {
+                continue;
+            }
+            List<Object> list = new ArrayList<>();
+            for (Object name : (List<Object>) fix.get(kind)) {
+                boolean blank = name == null || String.valueOf(name).isBlank();
+                if (!blank) {
+                    list.add(Map.of("nome", String.valueOf(name).trim()));
+                } else if (!"itens".equals(kind)) {
+                    list.add(null);   // a rune or spell slot keeps its place
+                }
+            }
+            out.put(kind, list);
+        }
+        return out;
     }
 
     /** The champion's name as the Arena knows it (null = no sheet: the fight would leave it out). */

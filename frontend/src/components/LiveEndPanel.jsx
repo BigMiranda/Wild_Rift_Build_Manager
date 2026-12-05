@@ -3,6 +3,8 @@ import { api } from '../api.js';
 import { t } from '../i18n.js';
 import { useTask } from '../tasks.js';
 import RealMatchEditor, { KEYS, when } from './RealMatchEditor.jsx';
+import ChampionGroups from './ChampionGroups.jsx';
+import { ChampionAvatar } from './ChampionAvatar.jsx';
 import WinFactorsPanel from './WinFactorsPanel.jsx';
 import CalibrationPanel from './CalibrationPanel.jsx';
 
@@ -89,6 +91,7 @@ export default function LiveEndPanel({ onOpenGame, startOpen = false }) {
   const [imported, setImported] = useState([]);
   const [filter, setFilter] = useState({ campeao: '', resultado: '', tipo: '', patch: '', estado: '' });
   const [editing, setEditing] = useState(null);
+  const [grouping, setGrouping] = useState(false);
   const [games, setGames] = useState([]);
   // bumped when a job ends (the batch import retrains): the win factors reload
   const [trained, setTrained] = useState(0);
@@ -256,7 +259,12 @@ export default function LiveEndPanel({ onOpenGame, startOpen = false }) {
         </details>
         {busy && <p className="muted">{t('end.reading')}</p>}
         {open && data && <Confirm folder={open} data={data} champions={champions} onSaved={() => { setOpen(null); setData(null); reload(); }} />}
-        <h4>{t('real.title')} <small className="muted">{t('real.count', { n: imported.length, p: pending })}</small></h4>
+        <div className="row">
+          <h4>{t('real.title')} <small className="muted">{t('real.count', { n: imported.length, p: pending })}</small></h4>
+          <button type="button" className={grouping ? '' : 'primary'} disabled={grouping} title={t('real.grp.openHelp')}
+            onClick={() => { setGrouping(true); setEditing(null); }}>{t('real.grp.open')}</button>
+        </div>
+        {grouping && <ChampionGroups onChanged={reload} onClose={() => setGrouping(false)} />}
         <div className="row small">
           <input list="end-champions" placeholder={t('end.champion')} value={filter.campeao} onChange={(e) => setFilter({ ...filter, campeao: e.target.value })} />
           <select value={filter.resultado} onChange={(e) => setFilter({ ...filter, resultado: e.target.value })}>
@@ -275,19 +283,24 @@ export default function LiveEndPanel({ onOpenGame, startOpen = false }) {
             {['a_confirmar', 'a_conferir', 'confirmada'].map((k) => <option key={k} value={k}>{t(`real.state.${k}`)}</option>)}
           </select>
         </div>
-        {editing && <RealMatchEditor id={editing} games={games} onClose={() => setEditing(null)} onSaved={reload} />}
+        {editing && !grouping && <RealMatchEditor id={editing} games={games} onClose={() => setEditing(null)} onSaved={reload} />}
         <ul className="small real-list">
           {shown.map((m) => (
             <li key={m.fonte === 'importada' ? `p${m.id}` : `g${m.live_game_id}`} className={m.fonte === 'importada' && m.id === editing ? 'active' : ''}>
-              <button className="link" onClick={() => (m.fonte === 'importada' ? setEditing(m.id) : onOpenGame?.(m.live_game_id))}>
+              <button className="link" onClick={() => (m.fonte === 'importada' ? (setEditing(m.id), setGrouping(false)) : onOpenGame?.(m.live_game_id))}>
                 {when(m.data_hora) ?? m.coletado_em?.slice(0, 16).replace('T', ' ') ?? m.nome}
               </button>
               {m.fonte === 'importada' ? (
                 <>
                   {' '}<span className={`real-state ${m.estado ?? 'confirmada'}`}>{t(`real.state.${m.estado ?? 'confirmada'}`)}</span>
                   {' '}<span className="muted">{m.tipo ? `${m.tipo} · ` : ''}{m.patch ? `${m.patch} · ` : ''}</span>
-                  {m.resultado ? t(`end.${m.resultado === 'vitoria' ? 'win' : 'loss'}`) : '—'}
-                  {m.meu_campeao ? ` · ${m.meu_campeao}` : ''} · <span className="muted">{m.aliados} × {m.inimigos}</span>
+                  <span className={`real-list-result ${m.resultado ?? ''}`}>{m.resultado ? t(`end.${m.resultado === 'vitoria' ? 'win' : 'loss'}`) : '—'}</span>
+                  {m.meu_campeao ? ` · ${m.meu_campeao}` : ''}{' '}
+                  <span className="real-list-team" title={`${m.aliados} × ${m.inimigos}`}>
+                    {String(m.aliados ?? '').split(', ').map((c, i) => <ChampionAvatar key={`a${i}`} name={c === '?' ? null : c} size={18} />)}
+                    <span className="muted"> × </span>
+                    {String(m.inimigos ?? '').split(', ').map((c, i) => <ChampionAvatar key={`i${i}`} name={c === '?' ? null : c} size={18} />)}
+                  </span>
                   {m.anotada ? ` · ${t('real.annotated')}` : ''}{m.live_game_id ? ` · ${t('real.linked')}` : ''}
                 </>
               ) : (

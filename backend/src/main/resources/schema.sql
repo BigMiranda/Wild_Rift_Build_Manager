@@ -542,6 +542,7 @@ CREATE TABLE IF NOT EXISTS partida_importada_jogador (
     n           INTEGER NOT NULL,                 -- 1..5, the order of the screens
     campeao     TEXT,
     medidas     TEXT,                             -- JSON: view -> column title -> {valor, pct}
+    confirmado  INTEGER,                          -- v39: 1 = the user confirmed the champion
     PRIMARY KEY (partida_id, lado, n)
 );
 

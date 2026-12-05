@@ -17,6 +17,10 @@
 
   python tools/leitor/partida.py lote <pasta> [<pasta> ...]     # one JSON line per folder: result, user, suggestions
   python tools/leitor/partida.py ensinar <pasta> '{"a1": "Ornn", ...}'   # the confirmed champions become references
+  python tools/leitor/partida.py ensinar-lote @pedido.json       # {pasta: {"a1": "Ornn", ...}, ...}: several folders at once
+  python tools/leitor/partida.py grupos @pedido.json             # the unconfirmed portraits in groups of the same face
+
+A JSON argument may come as `@arquivo` (the app passes them so: Windows' command line loses the quotes).
 """
 import argparse
 import json
@@ -59,6 +63,9 @@ SPELL_X = {'a': 754, 'i': 1882}
 SPELL_Y = (270, 440, 610, 780, 950)  # the first spell; the second 66 px below
 SPELL_GAP = 66
 ITEM_CUT, ITEM_FAR, ITEM_GAP = 0.55, 0.72, 0.10
+# the review screen's groups: crops of the same view, so the same champion and skin are at most ~0.12 apart and two
+# champions at least ~0.5 (measured on 120 confirmed players); a group is suggested from a confirmed portrait under REF_CUT
+GROUP_CUT = 0.25
 RUNE_CUT = 0.60
 SPELL_CUT = 0.60
 
@@ -375,6 +382,53 @@ def teach(folder, champions):
     return {'ensinadas': n, 'referencias': len(idx)}
 
 
+def group(pending, confirmed):
+    """The unconfirmed portraits [{ref, arquivo}] in groups of the same face (single link under GROUP_CUT), each with
+    the confirmed champion its portraits are closest to [{campeao, arquivo}]: {grupos: [{membros, sugestao, opcoes}]}."""
+    def faces(rows):
+        return np.stack([center(Image.open(r['arquivo']).convert('RGB')).ravel() for r in rows]) if rows else np.zeros((0, 768), np.float32)
+    P, C = faces(pending), faces(confirmed)
+    n = len(P)
+    parent = list(range(n))
+
+    def root(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+    for i in range(n):
+        d = np.mean(np.abs(P[i + 1:] - P[i]), axis=1)
+        for j in np.nonzero(d <= GROUP_CUT)[0]:
+            a, b = root(i), root(i + 1 + int(j))
+            if a != b:
+                parent[b] = a
+    groups = {}
+    for i in range(n):
+        groups.setdefault(root(i), []).append(i)
+    out = []
+    for members in groups.values():
+        best = {}
+        if len(C):
+            d = np.min(np.stack([np.mean(np.abs(C - P[i]), axis=1) for i in members]), axis=0)
+            for k, x in enumerate(d):
+                name = confirmed[k]['campeao']
+                best[name] = min(best.get(name, 9.0), float(x))
+        ranked = sorted(best.items(), key=lambda kv: kv[1])
+        sug = {'campeao': ranked[0][0], 'distancia': round(ranked[0][1], 3)} if ranked and ranked[0][1] <= REF_CUT else None
+        out.append({'membros': [pending[i]['ref'] for i in members], 'sugestao': sug,
+                    'opcoes': [{'campeao': c, 'distancia': round(x, 3)} for c, x in ranked[:3]]})
+    out.sort(key=lambda g: -len(g['membros']))
+    return {'grupos': out}
+
+
+def json_arg(text):
+    """A JSON argument, or `@file` holding it."""
+    if text.startswith('@'):
+        with open(text[1:], encoding='utf-8') as f:
+            return json.load(f)
+    return json.loads(text)
+
+
 def main():
     ap = argparse.ArgumentParser(description='Rodada 24: resultado, jogador e retratos de cada partida.')
     sub = ap.add_subparsers(dest='cmd', required=True)
@@ -382,10 +436,24 @@ def main():
     lo.add_argument('pastas', nargs='+')
     en = sub.add_parser('ensinar')
     en.add_argument('pasta')
-    en.add_argument('campeoes', help='JSON: {"a1": "Ornn", ...}')
+    en.add_argument('campeoes', help='JSON: {"a1": "Ornn", ...} or @file')
+    el = sub.add_parser('ensinar-lote')
+    el.add_argument('pedido', help='JSON {pasta: {"a1": "Ornn", ...}} or @file')
+    gr = sub.add_parser('grupos')
+    gr.add_argument('pedido', help='JSON {pendentes: [{ref, arquivo}], confirmados: [{campeao, arquivo}]} or @file')
     a = ap.parse_args()
     if a.cmd == 'ensinar':
-        print(json.dumps(teach(os.path.join(ROOT, a.pasta) if not os.path.isabs(a.pasta) else a.pasta, json.loads(a.campeoes)), ensure_ascii=False))
+        print(json.dumps(teach(os.path.join(ROOT, a.pasta) if not os.path.isabs(a.pasta) else a.pasta, json_arg(a.campeoes)), ensure_ascii=False))
+        return
+    if a.cmd == 'ensinar-lote':
+        n = 0
+        for pasta, champions in json_arg(a.pedido).items():
+            n += teach(os.path.join(ROOT, pasta) if not os.path.isabs(pasta) else pasta, champions)['ensinadas']
+        print(json.dumps({'ensinadas': n, 'referencias': len(load_index())}, ensure_ascii=False))
+        return
+    if a.cmd == 'grupos':
+        req = json_arg(a.pedido)
+        print(json.dumps(group(req.get('pendentes', []), req.get('confirmados', [])), ensure_ascii=False))
         return
     refs, icon_lib, libs = references(), icons(), icon_library()
     for p in a.pastas:
