@@ -175,13 +175,16 @@ class EffectReportTest {
         List<EffectModel.Job> jobs = new ArrayList<>();
         rep.tests.forEach(e -> jobs.add(job(e.key, null)));
         for (EffectModel.Sweep s : rep.sweeps) {
-            for (double v : s.stages) {
-                EffectModel.Job j = new EffectModel.Job();
-                j.tag = s.key;
-                j.stage = new EffectModel.Stage();
-                j.stage.dimension = s.key;
-                j.stage.value = v;
-                jobs.add(j);
+            for (Double y : s.stages2 != null ? s.stages2 : java.util.Collections.singletonList((Double) null)) {
+                for (double v : s.stages) {
+                    EffectModel.Job j = new EffectModel.Job();
+                    j.tag = s.key;
+                    j.stage = new EffectModel.Stage();
+                    j.stage.dimension = s.key;
+                    j.stage.value = v;
+                    j.stage.value2 = y;
+                    jobs.add(j);
+                }
             }
         }
         long t0 = System.nanoTime();
@@ -198,6 +201,16 @@ class EffectReportTest {
             }
         }
         for (EffectModel.Sweep s : rep.sweeps) {
+            if (s.stages2 != null) {
+                for (double y : s.stages2) {
+                    StringBuilder row = new StringBuilder();
+                    for (double v : s.stages) {
+                        row.append(String.format(Locale.ROOT, " %s→%.0f", fmt(v), o.get(k++).index));
+                    }
+                    line("- %s, %s %s:%s", s.name, s.axis2, fmt(y), row);
+                }
+                continue;
+            }
             StringBuilder sb = new StringBuilder();
             Double prev = null;
             String breakAt = "—";

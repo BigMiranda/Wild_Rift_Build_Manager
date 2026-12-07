@@ -67,7 +67,10 @@ public class EffectTestService {
 
     /** Dimensions of the complete report's sweeps (the stage value replaces that attribute of the reference attacker). */
     public static final List<String> DIMENSIONS = List.of("pen_pct", "pen_pct_fisica", "pen_pct_magica", "pen_fixa",
-            "critico", "dda", "pdh", "resistencias", "vida", "inimigos");
+            "critico", "dda", "pdh", "resistencias", "vida", "inimigos", "pen_grade_fisica", "pen_grade_magica");
+    /** The line sweeps of % and flat penetration, replaced in the complete report by the grids (flat x %). */
+    private static final List<String> OLD_PEN_SWEEPS = List.of("pen_pct", "pen_pct_fisica", "pen_pct_magica", "pen_fixa");
+    private static final List<String> PEN_GRIDS = List.of("pen_grade_fisica", "pen_grade_magica");
     /** The shares of the gold in pure stats tried for the per-item reading (c): Health, Armor, Magic Resist in thirds. */
     public static final List<Map<String, Double>> MIXES = mixes();
     public static final int MAX_ATTACKERS = 5;
@@ -163,6 +166,14 @@ public class EffectTestService {
                 s.name = String.valueOf(m.get("nome"));
                 for (Object st : (List<Object>) m.getOrDefault("estagios", List.of())) {
                     s.stages.add(num(st, 0));
+                }
+                if (m.get("estagios2") != null) {
+                    s.axis = String.valueOf(m.getOrDefault("eixo", ""));
+                    s.axis2 = String.valueOf(m.getOrDefault("eixo2", ""));
+                    s.stages2 = new ArrayList<>();
+                    for (Object st : (List<Object>) m.get("estagios2")) {
+                        s.stages2.add(num(st, 0));
+                    }
                 }
                 defaultSweeps.add(s);
             }
@@ -265,7 +276,31 @@ public class EffectTestService {
                 defaultSweeps.stream().filter(d -> d.key.equals(s.key)).findFirst().ifPresent(d -> s.stages = new ArrayList<>(d.stages));
             }
         }
+        migratePenGrids(r);
         return r;
+    }
+
+    /**
+     * A saved report with the old penetration line sweeps gets the grids (flat x %, one per resistance) in their place,
+     * where the first of them was (decision of 06/12/2026: the heat maps replace the penetration charts).
+     */
+    private void migratePenGrids(Report r) {
+        int at = -1;
+        for (int i = 0; i < r.sweeps.size(); i++) {
+            if (PEN_GRIDS.contains(r.sweeps.get(i).key)) {
+                return;
+            }
+            if (at < 0 && OLD_PEN_SWEEPS.contains(r.sweeps.get(i).key)) {
+                at = i;
+            }
+        }
+        if (at < 0) {
+            return;
+        }
+        r.sweeps.removeIf(s -> OLD_PEN_SWEEPS.contains(s.key));
+        List<Sweep> grids = new ArrayList<>();
+        defaultSweeps.stream().filter(d -> PEN_GRIDS.contains(d.key)).forEach(d -> grids.add(copy(d)));
+        r.sweeps.addAll(Math.min(at, r.sweeps.size()), grids);
     }
 
     public Report saveReport(String kind, Report r) {
@@ -1057,6 +1092,8 @@ public class EffectTestService {
         }
         Bot b = sweepAttacker().copy();
         double v = st.dimension.startsWith("pen_pct") ? Math.min(MAX_PEN_PCT, st.value) : st.value;
+        // the grids: value = flat penetration (x), value2 = % penetration (y), at most 75%
+        double pct2 = Math.max(0, Math.min(MAX_PEN_PCT, st.value2 == null ? 0 : st.value2));
         switch (st.dimension) {
             case "pen_pct":
                 b.stats.put("% Armor Penetration", v);
@@ -1071,6 +1108,14 @@ public class EffectTestService {
             case "pen_fixa":
                 b.stats.put("Armor Penetration", v);
                 b.stats.put("Magic Penetration", v);
+                break;
+            case "pen_grade_fisica":
+                b.stats.put("Armor Penetration", v);
+                b.stats.put("% Armor Penetration", pct2);
+                break;
+            case "pen_grade_magica":
+                b.stats.put("Magic Penetration", v);
+                b.stats.put("% Magic Penetration", pct2);
                 break;
             case "critico":
                 b.stats.put("% Critical Rate", v);
@@ -1094,7 +1139,8 @@ public class EffectTestService {
         Test t = new Test();
         t.duration = sweepDuration;
         t.key = "varredura:" + st.dimension;
-        t.name = b.name + " · " + st.dimension + " " + (v == Math.rint(v) ? String.valueOf((long) v) : String.valueOf(v));
+        t.name = b.name + " · " + st.dimension + " " + fmtStage(v)
+                + (st.dimension.startsWith("pen_grade") ? " · " + fmtStage(pct2) + "%" : "");
         t.group = "inimigos".equals(st.dimension) && v > 1 ? "equipe" : "1x1";
         int n = "inimigos".equals(st.dimension) ? (int) Math.max(1, Math.min(MAX_ATTACKERS, Math.round(v))) : 1;
         for (int k = 0; k < n; k++) {
@@ -1422,7 +1468,14 @@ public class EffectTestService {
         c.key = s.key;
         c.name = s.name;
         c.stages = new ArrayList<>(s.stages);
+        c.axis = s.axis;
+        c.axis2 = s.axis2;
+        c.stages2 = s.stages2 == null ? null : new ArrayList<>(s.stages2);
         return c;
+    }
+
+    private static String fmtStage(double v) {
+        return v == Math.rint(v) ? String.valueOf((long) v) : String.valueOf(v);
     }
 
     private static double num(Object o, double def) {

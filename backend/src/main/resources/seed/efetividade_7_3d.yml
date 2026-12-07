@@ -589,6 +589,9 @@ cenarios:
 # Varreduras do relatório Completo: cada estágio muda um atributo do atacante de referência e mantém os outros.
 # Os 5 estágios de cada dimensão são editáveis na tela (e voltam a estes com "Restaurar o padrão").
 # A penetração % vai no máximo a 75% (decisão do usuário em 31/10/2026): acima disso a varredura usa 75%.
+# A penetração fixa vai até 80 (06/12/2026: dá para juntar até 80 numa build; antes ia só a 40).
+# Grades (pen_grade_*): a penetração fixa (eixo x, `estagios`) com a % (eixo y, `estagios2`), cada par uma luta, de uma
+# resistência só; o relatório Completo as mostra como mapa de calor e elas substituem as linhas de penetração.
 varredura:
   duracao: 180
   atacante:
@@ -599,13 +602,17 @@ varredura:
   - {chave: pen_pct, nome: Penetração % física e mágica, estagios: [0, 10, 30, 50, 75]}
   - {chave: pen_pct_fisica, nome: Penetração % física, estagios: [0, 10, 30, 50, 75]}
   - {chave: pen_pct_magica, nome: Penetração % mágica, estagios: [0, 10, 30, 50, 75]}
-  - {chave: pen_fixa, nome: Penetração fixa / letalidade, estagios: [0, 10, 20, 30, 40]}
+  - {chave: pen_fixa, nome: Penetração fixa / letalidade, estagios: [0, 20, 40, 60, 80]}
   - {chave: critico, nome: Taxa de Crítico, estagios: [0, 25, 50, 75, 100]}
   - {chave: dda, nome: DdA, estagios: [0, 250, 500, 750, 1000]}
   - {chave: pdh, nome: PdH, estagios: [0, 500, 1000, 1500, 2000]}
   - {chave: resistencias, nome: Armadura e RM do atacante, estagios: [0, 500, 1000, 1500, 2000]}
   - {chave: vida, nome: Vida máx. do atacante, estagios: [0, 5000, 10000, 15000, 20000]}
   - {chave: inimigos, nome: Número de inimigos, estagios: [1, 2, 3, 4, 5]}
+  - {chave: pen_grade_fisica, nome: 'Penetração de Armadura: fixa × %', eixo: Letalidade (fixa), estagios: [0, 20, 40, 60, 80],
+     eixo2: Penetração % de Armadura, estagios2: [0, 10, 30, 50, 75]}
+  - {chave: pen_grade_magica, nome: 'Penetração Mágica: fixa × %', eixo: Penetração Mágica fixa, estagios: [0, 20, 40, 60, 80],
+     eixo2: Penetração Mágica %, estagios2: [0, 10, 30, 50, 75]}
 
 relatorios:
   basico:
@@ -638,7 +645,7 @@ relatorios:
     - {cenario: misto_vida_max, peso: 1}
     - {cenario: cinco_contra_um, peso: 1}
     - {cenario: luta_de_equipe, peso: 1}
-    varreduras: [pen_pct, pen_pct_fisica, pen_pct_magica, pen_fixa, critico, dda, pdh, resistencias, vida, inimigos]
+    varreduras: [pen_grade_fisica, pen_grade_magica, critico, dda, pdh, resistencias, vida, inimigos]
   suporte:
     nome: Suporte (Rodada 14)
     cenarios:

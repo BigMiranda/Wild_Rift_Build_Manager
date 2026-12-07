@@ -105,13 +105,23 @@ public final class EffectModel {
     public static class Stage {
         public String dimension;
         public double value;
+        /** A grid's second axis (the % penetration of a "pen_grade_*" sweep); null on a line sweep. */
+        public Double value2;
     }
 
-    /** A sweep of the complete report: one attribute of the reference attacker over 5 stages. */
+    /**
+     * A sweep of the complete report: one attribute of the reference attacker over 5 stages; or, with {@link #stages2},
+     * a grid (a heat map): every stage of {@link #stages} (x) with every stage of {@link #stages2} (y), the jobs row by
+     * row (y outer, x inner).
+     */
     public static class Sweep {
         public String key;
         public String name;
         public List<Double> stages = new ArrayList<>();
+        /** The grid's axes' names (x, y); null on a line sweep. */
+        public String axis;
+        public String axis2;
+        public List<Double> stages2;
     }
 
     /** One scenario of a report, with its weight. key: a preset key, or "u:&lt;id&gt;" for a scenario of the user. */

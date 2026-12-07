@@ -378,16 +378,20 @@ function ReportsEditor({ all, meta }) {
           <table className="data">
             <thead><tr><th>{t('efx.dimension')}</th>{[1, 2, 3, 4, 5].map((k) => <th key={k}>{t('efx.stage', { n: k })}</th>)}<th /></tr></thead>
             <tbody>
-              {(rep.sweeps ?? []).map((s, i) => (
-                <tr key={s.key}>
-                  <td>{s.name}</td>
-                  {s.stages.map((v, k) => (
-                    <td key={k}><input type="number" value={v} style={{ width: 70 }}
-                      onChange={(ev) => set({ sweeps: rep.sweeps.map((x, j) => (j === i ? { ...x, stages: x.stages.map((y, q) => (q === k ? Number(ev.target.value) : y)) } : x)) })} /></td>
-                  ))}
-                  <td><button className="icon" onClick={() => set({ sweeps: rep.sweeps.filter((_, j) => j !== i) })} aria-label={t('efx.remove')}>✕</button></td>
-                </tr>
-              ))}
+              {(rep.sweeps ?? []).flatMap((s, i) => {
+                // a grid (flat x % penetration) has two rows: its x stages, then its y stages
+                const axes = s.stages2 ? [['stages', s.axis], ['stages2', s.axis2]] : [['stages', null]];
+                return axes.map(([field, axis], a) => (
+                  <tr key={`${s.key}:${field}`}>
+                    <td>{a === 0 ? s.name : ''}{axis && <small className="muted"> {axis}</small>}</td>
+                    {s[field].map((v, k) => (
+                      <td key={k}><input type="number" value={v} style={{ width: 70 }}
+                        onChange={(ev) => set({ sweeps: rep.sweeps.map((x, j) => (j === i ? { ...x, [field]: x[field].map((y, q) => (q === k ? Number(ev.target.value) : y)) } : x)) })} /></td>
+                    ))}
+                    <td>{a === 0 && <button className="icon" onClick={() => set({ sweeps: rep.sweeps.filter((_, j) => j !== i) })} aria-label={t('efx.remove')}>✕</button>}</td>
+                  </tr>
+                ));
+              })}
             </tbody>
           </table>
           {unusedSweeps.length > 0 && (

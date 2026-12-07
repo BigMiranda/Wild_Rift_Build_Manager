@@ -42,12 +42,23 @@ export async function runJobs(base, jobs, { size = 6, onProgress, stop } = {}) {
   return out;
 }
 
-/** The jobs of a report: its scenarios (the build as it is), then each sweep's 5 stages (complete). */
+/** How many fights a sweep asks for: its stages, or (a grid, flat x % penetration) every pair of its two axes. */
+export const sweepSize = (s) => s.stages.length * (s.stages2?.length ?? 1);
+
+/**
+ * The jobs of a report: its scenarios (the build as it is), then each sweep's 5 stages (complete); a grid's pairs row by
+ * row (the y stage outer, the x stage inner), as EffectModel.Sweep says.
+ */
 export function reportJobs(report, withSweeps) {
   const jobs = report.tests.map((e) => ({ tag: `t:${e.key}`, testKey: e.key }));
   if (withSweeps) {
     for (const s of report.sweeps ?? []) {
-      s.stages.forEach((v, i) => jobs.push({ tag: `s:${s.key}:${i}`, stage: { dimension: s.key, value: Number(v) } }));
+      if (s.stages2) {
+        s.stages2.forEach((y, j) => s.stages.forEach((v, i) => jobs.push({
+          tag: `s:${s.key}:${j}:${i}`, stage: { dimension: s.key, value: Number(v), value2: Number(y) } })));
+      } else {
+        s.stages.forEach((v, i) => jobs.push({ tag: `s:${s.key}:${i}`, stage: { dimension: s.key, value: Number(v) } }));
+      }
     }
   }
   return jobs;

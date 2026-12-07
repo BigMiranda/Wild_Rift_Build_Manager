@@ -5,7 +5,7 @@ import { CartesianGrid, Line, LineChart, ReferenceDot, ResponsiveContainer, Tool
 import { api } from '../api.js';
 import { t } from '../i18n.js';
 import { SERIES_COLORS, mmss, n0, n1 } from '../format.js';
-import { READ_MODES, breakPoint, effectMeta, gain, indexText, overReference, reportJobs, runJobs, weakPoints, weightedGrade, weightedIndex } from '../effectiveness.js';
+import { READ_MODES, breakPoint, effectMeta, sweepSize, gain, indexText, overReference, reportJobs, runJobs, weakPoints, weightedGrade, weightedIndex } from '../effectiveness.js';
 import ItemIcon from './ItemIcon.jsx';
 import WholeDelta, { fightDelta } from './WholeDelta.jsx';
 import { archetypeLabel, archetypeTitle, useArchetypes } from '../archetypes.js';
@@ -234,7 +234,8 @@ export function SweepResult({ report, series: all }) {
     <div className="eff-sweeps">
       {(report.sweeps ?? []).map((s) => {
         const from = k;
-        k += s.stages.length;
+        k += sweepSize(s);
+        if (s.stages2) return <PenGrid key={s.key} sweep={s} from={from} series={series} />;
         const pts = s.stages.map((v, i) => {
           const p = { stage: Number(v) };
           series.forEach((b) => {
@@ -274,6 +275,65 @@ export function SweepResult({ report, series: all }) {
       })}
     </div>
     </>
+  );
+}
+
+/** A cell's color: red at the grid's lowest score, green at its highest. */
+const heat = (v, lo, hi) => {
+  const f = hi > lo ? (v - lo) / (hi - lo) : 1;
+  return `hsl(${Math.round(120 * f)} 55% 32%)`;
+};
+
+/**
+ * A grid sweep (flat x % penetration of one resistance) as a heat map: x = the flat stages, y = the % stages (the most
+ * at the top), each cell the build's score against the reference attacker with that pair. With several builds, a picker
+ * says whose map is shown; the colors span the lowest to the highest score of every build shown, so maps compare.
+ */
+function PenGrid({ sweep: s, from, series }) {
+  const [pick, setPick] = useState(null);
+  const shown = series.find((b) => b.key === pick) ?? series[0];
+  const val = (b, j, i) => {
+    const o = b.outcomes[from + j * s.stages.length + i];
+    return o?.index != null && Number.isFinite(o.index) ? o.index : null;
+  };
+  const all = series.flatMap((b) => s.stages2.flatMap((_, j) => s.stages.map((_, i) => val(b, j, i)))).filter((v) => v != null);
+  const lo = all.length ? Math.min(...all) : 0;
+  const hi = all.length ? Math.max(...all) : 0;
+  const rows = s.stages2.map((y, j) => ({ y, j })).reverse();
+  return (
+    <div className="eff-sweep eff-grid">
+      <h5>{s.name}</h5>
+      {series.length > 1 && (
+        <select value={shown?.key ?? ''} onChange={(e) => setPick(e.target.value)} aria-label={t('efx.grid.build')}>
+          {series.map((b) => <option key={b.key} value={b.key}>{b.name}</option>)}
+        </select>
+      )}
+      {shown && (
+        <table className="eff-heat">
+          <tbody>
+            {rows.map(({ y, j }) => (
+              <tr key={j}>
+                <th scope="row">{n0(y)}%</th>
+                {s.stages.map((x, i) => {
+                  const v = val(shown, j, i);
+                  return (
+                    <td key={i} style={v == null ? undefined : { background: heat(v, lo, hi) }}
+                      title={t('efx.grid.cell', { x: n0(x), y: n0(y), v: v == null ? '—' : n1(v), ax: s.axis, ay: s.axis2 })}>
+                      {v == null ? '—' : n0(v)}
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+            <tr>
+              <th />
+              {s.stages.map((x, i) => <th key={i} scope="col">{n0(x)}</th>)}
+            </tr>
+          </tbody>
+        </table>
+      )}
+      <small className="muted">{t('efx.grid.axes', { ax: s.axis, ay: s.axis2 })}</small>
+    </div>
   );
 }
 
