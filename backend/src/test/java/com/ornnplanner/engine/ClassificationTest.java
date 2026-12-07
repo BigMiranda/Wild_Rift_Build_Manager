@@ -70,7 +70,7 @@ class ClassificationTest {
     @Test
     void everyChampionHasItsClassesRolesAndLanes() {
         List<ChampionProfiles.Profile> all = profiles.all();
-        assertEquals(143, all.size());   // 7.3f: + Sylas
+        assertEquals(144, all.size());   // 7.3f: + Sylas; 7.3g: + Rek'Sai
         for (ChampionProfiles.Profile p : all) {
             assertFalse(p.classes.isEmpty(), p.name);
             assertTrue(CLASSES.containsAll(p.mainClasses), p.name + ": " + p.mainClasses);

@@ -6419,6 +6419,124 @@ campeoes:
           Dano base: [75, 150, 225]
           Redução de Velocidade: [50%, 60%, 70%]
           Dano: [30, 45, 60]
+  Rek'Sai:
+    titulo: A Escavadora do Vazio
+    classes: [Lutador/Mergulhador]
+    funcoes: [Lutador]
+    rotas: [Selva]
+    alcance_ataque: 175
+    fonte_classes: "wiki WR:Rek'Sai (Diver; a wiki diz rota Meio, ainda incompleta); rota e alcance do LoL de PC"
+    # Campeã nova (03/12/2026). Status medidos no Treino (prints do usuário, nível 1 e 15, sem itens). Sem
+    # velocidade_ataque: não está na tabela do 7.3 (multiplicador 0,625). Passiva e habilidades: prints da Coleção
+    # (03 e 05/12/2026): as da variação Emergida; as da Escavada (botão de troca) em forma_alternativa.
+    inabalavel_na_colecao: desconhecido
+    status:
+      recurso: Fúria
+      VdM: 340  # estimativa (a do LoL de PC): o Treino mostrou 548, perto da fonte
+      nv1: {DdA: 62, PdH: 0, Vida: 630, Armadura: 46, RM: 38, VdA: 0.80, AH: 0, RegVida: 7}
+      nv15: {DdA: 118, PdH: 0, Vida: 2422, Armadura: 109, RM: 66, VdA: 0.89, AH: 0, RegVida: 16}
+      # runas da página padrão descontadas: Lenda: Espontaneidade (+3% de VdA adicional x 0,625: 0,82 -> 0,80 e 0,91 -> 0,89);
+      # Conquistador zerado (sem acúmulos)
+    passiva:
+      nome: Fúria dos Xer'Sai
+      tipos: [Passivo, Cura]
+      texto: |-
+        Gera 25 de Fúria quando ela ataca um Campeão ou monstro, 4 de Fúria quando ataca uma tropa e 4 de Fúria quando ataca uma sentinela.
+        – Gera 25 de Fúria ao atingir uma unidade com uma Habilidade que não seja a Ira da Rainha.
+        – Sondar Presas não gera Fúria ao atingir não Campeões.
+        – Perde 20 de Fúria a cada segundo após 5s fora de combate.
+        Regeneração Escavada:
+        – Enquanto Escavada, Rek'Sai consome a Fúria ao longo de 3s para recuperar 9%–18% ({nível}) da Vida máxima, que aumenta conforme a Fúria (0%–100%). A regeneração para quando a Fúria acaba ou quando a Campeã fica com a Vida cheia.
+    habilidades:
+      - nome: Ira da Rainha
+        tipos: [Físico, Fortalecimento]
+        recarga: 4
+        texto: |-
+          Ira da Rainha – Emergida:
+          – Recebe 35% de Velocidade de Ataque por 3s.
+          – Ataques fortalecidos causam 25 de Dano Físico (40%{DdA}) ao alvo e a inimigos próximos ao contato, mas não é possível cancelar a ativação.
+          – O dano ao alvo primário pode causar Acerto Crítico.
+          – Ataques fortalecidos renovam a duração desta Habilidade (máximo de 3 Ataques).
+        niveis:
+          Tempo de Recarga: [4, 3.5, 3, 2.5]
+          DdA: [40%, 45%, 50%, 55%]
+      - nome: Escavar
+        tipos: [Fortalecimento]
+        recarga: 4
+        texto: |-
+          Escavar (Emergida):
+          Enterra-se no chão e passa a usar as Habilidades da variação Escavada.
+          – Recebe 25 de Velocidade de Movimento adicional.
+          – Recebe Sentido Sísmico, que vasculha os arredores a cada 1s. Inimigos próximos em movimento e que não seriam vistos normalmente têm suas posições aproximadas reveladas para Rek'Sai e seus aliados.
+          Assim que Rek'Sai aprende esta Habilidade, ela se enterra automaticamente sempre que retorna à base ou ressurge.
+        niveis:
+          Escavar|Velocidade de Movimento: [25, 30, 35, 40]
+      - nome: Mordida Feroz
+        tipos: [Físico, Verdadeiro]
+        recarga: 6
+        texto: |-
+          Mordida Feroz (Emergida):
+          – Morde um alvo, causando 80 de Dano Físico (80 + 80%{DdA} adicional).
+          Com o máximo de Fúria, a mordida causa, em vez disso, Dano Verdadeiro – e o dano é 150% maior.
+        niveis:
+          Dano base: [80, 110, 140, 170]
+      - nome: Investida do Vazio
+        tipos: [Físico, Avanço]
+        recarga: 70
+        texto: |-
+          Passivo: quando a Investida do Vazio não está recarregando, Marca Campeões inimigos por 5s ao causar dano a eles.
+          Ativo: alveja um Campeão Marcado próximo e mergulha no subsolo, tornando-se inalvejável e incapaz de se mover. O alvo é Revelado por 1,5s.
+          0,9s depois, ela se teletransporta até o alvo, tornando-se alvejável novamente, emergindo do chão e avançando contra ele. Ela o retalha com as garras, causando 150 de Dano Físico (150 + 100%{DdA} adicional + 15%{Vida} máxima do alvo), e depois avança, atravessando-o.
+          Quando Escavada ao conjurar:
+          – Mergulhará de volta para o subsolo ao fim da conjuração, mas não causará dano de Emergir nem efeitos de Controle de Grupo.
+          – Escavar entrará em Tempo de Recarga por 1s (se Escavar já estiver recarregando, o tempo restante se tornará 1s).
+          Escavar com a Investida do Vazio não aciona a Regeneração de Vida da Fúria dos Xer'Sai.
+        niveis:
+          Tempo de Recarga: [70, 60, 50]
+          Dano com base na porcentagem de Vida: [15%, 17.5%, 20%]
+          Dano base: [150, 250, 350]
+    forma_alternativa:
+      nome: Escavada
+      fonte: Coleção (prints de 05/12/2026)
+      habilidades:
+        - nome: Sondar Presas
+          tipos: [Mágico, Visão]
+          recarga: 10
+          texto: |-
+            Sondar Presas (Escavada):
+            – Lança na direção-alvo uma rajada de terra carregada com o Vazio que explode no primeiro inimigo atingido, causando 55 de Dano Mágico (25%{DdA} adicional + 70%{PdH}) em uma área e Revelando inimigos atingidos por 5s.
+          niveis:
+            Sondar Presas|Dano: [55, 90, 125, 160]
+        - nome: Emergir
+          tipos: [Controle, Mágico]
+          recarga: 1
+          texto: |-
+            Emergir (Escavada):
+            Emerge e passa a usar as Habilidades da variação Emergida.
+            – Irrompe do chão, causando 35 de Dano Mágico (35 + 80%{PdH}) a todos os inimigos próximos e Arremessando-os ao Ar por 1s (tropas e monstros pequenos são Empurrados para Trás por uma curta distância em vez disso).
+            – Inimigos podem ser Arremessados ao Ar pela Habilidade apenas uma vez a cada 10s.
+            Enquanto está Escavada, Rek'Sai pode atacar um alvo para emergir.
+            Rek'Sai não pode se mover nem atacar por 0,15s depois que esta Habilidade atinge um inimigo.
+          niveis:
+            Emergir|Dano: [35, 65, 95, 125]
+            Imunidade a Arremesso ao Ar: [10, 9, 8, 7]
+        - nome: Túnel
+          tipos: [Mobilidade]
+          recarga: 16
+          texto: |-
+            Túnel (Escavada):
+            Avança, deixando duas Entradas de Túnel conectadas por 5min.
+            Ela pode entrar numa das Entradas de Túnel para avançar até a outra.
+            Cada túnel tem um Tempo de Recarga de 6s entre os usos.
+            Rek'Sai pode ter até 8 túneis abertos ao mesmo tempo. Quando esse limite for excedido, o primeiro túnel posicionado será destruído.
+            Inimigos podem destruir os túneis ficando sobre uma das entradas por 1,5s. Ao ser destruído, o túnel concede 5 de ouro a quem o destruiu.
+            Entrar em um túnel enquanto Emergida conjura Escavar automaticamente, ao passo que sair de um túnel conjura Emergir automaticamente.
+            Conjurar Escavar dessa forma não coloca a Habilidade em recarga nem consome a Fúria de Rek'Sai para restaurar Vida. No entanto, outros efeitos de Escavar e Emergir entrarão em vigor.
+            Entrar num túnel ou sair de um túnel enquanto Escavar está recarregando zera o Tempo de Recarga.
+            Rek'Sai não poderá entrar num túnel nem sair de um túnel enquanto estiver Enraizada, Presa ao Chão ou Silenciada.
+          niveis:
+            Tempo de Recarga: [16, 15, 14, 13]
+            Uso do Túnel|Tempo de Recarga: [6, 5, 4, 3]
   Rell:
     titulo: A Dama de Ferro
     velocidade_ataque: {multiplicador: 0.625, adicional_base: 0.2, por_nivel: 0.01}
