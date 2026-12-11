@@ -16,7 +16,7 @@ nesta fila se chamavam 24, 24b e 21e viraram 26, 26b e 27 (07/12/2026).
 
 | # | prompt | anexos que precisam existir | depende de | status |
 |---|---|---|---|---|
-| 1 | `prompt-patch-7-3g-e-impacto.md` | — | — | feito (commits 305bb03 a c7aba0a, 04/12) |
+| 1 | `prompt-patch-7-3g-e-impacto.md` | — | — | feito (commits 305bb03 a c7aba0a, 04/12; a Parte 0, a ferramenta "Impacto do patch", em 11/12) |
 | 2 | `prompt-rodada-21a-medidas-do-jogo.md` | `capturas/medidas-2026-11-24/`, `docs/conferir-status.md` | — | feito (commits 65f3227 a 194fe59; testes a rodar no fim da fase 21) |
 | 3 | `prompt-rodada-21d-revisao-das-fichas.md` — **só a Parte 1 e o item 1 da Parte 2** (prova de vida e causas gerais) | — | 2 | feito (30/11, com o usuário; testes a rodar no fim da fase 21) |
 | 4 | `prompt-rodada-21b-criterios-aprendidos.md` | — | 2 | feito (30/11, com o usuário; testes a rodar no fim da fase 21; sem dado ainda, vale o seed) |
@@ -24,7 +24,7 @@ nesta fila se chamavam 24, 24b e 21e viraram 26, 26b e 27 (07/12/2026).
 | 6 | `prompt-rodada-22-proposito-e-guias.md` | `docs/relatorio-usuario-ornn.md`, `docs/casos/caso-ornn-21min-akshan.yml`, `capturas/ao-vivo/placar-ornn-akshan.png` | 4 | feito (commits f6b0026 a fd6d460, 01/12; perguntas ao usuário em docs/rodada-22.md) |
 | 7 | `prompt-rodada-23-mapa-e-prints.md` | `capturas/casos-leitor/`, `capturas/medidas-2026-11-24/` | 6 | feito (commits 68cb3b2 a b129581, 01/12; o que falta em docs/rodada-23.md) |
 | 8 | Rodada 24 do usuário (partidas reais, o que pesa na vitória, a calibração; `docs/rodada-24.md`) | — | — | feito (commits 7b6a93c a ebde449, 07/12; sem prompt nesta pasta) |
-| 9 | `prompt-patch-7-3h.md` (aplica antes o `adendo-reksai-2026-12-08.md`) | `capturas/reksai-status-2026-12-08/` | — | feito (adendo ff06c8e; patch 559e4bb a 78a0fda e a parte 4, 11/12); bloqueado só na Parte 3: a ferramenta "Impacto do patch" não existe (`docs/patches/7.3h.md`); a calibração por patch das partidas reais aguarda o usuário |
+| 9 | `prompt-patch-7-3h.md` (aplica antes o `adendo-reksai-2026-12-08.md`) | `capturas/reksai-status-2026-12-08/` | — | feito (adendo ff06c8e; patch 559e4bb a 78a0fda e a parte 4, 11/12); a Parte 3 rodou com a ferramenta "Impacto do patch" (a Parte 0 do item 1, feita em 11/12; resultado em `docs/patches/7.3h.md`); a calibração por patch das partidas reais aguarda o usuário |
 | 9b | `prompt-ajuste-itens-exclusivos.md` (só um item de Imolar) | — | — | pendente |
 | 9c | `prompt-ajuste-treino-so-o-que-mudou.md` (antes de qualquer treino das IAs de todos os campeões) | — | — | pendente |
 | 10 | `prompt-rodada-25-calibracao-dirigida.md` | partidas confirmadas no banco (Rodada 24) | 8, 9 | pendente |
