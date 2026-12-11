@@ -673,6 +673,42 @@ public class CampaignService {
         return base;
     }
 
+    /** A champion's known builds for the patch impact: the standard and the best of a campaign of any patch. */
+    public static class Known {
+        public BuildRepository.Build standard;
+        public BuildRepository.Build best;
+        /** The campaign's patch (null = no finished campaign: the base build, possibly without purchases). */
+        public String patch;
+        public boolean syntheticBase;
+    }
+
+    /**
+     * The patch impact's builds of a champion (the same on both sides of a patch): the newest finished campaign of any
+     * patch, its standard kit and its best ranked one; without a campaign, the base build (the first saved, else a
+     * synthetic one without purchases).
+     */
+    public Known known(String unit) {
+        Known k = new Known();
+        ChampionResult probe = new ChampionResult();
+        BuildRepository.Build base = base(unit, probe);
+        k.syntheticBase = probe.syntheticBase;
+        DiscoveryRow r = repo.latestDoneAnyPatch(unit);
+        ChampionResult res = r == null || r.result == null ? null : read(r.result, ChampionResult.class);
+        if (res == null || res.discovery == null || res.discovery.standard == null) {
+            k.standard = base;
+            k.best = base;
+            return k;
+        }
+        k.patch = r.patch;
+        k.standard = kitBuild(base, res.discovery.standard, res.discovery.standard);
+        k.standard.name = "padrão da campanha " + r.patch;
+        DiscoveryModel.KitView top = res.discovery.ranked == null || res.discovery.ranked.isEmpty()
+                ? res.discovery.standard : res.discovery.ranked.get(0);
+        k.best = kitBuild(base, top, res.discovery.standard);
+        k.best.name = "melhor da campanha " + r.patch;
+        return k;
+    }
+
     static BuildRepository.Build kitBuild(BuildRepository.Build base, DiscoveryModel.KitView k, DiscoveryModel.KitView standard) {
         BuildRepository.Build b = DiscoveryService.copy(base, BuildRepository.Build.class);
         b.id = null;

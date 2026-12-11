@@ -158,6 +158,18 @@ public class DiscoveryRepository {
         return l.isEmpty() ? null : l.get(0);
     }
 
+    /** The newest finished row of a champion of any patch (the patch impact's known build), null = none. */
+    public DiscoveryRow latestDoneAnyPatch(String unitCode) {
+        List<DiscoveryRow> l = jdbc.query("SELECT * FROM build_discovery WHERE unit_code = ? AND status = 'feito' "
+                + "ORDER BY updated_at DESC, id DESC LIMIT 1", (rs, n) -> row(rs), unitCode);
+        return l.isEmpty() ? null : l.get(0);
+    }
+
+    /** Every finished row of every patch, newest first (the patch impact reads the discovery's builds). */
+    public List<DiscoveryRow> allDone() {
+        return jdbc.query("SELECT * FROM build_discovery WHERE status = 'feito' ORDER BY updated_at DESC, id DESC", (rs, n) -> row(rs));
+    }
+
     private static DiscoveryRow row(java.sql.ResultSet rs) throws java.sql.SQLException {
         DiscoveryRow r = new DiscoveryRow();
         r.id = rs.getLong("id");

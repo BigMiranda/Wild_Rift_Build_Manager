@@ -1,0 +1,80 @@
+# Impacto do patch (Admin › Patches › Impacto; docs/prompts/prompt-patch-7-3g-e-impacto.md, Parte 0).
+#
+# "O que este patch muda, e para quem", antes de rodar campanhas. A ferramenta:
+#   1. compara os seeds dos dois patches (só os dados do jogo; as chaves que começam por `ignorar_chaves` não contam);
+#   2. monta o grafo de quem cada mudança atinge: diretos (o campeão mudado), indiretos (quem usa o item, a runa ou o
+#      feitiço mudado nas builds salvas, nas da Descoberta, na progressão e na meta, pela frequência) e de segunda ordem
+#      (os adversários de rota mais comuns dos diretos);
+#   3. mede as mesmas coisas com os seeds de cada patch no mesmo processo (um contexto à parte por patch, sobre uma
+#      cópia do banco), com as mesmas builds e as mesmas IAs nos dois lados: o Δ é só o dos seeds;
+#   4. guarda o ranking, os itens e runas, as campanhas a refazer e a previsão (com a data), para conferir com a meta.
+#
+# O arquivo de um patch é <base>_<patch>.yml; sem ele, vale o mais novo anterior (o macro do 7.3g é o macro_7_3d.yml).
+seeds:
+  catalog: loja
+  itemEffects: efeitos_itens
+  combat: combate
+  runes: runas
+  spells: feiticos
+  champions: campeoes
+  kits: kits
+  macro: macro
+
+# Chaves que não são dados do jogo (a fonte de uma linha, o selo de alterado da loja), em qualquer nível.
+ignorar_chaves: [fonte, marcador, atualizado, patch]
+
+# Os minutos-chave dos índices (Básico defensivo e ofensivo) da build padrão.
+minutos: [10, 15, 20]
+# O minuto do dano das habilidades (o rank que a build tem nele; aos 20 a build já maximizou as básicas).
+minuto_habilidades: 20
+# O minuto do ouro efetivo dos itens mudados (na build de quem mais os usa).
+minuto_itens: 15
+
+orcamentos:
+  # rápido: só os diretos, só os índices
+  rapido: {indiretos: false, habilidades: false, duelos: false, nota: false, itens: true}
+  # completo: diretos e indiretos, índices, dano das habilidades, duelos de rota e a nota da melhor build
+  completo: {indiretos: true, habilidades: true, duelos: true, nota: true, itens: true}
+
+indiretos:
+  # parte das builds conhecidas do campeão que usam a coisa mudada (0..1) para ele contar como atingido
+  frequencia_minima: 0.25
+  # no máximo estes indiretos, os de maior frequência
+  maximo: 30
+  # o que conta como build conhecida (pesos de cada fonte na frequência)
+  fontes: {salvas: 1, descoberta: 1, progressao: 1, meta: 1}
+
+duelos:
+  # os adversários de rota mais comuns (pela presença na meta; sem meta, a ordem alfabética da rota)
+  adversarios: 3
+  minutos: [8, 15]
+  largadas: 3
+  duracao: 30
+  # o mesmo cérebro dos dois lados, sem depender de qual IA existe (como a efetividade)
+  cerebro: tactical_stand
+
+# A força: a média ponderada dos Δ das partes medidas. Os índices dos dois lados são lidos contra a MESMA referência
+# (o campeão sem itens do patch antigo): os índices do app comparam a build com o próprio campeão sem itens, que uma
+# mudança no campeão move junto (um buff na Rek'Sai subia a referência e o índice caía). Unidades: índice defensivo em
+# pontos (da taxa de dano da referência), índice ofensivo em %, duelos em pontos da corrida, habilidades em % do dano por
+# segundo de recarga. A nota (nota_builds) lê os índices relativos do app: fica fora da força (peso 0) e decide só as
+# campanhas a refazer, que é o que ela mede.
+forca_pesos: {indice_defensivo: 1, indice_ofensivo: 1, duelos: 1, habilidades: 1, nota: 0}
+
+# Campanhas a refazer: o Δ da nota da melhor build (%) ou da força passou deste limiar, em módulo.
+limiar_campanha: 3.0
+# Uma linha do ranking só entra na frase do porquê se o seu Δ passar disto (%, ou pontos nos duelos).
+limiar_frase: 0.5
+
+# A previsão de vitória: o Δ da força (pontos de corrida, ~ pontos de vitória simulada) vezes a inclinação da calibração
+# da Rodada 21.b (vitória real por vitória simulada, por função), quando houver; sem ela, só o Δ bruto.
+
+# Segundos estimados de cada medida, os da execução completa 7.3g -> 7.3h de 11/12 (arredondados para cima; depois
+# valem os tempos medidos na última execução).
+estimativa_s:
+  contexto: 4         # subir os seeds de um patch (uma vez por lado)
+  indice: 1           # um índice (defensivo e ofensivo) de uma build num minuto
+  habilidades: 0.1    # o dano das habilidades de uma build
+  duelo: 0.05         # um duelo de rota (todas as largadas) num minuto
+  nota: 10            # a nota robusta de uma build
+  item: 0.1           # o ouro efetivo de um item

@@ -194,6 +194,10 @@ public class LearnService {
             Map<String, Object> lane = new LinkedHashMap<>();
             lane.put("campeoes", names.size());
             lane.put("correlacao", Double.isNaN(corr) ? null : corr);
+            Double slope = slope(sa, ra);
+            if (names.size() >= 3 && slope != null) {
+                lane.put("inclinacao", slope);   // real win per simulated win: the patch impact's prediction reads it
+            }
             byLane.put(role, lane);
             if (names.size() < 3) {
                 continue;
@@ -223,6 +227,29 @@ public class LearnService {
                 + "nenhum endpoint de builds por campeão é usado pelo importar_meta.py. Verificar no app de estatísticas "
                 + "se há um endpoint público de itens recomendados (não verificado nesta rodada).");
         return out;
+    }
+
+    /** The least-squares slope of y on x (null without spread). */
+    static Double slope(double[] x, double[] y) {
+        int n = Math.min(x.length, y.length);
+        if (n < 2) {
+            return null;
+        }
+        double mx = 0;
+        double my = 0;
+        for (int i = 0; i < n; i++) {
+            mx += x[i];
+            my += y[i];
+        }
+        mx /= n;
+        my /= n;
+        double sxy = 0;
+        double sxx = 0;
+        for (int i = 0; i < n; i++) {
+            sxy += (x[i] - mx) * (y[i] - my);
+            sxx += (x[i] - mx) * (x[i] - mx);
+        }
+        return sxx <= 0 ? null : sxy / sxx;
     }
 
     /** The probable causes of a champion's disagreement: its sheet's quality and estimates, gaps, and whether it has an AI. */

@@ -12,7 +12,7 @@ const LOCAL_ROUTES = {
   build: ['loja', 'sequencia', 'grafico', 'status', 'comparar-itens', 'comparar-runas', 'runas', 'habilidades', 'guias'],
   relatorios: ['analise', 'campeao', 'efetividade', 'casos-reais', 'relevancia', 'ouro', 'ranking', 'comparar-builds'],
   simulacoes: ['arena', 'laboratorio', 'partida', 'calculadora', 'descoberta', 'atlas', 'draft'],
-  admin: ['catalogo', 'fichas', 'efetividade', 'campanhas', 'aprendizado', 'sobre'],
+  admin: ['catalogo', 'fichas', 'efetividade', 'campanhas', 'aprendizado', 'patches', 'sobre'],
 };
 
 /**

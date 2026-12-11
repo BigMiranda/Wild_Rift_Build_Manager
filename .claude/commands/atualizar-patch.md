@@ -92,6 +92,10 @@ mudam se a nota disser.
 - **Builds salvas:** rode o planejador nas builds existentes, numa **cópia** do banco, nos dois patches. Liste as que
   mudaram de forma visível (minuto de compra, ouro efetivo, status num minuto-chave), com o motivo.
 - Confira que Sobre e Admin mostram "Base: patch $2, pelas notas de patch (atualizada em <data>)".
+- **Impacto do patch:** rode Admin › Patches › Impacto de $1 para $2 no orçamento completo (ou `POST
+  /api/impacto-patch/rodar` com o backend no banco real). Registre no doc o ranking, os itens e runas, as campanhas a
+  refazer, a previsão e o tempo gasto, e confira com a leitura esperada pela nota: se a ferramenta disser o contrário,
+  investigue antes de confiar.
 
 ## Parte 4 — Documentação
 

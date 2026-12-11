@@ -256,6 +256,17 @@ Backend: Spring Boot 2.7 (web + jdbc), Java 11, package `com.ornnplanner`. **No 
   nothing about when they were bought).
   AIs trained on another computer come back by `tools/importar_ias_treinadas.py` (policies, validations, finished queue
   rows, history; ids remapped; `docs/treino-em-outro-computador.md`; `python -m unittest tools/test_importar_ias_treinadas.py`).
+- `arena/impact/` — Impacto do patch (Admin › Patches › Impacto, `api/PatchImpactController` `/api/impacto-patch`, seed
+  `impacto_patch_7_3h.yml`, table `impacto_patch`, local only): `PatchSeeds` (a patch's file of each versioned seed, else
+  the newest older one), `SeedDiff` (changed leaves by champion / item / rune / spell / system, `fonte*` and `marcador`
+  ignored), `ImpactModel` (pure: the graph of direct / indirect by the known builds' frequency / second-order lane
+  opponents, the ranking with the phrase of why, campaigns to redo, prediction through the 21.b calibration's
+  `inclinacao`, Pearson for predicted x real), `ImpactProbe` (the measures, in every context) and `PatchImpactService`:
+  each patch's side is the whole app started again in the same JVM (`SpringApplicationBuilder`, no web) with that
+  patch's seeds over a `VACUUM INTO` copy of the database, `planner.impact.side=true` (the Atlas queue never starts
+  there, `SampleStore` keeps its hands off the global sink) and `planner.impact.ai-patch` = the app's patch (the
+  automatic brain picks the same AI on both sides). The builds are chosen once on the older side (the newest campaign
+  of any patch, else the progression's) and given to both. `PatchImpactTest` checks a zero Δ with identical seeds.
 - `arena/calc/` — the build calculator: `BuildSearch` (beam over purchase orders, apart from how an order is measured), `GameTree` (maximin, fictitious play), `CalculatorService` (`api/CalculatorController`).
 - `arena/fight/ChampionProfiles` and `BuildArchetypes` (`api/ArchetypeController`) — the profile computed from a champion's sheet, and a
   build's archetype by the gold of its items' stats; rules in `classificacao_<patch>.yml`, never by name.

@@ -111,10 +111,14 @@ public class AtlasService {
         return r;
     }
 
+    /** A side of the patch impact (a context over a copy of the database): never starts the queue there. */
+    @org.springframework.beans.factory.annotation.Value("${planner.impact.side:false}")
+    private boolean impactSide;
+
     /** Runs left running by a stop of the app go back to the queue, which starts again. */
     @org.springframework.context.event.EventListener(org.springframework.boot.context.event.ApplicationReadyEvent.class)
     public void resume() {
-        if (publicMode.on()) {
+        if (publicMode.on() || impactSide) {
             return;   // the public version reads a read-only copy: the atlas is local only
         }
         repo.resetRunning();

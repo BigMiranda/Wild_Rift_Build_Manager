@@ -575,3 +575,15 @@ CREATE TABLE IF NOT EXISTS calibracao_real (
     partidas  INTEGER,
     resultado TEXT NOT NULL                       -- JSON: the comparison and every match's fight
 );
+
+-- Impacto do patch (Admin › Patches › Impacto, PatchImpactService): one row per run, with its prediction and the meta of
+-- that day (to check against the next meta). Never exported.
+CREATE TABLE IF NOT EXISTS impacto_patch (
+    id        INTEGER PRIMARY KEY AUTOINCREMENT,
+    de        TEXT NOT NULL,
+    para      TEXT NOT NULL,
+    orcamento TEXT NOT NULL,                      -- rapido | completo
+    criado_em TEXT NOT NULL,
+    segundos  REAL,
+    resultado TEXT NOT NULL                       -- JSON: ranking, items, runes, campaigns to redo, prediction, times
+);

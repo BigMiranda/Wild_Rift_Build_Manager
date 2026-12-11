@@ -212,9 +212,14 @@ public class PolicyRepository {
         this(jdbc, (String) null);
     }
 
+    /**
+     * The patch impact's sides read the AIs as the app does ({@code planner.impact.ai-patch} = the app's patch), so the
+     * automatic brain picks the same AI on both sides.
+     */
     @Autowired
-    public PolicyRepository(JdbcTemplate jdbc, ChampionCatalog champions) {
-        this(jdbc, champions.patch());
+    public PolicyRepository(JdbcTemplate jdbc, ChampionCatalog champions,
+                            @org.springframework.beans.factory.annotation.Value("${planner.impact.ai-patch:}") String aiPatch) {
+        this(jdbc, aiPatch == null || aiPatch.isEmpty() ? champions.patch() : aiPatch);
     }
 
     public PolicyRepository(JdbcTemplate jdbc, String gamePatch) {

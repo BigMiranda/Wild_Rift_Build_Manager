@@ -80,7 +80,9 @@ public class SampleStore {
 
     @PreDestroy
     void stop() {
-        Samples.sink(null, null);
+        if (enabled) {
+            Samples.sink(null, null);   // a context that never set the sink (a side of the patch impact) leaves it alone
+        }
         running = false;
         if (writer != null) {
             writer.interrupt();
