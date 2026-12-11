@@ -187,4 +187,13 @@ class ChampionEffectsTest {
         assertEquals(0.8 / 1.5, Stats.cooldownFactor(s -> m.getOrDefault(s, 0.0), "1"), EPS);
         assertEquals(0.8, Stats.cooldownFactor(s -> m.getOrDefault(s, 0.0), "R"), EPS);
     }
+
+    /** Rek'Sai measured in the training mode (08/12/2026): 345 surfaced, 370 burrowed with Escavar at rank 1, 385 at 4. */
+    @Test
+    void burrowedFormAddsEscavarMoveSpeed() {
+        assertEquals(345, champions.moveSpeed("REKSAI", false, 4).orElseThrow(), EPS);
+        assertEquals(345, champions.moveSpeed("REKSAI", true, 0).orElseThrow(), EPS);
+        assertEquals(370, champions.moveSpeed("REKSAI", true, 1).orElseThrow(), EPS);
+        assertEquals(385, champions.moveSpeed("REKSAI", true, 4).orElseThrow(), EPS);
+    }
 }

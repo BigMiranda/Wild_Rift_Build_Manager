@@ -309,6 +309,35 @@ public class ChampionCatalog {
         }
     }
 
+    /**
+     * Movement speed in a form: the seed's {@code status.VdM}, plus, in the alternate form, the value its
+     * {@code forma_alternativa.status_adicional.VdM} names (a {@code niveis} key of a main ability) at that ability's
+     * rank (1-based; 0 or no such key adds nothing). Empty when the champion has no measured movement speed.
+     */
+    @SuppressWarnings("unchecked")
+    public Optional<Double> moveSpeed(String code, boolean alternateForm, int rank) {
+        Map<String, Object> c = byCode.get(code);
+        Map<String, Object> status = c == null ? null : (Map<String, Object>) c.get("status");
+        if (status == null || status.get("VdM") == null) {
+            return Optional.empty();
+        }
+        double base = num(status.get("VdM"));
+        Map<String, Object> alt = (Map<String, Object>) c.get("forma_alternativa");
+        Object key = !alternateForm || alt == null ? null
+                : ((Map<String, Object>) alt.getOrDefault("status_adicional", Map.of())).get("VdM");
+        if (key == null || rank <= 0) {
+            return Optional.of(base);
+        }
+        for (Map<String, Object> a : (List<Map<String, Object>>) c.getOrDefault("habilidades", List.of())) {
+            Object values = ((Map<String, Object>) a.getOrDefault("niveis", Map.of())).get(key);
+            if (values instanceof List && !((List<?>) values).isEmpty()) {
+                List<?> list = (List<?>) values;
+                return Optional.of(base + num(list.get(Math.min(rank, list.size()) - 1)));
+            }
+        }
+        return Optional.of(base);
+    }
+
     private static double num(Object o) {
         return o instanceof Number ? ((Number) o).doubleValue() : Double.parseDouble(String.valueOf(o));
     }

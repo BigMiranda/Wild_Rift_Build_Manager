@@ -6426,13 +6426,16 @@ campeoes:
     rotas: [Selva]
     alcance_ataque: 175
     fonte_classes: "wiki WR:Rek'Sai (Diver; a wiki diz rota Meio, ainda incompleta); rota e alcance do LoL de PC"
-    # Campeã nova (03/12/2026). Status medidos no Treino (prints do usuário, nível 1 e 15, sem itens). Sem
-    # velocidade_ataque: não está na tabela do 7.3 (multiplicador 0,625). Passiva e habilidades: prints da Coleção
-    # (03 e 05/12/2026): as da variação Emergida; as da Escavada (botão de troca) em forma_alternativa.
-    inabalavel_na_colecao: desconhecido
+    # Campeã nova (03/12/2026). Status medidos no Treino (prints do usuário, nível 1 e 15, sem itens); os números do
+    # nível 1 e do nível 15 foram reconferidos nos prints de 08/12/2026 (capturas/reksai-status-2026-12-08/) e não
+    # mudaram. Sem velocidade_ataque: não está na tabela do 7.3 (multiplicador 0,625). Passiva e habilidades: prints
+    # da Coleção (03 e 05/12/2026): as da variação Emergida; as da Escavada (botão de troca) em forma_alternativa.
+    # A página de runas padrão não tem Inabalável (Conquistador, Brutal, Até a Morte, Lenda: Espontaneidade,
+    # Crescimento Excessivo com o bônus de Vida em 0): só a VdA tem runa no meio.
+    inabalavel_na_colecao: nao
     status:
       recurso: Fúria
-      VdM: 340  # estimativa (a do LoL de PC): o Treino mostrou 548, perto da fonte
+      VdM: 345  # medida no Treino (08/12/2026), forma Emergida; a Escavada soma o bônus de Escavar
       nv1: {DdA: 62, PdH: 0, Vida: 630, Armadura: 46, RM: 38, VdA: 0.80, AH: 0, RegVida: 7}
       nv15: {DdA: 118, PdH: 0, Vida: 2422, Armadura: 109, RM: 66, VdA: 0.89, AH: 0, RegVida: 16}
       # runas da página padrão descontadas: Lenda: Espontaneidade (+3% de VdA adicional x 0,625: 0,82 -> 0,80 e 0,91 -> 0,89);
@@ -6498,6 +6501,10 @@ campeoes:
     forma_alternativa:
       nome: Escavada
       fonte: Coleção (prints de 05/12/2026)
+      # Status que a forma soma, pela chave de `niveis` de uma habilidade e o nível dela (Treino, 08/12/2026: 370
+      # com Escavar no nível 1, 385 no nível 4). Nenhum outro status muda com a forma.
+      status_adicional:
+        VdM: "Escavar|Velocidade de Movimento"
       habilidades:
         - nome: Sondar Presas
           tipos: [Mágico, Visão]
