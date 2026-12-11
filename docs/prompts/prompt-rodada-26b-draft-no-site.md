@@ -1,10 +1,10 @@
-# Rodada 24.b — Draft e partida no site público dinâmico
+# Rodada 26.b — Draft e partida no site público dinâmico
 
 > Prompt para o Claude Code, para rodar **quando o Draft e partida estiver funcional** (Rodadas 20, 20.b e 23,
-> com as pendências fechadas) **e o site dinâmico pronto** (Rodada 24). Leia o `CLAUDE.md` e os docs das rodadas 20,
-> 20b, 23 e 24.
+> com as pendências fechadas) **e o site dinâmico pronto** (Rodada 26). Leia o `CLAUDE.md` e os docs das rodadas 20,
+> 20b, 23 e 26.
 >
-> **Execute em sequência, sem parar.** Commit por parte (sem push), testes limpos; registre em `docs/rodada-24b.md`.
+> **Execute em sequência, sem parar.** Commit por parte (sem push), testes limpos; registre em `docs/rodada-26b.md`.
 
 ## Antes de começar: confira que está pronto
 Pare e registre o que falta se algum destes não estiver feito:
@@ -13,7 +13,7 @@ Pare e registre o que falta se algum destes não estiver feito:
 - a composição medida na partida inteira (Rodada 20.b, Parte 5);
 - o leitor de prints da Rodada 23 com a taxa de acerto registrada.
 
-## Parte 1 — O que roda onde (pela régua da Rodada 24)
+## Parte 1 — O que roda onde (pela régua da Rodada 26)
 Tempos medidos na Rodada 20:
 
 | parte | tempo | onde roda |
@@ -30,7 +30,7 @@ visitante.
 
 **Primeiro encontro pré-calculado:** gere no PC do usuário, pelas tabelas, para os pares de rota mais jogados (os 20
 por rota da meta, com os inícios e os estilos), e exporte junto.
-- Um par fora da tabela roda no visitante, ou aparece bloqueado com o aviso da Rodada 24.
+- Um par fora da tabela roda no visitante, ou aparece bloqueado com o aviso da Rodada 26.
 - Meça o tamanho e mantenha a exportação dentro do limite do servidor (registre).
 
 ## Parte 2 — A partida do visitante
@@ -55,4 +55,4 @@ por rota da meta, com os inícios e os estilos), e exporte junto.
 - As telas em 390 × 844, 844 × 390 e 1920 × 1080.
 
 ## Restrições
-As da Rodada 24. Nada lê o jogo nem automatiza o cliente; a ferramenta continua voltada a quem assiste.
+As da Rodada 26. Nada lê o jogo nem automatiza o cliente; a ferramenta continua voltada a quem assiste.

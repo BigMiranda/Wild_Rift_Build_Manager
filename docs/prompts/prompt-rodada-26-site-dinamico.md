@@ -1,10 +1,12 @@
-# Rodada 24 — Site público dinâmico: leve no servidor, pesado no computador do visitante
+# Rodada 26 — Site público dinâmico: leve no servidor, pesado no computador do visitante
 
-> Prompt para o Claude Code, no branch `main`, **depois das Rodadas 21 e 22**, para que o site já saia com as IAs da liga e as Guias novas.
+> Prompt para o Claude Code, no branch `main`, **depois da Rodada 25** (as fichas e a calibração corrigidas), para que o site já saia com as IAs da liga, as Guias
+> e as fichas novas. Este prompt se chamava "Rodada 24" na fila antiga; a Rodada 24 do repositório é a das partidas
+> reais, outra coisa.
 > Leia o `CLAUDE.md` e os docs das rodadas 8, 11 e 11b. Eles têm o perfil `publico`, a `PublicApi`, os limites, o
 > `ComputeGuard`, o `Dockerfile` e o site estático.
 >
-> **Execute em sequência, sem parar.** Commit por parte (sem push), testes limpos; registre em `docs/rodada-24.md`.
+> **Execute em sequência, sem parar.** Commit por parte (sem push), testes limpos; registre em `docs/rodada-26.md`.
 > **Não publique nada:** prepare para o usuário subir.
 
 ## O que o usuário quer
@@ -14,7 +16,7 @@ Uma versão pública **dinâmica**, mais rica que o site estático, só com o qu
 - as **Guias** (Rodada 22) em destaque: o núcleo, os ramos e o relatório da guia, que são o principal conteúdo do
   site;
 - a **Arena**, sem treino de IA: só o uso das melhores IAs pelo Automático;
-- mais adiante, o **Draft e partida** (prompt 24.b).
+- mais adiante, o **Draft e partida** (prompt 26.b).
 
 O servidor não pode ser forçado. Os recursos pesados ficam disponíveis, mas **rodam no computador do visitante**:
 - Simulações: Laboratório, Partida, Calculadora, Descoberta de Builds e Atlas;
@@ -99,6 +101,10 @@ Base inicial:
   - As builds do visitante ficam no navegador.
   - As **builds do site** (as meta, as públicas e as descobertas pelas campanhas do usuário) vêm da base exportada,
     sem as privadas: o teste de vazamento da Rodada 11b continua valendo.
+  - **As partidas reais do usuário nunca saem** (Rodadas 21.e e 24): `partida_importada*`, `partida_anotacao`,
+    `calibracao_real`, `vitoria_modelo`, as pastas de `capturas/` e qualquer link de perfil ou nome de jogador. O que
+    o site pode mostrar delas é só o agregado que o usuário liberar (ex.: "a simulação acompanha o real: Spearman X
+    em N partidas"), sem partida nenhuma.
 - **Arena no servidor** (se a B não passar):
   - só o Automático com as IAs exportadas, sem treino nem gravação de histórico;
   - até 30 s simulados e 2v2;
@@ -124,7 +130,7 @@ Base inicial:
 - O ajudante recusa origem diferente da do site e escuta só em `127.0.0.1`.
 - O bloqueio aparece sem ajudante e some com ele (ajudante falso no teste).
 - Se a B for adotada, a paridade da luta no navegador com o golden.
-- O teste de vazamento de builds privadas.
+- O teste de vazamento de builds privadas, estendido às tabelas e pastas das partidas reais.
 
 ## Restrições
 - Java 11 / Spring Boot 2.7.
