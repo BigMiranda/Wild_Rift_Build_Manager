@@ -22,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Champion passives / abilities from campeoes_7_3g.yml, checked against values read in the game's training mode. */
+/** Champion passives / abilities from campeoes_7_3h.yml, checked against values read in the game's training mode. */
 class ChampionEffectsTest {
 
     private static final double EPS = 1e-6;
@@ -31,7 +31,7 @@ class ChampionEffectsTest {
 
     @BeforeAll
     static void load() {
-        champions = new ChampionCatalog(new ClassPathResource("seed/campeoes_7_3g.yml"),
+        champions = new ChampionCatalog(new ClassPathResource("seed/campeoes_7_3h.yml"),
                 new ClassPathResource("seed/precos_status.yml"));
         ref = new ReferenceData();
         double[] xp = {0, 280, 660, 1140, 1720, 2400, 3180, 4060, 5040, 6120, 7300, 8580, 9960, 11440, 13020};
@@ -188,12 +188,19 @@ class ChampionEffectsTest {
         assertEquals(0.8, Stats.cooldownFactor(s -> m.getOrDefault(s, 0.0), "R"), EPS);
     }
 
-    /** Rek'Sai measured in the training mode (08/12/2026): 345 surfaced, 370 burrowed with Escavar at rank 1, 385 at 4. */
+    /**
+     * Rek'Sai's burrowed form adds Escavar's movement speed by its rank (measured in the training mode on 08/12/2026,
+     * 7.3g: 345 surfaced, 370 burrowed with Escavar at rank 1, 385 at 4); 7.3h raises the base to 350.
+     */
     @Test
     void burrowedFormAddsEscavarMoveSpeed() {
-        assertEquals(345, champions.moveSpeed("REKSAI", false, 4).orElseThrow(), EPS);
-        assertEquals(345, champions.moveSpeed("REKSAI", true, 0).orElseThrow(), EPS);
-        assertEquals(370, champions.moveSpeed("REKSAI", true, 1).orElseThrow(), EPS);
-        assertEquals(385, champions.moveSpeed("REKSAI", true, 4).orElseThrow(), EPS);
+        ChampionCatalog g = new ChampionCatalog(new ClassPathResource("seed/campeoes_7_3g.yml"),
+                new ClassPathResource("seed/precos_status.yml"));
+        assertEquals(345, g.moveSpeed("REKSAI", false, 4).orElseThrow(), EPS);
+        assertEquals(345, g.moveSpeed("REKSAI", true, 0).orElseThrow(), EPS);
+        assertEquals(370, g.moveSpeed("REKSAI", true, 1).orElseThrow(), EPS);
+        assertEquals(385, g.moveSpeed("REKSAI", true, 4).orElseThrow(), EPS);
+        assertEquals(350, champions.moveSpeed("REKSAI", false, 4).orElseThrow(), EPS);
+        assertEquals(390, champions.moveSpeed("REKSAI", true, 4).orElseThrow(), EPS);
     }
 }

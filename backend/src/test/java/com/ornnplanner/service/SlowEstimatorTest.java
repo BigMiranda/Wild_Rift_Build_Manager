@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SlowEstimatorTest {
 
-    private final SlowEstimator slows = new SlowEstimator(new ClassPathResource("seed/kits_7_3g.yml"),
+    private final SlowEstimator slows = new SlowEstimator(new ClassPathResource("seed/kits_7_3h.yml"),
             new ClassPathResource("seed/lentidao_7_3f.yml"));
 
     @SuppressWarnings("unchecked")

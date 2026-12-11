@@ -22,3 +22,7 @@ patches:
   # já são do 7.3g: o início fica na primeira delas
   - patch: "7.3g"
     inicio: "2026-11-22"
+  # a nota oficial do 7.3h é de 09/12/2026 (10:00 UTC), com os conteúdos chegando ao longo da atualização: as partidas
+  # de até 09/12 ficam no 7.3g
+  - patch: "7.3h"
+    inicio: "2026-12-10"

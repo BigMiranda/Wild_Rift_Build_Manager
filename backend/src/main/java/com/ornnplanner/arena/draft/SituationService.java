@@ -85,7 +85,7 @@ public class SituationService {
 
     @SuppressWarnings("unchecked")
     public SituationService(@Value("${planner.seed.situations:classpath:seed/situacoes_7_3f.yml}") Resource file,
-                            @Value("${planner.seed.macro:classpath:seed/macro_7_3d.yml}") Resource macroFile, ArenaService arena,
+                            @Value("${planner.seed.macro:classpath:seed/macro_7_3h.yml}") Resource macroFile, ArenaService arena,
                             @Lazy LeagueService league, @Lazy ProgressionService progression) {
         try (InputStream in = file.getInputStream(); InputStream m = macroFile.getInputStream()) {
             this.seed = new Yaml().load(in);

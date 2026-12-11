@@ -27,7 +27,7 @@ class TwoTempoTest {
 
     @SuppressWarnings("unchecked")
     static Map<String, Object> weights() throws Exception {
-        try (InputStream in = new ClassPathResource("seed/macro_7_3d.yml").getInputStream()) {
+        try (InputStream in = new ClassPathResource("seed/macro_7_3h.yml").getInputStream()) {
             Map<String, Object> m = new Yaml().load(in);
             return (Map<String, Object>) m.get("dois_tempos");
         }

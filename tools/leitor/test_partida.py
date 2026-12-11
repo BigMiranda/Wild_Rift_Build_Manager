@@ -113,7 +113,7 @@ class LoadoutTest(unittest.TestCase):
     def test_spells_on_the_scoreboard(self):
         names, _ = self.libs['feiticos']
         import yaml
-        table = yaml.safe_load(open(os.path.join(P.SEED, 'feiticos_7_3g.yml'), encoding='utf-8'))
+        table = yaml.safe_load(open(os.path.join(P.SEED, 'feiticos_7_3h.yml'), encoding='utf-8'))
         table = table.get('feiticos', table)
         pick = names[:2]
         img = Image.new('RGB', (2756, 1268), (17, 20, 28))

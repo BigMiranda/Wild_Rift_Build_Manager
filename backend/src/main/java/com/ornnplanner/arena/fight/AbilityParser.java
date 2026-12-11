@@ -13,8 +13,8 @@ import java.util.regex.Pattern;
  * Damage of a champion's abilities read from the game's texts (same reading as the frontend's abilityMath.js): the
  * first "N de Dano Físico/Mágico/Verdadeiro (formula)" of each ability, with the formula's numbers and ratios taken
  * from the rank table ("Dano base: 40, 80, 120, 160", "DdA: 25%, 30%...") and "Nx" after it as the number of hits.
- * Damage based on the target's health, or a formula the reader does not understand, is left out (the ability then
- * counts as utility in the fight).
+ * Damage based on the target's current or missing health, or a formula the reader does not understand, is left out
+ * (the ability then counts as utility in the fight); a % of the target's max health is read ("15%{Vida} máxima do alvo").
  */
 public final class AbilityParser {
     private AbilityParser() {
@@ -246,10 +246,24 @@ public final class AbilityParser {
     private static final Pattern RATIO = Pattern.compile(
             "^(" + NUM + ")%\\s*(?:(?:d[aoe]s?|de)\\s+)?(adicion\\w*\\s*)?\\{(\\w+)\\}\\s*(adicion\\w*)?$");
 
+    /** "15%{Vida} máxima do alvo" inside a formula: a % of the target's max health. */
+    private static final Pattern TARGET_RATIO = Pattern.compile(
+            "^(" + NUM + ")%\\s*(?:d[aoe]\\s+)?\\{Vida\\}\\s*máxima do alvo$");
+
     private static Term term(String raw, List<Object[]> rows) {
         Term t = new Term();
         if (raw.matches(NUM)) {
             t.byRank = byRank(rows, parseNum(raw), false, null);
+            return t;
+        }
+        Matcher target = TARGET_RATIO.matcher(raw);
+        if (target.find()) {
+            double[] pct = byRank(rows, parseNum(target.group(1)), true, "Vida");
+            t.byRank = new double[pct.length];
+            for (int i = 0; i < pct.length; i++) {
+                t.byRank[i] = pct[i] / 100;
+            }
+            t.stat = TARGET_MAX_HEALTH;
             return t;
         }
         Matcher m = RATIO.matcher(raw);

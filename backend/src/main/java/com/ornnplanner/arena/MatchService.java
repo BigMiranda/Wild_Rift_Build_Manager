@@ -80,7 +80,7 @@ public class MatchService {
     public MatchService(ArenaService arena, PlannerService planner, BuildRepository builds, ChampionProfiles profiles,
                         @org.springframework.context.annotation.Lazy com.ornnplanner.arena.guide.GuideService guides,
                         MacroPolicyRepository macros,
-                        @Value("${planner.seed.macro:classpath:seed/macro_7_3d.yml}") Resource macroFile) {
+                        @Value("${planner.seed.macro:classpath:seed/macro_7_3h.yml}") Resource macroFile) {
         this.guides = guides;
         this.macros = macros;
         this.arena = arena;

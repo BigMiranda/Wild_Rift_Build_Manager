@@ -43,7 +43,8 @@ function parseTerm(term) {
   if (new RegExp(`^${NUM}$`).test(t)) return { kind: 'const', value: parseNum(t) };
   const m = t.match(new RegExp(`^(${NUM})%\\s*(?:(?:d[aoe]s?|de)\\s+)?(adicion\\w*\\s*)?\\{(\\w+)\\}\\s*(adicion\\w*)?$`))
     ?? t.match(new RegExp(`^(${NUM})%\\s*(?:d[aoe]s?\\s+)?(adicion\\w*\\s*)?\\{(\\w+)\\}`));
-  if (!m || !MARKER_STAT[m[3]] || /\{nível\}/.test(t)) return null;
+  // a % of the target's health ("15%{Vida} máxima do alvo") has no value without a target: the text stays as shown
+  if (!m || !MARKER_STAT[m[3]] || /\{nível\}/.test(t) || /do alvo/.test(t)) return null;
   return { kind: 'ratio', ratio: parseNum(m[1]) / 100, marker: m[3], stat: MARKER_STAT[m[3]], bonus: !!(m[2] || m[4]) };
 }
 

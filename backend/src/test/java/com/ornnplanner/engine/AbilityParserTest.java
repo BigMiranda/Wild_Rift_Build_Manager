@@ -21,7 +21,7 @@ class AbilityParserTest {
 
     @BeforeAll
     static void load() {
-        champions = new ChampionCatalog(new ClassPathResource("seed/campeoes_7_3g.yml"),
+        champions = new ChampionCatalog(new ClassPathResource("seed/campeoes_7_3h.yml"),
                 new ClassPathResource("seed/precos_status.yml"));
     }
 

@@ -25,7 +25,7 @@ class MatchTest {
     private static final Map<String, Object> MACRO;
 
     static {
-        try (InputStream in = new ClassPathResource("seed/macro_7_3d.yml").getInputStream()) {
+        try (InputStream in = new ClassPathResource("seed/macro_7_3h.yml").getInputStream()) {
             MACRO = new Yaml().load(in);
         } catch (Exception e) {
             throw new IllegalStateException(e);

@@ -216,7 +216,7 @@ def icon_library():
         vs.append(vec(ic.crop((int(w * 0.146), int(w * 0.146), int(w * 0.854), int(w * 0.854)))))
     out['runas'] = (names, np.stack(vs))
     import yaml  # noqa: E402 (only the spells' names need the seed's YAML)
-    spells = yaml.safe_load(open(os.path.join(SEED, 'feiticos_7_3g.yml'), encoding='utf-8'))
+    spells = yaml.safe_load(open(os.path.join(SEED, 'feiticos_7_3h.yml'), encoding='utf-8'))
     table = spells.get('feiticos', spells)
     names, vs = [], []
     for name, d in table.items():
