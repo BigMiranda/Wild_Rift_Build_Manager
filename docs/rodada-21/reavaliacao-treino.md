@@ -324,3 +324,193 @@ Escolhida no banco: **52.0%** (antes da correção 48.4%), Tático 49.0% → **+
 | Mago | novo-sem-paciencia | 46.6 | 46.6 | +0.0 | +0.0 | 0/20 | 80 | 131 |
 | Tanque | novo-sem-paciencia | 52.0 | 49.0 | +3.0 | -0.6 | 20/20 | 91 | 158 |
 
+## Rodada 6: as 7 classes com duas sementes, padrões do seed, depois da Rodada 25 partes 4–6
+
+Cada variante treina a IA da classe a partir da rede zerada (o Tático), sem salvar. O banco inteiro (504 lutas) mede os pesos a cada 1000 gerações só como diagnóstico. "banco" = com o estilo da perseguição corrigido; "antes" = como o banco media (a perseguição pedindo "fugir").
+
+### Tanque · s1
+
+`s1:g=20,p=16,e=24,seed=1` — 12 gerações feitas (parou cedo), escolhida a 0; seleção: 144 lutas, êxitos início 93 → escolhida 93. Treino 82 s (sem o diagnóstico), validação 0 s.
+
+Seleção por geração: g0:93 g2:93 g4:93 g6:92 g8:92 g10:92 g12:92 — **sem melhora**: sem melhora: nenhuma geração passou a de partida (o Tático) na seleção por mais de 1.0 erros-padrão (144 lutas, 93 êxitos na partida, 12 gerações)
+
+Escolhida no banco: **49.0%** (antes da correção 49.0%), Tático 49.0% → **+0.0** (antes +0.0); pior célula +0 (Tanque · rota); perseguições 50% (antes 50%).
+
+| geração | êxitos na seleção | banco | banco antes | Tático | perseguições (corrigido / antes) | por tipo: IA − Tático |
+|---|---|---|---|---|---|---|
+| 0 | 93 | 49.0 | 49.0 | 49.0 | 50 / 50 | rota +0, aberto +0, dupla +0, fuga +0 |
+
+### Tanque · s2
+
+`s2:g=20,p=16,e=24,seed=2` — 12 gerações feitas (parou cedo), escolhida a 0; seleção: 144 lutas, êxitos início 89 → escolhida 89. Treino 64 s (sem o diagnóstico), validação 0 s.
+
+Seleção por geração: g0:89 g2:89 g4:88 g6:84 g8:85 g10:85 g12:85 — **sem melhora**: sem melhora: nenhuma geração passou a de partida (o Tático) na seleção por mais de 1.0 erros-padrão (144 lutas, 89 êxitos na partida, 12 gerações)
+
+Escolhida no banco: **49.0%** (antes da correção 49.0%), Tático 49.0% → **+0.0** (antes +0.0); pior célula +0 (Tanque · rota); perseguições 50% (antes 50%).
+
+| geração | êxitos na seleção | banco | banco antes | Tático | perseguições (corrigido / antes) | por tipo: IA − Tático |
+|---|---|---|---|---|---|---|
+| 0 | 89 | 49.0 | 49.0 | 49.0 | 50 / 50 | rota +0, aberto +0, dupla +0, fuga +0 |
+
+### Lutador · s1
+
+`s1:g=20,p=16,e=24,seed=1` — 12 gerações feitas (parou cedo), escolhida a 0; seleção: 144 lutas, êxitos início 121 → escolhida 121. Treino 61 s (sem o diagnóstico), validação 0 s.
+
+Seleção por geração: g0:121 g2:121 g4:115 g6:113 g8:113 g10:114 g12:111 — **sem melhora**: sem melhora: nenhuma geração passou a de partida (o Tático) na seleção por mais de 1.0 erros-padrão (144 lutas, 121 êxitos na partida, 12 gerações)
+
+Escolhida no banco: **71.0%** (antes da correção 71.0%), Tático 71.0% → **+0.0** (antes +0.0); pior célula +0 (Tanque · rota); perseguições 60% (antes 60%).
+
+| geração | êxitos na seleção | banco | banco antes | Tático | perseguições (corrigido / antes) | por tipo: IA − Tático |
+|---|---|---|---|---|---|---|
+| 0 | 121 | 71.0 | 71.0 | 71.0 | 60 / 60 | rota +0, aberto +0, dupla +0, fuga +0 |
+
+### Lutador · s2
+
+`s2:g=20,p=16,e=24,seed=2` — 20 gerações feitas, escolhida a 0; seleção: 144 lutas, êxitos início 120 → escolhida 120. Treino 100 s (sem o diagnóstico), validação 0 s.
+
+Seleção por geração: g0:120 g2:120 g4:120 g6:121 g8:120 g10:118 g12:118 g14:122 g16:103 g18:106 g20:102 — **sem melhora**: sem melhora: nenhuma geração passou a de partida (o Tático) na seleção por mais de 1.0 erros-padrão (144 lutas, 120 êxitos na partida, 20 gerações)
+
+Escolhida no banco: **71.0%** (antes da correção 71.0%), Tático 71.0% → **+0.0** (antes +0.0); pior célula +0 (Tanque · rota); perseguições 60% (antes 60%).
+
+| geração | êxitos na seleção | banco | banco antes | Tático | perseguições (corrigido / antes) | por tipo: IA − Tático |
+|---|---|---|---|---|---|---|
+| 0 | 120 | 71.0 | 71.0 | 71.0 | 60 / 60 | rota +0, aberto +0, dupla +0, fuga +0 |
+
+### Assassino · s1
+
+`s1:g=20,p=16,e=24,seed=1` — 20 gerações feitas, escolhida a 12; seleção: 144 lutas, êxitos início 32 → escolhida 42. Treino 84 s (sem o diagnóstico), validação 13 s.
+
+Seleção por geração: g0:32 g2:32 g4:32 g6:32 g8:34 g10:41 g12:42 g14:28 g16:28 g18:27 g20:33
+
+Escolhida no banco: **25.2%** (antes da correção 24.4%), Tático 27.8% → **-2.6** (antes -3.4); pior célula -39 (Especialista · fuga); perseguições 52% (antes 43%).
+
+| geração | êxitos na seleção | banco | banco antes | Tático | perseguições (corrigido / antes) | por tipo: IA − Tático |
+|---|---|---|---|---|---|---|
+| 0 | 32 | 27.8 | 27.8 | 27.8 | 48 / 48 | rota +0, aberto +0, dupla +0, fuga +0 |
+
+### Assassino · s2
+
+`s2:g=20,p=16,e=24,seed=2` — 12 gerações feitas (parou cedo), escolhida a 0; seleção: 144 lutas, êxitos início 33 → escolhida 33. Treino 50 s (sem o diagnóstico), validação 0 s.
+
+Seleção por geração: g0:33 g2:33 g4:30 g6:30 g8:27 g10:21 g12:19 — **sem melhora**: sem melhora: nenhuma geração passou a de partida (o Tático) na seleção por mais de 1.0 erros-padrão (144 lutas, 33 êxitos na partida, 12 gerações)
+
+Escolhida no banco: **27.8%** (antes da correção 27.8%), Tático 27.8% → **+0.0** (antes +0.0); pior célula +0 (Tanque · rota); perseguições 48% (antes 48%).
+
+| geração | êxitos na seleção | banco | banco antes | Tático | perseguições (corrigido / antes) | por tipo: IA − Tático |
+|---|---|---|---|---|---|---|
+| 0 | 33 | 27.8 | 27.8 | 27.8 | 48 / 48 | rota +0, aberto +0, dupla +0, fuga +0 |
+
+### Mago · s1
+
+`s1:g=20,p=16,e=24,seed=1` — 20 gerações feitas, escolhida a 20; seleção: 144 lutas, êxitos início 76 → escolhida 84. Treino 90 s (sem o diagnóstico), validação 15 s.
+
+Seleção por geração: g0:76 g2:76 g4:77 g6:82 g8:83 g10:78 g12:77 g14:77 g16:76 g18:80 g20:84
+
+Escolhida no banco: **49.6%** (antes da correção 45.8%), Tático 46.6% → **+3.0** (antes -0.8); pior célula -17 (Mago · rota); perseguições 48% (antes 2%).
+
+| geração | êxitos na seleção | banco | banco antes | Tático | perseguições (corrigido / antes) | por tipo: IA − Tático |
+|---|---|---|---|---|---|---|
+| 0 | 76 | 46.6 | 46.6 | 46.6 | 38 / 38 | rota +0, aberto +0, dupla +0, fuga +0 |
+
+### Mago · s2
+
+`s2:g=20,p=16,e=24,seed=2` — 12 gerações feitas (parou cedo), escolhida a 0; seleção: 144 lutas, êxitos início 83 → escolhida 83. Treino 60 s (sem o diagnóstico), validação 0 s.
+
+Seleção por geração: g0:83 g2:83 g4:83 g6:83 g8:78 g10:78 g12:78 — **sem melhora**: sem melhora: nenhuma geração passou a de partida (o Tático) na seleção por mais de 1.0 erros-padrão (144 lutas, 83 êxitos na partida, 12 gerações)
+
+Escolhida no banco: **46.6%** (antes da correção 46.6%), Tático 46.6% → **+0.0** (antes +0.0); pior célula +0 (Tanque · rota); perseguições 38% (antes 38%).
+
+| geração | êxitos na seleção | banco | banco antes | Tático | perseguições (corrigido / antes) | por tipo: IA − Tático |
+|---|---|---|---|---|---|---|
+| 0 | 83 | 46.6 | 46.6 | 46.6 | 38 / 38 | rota +0, aberto +0, dupla +0, fuga +0 |
+
+### Atirador · s1
+
+`s1:g=20,p=16,e=24,seed=1` — 12 gerações feitas (parou cedo), escolhida a 0; seleção: 144 lutas, êxitos início 65 → escolhida 65. Treino 57 s (sem o diagnóstico), validação 0 s.
+
+Seleção por geração: g0:65 g2:65 g4:64 g6:63 g8:62 g10:62 g12:62 — **sem melhora**: sem melhora: nenhuma geração passou a de partida (o Tático) na seleção por mais de 1.0 erros-padrão (144 lutas, 65 êxitos na partida, 12 gerações)
+
+Escolhida no banco: **38.1%** (antes da correção 38.1%), Tático 38.1% → **+0.0** (antes +0.0); pior célula +0 (Tanque · rota); perseguições 40% (antes 40%).
+
+| geração | êxitos na seleção | banco | banco antes | Tático | perseguições (corrigido / antes) | por tipo: IA − Tático |
+|---|---|---|---|---|---|---|
+| 0 | 65 | 38.1 | 38.1 | 38.1 | 40 / 40 | rota +0, aberto +0, dupla +0, fuga +0 |
+
+### Atirador · s2
+
+`s2:g=20,p=16,e=24,seed=2` — 20 gerações feitas, escolhida a 12; seleção: 144 lutas, êxitos início 46 → escolhida 50. Treino 83 s (sem o diagnóstico), validação 13 s.
+
+Seleção por geração: g0:46 g2:46 g4:46 g6:46 g8:49 g10:49 g12:50 g14:49 g16:49 g18:49 g20:49
+
+Escolhida no banco: **38.7%** (antes da correção 38.5%), Tático 38.1% → **+0.6** (antes +0.4); pior célula -6 (Atirador · rota); perseguições 40% (antes 38%).
+
+| geração | êxitos na seleção | banco | banco antes | Tático | perseguições (corrigido / antes) | por tipo: IA − Tático |
+|---|---|---|---|---|---|---|
+| 0 | 46 | 38.1 | 38.1 | 38.1 | 40 / 40 | rota +0, aberto +0, dupla +0, fuga +0 |
+
+### Controlador · s1
+
+`s1:g=20,p=16,e=24,seed=1` — 20 gerações feitas, escolhida a 20; seleção: 144 lutas, êxitos início 49 → escolhida 56. Treino 111 s (sem o diagnóstico), validação 22 s.
+
+Seleção por geração: g0:49 g2:49 g4:49 g6:50 g8:48 g10:48 g12:48 g14:54 g16:55 g18:55 g20:56
+
+Escolhida no banco: **29.4%** (antes da correção 29.4%), Tático 29.6% → **-0.2** (antes -0.2); pior célula -28 (Atirador · rota); perseguições 14% (antes 14%).
+
+| geração | êxitos na seleção | banco | banco antes | Tático | perseguições (corrigido / antes) | por tipo: IA − Tático |
+|---|---|---|---|---|---|---|
+| 0 | 49 | 29.6 | 29.6 | 29.6 | 14 / 14 | rota +0, aberto +0, dupla +0, fuga +0 |
+
+### Controlador · s2
+
+`s2:g=20,p=16,e=24,seed=2` — 20 gerações feitas, escolhida a 8; seleção: 144 lutas, êxitos início 31 → escolhida 49. Treino 109 s (sem o diagnóstico), validação 14 s.
+
+Seleção por geração: g0:31 g2:31 g4:33 g6:34 g8:49 g10:46 g12:46 g14:32 g16:32 g18:32 g20:34
+
+Escolhida no banco: **32.5%** (antes da correção 31.3%), Tático 29.6% → **+3.0** (antes +1.8); pior célula -39 (Lutador · fuga); perseguições 14% (antes 0%).
+
+| geração | êxitos na seleção | banco | banco antes | Tático | perseguições (corrigido / antes) | por tipo: IA − Tático |
+|---|---|---|---|---|---|---|
+| 0 | 31 | 29.6 | 29.6 | 29.6 | 14 / 14 | rota +0, aberto +0, dupla +0, fuga +0 |
+
+### Especialista · s1
+
+`s1:g=20,p=16,e=24,seed=1` — 20 gerações feitas, escolhida a 0; seleção: 144 lutas, êxitos início 75 → escolhida 75. Treino 94 s (sem o diagnóstico), validação 0 s.
+
+Seleção por geração: g0:75 g2:75 g4:75 g6:72 g8:77 g10:68 g12:67 g14:69 g16:70 g18:74 g20:70 — **sem melhora**: sem melhora: nenhuma geração passou a de partida (o Tático) na seleção por mais de 1.0 erros-padrão (144 lutas, 75 êxitos na partida, 20 gerações)
+
+Escolhida no banco: **42.1%** (antes da correção 42.1%), Tático 42.1% → **+0.0** (antes +0.0); pior célula +0 (Tanque · rota); perseguições 21% (antes 21%).
+
+| geração | êxitos na seleção | banco | banco antes | Tático | perseguições (corrigido / antes) | por tipo: IA − Tático |
+|---|---|---|---|---|---|---|
+| 0 | 75 | 42.1 | 42.1 | 42.1 | 21 / 21 | rota +0, aberto +0, dupla +0, fuga +0 |
+
+### Especialista · s2
+
+`s2:g=20,p=16,e=24,seed=2` — 12 gerações feitas (parou cedo), escolhida a 0; seleção: 144 lutas, êxitos início 78 → escolhida 78. Treino 56 s (sem o diagnóstico), validação 0 s.
+
+Seleção por geração: g0:78 g2:78 g4:76 g6:76 g8:76 g10:76 g12:76 — **sem melhora**: sem melhora: nenhuma geração passou a de partida (o Tático) na seleção por mais de 1.0 erros-padrão (144 lutas, 78 êxitos na partida, 12 gerações)
+
+Escolhida no banco: **42.1%** (antes da correção 42.1%), Tático 42.1% → **+0.0** (antes +0.0); pior célula +0 (Tanque · rota); perseguições 21% (antes 21%).
+
+| geração | êxitos na seleção | banco | banco antes | Tático | perseguições (corrigido / antes) | por tipo: IA − Tático |
+|---|---|---|---|---|---|---|
+| 0 | 78 | 42.1 | 42.1 | 42.1 | 21 / 21 | rota +0, aberto +0, dupla +0, fuga +0 |
+
+### Resumo
+
+| classe | variante | banco | Tático | diferença | diferença no banco antes | escolhida / feitas | treino s | total s (com diagnóstico) |
+|---|---|---|---|---|---|---|---|---|
+| Tanque | s1 | 49.0 | 49.0 | +0.0 | +0.0 | 0/12 | 82 | 108 |
+| Tanque | s2 | 49.0 | 49.0 | +0.0 | +0.0 | 0/12 | 64 | 82 |
+| Lutador | s1 | 71.0 | 71.0 | +0.0 | +0.0 | 0/12 | 61 | 84 |
+| Lutador | s2 | 71.0 | 71.0 | +0.0 | +0.0 | 0/20 | 100 | 125 |
+| Assassino | s1 | 25.2 | 27.8 | -2.6 | -3.4 | 12/20 | 84 | 115 |
+| Assassino | s2 | 27.8 | 27.8 | +0.0 | +0.0 | 0/12 | 50 | 64 |
+| Mago | s1 | 49.6 | 46.6 | +3.0 | -0.8 | 20/20 | 90 | 121 |
+| Mago | s2 | 46.6 | 46.6 | +0.0 | +0.0 | 0/12 | 60 | 76 |
+| Atirador | s1 | 38.1 | 38.1 | +0.0 | +0.0 | 0/12 | 57 | 74 |
+| Atirador | s2 | 38.7 | 38.1 | +0.6 | +0.4 | 12/20 | 83 | 112 |
+| Controlador | s1 | 29.4 | 29.6 | -0.2 | -0.2 | 20/20 | 111 | 150 |
+| Controlador | s2 | 32.5 | 29.6 | +3.0 | +1.8 | 8/20 | 109 | 143 |
+| Especialista | s1 | 42.1 | 42.1 | +0.0 | +0.0 | 0/20 | 94 | 112 |
+| Especialista | s2 | 42.1 | 42.1 | +0.0 | +0.0 | 0/12 | 56 | 72 |

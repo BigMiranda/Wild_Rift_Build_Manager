@@ -515,3 +515,38 @@ o que o teste pareado do aceite lê.
 - Relatório: `./mvnw test -Dtest=LeagueTuneReportTest -Dtune.report=data/ornn-planner.db -Dtune.classes=Lutador
   "-Dtune.variants=nova:g=20,p=16,e=24;outra:g=20,p=16,e=24,w=saida,lr=0.03"`.
 
+### As 7 classes com duas sementes (12/12/2026, depois da Rodada 25, partes 4–6)
+
+Os padrões do seed (orçamento completo, paciência 6), sementes 1 e 2, banco corrigido, nada salvo. Rodada 6 de
+`docs/rodada-21/reavaliacao-treino.md`. Pontos acima do Tático:
+
+| classe | Tático | semente 1 | semente 2 |
+|---|---|---|---|
+| Tanque | 49,0 | sem melhora | sem melhora |
+| Lutador | 71,0 | sem melhora | sem melhora |
+| Assassino | 27,8 | **−2,6** (seleção 32 → 42) | sem melhora |
+| Mago | 46,6 | **+3,0** (seleção 76 → 84) | sem melhora |
+| Atirador | 38,1 | sem melhora | +0,6 |
+| Controlador | 29,6 | −0,2 | **+3,0** (seleção 31 → 49) |
+| Especialista | 42,1 | sem melhora | sem melhora |
+
+**Tempo:** 18 min de treino para os 14 (50 a 111 s cada, 20 núcleos), mais 13 a 22 s de validação nos 5 que passaram
+da margem. Os outros 9 pararam ou terminaram em "sem melhora", sem validar.
+
+**Leitura honesta: a receita nova é segura e rápida, mas não deixa as IAs melhores de forma confiável.**
+
+- **9 de 14 treinos não acharam nada.** A média dos 14 é **+0,3 ponto**, dentro do ruído.
+- **Os dois +3,0 (Mago s1, Controlador s2) não se repetem na outra semente.**
+- **Os ganhos anteriores sumiram depois do rebase.** O Tanque s2 (+3,0) e o Lutador s1 (+1,8) da medida anterior viraram
+  "sem melhora": as partes 4–6 da Rodada 25 mudaram as lutas (no Tanque s2, a partida foi de 74 para 89 êxitos na
+  seleção). Eram ganhos frágeis.
+- **A seleção ainda engana.** No Assassino s1 ela subiu +10 de 144 e o banco caiu 2,6. Com 144 lutas de campeões que o
+  banco não tem, a geração escolhida não generaliza o bastante.
+- **O que protege:** o aceite pelo banco inteiro recusa as versões abaixo do Tático, e o Automático não usa IA abaixo
+  dele. Nenhuma versão pior entraria em uso.
+
+**Conclusão.** Com a rede residual sobre o Tático e uma estratégia evolutiva, o Tático parece estar perto do teto do
+que ela consegue expressar. Já era assim com 4,8 mil pesos (a rede piorava) e continua assim com 266 (ela não melhora).
+Mais orçamento nesta abordagem não deve mudar o quadro. Treinar as 7 classes hoje custaria ~10 min aqui (~1,2 h no
+notebook, uma semente) e não mudaria quem joga: o Automático continuaria no Tático em quase todas.
+
