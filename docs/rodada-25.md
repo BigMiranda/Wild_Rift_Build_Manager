@@ -226,3 +226,42 @@ acima).
 rivais táticos sorteados; com as fichas de `ao_atacar` nos rivais, a semente 21 caiu em "sempre fugir" (16 x 16; antes
 14 x 2). Nas sementes 1 a 5 o estilo fugir fica acima do padrão em todas (16 x 11, 16 x 2, 16 x 0, 12 x 0, 15 x 13): é
 sorteio do treino curto, não a regra dos estilos. O teste usa agora a semente 3. Suíte inteira: 634 testes, 0 falhas.
+
+## Parte 4 — A ficha da Rek'Sai ✅
+
+**Antes:** o adendo de 08/12 e o patch 7.3h já estavam nos seeds: `campeoes_7_3g.yml` com VdM 345 e
+`inabalavel_na_colecao: nao`; `campeoes_7_3h.yml` com VdM 350 (nota do 7.3h), a VdA por nível nova e a forma Escavada
+somando Escavar pelo nível da W (`status_adicional`).
+
+**A ficha** (`kits_7_3h.yml`, qualidade C), pelo texto do jogo (o do 7.3h, que é o do 7.3g com os números da nota):
+- duas formas trocadas pela W, como o Jayce e o Gnar: `forma_inicial: emergida`; Escavar (W emergida) leva à
+  `escavada` e Emergir (W escavada) volta;
+- emergida: Ira da Rainha (Q, 3 ataques fortalecidos em 3 s, +40% de VdA, 40% a 55% do DdA, recarga 3,5 a 2 s),
+  Mordida Feroz (E, 80 a 170 + 80% do DdA adicional) e a Investida do Vazio (R, 0,9 s inalvejável, 175 a 375 + 110% do
+  DdA adicional + 15% a 25% da Vida máxima do alvo, recarga 70 / 60 / 50);
+- escavada: Sondar Presas (Q, linha de 1500, 55 a 175 mágico + 30% do DdA adicional + 70% do PdH), Emergir (W, área,
+  35 a 125 + 80% do PdH, arremessa 1 s) e Túnel (E, avanço de 500 até o ponto);
+- **mecânica pequena no motor:** o status de uma forma pode ser uma lista pelo nível da habilidade que trocou para ela
+  (`{"Move Speed": [25, 30, 35, 40]}`): a Escavada soma 25 a 40 de VdM pelo nível da W, como o adendo pede
+  (350 → 375 no nível 1, 390 no 4; `ArenaFormStatusTest`). Nenhum outro status muda com a forma;
+- lacunas: Sentido Sísmico, os túneis que ficam (o Túnel é só o avanço), a regeneração escavada da Fúria, a mordida
+  verdadeira com Fúria cheia, a área da Ira da Rainha, a marca da Investida (vale contra qualquer campeão no alcance)
+  e a explosão em área do Sondar. Geometria (raio 65, alcances, raio do Emergir 250) EST.
+
+**Prova de vida:** sem ✖. ⚠ na passiva (sem modelo), na Q (o dano por conjuração soma os 3 ataques, 306 x 83 do texto
+por golpe) e na E (57 x 170: a média por conjuração mistura a Mordida com o Túnel, que é a E da forma escavada). No
+piloto automático, no duelo contra o Darius, ela se enterra 5 vezes e emerge 4, e todas as fontes de dano aparecem.
+A matriz (`docs/fichas/prova-de-vida.md`) foi regravada e também mostra as 7 passivas que a parte 3 passou a modelar
+(✔ 559 → 571).
+
+**A classe do seed:** com a ficha, o perfil continua Lutador / Mergulhador, a classe de `campeoes_7_3h.yml`
+(`ClassificationTest.reksaisSheetKeepsTheSeedsClass`).
+
+**Testes de ouro:** regravados uma vez, só para o cenário novo `duel Rek'Sai x Darius` (a W no nível 3). As outras 35
+impressões não mudaram.
+
+**Calibração:** a lista de fora não tinha nome: a partida caía por "não tem ficha na Arena", e com a ficha ela entra.
+As três partidas confirmadas com a Rek'Sai (51, 53, 56) estão no conjunto de teste, que só roda na Parte 6. O ajuste
+não muda (45 partidas, os mesmos números da parte 3: dano 0,419, sofrido 0,56, cura 0,413, vencedor 73%).
+
+Suíte inteira depois da parte 4: 637 testes, 0 falhas (29 opcionais pulados).

@@ -82,6 +82,16 @@ class ClassificationTest {
     }
 
     /** The profile reads the sheet: a tank's health, a marksman's range, a mage's magic damage, the ability ranges of a kit. */
+    /** Rodada 25, part 4: with its sheet, Rek'Sai keeps the seed's class (Lutador / Mergulhador): no rule by name. */
+    @Test
+    void reksaisSheetKeepsTheSeedsClass() {
+        ChampionProfiles.Profile p = profiles.of("Rek'Sai");
+        assertNotNull(p.abilityRange, "it has a sheet in the arena");
+        assertEquals(List.of("Lutador"), p.mainClasses);
+        assertTrue(p.subclasses.contains("Mergulhador"), "subclasses: " + p.subclasses);
+        assertTrue(p.physical > 0.5, "physical damage: " + p.physical);
+    }
+
     @Test
     void theProfileReadsTheSheets() {
         ChampionProfiles.Profile ornn = profiles.of("Ornn");

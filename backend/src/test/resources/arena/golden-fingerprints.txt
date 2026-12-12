@@ -31,5 +31,6 @@ b4ff341c52be86510e7d9c580495d78d636207e098536020d6bab99d9f36e97a	duel K'Sante x 
 ceb6c0f16308c75be022fea452f12729278ab8805f7469c34ecb5f82890154cf	3v3	winner=1 t=24.719999999999562 | Ornn hp=0 dealt=3794 | Darius hp=0 dealt=4714 | Vayne hp=0 dealt=654 | Renekton hp=1874 dealt=4833 | Rumble hp=0 dealt=2839 | K'Sante hp=431 dealt=3397
 c38e763519b091712f5575eeabf2ecce75907c346732f1c17b71bd5e2083c1e2	orders + autopilot	winner=1 t=16.059999999999746 | Ornn hp=0 dealt=2688 | Vayne hp=79 dealt=3625
 580adc61a0dbb2188f6abd29d2110379b42b56ec966035820da04c1ba56fd7e8	fixed target, no abilities	winner=1 t=31.539999999999417 | Darius hp=0 dealt=6126 | Rumble hp=126 dealt=1579 | K'Sante hp=549 dealt=3239
+2fe7161df6f968b1e36fdb3ad1c42a19dbf197970b1e9012e123b59864ca0f1f	duel Rek'Sai x Darius	winner=1 t=20.51999999999965 | Rek'Sai hp=0 dealt=2744 | Darius hp=56 dealt=2999
 0564b3c9f0e9256f44d31915d7cde537e21933d97f20b8faaea916e1b834e937	long Darius x Vayne	winner=1 t=35.21999999999991 | Darius hp=0 dealt=5583 | Vayne hp=399152 dealt=420316
 aedb72ac3c36c9da82ebae36859e2bf387ffebbcbdb61d3ce8c86e1bac3d1ff9	long Ornn x K'Sante	winner=-1 t=60.0 | Ornn hp=257894 dealt=321363 | K'Sante hp=79140 dealt=142106

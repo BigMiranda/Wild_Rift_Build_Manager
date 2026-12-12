@@ -369,6 +369,8 @@ public class Arena {
         Map<String, Object> stealth;
         /** The form of the sheet it is in (formas); null = its base sheet. */
         String kitForm;
+        /** The slot of the ability that put it in that form: a form's status given by rank reads that slot's rank. */
+        String kitFormSlot;
         /** Stats taken or given for a while: {stat, amount, until}. */
         final List<Object[]> statMods = new ArrayList<>();
         /** Not a fighter of the scoreboard: a summon, or a unit of the map (see {@link #role}). */
@@ -572,7 +574,13 @@ public class Arena {
                 Map<String, Object> form = map(map(kit("formas")).get(kitForm));
                 Map<String, Object> status = form == null ? null : map(form.get("status"));
                 if (status != null) {
-                    v = Stats.combine(s, v, num(status.get(s), 0));
+                    Object amount = status.get(s);
+                    if (amount instanceof List) {   // by the rank of the ability that entered the form (Rek'Sai's Escavar)
+                        List<?> byRank = (List<?>) amount;
+                        int r = kitFormSlot == null ? 1 : Math.max(1, rank(kitFormSlot));
+                        amount = byRank.isEmpty() ? null : byRank.get(Math.min(byRank.size(), r) - 1);
+                    }
+                    v = Stats.combine(s, v, num(amount, 0));
                 }
             }
             if (Stats.ATTACK_DAMAGE.equals(s)) {
@@ -3516,6 +3524,7 @@ public class Arena {
             return;
         }
         if (ab.get("troca_forma") != null) {
+            u.kitFormSlot = slot;
             changeForm(u, String.valueOf(ab.get("troca_forma")));
         }
         if (!"proprio".equals(shape) && SELF_STATES.stream().anyMatch(ab::containsKey)) {

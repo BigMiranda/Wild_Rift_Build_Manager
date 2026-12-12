@@ -82,6 +82,7 @@
 #   carregar      {min, max, alcance_de, alcance_ate, dano_de, dano_ate}: cresce com o tempo segurado (a ordem diz quanto)
 #   reconjurar    versoes: [ficha, ficha]: cada reconjuração usa a próxima, com janela e apos
 #   formas        por campeão: {nome: {habilidades: {...}, status: {"Attack Damage": 40}}}, com forma_inicial; muda com
+#                 (um status em lista vai pelo nível da habilidade que trocou para a forma: {"Move Speed": [25, 30, 35, 40]})
 #                 troca_forma: nome numa habilidade, ou recurso.forma_acima: {limiar, forma}
 #   invoca        na forma invocacao: {nome, comportamento: segue | ataca | parada | explode | mina | clone, vida, dda, armadura, rm,
 #                 velocidade, velocidade_ataque, alcance, raio, duracao, quantidade, fracao (clone), raio_disparo, raio_explosao,
@@ -4329,6 +4330,61 @@ campeoes:
       "3": {nome: Provocação Enlouquecedora, forma: alvo, recarga: [13.5, 13, 12.5, 12], alcance: 325, efeitos: {provoca: [1.25, 1.5, 1.75, 2]}, velocidade_ataque: [0.35, 0.45, 0.55, 0.65], fontes: "texto do jogo; alcance: EST"}
       "R": {nome: Colisão Ascendente, forma: campo, origem: ponto, recarga: [70, 60, 50], conjuracao: 0.25, alcance: 700, duracao: 4, intervalo: 1, zonas: [{forma: circulo, raio: 300}],
             dano: {tipo: magico, base: [49, 82, 116], pdh: 0.3}, efeitos: {lentidao: 0.3, duracao: 1}, nota: "o impacto repartido nos 4 pulsos", fontes: "texto do jogo; geometria: EST"}
+
+  Rek'Sai:
+    qualidade: C
+    raio: 65                 # EST
+    alcance: 175             # campeoes_7_3h
+    espera_ataque: 0.25      # EST
+    lacunas: [sentido_sismico, tuneis, regeneracao_escavada, mordida_verdadeira_com_furia, area_da_ira_da_rainha, marca_da_investida, explosao_do_sondar]
+    nota: "C (Rodada 25): as duas formas trocam pela W (Escavar / Emergir), como o Jayce e o Gnar; escavada, +25 a +40 de Velocidade de Movimento pelo nível da W. Sem a Fúria dos Xer'Sai (a regeneração escavada), sem o Sentido Sísmico e sem os túneis que ficam (o Túnel é um avanço)"
+    forma_inicial: emergida
+    mobilidade: {"R": salto}
+    formas:
+      emergida:
+        habilidades:
+          "2": {nome: Escavar, forma: proprio, recarga: [4], troca_forma: escavada, fontes: "texto do jogo"}
+      escavada:
+        status: {"Move Speed": [25, 30, 35, 40]}   # pelo nível da W (texto de Escavar; Treino 08/12: 370 no nível 1, 385 no 4, sobre 345)
+        habilidades:
+          "1": {nome: Sondar Presas, forma: linha, recarga: [10], conjuracao: 0.25, alcance: 1500, largura: 120, velocidade: 1950, dano: {tipo: magico, base: [55, 95, 135, 175], dda_bonus: 0.3, pdh: 0.7}, nota: "explode só no primeiro atingido (sem a área) e sem revelar", fontes: "texto do jogo; geometria: EST"}
+          "2": {nome: Emergir, forma: area, recarga: [1], raio: 250, troca_forma: emergida, dano: {tipo: magico, base: [35, 65, 95, 125], pdh: 0.8}, efeitos: {arremessa: 1}, nota: "sem o limite de um arremesso a cada 10 s por alvo", fontes: "texto do jogo; raio: EST"}
+          "3": {nome: Túnel, forma: avanco, recarga: [16, 15, 14, 13], alcance: 500, velocidade: 1200, ate_ponto: true, nota: "o avanço; as entradas que ficam 5 min não existem aqui", fontes: "texto do jogo; alcance, velocidade: EST"}
+    habilidades:
+      "1":
+        nome: Ira da Rainha
+        forma: ataque
+        recarga: [3.5, 3, 2.5, 2]
+        janela: 3
+        ataques: 3
+        velocidade_ataque: 0.4
+        dano: {tipo: fisico, dda: [0.4, 0.45, 0.5, 0.55]}
+        nota: "os 3 ataques fortalecidos só no alvo (sem a área) e sem o crítico do dano extra"
+        fontes: "texto do jogo"
+      "2":
+        nome: Escavar
+        forma: proprio
+        recarga: [4]
+        troca_forma: escavada
+        fontes: "texto do jogo"
+      "3":
+        nome: Mordida Feroz
+        forma: alvo
+        recarga: [6]
+        alcance: 250
+        dano: {tipo: fisico, base: [80, 110, 140, 170], dda_bonus: 0.8}
+        nota: "sem o dano verdadeiro (+150%) com a Fúria cheia"
+        fontes: "texto do jogo; alcance: EST"
+      "R":
+        nome: Investida do Vazio
+        forma: alvo
+        recarga: [70, 60, 50]
+        alcance: 1500
+        salta: true
+        nao_selecionavel: 0.9
+        dano: {tipo: fisico, base: [175, 275, 375], dda_bonus: 1.1, vida_max_alvo: [0.15, 0.2, 0.25]}
+        nota: "o mergulho de 0,9 s inalvejável e o golpe; vale contra qualquer campeão no alcance (a marca do passivo não existe aqui)"
+        fontes: "texto do jogo; alcance: EST"
 
   Rell:
     qualidade: C

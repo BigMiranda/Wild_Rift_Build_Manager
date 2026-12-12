@@ -159,6 +159,10 @@ final class ArenaScenarios {
             in.get(1).autoAbilities = false;
             return in;
         }, List::of, 45));
+        // Rodada 25, part 4: a sheet with two forms swapped by the W (W at rank 3: burrowed, +35 move speed).
+        out.add(new Scenario("duel Rek'Sai x Darius",
+                () -> List.of(champion("Rek'Sai", 0, 1000, 0, 2900, 165, 90), champion("Darius", 1, 1900, 0, 2800, 160, 90)),
+                List::of, 60));
         // Long fights: nobody dies before the limit (worst case for the benchmark).
         out.add(new Scenario("long Darius x Vayne",
                 () -> List.of(champion("Darius", 0, 1000, 0, 400000, 160, 90), champion("Vayne", 1, 1900, 0, 400000, 160, 90)),
