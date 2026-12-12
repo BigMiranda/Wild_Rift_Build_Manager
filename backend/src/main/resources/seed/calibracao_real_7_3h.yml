@@ -1,0 +1,21 @@
+# Rodada 25 (docs/rodada-25.md): a calibração da simulação contra as partidas reais, dirigida.
+#
+# divisao     as partidas confirmadas separadas antes de qualquer mudança. O "teste" é o terço mais recente pela data
+#             (23 de 69 em 12/12/2026); todo o diagnóstico usa só as outras (o "ajuste"), e o teste roda uma vez, na
+#             Parte 6. Partidas confirmadas depois desta data entram no ajuste.
+# regua       a Parte 0: o bootstrap das partidas (quantas reamostras e a semente) e o segundo conjunto de sementes da
+#             luta, que mede o ruído do próprio simulador (as sementes 0..n-1 contra n..2n-1).
+# acompanha   quando a simulação acompanha o real o bastante para "Cada item de fora" valer: partidas mínimas e o
+#             Spearman mínimo da parcela de dano. "novo" é o critério da Parte 0 (também acima da melhor linha de base,
+#             pelo intervalo inteiro da diferença); só vale depois do teste da Parte 6 (aplicar: true).
+divisao:
+  data: "2026-12-12"
+  teste: [6, 5, 2, 1, 59, 58, 57, 56, 55, 54, 53, 52, 51, 64, 63, 62, 61, 60, 69, 68, 67, 66, 65]
+regua:
+  bootstrap: 1000
+  semente_bootstrap: 25
+acompanha:
+  partidas_minimas: 8
+  spearman_minimo: 0.5
+  novo:
+    aplicar: false

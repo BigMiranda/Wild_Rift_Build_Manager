@@ -10,11 +10,15 @@ import com.ornnplanner.publico.PublicMode;
 import com.ornnplanner.repo.BuildRepository;
 import com.ornnplanner.seed.RuneCatalog;
 import com.ornnplanner.service.PlannerService;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Profile;
+import org.springframework.core.io.Resource;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
+import org.yaml.snakeyaml.Yaml;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
@@ -60,6 +64,9 @@ public class RealCalibrationService {
     private final LeagueService league;
     private final PlannerService planner;
     private final RuneCatalog runes;
+    /** Rodada 25: the split, the ruler's bootstrap and the criteria (calibracao_real_<patch>.yml). */
+    private final Map<String, Object> settings;
+    private final Set<Long> testMatches = new LinkedHashSet<>();
     private final Map<Long, ImportedMatchService.Job> jobs = new ConcurrentHashMap<>();
     private final AtomicLong ids = new AtomicLong();
     private final ExecutorService runner = Executors.newSingleThreadExecutor(r -> {
@@ -68,12 +75,44 @@ public class RealCalibrationService {
         return t;
     });
 
-    public RealCalibrationService(JdbcTemplate jdbc, ArenaService arena, LeagueService league, PlannerService planner, RuneCatalog runes) {
+    @SuppressWarnings("unchecked")
+    public RealCalibrationService(JdbcTemplate jdbc, ArenaService arena, LeagueService league, PlannerService planner, RuneCatalog runes,
+                                  @Value("${planner.seed.calibration:classpath:seed/calibracao_real_7_3h.yml}") Resource settings) {
         this.jdbc = jdbc;
         this.arena = arena;
         this.league = league;
         this.planner = planner;
         this.runes = runes;
+        Map<String, Object> s = Map.of();
+        if (settings != null && settings.exists()) {
+            try (InputStream in = settings.getInputStream()) {
+                Object y = new Yaml().load(in);
+                s = y instanceof Map ? (Map<String, Object>) y : Map.of();
+            } catch (IOException e) {
+                throw new IllegalStateException("Não li " + settings + ": " + e.getMessage(), e);
+            }
+        }
+        this.settings = s;
+        Object test = ((Map<String, Object>) s.getOrDefault("divisao", Map.of())).get("teste");
+        if (test instanceof List) {
+            for (Object id : (List<Object>) test) {
+                testMatches.add(((Number) id).longValue());
+            }
+        }
+    }
+
+    /** The calibration's sets: the adjustment (diagnosis), the test (fought once, part 6) and all the matches. */
+    public static final List<String> SETS = List.of("ajuste", "teste", "todas");
+
+    /** Whether a match is in the set asked. */
+    boolean inSet(long id, String set) {
+        return "todas".equals(set) || ("teste".equals(set) == testMatches.contains(id));
+    }
+
+    @SuppressWarnings("unchecked")
+    private double setting(String block, String key, double fallback) {
+        Object v = ((Map<String, Object>) settings.getOrDefault(block, Map.of())).get(key);
+        return v instanceof Number ? ((Number) v).doubleValue() : fallback;
     }
 
     /** One player of a real match, ready to fight. */
@@ -87,6 +126,9 @@ public class RealCalibrationService {
         public BuildRepository.RunePage page;
         public List<String> spells = new ArrayList<>();
         public double xpFactor = 1;
+        /** Rodada 25: the player's gold and experience in the match (null = not read), the ruler's baselines. */
+        public Double gold;
+        public Double xp;
         /** dano / sofrido / cura, from the Dados screen. */
         public Map<String, Double> real = new LinkedHashMap<>();
     }
@@ -180,6 +222,9 @@ public class RealCalibrationService {
             }
             Object exp = ((Map<String, Object>) ((Map<String, Object>) measures.getOrDefault("exp", Map.of())).getOrDefault("EXP total", Map.of())).get("valor");
             exps.add(exp instanceof Number ? ((Number) exp).doubleValue() : null);
+            p.xp = exp instanceof Number ? ((Number) exp).doubleValue() : null;
+            Object gold = ((Map<String, Object>) general.getOrDefault("Total de ouro", Map.of())).get("valor");
+            p.gold = gold instanceof Number ? ((Number) gold).doubleValue() : null;
             if (exp instanceof Number) {
                 expSum += ((Number) exp).doubleValue();
                 expN++;
@@ -322,8 +367,13 @@ public class RealCalibrationService {
 
     /** The mean over the seeds (run in parallel; each fight is deterministic). */
     Fought fight(Ready r, int seeds, String withoutKey, Long withoutItem, ExecutorService pool) throws Exception {
+        return fight(r, seeds, 0, withoutKey, withoutItem, pool);
+    }
+
+    /** The mean over the seeds from..from+seeds-1 (the ruler's noise fights a second set). */
+    Fought fight(Ready r, int seeds, int from, String withoutKey, Long withoutItem, ExecutorService pool) throws Exception {
         List<Future<List<Samples.Fight>>> fs = new ArrayList<>();
-        for (int s = 0; s < seeds; s++) {
+        for (int s = from; s < from + seeds; s++) {
             final int seed = s;
             fs.add(pool.submit(() -> {
                 List<Samples.Fight> rows = Collections.synchronizedList(new ArrayList<>());
@@ -378,12 +428,18 @@ public class RealCalibrationService {
     // ------------------------------------------------------------------ the calibration
 
     public ImportedMatchService.Job start(int seeds) {
+        return start(seeds, "ajuste", false);
+    }
+
+    /** A calibration job on a set (ajuste / teste / todas), with the noise's second set of seeds when asked. */
+    public ImportedMatchService.Job start(int seeds, String set, boolean noise) {
+        String chosen = SETS.contains(set) ? set : "ajuste";
         ImportedMatchService.Job j = new ImportedMatchService.Job();
         j.id = ids.incrementAndGet();
         jobs.put(j.id, j);
         runner.submit(() -> {
             try {
-                calibrate(Math.max(1, Math.min(8, seeds)), j);
+                calibrate(Math.max(1, Math.min(8, seeds)), chosen, noise, j);
                 j.state = "pronto";
             } catch (Exception e) {
                 j.state = "erro";
@@ -399,9 +455,24 @@ public class RealCalibrationService {
 
     /** Fights every ready match and keeps the comparison (table calibracao_real). */
     public Map<String, Object> calibrate(int seeds, ImportedMatchService.Job j) throws Exception {
-        List<Ready> all = matches();
+        return calibrate(seeds, "todas", false, j);
+    }
+
+    /**
+     * Fights the ready matches of a set (Rodada 25: "ajuste" for the diagnosis, "teste" once at the end, "todas") and
+     * keeps the comparison with its ruler (the baselines, the intervals and, with `noise`, the simulator against a
+     * second set of seeds).
+     */
+    public Map<String, Object> calibrate(int seeds, String set, boolean noise, ImportedMatchService.Job j) throws Exception {
+        List<Ready> all = new ArrayList<>();
+        for (Ready r : matches()) {
+            if (inSet(r.id, set)) {
+                all.add(r);
+            }
+        }
         List<Ready> ready = new ArrayList<>();
         List<Map<String, Object>> left = new ArrayList<>();
+        List<CalibrationRuler.Team> teams = new ArrayList<>();
         for (Ready r : all) {
             if (r.skip == null) {
                 ready.add(r);
@@ -409,7 +480,7 @@ public class RealCalibrationService {
                 left.add(Map.of("id", r.id, "data_hora", String.valueOf(r.date), "motivo", r.skip));
             }
         }
-        log(j, all.size() + " partidas confirmadas; " + ready.size() + " prontas para a luta.");
+        log(j, all.size() + " partidas confirmadas (" + set + "); " + ready.size() + " prontas para a luta.");
         List<RealCalibrationModel.Pair> pairs = new ArrayList<>();
         List<Map<String, Object>> rows = new ArrayList<>();
         int hits = 0;
@@ -421,6 +492,7 @@ public class RealCalibrationService {
                     break;
                 }
                 Fought f = fight(r, seeds, null, null, pool);
+                Fought second = noise ? fight(r, seeds, seeds, null, null, pool) : null;
                 unknown.addAll(r.unknown);
                 boolean predictedWin = f.advantage > 0;
                 if (predictedWin == r.won) {
@@ -453,19 +525,37 @@ public class RealCalibrationService {
                     }
                     Map<String, double[]> predicted = new LinkedHashMap<>();
                     Map<String, double[]> real = new LinkedHashMap<>();
+                    CalibrationRuler.Team ruled = new CalibrationRuler.Team();
+                    ruled.match = r.id;
+                    ruled.cls = new String[side.size()];
+                    ruled.gold = new Double[side.size()];
+                    ruled.xp = new Double[side.size()];
+                    ruled.present = new boolean[side.size()];
+                    for (int i = 0; i < side.size(); i++) {
+                        ruled.cls[i] = side.get(i).cls;
+                        ruled.gold[i] = side.get(i).gold;
+                        ruled.xp[i] = side.get(i).xp;
+                        ruled.present[i] = f.measures.containsKey(side.get(i).key);
+                    }
                     for (String m : RealCalibrationModel.MEASURES.keySet()) {
                         double[] a = new double[side.size()];
+                        double[] a2 = new double[side.size()];
                         double[] b = new double[side.size()];
                         boolean complete = true;
                         for (int i = 0; i < side.size(); i++) {
                             a[i] = f.measures.getOrDefault(side.get(i).key, Map.of()).getOrDefault(m, 0.0);
+                            a2[i] = second == null ? 0 : second.measures.getOrDefault(side.get(i).key, Map.of()).getOrDefault(m, 0.0);
                             Double v = side.get(i).real.get(m);
                             complete &= v != null;
                             b[i] = v == null ? 0 : v;
                         }
                         predicted.put(m, RealCalibrationModel.shares(a));
                         real.put(m, complete ? RealCalibrationModel.shares(b) : null);
+                        ruled.sim.put(m, predicted.get(m));
+                        ruled.real.put(m, real.get(m));
+                        ruled.simB.put(m, second == null ? null : RealCalibrationModel.shares(a2));
                     }
+                    teams.add(ruled);
                     for (int i = 0; i < side.size(); i++) {
                         Player p = side.get(i);
                         Map<String, Object> pr = new LinkedHashMap<>();
@@ -500,6 +590,7 @@ public class RealCalibrationService {
         }
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("criado_em", LocalDateTime.now().truncatedTo(ChronoUnit.SECONDS).toString());
+        out.put("conjunto", set);
         out.put("sementes", seeds);
         out.put("partidas", rows.size());
         out.put("vencedor_acerto", rows.isEmpty() ? null : RealCalibrationModel.round((double) hits / rows.size(), 3));
@@ -507,6 +598,11 @@ public class RealCalibrationService {
         out.put("vencedor_base", rows.isEmpty() ? null : RealCalibrationModel.round((double) Math.max(wins, rows.size() - wins) / rows.size(), 3));
         out.put("parcelas", RealCalibrationModel.agreement(pairs));
         out.put("acompanha", follows(out));
+        Map<String, Object> ruler = CalibrationRuler.ruler(teams, new ArrayList<>(RealCalibrationModel.MEASURES.keySet()),
+                (int) setting("regua", "bootstrap", 1000), (long) setting("regua", "semente_bootstrap", 25));
+        out.put("regua", ruler);
+        out.put("ruido_sementes", noise ? seeds + ".." + (2 * seeds - 1) : null);
+        out.put("criterio_novo", CalibrationRuler.newCriterion(ruler, rows.size(), (int) minMatches(), minRho()));
         out.put("itens_desconhecidos", new ArrayList<>(unknown));
         out.put("fora", left);
         out.put("lutas", rows);
@@ -526,6 +622,14 @@ public class RealCalibrationService {
         return ((Number) out.get("partidas")).intValue() >= 8 && rho instanceof Number && ((Number) rho).doubleValue() >= 0.5;
     }
 
+    private double minMatches() {
+        return setting("acompanha", "partidas_minimas", 8);
+    }
+
+    private double minRho() {
+        return setting("acompanha", "spearman_minimo", 0.5);
+    }
+
     /** The last calibration (null = none yet) and the number of confirmed matches ready to fight. */
     public Map<String, Object> latest() throws IOException {
         Map<String, Object> out = new LinkedHashMap<>();
@@ -534,6 +638,7 @@ public class RealCalibrationService {
         out.put("historico", jdbc.queryForList("SELECT criado_em, partidas FROM calibracao_real ORDER BY id"));
         Integer confirmed = jdbc.queryForObject("SELECT COUNT(*) FROM partida_importada WHERE estado = 'confirmada'", Integer.class);
         out.put("confirmadas", confirmed);
+        out.put("teste", testMatches.size());
         return out;
     }
 

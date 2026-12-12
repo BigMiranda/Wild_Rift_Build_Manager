@@ -51,11 +51,17 @@ public class ImportedMatchController {
         }
     }
 
-    /** Fights every confirmed match again (a job, polled at /calibracao/tarefa/{id}). */
+    /**
+     * Fights the confirmed matches of a set again (a job, polled at /calibracao/tarefa/{id}). Rodada 25: `conjunto` is
+     * ajuste (the default: the diagnosis), teste (fought once, at the end) or todas; `ruido` fights a second set of
+     * seeds, the simulator against itself.
+     */
     @PostMapping("/calibracao")
     public ImportedMatchService.Job calibrate(@RequestBody(required = false) Map<String, Object> body) {
         Object seeds = body == null ? null : body.get("sementes");
-        return calibration.start(seeds instanceof Number ? ((Number) seeds).intValue() : 3);
+        Object set = body == null ? null : body.get("conjunto");
+        return calibration.start(seeds instanceof Number ? ((Number) seeds).intValue() : 3, set == null ? "ajuste" : String.valueOf(set),
+                body != null && Boolean.TRUE.equals(body.get("ruido")));
     }
 
     @GetMapping("/calibracao/tarefa/{id}")
