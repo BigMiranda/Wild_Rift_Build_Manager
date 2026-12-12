@@ -38,6 +38,8 @@ public final class Samples {
         public List<String> enemies = new ArrayList<>();
         /** Measures by name (see {@link SampleStore#MEASURES}). */
         public Map<String, Double> measures = new LinkedHashMap<>();
+        /** Rodada 25, part 3: damage dealt to each enemy champion (by name); not stored, read by the calibration. */
+        public Map<String, Double> dealtTo = new LinkedHashMap<>();
         /** Its side won with it alive and every enemy dead. */
         public boolean cleanWin;
         public boolean survived;

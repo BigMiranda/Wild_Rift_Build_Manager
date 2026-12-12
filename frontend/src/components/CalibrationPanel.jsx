@@ -12,6 +12,34 @@ const BASELINES = ['classe', 'ouro', 'exp', 'regressao'];
 const rho = (v) => (v == null ? '—' : Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
 const ic = (v) => (v == null ? '' : `[${rho(v[0])} a ${rho(v[1])}]`);
 
+const TYPES = ['fisico', 'magico', 'verdadeiro'];
+const split = (m) => TYPES.map((k) => one(m?.[k])).join(' / ');
+
+/**
+ * Rodada 25, part 3: each champion's split of its damage by type, the Arena's against the tooltip's (the worst
+ * first), and who hit whom (only recorded: the Spearman over each player's share on each enemy).
+ */
+function DamageTypes({ r }) {
+  const d = r.tipos_de_dano;
+  if (!d) return null;
+  const w = r.quem_bate_em_quem;
+  return (
+    <details className="small">
+      <summary>{t('calib.types', { d: one(d.distancia_media), n: d.campeoes })}</summary>
+      <p className="muted small">{t('calib.typesHelp')}</p>
+      <table className="data small calib-table">
+        <thead><tr><th className="l">{t('calib.champion')}</th><th>{t('calib.times')}</th><th>{t('calib.distance')}</th>
+          <th>{t('calib.typesSim')}</th><th>{t('calib.typesReal')}</th></tr></thead>
+        <tbody>{(d.piores ?? []).map((x) => (
+          <tr key={x.campeao}><td className="l">{x.campeao}</td><td>{x.vezes}</td><td>{one(x.distancia)}</td>
+            <td>{split(x.simulado)}</td><td>{split(x.real)}</td></tr>
+        ))}</tbody>
+      </table>
+      {w && <p className="muted small">{t('calib.whoHits', { rho: rho(w.spearman), n: w.pares })}</p>}
+    </details>
+  );
+}
+
 /**
  * Rodada 25, part 0: the ruler. The simulated Spearman with its bootstrap interval, the best of the baselines that
  * need no simulator (the class's mean share, the gold and experience shares, their regression), the difference and the
@@ -179,6 +207,7 @@ export default function CalibrationPanel() {
             })}</tbody>
           </table>
           <Ruler r={r} />
+          <DamageTypes r={r} />
           {r.itens_desconhecidos?.length > 0 && <p className="muted small">{t('calib.unknown', { list: r.itens_desconhecidos.join(', ') })}</p>}
           {r.fora?.length > 0 && (
             <details className="small">

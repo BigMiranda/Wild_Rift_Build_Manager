@@ -356,6 +356,8 @@ public class Arena {
         double invulnerableUntil = -1;
         /** Rodada 18: until then its health does not go below 1 (`nao_morre`, Tryndamere's Undying Rage). */
         double undyingUntil = -1;
+        /** Rodada 25, part 3: the sheets' poisons on this unit ("attacker|part" -> {generation, stacks}). */
+        final Map<String, int[]> poisons = new LinkedHashMap<>();
         /** Rodada 25, part 2: an ability's rebirth ({@code renasce}) until then: stasis, then the heal, by the giver. */
         double rebirthUntil = -1;
         double rebirthHeal;
@@ -1337,6 +1339,10 @@ public class Arena {
             m.put("escudo_dado_proprio", u.r.care.shieldGivenSelf);
             m.put("escudo_dado_aliados", u.r.care.shieldGivenAllies);
             m.put("cura_desperdicada", u.r.care.healWasted);
+            m.put("dano_fisico", u.r.damageByType.getOrDefault("fisico", 0.0));
+            m.put("dano_magico", u.r.damageByType.getOrDefault("magico", 0.0));
+            m.put("dano_verdadeiro", u.r.damageByType.getOrDefault("verdadeiro", 0.0));
+            f.dealtTo.putAll(u.r.dealtTo);
             m.put("ouro", u.gold);
             m.put("xp", u.xp);
             m.put("distancia", u.bTicks == 0 ? 0 : u.bDistance / u.bTicks);
@@ -3015,6 +3021,69 @@ public class Arena {
         }
     }
 
+    /**
+     * Rodada 25, part 3: the sheet's {@code ao_atacar} (a map or a list of them): each attack that lands deals the
+     * passive's damage ({@code dano}, a formula at the champion's level), at once or over {@code ao_longo} seconds in
+     * half-second ticks; a new attack renews the poison on that target, adding a stack up to {@code acumula} (1 by
+     * default: it only renews). An ability's {@code ao_atacar} holds only while its cast lasts ({@code duracao}), at its
+     * rank. Generic: no champion by name.
+     */
+    private void onAttackPassive(U s, U t) {
+        if (s.owner != null || t.dead) {
+            return;
+        }
+        onAttackParts(s, t, s.kit("ao_atacar"), "", 1);
+        Map<String, Object> abilities = map(s.kit("habilidades"));
+        if (abilities != null) {
+            for (Map.Entry<String, Object> e : abilities.entrySet()) {
+                Map<String, Object> ab = map(e.getValue());
+                if (ab != null && ab.get("ao_atacar") != null && s.buff("ao_atacar:" + e.getKey()) > 0) {
+                    onAttackParts(s, t, ab.get("ao_atacar"), e.getKey() + "|", (int) s.buff("ao_atacar:" + e.getKey()));
+                }
+            }
+        }
+    }
+
+    private void onAttackParts(U s, U t, Object spec, String slot, int rank) {
+        if (spec == null) {
+            return;
+        }
+        List<?> parts = spec instanceof List ? (List<?>) spec : List.of(spec);
+        for (int i = 0; i < parts.size() && !t.dead; i++) {
+            Map<String, Object> p = map(parts.get(i));
+            Map<String, Object> d = p == null ? null : map(p.get("dano"));
+            if (d == null) {
+                continue;
+            }
+            double amount = formula(d, s, t, rank);
+            String src = "P · " + p.getOrDefault("nome", "Passiva");
+            double over = num(p.get("ao_longo"), 0);
+            if (over <= 0) {
+                deal(s, t, amount, type(d), src, ITEM, 0);
+                continue;
+            }
+            String key = s.idx + "|" + slot + i;
+            int[] poison = t.poisons.computeIfAbsent(key, k -> new int[2]);
+            poison[0]++;   // its generation: an older poison's ticks stop
+            poison[1] = Math.min(Math.max(1, (int) num(p.get("acumula"), 1)), poison[1] + 1);
+            int gen = poison[0];
+            int ticks = Math.max(1, (int) Math.round(over / 0.5));
+            String type = type(d);
+            for (int k = 1; k <= ticks; k++) {
+                at(now + k * 0.5, () -> {
+                    if (!t.dead && !s.dead && t.poisons.get(key)[0] == gen) {
+                        deal(s, t, amount / ticks * t.poisons.get(key)[1], type, src, DOT, 0);
+                    }
+                });
+            }
+            at(now + over + 1e-6, () -> {
+                if (t.poisons.get(key)[0] == gen) {
+                    t.poisons.get(key)[1] = 0;   // it ran out: the stacks are gone
+                }
+            });
+        }
+    }
+
     /** The on-attack item effects with their own damage area ({@code area: true}) on a unit on the attack's path. */
     private void areaOnAttackItems(U s, U v) {
         for (ItemEffect e : s.f.effects) {
@@ -3069,6 +3138,7 @@ public class Arena {
         if (!t.dead) {
             fireAll(s, "ao_atacar", null);
             runeOnAttack(s, t);
+            onAttackPassive(s, t);
             // Ornn: his attacks on a Brittle target knock it back and break the Brittle.
             Map<String, Object> fr = map(s.kit("fragil"));
             if (fr != null && fr.get("ataques") != null && t.brittleBy != null && now < t.brittleUntil
@@ -4154,6 +4224,9 @@ public class Arena {
         }
         if (ab.get("vampirismo") != null) {
             u.buffs.put("vampirismo", new double[] {num(ab.get("vampirismo"), 0), now + duration});
+        }
+        if (ab.get("ao_atacar") != null) {   // Rodada 25, part 3: damage on each attack while it lasts, at this rank
+            u.buffs.put("ao_atacar:" + slot, new double[] {Math.max(1, rank), now + duration});
         }
         if (ab.get("dda") != null) {
             u.buffs.put("dda", new double[] {val(ab, "dda", rank, u.f.level, 0), now + duration});
@@ -5571,6 +5644,9 @@ public class Arena {
             a.r.dealtByKind.merge(kind == REFLECT ? "reflexo" : kind == DOT ? "aura_queimadura" : "golpes", dmg, Double::sum);
             a.r.damageByType.merge(type, dmg, Double::sum);
             a.r.damageBySourceType.computeIfAbsent(source, k -> new LinkedHashMap<>()).merge(type, dmg, Double::sum);
+            if (!t.npc && t.owner == null) {
+                a.r.dealtTo.merge(t.f.champion, dmg, Double::sum);
+            }
         }
         led(key(a, source)).damage += dmg;
         if (recordFrames && dmg > 0) {
@@ -10101,6 +10177,8 @@ public class Arena {
     /** What a summon did counts for its owner. */
     private void mergeSummon(U s) {
         s.owner.r.dealt += s.r.dealt;
+        s.r.damageByType.forEach((k, v) -> s.owner.r.damageByType.merge(k, v, Double::sum));   // Rodada 25, part 3
+        s.r.dealtTo.forEach((k, v) -> s.owner.r.dealtTo.merge(k, v, Double::sum));
         s.r.damageBySource.forEach((k, v) -> s.owner.r.damageBySource.merge("Invocação · " + s.f.name + " · " + k, v, Double::sum));
     }
 

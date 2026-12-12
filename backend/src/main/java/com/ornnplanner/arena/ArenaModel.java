@@ -665,6 +665,9 @@ public final class ArenaModel {
         /** Damage dealt by type after resistances (fisico, magico, verdadeiro). */
         @JsonInclude(JsonInclude.Include.NON_EMPTY)
         public Map<String, Double> damageByType = new LinkedHashMap<>();
+        /** Rodada 25, part 3: damage dealt to each enemy champion (by its name): who hit whom. */
+        @JsonInclude(JsonInclude.Include.NON_EMPTY)
+        public Map<String, Double> dealtTo = new LinkedHashMap<>();
         /** Damage dealt by how it got there: reflexo (thorns), aura_queimadura (auras, burns), golpes (attacks, abilities, procs). */
         @JsonInclude(JsonInclude.Include.NON_EMPTY)
         public Map<String, Double> dealtByKind = new LinkedHashMap<>();

@@ -14,7 +14,8 @@ public final class SheetValidator {
 
     private static final Set<String> CHAMPION = Set.of("raio", "alcance", "espera_ataque", "velocidade_projetil", "efeitos_de_forma",
             "habilidades", "fragil", "mobilidade", "acumulos", "recurso", "marcas", "marcas_ksante", "formas", "forma_inicial", "fontes", "nota", "qualidade",
-            "armazena", "acumulos_permanentes", "lacunas");
+            "armazena", "acumulos_permanentes", "lacunas", "ao_atacar");
+    private static final Set<String> ON_ATTACK = Set.of("nome", "dano", "ao_longo", "acumula");
     private static final Set<String> SHAPES = Set.of("linha", "area", "cone", "avanco", "alvo", "ataque", "proprio", "canal", "campo",
             "elemental", "empurrao", "tudo_ou_nada", "zonas", "piscar", "teleporte", "invocacao", "parede", "anexar", "volta_no_tempo");
     private static final Set<String> ABILITY = Set.of("nome", "forma", "recarga", "conjuracao", "atraso", "alcance", "largura", "raio",
@@ -33,7 +34,7 @@ public final class SheetValidator {
             // Rodada 18
             "nao_morre",
             // Rodada 25, part 2: effects on allies
-            "cura_aliados", "escudo_tipo", "renasce", "estase_aliados");
+            "cura_aliados", "escudo_tipo", "renasce", "estase_aliados", "ao_atacar");
     private static final Set<String> ZONE = Set.of("nome", "forma", "raio", "raio_interno", "angulo", "comprimento", "largura", "centro",
             "vertices", "pontos", "dano", "efeitos", "acumula");
     private static final Set<String> EFFECTS = Set.of("lentidao", "duracao", "atordoa", "atordoa_max", "arremessa", "arremessa_demais", "puxa",
@@ -54,7 +55,7 @@ public final class SheetValidator {
             "velocidade_movimento", "velocidade_ataque", "vampirismo", "dda", "vida_extra", "invisivel", "invulneravel", "nao_selecionavel",
             "imparavel_por", "invoca", "terreno", "pilar", "troca_forma", "alcance_extra", "fortalecido", "reconjurar",
             "linha_entre", "deixa_marco", "reducao_dano", "status", "status_pct", "nao_morre", "cura_aliados", "renasce",
-            "estase_aliados");
+            "estase_aliados", "ao_atacar");
     /** Who a buff reaches ({@code alvo}). */
     static final Set<String> TARGETS = Set.of("proprio", "aliado", "aliados", "outro_aliado", "proprio_e_aliado", "anexado");
     /** Shapes that do something by moving the champion or the map. */
@@ -69,6 +70,13 @@ public final class SheetValidator {
         List<String> out = new ArrayList<>();
         unknown(out, champion, kit, CHAMPION);
         length(out, champion, "raio", kit.get("raio"));
+        Object onAttack = kit.get("ao_atacar");
+        if (onAttack != null) {
+            for (Object o : onAttack instanceof List ? (List<?>) onAttack : List.of(onAttack)) {
+                unknown(out, champion + " ao_atacar", map(o), ON_ATTACK);
+                damage(out, champion + " ao_atacar", map(o).get("dano"));
+            }
+        }
         length(out, champion, "alcance", kit.get("alcance"));
         Object abilities = kit.get("habilidades");
         if (abilities instanceof Map) {

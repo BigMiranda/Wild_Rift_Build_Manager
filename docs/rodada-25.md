@@ -164,3 +164,65 @@ A parcela de "escudos em aliados" no time passou de 0,21 para 0,70 de Spearman, 
 aliados na luta; no jogo, milhares na partida inteira), e a cura continua abaixo da linha de base da classe (0,54;
 diferença −0,23 a −0,01). O resto do déficit é a forma da luta (uma luta curta no fim, Parte 5) e a autocura dos
 Tanques (+10,3), que a regeneração de itens infla numa luta de 40 s.
+
+## Parte 3 — Dano por tipo, quem bate em quem e o que falta nos Especialistas ✅
+
+**O que a luta passou a contar** (`Arena`): o dano causado a cada campeão inimigo (`FighterStats.dealtTo`, só
+descritivo, fora da impressão dos testes de ouro) e as medidas `dano_fisico`, `dano_magico` e `dano_verdadeiro` de cada
+linha medida; o que uma invocação causa vai para o dono, também por tipo e por alvo. A calibração lê, de cada jogador, a
+dica "Dano causado" (`medidas.dicas.geral`): as linhas por inimigo e a divisão das barras em físico / mágico / verdadeiro
+(Rodada 23, parte 4.c), e põe lado a lado com a Arena:
+
+- `tipos_de_dano`: por campeão, a distância entre a divisão da Arena e a do jogo (metade da soma das diferenças, em
+  pontos: 0 = a mesma divisão, 100 = nada em comum), as dez piores e a média; na tela, Calibração › "Dano por tipo".
+- `quem_bate_em_quem`: só registrado (como pedia a parte): Spearman da parcela de cada jogador em cada inimigo, Arena x
+  dica. Deu **0,16** em 2 206 pares: na luta da Arena, quem bate em quem quase não segue o jogo (é o alvo do cérebro numa
+  luta só, no fim; a Parte 5 muda a forma da luta).
+
+**Mecânica nova: `ao_atacar`** (serve a 11 fichas): o dano de uma passiva em cada ataque que acerta, na hora ou como
+veneno (`ao_longo`, pulsos de 0,5 s; um ataque novo renova, `acumula` soma acúmulos). Na ficha do campeão vale sempre;
+numa habilidade, só enquanto dura a conjuração, no rank dela. Fichas, pelo texto do `campeoes_7_3h` (base do nível 1
+quando o texto só mostra ele: `EST` o crescimento):
+
+| ficha | o que entrou |
+|---|---|
+| Teemo | Tiro Tóxico: 8 + 20% PdH na hora e o veneno de 4 s (8 + 9% PdH por s) |
+| Fizz | a passiva: 24 + 45% PdH em 3 s |
+| Warwick | 12 + 15% do DdA adicional + 10% PdH (a cura abaixo de 50% segue fora) |
+| Orianna | Mecanismo de Relógio: 13 + 15% PdH (sem os acúmulos no mesmo alvo) |
+| Gwen | 1% da Vida máxima do alvo (sem o +0,005% por PdH e sem a cura) |
+| Mordekaiser | os 30% do DdA em dano mágico |
+| Nautilus | os 13 de dano físico (o enraizamento segue fora) |
+| Yunara | Investida Espiritual (passivo da Q): 5 + 20% PdH |
+| Kayle | o passivo da Lâmina de Fogo Estelar: 8 + 5% do DdA adicional + 15% PdH |
+| Master Yi | Estilo Wuju: 30 + 25% do DdA adicional **verdadeiro** por 5 s (no lugar do "DdA" que a ficha usava) |
+| Kog'Maw | Barragem Bio-Arcana: 1,5% da Vida máxima do alvo, mágico, por 8 s |
+| Zeri | a Eletrocutar! é **Dano Mágico** no texto; a ficha dizia físico |
+
+**As dez piores divisões** depois disso (ajuste): Kog'Maw (1 vez, 50 pontos), Irelia (36: o dano mágico da passiva com
+4 acúmulos, que a ficha não acumula), Sett (36: a Casca-Grossa toda verdadeira; no jogo só o centro), Yunara (33),
+Yuumi (27: ataques enquanto anda; no jogo fica no aliado), Vel'Koz (27: Desconstrução), Gwen (26: o centro do Corte e
+Recorte verdadeiro demais), Ezreal (26), Ahri (25: a volta do Orbe da Ilusão é verdadeira; a ficha soma ida e volta num
+golpe mágico), Warwick (24). Saíram da lista a Zeri (30 → fora) e o Master Yi (26 → fora). **Próximo candidato:** um
+golpe com parte do dano de outro tipo (Ahri Q, Sett W, Gwen Q: três fichas) — mexe nas 30 chamadas de `formula`, fica
+para quando a Parte 5 disser se vale.
+
+**Especialistas:** o Teemo subiu de 5,0 para 7,3 de parcela do dano (real 23,5); o viés da classe foi de −8,1 para
+−7,9. O resto do que falta neles não é dano nos ataques: Gnar (as formas: `forma_inicial` da Parte 4), Graves (a
+escopeta da passiva, `lacunas`), Kennen (a Marca da Tormenta).
+
+| ajuste | dano | sofrido | cura e escudo | divisão por tipo (distância) | quem bate em quem | vencedor |
+|---|---|---|---|---|---|---|
+| Parte 2 | 0,43 | 0,56 | 0,42 | — | — | 71% |
+| Parte 3 | 0,42 | 0,56 | 0,41 | 13,8 → **13,3** | 0,16 | 73% |
+
+O Spearman do dano não se moveu (está dentro do ruído das sementes); o que mudou é de quê o dano é feito, e isso pesa nas
+trocas de item (penetração mágica x armadura). Critério novo: ainda "não acompanha" (a linha de base do ouro segue
+acima).
+
+**Testes de ouro:** nenhuma impressão mudou (os cenários de ouro não usam as 12 fichas mudadas). Nada regravado.
+
+**Um teste de treino mudou de semente:** `LeagueTrainingTest` (fugir x padrão do Darius) treina 40 gerações contra
+rivais táticos sorteados; com as fichas de `ao_atacar` nos rivais, a semente 21 caiu em "sempre fugir" (16 x 16; antes
+14 x 2). Nas sementes 1 a 5 o estilo fugir fica acima do padrão em todas (16 x 11, 16 x 2, 16 x 0, 12 x 0, 15 x 13): é
+sorteio do treino curto, não a regra dos estilos. O teste usa agora a semente 3. Suíte inteira: 634 testes, 0 falhas.

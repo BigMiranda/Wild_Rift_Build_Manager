@@ -39,7 +39,7 @@ public final class KitProofOfLife {
 
     /** Sheet keys that model a passive (a mark, stacks, stored damage...). */
     static final List<String> PASSIVE_KEYS = List.of("passiva", "marcas", "marcas_ksante", "acumulos", "acumulos_permanentes",
-            "armazena");
+            "armazena", "ao_atacar");
     private static final Set<String> CONTROL = Set.of("atordoa", "atordoa_max", "arremessa", "arremessa_demais", "puxa", "empurra",
             "enraiza", "provoca", "amedronta", "encanta", "adormece", "suprime", "polimorfa", "afasta");
 

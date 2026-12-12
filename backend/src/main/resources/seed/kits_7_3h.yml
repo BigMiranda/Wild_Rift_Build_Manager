@@ -70,6 +70,9 @@
 #   cura_aliados  em qualquer forma: {base, pdh, dda_bonus..., raio, quantos}: ao sair, cura também os aliados perto (não ele),
 #                 os de menos Vida primeiro (Rodada 25)
 #   estase_aliados  na forma zonas: s de estase (invulnerável, sem agir) dos aliados na área (Rodada 25)
+#   ao_atacar     por campeão, ou numa habilidade (vale só durante a duracao, no rank dela); um ou uma lista: {nome, dano (fórmula), ao_longo: s, acumula: n}: cada ataque que acerta causa o
+#                 dano da passiva, na hora ou em pulsos de 0,5 s por ao_longo s (um ataque novo renova o veneno naquele alvo
+#                 e soma um acúmulo até acumula) (Rodada 25)
 #   forma         piscar (instantâneo até alcance, atravessa parede) | teleporte (canaliza s e aparece no ponto; interrompido por
 #                 controle) | invocacao | parede (a primeira zona vira terreno por duracao; perpendicular: atravessada na mira) |
 #                 anexar (fica num aliado, sem ser alvo) | volta_no_tempo (segundos: posição e Vida de x s atrás)
@@ -534,7 +537,8 @@ campeoes:
     espera_ataque: 0.25      # EST
     armazena: {causado: 0.35, sofrido: 0.07, contra_nao_campeoes: 0.25, max_vida: 0.30, decai_apos: 10}   # W; decai_apos: EST
     lacunas: [isolamento, bonus_alvo_unico, aura_da_passiva]
-    nota: "D: o Reino da Morte isola os dois por 7 s, e o motor não isola (os outros seguem lutando com eles). A passiva (campo de energia com 3 acúmulos, 30% de dano mágico nos ataques) não está na ficha."
+    nota: "D: o Reino da Morte isola os dois por 7 s, e o motor não isola (os outros seguem lutando com eles). Os 30% de dano mágico nos ataques da passiva estão em ao_atacar; o campo de energia com 3 acúmulos não está na ficha."
+    ao_atacar: {nome: Passiva, dano: {tipo: magico, dda: 0.3}}
     habilidades:
       "1":
         nome: Obliterar
@@ -1166,7 +1170,8 @@ campeoes:
     alcance: 175             # EST
     espera_ataque: 0.25      # EST
     lacunas: [nao_selecionavel_de_fora]
-    nota: "a passiva (1% da Vida máxima do alvo nos ataques, com cura) não está na ficha"
+    nota: "a passiva nos ataques (ao_atacar): 1% da Vida máxima do alvo, sem o +0,005% por PdH e sem a cura"
+    ao_atacar: {nome: Passiva, dano: {tipo: magico, vida_max_alvo: 0.01}}
     mobilidade: {"3": avanco}
     habilidades:
       "1":
@@ -1229,7 +1234,8 @@ campeoes:
     espera_ataque: 0.25      # EST
     velocidade_projetil: 1750   # EST
     lacunas: [status_por_nivel_na_passiva]
-    nota: "alcance de 525 sempre (o texto: corpo a corpo até o nível 5, 575 do 13); a passiva (acúmulos de velocidade de ataque e ondas) não está na ficha"
+    nota: "alcance de 525 sempre (o texto: corpo a corpo até o nível 5, 575 do 13); a passiva (acúmulos de velocidade de ataque e ondas) não está na ficha; o passivo da Lâmina de Fogo Estelar nos ataques (ao_atacar, rank 1)"
+    ao_atacar: {nome: Lâmina de Fogo Estelar, dano: {tipo: magico, base: 8, dda_bonus: 0.05, pdh: 0.15}}
     habilidades:
       "1":
         nome: Explosão Radiante
@@ -1260,7 +1266,7 @@ campeoes:
         janela: 4
         alcance_extra: 100
         dano: {tipo: magico, vida_perdida_alvo: [0.07, 0.08, 0.09, 0.1]}
-        nota: "sem o passivo (dano mágico nos ataques) e sem a área do nível 9"
+        nota: "o passivo (dano mágico nos ataques) está no ao_atacar da ficha; sem a área do nível 9"
         fontes: "texto do jogo; alcance extra: EST"
       "R":
         nome: Sentença Divina
@@ -1281,7 +1287,10 @@ campeoes:
     espera_ataque: 0.25      # EST
     velocidade_projetil: 1300   # PC
     lacunas: [camuflagem_por_moita]
-    nota: "a passiva (veneno nos ataques) não está na ficha"
+    nota: "Tiro Tóxico nos ataques (ao_atacar): base do nível 1 (o texto do jogo mostra o nível 1; sem o crescimento por nível: EST)"
+    ao_atacar:
+    - {nome: Tiro Tóxico, dano: {tipo: magico, base: 8, pdh: 0.2}}
+    - {nome: Tiro Tóxico (veneno), dano: {tipo: magico, base: 32, pdh: 0.36}, ao_longo: 4}
     mobilidade: {"2": corrida}
     habilidades:
       "1":
@@ -2101,7 +2110,8 @@ campeoes:
     alcance: 175             # EST
     espera_ataque: 0.25      # EST
     lacunas: [cura_pelo_dano, bonus_contra_vida_baixa, temor_no_fim]
-    nota: "a passiva (12 + 15% do DdA adicional + 10% do PdH mágico nos ataques, cura abaixo de 50%) e a W (velocidade contra alvos abaixo de 50%) não estão na ficha"
+    nota: "o dano da passiva nos ataques (ao_atacar, base do nível 1 (o texto do jogo mostra o nível 1; sem o crescimento por nível: EST)); a cura abaixo de 50% e a W (velocidade contra alvos abaixo de 50%) não estão na ficha"
+    ao_atacar: {nome: Passiva, dano: {tipo: magico, base: 12, dda_bonus: 0.15, pdh: 0.1}}
     mobilidade: {"1": salto, "R": salto}
     habilidades:
       "1":
@@ -2158,7 +2168,8 @@ campeoes:
     alcance: 175             # EST
     espera_ataque: 0.25      # EST
     lacunas: [enraiza_no_ataque, ataque_com_area, puxao_mutuo]
-    nota: "a passiva (o ataque enraíza 1 s, 6 s por alvo) não está na ficha"
+    nota: "o dano físico da passiva nos ataques (ao_atacar, base do nível 1 (o texto do jogo mostra o nível 1; sem o crescimento por nível: EST)); o enraizamento de 1 s (6 s por alvo) não está na ficha"
+    ao_atacar: {nome: Passiva, dano: {tipo: fisico, base: 13}}
     habilidades:
       "1":
         nome: Lançar Âncora
@@ -2732,8 +2743,9 @@ campeoes:
     raio: 65                 # EST
     alcance: 175             # EST
     espera_ataque: 0.25      # EST
-    lacunas: [dano_ao_longo_do_tempo_no_ataque, tubarao_com_atraso, tamanho_do_tubarao]
-    nota: "a passiva (dano mágico em 3 s nos ataques) não está na ficha"
+    lacunas: [tubarao_com_atraso, tamanho_do_tubarao]
+    nota: "a passiva (dano mágico em 3 s nos ataques) em ao_atacar: base do nível 1 (o texto do jogo mostra o nível 1; sem o crescimento por nível: EST)"
+    ao_atacar: {nome: Passiva, dano: {tipo: magico, base: 24, pdh: 0.45}, ao_longo: 3}
     mobilidade: {"1": salto, "3": salto}
     habilidades:
       "1":
@@ -3923,7 +3935,9 @@ campeoes:
     habilidades:
       "1": {nome: Cusparada Cáustica, forma: linha, recarga: [6], conjuracao: 0.25, alcance: 1200, largura: 140, velocidade: 1650,
             dano: {tipo: magico, base: [90, 150, 210, 270], pdh: 0.65}, efeitos: {reduz_arm: {pct: [0.2, 0.24, 0.28, 0.32], duracao: 4}, reduz_rm: {pct: [0.2, 0.24, 0.28, 0.32], duracao: 4}}, fontes: "texto do jogo; geometria: EST"}
-      "2": {nome: Barragem Bio-Arcana, forma: proprio, recarga: [16], duracao: 8, alcance_extra: [90, 120, 150, 180], fontes: "texto do jogo"}
+      "2": {nome: Barragem Bio-Arcana, forma: proprio, recarga: [16], duracao: 8, alcance_extra: [90, 120, 150, 180],
+            ao_atacar: {nome: Barragem Bio-Arcana, dano: {tipo: magico, vida_max_alvo: 0.015}},
+            nota: "1,5% da Vida máxima em cada ataque, sem o +0,01% por PdH e sem crescer por rank (EST)", fontes: "texto do jogo"}
       "3": {nome: Gosma do Vazio, forma: linha, recarga: [11], conjuracao: 0.25, alcance: 1300, largura: 240, velocidade: 1400, atravessa: true,
             dano: {tipo: magico, base: [80, 130, 180, 230], pdh: 0.55}, efeitos: {lentidao: [0.45, 0.5, 0.55, 0.6], duracao: 1.5}, fontes: "texto do jogo; geometria: EST"}
       "R": {nome: Artilharia Viva, forma: zonas, origem: ponto, recarga: [4], conjuracao: 0.25, atraso: 0.8, alcance: 1300, zonas: [{forma: circulo, raio: 240}],
@@ -4066,7 +4080,9 @@ campeoes:
             dano: {tipo: fisico, base: [20, 60, 100, 140], dda: 0.6}, nota: "a recarga cai 1 s por ataque (fora)", fontes: "texto do jogo; alcance: EST"}
       "2": {nome: Meditar, forma: canal, recarga: [25], duracao: 4, intervalo: 0.5, interrompivel: true, reducao_dano: {pct: [0.55, 0.6, 0.65, 0.7], duracao: 4},
             cura: {base: [160, 240, 320, 400], pdh: 1.0}, nota: "a cura dos 4 s; sem o aumento pela Vida perdida", fontes: "texto do jogo"}
-      "3": {nome: Estilo Wuju, forma: proprio, recarga: [17, 16, 15, 14], duracao: 5, status: {"Attack Damage": [10, 15, 20, 25]}, nota: "o dano verdadeiro por ataque vira DdA", fontes: "texto do jogo"}
+      "3": {nome: Estilo Wuju, forma: proprio, recarga: [17, 16, 15, 14], duracao: 5,
+            ao_atacar: {nome: Estilo Wuju, dano: {tipo: verdadeiro, base: 30, dda_bonus: 0.25}},
+            nota: "o ativo: dano verdadeiro em cada ataque por 5 s; sem o passivo de DdA", fontes: "texto do jogo (rank 1; sem o crescimento por rank: EST)"}
       "R": {nome: Highlander, forma: proprio, recarga: [70, 65, 60], duracao: 7, velocidade_movimento: [0.35, 0.45, 0.55], velocidade_ataque: [0.3, 0.6, 0.9], fontes: "texto do jogo"}
 
   Mel:
@@ -4250,7 +4266,8 @@ campeoes:
     espera_ataque: 0.25
     velocidade_projetil: 1450
     lacunas: [esfera, mecanismo_de_relogio, esfera_em_aliado]
-    nota: "sem a Esfera: as habilidades saem de onde a Orianna está (Dissonância e Onda de Choque) ou no ponto mirado"
+    nota: "sem a Esfera: as habilidades saem de onde a Orianna está (Dissonância e Onda de Choque) ou no ponto mirado; o dano extra dos ataques (ao_atacar, sem os acúmulos no mesmo alvo)"
+    ao_atacar: {nome: Mecanismo de Relógio, dano: {tipo: magico, base: 13, pdh: 0.15}}
     habilidades:
       "1": {nome: "Comando: Atacar", forma: linha, recarga: [7.5, 6, 4.5, 3], conjuracao: 0.25, alcance: 825, largura: 160, velocidade: 1400, atravessa: true,
             dano: {tipo: magico, base: [60, 105, 150, 195], pdh: 0.45}, fontes: "texto do jogo; geometria: EST"}
@@ -4771,7 +4788,8 @@ campeoes:
     espera_ataque: 0.2
     velocidade_projetil: 2000
     lacunas: [estado_de_transcendencia, liberacao, critico_magico]
-    nota: "sem o Estado de Transcendência (que muda as habilidades); números de dano EST onde o texto não dá"
+    nota: "sem o Estado de Transcendência (que muda as habilidades); números de dano EST onde o texto não dá; o passivo da Cultivação do Espírito nos ataques (ao_atacar, rank 1)"
+    ao_atacar: {nome: Investida Espiritual, dano: {tipo: magico, base: 5, pdh: 0.2}}
     habilidades:
       # Cultivação do Espírito: 7.3h, nota de patch
       "1": {nome: Cultivação do Espírito, forma: proprio, recarga: [10], duracao: 5, velocidade_ataque: [0.3, 0.4, 0.5, 0.6], nota: "a Liberação cheia a cada 10 s (EST)", fontes: "texto do jogo"}
@@ -4802,11 +4820,11 @@ campeoes:
     espera_ataque: 0.2
     velocidade_projetil: 2600
     lacunas: [ataques_carregados, laser_na_parede, sobrecarga]
-    nota: "sem a passiva (ataque carregado); a Eletrocutar! substitui o ataque no jogo e aqui é uma habilidade"
+    nota: "sem a passiva (ataque carregado); a Eletrocutar! substitui o ataque no jogo e aqui é uma habilidade (Dano Mágico, como o texto: Rodada 25)"
     mobilidade: {"3": avanco}
     habilidades:
       "1": {nome: Eletrocutar!, forma: zonas, origem: ponto, recarga: [7.5, 6, 4.5, 3], conjuracao: 0.15, alcance: 750, zonas: [{forma: circulo, raio: 150}],
-            dano: {tipo: fisico, base: [70, 100, 130, 160], dda_bonus: 0.8, pdh: [0.3, 0.35, 0.4, 0.45]}, efeitos: {lentidao: [0.14, 0.18, 0.22, 0.26], duracao: 1.5}, fontes: "texto do jogo; geometria: EST"}
+            dano: {tipo: magico, base: [70, 100, 130, 160], dda_bonus: 0.8, pdh: [0.3, 0.35, 0.4, 0.45]}, efeitos: {lentidao: [0.14, 0.18, 0.22, 0.26], duracao: 1.5}, fontes: "texto do jogo; geometria: EST"}
       "2": {nome: Laser de Ultrachoque, forma: linha, recarga: [12, 11, 10, 9], conjuracao: 0.55, alcance: 1200, largura: 80, velocidade: 2200,
             dano: {tipo: fisico, base: [60, 100, 140, 180], dda: 1.0, pdh: 0.5}, efeitos: {lentidao: [0.3, 0.35, 0.4, 0.45], duracao: 2}, fontes: "texto do jogo; geometria: EST"}
       "3": {nome: Faísca Acelerada, forma: avanco, recarga: [22, 19.5, 17, 14.5], alcance: 300, velocidade: 1500, ate_ponto: true, reinicia_ataque: true, fontes: "texto do jogo; alcance: EST"}

@@ -138,6 +138,9 @@ public class RealCalibrationService {
          * em si, Escudos em aliados; empty when the tooltip was not read).
          */
         public Map<String, Double> realCare = new LinkedHashMap<>();
+        /** Rodada 25, part 3: its damage dealt by type (fisico, magico, verdadeiro) and to each enemy (a1..i5), from the tooltip. */
+        public Map<String, Double> realTypes = new LinkedHashMap<>();
+        public Map<String, Double> realTargets = new LinkedHashMap<>();
     }
 
     /** A real match ready to fight, or why it is left out. */
@@ -156,6 +159,8 @@ public class RealCalibrationService {
     /** The mean of a match's fights: each player's measures and the user's side's advantage. */
     static class Fought {
         Map<String, Map<String, Double>> measures = new LinkedHashMap<>();
+        /** Rodada 25, part 3: player key -> enemy champion -> damage dealt (mean over the seeds). */
+        Map<String, Map<String, Double>> dealtTo = new LinkedHashMap<>();
         double advantage;
         int fights;
     }
@@ -252,6 +257,22 @@ public class RealCalibrationService {
                 for (Map.Entry<String, Object> e : ((Map<String, Object>) care).entrySet()) {
                     if (e.getValue() instanceof Number) {
                         p.realCare.put(e.getKey(), ((Number) e.getValue()).doubleValue());
+                    }
+                }
+            }
+            Object dealt = ((Map<String, Object>) tips.getOrDefault("Dano causado", Map.of())).get("linhas");
+            if (dealt instanceof List) {
+                for (Object o : (List<Object>) dealt) {
+                    Map<String, Object> line = (Map<String, Object>) o;
+                    if (line.get("jogador") != null && line.get("valor") instanceof Number) {
+                        p.realTargets.put(String.valueOf(line.get("jogador")), ((Number) line.get("valor")).doubleValue());
+                    }
+                    if (line.get("dano") instanceof Map) {
+                        ((Map<String, Object>) line.get("dano")).forEach((k, v) -> {
+                            if (v instanceof Number) {
+                                p.realTypes.merge(k, ((Number) v).doubleValue(), Double::sum);
+                            }
+                        });
                     }
                 }
             }
@@ -438,6 +459,11 @@ public class RealCalibrationService {
                 m.merge("cura_recebida", received / seeds, Double::sum);
                 m.merge("cura", ("recebida".equals(careMeasure) ? received : given) / seeds, Double::sum);
                 m.merge("vivo", (row.survived ? 1.0 : 0.0) / seeds, Double::sum);
+                for (String k : TYPES) {
+                    m.merge("dano_" + k, row.measures.getOrDefault("dano_" + k, 0.0) / seeds, Double::sum);
+                }
+                Map<String, Double> to = out.dealtTo.computeIfAbsent(p.key, k -> new LinkedHashMap<>());
+                row.dealtTo.forEach((k, v) -> to.merge(k, v / seeds, Double::sum));
                 if (row.team == 0 && !adv) {
                     out.advantage += row.advantage / seeds;
                     adv = true;
@@ -524,6 +550,8 @@ public class RealCalibrationService {
         }
         log(j, all.size() + " partidas confirmadas (" + set + "); " + ready.size() + " prontas para a luta.");
         List<RealCalibrationModel.Pair> pairs = new ArrayList<>();
+        List<Object[]> typeRows = new ArrayList<>();
+        List<double[]> targetPairs = new ArrayList<>();
         List<Map<String, Object>> rows = new ArrayList<>();
         int hits = 0;
         Set<String> unknown = new LinkedHashSet<>();
@@ -625,6 +653,30 @@ public class RealCalibrationService {
                         careParts.put("cura_recebida", Math.round(f.measures.getOrDefault(p.key, Map.of()).getOrDefault("cura_recebida", 0.0)));
                         pr.put("cura_partes", Map.of("simulado", careParts, "real", p.realCare));
                         pr.put("vivo", RealCalibrationModel.round(f.measures.getOrDefault(p.key, Map.of()).getOrDefault("vivo", 0.0), 2));
+                        Map<String, Double> simTypes = new LinkedHashMap<>();
+                        for (String k : TYPES) {
+                            simTypes.put(k, f.measures.getOrDefault(p.key, Map.of()).getOrDefault("dano_" + k, 0.0));
+                        }
+                        pr.put("tipos", Map.of("simulado", percent(simTypes), "real", percent(p.realTypes)));
+                        Map<String, Double> simTargets = new LinkedHashMap<>();
+                        for (Player e : r.players) {
+                            if (e.team != p.team) {
+                                simTargets.put(e.key, f.dealtTo.getOrDefault(p.key, Map.of()).getOrDefault(e.champion, 0.0));
+                            }
+                        }
+                        pr.put("alvos", Map.of("simulado", percent(simTargets), "real", percent(p.realTargets)));
+                        if (!p.realTypes.isEmpty() && f.measures.containsKey(p.key)) {
+                            typeRows.add(new Object[] {p.champion, percent(simTypes), percent(p.realTypes)});
+                        }
+                        if (!p.realTargets.isEmpty() && f.measures.containsKey(p.key)) {
+                            Map<String, Double> sp = percent(simTargets);
+                            Map<String, Double> rp = percent(p.realTargets);
+                            for (String e : sp.keySet()) {
+                                if (rp.containsKey(e)) {
+                                    targetPairs.add(new double[] {sp.get(e), rp.get(e)});
+                                }
+                            }
+                        }
                         players.add(pr);
                     }
                 }
@@ -652,12 +704,101 @@ public class RealCalibrationService {
         out.put("regua", ruler);
         out.put("ruido_sementes", noise ? seeds + ".." + (2 * seeds - 1) : null);
         out.put("criterio_novo", CalibrationRuler.newCriterion(ruler, rows.size(), (int) minMatches(), minRho()));
+        out.put("tipos_de_dano", damageTypes(typeRows, 10));
+        out.put("quem_bate_em_quem", whoHitsWhom(targetPairs));
         out.put("itens_desconhecidos", new ArrayList<>(unknown));
         out.put("fora", left);
         out.put("lutas", rows);
         jdbc.update("INSERT INTO calibracao_real (criado_em, partidas, resultado) VALUES (?, ?, ?)", out.get("criado_em"), rows.size(),
                 JSON.writeValueAsString(out));
         log(j, "pronto: " + rows.size() + " partidas comparadas.");
+        return out;
+    }
+
+    /** The damage types of the Arena and of the tooltips. */
+    static final List<String> TYPES = List.of("fisico", "magico", "verdadeiro");
+
+    /** Shares in % of a map's values (empty when they add to nothing). */
+    static Map<String, Double> percent(Map<String, Double> values) {
+        double sum = values.values().stream().mapToDouble(Double::doubleValue).sum();
+        Map<String, Double> out = new LinkedHashMap<>();
+        if (sum <= 0) {
+            return out;
+        }
+        values.forEach((k, v) -> out.put(k, RealCalibrationModel.round(100 * v / sum, 1)));
+        return out;
+    }
+
+    /**
+     * Rodada 25, part 3: by champion, how far the Arena's split of its damage by type is from the tooltip's: the mean
+     * over its appearances of half the summed gaps between the shares (0 = the same split, 100 = nothing in common),
+     * with both splits on average; the {@code worst} largest first.
+     */
+    @SuppressWarnings("unchecked")
+    static Map<String, Object> damageTypes(List<Object[]> rows, int worst) {
+        Map<String, double[]> by = new LinkedHashMap<>();
+        for (Object[] row : rows) {
+            Map<String, Double> sim = (Map<String, Double>) row[1];
+            Map<String, Double> real = (Map<String, Double>) row[2];
+            if (sim.isEmpty() || real.isEmpty()) {
+                continue;
+            }
+            double[] acc = by.computeIfAbsent((String) row[0], k -> new double[2 + 2 * TYPES.size()]);
+            double gap = 0;
+            for (int i = 0; i < TYPES.size(); i++) {
+                double s = sim.getOrDefault(TYPES.get(i), 0.0);
+                double r = real.getOrDefault(TYPES.get(i), 0.0);
+                gap += Math.abs(s - r);
+                acc[2 + i] += s;
+                acc[2 + TYPES.size() + i] += r;
+            }
+            acc[0] += gap / 2;
+            acc[1]++;
+        }
+        List<Map<String, Object>> list = new ArrayList<>();
+        double all = 0;
+        int n = 0;
+        for (Map.Entry<String, double[]> e : by.entrySet()) {
+            double[] acc = e.getValue();
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("campeao", e.getKey());
+            m.put("vezes", (int) acc[1]);
+            m.put("distancia", RealCalibrationModel.round(acc[0] / acc[1], 1));
+            Map<String, Double> sim = new LinkedHashMap<>();
+            Map<String, Double> real = new LinkedHashMap<>();
+            for (int i = 0; i < TYPES.size(); i++) {
+                sim.put(TYPES.get(i), RealCalibrationModel.round(acc[2 + i] / acc[1], 1));
+                real.put(TYPES.get(i), RealCalibrationModel.round(acc[2 + TYPES.size() + i] / acc[1], 1));
+            }
+            m.put("simulado", sim);
+            m.put("real", real);
+            list.add(m);
+            all += acc[0];
+            n += (int) acc[1];
+        }
+        list.sort((x, y) -> Double.compare((double) y.get("distancia"), (double) x.get("distancia")));
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("distancia_media", n == 0 ? null : RealCalibrationModel.round(all / n, 1));
+        out.put("campeoes", by.size());
+        out.put("piores", list.subList(0, Math.min(worst, list.size())));
+        return out;
+    }
+
+    /**
+     * Rodada 25, part 3, only recorded: each player's share of its damage on each enemy, the Arena's against the
+     * tooltip's (Spearman over every pair, and the pairs).
+     */
+    static Map<String, Object> whoHitsWhom(List<double[]> pairs) {
+        Map<String, Object> out = new LinkedHashMap<>();
+        double[] a = new double[pairs.size()];
+        double[] b = new double[pairs.size()];
+        for (int i = 0; i < pairs.size(); i++) {
+            a[i] = pairs.get(i)[0];
+            b[i] = pairs.get(i)[1];
+        }
+        out.put("pares", pairs.size());
+        Double rho = pairs.size() < 3 ? null : RealCalibrationModel.spearman(a, b);
+        out.put("spearman", rho == null ? null : RealCalibrationModel.round(rho, 3));
         return out;
     }
 
