@@ -898,12 +898,16 @@ public class RealCalibrationService {
         int wins = (int) rows.stream().filter(x -> Boolean.TRUE.equals(x.get("venceu"))).count();
         out.put("vencedor_base", rows.isEmpty() ? null : RealCalibrationModel.round((double) Math.max(wins, rows.size() - wins) / rows.size(), 3));
         out.put("parcelas", RealCalibrationModel.agreement(pairs));
-        out.put("acompanha", follows(out));
         Map<String, Object> ruler = CalibrationRuler.ruler(teams, new ArrayList<>(RealCalibrationModel.MEASURES.keySet()),
                 (int) setting("regua", "bootstrap", 1000), (long) setting("regua", "semente_bootstrap", 25));
         out.put("regua", ruler);
         out.put("ruido_sementes", noise ? seeds + ".." + (2 * seeds - 1) : null);
-        out.put("criterio_novo", CalibrationRuler.newCriterion(ruler, rows.size(), (int) minMatches(), minRho()));
+        Map<String, Object> criterion = CalibrationRuler.newCriterion(ruler, rows.size(), (int) minMatches(), minRho());
+        criterion.put("aplicado", applyNew());
+        out.put("criterio_novo", criterion);
+        // Rodada 25, part 6: once applied, "follows" is the new criterion (above the best baseline, by the whole interval)
+        out.put("acompanha", applyNew() ? Boolean.TRUE.equals(criterion.get("acompanha")) : follows(out));
+        out.put("onde_erra", whereItErrs(ruler, (Map<String, Object>) out.get("parcelas")));
         out.put("tipos_de_dano", damageTypes(typeRows, 10));
         out.put("quem_bate_em_quem", whoHitsWhom(targetPairs));
         out.put("itens_desconhecidos", new ArrayList<>(unknown));
@@ -1012,6 +1016,53 @@ public class RealCalibrationService {
         return ((Number) out.get("partidas")).intValue() >= 8 && rho instanceof Number && ((Number) rho).doubleValue() >= 0.5;
     }
 
+    /** Whether the new criterion of part 0 decides "follows" (acompanha.novo.aplicar, set after the test of part 6). */
+    @SuppressWarnings("unchecked")
+    boolean applyNew() {
+        Object block = ((Map<String, Object>) settings.getOrDefault("acompanha", Map.of())).get("novo");
+        return block instanceof Map && Boolean.TRUE.equals(((Map<String, Object>) block).get("aplicar"));
+    }
+
+    /**
+     * Rodada 25, part 6: where the simulation still errs, per measure that is not above its best baseline by the whole
+     * interval: its Spearman, that baseline's, the interval of the difference, and the class with the largest bias.
+     */
+    @SuppressWarnings("unchecked")
+    static List<Map<String, Object>> whereItErrs(Map<String, Object> ruler, Map<String, Object> shares) {
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (String m : RealCalibrationModel.MEASURES.keySet()) {
+            Map<String, Object> x = (Map<String, Object>) ruler.get(m);
+            if (x == null) {
+                continue;
+            }
+            double[] diff = (double[]) x.get("diferenca_ic");
+            if (diff != null && diff[0] > 0) {
+                continue;
+            }
+            Map<String, Object> e = new LinkedHashMap<>();
+            e.put("medida", m);
+            e.put("spearman", ((Map<String, Object>) x.get("simulado")).get("spearman"));
+            Object best = x.get("melhor_linha");
+            e.put("linha", best);
+            e.put("linha_spearman", best == null ? null : ((Map<String, Object>) x.get(String.valueOf(best))).get("spearman"));
+            e.put("diferenca_ic", diff);
+            Map<String, Object> byClass = (Map<String, Object>) ((Map<String, Object>) shares.getOrDefault(m, Map.of())).getOrDefault("vies_por_classe", Map.of());
+            String worst = null;
+            double bias = 0;
+            for (Map.Entry<String, Object> c : byClass.entrySet()) {
+                double v = ((Number) ((Map<String, Object>) c.getValue()).get("vies")).doubleValue();
+                if (worst == null || Math.abs(v) > Math.abs(bias)) {
+                    worst = c.getKey();
+                    bias = v;
+                }
+            }
+            e.put("classe", worst);
+            e.put("vies", worst == null ? null : bias);
+            out.add(e);
+        }
+        return out;
+    }
+
     private double minMatches() {
         return setting("acompanha", "partidas_minimas", 8);
     }
@@ -1026,6 +1077,19 @@ public class RealCalibrationService {
         List<String> last = jdbc.queryForList("SELECT resultado FROM calibracao_real ORDER BY id DESC LIMIT 1", String.class);
         out.put("ultimo", last.isEmpty() ? null : JSON.readValue(last.get(0), new TypeReference<Map<String, Object>>() { }));
         out.put("historico", jdbc.queryForList("SELECT criado_em, partidas FROM calibracao_real ORDER BY id"));
+        // Rodada 25, part 6: the verdict is the last run on the test set (the adjustment set only diagnoses)
+        List<String> test = jdbc.queryForList("SELECT resultado FROM calibracao_real WHERE json_extract(resultado, '$.conjunto') = 'teste' "
+                + "ORDER BY id DESC LIMIT 1", String.class);
+        if (!test.isEmpty()) {
+            Map<String, Object> t = JSON.readValue(test.get(0), new TypeReference<Map<String, Object>>() { });
+            Map<String, Object> verdict = new LinkedHashMap<>();
+            verdict.put("criado_em", t.get("criado_em"));
+            verdict.put("partidas", t.get("partidas"));
+            verdict.put("variante", t.get("variante"));
+            verdict.put("acompanha", t.get("acompanha"));
+            verdict.put("onde_erra", t.get("onde_erra"));
+            out.put("veredito", verdict);
+        }
         Integer confirmed = jdbc.queryForObject("SELECT COUNT(*) FROM partida_importada WHERE estado = 'confirmada'", Integer.class);
         out.put("confirmadas", confirmed);
         out.put("teste", testMatches.size());

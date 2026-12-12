@@ -312,3 +312,76 @@ ainda cruza o zero ([−0,02; 0,12]); a cura segue abaixo da classe.
 mais na partida inteira do que em lutas de 40 s.
 
 Suíte inteira depois da parte 5: 638 testes, 0 falhas (29 opcionais pulados).
+
+## Parte 6 — O teste, uma vez ✅
+
+A configuração final (a variante B, cura "dada", 3 sementes) rodou **uma vez** nas partidas de teste, em 12/12/2026
+14:10 (`RealCalibrationReportTest -Dcalib.set=teste`, numa cópia do banco; o resultado foi gravado em
+`calibracao_real` do banco real para a tela). Das 23 partidas de teste, 22 lutaram: a 51 ficou de fora por um Sylas
+de build escondida (não pela Rek'Sai, que lutou nas outras duas, 53 e 56).
+
+**Lado a lado** (Spearman da parcela no time, intervalo de 95% pelo bootstrap das partidas):
+
+| | ajuste (45) | teste (22) |
+|---|---|---|
+| **dano** simulado | 0,469 [0,39; 0,54] | 0,496 [0,36; 0,62] |
+| dano: classe / ouro / EXP / regressão | 0,45 / **0,68** / 0,52 / 0,62 | 0,38 / 0,58 / 0,50 / **0,62** |
+| dano: diferença para a melhor linha | [−0,30; −0,12] (ouro) | [−0,26; −0,01] (regressão) |
+| dano: erro médio | 7,2 pts | 7,1 pts |
+| **sofrido** simulado | 0,619 [0,56; 0,68] | 0,458 [0,33; 0,57] |
+| sofrido: classe / ouro / EXP / regressão | **0,57** / 0,05 / 0,26 / 0,56 | **0,54** / 0,03 / 0,26 / 0,53 |
+| sofrido: diferença para a melhor linha | [−0,02; 0,12] (classe) | [−0,22; 0,04] (classe) |
+| sofrido: erro médio | 4,8 pts | 5,2 pts |
+| **cura** simulada | 0,432 [0,35; 0,51] | 0,357 [0,21; 0,49] |
+| cura: classe / ouro / EXP / regressão | **0,54** / −0,20 / −0,07 / 0,54 | **0,61** / −0,28 / −0,06 / 0,61 |
+| cura: diferença para a melhor linha | [−0,21; −0,01] (classe) | [−0,42; −0,10] (classe) |
+| cura: erro médio | 12,8 pts | 13,7 pts |
+| vencedor (a luta x chutar o mais comum) | 75,6% x 60% | 81,8% x 54,5% |
+| distância dos tipos de dano | 13,8 | 12,9 |
+| quem bate em quem | 0,20 | 0,21 |
+
+**Vieses por classe no teste** (pontos da parcela, simulado − real): dano: Especialista −6,7, Tanque −4,7, Mago +4,3,
+Assassino +2,0; sofrido: Tanque −3,7, Lutador +3,7, Assassino +3,4, Especialista +3,3; cura: Controlador −15,1,
+Lutador +9,6, Atirador +8,6, Tanque −5,3. O Especialista no dano e o Controlador na cura são os mesmos do ajuste; os
+outros trocam de sinal entre os conjuntos (o Tanque no dano: +2,7 no ajuste, −4,7 no teste), sinal de que estão
+dentro do que 22 partidas deixam medir.
+
+**O veredito, pelo critério novo:** **não acompanha.** O dano sobe no teste (0,496) e chega perto da regressão por ouro
+e EXP, mas o intervalo da diferença fica inteiro abaixo de zero ([−0,26; −0,01]). O sofrido do ajuste (acima da
+classe) não se repetiu: no teste fica abaixo da média da classe. A cura segue a pior medida. O que generalizou: o
+vencedor (82%, acima dos 76% do ajuste) e a distância dos tipos de dano.
+
+**Na tela** (Draft e partida › Fim da partida › A simulação contra as partidas reais):
+- o critério novo vale (`acompanha.novo.aplicar: true`): "acompanha" de cada rodada é ele;
+- o veredito é o da última rodada no conjunto de teste (`latest().veredito`), à parte do que a rodada aberta mostra;
+  sem acompanhar, diz onde ainda erra: a medida, a linha de base que não vence, o intervalo e a classe mais fora
+  (`onde_erra`, `RealCalibrationService.whereItErrs`, `CalibrationVerdictTest`);
+- "Cada item de fora" continua à mão, com o aviso de que o teste não diz que a simulação acompanha (leia as trocas
+  como do simulador).
+
+## O que mudou na Rodada 25, e o que ficou
+
+**Mudou:**
+- a régua (Parte 0): linhas de base sem simulador, o ruído das sementes, intervalos e o critério novo;
+- a cura e o escudo creditados a quem deu, como o jogo (Parte 1);
+- efeitos em aliados: 19 fichas, as mecânicas novas e o cérebro de curar e proteger (Parte 2);
+- dano por tipo e por inimigo na Arena e na tela; a mecânica `ao_atacar` (Parte 3);
+- a ficha da Rek'Sai e o status de forma por nível (Parte 4);
+- a calibração luta a partida em três momentos (variante B; Parte 5).
+
+**Fichas mexidas na rodada** (31; a Orianna nas partes 2 e 3): Lulu, Karma, Nami, Sona, Morgana, Seraphine, Yuumi, Janna, Soraka, Rakan, Milio,
+Zilean, Bardo, Kindred, Lux, Senna, Orianna, Thresh, Braum (Parte 2); Teemo, Fizz, Warwick, Orianna, Gwen,
+Mordekaiser, Nautilus, Yunara, Kayle, Master Yi, Kog'Maw, Zeri (Parte 3); Rek'Sai (Parte 4, nova). Pela impressão
+digital da Rodada 21 ("só o que mudou"), o treino das IAs de todos os campeões refaz só as IAs delas.
+
+**Ficou de lacuna:**
+- o critério de "acompanha" não foi atingido: "Cada item de fora" segue como leitura do simulador;
+- a cura dos Controladores (−15 a −17 pontos): na partida inteira os suportes curam e protegem muito mais do que em
+  lutas de 40 s; o que falta é tempo de partida (trocas de rota, a cura entre as lutas), não ficha;
+- os golpes com dano de dois tipos (Ahri Q, Sett W, Gwen Q), que mexem nas 30 chamadas de `formula` (Parte 3);
+- quem bate em quem é só registrado (0,2): mudar o alvo do cérebro fica para outra rodada; a variante C acerta mais
+  (0,34) e é a próxima candidata quando o alvo for o assunto;
+- as lacunas da ficha da Rek'Sai (Sentido Sísmico, túneis, a regeneração escavada, as áreas);
+- a rota de cada jogador não é lida das prints: a variante C a tira da meta.
+
+Testes ao fechar a rodada: backend 639, 0 falhas (29 opcionais pulados); `npm test` 22, 0 falhas; `npm run build` limpo; a tela aberta (veredito, tipos de dano, aviso em "Cada item de fora", em pt e en).

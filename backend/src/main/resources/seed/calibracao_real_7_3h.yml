@@ -26,7 +26,7 @@ acompanha:
   partidas_minimas: 8
   spearman_minimo: 0.5
   novo:
-    aplicar: false
+    aplicar: true    # Parte 6: depois do teste (docs/rodada-25.md)
 medidas:
   cura: dada
 variantes:

@@ -89,8 +89,30 @@ function Ruler({ r }) {
   );
 }
 
+/**
+ * Rodada 25, part 6: the verdict of the last run on the test set: whether the simulation follows the real matches (the
+ * new criterion), and if not, where it still errs (measure, the baseline it does not beat, the class most off).
+ */
+function Verdict({ v }) {
+  if (!v) return <p className="muted small">{t('calib.noVerdict')}</p>;
+  const when = String(v.criado_em).slice(0, 16).replace('T', ' ');
+  return (
+    <div className={`small calib-verdict ${v.acompanha ? 'good' : 'notice'}`}>
+      <b>{t(v.acompanha ? 'calib.verdictYes' : 'calib.verdictNo', { when, n: v.partidas ?? 0, v: v.variante ?? '—' })}</b>
+      {!v.acompanha && v.onde_erra?.length > 0 && (
+        <ul>{v.onde_erra.map((e) => (
+          <li key={e.medida}>{t('calib.errsAt', {
+            m: t(`calib.m.${e.medida}`), rho: rho(e.spearman), b: e.linha ? t(`calib.b.${e.linha}`) : '—', base: rho(e.linha_spearman),
+            ic: ic(e.diferenca_ic) || '—', c: e.classe ?? '—', bias: e.vies == null ? '—' : pts(e.vies),
+          })}</li>
+        ))}</ul>
+      )}
+    </div>
+  );
+}
+
 /** One player's items, each left out of the same team fight (the user's side's advantage it was worth). */
-function Impact({ match, players, me }) {
+function Impact({ match, players, me, trusted }) {
   const [who, setWho] = useState(me ?? players[0]?.jogador);
   const [data, setData] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -108,6 +130,7 @@ function Impact({ match, players, me }) {
   };
   return (
     <div className="calib-impact">
+      {!trusted && <p className="notice small">{t('calib.impactCaution')}</p>}
       <div className="row small">
         <select value={who} onChange={(e) => { setWho(e.target.value); setData(null); }}>
           {players.map((p) => <option key={p.jogador} value={p.jogador}>{p.jogador} · {p.campeao}{p.jogador === me ? ` (${t('calib.you')})` : ''}</option>)}
@@ -189,6 +212,7 @@ export default function CalibrationPanel() {
             {r.conjunto && <b>{t(`calib.set.${r.conjunto}`)}.</b>}{' '}
             {r.partidas > 0 && t('calib.winner', { hit: pct(r.vencedor_acerto), base: pct(r.vencedor_base) })}
           </p>
+          <Verdict v={data?.veredito} />
           <p className={`small ${r.acompanha ? 'good' : 'notice'}`}>{t(r.acompanha ? 'calib.follows' : 'calib.notYet')}</p>
           <p className="muted small">{t('calib.caveat')}</p>
           {r.medida_cura && <p className="muted small">{t(r.medida_cura === 'dada' ? 'calib.careGiven' : 'calib.careReceived')}</p>}
@@ -238,7 +262,7 @@ export default function CalibrationPanel() {
                           ))}</tbody>
                         </table>
                         {f.fora_da_luta && <p className="notice small">{t('calib.absent', { list: f.fora_da_luta.join(', ') })}</p>}
-                        <Impact match={f.id} players={f.jogadores} me={f.meu} />
+                        <Impact match={f.id} players={f.jogadores} me={f.meu} trusted={!!data?.veredito?.acompanha} />
                       </>
                     )}
                   </li>

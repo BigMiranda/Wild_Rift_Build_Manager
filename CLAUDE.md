@@ -258,6 +258,18 @@ Backend: Spring Boot 2.7 (web + jdbc), Java 11, package `com.ornnplanner`. **No 
   nothing about when they were bought).
   AIs trained on another computer come back by `tools/importar_ias_treinadas.py` (policies, validations, finished queue
   rows, history; ids remapped; `docs/treino-em-outro-computador.md`; `python -m unittest tools/test_importar_ias_treinadas.py`).
+- Rodada 25 (`docs/rodada-25.md`): the calibration, directed. Seed `calibracao_real_7_3h.yml`: `divisao` (the newest third
+  of the confirmed matches is the **test set**, fixed by id, fought once at the end; diagnosis uses only the adjustment
+  set), `regua` (`CalibrationRuler`: baselines with no simulator (class mean, gold, XP, their regression), bootstrap
+  intervals, the seeds' noise), `acompanha.novo` (applied: "follows" = Spearman, enough matches and above the best
+  baseline by the whole interval), `medidas.cura: dada` (healing / shields credited to who gave them, as the game),
+  `variantes` (A one 5 x 5 at the end; **B** three at 1/3, 2/3 and the end, items by the progression order up to the
+  minute's gold, EST; C adds the minute-5 lanes; `usar: B`). The result carries `onde_erra` and `latest().veredito` is
+  the last test-set run (the screen's verdict). Arena: `ao_atacar` (on-attack damage, instant or poison), ally effects
+  (`cura_aliados`, `anexar`, `estase_aliados`, `renasce`...), `FighterStats.care` / `dealtTo` / damage by type
+  (descriptive, out of the golden fingerprint), a form's status by the rank of the ability that entered it (Rek'Sai).
+  Report: `-Dcalib.report=data/ornn-planner.db` (+ `-Dcalib.set=ajuste|teste|todas -Dcalib.variant=A|B|C -Dcalib.noise=true`)
+  — `RealCalibrationReportTest`, on a copy.
 - `arena/impact/` — Impacto do patch (Admin › Patches › Impacto, `api/PatchImpactController` `/api/impacto-patch`, seed
   `impacto_patch_7_3h.yml`, table `impacto_patch`, local only): `PatchSeeds` (a patch's file of each versioned seed, else
   the newest older one), `SeedDiff` (changed leaves by champion / item / rune / spell / system, `fonte*` and `marcador`
