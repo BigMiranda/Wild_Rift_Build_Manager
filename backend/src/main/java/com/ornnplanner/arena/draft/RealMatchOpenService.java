@@ -203,6 +203,29 @@ public class RealMatchOpenService {
         return sc;
     }
 
+    /** Rodada 29, part 4: a player's lane opponent in a (variant) match. */
+    String laneOpponentOf(RealCalibrationService.Ready r, String key) {
+        return laneOpponent(r.id, key);
+    }
+
+    /** A player's estimated lane (Barão, Selva, Meio, Dragão, Suporte). */
+    @SuppressWarnings("unchecked")
+    String laneOf(long matchId, String key) {
+        Map<String, String> lanes = (Map<String, String>) screen.screen(matchId).get("rotas");
+        return lanes == null ? null : lanes.get(key);
+    }
+
+    /** The simulated match's role of each player, by the estimated lanes. */
+    @SuppressWarnings("unchecked")
+    Map<String, String> roles(long matchId) {
+        Map<String, String> lanes = (Map<String, String>) screen.screen(matchId).get("rotas");
+        Map<String, String> out = new LinkedHashMap<>();
+        if (lanes != null) {
+            lanes.forEach((k, v) -> out.put(k, ROLE.get(v)));
+        }
+        return out;
+    }
+
     /** A player's lane opponent: for the user, the one the form tells; else the estimated lanes'. */
     @SuppressWarnings("unchecked")
     String laneOpponent(long matchId, String key) {

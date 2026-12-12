@@ -737,7 +737,25 @@ public class RealCalibrationService {
         return out;
     }
 
-    private static Player find(Ready r, int team, String champion, Map<String, Integer> seen) {
+    /** Rodada 29, part 4: a rune page from rune names, as the reading's (the "e se" variants). */
+    BuildRepository.RunePage pageOf(List<String> runeNames) {
+        RuneCatalog.CatalogDto cat = runes.catalog();
+        return RealCalibrationModel.runePage(runeNames, cat.keystones, cat.runes);
+    }
+
+    /** Rodada 29, part 4: one fight row's healing and shields, by the calibration's measure (given or received). */
+    double care(Samples.Fight row) {
+        if ("recebida".equals(careMeasure)) {
+            return row.measures.getOrDefault("curas", 0.0) + row.measures.getOrDefault("escudos", 0.0);
+        }
+        double given = 0;
+        for (String k : GIVEN) {
+            given += row.measures.getOrDefault(k, 0.0);
+        }
+        return given;
+    }
+
+    static Player find(Ready r, int team, String champion, Map<String, Integer> seen) {
         int skip = seen.merge(team + "|" + champion, 1, Integer::sum) - 1;
         for (Player p : r.players) {
             if (p.team == team && p.champion.equalsIgnoreCase(champion) && skip-- == 0) {

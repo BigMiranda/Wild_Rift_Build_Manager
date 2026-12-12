@@ -592,6 +592,24 @@ CREATE TABLE IF NOT EXISTS partida_detalhe_usuario (
     UNIQUE (partida_id, jogador)
 );
 
+-- Rodada 29, part 4: the "e se" simulations of a real match (WhatIfService): the request (mode, seeds, variants per
+-- player), the runs per scenario and seed as they finish (so a stopped job resumes), the result, and its name when the
+-- user keeps it as a named simulation. The user's own; never exported.
+CREATE TABLE IF NOT EXISTS partida_simulacao (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    partida_id  INTEGER NOT NULL,
+    nome        TEXT,                             -- null = not kept by name
+    pedido      TEXT NOT NULL,                    -- JSON: {modo, sementes, minutos, jogador, variantes: {a1: {...}}}
+    estado      TEXT NOT NULL,                    -- rodando | pronta | cancelada | erro
+    feitas      INTEGER NOT NULL DEFAULT 0,
+    total       INTEGER NOT NULL DEFAULT 0,
+    parcial     TEXT,                             -- JSON: scenario -> seed -> measures
+    resultado   TEXT,                             -- JSON
+    erro        TEXT,
+    criado_em   TEXT NOT NULL,
+    atualizado_em TEXT
+);
+
 -- Impacto do patch (Admin › Patches › Impacto, PatchImpactService): one row per run, with its prediction and the meta of
 -- that day (to check against the next meta). Never exported.
 CREATE TABLE IF NOT EXISTS impacto_patch (

@@ -8,12 +8,13 @@ import RealMatchEditor, { KEYS, MatchForm, loadCatalogs, when } from '../compone
 import { LAST_MATCH, lastMatch } from './RealMatches.jsx';
 import { MatchPaths } from '../components/PathEditor.jsx';
 import OpenIn from '../components/OpenIn.jsx';
+import WhatIfPanel from '../components/WhatIfPanel.jsx';
 
 /** The views of the Dados screen, in the game's order (the medidas' keys that are not a view are left out). */
 const VIEWS = ['geral', 'equipe', 'dano_causado', 'dano_sofrido', 'ouro', 'visao', 'exp'];
 const NOT_VIEWS = new Set(['dicas', 'equipamento']);
 const DAMAGE_TYPES = ['fisico', 'magico', 'verdadeiro'];
-export const TABS = ['placar', 'graficos', 'dano', 'equipamento', 'anotacoes', 'analises'];
+export const TABS = ['placar', 'graficos', 'dano', 'equipamento', 'anotacoes', 'analises', 'simular'];
 
 const num = (v) => (v == null ? '—' : Number(v).toLocaleString('pt-BR', { maximumFractionDigits: 1 }));
 const short = (v) => (v == null ? '—' : Math.abs(v) >= 1000 ? `${(v / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}k` : num(v));
@@ -228,6 +229,8 @@ export default function RealMatch({ id: routeId }) {
   const [tab, setTab] = useState('placar');
   const [cat, setCat] = useState(null);
   const [version, setVersion] = useState(0);
+  // part 4/5: the variants a proposal sends to the "e se" tab
+  const [whatIfSeed, setWhatIfSeed] = useState(null);
   useEffect(() => {
     if (!id) return;
     try {
@@ -284,6 +287,7 @@ export default function RealMatch({ id: routeId }) {
         {tab === 'equipamento' && <><RealMatchEditor id={id} embedded onSaved={reload} /><MatchPaths m={m} cat={cat} onSaved={reload} /></>}
         {tab === 'anotacoes' && <MatchForm id={id} form={m.anotacao} champs={champs} cat={cat} onSaved={reload} open />}
         {tab === 'analises' && <Analyses m={m} />}
+        {tab === 'simular' && <WhatIfPanel m={m} cat={cat} seed={whatIfSeed} onUsePath={reload} />}
       </section>
     </div>
   );

@@ -2148,3 +2148,11 @@ tr.rm-opp td { background: rgba(192, 80, 74, .12); }
 .path-name { min-width: 160px; }
 .est-mark { font-size: 10px; padding: 0 4px; border: 1px solid #e0a040; color: #e0a040; border-radius: 3px; }
 .rm-open { flex-basis: 100%; margin-top: 6px; gap: 6px; flex-wrap: wrap; }
+/* Rodada 29, part 4: what if */
+.what-if .row { gap: 8px; flex-wrap: wrap; align-items: center; margin: 4px 0; }
+.variant-editor { padding: 6px 8px; border-left: 2px solid var(--grid); }
+.variant-editor select { max-width: 170px; }
+.wi-order { display: inline-flex; align-items: center; gap: 2px; padding: 0 4px; border: 1px solid var(--grid); border-radius: 3px; }
+.wi-result { margin-top: 10px; }
+td.wi-up { background: rgba(111, 212, 134, .12); }
+td.wi-down { background: rgba(224, 96, 96, .12); }

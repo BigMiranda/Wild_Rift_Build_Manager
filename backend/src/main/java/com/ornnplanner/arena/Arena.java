@@ -1336,6 +1336,9 @@ public class Arena {
             m.put("dano_recebido", u.r.taken);
             m.put("tempo_vivo", u.r.deathTime == null ? length : u.r.deathTime);
             m.put("duracao", length);
+            // Rodada 29: the health left at the end (descriptive, read by the "e se" of the real matches)
+            m.put("vida_final", Math.max(0, u.hp));
+            m.put("vida_max", u.maxHp);
             m.put("controle", u.r.events.getOrDefault("controle_causado", 0.0));
             m.put("curas", u.r.healed);
             m.put("escudos", u.r.shieldAbsorbed);

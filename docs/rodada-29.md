@@ -165,3 +165,70 @@ O cabeçalho da partida ganhou a barra "Abrir em…" (`components/OpenIn.jsx`). 
 - O duelo põe o jogador contra o adversário informado; o 5 × 5 tem 10 lutadores.
 - A versão de tela dá a build de cada lutador no minuto final.
 - A partida simulada roda com as dez builds avulsas sem criar nenhuma build.
+
+## Parte 4 — "E se" para até os 10 jogadores ✅
+
+A aba **Simular (e se)** da partida (`components/WhatIfPanel.jsx`, `arena/draft/WhatIfService.java`).
+
+**Variantes por jogador.** Cada jogador pode ganhar uma variante:
+- outros itens, até 6;
+- outra ordem dos mesmos itens;
+- outras runas ou feitiços;
+- uma **build salva** do campeão: os itens finais da build (os que não são componente de outro, até 6), mais as runas e os feitiços dela;
+- uma **guia** lida contra os adversários reais desta partida (`GuideService.reduce` com `DraftContext`), que dá os itens e as runas do ramo lido.
+  - O contexto da guia: os campeões inimigos, o adversário de rota, a rota, o minuto final e o ouro do jogador.
+  - O resultado diz qual ramo foi lido ("quando…"), ou que foi o núcleo.
+
+O servidor recusa um nome desconhecido, mais de 6 itens e uma ordem com outros itens.
+
+**Modos.**
+- **5 × 5 (calibração):** as mesmas lutas da calibração (as etapas da variante dela, hoje a B: 1/3, 2/3 e o fim), mesmos cenários e sementes.
+- **Duelo de rota:** um jogador contra o adversário de rota real nos minutos pedidos (padrão 6, 10 e 15). Os itens em cada minuto são os do caminho até ali (`itemsAt`).
+- **Partida simulada:** as dez builds avulsas. Só jogam campeões com ficha A ou B.
+
+**Quantas simulações.**
+- Com k jogadores mudados, a conta é "todos juntos" mais "cada um sozinho": k + 1 simulações por semente.
+- Com k = 1, "sozinho" é igual a "juntos" e roda uma vez só.
+- A simulação das builds reais roda nas mesmas sementes e fica em cache: uma segunda simulação da mesma partida e modo só roda as variantes.
+
+**Medidas.** Cada uma tem a média e o intervalo de 95% nas sementes (t de Student):
+- **Por jogador, nas lutas:** dano, sofrido, cura + escudo (a medida da calibração, "dada"), as parcelas do lado em cada uma, a vida restante e as mortes.
+- **Do seu lado:** vitória, vida restante e tempo até o primeiro abate.
+- **Na partida simulada:** abates, mortes e ouro por jogador, a vitória e a duração.
+
+A vida restante pediu uma medida nova na Arena: `vida_final` e `vida_max` nas linhas medidas. São descritivas, fora da impressão digital das goldens, que continuam iguais.
+
+**Comparação.**
+- Cada cenário é comparado com a simulação das builds reais, **semente a semente** (Δ = variante − real, pareado), com o intervalo do Δ.
+- Os números reais da partida ficam numa coluna ao lado.
+- A tela diz que simulado × real não é comparação de variantes.
+- **O ⚠ ao lado do Δ:** marca as medidas que a calibração não acompanha. A fonte é a última rodada da calibração no conjunto de teste (senão a última de todas):
+  - **dano, sofrido e cura:** acompanha quando o Spearman fica no mínimo (0,5) e acima da melhor linha de base pelo intervalo inteiro;
+  - **vitória:** acompanha quando os acertos da calibração passam a maioria.
+- As outras medidas não têm calibração.
+- Verde ou vermelho: o intervalo inteiro do Δ acima ou abaixo de zero.
+
+**Como trabalho em segundo plano.**
+- **Antes de rodar:** "Estimar o custo" mede uma simulação real (a semente 0, que fica guardada) e mostra o número de simulações e o tempo.
+- **Rodando:**
+  - roda numa fila própria, com as lutas em paralelo;
+  - aparece no sino com o progresso.
+- **Retomar:** cada cenário e semente é salvo assim que termina, em `partida_simulacao.parcial`. Um trabalho perdido num reinício aparece como "interrompida", e "retomar" continua de onde parou.
+- **Cancelar:** também é possível.
+
+**Guardar.**
+- **Com nome:** "salvar com nome" guarda a simulação como uma simulação privada da partida.
+- **Como detalhe do usuário:** uma variante só vira detalhe do usuário ("usar como caminho") quando muda apenas a ordem, porque só então termina na build lida. A regra do caminho (Parte 2) recusa o resto.
+- **Reusar:** "reusar" carrega o pedido de uma simulação antiga no formulário.
+
+**Onde fica:**
+- A tabela `partida_simulacao` (esquema v43): pedido, estado, feitas/total, parcial, resultado, nome e erro.
+- Fica no `PublicExporter.DROPPED` e entra na tela da partida pelo inventário.
+- As rotas ficam em `/api/partidas-reais/{id}/e-se` (`estimativa`, `POST`, `GET`) e em `/api/partidas-reais/e-se/{sid}` (`cancelar`, `retomar`, `nome`, `caminho/{jogador}`, `DELETE`).
+
+**Medido na cópia do banco:** na partida 10 (Ornn), uma simulação do 5 × 5 leva cerca de 4,3 s; 3 sementes com uma variante dão 6 simulações.
+
+**Testes (`WhatIfTest`):**
+- Uma variante igual à build real dá Δ zero em todas as medidas, com as mesmas sementes.
+- 2 jogadores mudados dão 3 simulações por semente (total 8 com as reais em 2 sementes) e os cenários juntos / a1 sozinho / i2 sozinho. A segunda estimativa só conta as variantes.
+- Só a variante de ordem vira caminho; uma ordem com outros itens é recusada.

@@ -3,6 +3,8 @@ package com.ornnplanner.api;
 import com.ornnplanner.arena.draft.RealMatchOpenService;
 import com.ornnplanner.arena.draft.RealMatchScreenService;
 import com.ornnplanner.arena.draft.UserPathService;
+import com.ornnplanner.arena.draft.WhatIfService;
+import org.springframework.web.bind.annotation.PostMapping;
 import com.ornnplanner.publico.PublicMode;
 import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpStatus;
@@ -31,11 +33,84 @@ public class RealMatchController {
     private final RealMatchScreenService screen;
     private final UserPathService paths;
     private final RealMatchOpenService open;
+    private final WhatIfService whatIf;
 
-    public RealMatchController(RealMatchScreenService screen, UserPathService paths, RealMatchOpenService open) {
+    public RealMatchController(RealMatchScreenService screen, UserPathService paths, RealMatchOpenService open, WhatIfService whatIf) {
         this.screen = screen;
         this.paths = paths;
         this.open = open;
+        this.whatIf = whatIf;
+    }
+
+    private static ResponseStatusException bad(Exception e) {
+        return new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
+    }
+
+    // ------------------------------------------------------------------ part 4: "e se"
+
+    /** What a simulation costs before it runs: the simulations and the time. */
+    @PostMapping("/{id}/e-se/estimativa")
+    public Map<String, Object> whatIfEstimate(@PathVariable long id, @RequestBody WhatIfService.Request q) {
+        try {
+            return whatIf.estimate(id, q);
+        } catch (IllegalArgumentException e) {
+            throw bad(e);
+        }
+    }
+
+    /** Starts a simulation as a job (the bell follows it; a lost one resumes). */
+    @PostMapping("/{id}/e-se")
+    public Map<String, Object> whatIfStart(@PathVariable long id, @RequestBody WhatIfService.Request q) {
+        try {
+            return whatIf.start(id, q);
+        } catch (IllegalArgumentException | java.io.IOException e) {
+            throw bad(e);
+        }
+    }
+
+    @GetMapping("/{id}/e-se")
+    public List<Map<String, Object>> whatIfList(@PathVariable long id) {
+        return whatIf.list(id);
+    }
+
+    @GetMapping("/e-se/{sid}")
+    public Map<String, Object> whatIfGet(@PathVariable long sid) {
+        try {
+            return whatIf.row(sid);
+        } catch (org.springframework.dao.EmptyResultDataAccessException e) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Simulação " + sid + " não existe.");
+        }
+    }
+
+    @PostMapping("/e-se/{sid}/cancelar")
+    public Map<String, Object> whatIfCancel(@PathVariable long sid) {
+        return whatIf.cancel(sid);
+    }
+
+    @PostMapping("/e-se/{sid}/retomar")
+    public Map<String, Object> whatIfResume(@PathVariable long sid) {
+        return whatIf.resume(sid);
+    }
+
+    /** Keeps the simulation by a name (or forgets the name). */
+    @PutMapping("/e-se/{sid}/nome")
+    public Map<String, Object> whatIfName(@PathVariable long sid, @RequestBody Map<String, String> body) {
+        return whatIf.rename(sid, body.get("nome"));
+    }
+
+    @DeleteMapping("/e-se/{sid}")
+    public void whatIfDelete(@PathVariable long sid) {
+        whatIf.delete(sid);
+    }
+
+    /** A player's order-only variant as the user's details of the match. */
+    @PostMapping("/e-se/{sid}/caminho/{jogador}")
+    public Map<String, Object> whatIfAsPath(@PathVariable long sid, @PathVariable String jogador) {
+        try {
+            return whatIf.asPath(sid, jogador);
+        } catch (IllegalArgumentException | java.io.IOException e) {
+            throw bad(e);
+        }
     }
 
     @GetMapping
