@@ -72,6 +72,9 @@ Opt-in tests, gated by system properties (skipped by default):
   `python tools/importar_ias_de_classe.py` copies the good ones into the real database, live (no restart needed).
 - `-Dleague.report=data/ornn-planner.db` (+ `-Dleague.owners=Ornn,class:Tanque -Dleague.seeds=3`) — `LeagueReportTest`: on a copy, every
   AI in use on the fixed validation bank (Rodada 21), its matrix against the tactical rules and on its training scenario.
+- `-Dtune.report=data/ornn-planner.db` (+ `-Dtune.classes=Lutador "-Dtune.variants=nova:g=20,p=16,e=24;outra:...,w=saida"`) —
+  `LeagueTuneReportTest`: on a copy, league training recipes compared in short runs (class AI from zero weights, not saved),
+  the whole bank measured every few generations as a diagnostic; the way to show a recipe change helps before a campaign.
 - `-Daicamp.report=data/ornn-planner.db` (+ `-Daicamp.budget=rapido|completo -Daicamp.classes=Lutador -Daicamp.champions=3
   -Daicamp.share=0.5`) — `AiCampaignReportTest`: on a copy, the mass AI training campaign and its numbers.
 - `-Ddraftbrain.db=data/ornn-planner.db` — `DraftBrainCostTest`: the draft tables' cost with the automatic brain against tactical_stand.
@@ -199,7 +202,11 @@ Backend: Spring Boot 2.7 (web + jdbc), Java 11, package `com.ornnplanner`. **No 
   (`Weights.interval = 0`: zero weights == tactical exactly); saved ones keep 0.1 s. `LeagueHierarchy`: class AIs first,
   champions as fine-tuning; `AutoBrain` uses a champion's AI only if it beats its class AI on its bank, and never an AI
   measured below the tactical rules. Admin › Campanhas "Treinar IAs de todos os campeões" (`AiCampaignService`, table
-  `ai_training_queue`). A patch alone does not send an AI to training: its imprint (`Imprint`, `ImprintService`,
+  `ai_training_queue`). Since the re-evaluation of 12/12/2026 (`docs/rodada-21.md`, "Reavaliação do treino") the league
+  trains only the style links and output biases (`estrategia` in `treino_liga_7_3f.yml`: Adam step 0.05, ranks per fight,
+  the bank's success as fitness, the tactical rules as opponents), picks a generation only by a margin on a bank-shaped
+  selection set, stops on patience, and a run with no gain saves nothing ("sem melhora"); the bank asks the chaser
+  `padrao` (`estilo_perseguidor`) and a cell refuses only past 3 standard errors (`aceite.z_celula`). A patch alone does not send an AI to training: its imprint (`Imprint`, `ImprintService`,
   `ai_validation.impressao`: sheet, champion combat numbers, the items / runes / spells of its league) does (`docs/rodada-21.md`,
   "Depois: só o que mudou"). `ia_padrao_7_3f.yml` (`BrainDefaults`): the brain of each process (auto for players,
   tactical_stand for the effectiveness ragdolls). Objectives in the planner: `engine/ObjectiveRules` (the fights' rule;

@@ -10,8 +10,10 @@ import java.util.Arrays;
 public final class Network {
 
     /**
-     * Observation -> 16 -> one score per action: ~1.9k weights. Small on purpose: an evolution strategy with a few
-     * dozen candidates learns it in a few dozen generations, where 32 -> 32 (4.9k) barely moved.
+     * Observation -> 16 -> one score per action: ~1.9k weights when written (schema 2); with schema 4's 247 inputs and the
+     * style links, ~4.8k (the league trains only a part of them since 12/12/2026: {@code estrategia.pesos}). Small on
+     * purpose: an evolution strategy with a few dozen candidates learns it in a few dozen generations, where 32 -> 32
+     * (4.9k) barely moved.
      */
     public static final int[] DEFAULT_LAYERS = {Observation.SIZE, 16, ActionSpace.SIZE};
 

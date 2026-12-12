@@ -91,6 +91,16 @@ public final class LeagueModel {
         /** Per fight type and per opponent class (%), the AI's and the tactical's. */
         public Map<String, double[]> byType = new LinkedHashMap<>();
         public Map<String, double[]> byClass = new LinkedHashMap<>();
+        /**
+         * Each fight's success with the AI and with the tactical rules, and its cell (opponent class|type), in the bouts'
+         * order: what the paired test of {@link #accept} reads. Not saved (null on a matrix read back).
+         */
+        @com.fasterxml.jackson.annotation.JsonIgnore
+        public boolean[] wins;
+        @com.fasterxml.jackson.annotation.JsonIgnore
+        public boolean[] tacticalWins;
+        @com.fasterxml.jackson.annotation.JsonIgnore
+        public String[] cellOf;
         /** The same AI on the scenario it was trained on (null = not measured): success %, the tactical's, fights, name. */
         public Map<String, Object> trainingScenario;
 
@@ -139,6 +149,12 @@ public final class LeagueModel {
         }
         m.byType = percent(types);
         m.byClass = percent(classes);
+        m.wins = mine.clone();
+        m.tacticalWins = tactical.clone();
+        m.cellOf = new String[bouts.size()];
+        for (int i = 0; i < bouts.size(); i++) {
+            m.cellOf[i] = bouts.get(i).opponentClass + "|" + bouts.get(i).type;
+        }
         m.fights = bouts.size();
         m.mean = 100 * s / Math.max(1, bouts.size());
         m.tacticalMean = 100 * t / Math.max(1, bouts.size());
@@ -186,6 +202,17 @@ public final class LeagueModel {
      * fights (each cell's tactical number).
      */
     public static Acceptance accept(Matrix newer, Matrix incumbent, double meanAbove, double worstCellPoints) {
+        return accept(newer, incumbent, meanAbove, worstCellPoints, 0);
+    }
+
+    /**
+     * With {@code cellZ > 0} (12/12/2026) a cell refuses the new version only when it is worse by more than the limit
+     * <b>and</b> the paired difference passes {@code cellZ} standard errors (the square root of the fights where only one
+     * of the two succeeds). With 18 fights a cell, a version exactly as good as the reference was refused by chance in 84
+     * to 99% of the trainings (the worst of 28 noisy cells is almost always below -15). Needs both matrices' fights in the
+     * same order ({@link Matrix#wins}); without them, the limit alone, as before.
+     */
+    public static Acceptance accept(Matrix newer, Matrix incumbent, double meanAbove, double worstCellPoints, double cellZ) {
         Acceptance a = new Acceptance();
         a.against = incumbent == null ? "tatico" : "atual";
         double base = incumbent == null ? newer.tacticalMean : incumbent.mean;
@@ -205,11 +232,35 @@ public final class LeagueModel {
         }
         boolean meanOk = a.meanGain > meanAbove + 1e-9;
         boolean cellsOk = a.worstCell >= -worstCellPoints - 1e-9;
+        boolean[] ref = incumbent == null ? newer.tacticalWins : incumbent.wins;
+        if (cellZ > 0 && newer.wins != null && ref != null && ref.length == newer.wins.length) {
+            Map<String, int[]> paired = new LinkedHashMap<>();   // gain, discordant
+            for (int i = 0; i < newer.wins.length; i++) {
+                int[] v = paired.computeIfAbsent(newer.cellOf[i], k -> new int[2]);
+                v[0] += (newer.wins[i] ? 1 : 0) - (ref[i] ? 1 : 0);
+                v[1] += newer.wins[i] != ref[i] ? 1 : 0;
+            }
+            cellsOk = true;
+            double failing = Double.POSITIVE_INFINITY;
+            for (Cell c : newer.cells) {
+                Cell old = incumbent == null ? null : incumbent.cell(c.opponentClass, c.type);
+                double d = c.success - (incumbent == null || old == null ? c.tactical : old.success);
+                int[] v = paired.getOrDefault(c.opponentClass + "|" + c.type, new int[2]);
+                boolean significant = v[0] < -cellZ * Math.sqrt(Math.max(1, v[1])) - 1e-9;
+                if (d < -worstCellPoints - 1e-9 && significant && d < failing) {
+                    failing = d;
+                    cellsOk = false;
+                    a.worstCell = d;
+                    a.worstCellKey = c.opponentClass + " · " + c.type;
+                }
+            }
+        }
         a.accepted = meanOk && cellsOk;
         a.reason = a.accepted ? String.format(Locale.ROOT, "média %+.1f pontos, pior célula %+.1f (%s)", a.meanGain, a.worstCell, a.worstCellKey)
                 : !meanOk ? String.format(Locale.ROOT, "média %+.1f pontos, não acima de %+.1f do %s", a.meanGain, meanAbove,
                 "tatico".equals(a.against) ? "Tático" : "atual")
-                : String.format(Locale.ROOT, "a célula %s piora %.1f pontos (limite %.1f)", a.worstCellKey, -a.worstCell, worstCellPoints);
+                : String.format(Locale.ROOT, "a célula %s piora %.1f pontos (limite %.1f%s)", a.worstCellKey, -a.worstCell, worstCellPoints,
+                cellZ > 0 ? String.format(Locale.ROOT, ", além de %.1f erros-padrão", cellZ) : "");
         return a;
     }
 
@@ -226,6 +277,12 @@ public final class LeagueModel {
         public long baseSeed = 2111;
         public Map<String, Double> duration = new LinkedHashMap<>();
         public Map<String, String> style = new LinkedHashMap<>();
+        /**
+         * The style asked of the player when it chases in a fuga bout (12/12/2026). The bank asked "fugir" of the chaser
+         * too, and a league AI, which learns that "fugir" means running to its tower, ran away from the fights it had to
+         * win. Null = the type's style, as before.
+         */
+        public String chaserStyle;
         public List<String> lanes = new ArrayList<>(List.of("barao", "meio", "dragao"));
         public int myAllyShift = 3;
         public int theirAllyShift = 5;
@@ -257,6 +314,9 @@ public final class LeagueModel {
                             b.style = s.style.getOrDefault(type, DEFAULT_STYLE);
                             b.duration = s.duration.getOrDefault(type, 40.0);
                             b.playerFlees = seed % 2 == 0;
+                            if ("fuga".equals(type) && !b.playerFlees && s.chaserStyle != null) {
+                                b.style = s.chaserStyle;
+                            }
                             b.lane = s.lanes.isEmpty() ? "meio" : s.lanes.get(seed % s.lanes.size());
                             if ("dupla".equals(type)) {
                                 b.myAlly = allyOf(adversaries, classes, ci + s.myAllyShift, 0, b.player, b.opponent);

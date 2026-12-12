@@ -57,6 +57,92 @@ class LeagueModelTest {
     }
 
     @Test
+    void theChaserIsAskedItsOwnStyle() {
+        LeagueModel.BankSettings s = settings();
+        s.chaserStyle = "padrao";
+        List<Bout> bank = LeagueModel.bank(s, adversaries(), List.of("Eu"));
+        List<Bout> before = LeagueModel.bank(settings(), adversaries(), List.of("Eu"));
+        int chases = 0;
+        for (int i = 0; i < bank.size(); i++) {
+            Bout b = bank.get(i);
+            boolean chase = "fuga".equals(b.type) && !b.playerFlees;
+            chases += chase ? 1 : 0;
+            assertEquals(chase ? "padrao" : before.get(i).style, b.style);
+            // only the style changes: the same fight otherwise
+            assertEquals(before.get(i).sample, b.sample);
+            assertEquals(before.get(i).playerFlees, b.playerFlees);
+        }
+        assertEquals(7 * 2 * 3 * 1, chases);   // the odd seed of three in every fuga
+    }
+
+    @Test
+    void aGenerationIsChosenOnlyByAMarginOverTheStart() {
+        boolean[] start = new boolean[100];
+        boolean[] gen = new boolean[100];
+        // 6 fights more and 2 fewer: +4 over 8 discordant ones, sqrt(8) = 2.83
+        for (int i = 0; i < 6; i++) {
+            gen[i] = true;
+        }
+        start[50] = true;
+        start[51] = true;
+        assertTrue(com.ornnplanner.arena.league.LeagueTrainer.eligible(gen, start, 0));
+        assertTrue(com.ornnplanner.arena.league.LeagueTrainer.eligible(gen, start, 1.0));
+        assertFalse(com.ornnplanner.arena.league.LeagueTrainer.eligible(gen, start, 1.5));
+        assertFalse(com.ornnplanner.arena.league.LeagueTrainer.eligible(start, start, 0.5));
+    }
+
+    @Test
+    void aCellRefusesOnlyBeyondItsNoise() {
+        LeagueModel.BankSettings s = settings();
+        List<Bout> bank = LeagueModel.bank(s, adversaries(), List.of("Eu"));
+        boolean[] tactical = new boolean[bank.size()];
+        boolean[] noisy = new boolean[bank.size()];
+        boolean[] broken = new boolean[bank.size()];
+        String cell = null;
+        int seen = 0;
+        for (int i = 0; i < bank.size(); i++) {
+            Bout b = bank.get(i);
+            tactical[i] = i % 2 == 0;
+            noisy[i] = tactical[i];
+            broken[i] = tactical[i];
+            if (cell == null) {
+                cell = b.opponentClass + "|" + b.type;
+            }
+            if (cell.equals(b.opponentClass + "|" + b.type)) {
+                // one cell: 3 fights lost and 0 won by noise (-16.7 points); 10 lost and none won when broken (-55.6)
+                if (tactical[i] && seen < 10) {
+                    broken[i] = false;
+                    noisy[i] = seen >= 3;
+                    seen++;
+                }
+            }
+        }
+        LeagueModel.Matrix n = LeagueModel.matrix(bank, noisy, tactical);
+        LeagueModel.Matrix k = LeagueModel.matrix(bank, broken, tactical);
+        // the limit alone refuses both
+        assertFalse(LeagueModel.accept(n, null, -5, 15).accepted);
+        assertFalse(LeagueModel.accept(k, null, -5, 15).accepted);
+        // with the paired test, -3 of 3 discordant fights is within 3 standard errors (sqrt 3 x 3 = 5.2): accepted
+        assertTrue(LeagueModel.accept(n, null, -5, 15, 3).accepted);
+        // -10 of 10 is beyond them (10 > 3 x sqrt 10 = 9.5)
+        LeagueModel.Acceptance a = LeagueModel.accept(k, null, -5, 15, 3);
+        assertFalse(a.accepted);
+        assertTrue(a.reason.contains("erros-padrão"), a.reason);
+    }
+
+    @Test
+    void ranksInEachFightWeighEveryFightTheSame() {
+        // candidate 0 wins the big fight by a lot, 1 and 2 win the two small ones: the mean picks 0, the ranks pick 1/2
+        double[][] f = {{1000, 0, 0}, {0, 10, 10}, {0, 9, 9}};
+        double[] r = com.ornnplanner.arena.ai.Trainer.meanEpisodeRanks(f);
+        assertTrue(r[1] > r[0] && r[1] > r[2]);
+        assertTrue(r[2] > r[0]);
+        double[] ties = com.ornnplanner.arena.ai.Trainer.meanEpisodeRanks(new double[][] {{5, 5}, {5, 5}});
+        assertEquals(0.0, ties[0], 1e-12);
+        assertEquals(0.0, ties[1], 1e-12);
+    }
+
+    @Test
     void bankIsDeterministic() {
         List<Bout> a = LeagueModel.bank(settings(), adversaries(), List.of("Eu"));
         List<Bout> b = LeagueModel.bank(settings(), adversaries(), List.of("Eu"));

@@ -30,6 +30,17 @@ public final class Trainer {
         public double weightDecay = 0.002;
         public long seed = 1;
         public int threads = Runtime.getRuntime().availableProcessors();
+        /**
+         * Rank the candidates in each episode first and average those ranks (12/12/2026): every episode then weighs the
+         * same, whatever its reward's scale (a chase worth 3600 points no longer drowns a lane duel worth 300). Off =
+         * the mean reward over the episodes is ranked, as before.
+         */
+        public boolean perEpisodeRanks = false;
+        /**
+         * The weights the strategy perturbs and moves (null = all): fewer directions to estimate from the same fights.
+         * The others stay as the start has them.
+         */
+        public boolean[] trainable;
     }
 
     /** Fitness (higher is better) of a candidate network on one episode of the pool. */
@@ -94,6 +105,9 @@ public final class Trainer {
                 for (double[] e : noise) {
                     for (int i = 0; i < n; i++) {
                         e[i] = rnd.nextGaussian();
+                        if (cfg.trainable != null && !cfg.trainable[i]) {
+                            e[i] = 0;   // drawn anyway: the other weights' noise is the same with or without a mask
+                        }
                     }
                 }
                 List<Network> candidates = new ArrayList<>();
@@ -106,8 +120,14 @@ public final class Trainer {
                         candidates.add(start.withWeights(w));
                     }
                 }
-                double[] fitness = evaluate(pool, candidates, chosen, eval);
-                double[] rank = centeredRanks(fitness);
+                double[][] each = evaluate(pool, candidates, chosen, eval);
+                double[] fitness = new double[each.length];
+                for (int c = 0; c < each.length; c++) {
+                    for (double f : each[c]) {
+                        fitness[c] += f / each[c].length;   // the same sum, in the same order, as before
+                    }
+                }
+                double[] rank = centeredRanks(cfg.perEpisodeRanks ? meanEpisodeRanks(each) : fitness);
                 double[] grad = new double[n];
                 for (int k = 0; k < pairs; k++) {
                     double d = rank[2 * k] - rank[2 * k + 1];
@@ -120,6 +140,9 @@ public final class Trainer {
                 double b1 = 0.9;
                 double b2 = 0.999;
                 for (int i = 0; i < n; i++) {
+                    if (cfg.trainable != null && !cfg.trainable[i]) {
+                        continue;   // frozen: no step, no decay
+                    }
                     double g = grad[i] / (2 * pairs * cfg.sigma);
                     m[i] = b1 * m[i] + (1 - b1) * g;
                     v[i] = b2 * v[i] + (1 - b2) * g * g;
@@ -141,24 +164,45 @@ public final class Trainer {
         return center;
     }
 
-    /** Mean fitness of each candidate over the episodes, every (candidate, episode) fight in parallel. */
-    private static double[] evaluate(ExecutorService pool, List<Network> candidates, int[] episodes, Evaluator eval) {
+    /** Each candidate's fitness on each episode, every (candidate, episode) fight in parallel. */
+    private static double[][] evaluate(ExecutorService pool, List<Network> candidates, int[] episodes, Evaluator eval) {
         List<Future<Double>> futures = new ArrayList<>();
         for (Network c : candidates) {
             for (int e : episodes) {
                 futures.add(pool.submit(() -> eval.evaluate(c, e)));
             }
         }
-        double[] out = new double[candidates.size()];
+        double[][] out = new double[candidates.size()][episodes.length];
         try {
             for (int i = 0; i < futures.size(); i++) {
-                out[i / episodes.length] += futures.get(i).get() / episodes.length;
+                out[i / episodes.length][i % episodes.length] = futures.get(i).get();
             }
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             throw new IllegalStateException("training interrupted", e);
         } catch (java.util.concurrent.ExecutionException e) {
             throw new IllegalStateException("a training fight failed: " + e.getCause(), e.getCause());
+        }
+        return out;
+    }
+
+    /** Each candidate's mean over the episodes of its centered rank among the candidates in that episode. */
+    public static double[] meanEpisodeRanks(double[][] fitness) {
+        int n = fitness.length;
+        double[] out = new double[n];
+        if (n == 0) {
+            return out;
+        }
+        int episodes = fitness[0].length;
+        double[] column = new double[n];
+        for (int e = 0; e < episodes; e++) {
+            for (int c = 0; c < n; c++) {
+                column[c] = fitness[c][e];
+            }
+            double[] r = centeredRanks(column);
+            for (int c = 0; c < n; c++) {
+                out[c] += r[c] / episodes;
+            }
         }
         return out;
     }

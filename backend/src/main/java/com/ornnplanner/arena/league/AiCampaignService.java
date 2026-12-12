@@ -448,6 +448,22 @@ public class AiCampaignService {
                 if ("cancelar".equals(interrupt)) {
                     interrupt = null;
                 }
+            } else if (r.noGain) {
+                // nothing beat the start on the selection: no validation, nothing saved (12/12/2026)
+                row.status = "sem_melhora";
+                Map<String, Object> m = new LinkedHashMap<>();
+                m.put("noGain", true);
+                m.put("accepted", false);
+                m.put("reason", r.acceptance.reason);
+                m.put("against", r.acceptance.against);
+                m.put("generations", r.generations);
+                m.put("bestGeneration", 0);
+                m.put("stoppedEarly", r.stoppedEarly);
+                m.put("trainSeconds", r.trainSeconds);
+                m.put("threads", threads);
+                m.put("sharedWithBuilds", sharing);
+                m.put("budget", budget);
+                row.result = m;
             } else {
                 row.status = r.acceptance.accepted ? "aceita" : "recusada";
                 row.policyId = r.policy == null ? null : r.policy.id;
@@ -464,6 +480,7 @@ public class AiCampaignService {
                 m.put("worstCellKey", r.acceptance.worstCellKey);
                 m.put("generations", r.generations);
                 m.put("bestGeneration", r.bestGeneration);
+                m.put("stoppedEarly", r.stoppedEarly);
                 m.put("trainSeconds", r.trainSeconds);
                 m.put("validationSeconds", r.validationSeconds);
                 m.put("threads", threads);
@@ -509,7 +526,8 @@ public class AiCampaignService {
         int n = Math.max(1, trainer.settings().estimateSample);
         List<Double> cls = new ArrayList<>();
         List<Double> champ = new ArrayList<>();
-        rows.stream().filter(r -> budget.equals(r.budget) && r.seconds != null && ("aceita".equals(r.status) || "recusada".equals(r.status)))
+        rows.stream().filter(r -> budget.equals(r.budget) && r.seconds != null && ("aceita".equals(r.status) || "recusada".equals(r.status)
+                        || "sem_melhora".equals(r.status)))
                 .sorted(Comparator.comparingInt(r -> r.position)).forEach(r -> {
                     List<Double> l = "classe".equals(r.kind) ? cls : champ;
                     if (l.size() < n) {
@@ -598,7 +616,7 @@ public class AiCampaignService {
                 a.reason = last.reason;
             } else if (last != null && "rodando".equals(last.status)) {
                 a.status = own != null ? a.status : "treinando";
-            } else if (last != null && "recusada".equals(last.status) && own == null) {
+            } else if (last != null && ("recusada".equals(last.status) || "sem_melhora".equals(last.status)) && own == null) {
                 a.status = "recusada";
                 a.reason = last.result == null ? null : String.valueOf(last.result.get("reason"));
             }

@@ -29,6 +29,10 @@ semente_base: 2111
 duracao: {rota: 40, aberto: 40, dupla: 40, fuga: 25}
 # o estilo pedido ao jogador em cada tipo (Observation schema 4; as IAs do schema 3 leem "padrao")
 estilo: {rota: padrao, aberto: padrao, dupla: padrao, fuga: fugir}
+# na fuga em que o jogador persegue (semente ímpar), o estilo pedido é este (12/12/2026). Antes pedia "fugir" também a
+# quem persegue, e uma IA da liga, que aprende que "fugir" é correr para a torre, fugia da luta que precisava vencer
+# (numa rede que aprendeu a fugir: perseguições 10-12% assim, 50-60% com "padrao"). O Tático ignora o estilo.
+estilo_perseguidor: padrao
 # o cérebro de todos os outros lutadores (adversários e aliados): fixo, para a matriz não mudar com as IAs salvas
 cerebro_outros: tactical
 

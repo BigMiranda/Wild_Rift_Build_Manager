@@ -417,3 +417,101 @@ antigas de outro patch pagam o sorteio, uma vez por processo.
 - uma IA de outro patch com a mesma impressão ainda vale (a tabela mostra o patch) e deixa de valer quando um número
   dela muda;
 - uma IA antiga, sem impressão, no patch atual, continua valendo.
+
+## Reavaliação do treino (12/12/2026, `docs/rodada-21/reavaliacao-treino.md`)
+
+**O pedido:** treinar em bem menos tempo e com IAs melhores, sem campanhas longas antes de mostrar a melhora em pouco
+tempo. **O motivo:** no notebook, com o orçamento completo, a classe Tanque (55 min) e a classe Lutador (52 min) foram
+recusadas: 41,1% e 48,2% no banco, contra 48,4% e 70,8% do Tático.
+
+**Como medi.** O `LeagueTuneReportTest` (opt-in, numa cópia) treina uma IA de classe a partir da rede zerada, sem
+salvar. Durante o treino, ele mede os pesos no banco inteiro a cada poucas gerações, só como diagnóstico (o treino nunca
+lê essa medida). Cada variante custou de 1,5 a 2 min de treino neste PC de 20 núcleos.
+
+### O que estava errado (medido)
+
+1. **O passo do Adam (0,1) derrubava a rede já no começo.** No primeiro passo o Adam move cada um dos ~4,8 mil pesos
+   0,1, mais que o próprio ruído. No Lutador, o banco foi de **71,0** (o Tático, de onde partiu) a **42,5** em 4
+   gerações e nunca voltou (55 a 58 até a geração 20); no Tanque, de 49,0 a 42,7. Com passo 0,01 o oposto: em 20
+   gerações a rede não muda nenhuma ação, porque a ação do Tático tem bônus 0,5 (`NeuralPolicy.BASE_BONUS`). A faixa
+   útil é 0,03 a 0,05.
+2. **Pesos demais para 16 candidatos.** A rede tem ~4,8 mil pesos (247 entradas → 16 → 38, mais 6 × 38 do estilo; o
+   comentário de ~1,9 mil é de antes do schema 3). Com 8 pares de candidatos por geração, o gradiente estimado nessas
+   direções é quase só ruído. Treinando só a ligação estilo → ação e o viés de cada ação (266 pesos), o banco sobe.
+3. **O treino otimizava outra coisa.** O treino somava recompensas de estilo (dano, vantagem, rapidez) contra
+   adversários com IAs e o salão, com currículo. O banco mede o êxito contra o Tático. A média das recompensas também
+   misturava escalas: uma fuga vale até 3600 pontos e uma rota bem menos, então poucas lutas decidiam a ordem dos
+   candidatos.
+4. **O banco pedia "fugir" a quem persegue.** Na fuga de semente ímpar o jogador persegue, mas o estilo pedido era o
+   `fugir`. Uma IA da liga aprende que "fugir" é correr para a torre e foge da luta que precisava vencer. Numa rede que
+   aprendeu a fugir, as perseguições caíram para **10 a 12%** no banco antigo, contra **50 a 60%** pedindo `padrao`
+   (−4 pontos na média só por isso). Na rede do Tanque abaixo, o banco antigo daria 48,4% (abaixo do Tático); o
+   corrigido dá 52,0%.
+5. **O aceite por célula era uma loteria.** Com 18 lutas por célula, a pior de 28 células fica abaixo de −15 por puro
+   sorteio. Simulação: uma IA **exatamente tão boa quanto a referência** era recusada em **84 a 99%** dos treinos (15 a
+   35% das lutas com resultado diferente).
+
+### O que mudou
+
+| | antes | agora |
+|---|---|---|
+| passo do Adam | 0,1 | **0,05** (`estrategia.passo`) |
+| pesos treinados | todos (~4,8 mil) | **estilo → ação e vieses, 266** (`estrategia.pesos: estilo`; `saida` e `todos` continuam possíveis) |
+| ordem dos candidatos | média das recompensas | **ordem em cada luta, depois a média** (`aptidao: por_luta`, `Trainer.Config.perEpisodeRanks`) |
+| valor de uma luta | recompensa do estilo | **êxito do banco**, a recompensa só desempata (`objetivo: exito`) |
+| adversários / currículo | Tático 0,4, IAs 0,3, salão 0,3; currículo | **só o Tático**; a mistura do banco desde o começo |
+| lutas da seleção | 48 do sorteio do treino | **144 no formato do banco** (7 classes × 2 × 3 min × 4 tipos), campeões da liga (`forma: banco`) |
+| escolha da geração | qualquer ganho na seleção | ganho sobre a de partida **acima de 1 erro-padrão** pareado (`margem: 1.0`) |
+| parada | nunca | **6 medidas (12 gerações) sem mais êxitos** (`paciencia: 6`) |
+| sem geração escolhida | validava e salvava uma IA recusada | **"sem melhora"**: nada validado nem salvo; a fila mostra o motivo |
+| orçamento classe (rápido / completo) | 20 × 16 × 8 / 80 × 32 × 12 | **12 × 16 × 24 / 20 × 16 × 24** |
+| orçamento campeão | 8 × 12 × 8 / 30 × 24 × 12 | **8 × 16 × 24 / 12 × 16 × 24** |
+| banco, fuga perseguindo | estilo `fugir` | **`padrao`** (`estilo_perseguidor` em `ia_validacao_7_3f.yml`; muda a impressão do banco) |
+| aceite por célula | piora > 15 | piora > 15 **e além de 3 erros-padrão** pareados (`aceite.z_celula: 3`; recusa falsa < 1%) |
+
+O `Trainer` ganhou `perEpisodeRanks` e `trainable` (a máscara de pesos). Nos dois casos o padrão é o de antes, então
+o treino de cenário e o da macro não mudam (goldens intactos). Com `pesos: saida`, uma rede zerada recebe na camada
+oculta atributos aleatórios fixos; com a saída zerada eles não mudam nada, então a partida continua sendo exatamente
+o Tático (`LeagueRecipeTest`). A matriz guarda o êxito de cada luta só na memória (`Matrix.wins`, `@JsonIgnore`), que é
+o que o teste pareado do aceite lê.
+
+### Resultado (banco corrigido, êxito da geração escolhida menos o Tático, pontos)
+
+| classe | semente | atual (passo 0,1, todos os pesos) | **nova (padrão do seed)** | treino da nova |
+|---|---|---|---|---|
+| Lutador | 1 | +0,0 (escolheu a g0; o banco caiu a 42–58 no caminho) | **+1,8** (g12) | 82 s |
+| Lutador | 2 | +0,0 (g0; 57–59 no caminho) | **+0,8** (g16) | 87 s |
+| Tanque | 2 | +0,0 (g0; 43–45 no caminho) | **+3,0** (g20; seleção 74 → 86 de 144) | 91 s |
+| Mago | 2 | — | sem melhora (fica o Tático) | 80 s |
+| Assassino | 2 | — | sem melhora: a seleção caiu de 40 a 28, para na g12 | 87 s (≈ 55 s com a paciência) |
+
+**Leitura honesta.**
+
+- **O ganho é pequeno.** De +0,8 a +3,0 pontos em 504 lutas, com erro-padrão de ~1,5 ponto por medida. Mas foi
+  positivo nas 3 execuções em que a seleção escolheu uma geração. Nas outras 2 classes a nova não achou nada e devolveu
+  o Tático em ~1 a 1,5 min, sem salvar.
+- **A receita antiga nunca passou do Tático em nenhuma medida.** No melhor caso a seleção recuava até a geração 0, que
+  é o Tático, depois de gastar o orçamento inteiro. No notebook, com 48 lutas de seleção, ela escolheu gerações piores.
+- **Tempo.** O completo de classe cai de 80 × 32 × 12 = 30,7 mil lutas para no máximo 20 × 16 × 24 = 7,7 mil, mais 144
+  lutas de seleção a cada 2 gerações. Neste PC, de 7,1 min para ~1,5 min por classe. No notebook, que mediu 7,5×
+  mais lento, de ~55 min para **≈ 11 min no pior caso**. Quem não melhora para antes e pula a validação.
+- **A margem de 1 erro-padrão é generosa.** A geração escolhida é a de mais êxitos entre as que passaram, então ainda
+  há maldição do vencedor. O aceite pelo banco inteiro continua sendo o juiz.
+
+**Não feito (próximos passos, por custo):**
+
+- medir as 7 classes com duas sementes cada antes de uma campanha;
+- testar 30 gerações no completo (em 4 das 6 execuções a seleção ainda subia na 20);
+- `pesos: saida` com mais candidatos (874 pesos: +1,2 e +2,8 nas duas execuções em que escolheu);
+- não repor na fila uma classe "sem melhora" enquanto nada dela mudar (hoje ela volta como "a última foi recusada").
+
+**Testes:**
+
+- `LeagueModelTest`: o perseguidor recebe o próprio estilo; a margem da seleção; a célula que só recusa além do ruído;
+  as ordens por luta.
+- `LeagueRecipeTest`: os atributos fixos não mudam nada com a saída zerada; a máscara; os pesos congelados não se mexem.
+- `LeagueTrainingTest.noGainOnTheSelectionSavesNothing`. O teste do aceite e o de "fugir chega mais que padrão" fixam a
+  seleção antiga, porque testam outra coisa.
+- Relatório: `./mvnw test -Dtest=LeagueTuneReportTest -Dtune.report=data/ornn-planner.db -Dtune.classes=Lutador
+  "-Dtune.variants=nova:g=20,p=16,e=24;outra:g=20,p=16,e=24,w=saida,lr=0.03"`.
+

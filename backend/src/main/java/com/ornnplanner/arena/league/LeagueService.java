@@ -106,6 +106,7 @@ public class LeagueService {
         bank.baseSeed = num(seed.get("semente_base"), 2111).longValue();
         ((Map<String, Object>) seed.getOrDefault("duracao", Map.of())).forEach((k, v) -> bank.duration.put(k, ((Number) v).doubleValue()));
         ((Map<String, Object>) seed.getOrDefault("estilo", Map.of())).forEach((k, v) -> bank.style.put(k, String.valueOf(v)));
+        bank.chaserStyle = seed.get("estilo_perseguidor") == null ? null : String.valueOf(seed.get("estilo_perseguidor"));
         Map<String, Object> rota = section("rota");
         if (rota.get("rotas") instanceof List) {
             bank.lanes = new ArrayList<>();

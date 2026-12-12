@@ -25,7 +25,7 @@ export default function AiCampaign() {
   const set = (p) => setForm((f) => ({ ...f, ...p }));
   const rows = state?.rows ?? [];
   const pending = rows.filter((r) => r.status === 'pendente' || r.status === 'rodando').length;
-  const done = rows.filter((r) => ['aceita', 'recusada', 'erro', 'cancelado'].includes(r.status)).length;
+  const done = rows.filter((r) => ['aceita', 'recusada', 'sem_melhora', 'erro', 'cancelado'].includes(r.status)).length;
   useTask('ai-campaign', !!state?.running, {
     label: t('aicamp.task', { who: owner(state?.currentOwner) ?? '…' }), done, total: done + pending, path: '/admin/campanhas',
   });
@@ -118,7 +118,7 @@ export default function AiCampaign() {
                     <td>{owner(r.owner)}<br /><small className="muted">{t(`aicamp.budget.${r.budget}`)} · {r.patch}</small></td>
                     <td>{t(`aicamp.st.${r.status}`)}{r.error && <><br /><small className="muted">{r.error}</small></>}</td>
                     <td><small>{r.reason}</small></td>
-                    <td><small>{r.result ? t('aicamp.resultText', {
+                    <td><small>{r.result?.noGain ? r.result.reason : r.result ? t('aicamp.resultText', {
                       v: r.result.version ?? '?', m: n1(r.result.mean), tac: n1(r.result.tacticalMean),
                       inc: r.result.incumbentMean == null ? t('aicamp.none') : n1(r.result.incumbentMean), why: r.result.reason ?? '',
                     }) : '—'}</small></td>

@@ -72,6 +72,8 @@ public class LeagueTrainer {
         public Map<String, Map<String, Double>> rewards = new LinkedHashMap<>();
         public double acceptMeanAbove = 0;
         public double acceptWorstCell = 15;
+        /** A cell refuses only past this many standard errors of the paired difference too (0 = the limit alone). */
+        public double acceptCellZ = 0;
         public Map<String, Map<String, Budget>> budgets = new LinkedHashMap<>();
         public int selectionFights = 24;
         /** exito (the bank's success first, the reward breaks ties) | recompensa (the style reward alone). */
@@ -85,6 +87,42 @@ public class LeagueTrainer {
         public double workersShared = 0.5;
         /** How many trained owners of each kind the estimate is measured on. */
         public int estimateSample = 3;
+        /** The evolution strategy's noise and Adam step (12/12/2026: they were fixed at 0.1 and 0.1). */
+        public double sigma = 0.1;
+        public double learningRate = 0.1;
+        /** Rank the candidates in each fight, then average (every fight weighs the same); false = rank the mean reward. */
+        public boolean perEpisodeRanks = false;
+        /**
+         * Where the selection fights come from: pool (the pool's draw at the curriculum's end) | banco (the bank's own
+         * layout, 7 classes x 2 x 3 minutes x 4 types x {@link #selectionSeeds}, with the pool's champions, never the
+         * bank's, and other seeds).
+         */
+        public String selectionShape = "pool";
+        public int selectionSeeds = 1;
+        /**
+         * A generation is chosen only if its successes on the selection fights beat the start's by more than this many
+         * standard errors of the paired difference (sqrt of the fights where the two differ): against the winner's curse
+         * of taking the maximum of many noisy measures. 0 = any gain, as before.
+         */
+        public double selectionMargin = 0;
+        /**
+         * Stop after this many selection checks in a row without more successes than any check before (0 = never). The
+         * style reward's tie-break does not count: it moves at every generation.
+         */
+        public int patience = 0;
+        /**
+         * What a training fight is worth: recompensa (the style's reward, as before) | exito (the bank's success first,
+         * the reward only breaks ties: what the selection and the acceptance measure).
+         */
+        public String fitness = "recompensa";
+        /**
+         * Which weights train: todos | saida (the output layer and the style's direct links; the hidden layer stays as
+         * the start has it, or, from zero weights, fixed random features of scale {@link #features}) | estilo (only the
+         * style's direct links and the output biases). Zero output weights are the tactical rules whatever the hidden
+         * layer, so every start still plays exactly like them.
+         */
+        public String weightsTrained = "todos";
+        public double features = 0.3;
     }
 
     /** A training budget. */
@@ -138,6 +176,8 @@ public class LeagueTrainer {
         /** The weights' mean reward on the selection fights, and the tactical rules' (when measured). */
         public Double selection;
         public Double selectionTactical;
+        /** Successes on the selection fights (when measured). */
+        public Integer selectionSuccess;
     }
 
     public static class Result {
@@ -153,6 +193,17 @@ public class LeagueTrainer {
         public List<String> opponents = new ArrayList<>();
         public List<Point> curve = new ArrayList<>();
         public boolean cancelled;
+        /** Stopped by {@link Settings#patience}. */
+        public boolean stoppedEarly;
+        /**
+         * No generation beat the start on the selection fights by the margin: the start stays, nothing is validated or
+         * saved ({@link #matrix} null, {@link #acceptance} refused with the reason).
+         */
+        public boolean noGain;
+        /** The selection set's size, and the successes of the start and of the chosen weights on it. */
+        public int selectionFights;
+        public int startSelectionSuccess;
+        public int bestSelectionSuccess;
     }
 
     /** Hears a training. */
@@ -168,6 +219,10 @@ public class LeagueTrainer {
 
         default boolean cancelled() {
             return false;
+        }
+
+        /** The weights at a selection check (a report may measure them elsewhere; the training never reads back). */
+        default void checkpoint(int generation, Network center) {
         }
     }
 
@@ -218,6 +273,7 @@ public class LeagueTrainer {
         Map<String, Object> acc = map(root.get("aceite"));
         s.acceptMeanAbove = num(acc.get("media_acima"), 0).doubleValue();
         s.acceptWorstCell = num(acc.get("pior_celula"), 15).doubleValue();
+        s.acceptCellZ = num(acc.get("z_celula"), 0).doubleValue();
         map(root.get("orcamentos")).forEach((name, v) -> {
             Map<String, Budget> byKind = new LinkedHashMap<>();
             map(v).forEach((kind, b) -> {
@@ -237,6 +293,17 @@ public class LeagueTrainer {
         s.workersAlone = num(workers.get("sozinha"), 1.0).doubleValue();
         s.workersShared = num(workers.get("com_campanha_de_builds"), 0.5).doubleValue();
         s.estimateSample = num(map(root.get("estimativa")).get("amostra"), 3).intValue();
+        Map<String, Object> es = map(root.get("estrategia"));
+        s.sigma = num(es.get("ruido"), 0.1).doubleValue();
+        s.learningRate = num(es.get("passo"), 0.1).doubleValue();
+        s.perEpisodeRanks = "por_luta".equals(String.valueOf(es.getOrDefault("aptidao", "media")));
+        s.selectionShape = String.valueOf(sel.getOrDefault("forma", "pool"));
+        s.selectionSeeds = num(sel.get("sementes"), 1).intValue();
+        s.selectionMargin = num(sel.get("margem"), 0).doubleValue();
+        s.patience = num(sel.get("paciencia"), 0).intValue();
+        s.fitness = String.valueOf(es.getOrDefault("objetivo", "recompensa"));
+        s.weightsTrained = String.valueOf(es.getOrDefault("pesos", "todos"));
+        s.features = num(es.get("atributos"), 0.3).doubleValue();
         for (Map<String, Double> w : s.rewards.values()) {
             w.keySet().forEach(term -> {
                 if (!TERMS.contains(term)) {
@@ -441,27 +508,40 @@ public class LeagueTrainer {
         int poolSize = cfg.episodesPerGeneration;
         String others = s.allies;
 
-        // the selection set: the curriculum's end mix, the tactical rules for everyone else, prepared once
-        List<Bout> selBouts = pool(s, q.owner, q.players, opponents, s.selectionFights, 1.0,
-                LeagueModel.mix(s.baseSeed, q.owner, q.seed, "selecao"));
+        cfg.sigma = s.sigma;
+        cfg.learningRate = s.learningRate;
+        cfg.perEpisodeRanks = s.perEpisodeRanks;
+        Network begin = withFeatures(leagueStart(q.start), s, LeagueModel.mix(s.baseSeed, q.owner, "atributos"));
+        cfg.trainable = trainable(begin, s.weightsTrained);
+
+        // the selection set: the curriculum's end mix (or the bank's layout), the tactical rules for everyone else,
+        // prepared once
+        List<Bout> selBouts = "banco".equals(s.selectionShape)
+                ? selectionLikeBank(s, q.owner, q.players, opponents, LeagueModel.mix(s.baseSeed, q.owner, q.seed, "selecao"))
+                : pool(s, q.owner, q.players, opponents, s.selectionFights, 1.0, LeagueModel.mix(s.baseSeed, q.owner, q.seed, "selecao"));
         List<Gym.Episode> selection = LeagueService.all(cfg.threads, toCalls(selBouts, b -> league.episode(b, LeagueService.TACTICAL)));
-        double[] selTactical = scores(selection, null, s, cfg.threads);
-        double selTacticalMean = mean(selTactical);
+        double selTacticalMean = mean(scores(selection, null, s, cfg.threads));
 
         List<Gym.Episode>[] current = new List[] {List.of()};
-        Network start = leagueStart(q.start);
+        Network start = begin;
         Network[] best = {start};
-        double[] bestSel = {Double.NEGATIVE_INFINITY};
         int[] bestGen = {0};
+        Selection startSel = select(selection, start, s, cfg.threads);
+        Selection[] bestSel = {startSel};
+        int[] topSuccess = {startSel.successes};
+        int[] stale = {0};
+        boolean[] checkpoint = {false};
+        out.selectionFights = selection.size();
+        out.startSelectionSuccess = startSel.successes;
         {
-            double first = mean(scores(selection, start, s, cfg.threads));
-            bestSel[0] = first;
             Point p = new Point();
             p.generation = 0;
-            p.selection = first;
+            p.selection = startSel.value;
             p.selectionTactical = selTacticalMean;
+            p.selectionSuccess = startSel.successes;
             out.curve.add(p);
             l.point(p);
+            l.checkpoint(0, start);
         }
         l.message("treinando em liga");
         int[] done = {0};
@@ -518,7 +598,8 @@ public class LeagueTrainer {
                 Gym.Episode e = current[0].get(episode);
                 Bout b = (Bout) e.tag;
                 ArenaModel.Result r = league.gym().play(e, NeuralPolicy.everyStep(candidate, e.inputs.get(0).priority));
-                return StyleReward.score(r, 0, 0, b.duration, weights(s, b.style));
+                double reward = StyleReward.score(r, 0, 0, b.duration, weights(s, b.style));
+                return "exito".equals(s.fitness) ? (LeagueModel.success(r, b) ? SUCCESS_WEIGHT : 0) + reward : reward;
             }
         }, new Trainer.Listener() {
             @Override
@@ -529,33 +610,67 @@ public class LeagueTrainer {
                 p.mean = g.mean;
                 p.best = g.best;
                 if (g.index % Math.max(1, s.selectionEvery) == 0 || g.index == cfg.generations) {
-                    double sel = mean(scores(selection, g.center, s, cfg.threads));
-                    p.selection = sel;
+                    Selection sel = select(selection, g.center, s, cfg.threads);
+                    p.selection = sel.value;
                     p.selectionTactical = selTacticalMean;
-                    if (sel > bestSel[0] + 1e-9) {
+                    p.selectionSuccess = sel.successes;
+                    if (eligible(sel, startSel, s.selectionMargin) && sel.value > bestSel[0].value + 1e-9) {
                         bestSel[0] = sel;
                         best[0] = g.center;
                         bestGen[0] = g.index;
                     }
+                    if (sel.successes > topSuccess[0]) {
+                        topSuccess[0] = sel.successes;
+                        stale[0] = 0;
+                    } else {
+                        stale[0]++;
+                    }
+                    checkpoint[0] = true;
                 }
                 if (s.selfPlayEvery > 0 && g.index % s.selfPlayEvery == 0) {
                     self.set(g.center);
                 }
                 out.curve.add(p);
                 l.point(p);
+                if (checkpoint[0]) {
+                    checkpoint[0] = false;
+                    l.checkpoint(g.index, g.center);
+                }
             }
 
             @Override
             public boolean cancelled() {
                 return l.cancelled();
             }
+
+            @Override
+            public boolean stop() {
+                boolean stop = s.patience > 0 && stale[0] >= s.patience;
+                if (stop && !out.stoppedEarly) {
+                    out.stoppedEarly = true;
+                    l.message("sem melhora na seleção por " + s.patience + " medidas: parando na geração " + done[0]);
+                }
+                return stop;
+            }
         });
         out.generations = done[0];
+        out.bestSelectionSuccess = bestSel[0].successes;
         out.bestGeneration = bestGen[0];
         out.network = best[0];
         out.trainSeconds = (System.nanoTime() - t0) / 1e9;
         if (l.cancelled()) {
             out.cancelled = true;
+            return out;
+        }
+        if (s.selectionMargin > 0 && bestGen[0] == 0) {
+            out.noGain = true;
+            out.acceptance = new LeagueModel.Acceptance();
+            out.acceptance.accepted = false;
+            out.acceptance.against = q.incumbent == null ? "tatico" : q.incumbentLabel != null ? q.incumbentLabel : "atual";
+            out.acceptance.reason = String.format(Locale.ROOT,
+                    "sem melhora: nenhuma geração passou a de partida (%s) na seleção por mais de %.1f erros-padrão (%d lutas, %d êxitos na partida, %d gerações)",
+                    q.startLabel != null ? q.startLabel : "o Tático", s.selectionMargin, out.selectionFights, out.startSelectionSuccess, out.generations);
+            l.message(out.acceptance.reason);
             return out;
         }
 
@@ -588,7 +703,7 @@ public class LeagueTrainer {
         }
         out.matrix = ms.get(0);
         out.incumbentMatrix = q.incumbent != null ? ms.get(1) : null;
-        out.acceptance = LeagueModel.accept(out.matrix, out.incumbentMatrix, s.acceptMeanAbove, s.acceptWorstCell);
+        out.acceptance = LeagueModel.accept(out.matrix, out.incumbentMatrix, s.acceptMeanAbove, s.acceptWorstCell, s.acceptCellZ);
         out.acceptance.against = q.incumbent == null ? "tatico" : q.incumbentLabel != null ? q.incumbentLabel : "atual";
         if (!q.save) {
             return out;
@@ -654,12 +769,132 @@ public class LeagueTrainer {
         return new Network(layers, w, skip);
     }
 
+    /**
+     * With {@code saida} and a start whose output layer is all zero (zero weights), the hidden layer gets fixed random
+     * features (scale {@link Settings#features}, from the owner's seed): through zero output weights they change nothing.
+     */
+    static Network withFeatures(Network start, Settings s, long seedValue) {
+        if (!"saida".equals(s.weightsTrained)) {
+            return start;
+        }
+        int[] layers = start.layers();
+        if (layers.length != 3) {
+            return start;
+        }
+        double[] w = start.weights();
+        int first = (layers[0] + 1) * layers[1];
+        for (int i = 0; i < first; i++) {
+            if (w[i] != 0) {
+                return start;   // a trained hidden layer: kept
+            }
+        }
+        Random rnd = new Random(seedValue);
+        for (int i = 0; i < first; i++) {
+            w[i] = rnd.nextGaussian() * s.features / Math.sqrt(layers[0]);
+        }
+        return start.withWeights(w);
+    }
+
+    /** The weights that train (null = all). */
+    static boolean[] trainable(Network net, String which) {
+        if ("todos".equals(which) || which == null) {
+            return null;
+        }
+        int[] layers = net.layers();
+        boolean[] t = new boolean[net.size()];
+        int first = 0;
+        for (int l = 1; l < layers.length - 1; l++) {
+            first += (layers[l - 1] + 1) * layers[l];
+        }
+        int hidden = layers[layers.length - 2];
+        int outputs = layers[layers.length - 1];
+        for (int i = first; i < t.length; i++) {
+            boolean outputLayer = i < first + (hidden + 1) * outputs;
+            boolean bias = outputLayer && (i - first) % (hidden + 1) == hidden;
+            t[i] = "saida".equals(which) || !outputLayer || bias;
+        }
+        return t;
+    }
+
     private static <T> List<java.util.concurrent.Callable<T>> toCalls(List<Bout> bouts, Function<Bout, T> f) {
         List<java.util.concurrent.Callable<T>> out = new ArrayList<>();
         for (Bout b : bouts) {
             out.add(() -> f.apply(b));
         }
         return out;
+    }
+
+    /** The weights on the selection fights: each fight's success, the count, and the value the selection ranks by. */
+    static final class Selection {
+        boolean[] success;
+        int successes;
+        double value;
+    }
+
+    private Selection select(List<Gym.Episode> eps, Network net, Settings s, int threads) {
+        double[] v = scores(eps, net, s, threads);
+        Selection out = new Selection();
+        out.success = new boolean[v.length];
+        boolean exito = "exito".equals(s.selectionMetric);
+        for (int i = 0; i < v.length; i++) {
+            out.success[i] = exito && v[i] >= SUCCESS_WEIGHT / 2;
+            out.successes += out.success[i] ? 1 : 0;
+        }
+        out.value = mean(v);
+        return out;
+    }
+
+    /**
+     * Whether a generation may be chosen: with a margin, its successes beat the start's by more than {@code margin}
+     * standard errors of the paired difference (the fights where only one of the two succeeds; McNemar).
+     */
+    static boolean eligible(Selection g, Selection start, double margin) {
+        return eligible(g.success, start.success, margin);
+    }
+
+    /** {@link #eligible(Selection, Selection, double)} on each fight's success. */
+    public static boolean eligible(boolean[] g, boolean[] start, double margin) {
+        if (margin <= 0) {
+            return true;
+        }
+        int discordant = 0;
+        int gain = 0;
+        for (int i = 0; i < g.length; i++) {
+            discordant += g[i] != start[i] ? 1 : 0;
+            gain += (g[i] ? 1 : 0) - (start[i] ? 1 : 0);
+        }
+        return gain > margin * Math.sqrt(Math.max(1, discordant));
+    }
+
+    /**
+     * The selection fights in the bank's layout (its classes, 2 opponents each, its minutes, types and styles, {@link
+     * Settings#selectionSeeds} seeds), with opponents drawn from the league's own (never the bank's) and other seeds.
+     */
+    List<Bout> selectionLikeBank(Settings s, String owner, List<String> players, Map<String, List<String>> opponents, long seedValue) {
+        LeagueModel.BankSettings b = league.bankSettings();
+        LeagueModel.BankSettings c = new LeagueModel.BankSettings();
+        c.classes = new ArrayList<>(b.classes);
+        c.adversaries = b.adversaries;
+        c.players = b.players;
+        c.minutes = new ArrayList<>(b.minutes);
+        c.types = new ArrayList<>(b.types);
+        c.seeds = Math.max(1, s.selectionSeeds);
+        c.baseSeed = seedValue;
+        c.duration = new LinkedHashMap<>(b.duration);
+        c.style = new LinkedHashMap<>(b.style);
+        c.chaserStyle = b.chaserStyle;
+        c.lanes = new ArrayList<>(b.lanes);
+        c.myAllyShift = b.myAllyShift;
+        c.theirAllyShift = b.theirAllyShift;
+        Random rnd = new Random(seedValue);
+        Map<String, List<String>> picks = new LinkedHashMap<>();
+        for (String cls : c.classes) {
+            List<String> pool = new ArrayList<>(opponents.getOrDefault(cls, List.of()));
+            pool.removeAll(players);
+            java.util.Collections.shuffle(pool, rnd);
+            picks.put(cls, new ArrayList<>(pool.subList(0, Math.min(c.adversaries, pool.size()))));
+        }
+        return LeagueModel.bank(c, picks, players);
     }
 
     /**

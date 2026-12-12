@@ -120,6 +120,9 @@ class LeagueTrainingTest {
         q.seed = 3;
         q.threads = THREADS;
         q.validation = smallBank(owner);
+        // any gain on the selection goes on to the validation: this test is about the acceptance
+        q.settings = trainer.copySettings();
+        q.settings.selectionMargin = 0;
         q.incumbent = in -> {
             Arena.Input c = in.copy();
             c.policy = full.policy(c.priority);
@@ -154,6 +157,31 @@ class LeagueTrainingTest {
         assertNotNull(league.latest(incumbent.id, "*"));
         System.out.printf("liga %s: %.1f%% (atual %.1f%%, Tático %.1f%%) -> %s%n", owner, r.matrix.mean, r.incumbentMatrix.mean,
                 r.matrix.tacticalMean, a.reason);
+    }
+
+    /** 12/12/2026: when no generation beats the start by the margin, nothing is validated or saved. */
+    @Test
+    void noGainOnTheSelectionSavesNothing() {
+        String player = league.ofClass("Tanque").get(0);
+        int before = jdbc.queryForObject("SELECT COUNT(*) FROM arena_policy", Integer.class);
+        LeagueTrainer.Request q = new LeagueTrainer.Request();
+        q.owner = player;
+        q.players = List.of(player);
+        q.budget = new LeagueTrainer.Budget(2, 4, 2);
+        q.seed = 5;
+        q.threads = THREADS;
+        q.settings = trainer.copySettings();
+        q.settings.selectionMargin = 1000;   // never passed
+        q.settings.selectionShape = "pool";
+        q.settings.selectionFights = 4;
+        LeagueTrainer.Result r = trainer.train(q, new LeagueTrainer.Listener() { });
+        assertTrue(r.noGain);
+        assertEquals(0, r.bestGeneration);
+        assertFalse(r.acceptance.accepted);
+        assertTrue(r.acceptance.reason.startsWith("sem melhora"), r.acceptance.reason);
+        assertEquals(null, r.matrix);
+        assertEquals(null, r.policy);
+        assertEquals(before, jdbc.queryForObject("SELECT COUNT(*) FROM arena_policy", Integer.class));
     }
 
     /** A league network with zero weights decides every step on the tactical rules: the same fights, the same results. */
@@ -203,6 +231,11 @@ class LeagueTrainingTest {
         styles.put("padrao", 0.5);
         s.stylesByType.put("fuga", styles);
         s.opponents = new LinkedHashMap<>(Map.of("tatico", 1.0));
+        // the selection among these chases themselves, any gain (the bank-shaped set and its margin would judge the
+        // weights on lane duels too, which this test is not about)
+        s.selectionShape = "pool";
+        s.selectionMargin = 0;
+        s.patience = 0;
         LeagueTrainer.Request q = new LeagueTrainer.Request();
         q.owner = player;
         q.players = List.of(player);
