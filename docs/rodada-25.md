@@ -265,3 +265,50 @@ As três partidas confirmadas com a Rek'Sai (51, 53, 56) estão no conjunto de t
 não muda (45 partidas, os mesmos números da parte 3: dano 0,419, sofrido 0,56, cura 0,413, vencedor 73%).
 
 Suíte inteira depois da parte 4: 637 testes, 0 falhas (29 opcionais pulados).
+
+## Parte 5 — Uma luta só no fim não é a partida inteira ✅
+
+**As variantes** (`calibracao_real_7_3h.yml`, `variantes`; as três decididas antes de olhar o teste, pesos fixos e
+iguais, sem procurar o peso que mais acerta):
+- **A:** como até a parte 4, a luta de 5 contra 5 no fim, com os itens lidos;
+- **B:** três lutas de 5 contra 5, a 1/3, a 2/3 e no fim da partida, somadas (as parcelas reais somam a partida
+  inteira). Antes do fim, tudo `EST`:
+  - o nível pela curva de EXP: o mesmo relógio do planner no minuto da luta (700 de EXP por minuto x a parcela de EXP
+    do jogador);
+  - os itens: os itens finais do jogador na ordem do modelo de progressão (Rodada 19; a cada passo, o próximo mais
+    provável entre os que faltam, pelo que já tem e pelos inimigos), inteiros enquanto o custo couber no ouro daquele
+    minuto (o ouro total do jogador espalhado igual pelos minutos, o relógio linear da progressão);
+- **C:** B mais as rotas no começo (minuto 5, `EST`): 1 contra 1 no Barão e no Meio, 2 contra 2 no Dragão (Dragão +
+  Suporte). O leitor não lê a rota: a de cada jogador é a atribuição mais provável do time pela presença na meta
+  (`LaneAssignment`, a mesma do draft; sem meta, as rotas do seed).
+
+Código: `RealCalibrationService` (`Stage`, `stages`, `itemsAt`, `progressionOrder`, `laneGroups`; a A refaz a parte 4
+número por número), `LeagueService.laneWeights`, `-Dcalib.variant=A|B|C` no `RealCalibrationReportTest`. Teste:
+`RealCalibrationServiceTest.theVariantsFightEarlierWithTheItemsOfThatMinuteAndTheLanes`.
+
+**No ajuste (45 partidas, 3 sementes):**
+
+| | A | B | C |
+|---|---|---|---|
+| dano: Spearman / erro | 0,419 / 8,8 | **0,469** / 7,2 | 0,448 / 7,0 |
+| sofrido: Spearman / erro | 0,560 / 5,6 | **0,619** / 4,8 | 0,617 / 4,3 |
+| cura: Spearman / erro | 0,413 / 13,3 | **0,432** / 12,8 | 0,411 / 12,5 |
+| vencedor | 73,3% | 75,6% | 75,6% |
+| quem bate em quem (Spearman) | 0,16 | 0,20 | 0,34 |
+| distância dos tipos de dano | 13,3 | 13,8 | 14,8 |
+| segundos por partida | 1,4 | 2,5 | 2,9 |
+
+**A escolha: B** (`variantes.usar: B`), pelo maior Spearman nas três medidas, que é a medida do critério de "acompanha".
+A C erra um pouco menos em valor absoluto, diminui os vieses por classe (Especialista no dano −7,9 → −5,4; sofrido
+quase sem viés) e acerta muito mais quem bate em quem, mas perde no Spearman do dano e da cura e custa mais. Fica
+registrada como a próxima candidata: o ganho dela está no alvo, não na parcela.
+
+**Critério novo no ajuste, com B:** ainda não acompanha. O dano segue abaixo da linha de base do ouro (0,469 x 0,677,
+diferença [−0,30; −0,12]); o sofrido passou da linha de base da classe (0,619 x 0,565), mas o intervalo da diferença
+ainda cruza o zero ([−0,02; 0,12]); a cura segue abaixo da classe.
+
+**Vieses por classe do dano, A → B:** Especialista −7,9 → −7,2; Mago 3,5 → 1,1; Atirador −3,1 → −1,8; Tanque 3,3 →
+2,7; Lutador −2,8 → −3,0. A cura do Controlador segue o maior viés (−17,9 → −17,2): os suportes curam e protegem muito
+mais na partida inteira do que em lutas de 40 s.
+
+Suíte inteira depois da parte 5: 638 testes, 0 falhas (29 opcionais pulados).

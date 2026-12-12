@@ -196,6 +196,21 @@ public class LeagueService {
         return best;
     }
 
+    /**
+     * Rodada 25, part 5: a champion's weight in each of the given lanes: its meta presence there; without one, a small
+     * weight for the lanes of its profile (the seed) and a tiny one elsewhere, so every lane stays possible.
+     */
+    public double[] laneWeights(String champion, List<String> lanes) {
+        Map<String, DraftModel.Meta> m = meta.of(null).get(champion);
+        List<String> own = profiles.of(champion) == null ? List.of() : profiles.of(champion).lanes;
+        double[] out = new double[lanes.size()];
+        for (int i = 0; i < lanes.size(); i++) {
+            DraftModel.Meta x = m == null ? null : m.get(lanes.get(i));
+            out[i] = x != null && x.presence > 0 ? x.presence : own.contains(lanes.get(i)) ? 0.01 : 1e-4;
+        }
+        return out;
+    }
+
     /** The champions of a class in the bank's order: meta presence, then the sheet's quality, then the name. */
     public List<String> ofClass(String cls) {
         List<String> out = new ArrayList<>();

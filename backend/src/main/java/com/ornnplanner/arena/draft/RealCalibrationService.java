@@ -5,6 +5,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ornnplanner.arena.ArenaModel;
 import com.ornnplanner.arena.ArenaService;
 import com.ornnplanner.arena.league.LeagueService;
+import com.ornnplanner.arena.progressao.ProgressionModel;
+import com.ornnplanner.arena.progressao.ProgressionService;
 import com.ornnplanner.learn.Samples;
 import com.ornnplanner.publico.PublicMode;
 import com.ornnplanner.repo.BuildRepository;
@@ -67,6 +69,11 @@ public class RealCalibrationService {
     /** Rodada 25: the split, the ruler's bootstrap and the criteria (calibracao_real_<patch>.yml). */
     private final Map<String, Object> settings;
     private final Set<Long> testMatches = new LinkedHashSet<>();
+    private final ProgressionService progression;
+    /** Rodada 25, part 5: the variant of the fights (variantes.usar in the seed; the report may ask another). */
+    private volatile String variant;
+    /** A player's final items in the progression model's order, by match, player and items. */
+    private final Map<String, List<Long>> orders = new ConcurrentHashMap<>();
     private final String careMeasure;
     private final Map<Long, ImportedMatchService.Job> jobs = new ConcurrentHashMap<>();
     private final AtomicLong ids = new AtomicLong();
@@ -78,12 +85,14 @@ public class RealCalibrationService {
 
     @SuppressWarnings("unchecked")
     public RealCalibrationService(JdbcTemplate jdbc, ArenaService arena, LeagueService league, PlannerService planner, RuneCatalog runes,
+                                  ProgressionService progression,
                                   @Value("${planner.seed.calibration:classpath:seed/calibracao_real_7_3h.yml}") Resource settings) {
         this.jdbc = jdbc;
         this.arena = arena;
         this.league = league;
         this.planner = planner;
         this.runes = runes;
+        this.progression = progression;
         Map<String, Object> s = Map.of();
         if (settings != null && settings.exists()) {
             try (InputStream in = settings.getInputStream()) {
@@ -95,6 +104,8 @@ public class RealCalibrationService {
         }
         this.settings = s;
         this.careMeasure = careMeasureOf();
+        Object use = ((Map<String, Object>) s.getOrDefault("variantes", Map.of())).get("usar");
+        this.variant = use == null ? "A" : String.valueOf(use);
         Object test = ((Map<String, Object>) s.getOrDefault("divisao", Map.of())).get("teste");
         if (test instanceof List) {
             for (Object id : (List<Object>) test) {
@@ -381,15 +392,25 @@ public class RealCalibrationService {
 
     // ------------------------------------------------------------------ the fight
 
-    /** The team fight of a real match; `without` leaves one item of one player out (key, item id). */
+    /** The team fight of a real match at its end; `without` leaves one item of one player out (key, item id). */
     ArenaModel.Scenario scenario(Ready r, int seed, String withoutKey, Long withoutItem) {
+        return scenario(r, seed, END, r.players, withoutKey, withoutItem, 0);
+    }
+
+    /**
+     * One fight of a variant's stage among some of the match's players (all of them, or a lane's); `part` tells the
+     * stage's fights apart. At the end the players hold their read items; earlier, {@link #itemsAt} (EST).
+     */
+    ArenaModel.Scenario scenario(Ready r, int seed, Stage stage, List<Player> who, String withoutKey, Long withoutItem, int part) {
+        boolean end = stage.isEnd();
+        double minute = stage.lanes ? Math.min(r.minute, lanesMinute()) : Math.max(1, r.minute * stage.at);
         ArenaModel.Scenario sc = new ArenaModel.Scenario();
-        sc.name = "Partida real " + r.id + " (" + seed + ")";
+        sc.name = "Partida real " + r.id + " (" + seed + ")" + (end ? "" : " · minuto " + Math.round(minute) + (stage.lanes ? " · rotas" : ""));
         sc.duration = DURATION;
-        Random rnd = new Random(r.id * 7919 + seed);
+        Random rnd = new Random(r.id * 7919 + seed + (end ? 0 : 1000003L * (part + 1)));
         int[] front = new int[2];
         int[] back = new int[2];
-        for (Player p : r.players) {
+        for (Player p : who) {
             BuildRepository.Build b = JSON.convertValue(league.base(p.champion), BuildRepository.Build.class);
             b.id = null;
             b.runePage = p.page;
@@ -401,9 +422,9 @@ public class RealCalibrationService {
             ArenaModel.Slot s = new ArenaModel.Slot();
             s.team = p.team;
             s.build = b;
-            s.minute = r.minute;
+            s.minute = minute;
             s.brain = "auto";
-            List<Long> items = new ArrayList<>(p.items);
+            List<Long> items = end ? new ArrayList<>(p.items) : itemsAt(r, p, minute / r.minute);
             if (p.key.equals(withoutKey) && withoutItem != null) {
                 items.remove(withoutItem);
             }
@@ -425,18 +446,38 @@ public class RealCalibrationService {
 
     /** The mean over the seeds from..from+seeds-1 (the ruler's noise fights a second set). */
     Fought fight(Ready r, int seeds, int from, String withoutKey, Long withoutItem, ExecutorService pool) throws Exception {
+        List<Stage> stages = stages();
+        boolean early = stages.stream().anyMatch(st -> !st.isEnd());
+        if (early) {
+            for (Player p : r.players) {
+                progressionOrder(r, p);   // filled here, not in the pool's threads
+            }
+        }
+        List<List<Player>> laneGroups = stages.stream().anyMatch(st -> st.lanes) ? laneGroups(r) : List.of();
         List<Future<List<Samples.Fight>>> fs = new ArrayList<>();
+        List<Double> weights = new ArrayList<>();
         for (int s = from; s < from + seeds; s++) {
             final int seed = s;
-            fs.add(pool.submit(() -> {
-                List<Samples.Fight> rows = Collections.synchronizedList(new ArrayList<>());
-                arena.runMeasured(scenario(r, seed, withoutKey, withoutItem), rows::add);
-                return rows;
-            }));
+            for (int i = 0; i < stages.size(); i++) {
+                Stage st = stages.get(i);
+                List<List<Player>> groups = st.lanes ? laneGroups : List.of(r.players);
+                for (int g = 0; g < groups.size(); g++) {
+                    List<Player> who = groups.get(g);
+                    int part = i * 10 + g;
+                    fs.add(pool.submit(() -> {
+                        List<Samples.Fight> rows = Collections.synchronizedList(new ArrayList<>());
+                        arena.runMeasured(scenario(r, seed, st, who, withoutKey, withoutItem, part), rows::add);
+                        return rows;
+                    }));
+                    weights.add(st.weight);
+                }
+            }
         }
         Fought out = new Fought();
-        for (Future<List<Samples.Fight>> f : fs) {
-            List<Samples.Fight> rows = f.get();
+        Map<String, Double> present = new LinkedHashMap<>();
+        for (int fi = 0; fi < fs.size(); fi++) {
+            List<Samples.Fight> rows = fs.get(fi).get();
+            double wt = weights.get(fi);
             Map<String, Integer> seen = new LinkedHashMap<>();
             boolean adv = false;
             for (Samples.Fight row : rows) {
@@ -444,32 +485,190 @@ public class RealCalibrationService {
                 if (p == null) {
                     continue;
                 }
+                present.merge(p.key, wt / seeds, Double::sum);
                 Map<String, Double> m = out.measures.computeIfAbsent(p.key, k -> new LinkedHashMap<>());
-                m.merge("dano", row.measures.getOrDefault("dano_causado", 0.0) / seeds, Double::sum);
-                m.merge("sofrido", row.measures.getOrDefault("dano_recebido", 0.0) / seeds, Double::sum);
+                m.merge("dano", row.measures.getOrDefault("dano_causado", 0.0) * wt / seeds, Double::sum);
+                m.merge("sofrido", row.measures.getOrDefault("dano_recebido", 0.0) * wt / seeds, Double::sum);
                 double received = row.measures.getOrDefault("curas", 0.0) + row.measures.getOrDefault("escudos", 0.0);
                 double given = 0;
                 for (String k : CARE_PARTS) {
                     double v = row.measures.getOrDefault(k, 0.0);
-                    m.merge(k, v / seeds, Double::sum);
+                    m.merge(k, v * wt / seeds, Double::sum);
                     if (GIVEN.contains(k)) {
                         given += v;
                     }
                 }
-                m.merge("cura_recebida", received / seeds, Double::sum);
-                m.merge("cura", ("recebida".equals(careMeasure) ? received : given) / seeds, Double::sum);
-                m.merge("vivo", (row.survived ? 1.0 : 0.0) / seeds, Double::sum);
+                m.merge("cura_recebida", received * wt / seeds, Double::sum);
+                m.merge("cura", ("recebida".equals(careMeasure) ? received : given) * wt / seeds, Double::sum);
+                m.merge("vivo", (row.survived ? 1.0 : 0.0) * wt / seeds, Double::sum);
                 for (String k : TYPES) {
-                    m.merge("dano_" + k, row.measures.getOrDefault("dano_" + k, 0.0) / seeds, Double::sum);
+                    m.merge("dano_" + k, row.measures.getOrDefault("dano_" + k, 0.0) * wt / seeds, Double::sum);
                 }
                 Map<String, Double> to = out.dealtTo.computeIfAbsent(p.key, k -> new LinkedHashMap<>());
-                row.dealtTo.forEach((k, v) -> to.merge(k, v / seeds, Double::sum));
+                row.dealtTo.forEach((k, v) -> to.merge(k, v * wt / seeds, Double::sum));
                 if (row.team == 0 && !adv) {
-                    out.advantage += row.advantage / seeds;
+                    out.advantage += row.advantage * wt / seeds;
                     adv = true;
                 }
             }
             out.fights++;
+        }
+        // alive: the share of its fights' weight it came out of alive (one fight: as before)
+        present.forEach((key, w) -> out.measures.get(key).computeIfPresent("vivo", (k, v) -> w <= 0 || Math.abs(w - 1) < 1e-9 ? v : v / w));
+        return out;
+    }
+
+    // ------------------------------------------------------------------ the variants (Rodada 25, part 5)
+
+    /** The variants of the fights the calibration may use: see calibracao_real_<patch>.yml, variantes. */
+    public static final List<String> VARIANTS = List.of("A", "B", "C");
+
+    /** One stage of a variant: when (a fraction of the match; or the lanes, at minuto_rotas) and its weight in the sum. */
+    static final class Stage {
+        final double at;
+        final boolean lanes;
+        final double weight;
+
+        Stage(double at, boolean lanes, double weight) {
+            this.at = at;
+            this.lanes = lanes;
+            this.weight = weight;
+        }
+
+        /** The team fight at the end of the match: the read items, as before part 5. */
+        boolean isEnd() {
+            return !lanes && at >= 1 - 1e-9;
+        }
+    }
+
+    static final Stage END = new Stage(1, false, 1);
+
+    public String variant() {
+        return variant;
+    }
+
+    /** Uses another variant (the report compares them on the adjustment set). */
+    public void useVariant(String v) {
+        if (!VARIANTS.contains(v)) {
+            throw new IllegalArgumentException("Variante desconhecida: " + v + " (" + VARIANTS + ").");
+        }
+        variant = v;
+    }
+
+    @SuppressWarnings("unchecked")
+    List<Stage> stages() {
+        Object list = ((Map<String, Object>) settings.getOrDefault("variantes", Map.of())).get(variant);
+        if (!(list instanceof List)) {
+            return List.of(END);
+        }
+        List<Stage> out = new ArrayList<>();
+        for (Object o : (List<Object>) list) {
+            Map<String, Object> m = (Map<String, Object>) o;
+            Object at = m.get("momento");
+            double w = m.get("peso") instanceof Number ? ((Number) m.get("peso")).doubleValue() : 1;
+            out.add("rotas".equals(at) ? new Stage(0, true, w) : new Stage(((Number) at).doubleValue(), false, w));
+        }
+        return out.isEmpty() ? List.of(END) : out;
+    }
+
+    private double lanesMinute() {
+        return setting("variantes", "minuto_rotas", 5);
+    }
+
+    /**
+     * EST: the player's items at a fraction of the match. Its final items in the progression model's order
+     * ({@link #progressionOrder}), whole items while their cost fits the gold it had by then: its total gold (else the
+     * items' cost) spread evenly over the minutes, the progression's linear gold clock.
+     */
+    List<Long> itemsAt(Ready r, Player p, double fraction) {
+        List<Long> order = progressionOrder(r, p);
+        double total = 0;
+        for (Long id : order) {
+            total += cost(id);
+        }
+        double gold = (p.gold != null && p.gold > 0 ? p.gold : total) * Math.max(0, Math.min(1, fraction));
+        List<Long> out = new ArrayList<>();
+        double spent = 0;
+        for (Long id : order) {
+            double c = cost(id);
+            if (spent + c > gold + 1e-9) {
+                break;
+            }
+            spent += c;
+            out.add(id);
+        }
+        return out;
+    }
+
+    /**
+     * The player's final items in the order the progression model (Rodada 19) finds likeliest: from nothing, each step
+     * the likeliest next item among those left, given what it holds and the enemies; ties keep the read order.
+     */
+    List<Long> progressionOrder(Ready r, Player p) {
+        return orders.computeIfAbsent(r.id + "|" + p.key + "|" + p.items, k -> {
+            List<String> enemies = new ArrayList<>();
+            for (Player e : r.players) {
+                if (e.team != p.team) {
+                    enemies.add(e.champion);
+                }
+            }
+            ProgressionModel model = progression.model();
+            List<Long> left = new ArrayList<>(p.items);
+            List<Long> held = new ArrayList<>();
+            while (!left.isEmpty()) {
+                Map<Long, Double> next = model.next(progression.context(p.champion, held, List.of(), enemies, null));
+                Long best = left.get(0);
+                double bp = -1;
+                for (Long id : left) {
+                    double v = next.getOrDefault(id, 0.0);
+                    if (v > bp + 1e-12) {
+                        bp = v;
+                        best = id;
+                    }
+                }
+                held.add(best);
+                left.remove(best);
+            }
+            return held;
+        });
+    }
+
+    private double cost(Long id) {
+        ProgressionModel.Item it = progression.model().item(id);
+        return it == null ? 0 : it.cost;
+    }
+
+    /** The lanes, in LaneAssignment's index order: the meta's names. */
+    static final List<String> LANES = List.of("Barão", "Selva", "Meio", "Dragão", "Suporte");
+
+    /**
+     * The early lane fights of a match: the Baron lane 1 x 1, the middle 1 x 1 and the Dragon lane 2 x 2 (Dragão and
+     * Suporte). The reader does not read lanes: each team's are its likeliest assignment by the meta's presence of each
+     * champion in each lane (the seed's lanes when the meta has none).
+     */
+    List<List<Player>> laneGroups(Ready r) {
+        Map<String, List<Player>> byLane = new LinkedHashMap<>();
+        for (int team = 0; team < 2; team++) {
+            List<Player> side = new ArrayList<>();
+            List<double[]> ws = new ArrayList<>();
+            for (Player p : r.players) {
+                if (p.team == team) {
+                    side.add(p);
+                    ws.add(league.laneWeights(p.champion, LANES));
+                }
+            }
+            LaneAssignment.Result a = LaneAssignment.of(LANES.size(), ws);
+            for (int i = 0; i < side.size(); i++) {
+                String lane = LANES.get(a.best[i]);
+                byLane.computeIfAbsent("Suporte".equals(lane) ? "Dragão" : lane, k -> new ArrayList<>()).add(side.get(i));
+            }
+        }
+        List<List<Player>> out = new ArrayList<>();
+        for (String lane : List.of("Barão", "Meio", "Dragão")) {
+            List<Player> g = byLane.getOrDefault(lane, List.of());
+            if (g.stream().anyMatch(p -> p.team == 0) && g.stream().anyMatch(p -> p.team == 1)) {
+                out.add(g);
+            }
         }
         return out;
     }
@@ -692,6 +891,7 @@ public class RealCalibrationService {
         out.put("criado_em", LocalDateTime.now().truncatedTo(ChronoUnit.SECONDS).toString());
         out.put("conjunto", set);
         out.put("medida_cura", careMeasure);
+        out.put("variante", variant);
         out.put("sementes", seeds);
         out.put("partidas", rows.size());
         out.put("vencedor_acerto", rows.isEmpty() ? null : RealCalibrationModel.round((double) hits / rows.size(), 3));

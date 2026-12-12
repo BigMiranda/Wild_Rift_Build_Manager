@@ -11,6 +11,11 @@
 # medidas     a Parte 1: o que a "cura" simulada conta. "dada" é a do jogo (a dica de "Total de cura e Escudo" soma a
 #             autocura, a cura em aliados, o escudo em si e os escudos em aliados, creditados a quem deu); "recebida" é a
 #             da Rodada 24 (o que chegou ao jogador, de qualquer um).
+# variantes   a Parte 5: as lutas de cada variante, somadas com o peso de cada uma (fixo e igual; não se procura o peso
+#             que mais acerta). momento: a fração da partida (1 = o fim, com os itens lidos; antes, o nível pela curva
+#             de EXP e os itens pela ordem do modelo de progressão até o ouro daquele minuto, EST) ou "rotas" (no
+#             minuto_rotas: 1 x 1 no Barão e no Meio, 2 x 2 no Dragão, as rotas pela presença na meta, EST).
+#             "usar" é a escolhida pelo ajuste.
 divisao:
   data: "2026-12-12"
   teste: [6, 5, 2, 1, 59, 58, 57, 56, 55, 54, 53, 52, 51, 64, 63, 62, 61, 60, 69, 68, 67, 66, 65]
@@ -24,3 +29,9 @@ acompanha:
     aplicar: false
 medidas:
   cura: dada
+variantes:
+  usar: B          # Parte 5: escolhida pelo ajuste (o maior Spearman médio das três medidas; docs/rodada-25.md)
+  minuto_rotas: 5    # EST
+  A: [{momento: 1, peso: 1}]
+  B: [{momento: 0.333, peso: 1}, {momento: 0.667, peso: 1}, {momento: 1, peso: 1}]
+  C: [{momento: rotas, peso: 1}, {momento: 0.333, peso: 1}, {momento: 0.667, peso: 1}, {momento: 1, peso: 1}]

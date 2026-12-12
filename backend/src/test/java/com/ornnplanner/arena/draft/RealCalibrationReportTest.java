@@ -22,7 +22,7 @@ import java.util.Map;
  * of a second set of seeds. The whole result goes to a JSON file for the round's analysis.
  *
  * <pre>./mvnw test -Dtest=RealCalibrationReportTest -Dcalib.report=data/ornn-planner.db [-Dcalib.set=ajuste
- * -Dcalib.seeds=3 -Dcalib.noise=true -Dcalib.out=target/calib/ajuste.json]</pre>
+ * -Dcalib.seeds=3 -Dcalib.noise=true -Dcalib.variant=A|B|C -Dcalib.out=target/calib/ajuste.json]</pre>
  */
 @SpringBootTest(properties = {"server.port=0"})
 @EnabledIfSystemProperty(named = "calib.report", matches = ".+")
@@ -43,6 +43,9 @@ class RealCalibrationReportTest {
     @Test
     void report() throws Exception {
         String set = System.getProperty("calib.set", "ajuste");
+        if (System.getProperty("calib.variant") != null) {
+            calibration.useVariant(System.getProperty("calib.variant"));
+        }
         long t0 = System.nanoTime();
         Map<String, Object> out = calibration.calibrate(Integer.getInteger("calib.seeds", 3), set, Boolean.getBoolean("calib.noise"), null);
         out.put("segundos", Math.round((System.nanoTime() - t0) / 1e9));

@@ -109,6 +109,46 @@ class RealCalibrationServiceTest {
         assertEquals(2, ((List<Object>) impact.get("itens")).size());
     }
 
+    /** Rodada 25, part 5: B fights earlier with the items bought by then, C adds the early lanes; A is the old fight. */
+    @Test
+    @SuppressWarnings("unchecked")
+    void theVariantsFightEarlierWithTheItemsOfThatMinuteAndTheLanes() throws Exception {
+        long id = insert("capturas/coletadas/calibra-666666", "confirmada", true);
+        jdbc.update("UPDATE partida_importada_jogador SET medidas = json_set(medidas, '$.equipamento.itens', json(?)) WHERE partida_id = ?",
+                JSON.writeValueAsString(List.of(Map.of("nome", "Coração de Aço"), Map.of("nome", "Égide de Fogo Solar"),
+                        Map.of("nome", "Botas Galvanizadas de Aço"))), id);
+        RealCalibrationService.Ready r = calibration.match(id);
+        assertNull(r.skip);
+        RealCalibrationService.Player p = r.players.get(0);
+        assertEquals(3, p.items.size());
+        List<Long> order = calibration.progressionOrder(r, p);
+        assertEquals(new java.util.HashSet<>(p.items), new java.util.HashSet<>(order));   // the same items, in some order
+        assertEquals(List.of(), calibration.itemsAt(r, p, 0));
+        assertEquals(order, calibration.itemsAt(r, p, 1));   // no gold read: the items' own cost, all of them at the end
+        List<Long> third = calibration.itemsAt(r, p, 1.0 / 3);
+        assertTrue(third.size() < 3 && order.subList(0, third.size()).equals(third), "a prefix of the order: " + third);
+
+        List<List<RealCalibrationService.Player>> lanes = calibration.laneGroups(r);
+        assertEquals(List.of(2, 2, 4), lanes.stream().map(List::size).collect(java.util.stream.Collectors.toList()));
+        for (List<RealCalibrationService.Player> g : lanes) {
+            assertEquals(g.size() / 2, g.stream().filter(x -> x.team == 0).count());
+        }
+
+        String before = calibration.variant();
+        try {
+            calibration.useVariant("A");
+            Map<String, Object> a = calibration.calibrate(1, null);
+            calibration.useVariant("C");
+            assertEquals(4, calibration.stages().size());
+            Map<String, Object> c = calibration.calibrate(1, null);
+            assertEquals("C", c.get("variante"));
+            assertEquals(a.get("partidas"), c.get("partidas"));
+            assertTrue(!JSON.writeValueAsString(a.get("lutas")).equals(JSON.writeValueAsString(c.get("lutas"))), "C fights more than A");
+        } finally {
+            calibration.useVariant(before);
+        }
+    }
+
     @Test
     void aSupportWhoseAllyHealsSetEachOtherOffStillFights() throws Exception {
         // a real match (28/11): Cajado Aquafluxo fires on helping an ally, and its AP raised Yuumi's other ally heals,
