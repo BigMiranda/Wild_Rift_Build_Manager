@@ -3,6 +3,7 @@ import { api } from '../api.js';
 import { t } from '../i18n.js';
 import { useTask } from '../tasks.js';
 import RealMatchEditor, { KEYS, when } from './RealMatchEditor.jsx';
+import { navigate } from '../router.js';
 import ChampionGroups from './ChampionGroups.jsx';
 import { ChampionAvatar } from './ChampionAvatar.jsx';
 import WinFactorsPanel from './WinFactorsPanel.jsx';
@@ -263,6 +264,7 @@ export default function LiveEndPanel({ onOpenGame, startOpen = false }) {
           <h4>{t('real.title')} <small className="muted">{t('real.count', { n: imported.length, p: pending })}</small></h4>
           <button type="button" className={grouping ? '' : 'primary'} disabled={grouping} title={t('real.grp.openHelp')}
             onClick={() => { setGrouping(true); setEditing(null); }}>{t('real.grp.open')}</button>
+          <button type="button" className="link" onClick={() => navigate('/partidas/lista')} title={t('rm.openListHelp')}>{t('rm.openList')}</button>
         </div>
         {grouping && <ChampionGroups onChanged={reload} onClose={() => setGrouping(false)} />}
         <div className="row small">
@@ -283,7 +285,8 @@ export default function LiveEndPanel({ onOpenGame, startOpen = false }) {
             {['a_confirmar', 'a_conferir', 'confirmada'].map((k) => <option key={k} value={k}>{t(`real.state.${k}`)}</option>)}
           </select>
         </div>
-        {editing && !grouping && <RealMatchEditor id={editing} games={games} onClose={() => setEditing(null)} onSaved={reload} />}
+        {editing && !grouping && <RealMatchEditor id={editing} games={games} onClose={() => setEditing(null)} onSaved={reload}
+          onOpenScreen={(id) => navigate(`/partidas/${id}`)} />}
         <ul className="small real-list">
           {shown.map((m) => (
             <li key={m.fonte === 'importada' ? `p${m.id}` : `g${m.live_game_id}`} className={m.fonte === 'importada' && m.id === editing ? 'active' : ''}>

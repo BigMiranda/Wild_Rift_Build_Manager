@@ -12,6 +12,8 @@ const LOCAL_ROUTES = {
   build: ['loja', 'sequencia', 'grafico', 'status', 'comparar-itens', 'comparar-runas', 'runas', 'habilidades', 'guias'],
   relatorios: ['analise', 'campeao', 'efetividade', 'casos-reais', 'relevancia', 'ouro', 'ranking', 'comparar-builds'],
   simulacoes: ['arena', 'laboratorio', 'partida', 'calculadora', 'descoberta', 'atlas', 'draft'],
+  // Rodada 29: the real matches on screens of their own; `#/partidas/12` is the match 12 (route.id)
+  partidas: ['lista', 'partida'],
   admin: ['catalogo', 'fichas', 'efetividade', 'campanhas', 'aprendizado', 'patches', 'sobre'],
 };
 
@@ -49,14 +51,25 @@ export const LEGACY = PUBLIC ? {
   about: '/admin/sobre',
 };
 
-/** Parses a hash (with or without '#'): { sup, sub, params, path }. Unknown paths fall back to the default. */
+/** Super tabs whose sub tab may be a number: `#/partidas/12` is the sub tab `partida` of the record 12 (route.id). */
+const RECORD_SUB = { partidas: 'partida' };
+
+/**
+ * Parses a hash (with or without '#'): { sup, sub, params, path, id }. Unknown paths fall back to the default; a number
+ * in place of the sub tab of {@link RECORD_SUB} is the record's id (its path keeps the number).
+ */
 export function parseHash(hash) {
   let h = (hash ?? '').replace(/^#/, '');
   const [rawPath, query = ''] = h.split('?');
   let path = rawPath;
   if (!path.startsWith('/')) path = LEGACY[path] ?? (path ? `/${path}` : DEFAULT_PATH);
   let [, sup, sub] = path.split('/');
+  let id = null;
   if (!ROUTES[sup]) [, sup, sub] = DEFAULT_PATH.split('/');
+  if (RECORD_SUB[sup] && /^\d+$/.test(sub ?? '')) {
+    id = Number(sub);
+    sub = RECORD_SUB[sup];
+  }
   if (!ROUTES[sup].includes(sub)) sub = ROUTES[sup][0];
   const params = {};
   for (const part of query.split('&')) {
@@ -64,7 +77,7 @@ export function parseHash(hash) {
     const [k, v = ''] = part.split('=');
     params[decodeURIComponent(k)] = decodeURIComponent(v);
   }
-  return { sup, sub, params, path: `/${sup}/${sub}` };
+  return { sup, sub, params, id, path: id != null ? `/${sup}/${id}` : `/${sup}/${sub}` };
 }
 
 /** The hash of a route: `#/sup/sub?k=v` (null / empty params left out). */

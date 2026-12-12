@@ -200,7 +200,7 @@ function BuildEditor({ build, cat, onSave, onClose }) {
  * Rodada 24 (review): the user's own reading of the match (lane opponent, lane phase, team fight impact, key moments).
  * Saves only its parts of the form: the scoreboard saves the builds and the corrections apart.
  */
-function MatchForm({ id, form, champs, cat, onSaved }) {
+export function MatchForm({ id, form, champs, cat, onSaved, open = false }) {
   const pick = (x) => ({ oponente_rota: x?.oponente_rota, fase_rotas: x?.fase_rotas, impacto: x?.impacto, momentos: x?.momentos });
   const [f, setF] = useState(pick(form));
   const [saved, setSaved] = useState(true);
@@ -231,7 +231,7 @@ function MatchForm({ id, form, champs, cat, onSaved }) {
   const opp = f.oponente_rota ?? {};
   const lane = f.fase_rotas ?? {};
   return (
-    <details className="real-form" open={!!form?.oponente_rota || !!form?.momentos?.length || undefined}>
+    <details className="real-form" open={open || !!form?.oponente_rota || !!form?.momentos?.length || undefined}>
       <summary><b>{t('real.form')}</b> <small className="muted">{t('real.formHelp')}</small></summary>
       <div className="row small">
         <label className="field">{t('real.laneOpp')}
@@ -337,7 +337,11 @@ const typesOf = (x, b, total) => {
  * any champion, "this is me"), an icon its correction; the build button marks an end build that misleads (sold or
  * swapped items) with the real one. The champions of many matches at once are confirmed in ChampionGroups.
  */
-export default function RealMatchEditor({ id, onClose, onSaved, games = [] }) {
+/**
+ * The match as the game's end screen, with the reading's fixes. `embedded` (Rodada 29, the match screen's Equipamento
+ * tab): no close button and no form below (the screen has its own tab for it); `onOpenScreen` adds the link to it.
+ */
+export default function RealMatchEditor({ id, onClose, onSaved, games = [], embedded = false, onOpenScreen }) {
   const [m, setM] = useState(null);
   const [cat, setCat] = useState(null);
   const [error, setError] = useState(null);
@@ -523,7 +527,8 @@ export default function RealMatchEditor({ id, onClose, onSaved, games = [] }) {
               onClick={() => act(() => api.post(`/api/partidas-importadas/${id}/confirmar-campeoes`))}>{t('real.sb.accept', { n: unconfirmed.length })}</button>
           )}
           {unconfirmed.length > 0 && !allFilled && <span className="muted small">{t('real.sb.missing', { n: KEYS.filter((k) => !champs[k]).length })}</span>}
-          <button type="button" className="link" onClick={onClose}>{t('real.close')}</button>
+          {onOpenScreen && <button type="button" onClick={() => onOpenScreen(id)} title={t('rm.openScreenHelp')}>{t('rm.openScreen')}</button>}
+          {!embedded && <button type="button" className="link" onClick={onClose}>{t('real.close')}</button>}
         </div>
       </div>
       <p className="muted small">{t('real.sb.help')}</p>
@@ -541,8 +546,8 @@ export default function RealMatchEditor({ id, onClose, onSaved, games = [] }) {
           {KEYS.slice(5).map(player)}
         </div>
       </div>
-      <OutOfNormal id={id} />
-      <MatchForm id={id} form={m.anotacao} champs={champs} cat={cat} onSaved={onSaved} />
+      {!embedded && <OutOfNormal id={id} />}
+      {!embedded && <MatchForm id={id} form={m.anotacao} champs={champs} cat={cat} onSaved={onSaved} />}
     </div>
   );
 }

@@ -2111,3 +2111,25 @@ small.warn { color: var(--gold); }
 .champ-group-pick { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
 .champ-group-pick input { flex: 1; min-width: 140px; }
 .champ-group-count { font-weight: 700; color: var(--gold-bright); margin-right: 4px; }
+
+/* Rodada 29: the real matches on screens of their own (pages/RealMatches.jsx, pages/RealMatch.jsx) */
+.rm-filters { flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.rm-table td, .rm-table th { text-align: left; }
+table.data th.sortable { cursor: pointer; user-select: none; }
+table.data th.sortable:hover { color: var(--gold-bright); }
+.rm-head { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.rm-head-info { flex: 1; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.rm-kills { font-weight: 700; font-size: 15px; }
+.rm-tabs { display: flex; gap: 4px; flex-wrap: wrap; margin: 6px 0; }
+.rm-tabs button.active { background: var(--gold); color: var(--accent-ink); border-color: var(--gold-bright); font-weight: 600; }
+.rm-scroll { overflow-x: auto; }
+table.data.rm-score th { text-transform: none; letter-spacing: 0; font-size: 10px; max-width: 90px; white-space: normal; vertical-align: bottom; }
+table.data.rm-score th.rm-view { text-align: center; border-left: 1px solid var(--grid); color: var(--gold-bright); font-size: 11px; }
+.rm-score tr.rm-enemy td:first-child { border-left: 3px solid #c0504a; }
+.rm-score tr.rm-ally td:first-child { border-left: 3px solid #4a8ac0; }
+tr.rm-me td { background: rgba(200, 170, 110, .14); }
+tr.rm-opp td { background: rgba(192, 80, 74, .12); }
+.rm-matrices { display: flex; gap: 16px; flex-wrap: wrap; }
+.rm-matrices table.data { width: auto; }
+.rm-types { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 4px 16px; }
+.rm-types .real-bar.rm-me .real-bar-label { color: var(--gold-bright); font-weight: 600; }

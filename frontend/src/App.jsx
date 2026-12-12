@@ -33,6 +33,8 @@ import Guides from './pages/Guides.jsx';
 import Ranking from './pages/Ranking.jsx';
 import Effectiveness from './pages/Effectiveness.jsx';
 import Community from './pages/Community.jsx';
+import RealMatches, { lastMatch } from './pages/RealMatches.jsx';
+import RealMatch from './pages/RealMatch.jsx';
 import { PUBLIC } from './publicMode.js';
 import { unzoom } from './zoom.js';
 import { decodeBuild } from './shareLink.js';
@@ -197,7 +199,7 @@ function Shell({ meta, items, reload, error, settingsBox }) {
         <nav className="super-tabs" aria-label={t('nav.super')}>
           {SUPERS.map((key) => (
             <button key={key} className={route.sup === key ? 'active' : ''} aria-current={route.sup === key ? 'page' : undefined}
-              onClick={() => navigate(`/${key}/${lastSub(key)}`)}>
+              onClick={() => navigate(subPath(key, lastSub(key)))}>
               {t(`super.${key}`)}
             </button>
           ))}
@@ -208,12 +210,12 @@ function Shell({ meta, items, reload, error, settingsBox }) {
       <nav className="sub-tabs" aria-label={t(`super.${route.sup}`)}>
         {ROUTES[route.sup].map((sub) => (
           <button key={sub} className={route.sub === sub ? 'active' : ''} aria-current={route.sub === sub ? 'page' : undefined}
-            onClick={() => navigate(`/${route.sup}/${sub}`)}>
+            onClick={() => navigate(subPath(route.sup, sub))}>
             {t(`sub.${route.sup}.${sub}`)}
           </button>
         ))}
       </nav>
-      {route.sup !== 'admin' && route.path !== '/simulacoes/draft' && <BuildHeader />}
+      {route.sup !== 'admin' && route.sup !== 'partidas' && route.path !== '/simulacoes/draft' && <BuildHeader />}
       {PUBLIC && <div className="public-banner">{t('pub.banner')}</div>}
       </div>
       {error && <div className="main"><div className="notice error">{t('error.backend', { msg: error })}</div></div>}
@@ -252,6 +254,9 @@ function Shell({ meta, items, reload, error, settingsBox }) {
       {pane('simulacoes/atlas', () => <Atlas />)}
       {pane('simulacoes/draft', () => <LiveGame />)}
 
+      {pane('partidas/lista', () => <RealMatches />)}
+      {pane('partidas/partida', () => <RealMatch id={route.id} />)}
+
       {pane('admin/catalogo', () => <Admin meta={meta} items={items} onChanged={reload} />)}
       {pane('admin/fichas', () => <KitsReview />)}
       {pane('admin/efetividade', () => <Effectiveness items={items} />)}
@@ -279,6 +284,12 @@ function Shell({ meta, items, reload, error, settingsBox }) {
       <PrepEditors />
     </ItemReaderContext.Provider>
   );
+}
+
+/** A sub tab's address: the match tab goes back to the match last opened (Rodada 29). */
+function subPath(sup, sub) {
+  if (sup === 'partidas' && sub === 'partida' && lastMatch()) return `/partidas/${lastMatch()}`;
+  return `/${sup}/${sub}`;
 }
 
 const LAST_SUB = 'ornn-planner-last-sub';
