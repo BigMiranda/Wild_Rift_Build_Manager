@@ -2595,6 +2595,21 @@ const EN = {
   'path.confirm': 'Confirm as it is',
   'path.confirmHelp': 'The suggestion is right: it stops being an estimate',
   'path.remove': 'remove the path',
+  'rm.open.title': 'Open in…',
+  'rm.open.player': 'Player',
+  'rm.open.me': 'you',
+  'rm.open.duel': 'Arena: lane duel',
+  'rm.open.duelHelp': 'The player against its real lane opponent, with the items read, in the Arena',
+  'rm.open.team': 'Arena: 5 × 5',
+  'rm.open.teamHelp': 'The match\'s 5 × 5 team fight, the calibration\'s fight',
+  'rm.open.match': 'Simulated match',
+  'rm.open.matchHelp': 'The ten players with the match\'s builds (not saved) in the simulated match',
+  'rm.open.planner': 'Planner',
+  'rm.open.plannerHelp': 'The player\'s build as a draft: stats and progression by minute with the real gold; Save keeps it as a private build with its origin',
+  'match.fromReal': 'From real match {id}',
+  'arena.inlineBuildItems': '(not saved)',
+  'rm.open.noPlayable': 'The simulated match plays only champions with an A or B sheet, and one side of this match has none (out: {list}). Use the Arena\'s 5 × 5 instead.',
+  'match.noSheet': 'no A/B sheet: stays out',
 };
 
 const PT = {
@@ -5233,6 +5248,21 @@ const PT = {
   'path.confirm': 'Confirmar como está',
   'path.confirmHelp': 'A sugestão está certa: deixa de ser estimativa',
   'path.remove': 'apagar o caminho',
+  'rm.open.title': 'Abrir em…',
+  'rm.open.player': 'Jogador',
+  'rm.open.me': 'você',
+  'rm.open.duel': 'Arena: duelo de rota',
+  'rm.open.duelHelp': 'O jogador contra o adversário de rota real, com os itens lidos, na Arena',
+  'rm.open.team': 'Arena: 5 × 5',
+  'rm.open.teamHelp': 'A luta 5 × 5 da partida, a mesma da calibração',
+  'rm.open.match': 'Partida simulada',
+  'rm.open.matchHelp': 'Os dez jogadores com as builds da partida (não salvas) na partida simulada',
+  'rm.open.planner': 'Planejador',
+  'rm.open.plannerHelp': 'A build do jogador como rascunho: status e progressão por minuto com o ouro real; Salvar a guarda como build privada, com a origem',
+  'match.fromReal': 'Da partida real {id}',
+  'arena.inlineBuildItems': '(não salva)',
+  'rm.open.noPlayable': 'A partida simulada só joga campeões com ficha A ou B, e um lado desta partida não tem nenhum (fora: {list}). Use a Arena 5 × 5.',
+  'match.noSheet': 'sem ficha A/B: fica fora',
 };
 
 Object.assign(EN, EN9);

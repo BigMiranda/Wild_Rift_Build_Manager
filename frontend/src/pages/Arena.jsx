@@ -1353,7 +1353,7 @@ function FighterSlot({ index, slot, builds, names, fighters, planned, stats, onC
         {slot.build ? (
           // a build that is not saved (Admin › Fichas opens one: the champion with no items); never stored
           <span className="arena-inline-build" title={t('arena.inlineBuildTitle')}>
-            {slot.build.name ?? slot.build.unitCode} <span className="muted small">{t('arena.inlineBuild')}</span>
+            {slot.build.name ?? slot.build.unitCode} <span className="muted small">{slot.build.steps?.length ? t('arena.inlineBuildItems') : t('arena.inlineBuild')}</span>
           </span>
         ) : (
           <select value={slot.buildId ?? ''} onChange={(e) => onChange({ buildId: e.target.value ? Number(e.target.value) : null, build: null })} aria-label={t('report.build')}>

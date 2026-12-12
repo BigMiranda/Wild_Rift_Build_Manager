@@ -58,7 +58,7 @@ class UserPathTest {
     @Autowired
     JdbcTemplate jdbc;
 
-    long insert(String folder) throws Exception {
+    static long insert(JdbcTemplate jdbc, String folder) throws Exception {
         jdbc.update("INSERT INTO partida_importada (pasta, data_hora, tipo, resultado, meu_lado, meu_indice, graficos, created_at, estado, patch) "
                         + "VALUES (?, '2026-12-05T20:00', 'Ranqueadas', 'vitoria', 'a', 1, ?, '2026-12-05T21:00', 'confirmada', '7.3h')", folder,
                 "{\"ouro\": {\"pontos\": " + JSON.writeValueAsString(new double[21]) + "}}");
@@ -98,7 +98,7 @@ class UserPathTest {
     @Test
     @SuppressWarnings("unchecked")
     void aDifferentFinalItemIsRefusedAndTheSameEndInAnotherOrderIsAccepted() throws Exception {
-        long id = insert("capturas/coletadas/caminho-1");
+        long id = insert(jdbc, "capturas/coletadas/caminho-1");
         UserPathService.Mismatch refused = assertThrows(UserPathService.Mismatch.class,
                 () -> paths.save(id, "a1", path(List.of("Coração de Aço", "Presságio de Randuin", "Botas Galvanizadas de Aço"), null)));
         assertTrue(refused.getMessage().contains("faltam Égide de Fogo Solar"), refused.getMessage());
@@ -132,7 +132,7 @@ class UserPathTest {
     @Test
     @SuppressWarnings("unchecked")
     void correctingTheReadingIsMarkedAndNeverTouchesTheDetails() throws Exception {
-        long id = insert("capturas/coletadas/caminho-22");
+        long id = insert(jdbc, "capturas/coletadas/caminho-22");
         Map<String, Object> saved = paths.save(id, "a2", path(READ, List.of(8.0, 15.0, 20.0)));
         Object before = JSON.writeValueAsString(saved.get("caminho"));
 
@@ -153,7 +153,7 @@ class UserPathTest {
 
     @Test
     void theCalibrationFightsWithTheUsersOrderAndMinutes() throws Exception {
-        long id = insert("capturas/coletadas/caminho-333");
+        long id = insert(jdbc, "capturas/coletadas/caminho-333");
         Map<String, Object> suggestion = paths.suggest(id, "a1");
         assertNotNull(suggestion.get("caminho"));
 

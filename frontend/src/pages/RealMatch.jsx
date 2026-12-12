@@ -7,6 +7,7 @@ import { ChampionAvatar } from '../components/ChampionAvatar.jsx';
 import RealMatchEditor, { KEYS, MatchForm, loadCatalogs, when } from '../components/RealMatchEditor.jsx';
 import { LAST_MATCH, lastMatch } from './RealMatches.jsx';
 import { MatchPaths } from '../components/PathEditor.jsx';
+import OpenIn from '../components/OpenIn.jsx';
 
 /** The views of the Dados screen, in the game's order (the medidas' keys that are not a view are left out). */
 const VIEWS = ['geral', 'equipe', 'dano_causado', 'dano_sofrido', 'ouro', 'visao', 'exp'];
@@ -271,6 +272,7 @@ export default function RealMatch({ id: routeId }) {
           )}
         </div>
         <button type="button" onClick={popOut} title={t('rm.popOutHelp')}>{t('rm.popOut')}</button>
+        <OpenIn m={m} />
       </section>
       <nav className="rm-tabs">
         {TABS.map((k) => <button key={k} type="button" className={tab === k ? 'active' : ''} onClick={() => setTab(k)}>{t(`rm.tab.${k}`)}</button>)}

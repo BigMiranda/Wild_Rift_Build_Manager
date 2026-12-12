@@ -124,3 +124,44 @@ O relatório do jogo tem estes dados, mas eles não chegam ao banco:
 - Runas diferentes, um componente fora da receita e minutos que voltam também são recusados.
 - Corrigir a leitura marca "corrigido pelo usuário" e não mexe no caminho salvo, que passa a "não termina mais na leitura".
 - A calibração luta com a ordem e os minutos do usuário.
+
+## Parte 3 — "Abrir em…" ✅
+
+O cabeçalho da partida ganhou a barra "Abrir em…" (`components/OpenIn.jsx`). Ela tem um seletor de jogador (você por padrão) e quatro destinos.
+
+**Arena: duelo de rota.**
+- O jogador luta contra o adversário de rota real: o que você informou nas anotações, senão o das rotas estimadas.
+- `GET /api/partidas-reais/{id}/arena/{jogador}?modo=duelo` monta o cenário.
+
+**Arena: 5 × 5.**
+- É a luta da calibração: os mesmos lugares e a semente 0.
+- Mesma rota, com `modo=time`.
+- Diferença da calibração, nos dois modos da Arena: o cenário de tela não pode carregar os itens fixos dela (`holdItems` não vai para o JSON). Por isso cada lutador leva a build da partida no último minuto, comprando com o ouro real.
+- A build aparece na Arena como "(não salva)". Antes, a Arena dizia "sem itens" para toda build avulsa; agora só diz isso quando a build não tem compras.
+
+**Partida simulada.**
+- Os dez jogadores entram com as builds da partida, sem salvar nada, cada um na sua rota estimada e com o limite igual à duração da partida.
+- O que mudou por baixo:
+  - `MatchModel.Slot.build`: um assento aceita uma build avulsa, como as da campanha (Rodada 14).
+  - A tela `Match.jsx` recebe os assentos pelo evento `ornn-match-load` ou pelo seu `localStorage`, num grupo "Da partida real N".
+- **Limite importante:** a partida simulada só joga campeões com ficha A ou B (hoje 11 campeões). Nas 74 partidas atuais, só 16 têm ao menos um campeão jogável de cada lado.
+  - Quando um lado não tem nenhum, o botão avisa antes de abrir e lista quem fica fora, sugerindo a Arena 5 × 5.
+  - Nos assentos, quem não joga aparece marcado.
+
+**Planejador.**
+- A build do jogador abre como rascunho: fica fora da lista até "Salvar", e a nota leva a origem ("Da partida X (data), jogador Y (campeão). Caminho: …").
+- Ao salvar, vai para uma pasta privada, nunca uma marcada para a versão pública.
+- O que a build carrega:
+  - as runas e os feitiços lidos;
+  - `matchEnd` igual à duração da partida;
+  - ouro por minuto = (ouro total − 500) / minutos, e experiência por minuto = EXP total / minutos;
+  - as compras do caminho do usuário, quando existe: os componentes antes do item, e os minutos dados como "momentos de compra" (o item não sai antes deles);
+  - sem caminho, a ordem estimada.
+- A ordem das habilidades dada vira `skillLevels`.
+- O endpoint é `GET /api/partidas-reais/{id}/build/{jogador}`.
+
+**Testes (`RealMatchOpenTest`):**
+- A build traz a origem, o ouro real e os minutos como momentos.
+- O duelo põe o jogador contra o adversário informado; o 5 × 5 tem 10 lutadores.
+- A versão de tela dá a build de cada lutador no minuto final.
+- A partida simulada roda com as dez builds avulsas sem criar nenhuma build.

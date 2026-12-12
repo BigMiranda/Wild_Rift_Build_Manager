@@ -211,10 +211,19 @@ public class MatchService {
         List<BuildRepository.Build> chosen = new ArrayList<>();
         List<String> names = new ArrayList<>();
         for (MatchModel.Slot s : req.slots) {
-            BuildRepository.Build b = builds.findBuild(s.buildId).orElseThrow(() -> new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST, "Build " + s.buildId + " não existe."));
+            BuildRepository.Build b;
             com.ornnplanner.arena.fight.FighterBuilder.Combatant c = new com.ornnplanner.arena.fight.FighterBuilder.Combatant();
-            c.buildId = s.buildId;
+            if (s.build != null) {
+                // Rodada 29: a build not saved (a real match's player)
+                b = s.build;
+                b.id = null;
+                s.buildId = 0;
+                c.build = b;
+            } else {
+                b = builds.findBuild(s.buildId).orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST, "Build " + s.buildId + " não existe."));
+                c.buildId = s.buildId;
+            }
             String champion = arena.championOf(c);
             if (!playable(champion)) {
                 left.add(champion + " (" + b.name + "): sem ficha de qualidade A ou B, fica fora até a Etapa 7");

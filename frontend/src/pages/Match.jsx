@@ -157,6 +157,8 @@ export default function Match() {
   const [builds, setBuilds] = useState([]);
   const [meta, setMeta] = useState(null);
   const [picks, setPicks] = useState(saved?.picks ?? Array(SEATS * 2).fill(''));
+  // Rodada 29, part 3: a real match's seats, builds not saved ("inline:<player>" in picks)
+  const [inline, setInline] = useState(saved?.inline ?? null);
   const [limit, setLimit] = useState(saved?.limit ?? 20);
   const [seed, setSeed] = useState(saved?.seed ?? 1);
   const [macroPick, setMacroPick] = useState(saved?.macros ?? ['script', 'script']);
@@ -175,13 +177,32 @@ export default function Match() {
     api.get('/api/match/macros').then(setMacros).catch(() => setMacros([]));
   }, []);
   const reloadMacros = () => api.get('/api/match/macros').then(setMacros).catch(() => {});
+  // A real match sent from its screen: its ten players in their seats (the ones saved with a fresh setup come on mount)
+  const seatPicks = (setup) => [0, 1].flatMap((team) => {
+    const side = setup.seats.filter((s) => s.team === team).map((s) => `inline:${s.jogador}`);
+    return Array.from({ length: SEATS }, (_, k) => side[k] ?? '');
+  });
+  useEffect(() => {
+    const load = (e) => {
+      if (!e.detail?.seats) return;
+      setInline(e.detail);
+      setPicks(seatPicks(e.detail));
+      if (e.detail.limit) setLimit(e.detail.limit);
+      setResult(null);
+    };
+    window.addEventListener('ornn-match-load', load);
+    return () => window.removeEventListener('ornn-match-load', load);
+  }, []);
+  useEffect(() => {
+    if (saved?.inline && !(saved.picks ?? []).some((p) => String(p).startsWith('inline:'))) setPicks(seatPicks(saved.inline));
+  }, []);
   useEffect(() => {
     try {
-      localStorage.setItem(STORE, JSON.stringify({ picks, limit, seed, macros: macroPick }));
+      localStorage.setItem(STORE, JSON.stringify({ picks, limit, seed, macros: macroPick, inline }));
     } catch {
       /* session only */
     }
-  }, [picks, limit, seed, macroPick]);
+  }, [picks, limit, seed, macroPick, inline]);
   useEffect(() => {
     if (!playing || !result) return undefined;
     timer.current = setInterval(() => setSecond((s) => {
@@ -202,7 +223,15 @@ export default function Match() {
     setError(null);
     setPlaying(false);
     try {
-      const slots = picks.map((id, i) => (id ? { buildId: Number(id), team: i < SEATS ? 0 : 1, brain: defaultBrain('partida') } : null)).filter(Boolean);
+      const slots = picks.map((id, i) => {
+        if (!id) return null;
+        const team = i < SEATS ? 0 : 1;
+        if (String(id).startsWith('inline:')) {
+          const s = inline?.seats.find((x) => `inline:${x.jogador}` === id);
+          return s ? { build: s.build, team, role: s.role, brain: defaultBrain('partida') } : null;
+        }
+        return { buildId: Number(id), team, brain: defaultBrain('partida') };
+      }).filter(Boolean);
       const known = (m) => (m === 'script' || macros.some((x) => `macro:${x.id}` === m && current(x, meta)) ? m : 'script');
       const r = await api.post('/api/match/run', { slots, limit, seed, macroBlue: known(macroPick[0]), macroRed: known(macroPick[1]) });
       setResult(r);
@@ -244,6 +273,11 @@ export default function Match() {
                   <select key={i} value={picks[i]} aria-label={t('match.seat', { n: k + 1 })}
                     onChange={(e) => setPicks(picks.map((v, x) => (x === i ? e.target.value : v)))}>
                     <option value="">—</option>
+                    {inline && (
+                      <optgroup label={t('match.fromReal', { id: inline.origin })}>
+                        {inline.seats.map((s) => <option key={s.jogador} value={`inline:${s.jogador}`}>{s.label}{s.caminho === 'usuario' ? '' : ' · EST'}{s.joga === false ? ` · ${t('match.noSheet')}` : ''}</option>)}
+                      </optgroup>
+                    )}
                     {options.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
                   </select>
                 );

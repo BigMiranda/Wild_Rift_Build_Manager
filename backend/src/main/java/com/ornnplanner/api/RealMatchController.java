@@ -1,5 +1,6 @@
 package com.ornnplanner.api;
 
+import com.ornnplanner.arena.draft.RealMatchOpenService;
 import com.ornnplanner.arena.draft.RealMatchScreenService;
 import com.ornnplanner.arena.draft.UserPathService;
 import com.ornnplanner.publico.PublicMode;
@@ -11,6 +12,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -28,10 +30,12 @@ public class RealMatchController {
 
     private final RealMatchScreenService screen;
     private final UserPathService paths;
+    private final RealMatchOpenService open;
 
-    public RealMatchController(RealMatchScreenService screen, UserPathService paths) {
+    public RealMatchController(RealMatchScreenService screen, UserPathService paths, RealMatchOpenService open) {
         this.screen = screen;
         this.paths = paths;
+        this.open = open;
     }
 
     @GetMapping
@@ -88,5 +92,37 @@ public class RealMatchController {
     @DeleteMapping("/{id}/caminho/{jogador}")
     public void deletePath(@PathVariable long id, @PathVariable String jogador) {
         paths.delete(id, jogador);
+    }
+
+    // ------------------------------------------------------------------ part 3: "abrir em..."
+
+    /** A player's build, not saved (the planner's draft; "salvar como build" keeps it). */
+    @GetMapping("/{id}/build/{jogador}")
+    public Map<String, Object> build(@PathVariable long id, @PathVariable String jogador) {
+        try {
+            return open.build(id, jogador);
+        } catch (IllegalArgumentException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
+        }
+    }
+
+    /** The Arena's scenario of a player: modo=time (the calibration's 5 x 5) or duelo (against its lane opponent). */
+    @GetMapping("/{id}/arena/{jogador}")
+    public Map<String, Object> arena(@PathVariable long id, @PathVariable String jogador, @RequestParam(defaultValue = "time") String modo) {
+        try {
+            return open.arenaForScreen(id, jogador, modo);
+        } catch (IllegalArgumentException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
+        }
+    }
+
+    /** The simulated match's ten seats with the match's builds. */
+    @GetMapping("/{id}/simulada")
+    public Map<String, Object> simulated(@PathVariable long id) {
+        try {
+            return open.match(id);
+        } catch (IllegalArgumentException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
+        }
     }
 }
