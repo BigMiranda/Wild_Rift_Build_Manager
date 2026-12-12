@@ -3,6 +3,7 @@ import { api } from '../api.js';
 import { t } from '../i18n.js';
 import FolderTree from '../components/FolderTree.jsx';
 import BuildPreview from '../components/BuildPreview.jsx';
+import ApplyToRealMatches from '../components/ApplyToRealMatches.jsx';
 import { useBuild } from '../buildContext.jsx';
 import { navigate } from '../router.js';
 import { PUBLIC } from '../publicMode.js';
@@ -148,6 +149,7 @@ export default function Builds() {
               </span>
             </div>
             {PUBLIC && <PrecomputedEffect row={effects.find((r) => r.buildId === pickedBuild.id)} />}
+            {!PUBLIC && <ApplyToRealMatches build={pickedBuild.id} />}
             <BuildPreview id={pickedBuild.id} />
           </>
         )}

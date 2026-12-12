@@ -189,6 +189,22 @@ function Analyses({ m }) {
       {out.length ? (
         <ul className="small">{out.map((x) => <li key={x.chave ?? x.nome}>{x.nome}: {num(x.valor)} <span className="muted">({t('win.yourMean')} {num(x.media)}, {x.z > 0 ? '+' : ''}{x.z} dp)</span></li>)}</ul>
       ) : <p className="muted small">{m.vitoria?.treinado_em ? t('rm.normal') : t('win.none')}</p>}
+      <h4>{t('ap.onMatch')}</h4>
+      {(m.aplicacoes ?? []).length === 0 ? <p className="muted small">{t('ap.noneOnMatch')}</p> : (
+        <ul className="small">
+          {m.aplicacoes.map((a) => {
+            const r = a.resultado ?? {};
+            const d = r.delta?.[r.criterio];
+            return (
+              <li key={a.id}>{t(`ap.kind.${r.alvo?.tipo ?? 'build'}`)} <strong>{r.alvo?.nome ?? `#${r.alvo?.id}`}</strong>: {(r.leitura?.itens ?? []).join(', ')}
+                {r.leitura?.quando && <span className="muted"> ({r.leitura.quando.length ? `${t('wi.branch')}: ${r.leitura.quando.join('; ')}` : t('wi.core')})</span>}
+                {' '}· Δ {t('wi.m.vida')} <strong>{d?.media == null ? '—' : `${d.media > 0 ? '+' : ''}${num(100 * d.media)}%`}</strong>
+                <span className="muted"> ({(a.criado_em ?? '').replace('T', ' ').slice(0, 16)})</span>
+              </li>
+            );
+          })}
+        </ul>
+      )}
       <h4>{t('rm.calibFight')}</h4>
       {v && !v.acompanha && <p className="notice small">{t('rm.notFollowing')}</p>}
       {!fight && <p className="muted small">{c.fora ? t('rm.calibOut', { why: c.fora }) : t('rm.calibNone')}</p>}

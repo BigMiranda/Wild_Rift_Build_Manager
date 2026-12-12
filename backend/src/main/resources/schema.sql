@@ -627,6 +627,35 @@ CREATE TABLE IF NOT EXISTS partida_proposta (
     atualizado_em TEXT
 );
 
+-- Rodada 29, part 6: a saved build or a guide applied to the user's real matches (ApplicationService): the target, the
+-- request (matches, mode, seeds), the runs per match / scenario / seed as they finish, the summary. Each match's reading
+-- (the guide's branch, the Δ) in aplicacao_partida_jogo, which the match's screen shows. Never exported.
+CREATE TABLE IF NOT EXISTS aplicacao_partida (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    alvo_tipo   TEXT NOT NULL,                    -- build | guia
+    alvo_id     INTEGER NOT NULL,
+    alvo_nome   TEXT,
+    campeao     TEXT,
+    pedido      TEXT NOT NULL,                    -- JSON: {build | guia, partidas, modo, sementes, minutos}
+    estado      TEXT NOT NULL,                    -- rodando | pronta | cancelada | erro
+    feitas      INTEGER NOT NULL DEFAULT 0,
+    total       INTEGER NOT NULL DEFAULT 0,
+    parcial     TEXT,                             -- JSON: match -> scenario -> seed -> measures
+    resultado   TEXT,                             -- JSON: the summary and each match
+    erro        TEXT,
+    criado_em   TEXT NOT NULL,
+    atualizado_em TEXT
+);
+
+CREATE TABLE IF NOT EXISTS aplicacao_partida_jogo (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    aplicacao_id INTEGER NOT NULL,
+    partida_id   INTEGER NOT NULL,
+    jogador      TEXT,
+    resultado    TEXT NOT NULL,                   -- JSON: the target, its reading in this match, the Δ
+    criado_em    TEXT NOT NULL
+);
+
 -- Impacto do patch (Admin › Patches › Impacto, PatchImpactService): one row per run, with its prediction and the meta of
 -- that day (to check against the next meta). Never exported.
 CREATE TABLE IF NOT EXISTS impacto_patch (

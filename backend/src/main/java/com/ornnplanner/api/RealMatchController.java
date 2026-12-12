@@ -1,5 +1,6 @@
 package com.ornnplanner.api;
 
+import com.ornnplanner.arena.draft.ApplicationService;
 import com.ornnplanner.arena.draft.ProposalService;
 import com.ornnplanner.arena.draft.RealMatchOpenService;
 import com.ornnplanner.arena.draft.RealMatchScreenService;
@@ -36,14 +37,16 @@ public class RealMatchController {
     private final RealMatchOpenService open;
     private final WhatIfService whatIf;
     private final ProposalService proposals;
+    private final ApplicationService applications;
 
     public RealMatchController(RealMatchScreenService screen, UserPathService paths, RealMatchOpenService open, WhatIfService whatIf,
-                               ProposalService proposals) {
+                               ProposalService proposals, ApplicationService applications) {
         this.screen = screen;
         this.paths = paths;
         this.open = open;
         this.whatIf = whatIf;
         this.proposals = proposals;
+        this.applications = applications;
     }
 
     private static ResponseStatusException bad(Exception e) {
@@ -165,6 +168,72 @@ public class RealMatchController {
     @DeleteMapping("/propostas/{pid}")
     public void proposalDelete(@PathVariable long pid) {
         proposals.delete(pid);
+    }
+
+    // ------------------------------------------------------------------ part 6: a build or guide applied to my real matches
+
+    /** The user's confirmed matches with the build's (or guide's) champion. */
+    @GetMapping("/aplicacoes/partidas")
+    public List<Map<String, Object>> applicationMatches(@RequestParam(required = false) Long build, @RequestParam(required = false) Long guia) {
+        ApplicationService.Request q = new ApplicationService.Request();
+        q.build = build;
+        q.guia = guia;
+        try {
+            return applications.matches(q);
+        } catch (IllegalArgumentException e) {
+            throw bad(e);
+        }
+    }
+
+    @PostMapping("/aplicacoes/estimativa")
+    public Map<String, Object> applicationEstimate(@RequestBody ApplicationService.Request q) {
+        try {
+            return applications.estimate(q);
+        } catch (IllegalArgumentException e) {
+            throw bad(e);
+        }
+    }
+
+    @PostMapping("/aplicacoes")
+    public Map<String, Object> applicationStart(@RequestBody ApplicationService.Request q) {
+        try {
+            return applications.start(q);
+        } catch (IllegalArgumentException | java.io.IOException e) {
+            throw bad(e);
+        }
+    }
+
+    /** A build's (?build=) or a guide's (?guia=) applications, with their summaries. */
+    @GetMapping("/aplicacoes")
+    public List<Map<String, Object>> applicationList(@RequestParam(required = false) Long build, @RequestParam(required = false) Long guia) {
+        if ((build == null) == (guia == null)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Informe build ou guia.");
+        }
+        return build != null ? applications.list("build", build) : applications.list("guia", guia);
+    }
+
+    @GetMapping("/aplicacoes/{aid}")
+    public Map<String, Object> applicationGet(@PathVariable long aid) {
+        try {
+            return applications.row(aid);
+        } catch (org.springframework.dao.EmptyResultDataAccessException e) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Aplicação " + aid + " não existe.");
+        }
+    }
+
+    @PostMapping("/aplicacoes/{aid}/cancelar")
+    public Map<String, Object> applicationCancel(@PathVariable long aid) {
+        return applications.cancel(aid);
+    }
+
+    @PostMapping("/aplicacoes/{aid}/retomar")
+    public Map<String, Object> applicationResume(@PathVariable long aid) {
+        return applications.resume(aid);
+    }
+
+    @DeleteMapping("/aplicacoes/{aid}")
+    public void applicationDelete(@PathVariable long aid) {
+        applications.delete(aid);
     }
 
     @GetMapping

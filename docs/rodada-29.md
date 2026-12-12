@@ -296,3 +296,49 @@ em pontos percentuais). Runas e ordem não mudam os itens, então o propósito n
 - o trabalho no duelo, com 3 candidatas e 2 sementes, faz 8 simulações. Ele devolve até 3 melhores, todas com Δ pareado
   em 2 sementes, intervalo e motivo; nenhuma fora do propósito entre as melhores;
 - a proposta fica guardada com a partida (a tela a lê em `propostas_salvas`).
+
+## Parte 6 — Aplicar uma build ou guia às partidas reais ✅
+
+**Onde:** "Aplicar às minhas partidas reais" (`components/ApplyToRealMatches.jsx`), um painel que abre por clique:
+- **Builds:** na prévia da build escolhida;
+- **Build:** na seção de testes da build aberta (a de "Testar na Arena"), quando a build está salva;
+- **Guias:** na guia aberta, antes de "Avaliar".
+
+O resumo da última aplicação fica no título do painel: "3 partidas, melhor em 3; Δ +13,8% [1,2%; 26,5%] · vitória
++16,7%".
+
+**Como funciona (`ApplicationService`):**
+- **as partidas:** as confirmadas em que o usuário jogou o campeão da build (ou da guia). Por padrão, todas; dá para
+  marcar só algumas. As que a calibração não pode lutar aparecem apagadas, com o motivo;
+- **em cada partida:** o jogador do usuário recebe a build como variante da Parte 4. Uma guia é lida contra os
+  adversários reais daquela partida (`Guide.reduce` com o draft dela), então cada partida pode ler um ramo diferente;
+- **o modo:** o 5 × 5 da calibração ou o duelo de rota, nas mesmas sementes da build real. A build real sai do cache
+  da Parte 4;
+- **por partida:** o Δ pareado da vida que sobra do lado (no duelo, a do jogador), o da vitória, e o dano, o sofrido e
+  as mortes do jogador; a leitura (de onde veio, os itens, o ramo da guia);
+- **o resumo:** em quantas partidas teria ido melhor (Δ médio acima de zero), o Δ médio sobre as partidas e o
+  intervalo, com as partidas como amostra.
+- **uma partida que falha** (por exemplo, uma guia sem itens naquela partida) fica de fora, com o motivo, e as outras
+  seguem.
+
+**Onde fica guardado:**
+- `aplicacao_partida` (esquema v45): o alvo (build ou guia, id, nome, campeão), o pedido, o estado, feitas/total, o
+  parcial por partida / cenário / semente (para retomar) e o resultado;
+- `aplicacao_partida_jogo`: uma linha por partida, com o alvo, a leitura e o Δ. A tela da partida a lê pelo inventário
+  (`aplicacoes`) e a mostra na aba **Análises**, em "Builds e guias aplicadas a esta partida";
+- as duas tabelas ficam no `PublicExporter.DROPPED`;
+- as rotas ficam em `/api/partidas-reais/aplicacoes`: `partidas?build=|guia=`, `estimativa`, `POST`,
+  `GET ?build=|guia=` (a lista com os resumos), `{aid}`, `{aid}/cancelar`, `{aid}/retomar`, `DELETE {aid}`.
+
+**Medido na cópia do banco:** "Big Carry v6" em 3 das 21 partidas do Ornn, 2 sementes: 12 simulações, cerca de 25 s.
+Melhor nas 3, Δ médio +13,8 pp de vida do lado [1,2; 26,5]. Por partida, com 2 sementes, nenhum intervalo exclui o zero.
+O banco do usuário não tem guias salvas; a leitura de uma guia por partida fica no teste da Parte 8.
+
+**Corrigido ao abrir a tela:** com o painel aberto, trocar de build mantinha a lista de partidas da anterior. A lista
+agora fica guardada junto da build (ou guia) a que pertence.
+
+**Teste (`ApplicationTest`):** uma build do Ornn aplicada a 2 partidas no duelo, com 2 sementes:
+- faz 8 simulações (2 partidas × build real e aplicada × 2 sementes);
+- dá o resumo sobre as 2 partidas e o Δ pareado de cada uma;
+- fica na lista da build com o resumo, e a tela de cada partida a mostra;
+- uma partida que não é do usuário com o campeão é recusada.

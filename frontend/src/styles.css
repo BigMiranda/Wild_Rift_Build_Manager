@@ -2161,3 +2161,8 @@ td.wi-down { background: rgba(224, 96, 96, .12); }
 .pr-list { padding-left: 1.4em; }
 .pr-card { margin: 0.5em 0; padding: 0.4em 0.6em; border-left: 3px solid var(--accent, #6aa0ff); background: var(--panel-2, rgba(127, 127, 127, 0.06)); }
 .pr-card .link { padding-left: 0; }
+
+/* Rodada 29, part 6: a build or guide applied to the real matches */
+.apply-real { margin: 0.6em 0; }
+.apply-real > summary { cursor: pointer; }
+.apply-matches { list-style: none; padding-left: 0; max-height: 14em; overflow: auto; }

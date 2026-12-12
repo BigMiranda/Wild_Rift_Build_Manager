@@ -24,6 +24,7 @@ import PrepExport from '../components/PrepExport.jsx';
 import SkillExport from '../components/SkillExport.jsx';
 import BuildTestPanels from '../components/BuildTestPanels.jsx';
 import TestInArena from '../components/TestInArena.jsx';
+import ApplyToRealMatches from '../components/ApplyToRealMatches.jsx';
 import { EffectivenessPanel } from '../components/EffectivenessReport.jsx';
 import OffensePanel from '../components/OffenseReport.jsx';
 import ScorePanel from '../components/ScorePanel.jsx';
@@ -396,6 +397,7 @@ export function BuildLabSection() {
           <small className="muted">{t('arenaTest.help')}</small>
         </div>
       )}
+      {!PUBLIC && draft.id && <ApplyToRealMatches build={draft.id} />}
       <BuildTestPanels buildId={draft.id} minute={Math.round(point.minute * 100) / 100} items={items} />
     </section>
   );
