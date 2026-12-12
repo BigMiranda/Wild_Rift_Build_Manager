@@ -176,6 +176,10 @@ public class LeagueTrainer {
     private final Settings settings = new Settings();
 
     @SuppressWarnings("unchecked")
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(LeagueTrainer.class);
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private ImprintService imprints;
+
     public LeagueTrainer(LeagueService league, PolicyRepository policies,
                          @Value("${planner.seed.league:classpath:seed/treino_liga_7_3f.yml}") Resource file) {
         this.league = league;
@@ -611,7 +615,7 @@ public class LeagueTrainer {
         out.policy = policies.insert(r);
         String champion = q.owner.startsWith(AutoBrain.CLASS_PREFIX) ? "*" : q.owner;
         String key = league.bankKey(vPlayers);
-        league.save(out.policy.id, q.owner, champion, key, out.matrix, out.validationSeconds);
+        league.save(out.policy.id, q.owner, champion, key, out.matrix, out.validationSeconds, imprint(q.owner));
         if (q.incumbentId != null && out.incumbentMatrix != null) {
             LeagueService.Saved old = league.latest(q.incumbentId, champion);
             if (old == null || !key.equals(old.bank)) {
@@ -620,6 +624,16 @@ public class LeagueTrainer {
             }
         }
         return out;
+    }
+
+    /** The imprint saved with a trained AI (null when it cannot be read: the AI is then judged as an old one). */
+    private Imprint imprint(String owner) {
+        try {
+            return imprints == null ? null : imprints.current(owner);
+        } catch (RuntimeException e) {
+            log.warn("impressão de {} não lida: {}", owner, e.toString());
+            return null;
+        }
     }
 
     /**

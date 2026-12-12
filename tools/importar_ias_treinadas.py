@@ -101,7 +101,9 @@ def run(src, dst, simulate=False):
             if r.get('parent_id') is not None:
                 r['parent_id'] = idmap.get(r['parent_id'])
             if patch and r.get('game_patch') and r['game_patch'] != patch:
-                out['avisos'].append(f"{r['champion']} v{r['version']} foi treinada no patch {r['game_patch']} (aqui: {patch})")
+                # informative only: whether it is still valid is the imprint's rule (docs/rodada-21.md, "Depois: só o que mudou")
+                out['avisos'].append(f"{r['champion']} v{r['version']} foi treinada no patch {r['game_patch']} (aqui: {patch}); "
+                                     "vale se nada do que ela usa mudou (a impressão decide)")
             idmap[old] = -len(idmap) - 1 if simulate else insert(dst, 'arena_policy', r, pcols)
             out['politicas'].append({'campeao': r['champion'], 'objetivo': r['objective'], 'versao': r['version'],
                                      'aceita': bool(r.get('accepted')), 'criada_em': r['created_at']})

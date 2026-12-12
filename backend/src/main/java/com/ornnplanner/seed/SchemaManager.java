@@ -19,7 +19,7 @@ import java.util.List;
 public class SchemaManager {
 
     private static final Logger log = LoggerFactory.getLogger(SchemaManager.class);
-    static final int VERSION = 39;
+    static final int VERSION = 40;
 
     private final JdbcTemplate jdbc;
     private final DataSource dataSource;
@@ -205,6 +205,11 @@ public class SchemaManager {
             jdbc.execute("ALTER TABLE partida_importada_jogador ADD COLUMN confirmado INTEGER");
             jdbc.execute("UPDATE partida_importada_jogador SET confirmado = 1 WHERE campeao IS NOT NULL AND partida_id IN "
                     + "(SELECT id FROM partida_importada WHERE estado IS NULL OR estado = 'confirmada')");
+        }
+        if (version < 40 && tableExists("ai_validation") && !columnExists("ai_validation", "impressao")) {
+            // v40 ("Depois: só o que mudou", docs/rodada-21.md): the imprint of an AI, saved on its own matrix; a new
+            // patch only sends to training the AIs whose imprint changed
+            jdbc.execute("ALTER TABLE ai_validation ADD COLUMN impressao TEXT");
         }
         if (version < VERSION) {
             jdbc.execute("PRAGMA user_version = " + VERSION);

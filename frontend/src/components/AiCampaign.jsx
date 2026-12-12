@@ -160,7 +160,7 @@ export default function AiCampaign() {
                     <td>{pct(c.mean)}</td>
                     <td>{pct(c.classMean)}</td>
                     <td>{pct(c.tacticalMean)}</td>
-                    <td><small>{c.stale ?? c.reason ?? ''}</small></td>
+                    <td><small>{c.stale ?? (c.trainedPatch ? t('aicamp.stillValid', { p: c.trainedPatch }) : null) ?? c.reason ?? ''}</small></td>
                   </tr>
                 ))}
               </tbody>

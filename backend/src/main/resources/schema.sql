@@ -417,7 +417,8 @@ CREATE TABLE IF NOT EXISTS ai_validation (
     sheet_hash    TEXT,                           -- hash of the champion's kit sheet when measured (NULL for '*')
     game_patch    TEXT,
     seconds       REAL,
-    created_at    TEXT NOT NULL
+    created_at    TEXT NOT NULL,
+    impressao     TEXT                            -- v40: the AI's imprint (JSON, arena/league/Imprint) on its own matrix
 );
 CREATE INDEX IF NOT EXISTS idx_ai_validation_policy ON ai_validation (policy_id);
 CREATE INDEX IF NOT EXISTS idx_ai_validation_champion ON ai_validation (champion);

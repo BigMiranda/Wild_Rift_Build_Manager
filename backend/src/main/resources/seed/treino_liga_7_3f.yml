@@ -87,3 +87,9 @@ inicio_classe: melhor
 trabalhadores: {sozinha: 1.0, com_campanha_de_builds: 0.5}
 # a estimativa: medida com os primeiros campeões treinados (e as classes) e projetada para todos os campeões com ficha
 estimativa: {amostra: 3}
+# "Depois: só o que mudou" (docs/rodada-21.md): um patch novo só manda treinar a IA cujo dado mudou. A de um campeão,
+# quando mudou a ficha, um número de combate dele no catálogo ou um item / runa / feitiço que as builds da liga dele
+# usam em pelo menos `frequencia_item` das lutas do banco dele (o banco também puxa builds para outros arquétipos, e os
+# itens estranhos delas ficam em poucas lutas). A de uma classe, quando mudou a impressão de mais que `limiar_classe`
+# dos membros, ou a de um membro em que ela é validada (os jogadores dela no banco).
+impressao: {limiar_classe: 0.20, frequencia_item: 0.10}

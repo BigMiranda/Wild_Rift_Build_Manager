@@ -31,7 +31,8 @@ import java.util.concurrent.Executors;
  * a time, in a queue kept in table {@code ai_training_queue}: the 7 class AIs first, then the champions the builds
  * campaign uses next, then by their presence in the meta, A/B sheets before C/D. Pause (the owner on the way goes back
  * to the queue), stop after the current one, resume; a server stopped mid-way resumes the row it was on. An owner is
- * queued again when its sheet or the patch changed; the AI in use stays until a new one is accepted. The automatic
+ * queued again when what its AI uses changed (its {@link Imprint}: "Depois: só o que mudou", docs/rodada-21.md), not
+ * because the patch did; the AI in use stays until a new one is accepted. The automatic
  * brain reads the AIs from the database at each choice, so an accepted one is used at once.
  */
 @Service
@@ -116,6 +117,8 @@ public class AiCampaignService {
     private final DiscoveryRepository discoveries;
     private final CampaignService builds;
     private final JdbcTemplate jdbc;
+    @org.springframework.beans.factory.annotation.Autowired
+    private ImprintService imprints;
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     private com.ornnplanner.publico.PublicMode publicMode;
     private final ExecutorService worker = Executors.newSingleThreadExecutor(r -> {
@@ -208,24 +211,53 @@ public class AiCampaignService {
         return out;
     }
 
-    /** Why an owner needs training now (null = its AI is up to date: same sheet and patch, accepted in the league). */
+    /**
+     * Why an owner needs training now (null = its AI is up to date). A patch alone does not: only a change in what the
+     * AI uses ({@link Imprint}: its sheet, its champion's combat numbers, the items, runes and spells of its league; a
+     * class AI, its members'). An AI saved before the imprints is judged by the catalog of the patch it was trained in;
+     * without that catalog, it is valid only in the current patch.
+     */
     public String needs(String owner) {
         PolicyRepository.Record now = latestLeague(owner, true);
         if (now == null) {
             PolicyRepository.Record any = latestLeague(owner, false);
             return any == null ? "sem IA da liga" : "a última foi recusada";
         }
-        if (now.gamePatch != null && !now.gamePatch.equals(policies.gamePatch())) {
-            return "patch mudou (" + now.gamePatch + " -> " + policies.gamePatch() + ")";
-        }
-        if (!owner.startsWith(AutoBrain.CLASS_PREFIX)) {
-            LeagueService.Saved v = league.latest(now.id, owner);
-            String hash = league.sheetHash(owner);
-            if (v != null && v.sheetHash != null && hash != null && !hash.equals(v.sheetHash)) {
-                return "ficha mudou";
+        String patch = policies.gamePatch();
+        double share = imprints.classShare();
+        try {
+            Imprint then = league.imprintOf(now.id);
+            if (then != null) {
+                return imprints.judge(owner, then, share);
             }
+            if (now.gamePatch == null || now.gamePatch.equals(patch)) {
+                return legacySheet(owner, now);
+            }
+            Imprint old = imprints.rebuilt(owner, now.gamePatch);
+            if (old == null) {
+                return "patch mudou (" + now.gamePatch + " -> " + patch + ") e o catálogo do " + now.gamePatch + " não existe mais";
+            }
+            return imprints.judge(owner, old, share);
+        } catch (RuntimeException e) {
+            log.warn("Treino das IAs: impressão de {} não lida", owner, e);
+            return now.gamePatch != null && !now.gamePatch.equals(patch)
+                    ? "patch mudou (" + now.gamePatch + " -> " + patch + "; impressão não lida)" : legacySheet(owner, now);
         }
-        return null;
+    }
+
+    /** What a patch change would send to training ({@link ImprintService#compare}). */
+    public Map<String, Object> compare(String from, String to) {
+        return imprints.compare(from, to, imprints.classShare());
+    }
+
+    /** The old rule, for an AI without an imprint in the current patch: its sheet's hash against the one it was saved with. */
+    private String legacySheet(String owner, PolicyRepository.Record now) {
+        if (owner.startsWith(AutoBrain.CLASS_PREFIX)) {
+            return null;
+        }
+        LeagueService.Saved v = league.latest(now.id, owner);
+        String hash = league.sheetHash(owner);
+        return v != null && v.sheetHash != null && hash != null && !hash.equals(v.sheetHash) ? "ficha mudou" : null;
     }
 
     /** The newest league version of an owner (accepted only, or any). */
@@ -525,8 +557,10 @@ public class AiCampaignService {
         public String reason;
         /** Its AI is in use (it beats its class AI on its validation). */
         public Boolean inUse;
-        /** Why it needs training again (sheet or patch changed), else null. */
+        /** Why it needs training again (what it uses changed), else null. */
         public String stale;
+        /** The patch its AI was trained in, when it is not the current one (the AI may still be valid: {@link #stale}). */
+        public String trainedPatch;
     }
 
     /** The table of every champion with a sheet: its own AI, in the queue, refused (why) or untrained. */
@@ -557,6 +591,7 @@ public class AiCampaignService {
                 a.classMean = cv == null ? null : cv.mean;
                 a.inUse = !Boolean.FALSE.equals(hierarchy.championOverClass(own, cls, c));
                 a.stale = needs(c);
+                a.trainedPatch = own.gamePatch != null && !own.gamePatch.equals(policies.gamePatch()) ? own.gamePatch : null;
             }
             if (last != null && ("pendente".equals(last.status) || "pausado".equals(last.status))) {
                 a.status = own != null ? a.status : "na_fila";

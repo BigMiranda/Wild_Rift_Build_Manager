@@ -199,7 +199,9 @@ Backend: Spring Boot 2.7 (web + jdbc), Java 11, package `com.ornnplanner`. **No 
   (`Weights.interval = 0`: zero weights == tactical exactly); saved ones keep 0.1 s. `LeagueHierarchy`: class AIs first,
   champions as fine-tuning; `AutoBrain` uses a champion's AI only if it beats its class AI on its bank, and never an AI
   measured below the tactical rules. Admin › Campanhas "Treinar IAs de todos os campeões" (`AiCampaignService`, table
-  `ai_training_queue`). `ia_padrao_7_3f.yml` (`BrainDefaults`): the brain of each process (auto for players,
+  `ai_training_queue`). A patch alone does not send an AI to training: its imprint (`Imprint`, `ImprintService`,
+  `ai_validation.impressao`: sheet, champion combat numbers, the items / runes / spells of its league) does (`docs/rodada-21.md`,
+  "Depois: só o que mudou"). `ia_padrao_7_3f.yml` (`BrainDefaults`): the brain of each process (auto for players,
   tactical_stand for the effectiveness ragdolls). Objectives in the planner: `engine/ObjectiveRules` (the fights' rule;
   `RiftRules.dragonDelta` delegates) adds the source "Objetivos" when the build carries `objectives`; the frontend mirror
   is `objectives.js` (parity fixture `frontend/test/objetivos-paridade.json`); one selector, `ObjectivesPicker`.

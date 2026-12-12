@@ -697,9 +697,16 @@ public class LeagueService {
         public String gamePatch;
         public Double seconds;
         public String createdAt;
+        /** The AI's imprint when it was trained (only on its own first matrix; null before the imprints). */
+        public Imprint imprint;
     }
 
     public Saved save(Long policyId, String owner, String champion, String bankKey, Matrix m, double seconds) {
+        return save(policyId, owner, champion, bankKey, m, seconds, null);
+    }
+
+    /** As above, with the AI's imprint (its own matrix when it is trained). */
+    public Saved save(Long policyId, String owner, String champion, String bankKey, Matrix m, double seconds, Imprint imprint) {
         Saved s = new Saved();
         s.policyId = policyId;
         s.owner = owner;
@@ -712,10 +719,12 @@ public class LeagueService {
         s.gamePatch = policies.gamePatch();
         s.seconds = seconds;
         s.createdAt = Instant.now().toString();
+        s.imprint = imprint;
         try {
             jdbc.update("INSERT INTO ai_validation (policy_id, owner, champion, bank, mean, tactical_mean, matrix, sheet_hash, game_patch, "
-                            + "seconds, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)", policyId, owner, champion, bankKey, m.mean,
-                    m.tacticalMean, JSON.writeValueAsString(m), s.sheetHash, s.gamePatch, seconds, s.createdAt);
+                            + "seconds, created_at, impressao) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)", policyId, owner, champion, bankKey, m.mean,
+                    m.tacticalMean, JSON.writeValueAsString(m), s.sheetHash, s.gamePatch, seconds, s.createdAt,
+                    imprint == null ? null : JSON.writeValueAsString(imprint));
         } catch (com.fasterxml.jackson.core.JsonProcessingException e) {
             throw new IllegalStateException(e);
         }
@@ -728,6 +737,20 @@ public class LeagueService {
         List<Saved> l = jdbc.query("SELECT * FROM ai_validation WHERE policy_id IS ? AND champion = ? COLLATE NOCASE ORDER BY id DESC LIMIT 1",
                 (rs, i) -> row(rs), policyId, champion);
         return l.isEmpty() ? null : l.get(0);
+    }
+
+    /** The imprint an AI was trained with (its oldest matrix that has one; null = saved before the imprints). */
+    public Imprint imprintOf(Long policyId) {
+        List<String> l = jdbc.queryForList("SELECT impressao FROM ai_validation WHERE policy_id IS ? AND impressao IS NOT NULL ORDER BY id LIMIT 1",
+                String.class, policyId);
+        if (l.isEmpty()) {
+            return null;
+        }
+        try {
+            return JSON.readValue(l.get(0), Imprint.class);
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     /** Every saved matrix, newest first, without the cells. */

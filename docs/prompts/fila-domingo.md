@@ -26,9 +26,9 @@ nesta fila se chamavam 24, 24b e 21e viraram 26, 26b e 27 (07/12/2026).
 | 8 | Rodada 24 do usuário (partidas reais, o que pesa na vitória, a calibração; `docs/rodada-24.md`) | — | — | feito (commits 7b6a93c a ebde449, 07/12; sem prompt nesta pasta) |
 | 9 | `prompt-patch-7-3h.md` (aplica antes o `adendo-reksai-2026-12-08.md`) | `capturas/reksai-status-2026-12-08/` | — | feito (adendo ff06c8e; patch 559e4bb a 78a0fda e a parte 4, 11/12); a Parte 3 rodou com a ferramenta "Impacto do patch" (a Parte 0 do item 1, feita em 11/12; resultado em `docs/patches/7.3h.md`); a calibração por patch das partidas reais aguarda o usuário |
 | 9b | `prompt-ajuste-itens-exclusivos.md` (só um item de Imolar) | — | — | pendente |
-| 9c | `prompt-ajuste-treino-so-o-que-mudou.md` (antes de qualquer treino das IAs de todos os campeões) | — | — | pendente |
+| 9c | `prompt-ajuste-treino-so-o-que-mudou.md` (antes de qualquer treino das IAs de todos os campeões) | — | — | feito (11/12; `docs/rodada-21.md`, "Depois: só o que mudou": o 7.3h invalidaria 11 campeões e 1 classe, não 150) |
 | 10 | `prompt-rodada-25-calibracao-dirigida.md` | partidas confirmadas no banco (Rodada 24) | 8, 9 | pendente |
-| — | **Treino das IAs de todos os campeões** (usuário, no notebook: `docs/treino-em-outro-computador.md`, orçamento completo) | — | 9, 9c, 10 | aguardando o usuário |
+| — | **Treino das IAs de todos os campeões** (usuário, no notebook: `docs/treino-em-outro-computador.md`, orçamento completo) | — | 9, 9c (a 10 depois só manda retreinar as fichas que mudar) | aguardando o usuário |
 | 11 | `prompt-rodada-29-tela-da-partida.md` (o app principal antes do site, pedido do usuário em 10/12) | partidas confirmadas no banco | 10 | pendente |
 | 12 | `prompt-rodada-28-perfis-estilos-e-respostas.md` (estilos, planos de jogo, perfis e respostas) | — | 9, 10 | pendente |
 | 13 | `prompt-rodada-27-probabilidade-de-vitoria.md` (era a "21e") | — | 10 | pendente |

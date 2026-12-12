@@ -329,3 +329,91 @@ onde se repete ou mostra (Fichas, gravar ordens); o Tático fixo nos outros luta
   o mouse ("Com esta build: cura 445 em 4 s", a Cura da ficha de 1.083 para 1.528): `docs/rodada-21/objetivos-alma-oceano.jpg`;
   a fonte "Objetivos" na Relevância: `docs/rodada-21/objetivos-relevancia.jpg`; no celular (375 × 812):
   `docs/rodada-21/objetivos-375x812.jpg`.
+
+## Depois: só o que mudou (11/12/2026, `prompt-ajuste-treino-so-o-que-mudou.md`)
+
+**Antes,** qualquer troca de patch fazia `AiCampaignService.needs` marcar **todas** as IAs como "patch mudou": as 143
+de campeão e as 7 de classe, mesmo as que o patch nem tocou. E o contrário falhava: o `sheetHash` só cobria a ficha de
+Arena, e uma mudança de status base (o DdA do Viego no 7.3h, de 60 para 64) não marcava nada.
+
+**Agora o patch sozinho não invalida.** Cada IA guarda a sua **impressão** (`arena/league/Imprint`, coluna
+`ai_validation.impressao`, schema v40), na própria matriz, quando é treinada. A impressão de uma IA de campeão tem:
+
+- a ficha de Arena (`kits`);
+- os números de combate do campeão no catálogo (`campeoes`: `status`, `velocidade_ataque`, `alcance_ataque` e os
+  `efeitos` das habilidades);
+- os números de luta dos itens, das runas e dos feitiços que as builds da liga dele usam.
+  - **Itens:** o `status` da loja, o `efeitos_itens` e o `combate`. O custo não entra: não muda a luta.
+  - **Runas e feitiços:** a página e os feitiços da build base. Os feitiços só se a luta os usa (`combate › feiticos`;
+    o Teleporte não entra).
+  - **Os itens da liga** são os que a progressão natural dá ao campeão em cada luta do banco dele, como
+    `LeagueService.slot` sorteia. Só contam os que aparecem em pelo menos **10%** das lutas (`frequencia_item`): o banco
+    também puxa builds para outros arquétipos, e sem esse corte a Espada do Rei Destruído aparecia em 43 campeões, até
+    na Janna e na Soraka.
+
+Chaves que não são dado de luta não contam: fonte, marcador, texto, nota, lacunas, custo e afins.
+
+**A regra** (`ImprintService.judge`) lê a impressão de hoje para os mesmos itens, runas e feitiços com que a IA foi
+treinada. O motivo aparece na tela, por exemplo:
+
+- "status mudou (DdA nv1 60 → 64, DdA nv15 119 → 123)";
+- "item da build mudou (Espada do Rei Destruído)";
+- "status mudou (efeito Cultivação do Espírito)".
+
+A IA de outro patch que nada mudou aparece na tabela como "treinada no 7.3g · ainda vale (nada dela mudou)".
+
+**IA de classe.** Ela invalida quando a impressão de mais de **20%** dos membros mudou (`limiar_classe`, em
+`treino_liga_7_3f.yml › impressao`). Também invalida quando muda a de um membro em que ela é validada, os jogadores dela
+no banco (`LeagueService.players`). Os dois casos vêm com o motivo.
+
+**IAs salvas antes do ajuste** (sem impressão):
+
+- **No patch atual:** vale a regra antiga, a da ficha.
+- **De outro patch:** a impressão é refeita com o catálogo do patch em que foram treinadas (os seeds daquele patch,
+  como no Impacto do patch) e julgada pela mesma regra.
+- **Sem o catálogo daquele patch:** "patch mudou… e o catálogo não existe mais".
+
+O banco de hoje não tem nenhuma IA da liga, então todas as que o notebook treinar já nascem com impressão.
+
+**O resto:**
+
+- **"Forçar"** continua a treinar tudo.
+- **`tools/importar_ias_treinadas.py`** leva a impressão junto (a coluna entra na cópia da matriz). O aviso de patch
+  diferente ficou só informativo: "vale se nada do que ela usa mudou".
+
+**Estimativa do 7.3h** (`GET /api/ai-campaign/imprint-compare?from=7.3g&to=7.3h`, banco de hoje, 341 s):
+
+- **Sem o ajuste:** 150 treinos (143 campeões e 7 classes).
+- **Com ele:** **12 treinos.**
+  - **11 campeões.** São os 10 das notas que têm ficha:
+    - Fizz (ficha; Armadura 30 → 34);
+    - Hwei (Vida e RegMana);
+    - Lulu (ficha);
+    - Nasus (ficha);
+    - Nocturne (ficha; DdA 54 → 56 e 124 → 112 no nv15);
+    - Tristana (DdA nv15 130 → 123);
+    - Tryndamere (ficha);
+    - Viego (DdA 60 → 64);
+    - Vladimir (ficha; Armadura 37 → 34);
+    - Yunara (ficha; efeito Cultivação do Espírito).
+
+    E também o Yasuo, pela Espada do Rei Destruído, que está em pelo menos 10% das lutas dele. A Rek'Sai ainda não
+    tem ficha, então não tem IA a treinar.
+  - **1 classe:** Assassino, porque o Yasuo é um dos jogadores dela no banco. Nenhuma classe passou de 20% de membros
+    mudados.
+- **Ninguém pela Cinzas do Destino:** os usuários dela não a seguram em 10% das lutas do banco (aos 6, 12 e 20 min ela
+  já virou o item final).
+
+**Custo:** a impressão de um campeão leva ~2,4 s (o sorteio da progressão nas lutas do banco), e a de uma classe a soma
+dos membros. Ela é calculada uma vez por treino, depois dele. Julgar uma IA com impressão é instantâneo; só as IAs
+antigas de outro patch pagam o sorteio, uma vez por processo.
+
+**Testes** (`ImprintTest`):
+
+- o patch trocado sem mais nada não invalida;
+- um status base invalida só o seu campeão;
+- um número de item invalida só quem o tem na liga (o custo não);
+- a classe invalida acima do limiar ou por um membro da validação;
+- uma IA de outro patch com a mesma impressão ainda vale (a tabela mostra o patch) e deixa de valer quando um número
+  dela muda;
+- uma IA antiga, sem impressão, no patch atual, continua valendo.

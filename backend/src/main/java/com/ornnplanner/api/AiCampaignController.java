@@ -36,6 +36,13 @@ public class AiCampaignController {
         return campaign.state();
     }
 
+    /** What a change from one patch to another would send to training, with the imprints and without them. */
+    @GetMapping("/imprint-compare")
+    public Map<String, Object> imprintCompare(@org.springframework.web.bind.annotation.RequestParam String from,
+                                              @org.springframework.web.bind.annotation.RequestParam String to) {
+        return campaign.compare(from, to);
+    }
+
     /** What a campaign would queue, in its order, and why (without queuing). */
     @PostMapping("/preview")
     public List<Map<String, Object>> preview(@RequestBody AiCampaignService.Request r) {
