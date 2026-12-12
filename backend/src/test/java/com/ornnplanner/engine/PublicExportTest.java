@@ -59,6 +59,18 @@ class PublicExportTest {
             GuideService guides = ctx.getBean(GuideService.class);
             guides.save(guide("Guia aberta", true));
             guides.save(guide("Guia fechada", false));
+            // Rodada 29: a real match with everything the user keeps of it (details, simulations, proposals, applications)
+            org.springframework.jdbc.core.JdbcTemplate jdbc = ctx.getBean(org.springframework.jdbc.core.JdbcTemplate.class);
+            String now = "2026-12-12T20:00";
+            jdbc.update("INSERT INTO partida_importada (pasta, created_at, estado) VALUES ('capturas/coletadas/privada', ?, 'confirmada')", now);
+            long match = jdbc.queryForObject("SELECT MAX(id) FROM partida_importada", Long.class);
+            jdbc.update("INSERT INTO partida_importada_jogador (partida_id, lado, n, campeao, medidas) VALUES (?, 'a', 1, 'Ornn', '{}')", match);
+            jdbc.update("INSERT INTO partida_anotacao (partida_id, dados, updated_at) VALUES (?, '{}', ?)", match, now);
+            jdbc.update("INSERT INTO partida_detalhe_usuario (partida_id, jogador, caminho, autor, criado_em) VALUES (?, 'a1', '{}', 'usuario', ?)", match, now);
+            jdbc.update("INSERT INTO partida_simulacao (partida_id, pedido, estado, criado_em) VALUES (?, '{}', 'pronta', ?)", match, now);
+            jdbc.update("INSERT INTO partida_proposta (partida_id, jogador, pedido, estado, criado_em) VALUES (?, 'a1', '{}', 'pronta', ?)", match, now);
+            jdbc.update("INSERT INTO aplicacao_partida (alvo_tipo, alvo_id, pedido, estado, criado_em) VALUES ('build', ?, '{}', 'pronta', ?)", publicBuild, now);
+            jdbc.update("INSERT INTO aplicacao_partida_jogo (aplicacao_id, partida_id, resultado, criado_em) VALUES (1, ?, '{}', ?)", match, now);
             try {
                 exported = Files.createTempDirectory("publica").resolve("ornn-planner-publico.db");
             } catch (java.io.IOException e) {
@@ -118,6 +130,18 @@ class PublicExportTest {
         assertEquals(1, report.counts.get("build_guide"));
         assertEquals(1, report.counts.get("arena_scenario"));
         assertFalse(report.counts.containsKey("arena_dummy"), "tables the public version never reads are dropped");
+        // Rodada 29: nothing of the real matches, the user's details, the variants, the proposals or the applications
+        try (java.sql.Connection c = java.sql.DriverManager.getConnection("jdbc:sqlite:" + exported);
+             java.sql.Statement st = c.createStatement()) {
+            for (String t : List.of("partida_importada", "partida_importada_jogador", "partida_anotacao", "partida_detalhe_usuario",
+                    "partida_simulacao", "partida_proposta", "aplicacao_partida", "aplicacao_partida_jogo")) {
+                assertTrue(com.ornnplanner.publico.PublicExporter.DROPPED.contains(t), t);
+                try (java.sql.ResultSet rs = st.executeQuery("SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = '" + t + "'")) {
+                    rs.next();
+                    assertEquals(0, rs.getInt(1), t + " must not be in the export");
+                }
+            }
+        }
         assertTrue(report.excluded.stream().anyMatch(e -> e.matches("[1-9][0-9]* build[(]s[)] de pastas não marcadas.*")),
                 report.excluded.toString());
         assertTrue(report.sizeBytes > 0 && report.sizeBytes == Files.size(exported));

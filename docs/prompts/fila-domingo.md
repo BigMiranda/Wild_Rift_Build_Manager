@@ -29,7 +29,7 @@ nesta fila se chamavam 24, 24b e 21e viraram 26, 26b e 27 (07/12/2026).
 | 9c | `prompt-ajuste-treino-so-o-que-mudou.md` (antes de qualquer treino das IAs de todos os campeões) | — | — | feito (11/12; `docs/rodada-21.md`, "Depois: só o que mudou": o 7.3h invalidaria 11 campeões e 1 classe, não 150) |
 | 10 | `prompt-rodada-25-calibracao-dirigida.md` | partidas confirmadas no banco (Rodada 24) | 8, 9 | feito (commits 31a2c74 a a parte 6, 12/12; `docs/rodada-25.md`): o teste rodou uma vez e **não acompanha** (dano 0,50 x regressão 0,62); 31 fichas mexidas e a Rek'Sai nova; a variante B na calibração |
 | — | **Treino das IAs de todos os campeões** (usuário, no notebook: `docs/treino-em-outro-computador.md`, orçamento completo) | — | 9, 9c (a 10 depois só manda retreinar as fichas que mudar) | aguardando o usuário |
-| 11 | `prompt-rodada-29-tela-da-partida.md` (o app principal antes do site, pedido do usuário em 10/12) | partidas confirmadas no banco | 10 | pendente |
+| 11 | `prompt-rodada-29-tela-da-partida.md` (o app principal antes do site, pedido do usuário em 10/12) | partidas confirmadas no banco | 10 | feito (commits 3ef6648 a a parte 8, 12/12; `docs/rodada-29.md`): a tela da partida, o caminho do usuário, "abrir em…", "e se", as propostas, aplicar build/guia às partidas reais; a proposta de agrupar as telas espera o usuário (`docs/proposta-simplificar.md`) |
 | 12 | `prompt-rodada-28-perfis-estilos-e-respostas.md` (estilos, planos de jogo, perfis e respostas) | — | 9, 10 | pendente |
 | 13 | `prompt-rodada-27-probabilidade-de-vitoria.md` (era a "21e") | — | 10 | pendente |
 | 14 | `prompt-rodada-26-site-dinamico.md` (era a "24") | — | 12 e a liberação do usuário | aguardando o usuário (adiado em 10/12: primeiro o app principal) |

@@ -230,7 +230,15 @@ public class WhatIfService {
                 q.page = built.runePage;
             }
             d.fonte = "guia " + g.name;
+            // the branch read: the reduced guide has no conditions left, so its order is found among the whole guide's
+            // paths, whose "quando" says which conditions held (empty = the core)
             d.quando = new ArrayList<>((List<String>) walk.getOrDefault("quando", List.of()));
+            for (Map<String, Object> path : guides.linear(g, base)) {
+                if (String.valueOf(path.get("ordem")).equals(String.valueOf(walk.get("ordem")))) {
+                    d.quando = new ArrayList<>((List<String>) path.getOrDefault("quando", List.of()));
+                    break;
+                }
+            }
         }
         if (c.itens != null) {
             items = new ArrayList<>();

@@ -59,6 +59,11 @@ class UserPathTest {
     JdbcTemplate jdbc;
 
     static long insert(JdbcTemplate jdbc, String folder) throws Exception {
+        return insert(jdbc, folder, ENEMIES);
+    }
+
+    /** The same match against other enemies (Rodada 29, part 8: opponents of other profiles). */
+    static long insert(JdbcTemplate jdbc, String folder, List<String> enemies) throws Exception {
         jdbc.update("INSERT INTO partida_importada (pasta, data_hora, tipo, resultado, meu_lado, meu_indice, graficos, created_at, estado, patch) "
                         + "VALUES (?, '2026-12-05T20:00', 'Ranqueadas', 'vitoria', 'a', 1, ?, '2026-12-05T21:00', 'confirmada', '7.3h')", folder,
                 "{\"ouro\": {\"pontos\": " + JSON.writeValueAsString(new double[21]) + "}}");
@@ -76,7 +81,7 @@ class UserPathTest {
                                 Map.of("nome", "Crescimento Excessivo"), Map.of("nome", "Brutal")),
                         "feiticos", List.of(Map.of("nome", "Flash"), Map.of("nome", "Teleporte"))));
                 jdbc.update("INSERT INTO partida_importada_jogador (partida_id, lado, n, campeao, medidas, confirmado) VALUES (?, ?, ?, ?, ?, 1)", id,
-                        side == 0 ? "a" : "i", n, (side == 0 ? ALLIES : ENEMIES).get(n - 1), JSON.writeValueAsString(m));
+                        side == 0 ? "a" : "i", n, (side == 0 ? ALLIES : enemies).get(n - 1), JSON.writeValueAsString(m));
             }
         }
         return id;

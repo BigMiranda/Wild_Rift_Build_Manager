@@ -366,3 +366,35 @@ agora fica guardada junto da build (ou guia) a que pertence.
 
 **Conferido na tela:** na partida 10, "Arena: duelo de rota" abre a Arena com "← voltar: partida 10" na barra. O
 clique volta à partida e a barra some. Nenhum erro no console.
+
+## Parte 8 — Fechamento ✅
+
+**Os testes pedidos, onde estão:**
+
+| o que | teste |
+|---|---|
+| todo campo guardado chega à API da tela (o inventário) | `RealMatchScreenTest` |
+| salvar detalhes com outro item final é recusado; com o mesmo fim, aceito | `UserPathTest` |
+| corrigir a leitura marca "corrigido pelo usuário" e não mexe nos detalhes | `UserPathTest` |
+| uma variante igual à build real dá Δ zero nas mesmas sementes | `WhatIfTest` |
+| "todos juntos" × "cada um sozinho" com 2 jogadores: 3 simulações por semente | `WhatIfTest` |
+| a Parte 5 considera os dois últimos itens e a bota no Ornn | `ProposalTest` |
+| uma guia aplicada a duas partidas com adversários de perfis diferentes lê ramos diferentes | `ApplicationTest` (novo nesta parte) |
+| nada da partida, dos detalhes, das variantes, das propostas nem das aplicações sai na exportação | `PublicExportTest` (novo nesta parte) e `RealMatchScreenTest` |
+
+- **A guia em dois perfis:** uma guia do Ornn com o ramo "3 ou mais inimigos Mago" (Égide de Fogo Solar), senão a Força
+  da Natureza. Aplicada a uma partida com um mago (Lux) e a outra com três (Lux, Annie, Brand), lê a Força da Natureza
+  na primeira e a Égide na segunda, e o ramo lido aparece com nome.
+- **A exportação:** o teste põe uma partida com uma linha em cada tabela privada (jogadores, anotação, detalhes,
+  simulação, proposta, aplicação) antes de exportar. Nenhuma dessas tabelas existe na cópia pública.
+
+**Corrigido nesta parte:** o "e se" com uma guia mostrava o ramo lido sempre vazio. A guia reduzida já não tem
+condições; agora a ordem lida é procurada entre os caminhos da guia inteira, e o ramo vem de lá (vazio = o núcleo).
+
+**A conferência final:**
+- **backend:** `./mvnw test`: 663 testes, 0 falhas, 30 pulados (os opcionais);
+- **frontend:** `npm run build` limpo e `npm test` 22/22;
+- **telas, na cópia do banco:** Propostas (partida 10), "aplicar como variante", Builds › aplicar às partidas reais,
+  Análises da partida 3 com a aplicação, "← voltar" depois da Arena. Nenhum erro no console.
+
+**Os campos que o leitor ainda não lê** estão na Parte 1, em "Campos que o leitor ainda não lê".

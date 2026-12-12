@@ -86,7 +86,10 @@ class ApplicationTest {
         long build = ornnBuild();
         ApplicationService.Request q = new ApplicationService.Request();
         q.build = build;
-        assertEquals(2, applications.matches(q).size(), "the user's confirmed Ornn matches");
+        List<Long> mine = new ArrayList<>();
+        applications.matches(q).forEach(x -> mine.add(((Number) x.get("id")).longValue()));
+        assertTrue(mine.containsAll(List.of(m1, m2)), "the user's confirmed Ornn matches: " + mine);
+        q.partidas = List.of(m1, m2);
         q.modo = "duelo";
         q.minutos = new ArrayList<>(List.of(12.0));
         q.sementes = 2;
@@ -130,5 +133,73 @@ class ApplicationTest {
         other.build = build;
         other.partidas = List.of(-1L);
         assertThrows(IllegalArgumentException.class, () -> applications.start(other));
+    }
+
+    @Autowired
+    com.ornnplanner.arena.guide.GuideService guides;
+
+    /**
+     * Rodada 29, part 8: a guide applied to two matches whose enemies have other profiles (one mage; three mages) reads
+     * a different branch in each: "3 or more enemy mages" takes Égide de Fogo Solar, otherwise Força da Natureza.
+     */
+    @Test
+    @SuppressWarnings("unchecked")
+    void aGuideReadsADifferentBranchInMatchesWithOtherOpponents() throws Exception {
+        long oneMage = UserPathTest.insert(jdbc, "capturas/coletadas/guia-1");
+        long threeMages = UserPathTest.insert(jdbc, "capturas/coletadas/guia-2", List.of("Malphite", "Darius", "Lux", "Annie", "Brand"));
+        for (long m : List.of(oneMage, threeMages)) {
+            matches.saveAnnotation(m, Map.of("oponente_rota", Map.of("jogador", "i2")));
+        }
+        Map<String, Long> ids = new java.util.LinkedHashMap<>();
+        planner.itemViews().forEach(i -> ids.put(i.name, i.id));
+        com.ornnplanner.arena.guide.Guide.Node mages = new com.ornnplanner.arena.guide.Guide.Node();
+        mages.kind = "condicao";
+        mages.cond = new com.ornnplanner.arena.guide.Guide.Condition();
+        mages.cond.type = "inimigos_classe";
+        mages.cond.value = "Mago";
+        mages.cond.count = 3;
+        mages.then.add(item(ids.get("Égide de Fogo Solar")));
+        mages.otherwise.add(item(ids.get("Força da Natureza")));
+        com.ornnplanner.arena.guide.GuideService.View g = new com.ornnplanner.arena.guide.GuideService.View();
+        g.unitCode = "ORNN";
+        g.name = "Ornn contra magos";
+        g.nodes = new ArrayList<>(List.of(item(ids.get("Coração de Aço")), mages, item(ids.get("Passos de Mercúrio"))));
+        long guide = guides.save(g).id;
+
+        ApplicationService.Request q = new ApplicationService.Request();
+        q.guia = guide;
+        q.partidas = List.of(oneMage, threeMages);
+        q.modo = "duelo";
+        q.minutos = new ArrayList<>(List.of(12.0));
+        q.sementes = 1;
+        long aid = ((Number) applications.start(q).get("id")).longValue();
+        Map<String, Object> row = null;
+        for (int i = 0; i < 600; i++) {
+            row = applications.row(aid);
+            if (!"rodando".equals(row.get("estado"))) {
+                break;
+            }
+            Thread.sleep(200);
+        }
+        assertEquals("pronta", row.get("estado"), String.valueOf(row.get("erro")));
+        Map<Long, Map<String, Object>> readings = new java.util.LinkedHashMap<>();
+        for (Map<String, Object> pm : (List<Map<String, Object>>) ((Map<String, Object>) row.get("resultado")).get("por_partida")) {
+            readings.put(((Number) pm.get("partida")).longValue(), (Map<String, Object>) pm.get("leitura"));
+        }
+        List<String> few = (List<String>) readings.get(oneMage).get("itens");
+        List<String> many = (List<String>) readings.get(threeMages).get("itens");
+        assertTrue(few.contains("Força da Natureza") && !few.contains("Égide de Fogo Solar"), "one mage: " + readings.get(oneMage));
+        assertTrue(many.contains("Égide de Fogo Solar") && !many.contains("Força da Natureza"), "three mages: " + readings.get(threeMages));
+        assertTrue(((List<String>) readings.get(oneMage).get("quando")).isEmpty() == false
+                || ((List<String>) readings.get(threeMages).get("quando")).isEmpty() == false, "a branch is named: " + readings);
+        assertTrue(!readings.get(oneMage).get("quando").equals(readings.get(threeMages).get("quando")),
+                "the branches read differ: " + readings);
+    }
+
+    private static com.ornnplanner.arena.guide.Guide.Node item(long id) {
+        com.ornnplanner.arena.guide.Guide.Node n = new com.ornnplanner.arena.guide.Guide.Node();
+        n.decision = "item";
+        n.itemId = id;
+        return n;
     }
 }

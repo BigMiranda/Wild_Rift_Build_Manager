@@ -277,6 +277,20 @@ Backend: Spring Boot 2.7 (web + jdbc), Java 11, package `com.ornnplanner`. **No 
   (descriptive, out of the golden fingerprint), a form's status by the rank of the ability that entered it (Rek'Sai).
   Report: `-Dcalib.report=data/ornn-planner.db` (+ `-Dcalib.set=ajuste|teste|todas -Dcalib.variant=A|B|C -Dcalib.noise=true`)
   — `RealCalibrationReportTest`, on a copy.
+- Rodada 29 (`docs/rodada-29.md`): the real match on screens of its own, Partidas › Lista / Partida (`pages/RealMatches.jsx`,
+  `pages/RealMatch.jsx`, `api/RealMatchController` `/api/partidas-reais`, local only). `RealMatchScreenService.TABLES` is the
+  inventory of every table that keeps something of a match (each must be in `PublicExporter.DROPPED`; `RealMatchScreenTest`
+  fails when a stored field does not reach the screen's API). Part 2: the user's path per player (`UserPathService`, table
+  `partida_detalhe_usuario`: it must end in the build read, corrections of the reading are apart, marked "corrigido");
+  the calibration uses it. Part 3: "abrir em…" (`RealMatchOpenService`: Arena duel / 5 x 5, simulated match with inline
+  builds `MatchModel.Slot.build`, planner draft). Part 4: "e se" (`WhatIfService`, table `partida_simulacao`): variants for
+  up to 10 players, modes time / duelo / partida, paired Δ by seed against the real builds' simulation (shared cache
+  `WhatIfService.base`), a job that resumes. Part 5: proposals (`ProposalService`, table `partida_proposta`): one item,
+  boots, the last two, their order, keystone and secondary rune from the progression / Discovery kits, read by the purpose
+  (out of it only as science). Part 6: a build or guide applied to the user's real matches (`ApplicationService`, tables
+  `aplicacao_partida` / `aplicacao_partida_jogo`, `components/ApplyToRealMatches.jsx` in Builds, Build and Guias). Part 7:
+  `navigateFrom` + `components/BackBar.jsx` ("← voltar" after a cross-screen link); the regrouping proposal waits for the
+  user (`docs/proposta-simplificar.md`).
 - `arena/impact/` — Impacto do patch (Admin › Patches › Impacto, `api/PatchImpactController` `/api/impacto-patch`, seed
   `impacto_patch_7_3h.yml`, table `impacto_patch`, local only): `PatchSeeds` (a patch's file of each versioned seed, else
   the newest older one), `SeedDiff` (changed leaves by champion / item / rune / spell / system, `fonte*` and `marcador`
