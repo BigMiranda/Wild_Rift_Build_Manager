@@ -52,7 +52,8 @@ public class RealMatchScreenService {
     public static final List<Table> TABLES = List.of(
             new Table("partida_importada", "id", "partida", true, "graficos", "sugestoes"),
             new Table("partida_importada_jogador", "partida_id", "jogadores", false, "medidas"),
-            new Table("partida_anotacao", "partida_id", "anotacao_registro", true, "dados"));
+            new Table("partida_anotacao", "partida_id", "anotacao_registro", true, "dados"),
+            new Table("partida_detalhe_usuario", "partida_id", "detalhes", false, "caminho"));
 
     private final JdbcTemplate jdbc;
     private final ImportedMatchService matches;
@@ -60,15 +61,17 @@ public class RealMatchScreenService {
     private final WinFactorsService winFactors;
     private final LiveGameRepository games;
     private final LeagueService league;
+    private final UserPathService paths;
 
     public RealMatchScreenService(JdbcTemplate jdbc, ImportedMatchService matches, RealCalibrationService calibration,
-                                  WinFactorsService winFactors, LiveGameRepository games, LeagueService league) {
+                                  WinFactorsService winFactors, LiveGameRepository games, LeagueService league, UserPathService paths) {
         this.jdbc = jdbc;
         this.matches = matches;
         this.calibration = calibration;
         this.winFactors = winFactors;
         this.games = games;
         this.league = league;
+        this.paths = paths;
     }
 
     // ------------------------------------------------------------------ the list
@@ -130,6 +133,13 @@ public class RealMatchScreenService {
         Map<String, Object> note = (Map<String, Object>) out.get("anotacao_registro");
         Map<String, Object> form = note == null ? null : (Map<String, Object>) note.get("dados");
         out.put("anotacao", form);
+        // part 2: each player's loadout (reading + corrections, "corrigido pelo usuário" by kind) and the paths given
+        Map<String, Object> gear = new LinkedHashMap<>();
+        for (Map<String, Object> p : players) {
+            gear.put(String.valueOf(p.get("jogador")), UserPathService.gear((Map<String, Object>) p.get("medidas"), form, String.valueOf(p.get("jogador"))));
+        }
+        out.put("equipamento", gear);
+        out.put("caminhos", paths.ofMatch(id));
         String me = m.get("meu_indice") == null ? null : (m.get("meu_lado") == null ? "a" : String.valueOf(m.get("meu_lado"))) + m.get("meu_indice");
         out.put("meu", me);
         Integer minutes = duration((Map<String, Object>) m.get("graficos"));

@@ -19,7 +19,7 @@ import java.util.List;
 public class SchemaManager {
 
     private static final Logger log = LoggerFactory.getLogger(SchemaManager.class);
-    static final int VERSION = 41;
+    static final int VERSION = 42;
 
     private final JdbcTemplate jdbc;
     private final DataSource dataSource;
@@ -214,6 +214,8 @@ public class SchemaManager {
         if (version < 41 && tableExists("item")) {
             catalogReimportNeeded = true;   // v41: the two items with Imolar join one exclusive group (the game's rule)
         }
+        // v42 (Rodada 29, part 2): partida_detalhe_usuario (the user's path of a real match's player) is a new table,
+        // created by schema.sql
         if (version < VERSION) {
             jdbc.execute("PRAGMA user_version = " + VERSION);
         }

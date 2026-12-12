@@ -6,6 +6,7 @@ import { navigate } from '../router.js';
 import { ChampionAvatar } from '../components/ChampionAvatar.jsx';
 import RealMatchEditor, { KEYS, MatchForm, loadCatalogs, when } from '../components/RealMatchEditor.jsx';
 import { LAST_MATCH, lastMatch } from './RealMatches.jsx';
+import { MatchPaths } from '../components/PathEditor.jsx';
 
 /** The views of the Dados screen, in the game's order (the medidas' keys that are not a view are left out). */
 const VIEWS = ['geral', 'equipe', 'dano_causado', 'dano_sofrido', 'ouro', 'visao', 'exp'];
@@ -278,7 +279,7 @@ export default function RealMatch({ id: routeId }) {
         {tab === 'placar' && <Scoreboard m={m} onPlayer={() => setTab('equipamento')} />}
         {tab === 'graficos' && <Charts m={m} />}
         {tab === 'dano' && <Damage m={m} />}
-        {tab === 'equipamento' && <RealMatchEditor id={id} embedded onSaved={reload} />}
+        {tab === 'equipamento' && <><RealMatchEditor id={id} embedded onSaved={reload} /><MatchPaths m={m} cat={cat} onSaved={reload} /></>}
         {tab === 'anotacoes' && <MatchForm id={id} form={m.anotacao} champs={champs} cat={cat} onSaved={reload} open />}
         {tab === 'analises' && <Analyses m={m} />}
       </section>

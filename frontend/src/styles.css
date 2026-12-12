@@ -2133,3 +2133,17 @@ tr.rm-opp td { background: rgba(192, 80, 74, .12); }
 .rm-matrices table.data { width: auto; }
 .rm-types { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 4px 16px; }
 .rm-types .real-bar.rm-me .real-bar-label { color: var(--gold-bright); font-weight: 600; }
+/* Rodada 29, part 2: the path editor */
+.match-paths { margin-top: 12px; border-top: 1px solid var(--grid); padding-top: 8px; }
+.path-list { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.path-ok { color: #6fd486; }
+.path-bad { color: #e0a040; }
+.path-editor { margin: 6px 0 8px 24px; padding: 8px; border: 1px solid var(--grid); border-radius: 6px; background: rgba(255, 255, 255, .02); }
+.path-steps { display: flex; flex-direction: column; gap: 4px; padding-left: 22px; }
+.path-steps li { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.path-order { display: inline-flex; flex-direction: column; line-height: 1; }
+.path-order button { padding: 0 2px; font-size: 9px; }
+.path-part { padding: 0; border: 1px dashed var(--grid); background: none; line-height: 0; }
+.path-arrow { color: var(--muted); }
+.path-name { min-width: 160px; }
+.est-mark { font-size: 10px; padding: 0 4px; border: 1px solid #e0a040; color: #e0a040; border-radius: 3px; }

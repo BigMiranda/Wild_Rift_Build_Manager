@@ -152,6 +152,14 @@ public class RealCalibrationService {
         /** Rodada 25, part 3: its damage dealt by type (fisico, magico, verdadeiro) and to each enemy (a1..i5), from the tooltip. */
         public Map<String, Double> realTypes = new LinkedHashMap<>();
         public Map<String, Double> realTargets = new LinkedHashMap<>();
+        /**
+         * Rodada 29, part 2: the order of its final items as the user gave it (partida_detalhe_usuario), and each one's
+         * minute when given; null = the estimate (the progression's order, the gold clock).
+         */
+        public List<Long> path;
+        public List<Double> pathMinutes;
+        /** usuario | estimativa: which path the fights before the end used. */
+        public String pathSource = "estimativa";
     }
 
     /** A real match ready to fight, or why it is left out. */
@@ -324,6 +332,7 @@ public class RealCalibrationService {
                     p.itemNames.add(n);
                 }
             }
+            userPath(r.id, p, itemIds);
             List<String> runeNames = new ArrayList<>();
             for (Object o : (List<Object>) gear.getOrDefault("runas", List.of())) {
                 runeNames.add(o instanceof Map ? (String) ((Map<String, Object>) o).get("nome") : null);
@@ -350,6 +359,45 @@ public class RealCalibrationService {
             r.players.get(i).xpFactor = e == null || mean <= 0 ? 1 : Math.max(0.6, Math.min(1.5, e / mean));
         }
         return r;
+    }
+
+    /**
+     * Rodada 29, part 2: the user's path of this player, when it ends in the items the fight holds (a path the reading
+     * left behind, or a hidden build told apart, is not used): its order and minutes replace the estimate.
+     */
+    @SuppressWarnings("unchecked")
+    void userPath(long matchId, Player p, Map<String, Long> itemIds) {
+        List<String> rows;
+        try {
+            rows = jdbc.queryForList("SELECT caminho FROM partida_detalhe_usuario WHERE partida_id = ? AND jogador = ?", String.class, matchId, p.key);
+        } catch (RuntimeException e) {
+            return;   // no table yet
+        }
+        if (rows.isEmpty()) {
+            return;
+        }
+        Map<String, Object> path = read(rows.get(0));
+        List<Long> order = new ArrayList<>();
+        List<Double> minutes = new ArrayList<>();
+        for (Object o : (List<Object>) path.getOrDefault("itens", List.of())) {
+            Map<String, Object> step = o instanceof Map ? (Map<String, Object>) o : Map.of();
+            Long id = itemIds.get(String.valueOf(step.get("nome")));
+            if (id == null) {
+                continue;
+            }
+            order.add(id);
+            minutes.add(step.get("minuto") instanceof Number ? ((Number) step.get("minuto")).doubleValue() : null);
+        }
+        List<Long> a = new ArrayList<>(order);
+        List<Long> b = new ArrayList<>(p.items);
+        a.sort(null);
+        b.sort(null);
+        if (!a.equals(b) || order.isEmpty()) {
+            return;
+        }
+        p.path = order;
+        p.pathMinutes = minutes.stream().allMatch(java.util.Objects::nonNull) ? minutes : null;
+        p.pathSource = "usuario";
     }
 
     /**
@@ -581,6 +629,17 @@ public class RealCalibrationService {
      * items' cost) spread evenly over the minutes, the progression's linear gold clock.
      */
     List<Long> itemsAt(Ready r, Player p, double fraction) {
+        if (p.path != null && p.pathMinutes != null) {
+            // Rodada 29: the user's path with its minutes: the items closed by then
+            double minute = r.minute * Math.max(0, Math.min(1, fraction));
+            List<Long> out = new ArrayList<>();
+            for (int i = 0; i < p.path.size(); i++) {
+                if (p.pathMinutes.get(i) <= minute + 1e-9) {
+                    out.add(p.path.get(i));
+                }
+            }
+            return out;
+        }
         List<Long> order = progressionOrder(r, p);
         double total = 0;
         for (Long id : order) {
@@ -605,6 +664,11 @@ public class RealCalibrationService {
      * the likeliest next item among those left, given what it holds and the enemies; ties keep the read order.
      */
     List<Long> progressionOrder(Ready r, Player p) {
+        return p.path != null ? p.path : estimatedOrder(r, p);
+    }
+
+    /** The progression model's order alone, whatever the user gave (the suggestion of the path editor). */
+    List<Long> estimatedOrder(Ready r, Player p) {
         return orders.computeIfAbsent(r.id + "|" + p.key + "|" + p.items, k -> {
             List<String> enemies = new ArrayList<>();
             for (Player e : r.players) {
@@ -832,6 +896,7 @@ public class RealCalibrationService {
                         pr.put("campeao", p.champion);
                         pr.put("classe", p.cls);
                         pr.put("itens", p.itemNames);
+                        pr.put("caminho", p.pathSource);
                         Map<String, Object> cmp = new LinkedHashMap<>();
                         for (String m : RealCalibrationModel.MEASURES.keySet()) {
                             double pv = predicted.get(m)[i];
@@ -911,6 +976,8 @@ public class RealCalibrationService {
         out.put("tipos_de_dano", damageTypes(typeRows, 10));
         out.put("quem_bate_em_quem", whoHitsWhom(targetPairs));
         out.put("itens_desconhecidos", new ArrayList<>(unknown));
+        // Rodada 29, part 2: how many players fought with the user's path (the rest, the estimate)
+        out.put("caminhos_usuario", ready.stream().mapToLong(x -> x.players.stream().filter(p -> "usuario".equals(p.pathSource)).count()).sum());
         out.put("fora", left);
         out.put("lutas", rows);
         jdbc.update("INSERT INTO calibracao_real (criado_em, partidas, resultado) VALUES (?, ?, ?)", out.get("criado_em"), rows.size(),

@@ -577,6 +577,21 @@ CREATE TABLE IF NOT EXISTS calibracao_real (
     resultado TEXT NOT NULL                       -- JSON: the comparison and every match's fight
 );
 
+-- Version 42 (Rodada 29, part 2): the path of a real match's player as the user gave it (the order of the items, the
+-- minutes, the components on the way, the ability order), a JSON (UserPathService). It must end in the build read (or
+-- corrected): the server refuses one that does not. The user's own; never exported.
+CREATE TABLE IF NOT EXISTS partida_detalhe_usuario (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    partida_id  INTEGER NOT NULL,
+    jogador     TEXT NOT NULL,                    -- a1..i5
+    caminho     TEXT NOT NULL,                    -- JSON: {itens: [{nome, minuto, componentes}], runas, feiticos, habilidades}
+    autor       TEXT NOT NULL,                    -- usuario
+    criado_em   TEXT NOT NULL,
+    atualizado_em TEXT,
+    patch       TEXT,
+    UNIQUE (partida_id, jogador)
+);
+
 -- Impacto do patch (Admin › Patches › Impacto, PatchImpactService): one row per run, with its prediction and the meta of
 -- that day (to check against the next meta). Never exported.
 CREATE TABLE IF NOT EXISTS impacto_patch (

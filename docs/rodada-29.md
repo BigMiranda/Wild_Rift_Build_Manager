@@ -79,3 +79,48 @@ O relatório do jogo tem estes dados, mas eles não chegam ao banco:
 - **Os objetivos de cada time com o minuto:** dragões, arauto, barão e torres. Sem eles, os gráficos não marcam objetivos.
 - **A ordem e os minutos das compras:** o jogo não mostra; é o que a Parte 2 pede ao usuário.
 - **O nome dos jogadores:** fica de fora de propósito, por privacidade.
+
+## Parte 2 — Detalhes fornecidos pelo usuário ✅
+
+**O editor do caminho:** na aba Equipamento, abaixo do placar, a lista "O caminho das builds" tem os 10 jogadores. Cada um mostra:
+- se o equipamento está "lido" ou "corrigido pelo usuário";
+- se tem caminho dado, e se esse caminho ainda termina na leitura.
+
+"Dar o caminho" abre o editor (`components/PathEditor.jsx`):
+- a ordem dos itens, pelas setas;
+- o minuto em que cada um fechou (opcional);
+- os componentes comprados no meio, escolhidos da receita do item como na loja;
+- a ordem das habilidades (opcional).
+
+**A sugestão inicial** (`GET /api/partidas-reais/{id}/caminho/{jogador}/sugestao`):
+- **A ordem:** a mais provável do modelo de progressão (Rodada 19) que termina na build lida. É a mesma ordem que a calibração já usava (`RealCalibrationService.estimatedOrder`). Quando a partida não pode ser lutada, fica a ordem da leitura.
+- **Os minutos:** pelo ouro total do jogador espalhado igualmente pela partida, a partir do ouro inicial. É o relógio linear da progressão, porque o gráfico do jogo traz só a vantagem do time, não o ouro de cada um.
+- Tudo aparece marcado EST até o usuário mudar ou "Confirmar como está".
+
+**A regra de salvar (no servidor, `UserPathService.checked`):**
+- Os itens finais do caminho têm de ser os lidos ou os corrigidos, bota incluída, como multiconjunto.
+- As runas e os feitiços têm de ser os lidos; um caminho sem eles recebe os lidos.
+- Se não forem, a resposta é 400 e diz o que difere ("itens finais: faltam X e sobram Y"), apontando para "corrigir item/runa lido".
+- O servidor também recusa um componente fora da receita do item e minutos que voltam.
+
+**Corrigir a leitura continua sendo outra coisa:**
+- É o clique no ícone do placar: a `correcoes` da anotação, com a marca "corrigido pelo usuário".
+- Salvar um caminho nunca muda a leitura, e corrigir a leitura nunca muda o caminho.
+- Um caminho que a correção deixou para trás aparece como "o caminho não termina mais na leitura" e deixa de ser usado até ser salvo de novo.
+
+**Onde fica:**
+- A tabela `partida_detalhe_usuario` (esquema v42): partida, jogador, caminho em JSON, autor "usuario", criado_em, atualizado_em e patch.
+- Uma linha por jogador.
+- Fica no `PublicExporter.DROPPED` e entra na tela pelo `TABLES`, então o teste do inventário já cobre as colunas dela.
+
+**Quem usa:**
+- **A calibração (`RealCalibrationService`):**
+  - **Com o caminho do usuário:** um caminho que termina nos itens da luta substitui a estimativa. Com minutos, as lutas antes do fim (variante B) seguram os itens fechados até aquele minuto; sem minutos, valem a ordem do usuário e o relógio de ouro.
+  - **O que o resultado registra:** cada jogador leva `caminho: usuario | estimativa`, e o resultado conta `caminhos_usuario`. A aba Análises mostra qual foi usado.
+- **As simulações da Parte 4** partem do mesmo jogador da calibração, então usam o mesmo caminho.
+
+**Testes (`UserPathTest`):**
+- Um item final diferente é recusado e diz o que falta e o que sobra; a mesma build em outra ordem é aceita.
+- Runas diferentes, um componente fora da receita e minutos que voltam também são recusados.
+- Corrigir a leitura marca "corrigido pelo usuário" e não mexe no caminho salvo, que passa a "não termina mais na leitura".
+- A calibração luta com a ordem e os minutos do usuário.
