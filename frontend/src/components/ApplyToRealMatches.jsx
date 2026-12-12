@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { api } from '../api.js';
 import { t } from '../i18n.js';
 import { useTask } from '../tasks.js';
-import { navigate } from '../router.js';
+import { navigateFrom } from '../router.js';
 import { fmt, fmtIc } from './WhatIfPanel.jsx';
 
 const BASE = '/api/partidas-reais/aplicacoes';
@@ -183,7 +183,7 @@ function ApplicationResult({ r }) {
             const sure = d?.ic && (d.ic[0] > 0 || d.ic[1] < 0);
             return (
               <tr key={pm.partida}>
-                <td><button type="button" className="link" onClick={() => navigate(`/partidas/${pm.partida}`)}>{when(pm.data)}</button> {pm.vitoria_real ? t('real.sb.vitoria') : t('real.sb.derrota')}</td>
+                <td><button type="button" className="link" onClick={() => navigateFrom(`/partidas/${pm.partida}`, null, t('back.application'))}>{when(pm.data)}</button> {pm.vitoria_real ? t('real.sb.vitoria') : t('real.sb.derrota')}</td>
                 <td className="muted">{(pm.build_real ?? []).join(', ')}</td>
                 <td>{(pm.leitura?.itens ?? []).join(', ')}
                   {pm.leitura?.quando && <span className="muted"> ({pm.leitura.quando.length ? `${t('wi.branch')}: ${pm.leitura.quando.join('; ')}` : t('wi.core')})</span>}</td>

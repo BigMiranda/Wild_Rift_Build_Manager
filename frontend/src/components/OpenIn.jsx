@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { api } from '../api.js';
 import { t } from '../i18n.js';
-import { navigate } from '../router.js';
+import { navigateFrom } from '../router.js';
 import { useBuild } from '../buildContext.jsx';
 
 /** The simulated match's setup key (pages/Match.jsx reads it on mount; the event reaches it when mounted). */
@@ -40,7 +40,7 @@ export default function OpenIn({ m }) {
       /* session only */
     }
     window.dispatchEvent(new CustomEvent('ornn-arena-load', { detail: sc }));
-    navigate('/simulacoes/arena');
+    navigateFrom('/simulacoes/arena', null, t('back.match', { id }));
   });
   const match = () => run('match', async () => {
     const s = await api.get(`/api/partidas-reais/${id}/simulada`);
@@ -56,11 +56,11 @@ export default function OpenIn({ m }) {
       /* session only */
     }
     window.dispatchEvent(new CustomEvent('ornn-match-load', { detail: setup }));
-    navigate('/simulacoes/partida');
+    navigateFrom('/simulacoes/partida', null, t('back.match', { id }));
   });
   const planner = () => run('planner', async () => {
     const r = await api.get(`/api/partidas-reais/${id}/build/${who}`);
-    if (openDraft(r.build)) navigate('/build/grafico');
+    if (openDraft(r.build)) navigateFrom('/build/grafico', null, t('back.match', { id }));
   });
 
   return (

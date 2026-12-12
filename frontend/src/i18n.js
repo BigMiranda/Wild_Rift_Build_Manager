@@ -2741,6 +2741,14 @@ const EN = {
   'ap.noneOnMatch': 'None yet: use "Apply to my real matches" in Build, Builds or Guides.',
   'ap.kind.build': 'Build',
   'ap.kind.guia': 'Guide',
+  'back.to': 'back: {label}',
+  'back.help': 'Back to the screen this one was opened from',
+  'back.close': 'Forget the way back',
+  'back.match': 'match {id}',
+  'back.application': 'the application',
+  'back.calibration': 'the calibration',
+  'back.draft': 'Draft and match',
+  'back.openMatch': 'open the match',
 };
 
 const PT = {
@@ -5525,6 +5533,14 @@ const PT = {
   'ap.noneOnMatch': 'Nenhuma ainda: use "Aplicar às minhas partidas reais" em Build, Builds ou Guias.',
   'ap.kind.build': 'Build',
   'ap.kind.guia': 'Guia',
+  'back.to': 'voltar: {label}',
+  'back.help': 'Volta à tela que abriu esta',
+  'back.close': 'Esquecer o caminho de volta',
+  'back.match': 'partida {id}',
+  'back.application': 'a aplicação',
+  'back.calibration': 'a calibração',
+  'back.draft': 'Draft e partida',
+  'back.openMatch': 'abrir a partida',
 };
 
 Object.assign(EN, EN9);

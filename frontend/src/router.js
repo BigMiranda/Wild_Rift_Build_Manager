@@ -99,6 +99,41 @@ export function navigate(path, params, { replace = false } = {}) {
   if (replace) window.dispatchEvent(new HashChangeEvent('hashchange'));
 }
 
+const BACK_KEY = 'ornn-planner-back';
+
+/** Where "← voltar" leads (the screen a cross-screen link left), or null. */
+export function backTarget() {
+  try {
+    return JSON.parse(sessionStorage.getItem(BACK_KEY) ?? 'null');
+  } catch {
+    return null;
+  }
+}
+
+/** Forgets the way back. */
+export function clearBack() {
+  try {
+    sessionStorage.removeItem(BACK_KEY);
+  } catch {
+    /* nothing kept */
+  }
+  window.dispatchEvent(new Event('ornn-back'));
+}
+
+/**
+ * Rodada 29, part 7: a link that crosses to another screen (a match opened in the Arena, a match opened from the
+ * calibration) remembers where it came from, so the bar shows "← voltar: <label>" until the user goes back or closes it.
+ */
+export function navigateFrom(path, params, label) {
+  try {
+    sessionStorage.setItem(BACK_KEY, JSON.stringify({ hash: window.location.hash, label }));
+  } catch {
+    /* no way back */
+  }
+  window.dispatchEvent(new Event('ornn-back'));
+  navigate(path, params);
+}
+
 /** The current route, following the hash; the last one is remembered so a bare reload opens where it was. */
 export function useRoute() {
   const [route, setRoute] = useState(() => {

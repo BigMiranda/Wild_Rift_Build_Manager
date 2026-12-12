@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from './api.js';
 import { loadSettings, saveSettings, setLanguage, t } from './i18n.js';
-import { LEGACY, ROUTES, SUPERS, navigate, useRoute } from './router.js';
+import { LEGACY, ROUTES, SUPERS, makeHash, navigate, useRoute } from './router.js';
+import BackBar from './components/BackBar.jsx';
 import { BuildProvider, useBuild } from './buildContext.jsx';
 import { DrawerProvider, useDrawer } from './components/Drawer.jsx';
 import { ItemReaderContext } from './components/BuildDock.jsx';
@@ -214,6 +215,7 @@ function Shell({ meta, items, reload, error, settingsBox }) {
             {t(`sub.${route.sup}.${sub}`)}
           </button>
         ))}
+        <BackBar hash={makeHash(route.path, route.params)} />
       </nav>
       {route.sup !== 'admin' && route.sup !== 'partidas' && route.path !== '/simulacoes/draft' && <BuildHeader />}
       {PUBLIC && <div className="public-banner">{t('pub.banner')}</div>}

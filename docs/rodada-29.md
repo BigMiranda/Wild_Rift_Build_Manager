@@ -342,3 +342,27 @@ agora fica guardada junto da build (ou guia) a que pertence.
 - dá o resumo sobre as 2 partidas e o Δ pareado de cada uma;
 - fica na lista da build com o resumo, e a tela de cada partida a mostra;
 - uma partida que não é do usuário com o campeão é recusada.
+
+## Parte 7 — Mais simples de usar ✅
+
+**O inventário e a proposta:** `docs/proposta-simplificar.md`.
+- **O inventário:** 6 menus e 34 sub-abas, os painéis dentro delas e os caminhos repetidos. As partidas reais estão em
+  dois lugares; comparar, em três; buscar builds, em três.
+- **A proposta:** 24 sub-abas em vez de 34, por agrupamento, sem tirar nada do app. Partidas reúne tudo das partidas
+  reais e o Draft ao vivo, e os endereços antigos continuam abrindo.
+- **Espera o usuário:** a proposta está em `docs/prompts/pendencias-usuario.md`, na seção nova "Decisões de interface".
+  Pode ser aprovada item por item.
+
+**Aplicado agora, por ser seguro:**
+- **Voltar (`navigateFrom` em `router.js`, `components/BackBar.jsx`):** um link que cruza de tela guarda de onde veio.
+  Na barra das sub-abas aparece "← voltar: partida 10" (ou "a calibração", "a aplicação", "Draft e partida"), até o
+  usuário voltar ou fechar com ×. Fica guardado só na sessão do navegador.
+- **Os links "abrir em…":**
+  - os quatro botões da partida (Arena duelo, Arena 5 × 5, partida simulada, planejador) passam a guardar a volta;
+  - a calibração ganha "abrir a partida" em cada luta e em cada partida deixada de fora;
+  - a lista de uma aplicação (Parte 6) abre cada partida;
+  - "abrir a tela" das partidas reais, em Draft e partida.
+- **A tela da partida no menu principal:** já estava, em Partidas › Lista / Partida, desde a Parte 1.
+
+**Conferido na tela:** na partida 10, "Arena: duelo de rota" abre a Arena com "← voltar: partida 10" na barra. O
+clique volta à partida e a barra some. Nenhum erro no console.
