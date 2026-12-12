@@ -163,6 +163,7 @@ export default function CalibrationPanel() {
           </p>
           <p className={`small ${r.acompanha ? 'good' : 'notice'}`}>{t(r.acompanha ? 'calib.follows' : 'calib.notYet')}</p>
           <p className="muted small">{t('calib.caveat')}</p>
+          {r.medida_cura && <p className="muted small">{t(r.medida_cura === 'dada' ? 'calib.careGiven' : 'calib.careReceived')}</p>}
           <table className="data small calib-table">
             <thead><tr><th className="l">{t('calib.measure')}</th><th>{t('calib.pairs')}</th><th title={t('calib.rhoHelp')}>Spearman</th>
               <th title={t('calib.errHelp')}>{t('calib.err')}</th><th className="l" title={t('calib.biasHelp')}>{t('calib.byClass')}</th></tr></thead>

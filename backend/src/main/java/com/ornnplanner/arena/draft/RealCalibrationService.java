@@ -67,6 +67,7 @@ public class RealCalibrationService {
     /** Rodada 25: the split, the ruler's bootstrap and the criteria (calibracao_real_<patch>.yml). */
     private final Map<String, Object> settings;
     private final Set<Long> testMatches = new LinkedHashSet<>();
+    private final String careMeasure;
     private final Map<Long, ImportedMatchService.Job> jobs = new ConcurrentHashMap<>();
     private final AtomicLong ids = new AtomicLong();
     private final ExecutorService runner = Executors.newSingleThreadExecutor(r -> {
@@ -93,6 +94,7 @@ public class RealCalibrationService {
             }
         }
         this.settings = s;
+        this.careMeasure = careMeasureOf();
         Object test = ((Map<String, Object>) s.getOrDefault("divisao", Map.of())).get("teste");
         if (test instanceof List) {
             for (Object id : (List<Object>) test) {
@@ -131,6 +133,11 @@ public class RealCalibrationService {
         public Double xp;
         /** dano / sofrido / cura, from the Dados screen. */
         public Map<String, Double> real = new LinkedHashMap<>();
+        /**
+         * Rodada 25, part 1: the parts of "Total de cura e Escudo" from its tooltip (Autocura, Cura em aliados, Escudo
+         * em si, Escudos em aliados; empty when the tooltip was not read).
+         */
+        public Map<String, Double> realCare = new LinkedHashMap<>();
     }
 
     /** A real match ready to fight, or why it is left out. */
@@ -154,6 +161,22 @@ public class RealCalibrationService {
     }
 
     // ------------------------------------------------------------------ the matches
+
+    /** Rodada 25, part 1: the Arena's parts of healing and shields, credited to who gave them. */
+    static final List<String> CARE_PARTS = List.of("cura_propria", "cura_aliados", "escudo_proprio", "escudo_aliados",
+            "escudo_dado_proprio", "escudo_dado_aliados");
+    /** The parts that make the game's "Total de cura e Escudo" (its tooltip: self heal, ally heal, own and ally shields). */
+    static final List<String> GIVEN = List.of("cura_propria", "cura_aliados", "escudo_proprio", "escudo_aliados");
+
+    /**
+     * What the simulated "cura" is: "dada" (the game's: what the player gave, to itself and to allies; the default since
+     * Rodada 25) or "recebida" (Rodada 24's: what reached the player, from anyone).
+     */
+    @SuppressWarnings("unchecked")
+    private String careMeasureOf() {
+        Object v = ((Map<String, Object>) settings.getOrDefault("medidas", Map.of())).get("cura");
+        return "recebida".equals(v) ? "recebida" : "dada";
+    }
 
     /** Every confirmed match, ready or with the reason it is left out. */
     public List<Ready> matches() {
@@ -223,6 +246,15 @@ public class RealCalibrationService {
             Object exp = ((Map<String, Object>) ((Map<String, Object>) measures.getOrDefault("exp", Map.of())).getOrDefault("EXP total", Map.of())).get("valor");
             exps.add(exp instanceof Number ? ((Number) exp).doubleValue() : null);
             p.xp = exp instanceof Number ? ((Number) exp).doubleValue() : null;
+            Map<String, Object> tips = (Map<String, Object>) ((Map<String, Object>) measures.getOrDefault("dicas", Map.of())).getOrDefault("geral", Map.of());
+            Object care = ((Map<String, Object>) tips.getOrDefault("Total de cura e Escudo", Map.of())).get("valores");
+            if (care instanceof Map) {
+                for (Map.Entry<String, Object> e : ((Map<String, Object>) care).entrySet()) {
+                    if (e.getValue() instanceof Number) {
+                        p.realCare.put(e.getKey(), ((Number) e.getValue()).doubleValue());
+                    }
+                }
+            }
             Object gold = ((Map<String, Object>) general.getOrDefault("Total de ouro", Map.of())).get("valor");
             p.gold = gold instanceof Number ? ((Number) gold).doubleValue() : null;
             if (exp instanceof Number) {
@@ -394,7 +426,17 @@ public class RealCalibrationService {
                 Map<String, Double> m = out.measures.computeIfAbsent(p.key, k -> new LinkedHashMap<>());
                 m.merge("dano", row.measures.getOrDefault("dano_causado", 0.0) / seeds, Double::sum);
                 m.merge("sofrido", row.measures.getOrDefault("dano_recebido", 0.0) / seeds, Double::sum);
-                m.merge("cura", (row.measures.getOrDefault("curas", 0.0) + row.measures.getOrDefault("escudos", 0.0)) / seeds, Double::sum);
+                double received = row.measures.getOrDefault("curas", 0.0) + row.measures.getOrDefault("escudos", 0.0);
+                double given = 0;
+                for (String k : CARE_PARTS) {
+                    double v = row.measures.getOrDefault(k, 0.0);
+                    m.merge(k, v / seeds, Double::sum);
+                    if (GIVEN.contains(k)) {
+                        given += v;
+                    }
+                }
+                m.merge("cura_recebida", received / seeds, Double::sum);
+                m.merge("cura", ("recebida".equals(careMeasure) ? received : given) / seeds, Double::sum);
                 m.merge("vivo", (row.survived ? 1.0 : 0.0) / seeds, Double::sum);
                 if (row.team == 0 && !adv) {
                     out.advantage += row.advantage / seeds;
@@ -576,6 +618,12 @@ public class RealCalibrationService {
                             }
                         }
                         pr.put("parcelas", cmp);
+                        Map<String, Object> careParts = new LinkedHashMap<>();
+                        for (String k : CARE_PARTS) {
+                            careParts.put(k, Math.round(f.measures.getOrDefault(p.key, Map.of()).getOrDefault(k, 0.0)));
+                        }
+                        careParts.put("cura_recebida", Math.round(f.measures.getOrDefault(p.key, Map.of()).getOrDefault("cura_recebida", 0.0)));
+                        pr.put("cura_partes", Map.of("simulado", careParts, "real", p.realCare));
                         pr.put("vivo", RealCalibrationModel.round(f.measures.getOrDefault(p.key, Map.of()).getOrDefault("vivo", 0.0), 2));
                         players.add(pr);
                     }
@@ -591,6 +639,7 @@ public class RealCalibrationService {
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("criado_em", LocalDateTime.now().truncatedTo(ChronoUnit.SECONDS).toString());
         out.put("conjunto", set);
+        out.put("medida_cura", careMeasure);
         out.put("sementes", seeds);
         out.put("partidas", rows.size());
         out.put("vencedor_acerto", rows.isEmpty() ? null : RealCalibrationModel.round((double) hits / rows.size(), 3));

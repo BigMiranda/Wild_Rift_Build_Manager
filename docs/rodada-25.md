@@ -66,3 +66,38 @@ no dano (os mesmos da Rodada 24).
 5. **Juntos ou dentro do time dá quase o mesmo** (0,42 e 0,42 no dano); na cura, dentro do time é mais baixo (0,26).
 6. **O critério novo, hoje, diria "não acompanha" por dois motivos:** o dano abaixo de 0,5 e abaixo da melhor linha de
    base (o ouro).
+
+## Parte 1 — O que o jogo conta em "Cura e escudo", e o que a Arena conta ✅
+
+**A Arena (até aqui):** `curas = healed` e `escudos = shieldAbsorbed` de quem **recebeu**: a cura efetiva que chegou ao
+jogador (sem o excesso; roubo de vida, regeneração, itens e as curas de aliados, todas juntas) e o dano que os escudos
+sobre ele absorveram, de quem quer que os tenha dado. O Escudo da Lulu num atirador contava para o atirador.
+
+**O jogo:** a dica de "Total de cura e Escudo" (Rodada 23, `medidas.dicas`) divide o total em **Autocura, Cura em
+aliados, Escudo em si e Escudos em aliados**, e a soma bate com o total. Então o jogo credita **quem deu**, e a cura
+própria entra. Nos 75 times do ajuste com a dica lida, o total se divide em autocura 41%, escudo em si 36%, escudos
+em aliados 12% e cura em aliados 11%. Atiradores e Assassinos, sem cura em aliados, têm autocura alta (1.243 e 4.601
+por jogador): o roubo de vida e a regeneração da partida inteira contam.
+
+**A Arena agora** (`FighterStats.care`, descritivo, fora da impressão dos testes de ouro; as medidas `cura_propria`,
+`cura_aliados`, `escudo_proprio`, `escudo_aliados`, `escudo_dado_proprio`, `escudo_dado_aliados`): cada cura e cada
+escudo absorvido ficam com quem deu (pela fonte), separados entre si mesmo e aliados; o escudo dado (absorvido ou não)
+fica à parte. `curas` e `escudos` continuam como eram (outras telas os usam). Os testes de ouro não mudaram.
+
+**A calibração** compara agora a "cura" do jogo: autocura + cura em aliados + escudo em si + escudos em aliados
+(absorvidos), de quem deu (`medidas.cura: dada` no seed; `recebida` volta à da Rodada 24). Cada luta guarda também as
+partes simuladas e as da dica (`cura_partes`).
+
+| ajuste | cura e escudo, Spearman | erro médio | Controladores | Tanques |
+|---|---|---|---|---|
+| recebida (Rodada 24) | 0,31 [0,22 a 0,40] | 14,7 | −20,7 | +11,6 |
+| dada (a do jogo) | 0,35 [0,26 a 0,44] | 14,2 | −18,4 | +11,2 |
+
+**Do −19 dos Controladores, só ~2 pontos eram a medida.** O resto aparece nas partes: por jogador, os Controladores
+dão no jogo 4.521 de cura e 4.537 de escudo em aliados (partida inteira); na luta da Arena, 36 e 6. Os efeitos em
+aliados quase não existem nas fichas (Parte 2). Spearman da parcela de cada parte no time: cura em aliados 0,68 e
+escudo em si 0,64 (quem tem, tem), autocura 0,21 e escudos em aliados 0,21.
+
+**O que os dados não decidem:** se o escudo entra pelo valor dado ou pelo absorvido (as duas medidas da Arena ficam
+quase zero em aliados hoje) e se a cura em quem está de Vida cheia conta. Ficou um teste curto em
+`docs/prompts/pendencias-usuario.md`. Até lá: escudo absorvido, cura sem o excesso.

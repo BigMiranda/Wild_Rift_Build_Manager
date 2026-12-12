@@ -1318,6 +1318,13 @@ public class Arena {
             m.put("controle", u.r.events.getOrDefault("controle_causado", 0.0));
             m.put("curas", u.r.healed);
             m.put("escudos", u.r.shieldAbsorbed);
+            // Rodada 25: what it gave, by who got it (the game's "Cura e escudo" counts the giver)
+            m.put("cura_propria", u.r.care.healSelf);
+            m.put("cura_aliados", u.r.care.healAllies);
+            m.put("escudo_proprio", u.r.care.shieldSelf);
+            m.put("escudo_aliados", u.r.care.shieldAllies);
+            m.put("escudo_dado_proprio", u.r.care.shieldGivenSelf);
+            m.put("escudo_dado_aliados", u.r.care.shieldGivenAllies);
             m.put("ouro", u.gold);
             m.put("xp", u.xp);
             m.put("distancia", u.bTicks == 0 ? 0 : u.bDistance / u.bTicks);
@@ -5529,7 +5536,7 @@ public class Arena {
             double sh = sum(pool);
             if (sh > 0 && left > 0) {
                 double absorbed = Math.min(sh, left);
-                consume(pool, absorbed, false);
+                consume(t, pool, absorbed, false);
                 t.r.shieldAbsorbed += absorbed;
                 left -= absorbed;
             }
@@ -5643,7 +5650,7 @@ public class Arena {
                 double amount = t.shieldLeft() * cut;
                 if (amount > 0) {
                     for (Map<String, Double> pool : List.of(t.shield, t.shieldMagic, t.shieldPhysical)) {
-                        consume(pool, sum(pool) * cut, true);
+                        consume(t, pool, sum(pool) * cut, true);
                     }
                     led(key(a, e.item)).shieldCut += amount;
                 }
@@ -5706,6 +5713,14 @@ public class Arena {
             double sh = total > 0 ? e.getValue() / total : 0;
             led(e.getKey()).healed += effective * sh;
             led(e.getKey()).healLost += cut * sh;
+            U g = giverOf(e.getKey());
+            if (g != null) {
+                if (selfOf(g, s)) {
+                    g.r.care.healSelf += effective * sh;
+                } else {
+                    g.r.care.healAllies += effective * sh;
+                }
+            }
             ArenaModel.Use use = recordFrames ? useOfKey(e.getKey()) : null;
             if (use != null) {
                 use.heal += amount * (1 - gw) * sh;   // what it tried to heal: a full ally still shows the heal
@@ -5787,6 +5802,14 @@ public class Arena {
         }
         Map<String, Double> pool = "magico".equals(type) ? s.shieldMagic : "fisico".equals(type) ? s.shieldPhysical : s.shield;
         pool.merge(source, amount * (1 - cut), Double::sum);
+        U g = giverOf(source);
+        if (g != null) {
+            if (selfOf(g, s)) {
+                g.r.care.shieldGivenSelf += amount * (1 - cut);
+            } else {
+                g.r.care.shieldGivenAllies += amount * (1 - cut);
+            }
+        }
         s.shieldUntil.put(source, Math.max(until, s.shieldUntil.getOrDefault(source, -1.0)));
     }
 
@@ -5800,7 +5823,7 @@ public class Arena {
         return 1;
     }
 
-    private void consume(Map<String, Double> pool, double amount, boolean lost) {
+    private void consume(U holder, Map<String, Double> pool, double amount, boolean lost) {
         double total = sum(pool);
         if (total <= 0) {
             return;
@@ -5812,8 +5835,36 @@ public class Arena {
                 led(e.getKey()).shieldLost += part;
             } else {
                 led(e.getKey()).shieldAbsorbed += part;
+                U g = giverOf(e.getKey());
+                if (g != null) {
+                    if (selfOf(g, holder)) {
+                        g.r.care.shieldSelf += part;
+                    } else {
+                        g.r.care.shieldAllies += part;
+                    }
+                }
             }
         }
+    }
+
+    /** Rodada 25: the fighter a source key belongs to (null = none: a ragdoll's pulse, a camp, a key without a fighter). */
+    private U giverOf(String key) {
+        int bar = key == null ? -1 : key.indexOf('|');
+        if (bar <= 0) {
+            return null;
+        }
+        for (int i = 0; i < bar; i++) {
+            if (!Character.isDigit(key.charAt(i))) {
+                return null;
+            }
+        }
+        int idx = Integer.parseInt(key.substring(0, bar));
+        return idx < units.size() ? units.get(idx) : null;
+    }
+
+    /** Whether a heal or shield from `giver` on `target` is on itself (its own pets count as itself). */
+    private static boolean selfOf(U giver, U target) {
+        return giver == target || target.owner == giver;
     }
 
     // ------------------------------------------------------------------ planner effects: triggers

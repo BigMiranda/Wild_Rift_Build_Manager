@@ -610,6 +610,11 @@ public final class ArenaModel {
         public double healLost;
         /** Healing that found the health already full: what it could still have taken. */
         public double healOver;
+        /**
+         * Rodada 25: the healing and shields it gave, by who got them (the game's "Cura e escudo" counts the giver;
+         * {@link #healed} and {@link #shieldAbsorbed} above count the one who got them). Descriptive: no fight reads it.
+         */
+        public Care care = new Care();
         public Double deathTime;
         /**
          * Seconds out of the fight in Guardian Angel's stasis (null = it never revived): the readings of how long it
@@ -620,6 +625,21 @@ public final class ArenaModel {
         /** Rodada 15: its health at each whole second (only when its input asks, {@code Arena.Input.healthTrail}). */
         @JsonInclude(JsonInclude.Include.NON_NULL)
         public List<Double> healthTrail;
+
+        /** Rodada 25: healing and shields credited to who gave them (effective healing, no overheal). */
+        public static class Care {
+            /** Healing on itself (life steal, regeneration, its own abilities and items). */
+            public double healSelf;
+            /** Healing that reached an ally. */
+            public double healAllies;
+            /** Damage its own shields absorbed on itself. */
+            public double shieldSelf;
+            /** Damage its shields absorbed on allies. */
+            public double shieldAllies;
+            /** Shield it put on itself / on allies (the value given, absorbed or not). */
+            public double shieldGivenSelf;
+            public double shieldGivenAllies;
+        }
         /** Where it ended the fight. */
         public double endX;
         public double endY;
