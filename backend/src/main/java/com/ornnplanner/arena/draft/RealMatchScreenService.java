@@ -54,7 +54,8 @@ public class RealMatchScreenService {
             new Table("partida_importada_jogador", "partida_id", "jogadores", false, "medidas"),
             new Table("partida_anotacao", "partida_id", "anotacao_registro", true, "dados"),
             new Table("partida_detalhe_usuario", "partida_id", "detalhes", false, "caminho"),
-            new Table("partida_simulacao", "partida_id", "simulacoes_salvas", false, "pedido", "parcial", "resultado"));
+            new Table("partida_simulacao", "partida_id", "simulacoes_salvas", false, "pedido", "parcial", "resultado"),
+            new Table("partida_proposta", "partida_id", "propostas_salvas", false, "pedido", "parcial", "resultado"));
 
     private final JdbcTemplate jdbc;
     private final ImportedMatchService matches;
@@ -103,6 +104,7 @@ public class RealMatchScreenService {
             x.put("duracao", durations.get(id));
             x.put("detalhes", count("partida_detalhe_usuario", id));
             x.put("simulacoes", count("partida_simulacao", id));
+            x.put("propostas", count("partida_proposta", id));
             out.add(x);
         }
         return out;

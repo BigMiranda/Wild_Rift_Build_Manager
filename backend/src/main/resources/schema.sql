@@ -610,6 +610,23 @@ CREATE TABLE IF NOT EXISTS partida_simulacao (
     atualizado_em TEXT
 );
 
+-- Rodada 29, part 5: the proposals of build changes for one player of a real match (ProposalService): the request with
+-- its candidates, the runs per candidate and seed as they finish, the ranked result. The user's own; never exported.
+CREATE TABLE IF NOT EXISTS partida_proposta (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    partida_id  INTEGER NOT NULL,
+    jogador     TEXT NOT NULL,
+    pedido      TEXT NOT NULL,                    -- JSON: {jogador, modo, sementes, minutos, maximo, candidatas: [...]}
+    estado      TEXT NOT NULL,                    -- rodando | pronta | cancelada | erro
+    feitas      INTEGER NOT NULL DEFAULT 0,
+    total       INTEGER NOT NULL DEFAULT 0,
+    parcial     TEXT,                             -- JSON: candidate -> seed -> measures
+    resultado   TEXT,                             -- JSON
+    erro        TEXT,
+    criado_em   TEXT NOT NULL,
+    atualizado_em TEXT
+);
+
 -- Impacto do patch (Admin › Patches › Impacto, PatchImpactService): one row per run, with its prediction and the meta of
 -- that day (to check against the next meta). Never exported.
 CREATE TABLE IF NOT EXISTS impacto_patch (

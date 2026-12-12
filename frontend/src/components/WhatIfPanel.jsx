@@ -5,12 +5,12 @@ import { useTask } from '../tasks.js';
 import { ChampionAvatar } from './ChampionAvatar.jsx';
 
 const MODES = ['time', 'duelo', 'partida'];
-const num = (v, d = 0) => (v == null ? '—' : Number(v).toLocaleString('pt-BR', { maximumFractionDigits: d }));
+export const num = (v, d = 0) => (v == null ? '—' : Number(v).toLocaleString('pt-BR', { maximumFractionDigits: d }));
 const PCT = (k) => k.includes('parcela_') || k.endsWith('.vida') || k.endsWith('.vitoria');
-const fmt = (k, v) => (v == null ? '—' : PCT(k) ? `${num(100 * v, 1)}%` : Math.abs(v) < 10 ? num(v, 2) : num(v));
-const fmtIc = (k, s) => (s?.ic ? `[${fmt(k, s.ic[0])}; ${fmt(k, s.ic[1])}]` : '');
+export const fmt = (k, v) => (v == null ? '—' : PCT(k) ? `${num(100 * v, 1)}%` : Math.abs(v) < 10 ? num(v, 2) : num(v));
+export const fmtIc = (k, s) => (s?.ic ? `[${fmt(k, s.ic[0])}; ${fmt(k, s.ic[1])}]` : '');
 /** The calibration's measure behind a key ("a1.parcela_dano" -> dano); null = no calibration. */
-const calibrated = (k) => {
+export const calibrated = (k) => {
   const m = k.split('.')[1] ?? '';
   if (m === 'vitoria') return 'vitoria';
   const base = m.replace('parcela_', '');

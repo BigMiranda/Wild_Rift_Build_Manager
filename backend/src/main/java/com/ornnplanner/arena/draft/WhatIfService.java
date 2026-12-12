@@ -572,6 +572,17 @@ public class WhatIfService {
         return out;
     }
 
+    /** The real builds' run of a seed, cached like the jobs' (the proposals of part 5 share it). */
+    Map<String, Double> base(RealCalibrationService.Ready r, Request q, int seed) {
+        String key = baseKey(r, q, seed);
+        Map<String, Double> m = baseCache.get(key);
+        if (m == null) {
+            m = simulate(r, q, seed);
+            baseCache.putIfAbsent(key, m);
+        }
+        return m;
+    }
+
     private static void check(Request q) {
         if (q.sementes < 1 || q.sementes > 40) {
             throw new IllegalArgumentException("Sementes: de 1 a 40.");

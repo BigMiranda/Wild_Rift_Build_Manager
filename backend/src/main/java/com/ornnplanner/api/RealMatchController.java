@@ -1,5 +1,6 @@
 package com.ornnplanner.api;
 
+import com.ornnplanner.arena.draft.ProposalService;
 import com.ornnplanner.arena.draft.RealMatchOpenService;
 import com.ornnplanner.arena.draft.RealMatchScreenService;
 import com.ornnplanner.arena.draft.UserPathService;
@@ -34,12 +35,15 @@ public class RealMatchController {
     private final UserPathService paths;
     private final RealMatchOpenService open;
     private final WhatIfService whatIf;
+    private final ProposalService proposals;
 
-    public RealMatchController(RealMatchScreenService screen, UserPathService paths, RealMatchOpenService open, WhatIfService whatIf) {
+    public RealMatchController(RealMatchScreenService screen, UserPathService paths, RealMatchOpenService open, WhatIfService whatIf,
+                               ProposalService proposals) {
         this.screen = screen;
         this.paths = paths;
         this.open = open;
         this.whatIf = whatIf;
+        this.proposals = proposals;
     }
 
     private static ResponseStatusException bad(Exception e) {
@@ -111,6 +115,56 @@ public class RealMatchController {
         } catch (IllegalArgumentException | java.io.IOException e) {
             throw bad(e);
         }
+    }
+
+    // ------------------------------------------------------------------ part 5: proposals
+
+    /** A player's candidates and what fighting them costs. */
+    @PostMapping("/{id}/propostas/estimativa")
+    public Map<String, Object> proposalEstimate(@PathVariable long id, @RequestBody ProposalService.Request q) {
+        try {
+            return proposals.estimate(id, q);
+        } catch (IllegalArgumentException e) {
+            throw bad(e);
+        }
+    }
+
+    @PostMapping("/{id}/propostas")
+    public Map<String, Object> proposalStart(@PathVariable long id, @RequestBody ProposalService.Request q) {
+        try {
+            return proposals.start(id, q);
+        } catch (IllegalArgumentException | java.io.IOException e) {
+            throw bad(e);
+        }
+    }
+
+    @GetMapping("/{id}/propostas")
+    public List<Map<String, Object>> proposalList(@PathVariable long id) {
+        return proposals.list(id);
+    }
+
+    @GetMapping("/propostas/{pid}")
+    public Map<String, Object> proposalGet(@PathVariable long pid) {
+        try {
+            return proposals.row(pid);
+        } catch (org.springframework.dao.EmptyResultDataAccessException e) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Proposta " + pid + " não existe.");
+        }
+    }
+
+    @PostMapping("/propostas/{pid}/cancelar")
+    public Map<String, Object> proposalCancel(@PathVariable long pid) {
+        return proposals.cancel(pid);
+    }
+
+    @PostMapping("/propostas/{pid}/retomar")
+    public Map<String, Object> proposalResume(@PathVariable long pid) {
+        return proposals.resume(pid);
+    }
+
+    @DeleteMapping("/propostas/{pid}")
+    public void proposalDelete(@PathVariable long pid) {
+        proposals.delete(pid);
     }
 
     @GetMapping

@@ -2156,3 +2156,8 @@ tr.rm-opp td { background: rgba(192, 80, 74, .12); }
 .wi-result { margin-top: 10px; }
 td.wi-up { background: rgba(111, 212, 134, .12); }
 td.wi-down { background: rgba(224, 96, 96, .12); }
+
+/* Rodada 29, part 5: proposals */
+.pr-list { padding-left: 1.4em; }
+.pr-card { margin: 0.5em 0; padding: 0.4em 0.6em; border-left: 3px solid var(--accent, #6aa0ff); background: var(--panel-2, rgba(127, 127, 127, 0.06)); }
+.pr-card .link { padding-left: 0; }

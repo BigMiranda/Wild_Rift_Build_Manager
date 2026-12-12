@@ -19,7 +19,7 @@ import java.util.List;
 public class SchemaManager {
 
     private static final Logger log = LoggerFactory.getLogger(SchemaManager.class);
-    static final int VERSION = 43;
+    static final int VERSION = 44;
 
     private final JdbcTemplate jdbc;
     private final DataSource dataSource;
@@ -218,6 +218,8 @@ public class SchemaManager {
         // created by schema.sql
         // v43 (Rodada 29, part 4): partida_simulacao (the "e se" simulations of a real match: request, per-seed runs,
         // result, state to resume) is a new table, created by schema.sql: nothing to migrate.
+        // v44 (Rodada 29, part 5): partida_proposta (the proposals of build changes for a real match's player) is a new
+        // table, created by schema.sql.
         if (version < VERSION) {
             jdbc.execute("PRAGMA user_version = " + VERSION);
         }

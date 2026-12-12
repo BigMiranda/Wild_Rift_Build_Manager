@@ -232,3 +232,67 @@ A vida restante pediu uma medida nova na Arena: `vida_final` e `vida_max` nas li
 - Uma variante igual à build real dá Δ zero em todas as medidas, com as mesmas sementes.
 - 2 jogadores mudados dão 3 simulações por semente (total 8 com as reais em 2 sementes) e os cenários juntos / a1 sozinho / i2 sozinho. A segunda estimativa só conta as variantes.
 - Só a variante de ordem vira caminho; uma ordem com outros itens é recusada.
+
+## Parte 5 — Propostas de mudança de build ✅
+
+Uma aba nova na tela da partida, **Propostas**: para o meu jogador (e, escolhendo na lista, para qualquer outro), as
+alternativas perto da build real, cada uma lutada contra a build real nas mesmas sementes.
+
+**As candidatas (`ProposalService.candidates`), todas no contexto da partida** (os inimigos reais, os itens que o
+jogador tem):
+- **um item:** cada item acabado trocado pelo que a progressão natural (Rodada 19) compra em seguida tendo os outros,
+  contra estes inimigos. A progressão já lê a Descoberta (os kits padrão, ranqueados e nichos), as builds salvas, a meta
+  e as guias. Só entram itens do conjunto da calculadora (acabados, aprimorados, sem bota). Um item novo já proposto
+  para outro espaço cede a vez ao seguinte daquele espaço, para a lista não repetir o mesmo item em todo lugar;
+- **bota:** as outras botas, do mesmo jeito;
+- **dois últimos itens:** trocados por um par, como no caso do Ornn da Rodada 22 (o primeiro pela progressão depois dos
+  outros, o segundo depois do primeiro; até 3 primeiros × 2 segundos, ordenados pela probabilidade do par);
+- **ordem dos dois últimos:** a mesma build, com os dois últimos na outra ordem;
+- **runa essencial e secundária:** as que os kits da Descoberta e as builds salvas do campeão mais usam. A secundária
+  nunca vem da árvore primária da página.
+- **Rodada 28:** ainda não rodou, então não há respostas dela para aplicar.
+
+Por tipo, no máximo: 3 pares, 2 botas, 4 itens, 1 ordem, 2 essenciais, 2 secundárias. O limite do pedido ("Candidatas",
+padrão 14) as toma um tipo por vez, então um limite pequeno ainda tem todos os tipos.
+
+**O propósito (Rodada 22).** Cada candidata que muda itens tem a coerência com o propósito do campeão. Fora do propósito,
+ela só aparece como **ciência**, e só se vencer a melhor coerente pela margem `margem_ciencia` (5 pontos do critério,
+em pontos percentuais). Runas e ordem não mudam os itens, então o propósito não as julga.
+
+**Como luta.** Cada candidata é a variante da Parte 4 (`WhatIfService.variant`) só no jogador escolhido:
+- **modos:** as lutas de 5 × 5 da calibração (padrão) ou o duelo de rota nos minutos escolhidos;
+- **sementes:** 3 por padrão, as mesmas da build real. A build real usa o mesmo cache da Parte 4 (`WhatIfService.base`),
+  então uma partida já simulada não luta a real de novo;
+- **critério:** o Δ pareado da vida que sobra do lado (no duelo, a do jogador); o Δ de vitória desempata;
+- **motivo medido:** toda medida do jogador ou do lado cujo intervalo do Δ (95%, pelas sementes) não contém o zero. O ⚠
+  da calibração (Parte 4) aparece também aqui.
+
+**A tela:**
+- "Ver candidatas e custo": a tabela das candidatas (tipo, mudança, propósito, origem) e o custo;
+- "Lutar as propostas": um trabalho como os outros (o sino, cancelar, retomar);
+- **o resultado:** as 3 melhores coerentes, com o Δ, o intervalo e o motivo; a ciência à parte, com a margem; "todas as
+  candidatas lutadas" numa tabela;
+- **"Aplicar como variante (e se)":** leva a troca para a aba Simular, com os itens e a ordem já preenchidos.
+
+**Onde fica:**
+- a tabela `partida_proposta` (esquema v44): jogador, pedido com as candidatas, estado, feitas/total, parcial,
+  resultado, erro;
+- fica no `PublicExporter.DROPPED`, entra no inventário da tela (`propostas_salvas`) e a lista conta `propostas`;
+- as rotas: `/api/partidas-reais/{id}/propostas` (`estimativa`, `POST`, `GET`) e `/api/partidas-reais/propostas/{pid}`
+  (`cancelar`, `retomar`, `DELETE`).
+
+**Medido na cópia do banco, partida 10 (o Ornn do usuário):**
+- 14 candidatas: 3 pares no lugar de Máscara Abissal e Colete Espinhoso, Botas Galvanizadas de Aço e Passos de
+  Mercúrio no lugar da Mobilização Blindada, 4 itens, a ordem, Aperto dos Mortos-Vivos e Ímpeto Gradual no lugar do
+  Suserano do Gelo, 2 secundárias. Todas as de itens ficaram coerentes (coerência de 84 a 92);
+- 45 simulações (14 × 3 e as 3 da real) em cerca de 1 min;
+- as 3 melhores: Virtude Radiante e Manto da Meia-noite no lugar dos dois últimos (+9,8 pp de vida do lado), Armadura
+  de Espinhos no lugar do Colete Espinhoso (+7,2 pp) e Manto da Meia-noite e Armadura de Espinhos nos dois últimos
+  (+6,1 pp). **Com 3 sementes, nenhum intervalo excluiu o zero:** o motivo diz "nenhuma medida mudou além do ruído".
+  Para separar as candidatas, é preciso mais sementes (o custo cresce em linha).
+
+**Teste (`ProposalTest`), no Ornn do `UserPathTest`** (Coração de Aço, Égide de Fogo Solar, Botas Galvanizadas de Aço):
+- as candidatas incluem os dois últimos (trocando os dois e mantendo a bota), a bota (só a bota muda) e a ordem;
+- o trabalho no duelo, com 3 candidatas e 2 sementes, faz 8 simulações. Ele devolve até 3 melhores, todas com Δ pareado
+  em 2 sementes, intervalo e motivo; nenhuma fora do propósito entre as melhores;
+- a proposta fica guardada com a partida (a tela a lê em `propostas_salvas`).
