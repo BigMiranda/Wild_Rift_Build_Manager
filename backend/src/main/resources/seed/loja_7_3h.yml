@@ -27,7 +27,7 @@
 #   fonte_7_3h  'nota de patch': números mudados pelas notas do 7.3h, sem print
 #   evolucao    item em que este se transforma sozinho (missão / carga de mana), com seus status
 #   exclusivo   grupos dos quais só se pode ter 1 item no inventário (regra do jogo: % de penetração, Lâmina Arcana,
-#               Lágrima da Deusa, Salva-Vidas, item de suporte); botas ficam fora dos grupos de penetração
+#               Lágrima da Deusa, Salva-Vidas, item de suporte, Imolar); botas ficam fora dos grupos de penetração
 #   efeitos     modelagem numérica das passivas que mexem em status (o resto das passivas é só texto):
 #                 {passiva, tipo, ratio, ref, escopo: total|bonus|base, condicional}  -> ratio x status 'ref'
 #                 {passiva, tipo, valor, valor_nv15, condicional}                     -> valor fixo (interpolado nv1..15)
@@ -385,6 +385,9 @@ itens:
     receita:
     - Brasa de Bami
     - Capa Negatron
+    # regra do jogo, conferida pelo usuário em 10/12/2026 (item 9b da fila)
+    exclusivo:
+    - Imolar
   Presságio de Randuin:
     custo: 2800
     secao: aprimorado
@@ -575,6 +578,9 @@ itens:
     receita:
     - Brasa de Bami
     - Cota de Malha
+    # regra do jogo, conferida pelo usuário em 10/12/2026 (item 9b da fila)
+    exclusivo:
+    - Imolar
   Véu da Banshee:
     custo: 3000
     secao: aprimorado

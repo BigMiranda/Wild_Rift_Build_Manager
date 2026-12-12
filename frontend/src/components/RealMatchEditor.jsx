@@ -18,6 +18,18 @@ const DOUBT = { itens: 0.55, runas: 0.5, feiticos: 0.5 };
 /** '2026-11-30T23:51' -> '30/11/2026 23:51'. */
 export const when = (d) => (d ? `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)} ${d.slice(11, 16)}` : null);
 
+/**
+ * The shop's exclusive groups a player's items break: [{group, items}]. The reader never refuses what it read; the
+ * screen only marks it (a misread icon, or the game's rule as the app knows it).
+ */
+export function exclusiveClashes(names, groups) {
+  const by = {};
+  for (const n of new Set((names ?? []).filter(Boolean))) {
+    for (const g of groups?.[n] ?? []) (by[g] ??= []).push(n);
+  }
+  return Object.entries(by).filter(([, items]) => items.length > 1).map(([group, items]) => ({ group, items }));
+}
+
 // the catalogs the screen picks from, loaded once per page
 let catalogs = null;
 export function loadCatalogs() {
@@ -32,6 +44,7 @@ export function loadCatalogs() {
         itens: names,   // the slots' kind names (itens / runas / feiticos)
         itemId: Object.fromEntries(items.map((i) => [i.name, i.id])),
         boots: new Set(items.filter((i) => (i.category ?? '').includes('Botas')).map((i) => i.name)),
+        groups: Object.fromEntries(items.filter((i) => i.exclusiveGroups?.length).map((i) => [i.name, i.exclusiveGroups])),
         runas: [...new Set([...(runes.keystones ?? []), ...(runes.runes ?? [])].map((r) => r.name))].sort(),
         feiticos: (runes.spells ?? []).map((s) => s.name).sort(),
       };
@@ -408,6 +421,7 @@ export default function RealMatchEditor({ id, onClose, onSaved, games = [] }) {
     const kills = p.x.dano_causado?.['Abates de Campeões']?.valor;
     const part = p.x.geral?.['Participação em confrontos de equipe']?.pct;
     const open = edit?.k === k ? edit : null;
+    const clashes = exclusiveClashes(slotsOf(k, 'itens').map((s) => s.name), cat?.groups);
     return (
       <div key={k} className={`real-player${k === me ? ' me' : ''}${open ? ' editing' : ''}`}>
         <div className="real-player-row">
@@ -428,6 +442,11 @@ export default function RealMatchEditor({ id, onClose, onSaved, games = [] }) {
               <button type="button" className={`real-build-btn${build ? ' on' : ''}`} title={t('real.sb.buildHelp')} onClick={() => toggle(k, 'build')}>
                 {build ? t(`real.sb.case.${build.caso}`) : t('real.sb.buildChanged')}
               </button>
+              {clashes.length > 0 && (
+                <span className="real-clash" title={clashes.map((c) => t('rule.exclusive', { group: c.group, items: c.items.join(', ') })).join('\n')}>
+                  ⚠ {t('real.sb.clash')}
+                </span>
+              )}
             </div>
             {build?.itens?.length > 0 && (
               <div className="real-true-build small"><span className="muted">{t('real.sb.realBuild')}</span>

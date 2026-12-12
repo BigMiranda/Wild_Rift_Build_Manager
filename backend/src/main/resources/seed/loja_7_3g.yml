@@ -383,6 +383,9 @@ itens:
     receita:
     - Brasa de Bami
     - Capa Negatron
+    # regra do jogo, conferida pelo usuário em 10/12/2026 (item 9b da fila)
+    exclusivo:
+    - Imolar
   Presságio de Randuin:
     custo: 2800
     secao: aprimorado
@@ -573,6 +576,9 @@ itens:
     receita:
     - Brasa de Bami
     - Cota de Malha
+    # regra do jogo, conferida pelo usuário em 10/12/2026 (item 9b da fila)
+    exclusivo:
+    - Imolar
   Véu da Banshee:
     custo: 3000
     secao: aprimorado

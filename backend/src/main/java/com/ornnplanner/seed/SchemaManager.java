@@ -19,7 +19,7 @@ import java.util.List;
 public class SchemaManager {
 
     private static final Logger log = LoggerFactory.getLogger(SchemaManager.class);
-    static final int VERSION = 40;
+    static final int VERSION = 41;
 
     private final JdbcTemplate jdbc;
     private final DataSource dataSource;
@@ -210,6 +210,9 @@ public class SchemaManager {
             // v40 ("Depois: só o que mudou", docs/rodada-21.md): the imprint of an AI, saved on its own matrix; a new
             // patch only sends to training the AIs whose imprint changed
             jdbc.execute("ALTER TABLE ai_validation ADD COLUMN impressao TEXT");
+        }
+        if (version < 41 && tableExists("item")) {
+            catalogReimportNeeded = true;   // v41: the two items with Imolar join one exclusive group (the game's rule)
         }
         if (version < VERSION) {
             jdbc.execute("PRAGMA user_version = " + VERSION);

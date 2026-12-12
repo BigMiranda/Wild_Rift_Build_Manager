@@ -2070,6 +2070,7 @@ small.warn { color: var(--gold); }
   cursor: pointer; margin-left: auto; }
 .real-build-btn:hover { color: var(--text); border-color: var(--gold); }
 .real-build-btn.on { border-style: solid; border-color: #f0a050; color: #f0a050; }
+.real-clash { font-size: 11px; color: #f0a050; cursor: help; }
 .real-true-build { display: flex; align-items: center; gap: 3px; }
 .real-bars { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px 10px; margin-top: 4px; }
 .real-bar { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 4px; font-size: 10px; color: var(--muted); }
