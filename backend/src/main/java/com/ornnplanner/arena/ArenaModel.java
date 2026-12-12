@@ -639,6 +639,8 @@ public final class ArenaModel {
             /** Shield it put on itself / on allies (the value given, absorbed or not). */
             public double shieldGivenSelf;
             public double shieldGivenAllies;
+            /** Rodada 25, part 2: healing it gave (to itself or allies) over full health, wasted. */
+            public double healWasted;
         }
         /** Where it ended the fight. */
         public double endX;
@@ -766,6 +768,9 @@ public final class ArenaModel {
         /** Rodada 21.d: health healed (on the user or allies) and the effects it applied, counted by kind (controle,
          * lentidao, invocacao, proprio), for the sheets' proof of life. */
         public double heal;
+        /** Rodada 25, part 2: heal and shield it gave to allies other than the user (the proof of life's 2 x 1). */
+        @JsonInclude(JsonInclude.Include.NON_DEFAULT)
+        public double allyCare;
         @JsonInclude(JsonInclude.Include.NON_EMPTY)
         public Map<String, Double> applied = new LinkedHashMap<>();
         /** Targets hit by each zone of the ability. */

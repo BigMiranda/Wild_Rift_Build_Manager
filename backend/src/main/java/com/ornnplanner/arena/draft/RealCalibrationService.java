@@ -164,7 +164,7 @@ public class RealCalibrationService {
 
     /** Rodada 25, part 1: the Arena's parts of healing and shields, credited to who gave them. */
     static final List<String> CARE_PARTS = List.of("cura_propria", "cura_aliados", "escudo_proprio", "escudo_aliados",
-            "escudo_dado_proprio", "escudo_dado_aliados");
+            "escudo_dado_proprio", "escudo_dado_aliados", "cura_desperdicada");
     /** The parts that make the game's "Total de cura e Escudo" (its tooltip: self heal, ally heal, own and ally shields). */
     static final List<String> GIVEN = List.of("cura_propria", "cura_aliados", "escudo_proprio", "escudo_aliados");
 

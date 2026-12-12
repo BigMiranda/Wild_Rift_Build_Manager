@@ -325,3 +325,35 @@ fichas:
     <<: *base
     habilidades:
       "1": {nome: Fúria Sem Fim, forma: proprio, recarga: 30, nao_morre: 6}
+  # Rodada 25, parte 2: efeitos em aliados (o comportamento está no ArenaCareTest; sem o alias: o leitor aceita até 50)
+  escudo_em_outro_aliado:
+    raio: 80
+    alcance: 175
+    espera_ataque: 0.25
+    habilidades:
+      "1": {nome: Égide, forma: proprio, alvo: outro_aliado, alcance: 800, recarga: 30, duracao: 3, escudo: {base: 200}, escudo_tipo: magico}
+  cura_dos_aliados_perto:
+    raio: 80
+    alcance: 175
+    espera_ataque: 0.25
+    habilidades:
+      "1": {nome: Raio Bento, forma: alvo, alcance: 700, recarga: 30, dano: {tipo: magico, base: 50}, cura_aliados: {base: 100, raio: 600, quantos: 1}}
+  renascer:
+    raio: 80
+    alcance: 175
+    espera_ataque: 0.25
+    habilidades:
+      "1": {nome: Runa, forma: proprio, alvo: aliado, alcance: 900, recarga: 30, duracao: 5, renasce: {estase: 3, cura: {base: 600}}}
+  estase_dos_aliados:
+    raio: 80
+    alcance: 175
+    espera_ataque: 0.25
+    habilidades:
+      "1": {nome: Pausa, forma: zonas, origem: ponto, alcance: 3000, recarga: 30, zonas: [{forma: circulo, raio: 350}], efeitos: {atordoa: 2}, estase_aliados: 2}
+  no_aliado_conectado:
+    raio: 80
+    alcance: 175
+    espera_ataque: 0.25
+    habilidades:
+      "1": {nome: Conectar, forma: anexar, alcance: 600, recarga: 30}
+      "2": {nome: Ânimo, forma: proprio, alvo: anexado, recarga: 30, duracao: 3, escudo: {base: 150}, velocidade_ataque: 0.3}

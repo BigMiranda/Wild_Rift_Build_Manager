@@ -2,7 +2,7 @@
 
 Gerada por `KitProofOfLifeTest` (`-Dkit.proof.write=true`): cada parte do kit em três cenários de 20 s no piloto automático (boneco parado, boneco que anda de lado, 2 x 2 com um aliado). ✔ funciona; ⚠ conjura, mas algo falta (acertar, o dano do texto ±5%, o sinal visível, a passiva); ✖ não conjura, não existe, ou declara um efeito que não aplica. 🚩 = assinalado pelo usuário (`data/revisao-fichas.json`), à frente na fila.
 
-✔ 556 · ⚠ 274 · ✖ 28
+✔ 559 · ⚠ 273 · ✖ 26
 
 | campeão | qual. | AA | P | 1 | 2 | 3 | R |
 |---|---|---|---|---|---|---|---|
@@ -66,7 +66,7 @@ Gerada por `KitProofOfLifeTest` (`-Dkit.proof.write=true`): cada parte do kit em
 | 🚩 Lee Sin | C | ✔ | ⚠ | ⚠ | ✔ | ⚠ | ✔ |
 | 🚩 Lissandra | C | ✔ | ⚠ | ✔ | ✔ | ✔ | ✔ |
 | 🚩 Lucian | C | ✔ | ⚠ | ✔ | ✔ | ✔ | ⚠ |
-| 🚩 Lulu | C | ✔ | ⚠ | ⚠ | ✔ | ✔ | ✔ |
+| 🚩 Lulu | C | ✔ | ⚠ | ✔ | ✔ | ✔ | ✔ |
 | 🚩 Lux | C | ✔ | ⚠ | ✔ | ✔ | ✔ | ✔ |
 | 🚩 Milio | C | ✔ | ⚠ | ✔ | ✔ | ✔ | ✔ |
 | 🚩 Miss Fortune | C | ✔ | ⚠ | ✔ | ✔ | ⚠ | ⚠ |
@@ -89,7 +89,7 @@ Gerada por `KitProofOfLifeTest` (`-Dkit.proof.write=true`): cada parte do kit em
 | 🚩 Sivir | C | ✔ | ⚠ | ⚠ | ✔ | ✔ | ✔ |
 | 🚩 Smolder | C | ✔ | ⚠ | ✔ | ⚠ | ✔ | ✔ |
 | 🚩 Sona | C | ✔ | ⚠ | ✔ | ✔ | ✔ | ⚠ |
-| 🚩 Soraka | C | ✔ | ⚠ | ✔ | ✖ | ⚠ | ✔ |
+| 🚩 Soraka | C | ✔ | ⚠ | ✔ | ✔ | ⚠ | ✔ |
 | 🚩 Syndra | C | ✔ | ⚠ | ⚠ | ✔ | ✔ | ⚠ |
 | 🚩 Taliyah | C | ✔ | ⚠ | ⚠ | ✔ | ✔ | ✖ |
 | 🚩 Talon | C | ✔ | ⚠ | ✔ | ⚠ | ✖ | ⚠ |
@@ -104,7 +104,7 @@ Gerada por `KitProofOfLifeTest` (`-Dkit.proof.write=true`): cada parte do kit em
 | 🚩 Vi | C | ✔ | ⚠ | ⚠ | ✔ | ⚠ | ✔ |
 | 🚩 Viktor | C | ✔ | ⚠ | ⚠ | ✔ | ✔ | ⚠ |
 | 🚩 Xin Zhao | C | ✔ | ⚠ | ⚠ | ⚠ | ✔ | ✔ |
-| 🚩 Yuumi | D | ✔ | ⚠ | ✔ | ✖ | ✔ | ✖ |
+| 🚩 Yuumi | D | ✔ | ⚠ | ✔ | ✔ | ✔ | ✖ |
 | 🚩 Ziggs | C | ✔ | ⚠ | ✔ | ✔ | ⚠ | ✔ |
 | 🚩 Zilean | C | ✔ | ⚠ | ⚠ | ✔ | ✔ | ✔ |
 | 🚩 Zoe | C | ✔ | ⚠ | ✔ | ✔ | ⚠ | ✖ |
@@ -203,7 +203,7 @@ Gerada por `KitProofOfLifeTest` (`-Dkit.proof.write=true`): cada parte do kit em
 - Fizz P: ⚠ passiva sem modelo
 - Fizz 1: ⚠ dano 290 por conjuração x 140 do texto
 - Vladimir P: ⚠ passiva sem modelo
-- Vladimir 3: ⚠ dano 430 por conjuração x 49 do texto
+- Vladimir 3: ⚠ dano 370 por conjuração x 43 do texto
 - Kassadin P: ⚠ passiva sem modelo
 - Graves P: ⚠ passiva sem modelo
 - Graves 1: ⚠ dano 360 por conjuração x 130 do texto
@@ -271,7 +271,6 @@ Gerada por `KitProofOfLifeTest` (`-Dkit.proof.write=true`): cada parte do kit em
 - Lucian P: ⚠ passiva sem modelo
 - Lucian R: ⚠ dano 1650 por conjuração x 83 do texto
 - Lulu P: ⚠ passiva sem modelo
-- Lulu 1: ⚠ dano 185 por conjuração x 95 do texto
 - Lux P: ⚠ passiva sem modelo
 - Milio P: ⚠ passiva sem modelo
 - Miss Fortune P: ⚠ passiva sem modelo
@@ -319,7 +318,6 @@ Gerada por `KitProofOfLifeTest` (`-Dkit.proof.write=true`): cada parte do kit em
 - Sona P: ⚠ passiva sem modelo
 - Sona R: ⚠ dano 400 por conjuração x 100 do texto
 - Soraka P: ⚠ passiva sem modelo
-- Soraka 2: ✖ não existe na ficha
 - Soraka 3: ⚠ dano 520 por conjuração x 260 do texto
 - Syndra P: ⚠ passiva sem modelo
 - Syndra 1: ⚠ dano 236 por conjuração x 295 do texto
@@ -361,7 +359,6 @@ Gerada por `KitProofOfLifeTest` (`-Dkit.proof.write=true`): cada parte do kit em
 - Xin Zhao 1: ⚠ dano 121 por conjuração x 44 do texto
 - Xin Zhao 2: ⚠ dano 433 por conjuração x 145 do texto
 - Yuumi P: ⚠ passiva sem modelo
-- Yuumi 2: ✖ não existe na ficha
 - Yuumi R: ✖ declarado e não aplicado: controle
 - Ziggs P: ⚠ passiva sem modelo
 - Ziggs 3: ⚠ dano 500 por conjuração x 265 do texto
@@ -379,13 +376,13 @@ Gerada por `KitProofOfLifeTest` (`-Dkit.proof.write=true`): cada parte do kit em
 - Rumble R: ⚠ dano 1638 por conjuração x 1820 do texto
 - Vayne 3: ⚠ dano 159 por conjuração x 140 do texto
 - Garen P: ⚠ passiva sem modelo
-- Garen 3: ⚠ dano 850 por conjuração x 680 do texto
+- Garen 3: ⚠ dano 910 por conjuração x 728 do texto
 - Jax P: ⚠ passiva sem modelo
 - Jax R: ⚠ dano 400 por conjuração x 255 do texto
 - Riven P: ⚠ passiva sem modelo
 - Riven 1: ⚠ dano 709 por conjuração x 210 do texto
 - Riven 2: ⚠ dano 194 por conjuração x 175 do texto
-- Nasus 1: ⚠ dano 590 por conjuração x 110 do texto
+- Nasus 1: ⚠ dano 686 por conjuração x 110 do texto
 - Nasus 3: ⚠ dano 490 por conjuração x 210 do texto
 - Dr. Mundo P: ⚠ passiva sem modelo
 - Volibear P: ⚠ passiva sem modelo

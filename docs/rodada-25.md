@@ -101,3 +101,66 @@ escudo em si 0,64 (quem tem, tem), autocura 0,21 e escudos em aliados 0,21.
 **O que os dados não decidem:** se o escudo entra pelo valor dado ou pelo absorvido (as duas medidas da Arena ficam
 quase zero em aliados hoje) e se a cura em quem está de Vida cheia conta. Ficou um teste curto em
 `docs/prompts/pendencias-usuario.md`. Até lá: escudo absorvido, cura sem o excesso.
+
+## Parte 2 — Efeitos em aliados: fichas, mecânicas e o cérebro ✅
+
+**Quem tem efeito em aliado faltando** (47 fichas citavam aliado, cura ou escudo nas lacunas), pela presença nas
+partidas confirmadas, Controladores primeiro. Mudaram 19 fichas, todas pelo texto do `campeoes_7_3h` (alcances `EST`):
+
+| ficha | o que mudou |
+|---|---|
+| Lulu | Socorro, Pix! e Crescimento Virente no aliado de menos Vida (ou nela); a R dá a Vida extra a ele |
+| Karma | Inspiração no aliado |
+| Nami | Vazante e Fluxo cura o aliado de menos Vida perto (`cura_aliados`, um salto) |
+| Sona | Ária da Perseverança nela e no aliado de menos Vida perto (`proprio_e_aliado`) |
+| Morgana | Escudo Negro no aliado: só Dano Mágico (`escudo_tipo: magico`), imune a controles por 5 s |
+| Seraphine | Som Envolvente em todos os aliados perto |
+| Yuumi | a W que faltava (Você e Eu!, `anexar`) e a Frenética no aliado conectado (`anexado`) |
+| Janna | Olho da Tempestade nela e no aliado; a Monção cura os aliados perto |
+| Soraka | a W que faltava (Infusão Astral, `outro_aliado`); o Desejo cura todos os aliados |
+| Rakan | Pena Reluzente cura também os aliados perto; Dança da Batalha só num aliado |
+| Milio | Fogueira (ele e o aliado), Abraços (o aliado) e Sopro de Vida (todos perto) |
+| Zilean | Tempo Distorcido nele e no aliado; Alteração Temporal faz renascer (`renasce`) em vez de não morrer |
+| Bardo | a Têmpera do Destino põe os aliados da área em estase (`estase_aliados`) |
+| Kindred | o Refúgio da Ovelha vale para os aliados na área |
+| Lux | os dois escudos da Barreira em cada aliado no alcance; 18% + 28% de PdH (0,46, o texto do 7.3h; a ficha tinha 0,38) |
+| Senna | Escuridão Perfurante cura os aliados perto, não ela (`cura_aliados`) |
+| Orianna | Comando: Proteger no aliado |
+| Thresh | Passagem Sombria nele e no aliado |
+| Braum | Eu Te Protejo: as resistências nele e no aliado |
+
+**As mecânicas** (`Arena`, campos no cabeçalho de `kits_7_3h.yml`, uma ficha sintética de cada em
+`fichas-sinteticas.yml`), cada uma servindo várias fichas:
+- os alvos `outro_aliado` (Soraka, Rakan), `proprio_e_aliado` (Sona, Janna, Zilean, Milio, Thresh, Braum) e `anexado`
+  (Yuumi, ligado ao `anexar` que já existia); com um alvo de aliados, os estados, a Vida extra e as velocidades vão
+  para eles (antes só o escudo e a cura iam);
+- `cura_aliados` numa habilidade de dano (Nami, Rakan, Senna); uma cura de zona com `alvo` cura os aliados que nomeia
+  (Janna);
+- `escudo_tipo` (Morgana) e os estados no aliado (o "escudo de feitiço" dela: imparável enquanto dura);
+- `renasce` (Zilean): dano letal no prazo vira estase e volta com a cura, creditada a quem deu;
+- `estase_aliados` (Bardo); o "não morre" no aliado é o `nao_morre` que já existia, agora com alvo (Kindred).
+
+**O cérebro** usa uma habilidade de aliados (forma `proprio` com alvo de aliados) pelos limiares de `mapa.uso_em_aliados`
+(comportamento, `EST`): salvar (Vida extra, não morrer, renascer, invulnerável) até 35% de Vida; curar até 80%;
+escudo até 90% ou depois de perder 3% da Vida em 2 s. Sem ninguém no alcance, não conjura. Só velocidade ou status:
+quando está pronta, como antes. O relatório guarda a cura desperdiçada (`cura_desperdicada`, de quem deu): no ajuste,
+Controladores desperdiçam 40% do que curam (as curas de todos os aliados caem em quem está cheio), Magos 31%,
+Atiradores 26%.
+
+**A prova de vida** (`KitProofOfLife`): um kit com habilidade de aliados luta também um 2 x 1, com o aliado em meia Vida
+apanhando de um boneco; cada habilidade de aliados tem de curar, proteger ou pôr um estado nele, senão ✖. Sem falha
+nova; saíram da lista das conhecidas a Soraka 2 e a Yuumi 2 (não existiam).
+
+**Testes de ouro:** nenhuma impressão mudou (nenhum dos cenários usa as fichas mudadas; os campos novos ficam fora do
+JSON quando zerados). Nada regravado.
+
+| ajuste | dano | sofrido | cura e escudo | Controladores (cura) | vencedor |
+|---|---|---|---|---|---|
+| Parte 1 | 0,42 | 0,57 | 0,35 [0,26 a 0,44] | −18,4 | 69% |
+| Parte 2 | 0,43 | 0,56 | **0,42** [0,34 a 0,51] | −17,3 | 71% |
+
+A parcela de "escudos em aliados" no time passou de 0,21 para 0,70 de Spearman, e a de "cura em aliados" de 0,68 para
+0,75: quem dá, agora dá. O nível ainda fica longe (por jogador, os Controladores dão 57 de cura e 49 de escudo em
+aliados na luta; no jogo, milhares na partida inteira), e a cura continua abaixo da linha de base da classe (0,54;
+diferença −0,23 a −0,01). O resto do déficit é a forma da luta (uma luta curta no fim, Parte 5) e a autocura dos
+Tanques (+10,3), que a regeneração de itens infla numa luta de 40 s.

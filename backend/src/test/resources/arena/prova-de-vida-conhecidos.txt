@@ -17,12 +17,10 @@ Nunu e Willump|3
 Nunu e Willump|R
 Rell|R
 Ryze|R
-Soraka|2
 Taliyah|R
 Talon|3
 Twisted Fate|R
 Yunara|R
-Yuumi|2
 Yuumi|R
 Zoe|R
 Zyra|1

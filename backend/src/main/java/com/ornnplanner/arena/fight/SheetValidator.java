@@ -31,7 +31,9 @@ public final class SheetValidator {
             // Rodada das fichas, lote 1
             "ao_acertar", "reducao_dano", "consome_armazenado", "deixa_marco", "linha_entre", "ataques", "lacuna", "status", "status_pct",
             // Rodada 18
-            "nao_morre");
+            "nao_morre",
+            // Rodada 25, part 2: effects on allies
+            "cura_aliados", "escudo_tipo", "renasce", "estase_aliados");
     private static final Set<String> ZONE = Set.of("nome", "forma", "raio", "raio_interno", "angulo", "comprimento", "largura", "centro",
             "vertices", "pontos", "dano", "efeitos", "acumula");
     private static final Set<String> EFFECTS = Set.of("lentidao", "duracao", "atordoa", "atordoa_max", "arremessa", "arremessa_demais", "puxa",
@@ -51,7 +53,10 @@ public final class SheetValidator {
     private static final Set<String> DOES_SOMETHING = Set.of("dano", "danos", "efeitos", "zonas", "escudo", "cura", "proximo_ataque", "aura",
             "velocidade_movimento", "velocidade_ataque", "vampirismo", "dda", "vida_extra", "invisivel", "invulneravel", "nao_selecionavel",
             "imparavel_por", "invoca", "terreno", "pilar", "troca_forma", "alcance_extra", "fortalecido", "reconjurar",
-            "linha_entre", "deixa_marco", "reducao_dano", "status", "status_pct", "nao_morre");
+            "linha_entre", "deixa_marco", "reducao_dano", "status", "status_pct", "nao_morre", "cura_aliados", "renasce",
+            "estase_aliados");
+    /** Who a buff reaches ({@code alvo}). */
+    static final Set<String> TARGETS = Set.of("proprio", "aliado", "aliados", "outro_aliado", "proprio_e_aliado", "anexado");
     /** Shapes that do something by moving the champion or the map. */
     private static final Set<String> ACTS_ALONE = Set.of("avanco", "piscar", "teleporte", "parede", "anexar", "volta_no_tempo", "elemental",
             "tudo_ou_nada", "empurrao");
@@ -90,6 +95,9 @@ public final class SheetValidator {
         Object shape = ab.get("forma");
         if (!SHAPES.contains(String.valueOf(shape))) {
             out.add(where + ": forma desconhecida \"" + shape + "\"");
+        }
+        if (ab.get("alvo") != null && !TARGETS.contains(String.valueOf(ab.get("alvo")))) {
+            out.add(where + ": alvo desconhecido \"" + ab.get("alvo") + "\"");
         }
         cooldown(out, where, ab.get("recarga"));
         range(out, where, "conjuracao", ab.get("conjuracao"), 0, 5, "s");

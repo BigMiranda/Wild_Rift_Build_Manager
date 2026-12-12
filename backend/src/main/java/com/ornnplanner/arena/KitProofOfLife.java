@@ -20,7 +20,8 @@ import java.util.function.Function;
 /**
  * Rodada 21.d, part 1: the proof of life of a sheet, part by part of the kit (basic attack, passive, 1, 2, 3, R), in
  * three scenarios on autopilot: a ragdoll standing still (the preview's), a ragdoll walking side to side (for lines and
- * dashes) and a 2 x 2 with an ally (shields, heals and buffs on allies). For each ability: did it cast, did it hit, is
+ * dashes) and a 2 x 2 with an ally (shields, heals and buffs on allies); a kit with abilities for allies also fights a
+ * 2 x 1 with a hurt ally (Rodada 25: each of them has to heal or protect it). For each ability: did it cast, did it hit, is
  * its damage at max rank the game text's (±5%, through {@link AbilityParser}), and is each effect the sheet declares
  * applied (control, slow, shield, heal, summon). A mark per cell: {@code ok} (✔), {@code warn} (⚠) or {@code fail}
  * (✖), with the reason. Generic: no champion by name.
@@ -97,8 +98,14 @@ public final class KitProofOfLife {
             row.fails = PARTS.size();
             return row;
         }
-        List<Result> runs = List.of(run(champion, kit, "parado", false), run(champion, kit, "anda", false),
-                run(champion, kit, "parado", true));
+        Map<String, Object> abilities = kit.get("habilidades") instanceof Map ? (Map<String, Object>) kit.get("habilidades") : Map.of();
+        List<Result> runs = new ArrayList<>(List.of(run(champion, kit, "parado", false), run(champion, kit, "anda", false),
+                run(champion, kit, "parado", true)));
+        Result rescue = null;
+        if (abilities.values().stream().anyMatch(a -> a instanceof Map && forAllies((Map<String, Object>) a))) {
+            rescue = rescue(champion, kit);
+            runs.add(rescue);
+        }
         // basic attack
         double attacks = 0;
         for (Result r : runs) {
@@ -117,7 +124,6 @@ public final class KitProofOfLife {
         }
         row.cells.put("P", passive != null ? cell(OK, "mecânica: " + passive) : cell(WARN, "passiva sem modelo"));
         // abilities
-        Map<String, Object> abilities = kit.get("habilidades") instanceof Map ? (Map<String, Object>) kit.get("habilidades") : Map.of();
         Map<String, Object> champ = champions == null ? null : champions.apply(champion);
         List<AbilityParser.Ability> parsed = champ == null ? List.of() : AbilityParser.abilities(champ);
         for (String slot : List.of("1", "2", "3", "R")) {
@@ -128,7 +134,12 @@ public final class KitProofOfLife {
                     text = a;
                 }
             }
-            row.cells.put(slot, ability(slot, ab, text, runs));
+            Cell c = ability(slot, ab, text, runs);
+            if (ab != null && forAllies(ab) && !FAIL.equals(c.mark) && !caredForAlly(rescue, slot)) {
+                c.mark = FAIL;
+                c.why = "não curou nem protegeu o aliado ferido no 2 x 1";
+            }
+            row.cells.put(slot, c);
         }
         for (Cell c : row.cells.values()) {
             if (FAIL.equals(c.mark)) {
@@ -224,6 +235,42 @@ public final class KitProofOfLife {
         return c;
     }
 
+    /** Who an ability for allies names ({@code alvo}), or its fields that reach allies by themselves. */
+    static final Set<String> ALLY_TARGETS = Set.of("aliado", "aliados", "outro_aliado", "proprio_e_aliado", "anexado");
+
+    /** Rodada 25, part 2: an ability for allies (an ally target, a heal of the allies near, a stasis of the allies in its zone). */
+    static boolean forAllies(Map<String, Object> ab) {
+        return ALLY_TARGETS.contains(String.valueOf(ab.get("alvo"))) || ab.get("cura_aliados") != null
+                || ab.get("estase_aliados") != null;
+    }
+
+    /** In the 2 x 1, did a use of the slot heal or shield the ally, or put a state on it. */
+    private static boolean caredForAlly(Result rescue, String slot) {
+        if (rescue == null) {
+            return false;
+        }
+        for (Use u : rescue.fighters.get(0).uses) {
+            if (slot.equals(u.key) && (u.allyCare > 0 || u.applied.containsKey("aliado"))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** The 2 x 1: the champion behind a hurt ally (half its health) that an attacking ragdoll beats. */
+    private Result rescue(String name, Map<String, Object> kit) {
+        List<Arena.Input> inputs = new ArrayList<>();
+        inputs.add(champion(name, kit));
+        Arena.Input ally = ragdoll("Aliado ferido", 0, 1250, 60, "parado", 0);
+        ally.f.total.put(Stats.MAX_HEALTH, 4000.0);
+        ally.startHealth = 0.5;
+        inputs.add(ally);
+        Arena.Input attacker = ragdoll("Boneco", 1, 1450, 0, "ataca", 150);
+        attacker.target = 1;   // it beats the ally
+        inputs.add(attacker);
+        return new Arena(catalog, map).run(inputs, List.of(), SECONDS);
+    }
+
     /** Forms the replay shows by themselves (a unit, the champion moving): no shape to look for. */
     static final Set<String> SHOWN_BY_ITSELF = Set.of("invocacao", "piscar", "teleporte", "volta_no_tempo", "elemental", "tudo_ou_nada",
             "anexar");
@@ -305,6 +352,19 @@ public final class KitProofOfLife {
     /** One scenario: the champion on autopilot against a ragdoll (still or walking), with an ally in the 2 x 2. */
     private Result run(String name, Map<String, Object> kit, String behavior, boolean duo) {
         List<Arena.Input> inputs = new ArrayList<>();
+        inputs.add(champion(name, kit));
+        inputs.add(ragdoll("Boneco", 1, 1450, 0, behavior, duo ? 150 : 0));
+        if (duo) {
+            Arena.Input ally = ragdoll("Aliado", 0, 900, 120, "parado", 0);
+            ally.f.total.put(Stats.MAX_HEALTH, 4000.0);
+            inputs.add(ally);
+            inputs.add(ragdoll("Boneco 2", 1, 1500, 160, "ataca", 150));
+        }
+        return new Arena(catalog, map).run(inputs, List.of(), SECONDS);
+    }
+
+    /** The champion of the scenarios: level 15, max ranks, the scenario's stats, at x = 1000. */
+    private static Arena.Input champion(String name, Map<String, Object> kit) {
         Fighter f = new Fighter();
         f.name = name + " (prova de vida)";
         f.champion = name;
@@ -324,15 +384,7 @@ public final class KitProofOfLife {
         in.x = 1000;
         in.y = 0;
         in.baseAttackSpeed = 0.63;
-        inputs.add(in);
-        inputs.add(ragdoll("Boneco", 1, 1450, 0, behavior, duo ? 150 : 0));
-        if (duo) {
-            Arena.Input ally = ragdoll("Aliado", 0, 900, 120, "parado", 0);
-            ally.f.total.put(Stats.MAX_HEALTH, 4000.0);
-            inputs.add(ally);
-            inputs.add(ragdoll("Boneco 2", 1, 1500, 160, "ataca", 150));
-        }
-        return new Arena(catalog, map).run(inputs, List.of(), SECONDS);
+        return in;
     }
 
     /** A ragdoll without resistances (the damage read is the raw one), on a side. */

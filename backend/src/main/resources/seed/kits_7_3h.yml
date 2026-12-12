@@ -61,8 +61,15 @@
 #                 lançou, sem atacar) | adormece: s (acaba ao sofrer dano) | suprime: s (sem Tenacidade) | polimorfa: s
 #                 (sem ataques e habilidades, com lentidao_polimorfo) | afasta: distância, com afasta_velocidade e afasta_parede
 #                 (efeitos ao bater na parede) | rouba: {status, valor, duracao} | executa_abaixo: fração da Vida
-#   proprio       alvo: proprio | aliado (o de menos Vida, até alcance) | aliados (todos até alcance); escudo, cura (fórmulas);
+#   proprio       alvo: proprio | aliado (o de menos Vida, até alcance, ele incluído) | outro_aliado (o mesmo sem ele; ninguém se
+#                 está sozinho) | proprio_e_aliado (ele e esse outro) | aliados (todos até alcance) | anexado (o aliado a que está
+#                 conectado; ele, se não estiver). Com um alvo de aliados, escudo, cura, os estados, vida_extra,
+#                 velocidade_movimento e velocidade_ataque vão para eles (Rodada 25). escudo, cura (fórmulas); escudo_tipo:
+#                 magico | fisico; renasce: {duracao, estase, cura} (dano letal no prazo: estase e volta com a cura);
 #                 invisivel: {duracao, revela_dano, revela_proximidade}; invulneravel: s; nao_selecionavel: s; imparavel_por: s
+#   cura_aliados  em qualquer forma: {base, pdh, dda_bonus..., raio, quantos}: ao sair, cura também os aliados perto (não ele),
+#                 os de menos Vida primeiro (Rodada 25)
+#   estase_aliados  na forma zonas: s de estase (invulnerável, sem agir) dos aliados na área (Rodada 25)
 #   forma         piscar (instantâneo até alcance, atravessa parede) | teleporte (canaliza s e aparece no ponto; interrompido por
 #                 controle) | invocacao | parede (a primeira zona vira terreno por duracao; perpendicular: atravessada na mira) |
 #                 anexar (fica num aliado, sem ser alvo) | volta_no_tempo (segundos: posição e Vida de x s atrás)
@@ -119,6 +126,11 @@ mapa:
     polimorfo: {tenacidade: true, purificar: true}
     supressao: {tenacidade: false, purificar: false}
     arremesso: {tenacidade: false, purificar: false}
+  # Rodada 25, parte 2: quando o cérebro usa uma habilidade de aliados (forma proprio com um alvo de aliados): uma que salva
+  # (vida_extra, nao_morre, renasce, invulneravel) com alguém do alcance até salvar_abaixo da Vida; uma cura até
+  # cura_abaixo; um escudo até escudo_abaixo, ou depois de perder sob_ataque da Vida máxima nos últimos 2 s. Só velocidade
+  # ou status: quando está pronta, como antes. Limiares de comportamento (EST), não números do jogo.
+  uso_em_aliados: {salvar_abaixo: 0.35, cura_abaixo: 0.8, escudo_abaixo: 0.9, sob_ataque: 0.03}
   # Howling Abyss simplificado: uma rota reta entre os dois Nexus, com paredes dos dois lados. EST: a wiki não traz as
   # medidas do mapa do Wild Rift; ajuste aqui quando medir.
   comprimento: 10000
@@ -3470,15 +3482,15 @@ campeoes:
     alcance: 500
     espera_ataque: 0.25
     velocidade_projetil: 1600
-    lacunas: [carrilhoes, meeps, jornada_magica, estase_em_aliados]
-    nota: "sem a passiva (Meeps); a Têmpera do Destino põe só os inimigos em estase (atordoamento)"
+    lacunas: [carrilhoes, meeps, jornada_magica, estase_dos_inimigos]
+    nota: "sem a passiva (Meeps); a Têmpera do Destino põe os aliados da área em estase e atordoa os inimigos (no jogo, estase também: invulneráveis)"
     habilidades:
       "1": {nome: Prisão Cósmica, forma: linha, recarga: [10, 9, 8, 7], conjuracao: 0.25, alcance: 950, largura: 120, velocidade: 1500,
             dano: {tipo: magico, base: [80, 130, 180, 230], pdh: 0.8}, efeitos: {lentidao: 0.6, duracao: 1.1}, nota: "sem o atordoamento na parede ou no 2º alvo", fontes: "texto do jogo; geometria: EST"}
       "2": {nome: Santuário do Protetor, forma: proprio, recarga: [15, 14.5, 14, 13.5], alvo: aliado, alcance: 800, cura: {base: [50, 80, 110, 140], pdh: 0.3},
             velocidade_movimento: [0.225, 0.25, 0.275, 0.3], duracao: 1.5, fontes: "texto do jogo"}
       "R": {nome: Têmpera do Destino, forma: zonas, origem: ponto, recarga: [75, 65, 55], conjuracao: 0.5, atraso: 0.5, alcance: 3000, zonas: [{forma: circulo, raio: 350}],
-            efeitos: {atordoa: 2.5}, fontes: "texto do jogo; raio: EST"}
+            efeitos: {atordoa: 2.5}, estase_aliados: 2.5, fontes: "texto do jogo; raio: EST"}
 
   Blitzcrank:
     qualidade: C
@@ -3522,7 +3534,7 @@ campeoes:
     habilidades:
       "1": {nome: Mordida do Inverno, forma: linha, recarga: [9, 8, 7, 6], conjuracao: 0.25, alcance: 1000, largura: 120, velocidade: 1700,
             dano: {tipo: magico, base: [60, 120, 180, 240], vida_max: 0.03}, efeitos: {lentidao: 0.7, duracao: 2}, fontes: "texto do jogo; geometria: EST"}
-      "2": {nome: Eu Te Protejo, forma: proprio, recarga: [11, 10, 9, 8], duracao: 3, status: {"Armor": [10, 15, 20, 25], "Magic Resistance": [10, 15, 20, 25]}, nota: "sem o salto", fontes: "texto do jogo"}
+      "2": {nome: Eu Te Protejo, forma: proprio, alvo: proprio_e_aliado, alcance: 650, recarga: [11, 10, 9, 8], duracao: 3, status: {"Armor": [10, 15, 20, 25], "Magic Resistance": [10, 15, 20, 25]}, nota: "nele e no aliado de menos Vida perto; sem o salto", fontes: "texto do jogo; alcance: EST"}
       "3": {nome: Inquebrável, forma: proprio, recarga: [16, 14, 12, 10], duracao: 4, reducao_dano: {pct: [0.35, 0.4, 0.45, 0.5], duracao: 4}, velocidade_movimento: 0.15, fontes: "texto do jogo"}
       "R": {nome: Fissura Glacial, forma: linha, recarga: [75, 70, 65], conjuracao: 0.5, alcance: 1250, largura: 230, velocidade: 1400, atravessa: true,
             dano: {tipo: magico, base: [150, 250, 350], pdh: 0.6}, efeitos: {arremessa: [1, 1.25, 1.5]}, fontes: "texto do jogo; geometria: EST"}
@@ -3726,15 +3738,15 @@ campeoes:
     alcance: 550
     espera_ataque: 0.25
     velocidade_projetil: 1200
-    lacunas: [carga_da_ventania, escudo_em_torre, cura_em_aliados]
-    nota: "sem a passiva (Velocidade de Movimento); a Monção afasta e cura a si"
+    lacunas: [carga_da_ventania, escudo_em_torre, dda_do_escudo]
+    nota: "sem a passiva (Velocidade de Movimento); a Monção afasta e cura os aliados perto"
     habilidades:
       "1": {nome: Ventania Uivante, forma: linha, recarga: [7], conjuracao: 0.75, alcance: 1100, largura: 240, velocidade: 2200, atravessa: true,
             dano: {tipo: magico, base: [50, 90, 130, 170], pdh: 0.5}, efeitos: {arremessa: 0.75}, nota: "2 cargas em 14 s: uma a cada 7 s", fontes: "texto do jogo; geometria: EST"}
       "2": {nome: Zéfiro, forma: zonas, recarga: [9, 8.5, 8, 7.5], zonas: [{forma: circulo, raio: 600}], dano: {tipo: magico, base: [50, 90, 130, 170], pdh: 0.5},
             velocidade_movimento: [0.1, 0.15, 0.2, 0.25], duracao_velocidade: 2, fontes: "texto do jogo; raio: EST"}
-      "3": {nome: Olho da Tempestade, forma: proprio, alvo: aliado, alcance: 800, recarga: [16, 14, 12, 10], duracao: 3, escudo: {base: [80, 120, 160, 200], pdh: 0.5}, fontes: "texto do jogo"}
-      "R": {nome: Monção, forma: zonas, recarga: [80, 75, 70], zonas: [{forma: circulo, raio: 725}], efeitos: {afasta: 600}, cura: {base: [150, 225, 300], pdh: 0.9},
+      "3": {nome: Olho da Tempestade, forma: proprio, alvo: proprio_e_aliado, alcance: 800, recarga: [16, 14, 12, 10], duracao: 3, escudo: {base: [80, 120, 160, 200], pdh: 0.5}, fontes: "texto do jogo"}
+      "R": {nome: Monção, forma: zonas, alvo: aliados, alcance: 725, recarga: [80, 75, 70], zonas: [{forma: circulo, raio: 725}], efeitos: {afasta: 600}, cura: {base: [150, 225, 300], pdh: 0.9},
             nota: "3 s de cura num golpe", fontes: "texto do jogo; raio: EST"}
 
   Jhin:
@@ -3822,14 +3834,14 @@ campeoes:
     alcance: 525
     espera_ataque: 0.25
     velocidade_projetil: 1500
-    lacunas: [mantra, corrente_que_quebra, escudo_em_aliado]
+    lacunas: [mantra, corrente_que_quebra]
     nota: "sem o Mantra (só a forma simples); a ultimate é a área com lentidão"
     habilidades:
       "1": {nome: Chama Interior, forma: linha, recarga: [9, 8, 7, 6], conjuracao: 0.25, alcance: 950, largura: 120, velocidade: 1700,
             dano: {tipo: magico, base: [60, 100, 140, 180], pdh: 0.4}, efeitos: {lentidao: 0.35, duracao: 1.5}, fontes: "texto do jogo; geometria: EST"}
       "2": {nome: Decisão Absorta, forma: alvo, recarga: [15], alcance: 675, dano: {tipo: magico, base: [70, 120, 170, 220], pdh: 0.85}, efeitos: {enraiza: [1, 1.25, 1.5, 1.75]},
             nota: "a corrente não quebra: o enraizamento sai na hora", fontes: "texto do jogo; alcance: EST"}
-      "3": {nome: Inspiração, forma: proprio, recarga: [10, 9, 8, 7], duracao: 3, escudo: {base: [60, 90, 120, 150], pdh: 0.65}, velocidade_movimento: 0.3, duracao_velocidade: 1.5, fontes: "texto do jogo"}
+      "3": {nome: Inspiração, forma: proprio, alvo: aliado, alcance: 675, recarga: [10, 9, 8, 7], duracao: 3, escudo: {base: [60, 90, 120, 150], pdh: 0.65}, velocidade_movimento: 0.3, duracao_velocidade: 1.5, fontes: "texto do jogo; alcance: EST"}
       "R": {nome: Abraço Transcendente, forma: zonas, origem: ponto, recarga: [70, 65, 60], atraso: 1, alcance: 800, zonas: [{forma: circulo, raio: 350}],
             dano: {tipo: magico, base: [170, 280, 390], pdh: 0.8}, efeitos: {lentidao: 0.35, duracao: 1}, fontes: "texto do jogo; geometria: EST"}
 
@@ -3888,8 +3900,8 @@ campeoes:
     alcance: 500
     espera_ataque: 0.2
     velocidade_projetil: 2000
-    lacunas: [marca_familiar, territorio_do_lobo, refugio_para_aliados]
-    nota: "sem a Marca Familiar; o Refúgio da Ovelha é não morrer por 3 s (só os Kindred)"
+    lacunas: [marca_familiar, territorio_do_lobo, cura_no_fim]
+    nota: "sem a Marca Familiar; o Refúgio da Ovelha: ninguém do lado dos Kindred morre na área por 3 s (os inimigos ficam de fora; a cura sai ao conjurar)"
     mobilidade: {"1": avanco}
     habilidades:
       "1": {nome: Dança de Flechas, forma: avanco, recarga: [9], alcance: 300, velocidade: 1000, ate_ponto: true, raio: 500,
@@ -3898,7 +3910,7 @@ campeoes:
             dano: {tipo: fisico, base: [25, 30, 35, 40], dda_bonus: 0.2}, nota: "as mordidas do Lobo como pulsos", fontes: "texto do jogo; raio: EST"}
       "3": {nome: Pesar Crescente, forma: alvo, recarga: [13, 12, 11, 10], alcance: 500, dano: {tipo: fisico, base: [90, 115, 140, 165], dda_bonus: 0.8, vida_perdida_alvo: 0.08},
             efeitos: {lentidao: 0.5, duracao: 1}, nota: "o salto do Lobo sai junto", fontes: "texto do jogo"}
-      "R": {nome: Refúgio da Ovelha, forma: proprio, recarga: [105, 90, 75], nao_morre: 3, cura: {base: [150, 200, 250]}, fontes: "texto do jogo"}
+      "R": {nome: Refúgio da Ovelha, forma: proprio, alvo: aliados, alcance: 500, recarga: [105, 90, 75], nao_morre: 3, cura: {base: [150, 200, 250]}, fontes: "texto do jogo; raio: EST"}
 
   Kog'Maw:
     qualidade: C
@@ -4014,15 +4026,15 @@ campeoes:
     alcance: 550
     espera_ataque: 0.25
     velocidade_projetil: 1450
-    lacunas: [pix, fortalece_aliado, ultimate_em_aliado]
-    nota: "sem a passiva (Pix); Crescimento Virente em si"
+    lacunas: [pix, fortalece_aliado, arremesso_do_crescimento]
+    nota: "sem a passiva (Pix); Socorro, Pix! e Crescimento Virente no aliado de menos Vida (ou nela), sem o dano em inimigos e sem o arremesso"
     habilidades:
       # Lança-Purpurina e Socorro, Pix!: 7.3h, nota de patch
       "1": {nome: Lança-Purpurina, forma: linha, recarga: [7], conjuracao: 0.25, alcance: 950, largura: 120, velocidade: 1450, atravessa: true,
             dano: {tipo: magico, base: [60, 105, 150, 195], pdh: 0.5}, efeitos: {lentidao: 0.8, duracao: 1}, nota: "um dos dois projéteis; a lentidão que decai em 2 s vira 1 s", fontes: "texto do jogo; geometria: EST"}
       "2": {nome: Caprichos, forma: alvo, recarga: [17, 16, 15, 14], conjuracao: 0.25, alcance: 650, efeitos: {polimorfa: [1, 1.25, 1.5, 1.75], lentidao_polimorfo: 0.6}, fontes: "texto do jogo; alcance: EST"}
-      "3": {nome: "Socorro, Pix!", forma: proprio, recarga: [10, 9.5, 9, 8.5], duracao: 2.5, escudo: {base: [60, 100, 140, 180], pdh: 0.6}, nota: "o escudo em si", fontes: "texto do jogo"}
-      "R": {nome: Crescimento Virente, forma: proprio, recarga: [80, 70, 60], duracao: 7, vida_extra: {base: [250, 400, 550], pdh: 0.5}, fontes: "texto do jogo"}
+      "3": {nome: "Socorro, Pix!", forma: proprio, alvo: aliado, alcance: 650, recarga: [10, 9.5, 9, 8.5], duracao: 2.5, escudo: {base: [60, 100, 140, 180], pdh: 0.6}, nota: "o escudo no aliado", fontes: "texto do jogo; alcance: EST"}
+      "R": {nome: Crescimento Virente, forma: proprio, alvo: aliado, alcance: 900, recarga: [80, 70, 60], duracao: 7, vida_extra: {base: [250, 400, 550], pdh: 0.5}, fontes: "texto do jogo; alcance: EST"}
 
   Lux:
     qualidade: C
@@ -4030,12 +4042,12 @@ campeoes:
     alcance: 550
     espera_ataque: 0.25
     velocidade_projetil: 1600
-    lacunas: [iluminacao, barreira_em_aliados]
+    lacunas: [iluminacao, barreira_so_no_caminho]
     nota: "sem a passiva (Iluminação)"
     habilidades:
       "1": {nome: Ligação da Luz, forma: linha, recarga: [9], conjuracao: 0.25, alcance: 1175, largura: 140, velocidade: 1200,
             dano: {tipo: magico, base: [60, 120, 180, 240], pdh: 0.7}, efeitos: {enraiza: 2}, fontes: "texto do jogo; geometria: EST"}
-      "2": {nome: Barreira Prismática, forma: proprio, recarga: [12, 11, 10, 9], duracao: 3, escudo: {base: [65, 120, 175, 230], pdh: 0.38}, nota: "os dois escudos em si", fontes: "texto do jogo"}
+      "2": {nome: Barreira Prismática, forma: proprio, alvo: aliados, alcance: 1100, recarga: [12, 11, 10, 9], duracao: 3, escudo: {base: [65, 120, 175, 230], pdh: 0.46}, nota: "os dois escudos (ida e volta) em cada aliado no alcance (no jogo, só os do caminho)", fontes: "texto do jogo (7.3h: 18% + 28% de PdH); alcance: EST"}
       "3": {nome: Singularidade Lucente, forma: zonas, origem: ponto, recarga: [9.5, 9, 8.5, 8], conjuracao: 0.25, atraso: 0.6, alcance: 1000, zonas: [{forma: circulo, raio: 310}],
             dano: {tipo: magico, base: [65, 130, 195, 260], pdh: 0.55}, efeitos: {lentidao: [0.3, 0.35, 0.4, 0.45], duracao: 1.5}, fontes: "texto do jogo; geometria: EST"}
       "R": {nome: Centelha Final, forma: linha, recarga: [55, 45, 40], conjuracao: 1, alcance: 3400, largura: 200, velocidade: 8000, atravessa: true,
@@ -4080,15 +4092,15 @@ campeoes:
     alcance: 525
     espera_ataque: 0.25
     velocidade_projetil: 1500
-    lacunas: [aliados, fogo_tranquilizante, remove_controles]
-    nota: "sem os efeitos em aliados (ele mesmo recebe)"
+    lacunas: [fogo_tranquilizante, remove_controles]
+    nota: "as curas e os escudos nos aliados; sem o Fogo Tranquilizante e sem remover controles"
     habilidades:
       "1": {nome: Ultramega Chute Flamejante, forma: linha, recarga: [10], conjuracao: 0.25, alcance: 1000, largura: 120, velocidade: 1200,
             dano: {tipo: magico, base: [80, 160, 240, 320], pdh: 0.85}, efeitos: {afasta: 300, lentidao: [0.4, 0.45, 0.5, 0.55], duracao: 1.5}, fontes: "texto do jogo; geometria: EST"}
-      "2": {nome: Fogueira Aconchegante, forma: proprio, recarga: [24, 22, 20, 18], duracao: 6, cura: {base: [70, 95, 120, 145], pdh: 0.15}, fontes: "texto do jogo"}
-      "3": {nome: Abraços Quentinhos, forma: proprio, recarga: [8], duracao: 2.5, escudo: {base: [60, 100, 140, 180], pdh: 0.3}, velocidade_movimento: [0.1, 0.13, 0.16, 0.19],
+      "2": {nome: Fogueira Aconchegante, forma: proprio, alvo: proprio_e_aliado, alcance: 650, recarga: [24, 22, 20, 18], duracao: 6, cura: {base: [70, 95, 120, 145], pdh: 0.15}, fontes: "texto do jogo; alcance: EST"}
+      "3": {nome: Abraços Quentinhos, forma: proprio, alvo: aliado, alcance: 650, recarga: [8], duracao: 2.5, escudo: {base: [60, 100, 140, 180], pdh: 0.3}, velocidade_movimento: [0.1, 0.13, 0.16, 0.19],
             nota: "2 cargas a cada 16 s: uma a cada 8 s", fontes: "texto do jogo"}
-      "R": {nome: Sopro de Vida, forma: proprio, recarga: [100, 90, 80], cura: {base: [150, 250, 350], pdh: 0.5}, fontes: "texto do jogo"}
+      "R": {nome: Sopro de Vida, forma: proprio, alvo: aliados, alcance: 700, recarga: [100, 90, 80], cura: {base: [150, 250, 350], pdh: 0.5}, fontes: "texto do jogo; alcance: EST"}
 
   Miss Fortune:
     qualidade: C
@@ -4112,14 +4124,15 @@ campeoes:
     alcance: 450
     espera_ataque: 0.25
     velocidade_projetil: 1600
-    lacunas: [escudo_negro_em_aliado, grilhoes_que_quebram, cura_da_passiva]
-    nota: "o Escudo Negro em si; os Grilhões atordoam no fim sem precisar ficar perto"
+    lacunas: [grilhoes_que_quebram, cura_da_passiva]
+    nota: "o Escudo Negro no aliado de menos Vida (ou nela); os Grilhões atordoam no fim sem precisar ficar perto"
     habilidades:
       "1": {nome: Ligação das Trevas, forma: linha, recarga: [9], conjuracao: 0.25, alcance: 1175, largura: 140, velocidade: 1200,
             dano: {tipo: magico, base: [80, 160, 240, 320], pdh: 0.9}, efeitos: {enraiza: [2, 2.25, 2.5, 2.75]}, fontes: "texto do jogo; geometria: EST"}
       "2": {nome: Sombra Atormentada, forma: campo, origem: ponto, recarga: [12], conjuracao: 0.25, alcance: 900, duracao: 5, intervalo: 0.5, zonas: [{forma: circulo, raio: 275}],
             dano: {tipo: magico, base: [7, 12, 17, 22], pdh: 0.07}, nota: "sem o aumento pela Vida perdida", fontes: "texto do jogo; geometria: EST"}
-      "3": {nome: Escudo Negro, forma: proprio, recarga: [13, 12, 11, 10], duracao: 5, escudo: {base: [70, 150, 230, 310], pdh: 0.5}, fontes: "texto do jogo"}
+      "3": {nome: Escudo Negro, forma: proprio, alvo: aliado, alcance: 800, recarga: [13, 12, 11, 10], duracao: 5, escudo: {base: [70, 150, 230, 310], pdh: 0.5}, escudo_tipo: magico,
+            imparavel_por: 5, nota: "só Dano Mágico; bloqueia os controles pelos 5 s (no jogo, enquanto o escudo durar)", fontes: "texto do jogo; alcance: EST"}
       "R": {nome: Grilhões da Alma, forma: zonas, recarga: [75, 65, 55], zonas: [{forma: circulo, raio: 625}],
             dano: {tipo: magico, base: [300, 450, 600], pdh: 1.4}, efeitos: {lentidao: 0.15, duracao: 3, atordoa: 1.5}, nota: "os dois danos juntos; o atordoamento sai na hora", fontes: "texto do jogo; raio, atordoamento: EST"}
 
@@ -4134,7 +4147,8 @@ campeoes:
     habilidades:
       "1": {nome: Prisão Aquática, forma: zonas, origem: ponto, recarga: [12, 11, 10, 9], conjuracao: 0.25, atraso: 0.9, alcance: 850, zonas: [{forma: circulo, raio: 200}],
             dano: {tipo: magico, base: [75, 145, 215, 285], pdh: 0.5}, efeitos: {arremessa: 1.5}, fontes: "texto do jogo; geometria: EST"}
-      "2": {nome: Vazante e Fluxo, forma: alvo, recarga: [10], conjuracao: 0.25, alcance: 725, dano: {tipo: magico, base: [65, 120, 175, 230], pdh: 0.5}, fontes: "texto do jogo; alcance: EST"}
+      "2": {nome: Vazante e Fluxo, forma: alvo, recarga: [10], conjuracao: 0.25, alcance: 725, dano: {tipo: magico, base: [65, 120, 175, 230], pdh: 0.5},
+            cura_aliados: {base: [55, 85, 115, 145], pdh: 0.3, raio: 725, quantos: 1}, nota: "um salto: o dano no alvo e a cura no aliado de menos Vida perto dela (no jogo, 3 saltos com -15% cada)", fontes: "texto do jogo; alcance: EST"}
       "3": {nome: Bênção da Conjuradora, forma: ataque, recarga: [11], janela: 6, ataques: 3, dano: {tipo: magico, base: [25, 45, 65, 85], pdh: 0.2}, efeitos: {lentidao: [0.15, 0.2, 0.25, 0.3], duracao: 1}, fontes: "texto do jogo"}
       "R": {nome: Maré Violenta, forma: linha, recarga: [75, 70, 65], conjuracao: 0.5, alcance: 2750, largura: 500, velocidade: 850, atravessa: true,
             dano: {tipo: magico, base: [150, 250, 350], pdh: 0.6}, efeitos: {arremessa: 0.5, lentidao: [0.5, 0.6, 0.7], duracao: 3}, fontes: "texto do jogo; geometria: EST"}
@@ -4242,7 +4256,7 @@ campeoes:
             dano: {tipo: magico, base: [60, 105, 150, 195], pdh: 0.45}, fontes: "texto do jogo; geometria: EST"}
       "2": {nome: "Comando: Dissonância", forma: zonas, recarga: [7], zonas: [{forma: circulo, raio: 225}],
             dano: {tipo: magico, base: [60, 110, 160, 210], pdh: 0.7}, efeitos: {lentidao: [0.2, 0.25, 0.3, 0.35], duracao: 2}, fontes: "texto do jogo; raio: EST"}
-      "3": {nome: "Comando: Proteger", forma: proprio, recarga: [9], duracao: 4, escudo: {base: [60, 110, 160, 210], pdh: 0.4}, fontes: "texto do jogo"}
+      "3": {nome: "Comando: Proteger", forma: proprio, alvo: aliado, alcance: 1100, recarga: [9], duracao: 4, escudo: {base: [60, 110, 160, 210], pdh: 0.4}, nota: "o escudo no aliado de menos Vida (ou nela); sem o dano no trajeto", fontes: "texto do jogo; alcance: EST"}
       "R": {nome: "Comando: Onda de Choque", forma: zonas, recarga: [75, 65, 55], conjuracao: 0.5, zonas: [{forma: circulo, raio: 415}],
             dano: {tipo: magico, base: [250, 350, 450], pdh: 0.85}, efeitos: {puxa: 300, arremessa: 0.75}, fontes: "texto do jogo; raio: EST"}
 
@@ -4270,15 +4284,16 @@ campeoes:
     alcance: 300
     espera_ataque: 0.25
     velocidade_projetil: 1600
-    lacunas: [manto_encantado, danca_em_aliado, cura_da_pena]
+    lacunas: [manto_encantado]
     nota: "sem a passiva (escudo); a Rapidez encanta quem está perto"
     mobilidade: {"2": salto}
     habilidades:
       "1": {nome: Pena Reluzente, forma: linha, recarga: [10, 9, 8, 7], conjuracao: 0.25, alcance: 850, largura: 120, velocidade: 1800,
-            dano: {tipo: magico, base: [90, 150, 210, 270], pdh: 0.6}, cura: {base: [56], pdh: 0.7}, fontes: "texto do jogo; geometria: EST"}
+            dano: {tipo: magico, base: [90, 150, 210, 270], pdh: 0.6}, cura: {base: [56], pdh: 0.7},
+            cura_aliados: {base: [56], pdh: 0.7, raio: 400}, nota: "a cura nele e nos aliados perto, na hora (no jogo, após 3 s ou ao tocar um aliado)", fontes: "texto do jogo; geometria, raio da cura: EST"}
       "2": {nome: Entrada Triunfal, forma: avanco, recarga: [16, 14, 12, 10], alcance: 650, velocidade: 1700, ate_ponto: true, raio: 250,
             dano: {tipo: magico, base: [70, 135, 200, 265], pdh: 0.45}, efeitos: {arremessa: 1}, fontes: "texto do jogo; geometria: EST"}
-      "3": {nome: Dança da Batalha, forma: proprio, recarga: [18, 16, 14, 12], duracao: 3, escudo: {base: [50, 80, 110, 140], pdh: 0.65}, fontes: "texto do jogo"}
+      "3": {nome: Dança da Batalha, forma: proprio, alvo: outro_aliado, alcance: 700, recarga: [18, 16, 14, 12], duracao: 3, escudo: {base: [50, 80, 110, 140], pdh: 0.65}, nota: "só com um aliado perto; sem o voo", fontes: "texto do jogo; alcance: EST"}
       "R": {nome: Rapidez, forma: proprio, recarga: [80, 70, 60], duracao: 4, velocidade_movimento: 0.6,
             aura: {raio: 200, intervalo: 4, dano: {tipo: magico, base: [100, 200, 300], pdh: 0.5}}, nota: "sem o encanto ao tocar", fontes: "texto do jogo; raio: EST"}
 
@@ -4369,11 +4384,12 @@ campeoes:
     alcance: 600
     espera_ataque: 0.3
     velocidade_projetil: 2000
-    lacunas: [nevoa_e_almas, cura_em_aliados, camuflagem_da_nevoa]
+    lacunas: [nevoa_e_almas, camuflagem_da_nevoa, escudo_da_ultimate]
     nota: "sem a passiva (Névoa e Almas)"
     habilidades:
       "1": {nome: Escuridão Perfurante, forma: linha, recarga: [15], conjuracao: 0.3, alcance: 1300, largura: 80, velocidade: 8000, atravessa: true,
-            dano: {tipo: fisico, base: [30, 60, 90, 120], dda_bonus: 0.6}, efeitos: {lentidao: 0.15, duracao: 1}, cura: {base: [40, 70, 100, 130], dda_bonus: 0.4}, fontes: "texto do jogo; geometria: EST"}
+            dano: {tipo: fisico, base: [30, 60, 90, 120], dda_bonus: 0.6}, efeitos: {lentidao: 0.15, duracao: 1}, cura_aliados: {base: [40, 70, 100, 130], dda_bonus: 0.4, pdh: 0.25, raio: 600},
+            nota: "a cura nos aliados perto dela (no jogo, os da linha); nela não", fontes: "texto do jogo; geometria, raio da cura: EST"}
       "2": {nome: Abraço Final, forma: linha, recarga: [11], conjuracao: 0.25, alcance: 1250, largura: 140, velocidade: 1150,
             dano: {tipo: fisico, base: [90, 155, 220, 285], dda_bonus: 0.7}, efeitos: {enraiza: [1.3, 1.6, 1.9, 2.2]}, nota: "o enraizamento sai na hora (no jogo, 1 s depois)", fontes: "texto do jogo; geometria: EST"}
       "3": {nome: Maldição da Névoa Negra, forma: proprio, recarga: [22, 20, 18, 16], duracao: 6, velocidade_movimento: 0.2, invisivel: {duracao: 6, revela_proximidade: 400}, fontes: "texto do jogo; detecção: EST"}
@@ -4391,7 +4407,7 @@ campeoes:
     habilidades:
       "1": {nome: Nota Aguda, forma: zonas, origem: ponto, recarga: [11, 9, 7, 5], conjuracao: 0.25, atraso: 0.5, alcance: 900, zonas: [{forma: circulo, raio: 300}],
             dano: {tipo: magico, base: [60, 75, 90, 105], pdh: 0.45}, nota: "sem o aumento pela Vida perdida", fontes: "texto do jogo; geometria: EST"}
-      "2": {nome: Som Envolvente, forma: proprio, recarga: [23, 22, 21, 20], duracao: 2.5, escudo: {base: [50, 75, 100, 125], pdh: 0.3}, velocidade_movimento: [0.2, 0.225, 0.25, 0.275], fontes: "texto do jogo"}
+      "2": {nome: Som Envolvente, forma: proprio, alvo: aliados, alcance: 600, recarga: [23, 22, 21, 20], duracao: 2.5, escudo: {base: [50, 75, 100, 125], pdh: 0.3}, velocidade_movimento: [0.2, 0.225, 0.25, 0.275], nota: "sem a cura quando ela já tem escudo", fontes: "texto do jogo; alcance: EST"}
       "3": {nome: Ritmo Contagiante, forma: linha, recarga: [12, 11, 10, 9], conjuracao: 0.25, alcance: 1300, largura: 140, velocidade: 1200, atravessa: true,
             dano: {tipo: magico, base: [60, 95, 130, 165], pdh: 0.4}, efeitos: {lentidao: 0.99, duracao: 1}, fontes: "texto do jogo; geometria: EST"}
       "R": {nome: Bis, forma: linha, recarga: [105, 90, 75], conjuracao: 0.5, alcance: 1200, largura: 320, velocidade: 1600, atravessa: true,
@@ -4452,11 +4468,11 @@ campeoes:
     alcance: 550
     espera_ataque: 0.25
     velocidade_projetil: 1500
-    lacunas: [auras_em_aliados, acorde_de_poder]
-    nota: "sem a passiva (Acorde de Poder); as auras só nela"
+    lacunas: [auras_de_dano_e_velocidade, acorde_de_poder]
+    nota: "sem a passiva (Acorde de Poder); a Ária cura e protege ela e o aliado de menos Vida perto (a aura do escudo vira esse aliado: EST); as outras auras só nela"
     habilidades:
       "1": {nome: Hino do Valor, forma: zonas, recarga: [8], zonas: [{forma: circulo, raio: 825}], dano: {tipo: magico, base: [40, 80, 120, 160], pdh: 0.4}, fontes: "texto do jogo; raio: EST"}
-      "2": {nome: Ária da Perseverança, forma: proprio, recarga: [10], duracao: 3, cura: {base: [35, 50, 65, 80], pdh: 0.2}, escudo: {base: [25, 50, 75, 100], pdh: 0.18}, fontes: "texto do jogo"}
+      "2": {nome: Ária da Perseverança, forma: proprio, alvo: proprio_e_aliado, alcance: 400, recarga: [10], duracao: 3, cura: {base: [35, 50, 65, 80], pdh: 0.2}, escudo: {base: [25, 50, 75, 100], pdh: 0.18}, fontes: "texto do jogo; alcance da aura: EST"}
       "3": {nome: Canção da Celeridade, forma: proprio, recarga: [14], duracao: 5, velocidade_movimento: [0.15, 0.16, 0.17, 0.18], fontes: "texto do jogo"}
       "R": {nome: Crescendo, forma: linha, recarga: [80, 75, 70], conjuracao: 0.25, alcance: 1000, largura: 280, velocidade: 2400, atravessa: true,
             dano: {tipo: magico, base: [150, 250, 350], pdh: 0.5}, efeitos: {atordoa: 1.5}, nota: "o texto do 7.3f dá dano por onda e lentidão; aqui a onda única que atordoa (EST)", fontes: "texto do jogo; geometria, efeito: EST"}
@@ -4467,15 +4483,16 @@ campeoes:
     alcance: 550
     espera_ataque: 0.25
     velocidade_projetil: 1000
-    lacunas: [cura_em_aliados, custo_de_vida_da_infusao]
-    nota: "as curas só nela"
+    lacunas: [custo_de_vida_da_infusao, desejo_abaixo_de_35]
+    nota: "a Infusão Astral cura outro aliado e o Desejo cura todos; sem o custo de Vida da Infusão, o escudo do excesso e os +50% do Desejo"
     habilidades:
       "1": {nome: Chamado Estelar, forma: zonas, origem: ponto, recarga: [7, 6, 5, 4], conjuracao: 0.25, atraso: 0.6, alcance: 800, zonas: [{forma: circulo, raio: 235}],
             dano: {tipo: magico, base: [60, 110, 160, 210], pdh: 0.4}, efeitos: {lentidao: 0.3, duracao: 2}, cura: {base: [60, 90, 120, 150], pdh: 0.4}, fontes: "texto do jogo; geometria: EST"}
+      "2": {nome: Infusão Astral, forma: proprio, alvo: outro_aliado, alcance: 550, recarga: [7, 6, 5, 4], cura: {base: [50, 85, 120, 155], pdh: 0.55}, fontes: "texto do jogo; alcance: EST"}
       "3": {nome: Equinócio, forma: campo, origem: ponto, recarga: [20, 18, 16, 14], conjuracao: 0.25, alcance: 925, duracao: 1.5, intervalo: 1.5,
             zonas: [{forma: circulo, raio: 260}], dano: {tipo: magico, base: [140, 240, 340, 440], pdh: 0.8}, efeitos: {silencia: 1.5, enraiza: [1.25, 1.5, 1.75, 2]},
             nota: "os dois danos no fim", fontes: "texto do jogo; geometria: EST"}
-      "R": {nome: Desejo, forma: proprio, recarga: [85, 80, 75], cura: {base: [150, 225, 300], pdh: 0.45}, fontes: "texto do jogo"}
+      "R": {nome: Desejo, forma: proprio, alvo: aliados, alcance: global, recarga: [85, 80, 75], cura: {base: [150, 225, 300], pdh: 0.45}, fontes: "texto do jogo"}
 
   Swain:
     qualidade: C
@@ -4554,7 +4571,7 @@ campeoes:
     habilidades:
       "1": {nome: Sentença, forma: linha, recarga: [18, 15, 12, 9], conjuracao: 0.5, alcance: 1100, largura: 140, velocidade: 1900,
             dano: {tipo: magico, base: [100, 160, 220, 280], pdh: 0.8}, efeitos: {atordoa: 1.5, puxa: 300}, fontes: "texto do jogo; geometria: EST"}
-      "2": {nome: Passagem Sombria, forma: proprio, recarga: [21, 19, 17, 15], duracao: 4, escudo: {base: [50, 90, 130, 170]}, fontes: "texto do jogo"}
+      "2": {nome: Passagem Sombria, forma: proprio, alvo: proprio_e_aliado, alcance: 950, recarga: [21, 19, 17, 15], duracao: 4, escudo: {base: [50, 90, 130, 170]}, nota: "nele e no aliado de menos Vida perto (no jogo, o primeiro que chegar à lanterna); sem as Almas e o puxão", fontes: "texto do jogo; alcance: EST"}
       "3": {nome: Esfolar, forma: linha, recarga: [12, 11, 10, 9], conjuracao: 0.4, alcance: 500, largura: 200, velocidade: 6000, atravessa: true,
             dano: {tipo: magico, base: [75, 115, 155, 195], pdh: 0.4}, efeitos: {puxa: 150, lentidao: [0.2, 0.25, 0.3, 0.35], duracao: 1}, fontes: "texto do jogo; geometria: EST"}
       "R": {nome: A Caixa, forma: zonas, recarga: [85, 80, 75], conjuracao: 0.75, zonas: [{forma: anel, raio_interno: 400, raio: 475}],
@@ -4768,12 +4785,13 @@ campeoes:
     alcance: 425
     espera_ataque: 0.25
     velocidade_projetil: 1500
-    lacunas: [conectada, ondas_conduzidas, melhor_amigo]
-    nota: "sem se conectar a um aliado: luta sozinha"
+    lacunas: [ondas_conduzidas, melhor_amigo, cura_da_passiva]
+    nota: "conecta-se ao aliado mais perto (Você e Eu!) e fica nele; a Frenética vai para ele; sem as ondas que curam"
     habilidades:
       "1": {nome: Projétil Errante, forma: linha, recarga: [5], conjuracao: 0.25, alcance: 1100, largura: 120, velocidade: 1000,
             dano: {tipo: magico, base: [60, 100, 140, 180], pdh: 0.2}, efeitos: {lentidao: 0.45, duracao: 1}, fontes: "texto do jogo; geometria: EST"}
-      "3": {nome: Frenética, forma: proprio, recarga: [9], duracao: 3, escudo: {base: [80, 110, 140, 170], pdh: 0.4}, velocidade_movimento: 0.2, velocidade_ataque: [0.24, 0.28, 0.32, 0.36], fontes: "texto do jogo"}
+      "2": {nome: "Você e Eu!", forma: anexar, recarga: [8], alcance: 600, nota: "fica no aliado até o fim; sem o bônus de cura e escudo", fontes: "texto do jogo; alcance: EST"}
+      "3": {nome: Frenética, forma: proprio, alvo: anexado, recarga: [9], duracao: 3, escudo: {base: [80, 110, 140, 170], pdh: 0.4}, velocidade_movimento: 0.2, velocidade_ataque: [0.24, 0.28, 0.32, 0.36], fontes: "texto do jogo"}
       "R": {nome: Capítulo Final, forma: canal, recarga: [85, 75, 65], duracao: 3.5, intervalo: 0.5, zonas: [{forma: retangulo, comprimento: 1100, largura: 300}],
             dano: {tipo: magico, base: [200, 280, 360], pdh: 1.05}, efeitos: {enraiza: 1.75}, nota: "as 7 ondas; o enraizamento com 3 ondas", fontes: "texto do jogo; geometria: EST"}
 
@@ -4819,15 +4837,16 @@ campeoes:
     alcance: 550
     espera_ataque: 0.25
     velocidade_projetil: 1200
-    lacunas: [duas_bombas_atordoam, tempo_em_aliados, renascer_com_cura]
-    nota: "a Bomba-Relógio atordoa sempre (no jogo, com 2 bombas); a Alteração Temporal é não morrer por 5 s"
+    lacunas: [duas_bombas_atordoam, recarga_devolvida]
+    nota: "a Bomba-Relógio atordoa sempre (no jogo, com 2 bombas); a Alteração Temporal faz renascer o aliado de menos Vida (ou ele)"
     habilidades:
       "1": {nome: Bomba-Relógio, forma: zonas, origem: ponto, recarga: [6.75, 6.25, 5.75, 5.25], atraso: 3, alcance: 900, zonas: [{forma: circulo, raio: 330}],
             dano: {tipo: magico, base: [60, 125, 190, 255], pdh: 0.75}, efeitos: {atordoa: [1.2, 1.3, 1.4, 1.5]}, nota: "2 cargas a cada 13,5 s", fontes: "texto do jogo; geometria: EST"}
-      "2": {nome: Tempo Distorcido, forma: proprio, recarga: [14.5, 13.5, 12.5, 11.5], duracao: 2.5, escudo: {base: [45, 70, 95, 120], pdh: 0.45}, velocidade_movimento: [0.25, 0.35, 0.45, 0.55], fontes: "texto do jogo"}
+      "2": {nome: Tempo Distorcido, forma: proprio, alvo: proprio_e_aliado, alcance: 800, recarga: [14.5, 13.5, 12.5, 11.5], duracao: 2.5, escudo: {base: [45, 70, 95, 120], pdh: 0.45}, velocidade_movimento: [0.25, 0.35, 0.45, 0.55], fontes: "texto do jogo"}
       "3": {nome: Miragem Temporal, forma: campo, origem: ponto, recarga: [25], alcance: 700, duracao: 2.5, intervalo: 0.5, zonas: [{forma: circulo, raio: 400}],
             efeitos: {lentidao: [0.2, 0.25, 0.3, 0.35], duracao: 0.5}, fontes: "texto do jogo; geometria: EST"}
-      "R": {nome: Alteração Temporal, forma: proprio, recarga: [110, 95, 80], nao_morre: 5, cura: {base: [600, 850, 1100]}, nota: "a cura sai ao conjurar", fontes: "texto do jogo"}
+      "R": {nome: Alteração Temporal, forma: proprio, alvo: aliado, alcance: 900, recarga: [110, 95, 80], duracao: 5, renasce: {estase: 3, cura: {base: [600, 850, 1100], pdh: 2.0}},
+            nota: "dano letal em 5 s: 3 s em estase e volta com a cura; sem os 10% da recarga devolvidos", fontes: "texto do jogo; alcance: EST"}
 
   Zoe:
     qualidade: C

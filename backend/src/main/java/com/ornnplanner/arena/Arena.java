@@ -356,6 +356,11 @@ public class Arena {
         double invulnerableUntil = -1;
         /** Rodada 18: until then its health does not go below 1 (`nao_morre`, Tryndamere's Undying Rage). */
         double undyingUntil = -1;
+        /** Rodada 25, part 2: an ability's rebirth ({@code renasce}) until then: stasis, then the heal, by the giver. */
+        double rebirthUntil = -1;
+        double rebirthHeal;
+        double rebirthStasis;
+        String rebirthSource;
         double untargetableUntil = -1;
         double nextTrail = 1;
         /** The invisibility on, with what reveals it (null = none, or Vayne's own). */
@@ -780,6 +785,8 @@ public class Arena {
      * tried in the sheet's order and a target takes only the first it is in, unless the zone says {@code acumula}.
      */
     private final class ZoneCast {
+        /** Rodada 25, part 2: allies in the zone go into stasis for this long ({@code estase_aliados}; 0 = none). */
+        double allyStasis;
         String id;
         String label;
         String slot;
@@ -910,7 +917,11 @@ public class Arena {
     public Arena(CombatCatalog catalog, Map<String, Object> map) {
         this.catalog = catalog;
         this.map = map;
+        this.careRules = map == null ? null : map(map.get("uso_em_aliados"));
     }
+
+    /** Rodada 25, part 2: when the brain casts a heal or shield for allies ({@code uso_em_aliados}; null = when ready). */
+    private final Map<String, Object> careRules;
 
     /** On the full map (null = the single lane): see {@link ArenaModel.RiftOptions}. */
     public Arena withRift(com.ornnplanner.arena.rift.RiftMap geometry, com.ornnplanner.arena.rift.RiftRules matchRules, ArenaModel.RiftOptions options) {
@@ -1325,6 +1336,7 @@ public class Arena {
             m.put("escudo_aliados", u.r.care.shieldAllies);
             m.put("escudo_dado_proprio", u.r.care.shieldGivenSelf);
             m.put("escudo_dado_aliados", u.r.care.shieldGivenAllies);
+            m.put("cura_desperdicada", u.r.care.healWasted);
             m.put("ouro", u.gold);
             m.put("xp", u.xp);
             m.put("distancia", u.bTicks == 0 ? 0 : u.bDistance / u.bTicks);
@@ -2023,7 +2035,7 @@ public class Arena {
                 }
                 String slot = ActionSpace.SLOTS.get(ActionSpace.slotOf(action));
                 Map<String, Object> ab = ability(u, slot);
-                if (ab == null || !isReady(u, slot) || !inUseRange(u, t, ab)) {
+                if (ab == null || !isReady(u, slot) || !inUseRange(u, t, ab) || !careWanted(u, ab)) {
                     return false;
                 }
                 TeamPlan plan = sides[u.team()].plan;
@@ -4047,12 +4059,23 @@ public class Arena {
      * declared a heal that never came). Heals on allies are the sheets' own fields (part 2, item 2).
      */
     private void castHeal(U u, String slot, Map<String, Object> ab, int rank) {
+        if ("proprio".equals(ab.get("forma")) || u.dead) {
+            return;
+        }
+        String src = key(u, slot + " · " + ab.get("nome"));
+        allyHeals(u, ab, rank, src);
         Map<String, Object> c = map(ab.get("cura"));
-        if (c == null || "proprio".equals(ab.get("forma")) || u.dead) {
+        if (c == null) {
+            return;
+        }
+        if (!"canal".equals(ab.get("forma")) && towardTargets(ab)) {   // Rodada 25: a zone's heal on the allies it names
+            for (U who : buffTargets(u, ab)) {
+                double h = formula(c, u, who, rank);
+                heal(who, h, Map.of(src, h));
+            }
             return;
         }
         double total = formula(c, u, u, rank);
-        String src = key(u, slot + " · " + ab.get("nome"));
         if (!"canal".equals(ab.get("forma"))) {
             heal(u, total, Map.of(src, total));
             return;
@@ -4080,24 +4103,53 @@ public class Arena {
         double danger = strong && "calor".equals(resType(u)) ? 1.5 : 1;
         double duration = val(ab, "duracao", rank, u.f.level, 0);
         String src = key(u, slot + " · " + ab.get("nome"));
-        for (U who : buffTargets(u, ab)) {
+        boolean toTargets = towardTargets(ab);
+        List<U> targets = buffTargets(u, ab);
+        for (U who : targets) {
             if (ab.get("escudo") != null) {
-                addShield(who, formula(map(ab.get("escudo")), u, who, rank) * danger, src, now + duration, "any");
+                addShield(who, formula(map(ab.get("escudo")), u, who, rank) * danger, src, now + duration, shieldType(ab));
             }
             if (ab.get("cura") != null) {
                 double h = formula(map(ab.get("cura")), u, who, rank);
                 heal(who, h, Map.of(src, h));
             }
+            Map<String, Object> rebirth = map(ab.get("renasce"));
+            if (rebirth != null) {
+                who.rebirthUntil = now + num(rebirth.get("duracao"), duration);
+                who.rebirthHeal = formula(map(rebirth.get("cura")), u, who, rank);
+                who.rebirthStasis = num(rebirth.get("estase"), 3);
+                who.rebirthSource = src;
+                count(who, "renascer");
+            }
+            if (toTargets) {   // Rodada 25, part 2: states, bonus health and speed reach the allies it names
+                selfStates(who, ab, duration, rank);
+                if (ab.get("vida_extra") != null) {
+                    extraHealth(who, val(ab, "vida_extra", rank, u.f.level, 0), duration);
+                }
+                if (ab.get("velocidade_movimento") != null) {
+                    who.speedUps.add(new double[] {val(ab, "velocidade_movimento", rank, u.f.level, 0) * danger,
+                        now + num(ab.get("duracao_velocidade"), duration)});
+                }
+                if (ab.get("velocidade_ataque") != null) {
+                    who.buffs.put("vel_ataque", new double[] {val(ab, "velocidade_ataque", rank, u.f.level, 0), now + duration});
+                }
+            }
+            if (who != u && (rebirth != null || toTargets && (ab.get("vida_extra") != null
+                    || SELF_STATES.stream().anyMatch(ab::containsKey)))) {
+                noteApplied(u, "aliado");
+            }
         }
-        selfStates(u, ab, duration, rank);
+        if (!toTargets) {
+            selfStates(u, ab, duration, rank);
+        }
         if (Boolean.TRUE.equals(ab.get("consome_armazenado"))) {
             u.stored.clear();
         }
-        if (ab.get("velocidade_movimento") != null) {
+        if (ab.get("velocidade_movimento") != null && !toTargets) {
             u.speedUps.add(new double[] {val(ab, "velocidade_movimento", rank, u.f.level, 0) * danger,
                 now + num(ab.get("duracao_velocidade"), duration)});
         }
-        if (ab.get("velocidade_ataque") != null) {
+        if (ab.get("velocidade_ataque") != null && !toTargets) {
             u.buffs.put("vel_ataque", new double[] {val(ab, "velocidade_ataque", rank, u.f.level, 0), now + duration});
         }
         if (ab.get("vampirismo") != null) {
@@ -4110,15 +4162,8 @@ public class Arena {
         if (ab.get("alcance_extra") != null) {
             u.buffs.put("alcance", new double[] {num(ab.get("alcance_extra"), 0), now + duration});
         }
-        if (ab.get("vida_extra") != null) {
-            double extra = val(ab, "vida_extra", rank, u.f.level, 0);
-            u.maxHp += extra;
-            u.hp += extra;
-            at(now + duration, () -> {   // the bonus health leaves; what is left of it stays as health (WR)
-                u.maxHp -= extra;
-                u.hp = Math.min(u.hp, u.maxHp);
-            });
-            u.buffs.put("dominus", new double[] {1, now + duration});
+        if (ab.get("vida_extra") != null && !toTargets) {
+            extraHealth(u, val(ab, "vida_extra", rank, u.f.level, 0), duration);
         }
         Map<String, Object> aura = map(ab.get("aura"));
         if (aura != null) {
@@ -5104,6 +5149,7 @@ public class Arena {
             c.specs.add(spec);
         }
         c.from = now + num(ab.get("atraso"), 0);
+        c.allyStasis = num(ab.get("estase_aliados"), 0);
         double lasts = num(ab.get("duracao"), 0);
         c.until = c.from + lasts;
         c.interval = lasts > 0 ? num(ab.get("intervalo"), 0.5) : 0;
@@ -5200,6 +5246,31 @@ public class Arena {
             if (any) {
                 c.hit.add(v);
                 hits++;
+            }
+        }
+        if (!c.sweeps && c.allyStasis > 0) {
+            List<U> side = new ArrayList<>(List.of(u));
+            for (U a : allies(u)) {
+                if (a != u) {
+                    side.add(a);
+                }
+            }
+            for (U a : side) {
+                if (a.owner != null || a.dead) {
+                    continue;
+                }
+                for (HitShape s : shapes) {
+                    if (s.hitsAt(c.x, c.y, c.angle, a.x, a.y, a.radius())) {
+                        a.stasisUntil = Math.max(a.stasisUntil, now + c.allyStasis);
+                        a.dash = null;
+                        a.forced = null;
+                        count(a, "estase");
+                        if (a != u) {
+                            noteApplied(u, c.source, "aliado");
+                        }
+                        break;
+                    }
+                }
             }
         }
         if (!c.sweeps) {
@@ -5720,10 +5791,14 @@ public class Arena {
                 } else {
                     g.r.care.healAllies += effective * sh;
                 }
+                g.r.care.healWasted += Math.max(0, amount * (1 - gw) - effective) * sh;
             }
             ArenaModel.Use use = recordFrames ? useOfKey(e.getKey()) : null;
             if (use != null) {
                 use.heal += amount * (1 - gw) * sh;   // what it tried to heal: a full ally still shows the heal
+                if (g != null && !selfOf(g, s)) {
+                    use.allyCare += effective * sh;
+                }
             }
         }
     }
@@ -5793,6 +5868,9 @@ public class Arena {
             ArenaModel.Use use = owner < units.size() ? useOf(units.get(owner), source.substring(bar + 1)) : null;
             if (use != null) {
                 use.shield += amount;
+                if (!selfOf(units.get(owner), s)) {
+                    use.allyCare += amount;
+                }
             }
         }
         double cut = now < s.shieldCutUntil ? s.shieldCutPct : 0;
@@ -6465,6 +6543,26 @@ public class Arena {
 
     /** Lethal damage: Guardian Angel puts the champion in stasis and brings it back. */
     private boolean revive(U t) {
+        if (now <= t.rebirthUntil + 1e-9) {   // Rodada 25, part 2: an ability's rebirth (renasce)
+            t.rebirthUntil = -1;
+            double stasis = t.rebirthStasis;
+            double back = Math.max(1, t.rebirthHeal);
+            String src = t.rebirthSource;
+            t.hp = 1e-6;
+            t.stasisUntil = now + stasis;
+            t.r.outOfFight = (t.r.outOfFight == null ? 0 : t.r.outOfFight) + stasis;
+            t.reviveUntil = now + stasis;
+            t.dash = null;
+            t.forced = null;
+            count(t, "renasceu");
+            at(now + stasis, () -> {
+                if (!t.dead) {
+                    heal(t, back, Map.of(src, back));
+                    event(t, "renasceu com " + Math.round(t.hp) + " de Vida");
+                }
+            });
+            return true;
+        }
         for (T x : t.trigs) {
             if (!"ao_morrer".equals(x.when) || !fire(t, x)) {
                 continue;
@@ -9403,16 +9501,24 @@ public class Arena {
         count(s, "status_roubado");
     }
 
-    /** Who a buff ability reaches: itself, the ally with the least health, or every ally in its radius. */
+    /**
+     * Who a buff ability reaches ({@code alvo}): itself (proprio); the ally with the least health share, itself included
+     * (aliado); that ally with itself left out, nobody when alone (outro_aliado, Rodada 25); itself and that other ally
+     * (proprio_e_aliado, Rodada 25); every ally in its radius (aliados); the ally it is attached to, itself when it is not
+     * (anexado, Rodada 25).
+     */
     private List<U> buffTargets(U u, Map<String, Object> ab) {
         String who = String.valueOf(ab.getOrDefault("alvo", "proprio"));
         if ("proprio".equals(who)) {
             return List.of(u);
         }
+        if ("anexado".equals(who)) {
+            return List.of(u.attachedTo != null && !u.attachedTo.dead ? u.attachedTo : u);
+        }
         double range = num(ab.get("alcance"), 700);
         List<U> near = new ArrayList<>(List.of(u));
         for (U a : allies(u)) {
-            if (a.owner == null && dist(u.x, u.y, a.x, a.y) <= range) {
+            if (a.owner == null && a != u && dist(u.x, u.y, a.x, a.y) <= range) {
                 near.add(a);
             }
         }
@@ -9420,7 +9526,111 @@ public class Arena {
             return near;
         }
         near.sort(Comparator.<U>comparingDouble(a -> a.hp / a.maxHp).thenComparingInt(a -> a.idx));
-        return near.subList(0, 1);
+        if ("aliado".equals(who)) {
+            return near.subList(0, 1);
+        }
+        U other = null;
+        for (U a : near) {
+            if (a != u) {
+                other = a;
+                break;
+            }
+        }
+        if ("outro_aliado".equals(who)) {
+            return other == null ? List.of() : List.of(other);
+        }
+        return other == null ? List.of(u) : List.of(u, other);   // proprio_e_aliado
+    }
+
+    /** True when an ability names allies as its targets ({@code alvo} other than proprio): its buffs go to them. */
+    private static boolean towardTargets(Map<String, Object> ab) {
+        Object who = ab.get("alvo");
+        return who != null && !"proprio".equals(who);
+    }
+
+    /** The shield's kind ({@code escudo_tipo}: magico | fisico; any by default). */
+    private static String shieldType(Map<String, Object> ab) {
+        Object t = ab.get("escudo_tipo");
+        return "magico".equals(t) || "fisico".equals(t) ? String.valueOf(t) : "any";
+    }
+
+    /** Bonus health for a while; what is left of it when it leaves stays as health (WR). */
+    private void extraHealth(U who, double extra, double duration) {
+        who.maxHp += extra;
+        who.hp += extra;
+        at(now + duration, () -> {
+            who.maxHp -= extra;
+            who.hp = Math.min(who.hp, who.maxHp);
+        });
+        who.buffs.put("dominus", new double[] {1, now + duration});
+    }
+
+    /** The fields of an ally ability that save rather than mend: cast only when the ally is about to fall. */
+    private static final List<String> SAVES = List.of("vida_extra", "nao_morre", "renasce", "invulneravel");
+
+    /**
+     * Rodada 25, part 2: a heal or shield for allies ({@code forma: proprio} with an {@code alvo} other than itself) is
+     * cast only when someone it reaches needs it, by the thresholds of {@code uso_em_aliados} in the kits' map: a save
+     * (bonus health, undying, rebirth, invulnerable) at or below {@code salvar_abaixo} of health, a heal at or below
+     * {@code cura_abaixo}, a shield at or below {@code escudo_abaixo} or after losing {@code sob_ataque} of the maximum
+     * health in the last 2 s. Speed and stats alone are cast as before (when ready); so is everything without the block.
+     */
+    private boolean careWanted(U u, Map<String, Object> ab) {
+        if (careRules == null || !towardTargets(ab) || !"proprio".equals(ab.get("forma"))) {
+            return true;
+        }
+        List<U> targets = buffTargets(u, ab);
+        if (targets.isEmpty()) {
+            return false;
+        }
+        boolean save = SAVES.stream().anyMatch(ab::containsKey);
+        boolean heals = ab.get("cura") != null;
+        boolean shields = ab.get("escudo") != null;
+        if (!save && !heals && !shields) {
+            return true;
+        }
+        for (U t : targets) {
+            double share = t.hp / Math.max(1, t.maxHp);
+            if (save) {
+                if (share <= num(careRules.get("salvar_abaixo"), 0.35)) {
+                    return true;
+                }
+                continue;
+            }
+            if (heals && share <= num(careRules.get("cura_abaixo"), 0.8)) {
+                return true;
+            }
+            if (shields && (share <= num(careRules.get("escudo_abaixo"), 0.9)
+                    || recentLoss(t) >= num(careRules.get("sob_ataque"), 0.03))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Rodada 25, part 2: {@code cura_aliados} {base, pdh, dda_bonus..., raio, quantos} on any ability: when it lands it
+     * also heals the allies near the caster (not itself), the most hurt first, {@code quantos} of them (all by default).
+     */
+    private void allyHeals(U u, Map<String, Object> ab, int rank, String src) {
+        Map<String, Object> c = map(ab.get("cura_aliados"));
+        if (c == null) {
+            return;
+        }
+        double radius = num(c.get("raio"), 600);
+        List<U> near = new ArrayList<>();
+        for (U a : allies(u)) {
+            if (a.owner == null && a != u && !a.dead && dist(u.x, u.y, a.x, a.y) <= radius) {
+                near.add(a);
+            }
+        }
+        near.sort(Comparator.<U>comparingDouble(a -> a.hp / a.maxHp).thenComparingInt(a -> a.idx));
+        int n = (int) Math.min(near.size(), num(c.get("quantos"), near.size()));
+        for (int i = 0; i < n; i++) {
+            U a = near.get(i);
+            double h = formula(c, u, a, rank);
+            heal(a, h, Map.of(src, h));
+        }
     }
 
     /** The fields of {@link #selfStates}. */
