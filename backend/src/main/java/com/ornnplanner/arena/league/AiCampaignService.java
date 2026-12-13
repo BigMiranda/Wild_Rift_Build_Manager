@@ -510,7 +510,7 @@ public class AiCampaignService {
                 log.warn("Treino das IAs: impressão de {} não lida", row.owner, e);
             }
             String recipe = recipe(row.owner);
-            long seed = LeagueModel.mix(1, row.owner, row.patch);
+            long seed = seed(row, rows());
             LeagueTrainer.Result r = ofClass
                     ? hierarchy.trainClass(row.owner.substring(AutoBrain.CLASS_PREFIX.length()), budget, seed, threads, l)
                     : hierarchy.trainChampion(row.owner, budget, seed, threads, l);
@@ -635,6 +635,22 @@ public class AiCampaignService {
         e.secondsAll = e.secondsPerChampion == null || e.secondsPerClass == null ? null
                 : e.championsAll * e.secondsPerChampion + league.bankSettings().classes.size() * e.secondsPerClass;
         return e;
+    }
+
+    /**
+     * The training seed of a queue row: the owner's and the patch's, and from the second attempt in the same patch on
+     * (13/12/2026: a run asked again after it finished) also the attempt's number, so it explores something else. The
+     * first attempt keeps the seed it always had.
+     */
+    static long seed(Row row, List<Row> rows) {
+        int attempt = 0;
+        for (Row x : rows) {
+            if (x.owner.equalsIgnoreCase(row.owner) && java.util.Objects.equals(x.patch, row.patch) && !java.util.Objects.equals(x.id, row.id)
+                    && x.position < row.position && List.of("aceita", "recusada", "sem_melhora").contains(x.status)) {
+                attempt++;
+            }
+        }
+        return attempt == 0 ? LeagueModel.mix(1, row.owner, row.patch) : LeagueModel.mix(1, row.owner, row.patch, "tentativa", attempt);
     }
 
     /** One champion in the table of all of them. */

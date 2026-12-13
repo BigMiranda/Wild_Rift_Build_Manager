@@ -576,3 +576,9 @@ volta aos pesos da geração escolhida quando o treino piora (`selecao.volta`, c
 mede a seleção em 432 lutas a cada 4 gerações e vai até 100 gerações na classe. Nos mesmos três treinos (rodada 9):
 Controlador +6,9, Mago +6,5, Atirador +4,4, os três aceitos com 3 a 4 erros-padrão, em 7 a 10 min cada. Medido numa
 semente por classe; as outras classes e os campeões ainda não.
+
+Na campanha de 13/12/2026 (as 7 classes e Ornn, Shen, K'Sante, Mordekaiser, Darius, Vayne, Irelia, 72 min): Tanque
++6,9, Controlador +6,3, Assassino +5,2, Lutador +4,0, Especialista +3,8 sobre o Tático; Mago −0,2 e Atirador −0,8 (o
+Automático não as usa); Ornn e Vayne ganharam IA própria. Uma nova tentativa do mesmo dono no mesmo patch (pedida de novo
+com "também as atualizadas") passa a ter outra semente (`AiCampaignService.seed`: o número da tentativa entra na mistura;
+a primeira continua com a de sempre).

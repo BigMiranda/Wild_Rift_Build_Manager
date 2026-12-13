@@ -139,6 +139,30 @@ class LeagueRecipeTest {
     }
 
     @Test
+    void aSecondAttemptInThePatchHasAnotherSeed() {
+        AiCampaignService.Row first = row(1L, "class:Mago", "7.3h", 1, "aceita");
+        AiCampaignService.Row again = row(2L, "class:Mago", "7.3h", 5, "pendente");
+        AiCampaignService.Row other = row(3L, "class:Lutador", "7.3h", 2, "aceita");
+        AiCampaignService.Row older = row(4L, "class:Mago", "7.3g", 0, "recusada");
+        java.util.List<AiCampaignService.Row> rows = java.util.List.of(older, first, other, again);
+        // the first attempt keeps the seed it always had; another patch's attempts and other owners do not count
+        assertEquals(LeagueModel.mix(1, "class:Mago", "7.3h"), AiCampaignService.seed(first, rows));
+        assertEquals(LeagueModel.mix(1, "class:Lutador", "7.3h"), AiCampaignService.seed(other, rows));
+        assertEquals(LeagueModel.mix(1, "class:Mago", "7.3h", "tentativa", 1), AiCampaignService.seed(again, rows));
+        assertNotEquals(AiCampaignService.seed(first, rows), AiCampaignService.seed(again, rows));
+    }
+
+    private static AiCampaignService.Row row(Long id, String owner, String patch, int position, String status) {
+        AiCampaignService.Row r = new AiCampaignService.Row();
+        r.id = id;
+        r.owner = owner;
+        r.patch = patch;
+        r.position = position;
+        r.status = status;
+        return r;
+    }
+
+    @Test
     void aMarginOrPatienceWithoutSuccessesIsRefusedAtStart() {
         String yml = "selecao: {metrica: recompensa, margem: 1.0}\n";
         IllegalStateException e = assertThrows(IllegalStateException.class, () -> new LeagueTrainer(null, null,
