@@ -398,3 +398,80 @@ condições; agora a ordem lida é procurada entre os caminhos da guia inteira, 
   Análises da partida 3 com a aplicação, "← voltar" depois da Arena. Nenhum erro no console.
 
 **Os campos que o leitor ainda não lê** estão na Parte 1, em "Campos que o leitor ainda não lê".
+
+## Depois: a partida como no jogo e a confirmação geral (13/12/2026)
+
+O pedido do usuário depois da rodada:
+- nada de confirmar itens e campeões partida por partida: uma confirmação geral, clicando só no caso que destoa;
+- clicar num item mostra o detalhe dele na partida, com a descrição e os status;
+- em vez de tabelas secas, uma cópia do que o jogo mostra, mais o que o app sabe.
+
+**A confirmação geral** (`components/ReadingReview.jsx` em Partidas › Lista, `readingCheck.js` puro):
+- **Um botão** confirma todas as partidas que esperam (`POST /api/partidas-importadas/confirmar-todas`), como foram
+  lidas e com as correções já feitas. A partida com campeão faltando fica de fora e é listada.
+- **Antes, só os casos que destoam**, lado a lado com os lidos do mesmo jeito:
+  - **Campeões:** os retratos incertos de cada campeão aparecem juntos, e o que não parece com os outros salta à
+    vista. Incerto é sem retrato confirmado perto (≤ 0,3) nem ícone do seed muito perto (≤ 0,15), ou o mesmo campeão
+    duas vezes na partida, ou faltando.
+  - **Ícones:** os lidos com dúvida, com os mesmos limites de antes. Também os itens que a loja não vende juntos.
+- **Clicar num caso** abre a correção ao lado da própria tela do jogo daquele jogador (a tela de item ou de runa:
+  `GET /api/partidas-importadas/{id}/print/{nome}`, só nomes de um padrão fixo). "É ele mesmo" e "a leitura está certa"
+  tiram o caso.
+- O editor da partida não pede mais confirmação: sem "?" no campeão, sem destaque de dúvida, sem o botão "confirmar os
+  N". A aba virou **Correções da leitura**.
+
+**A partida como no jogo** (`components/MatchBoard.jsx`):
+- **Placar:**
+  - as duas colunas de cinco, com retrato, K / D / A, ouro, feitiços, essencial e os seis itens (a bota no 6º);
+  - o cabeçalho é o do jogo (tipo, duração e "VITÓRIA" entre os abates dos dois times).
+- **De onde vêm K / D / A:** o leitor não lê os números do placar, então eles vêm da tela Dados.
+  - Abates: a célula.
+  - Mortes: o dano sofrido ÷ o dano sofrido por morte, **menos um**, porque o jogo divide por mortes + 1.
+  - Assistências: a participação × os abates do time − os abates.
+  - Conferido no placar de 02/12: 1/5/3, 2/5/15, 14/2/7, 6/3/3 e 10/3/5 batem.
+- **Dados:**
+  - as sete visões do jogo (a lista e os pontos), cinco colunas de barras nas cores do jogo;
+  - a dica do jogo como foi lida, em amarelo, ao passar o mouse;
+  - "comparar com a simulação": a parcela da luta 5 × 5 da calibração ao lado da real, em dano, sofrido e cura.
+  - A tabela seca de todas as colunas saiu.
+- **Itens:** a tela ITEM do jogo.
+  - Os dez nas laterais; no meio, cada item do escolhido com o custo, a descrição e a passiva.
+  - Na última coluna, o que ele fez na partida. A linha do próprio jogo ("Causou 1.020 de Dano Físico") não é lida; é
+    a estimativa abaixo.
+- **O detalhe do item** (clicar em qualquer item):
+  - a descrição da loja (status, passivas, efeitos modelados);
+  - os status dele no fim da partida, de quanto no total;
+  - o valor em ouro desses status;
+  - **a estimativa do que fez** (`RealItemValueService`, `GET /api/partidas-reais/{id}/itens/{jogador}`, EST, com a
+    fórmula):
+    - **armadura / RM:** o dano daquele tipo sofrido de campeões (a dica do Dados) teria sido `T × (100 + A) / (100 +
+      A − a)` sem o item, e a diferença foi evitada. A penetração inimiga fica de fora.
+    - **vida:** `T × h / H` do dano sofrido.
+    - **dano de ataque / poder de habilidade:** no máximo `D × d / total` do dano daquele tipo causado a campeões.
+    - **o dano por 1000 de ouro.**
+  - **sob pedido, a luta sem ele:** o "impacto" da calibração (o mesmo 5 × 5 com e sem o item, 3 sementes).
+- **Os status do fim da partida:**
+  - vêm do snapshot do planejador, com os itens lidos e a página do jogador;
+  - o nível sai da parte do XP da partida que é do jogador, como na calibração.
+
+**Testes:**
+- `RealItemValueTest`: a armadura evita o que o dano teria sido sem ela; vida e dano são parcelas; sem status contra o
+  dano real, nada.
+- `frontend/test/readingCheck.test.mjs`:
+  - partida sem casos;
+  - campeão faltando, repetido ou incerto, e o confirmado fica de fora;
+  - ícone com dúvida até a correção;
+  - agrupamento;
+  - K / D / A de um placar real.
+
+**A conferência:**
+- `./mvnw test`: 685 testes, 0 falhas, 30 pulados.
+- `npm run build` limpo; `npm test` 27/27.
+- **Telas na cópia do banco (partida 70):**
+  - Placar, Dados (visões e dicas) e Itens;
+  - o detalhe do Explocinturão Hextec: valor 149% do custo; a vida segurou ≈ 2.006; até ≈ 7.920 do dano mágico;
+  - "lutar sem o item": cerca de 2 min para os 5 itens; a vantagem muda −4,3 pontos;
+  - a conferência na lista: 5 partidas a confirmar, 51 casos, a correção ao lado da tela ITEM do jogo.
+- Nenhum erro no console.
+- **Os casos são sobretudo feitiços:** a maioria é Curar lido com dúvida (9 casos). O limite dos feitiços (0,5) parece
+  apertado para o ícone do Curar; fica para o usuário dizer se vale relaxar.

@@ -5,30 +5,17 @@ import { findRune, findSpell, runeCatalog, runeIcon, setRuneCatalog, spellIcon }
 import { ChampionAvatar } from './ChampionAvatar.jsx';
 import ItemIcon from './ItemIcon.jsx';
 import { OutOfNormal } from './WinFactorsPanel.jsx';
+import { navigate } from '../router.js';
+import { BOOT_SLOT, KEYS, SLOTS, exclusiveClashes, itemSlots } from '../readingCheck.js';
 
-export const KEYS = ['a1', 'a2', 'a3', 'a4', 'a5', 'i1', 'i2', 'i3', 'i4', 'i5'];
+export { BOOT_SLOT, KEYS, exclusiveClashes, itemSlots };
 const SCALE5 = [1, 2, 3, 4, 5];
 const IMPACT = [-2, -1, 0, 1, 2];
 const KINDS = ['habilidade', 'item', 'runa', 'feitico'];
 const PHASES = ['rota', 'objetivo', 'luta'];
 const BUILD_CASES = ['vendeu_tudo', 'trocou', 'alternava'];
-const SLOTS = { itens: 6, runas: 5, feiticos: 2 };
-// the reader's distance past which an icon is worth a look (it was accepted only for being ahead of the second one)
-const DOUBT = { itens: 0.55, runas: 0.5, feiticos: 0.5 };
 /** '2026-11-30T23:51' -> '30/11/2026 23:51'. */
 export const when = (d) => (d ? `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)} ${d.slice(11, 16)}` : null);
-
-/**
- * The shop's exclusive groups a player's items break: [{group, items}]. The reader never refuses what it read; the
- * screen only marks it (a misread icon, or the game's rule as the app knows it).
- */
-export function exclusiveClashes(names, groups) {
-  const by = {};
-  for (const n of new Set((names ?? []).filter(Boolean))) {
-    for (const g of groups?.[n] ?? []) (by[g] ??= []).push(n);
-  }
-  return Object.entries(by).filter(([, items]) => items.length > 1).map(([group, items]) => ({ group, items }));
-}
 
 // the catalogs the screen picks from, loaded once per page
 let catalogs = null;
@@ -43,6 +30,8 @@ export function loadCatalogs() {
         items: names,
         itens: names,   // the slots' kind names (itens / runas / feiticos)
         itemId: Object.fromEntries(items.map((i) => [i.name, i.id])),
+        // the whole item (stats, passives, effects) by name: the match screen's item detail
+        byName: Object.fromEntries([...items].reverse().map((i) => [i.name, i])),
         boots: new Set(items.filter((i) => (i.category ?? '').includes('Botas')).map((i) => i.name)),
         groups: Object.fromEntries(items.filter((i) => i.exclusiveGroups?.length).map((i) => [i.name, i.exclusiveGroups])),
         runas: [...new Set([...(runes.keystones ?? []), ...(runes.runes ?? [])].map((r) => r.name))].sort(),
@@ -54,17 +43,21 @@ export function loadCatalogs() {
 }
 
 /**
- * The six item slots as the game shows them: the boots always in the last one (whenever they were bought, so their place
- * says nothing about when), the other items in the first five in the order read. The reader leaves empty slots out.
+ * A player's slots of a kind (`x` its parsed measures, `fix` the user's correction of that kind): the correction if
+ * any, else the reading. No slot asks to be confirmed: the doubtful ones go to the general confirmation.
  */
-export const BOOT_SLOT = 5;
-export function itemSlots(list, nameOf, boots) {
-  const isBoot = (e) => !!boots?.has(nameOf(e));
-  const rest = list.filter((e) => e != null && nameOf(e) && !isBoot(e));
-  const boot = list.find((e) => e != null && isBoot(e));
-  const out = rest.slice(0, BOOT_SLOT);
-  while (out.length < BOOT_SLOT) out.push(null);
-  out.push(boot ?? rest[BOOT_SLOT] ?? null);
+export function slotsFor(x, fix, kind, cat) {
+  let read = x?.equipamento?.[kind] ?? [];
+  if (kind === 'itens') {
+    read = itemSlots(read, (e) => e?.nome, cat?.boots);
+    fix = fix && itemSlots(fix, (n) => n, cat?.boots);
+  }
+  const out = [];
+  for (let i = 0; i < SLOTS[kind]; i++) {
+    const r = read[i] ?? null;
+    if (fix) out.push({ name: fix[i] ?? null, fixed: (fix[i] ?? null) !== (r?.nome ?? null), read: r });
+    else out.push({ name: r?.nome ?? null, read: r });
+  }
   return out;
 }
 
@@ -75,7 +68,7 @@ const short = (v) => (v == null ? '—' : v >= 1000 ? `${(v / 1000).toLocaleStri
 const parse = (s) => { try { return JSON.parse(s ?? '{}'); } catch { return {}; } };
 
 /** One icon of the loadout: an item, a rune or a spell by its name ('?' when the reader was unsure). */
-function GearIcon({ kind, name, size, cat }) {
+export function GearIcon({ kind, name, size, cat }) {
   if (!name) return <span className={`real-slot empty ${kind}`} style={{ width: size, height: size }}>{kind === 'itens' ? '' : '?'}</span>;
   if (kind === 'itens') return cat?.itemId[name] != null ? <ItemIcon id={cat.itemId[name]} size={size} /> : <span className="real-slot unknown" style={{ width: size, height: size }}>?</span>;
   const src = kind === 'runas' ? runeIcon(findRune(name)) : spellIcon(findSpell(name));
@@ -91,8 +84,8 @@ function Slots({ kind, slots, cat, open, onOpen, sizes }) {
   return (
     <span className={`real-slots ${kind}`}>
       {slots.map((s, i) => (
-        <button key={i} type="button" className={`real-icon${s.doubt ? ' doubt' : ''}${s.fixed ? ' fixed' : ''}${open === i ? ' open' : ''}`}
-          title={`${s.name ?? t(kind === 'itens' ? 'real.sb.emptySlot' : 'real.sb.unknownSlot')}${s.doubt ? ` · ${t('real.sb.doubt')}` : ''}${s.fixed ? ` · ${t('real.sb.fixed')}` : ''}`}
+        <button key={i} type="button" className={`real-icon${s.fixed ? ' fixed' : ''}${open === i ? ' open' : ''}`}
+          title={`${s.name ?? t(kind === 'itens' ? 'real.sb.emptySlot' : 'real.sb.unknownSlot')}${s.fixed ? ` · ${t('real.sb.fixed')}` : ''}`}
           onClick={() => onOpen(i)}>
           <GearIcon kind={kind} name={s.name} size={sizes ? sizes[i] ?? sizes.at(-1) : 30} cat={cat} />
         </button>
@@ -102,7 +95,7 @@ function Slots({ kind, slots, cat, open, onOpen, sizes }) {
 }
 
 /** The correction of one slot: the name read, a search of the kind's catalog, empty, back to the reading. */
-function SlotEditor({ kind, slot, slots, cat, onApply, onReset, onClose, fixed }) {
+export function SlotEditor({ kind, slot, slots, cat, onApply, onReset, onClose, fixed }) {
   const [value, setValue] = useState(slots[slot]?.name ?? '');
   // items: the last slot takes only boots, the other five never
   const list = kind !== 'itens' ? cat?.[kind] ?? [] : (cat?.items ?? []).filter((n) => (slot === BOOT_SLOT) === !!cat?.boots.has(n));
@@ -130,7 +123,7 @@ function SlotEditor({ kind, slot, slots, cat, onApply, onReset, onClose, fixed }
 }
 
 /** The champion of a player: the reader's options, any champion, and "this is me" for an ally. */
-function ChampionEditor({ k, m, champ, cat, me, onPick, onMe, onClose }) {
+export function ChampionEditor({ k, m, champ, cat, me, onPick, onMe, onClose }) {
   const [value, setValue] = useState(champ ?? '');
   const sug = m.sugestoes?.[k];
   const ok = cat?.champions.includes(value);
@@ -367,7 +360,6 @@ export default function RealMatchEditor({ id, onClose, onSaved, games = [], embe
   const champs = Object.fromEntries(KEYS.map((k) => [k, players[k]?.campeao ?? '']));
   const me = m.meu_indice ? `${m.meu_lado ?? 'a'}${m.meu_indice}` : null;
   const unconfirmed = KEYS.filter((k) => players[k]?.confirmado !== 1);
-  const allFilled = KEYS.every((k) => champs[k]);
 
   const act = async (fn) => {
     setError(null);
@@ -384,23 +376,7 @@ export default function RealMatchEditor({ id, onClose, onSaved, games = [], embe
   const pickChampion = (k, c) => { setEdit(null); act(() => api.put(`/api/partidas-importadas/${id}/jogador/${k}`, { campeao: c })); };
   const link = (value) => act(async () => { await api.put(`/api/partidas-importadas/${id}/vinculo`, { liveGameId: value ? Number(value) : null }); });
 
-  /** A player's slots of a kind: the correction if any, else the reading (with its doubts). */
-  const slotsOf = (k, kind) => {
-    let read = players[k]?.x.equipamento?.[kind] ?? [];
-    let fix = form.correcoes?.[k]?.[kind];
-    if (kind === 'itens') {
-      read = itemSlots(read, (e) => e?.nome, cat?.boots);
-      fix = fix && itemSlots(fix, (n) => n, cat?.boots);
-    }
-    const n = SLOTS[kind];
-    const out = [];
-    for (let i = 0; i < n; i++) {
-      const r = read[i] ?? null;
-      if (fix) out.push({ name: fix[i] ?? null, fixed: (fix[i] ?? null) !== (r?.nome ?? null), read: r });
-      else out.push({ name: r?.nome ?? null, doubt: r?.distancia > DOUBT[kind], read: r });
-    }
-    return out;
-  };
+  const slotsOf = (k, kind) => slotsFor(players[k]?.x, form.correcoes?.[k]?.[kind], kind, cat);
   const setFix = (k, kind, names) => {
     const mine = { ...(form.correcoes?.[k] ?? {}) };
     if (names == null) delete mine[kind]; else mine[kind] = names;
@@ -420,7 +396,6 @@ export default function RealMatchEditor({ id, onClose, onSaved, games = [], embe
   const player = (k) => {
     const p = players[k];
     if (!p) return null;
-    const confirmed = p.confirmado === 1;
     const build = form.builds?.[k];
     const kills = p.x.dano_causado?.['Abates de Campeões']?.valor;
     const part = p.x.geral?.['Participação em confrontos de equipe']?.pct;
@@ -432,9 +407,8 @@ export default function RealMatchEditor({ id, onClose, onSaved, games = [], embe
           {m.retratos?.[k] ? <img className="real-portrait" src={m.retratos[k]} alt="" width={52} height={52} /> : <ChampionAvatar name={champs[k]} size={52} />}
           <div className="real-player-main">
             <div className="real-player-top">
-              <button type="button" className={`real-champ${confirmed ? '' : champs[k] ? ' guess' : ' missing'}`}
-                title={confirmed ? t('real.sb.champConfirmed') : t('real.sb.champGuess')} onClick={() => toggle(k, 'champ')}>
-                {champs[k] || t('real.sb.whoIs')}{!confirmed && <span className="real-q">?</span>}
+              <button type="button" className={`real-champ${champs[k] ? '' : ' missing'}`} title={t('real.sb.champFix')} onClick={() => toggle(k, 'champ')}>
+                {champs[k] || t('real.sb.whoIs')}
               </button>
               {k === me && <span className="real-you">{t('calib.you')}</span>}
               <span className="real-kda muted">{kills != null ? t('real.sb.kills', { n: kills }) : ''}{part != null ? ` · ${part}% ${t('real.sb.part')}` : ''}</span>
@@ -522,11 +496,9 @@ export default function RealMatchEditor({ id, onClose, onSaved, games = [], embe
           </div>
         </div>
         <div className="real-board-actions">
-          {unconfirmed.length > 0 && allFilled && (
-            <button type="button" className="primary" title={t('real.sb.acceptHelp')}
-              onClick={() => act(() => api.post(`/api/partidas-importadas/${id}/confirmar-campeoes`))}>{t('real.sb.accept', { n: unconfirmed.length })}</button>
+          {unconfirmed.length > 0 && (
+            <button type="button" className="link small" title={t('real.sb.generalHelp')} onClick={() => navigate('/partidas/lista')}>{t('real.sb.general')}</button>
           )}
-          {unconfirmed.length > 0 && !allFilled && <span className="muted small">{t('real.sb.missing', { n: KEYS.filter((k) => !champs[k]).length })}</span>}
           {onOpenScreen && <button type="button" onClick={() => onOpenScreen(id)} title={t('rm.openScreenHelp')}>{t('rm.openScreen')}</button>}
           {!embedded && <button type="button" className="link" onClick={onClose}>{t('real.close')}</button>}
         </div>

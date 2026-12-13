@@ -1,0 +1,241 @@
+package com.ornnplanner.arena.draft;
+
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.ornnplanner.arena.league.LeagueService;
+import com.ornnplanner.engine.Model;
+import com.ornnplanner.engine.Stats;
+import com.ornnplanner.publico.PublicMode;
+import com.ornnplanner.repo.BuildRepository;
+import com.ornnplanner.service.PlannerService;
+import org.springframework.context.annotation.Lazy;
+import org.springframework.context.annotation.Profile;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Service;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * The match screen's item detail (the game's ITEM view, with what the app can add): each final item of one player of a
+ * real match, its stats at the end of the match (the planner's snapshot with the items read, the player's level by its
+ * share of the match's XP), their gold value, and an estimate of what it did in that match from the real numbers the
+ * reader took (the damage taken and dealt to champions by type, from the Dados tooltips). Every estimate is EST and
+ * says its formula: the game's own ITEM screen line ("Causou 1.020 de Dano Físico") is not read.
+ */
+@Service
+@Profile("!" + PublicMode.PROFILE)
+public class RealItemValueService {
+
+    private static final ObjectMapper JSON = new ObjectMapper();
+
+    private final JdbcTemplate jdbc;
+    private final PlannerService planner;
+    private final RealCalibrationService calibration;
+    private final LeagueService league;
+
+    public RealItemValueService(JdbcTemplate jdbc, PlannerService planner, @Lazy RealCalibrationService calibration, @Lazy LeagueService league) {
+        this.jdbc = jdbc;
+        this.planner = planner;
+        this.calibration = calibration;
+        this.league = league;
+    }
+
+    /** The real damage of one player by type (fisico, magico, verdadeiro), dealt to champions and taken from champions. */
+    public static class Damage {
+        public Map<String, Double> dealt = new LinkedHashMap<>();
+        public Map<String, Double> taken = new LinkedHashMap<>();
+        /** The Dados totals (the tooltips list champions only; the totals also count towers, minions and monsters). */
+        public Double dealtTotal;
+        public Double takenTotal;
+        public Double takenBeforeMitigation;
+    }
+
+    /** One estimate line: what an item's stat did in the match, in damage, with the formula. */
+    public static class Estimate {
+        public String stat;
+        public String kind;
+        public double value;
+        public String text;
+        public String formula;
+    }
+
+    /**
+     * The pure part: what an item's flat stats did, given the player's end totals and real damage.
+     * <ul>
+     * <li>Armor / Magic Resistance: the damage of that type taken would have been {@code T x (100 + A) / (100 + A - a)};
+     * the difference is what the item prevented (enemy penetration left out).</li>
+     * <li>Max Health: the share of the damage taken that the item's health held ({@code T x h / H}).</li>
+     * <li>Attack Damage / Ability Power: at most the item's share of that stat in the damage of its type dealt to
+     * champions ({@code D x d / total}); "at most" because not every point of damage scales with the stat.</li>
+     * </ul>
+     */
+    public static List<Estimate> estimate(Map<String, Double> item, Map<String, Double> total, Damage d) {
+        List<Estimate> out = new ArrayList<>();
+        defense(out, item, total, Stats.ARMOR, d.taken.get("fisico"), "armadura");
+        defense(out, item, total, Stats.MAGIC_RESIST, d.taken.get("magico"), "resistencia_magica");
+        double h = item.getOrDefault(Stats.MAX_HEALTH, 0.0);
+        double hTotal = total.getOrDefault(Stats.MAX_HEALTH, 0.0);
+        Double taken = d.takenTotal;
+        if (!d.taken.isEmpty()) {
+            taken = sum(d.taken);
+        }
+        if (h > 0 && hTotal > 0 && taken != null && taken > 0) {
+            Estimate e = new Estimate();
+            e.stat = Stats.MAX_HEALTH;
+            e.kind = "vida";
+            e.value = taken * h / hTotal;
+            e.formula = String.format(java.util.Locale.ROOT, "%.0f × %.0f / %.0f", taken, h, hTotal);
+            out.add(e);
+        }
+        offense(out, item, total, Stats.ATTACK_DAMAGE, d.dealt.get("fisico"), "dano_ataque");
+        offense(out, item, total, Stats.ABILITY_POWER, d.dealt.get("magico"), "poder_habilidade");
+        return out;
+    }
+
+    private static void defense(List<Estimate> out, Map<String, Double> item, Map<String, Double> total, String stat, Double taken, String kind) {
+        double a = item.getOrDefault(stat, 0.0);
+        double all = total.getOrDefault(stat, 0.0);
+        if (a <= 0 || taken == null || taken <= 0) {
+            return;
+        }
+        double without = 100 + all - a;
+        Estimate e = new Estimate();
+        e.stat = stat;
+        e.kind = kind;
+        e.value = taken * a / Math.max(1, without);
+        e.formula = String.format(java.util.Locale.ROOT, "%.0f × %.0f / (100 + %.0f − %.0f)", taken, a, all, a);
+        out.add(e);
+    }
+
+    private static void offense(List<Estimate> out, Map<String, Double> item, Map<String, Double> total, String stat, Double dealt, String kind) {
+        double a = item.getOrDefault(stat, 0.0);
+        double all = total.getOrDefault(stat, 0.0);
+        if (a <= 0 || all <= 0 || dealt == null || dealt <= 0) {
+            return;
+        }
+        Estimate e = new Estimate();
+        e.stat = stat;
+        e.kind = kind;
+        e.value = dealt * a / all;
+        e.formula = String.format(java.util.Locale.ROOT, "%.0f × %.0f / %.0f", dealt, a, all);
+        out.add(e);
+    }
+
+    private static double sum(Map<String, Double> m) {
+        return m.values().stream().mapToDouble(Double::doubleValue).sum();
+    }
+
+    /** The real damage of a player from its stored measures (the Dados tooltips and totals). */
+    @SuppressWarnings("unchecked")
+    static Damage damageOf(Map<String, Object> medidas) {
+        Damage d = new Damage();
+        Map<String, Object> tips = (Map<String, Object>) ((Map<String, Object>) medidas.getOrDefault("dicas", Map.of())).getOrDefault("geral", Map.of());
+        addLines(d.dealt, tips.get("Dano causado"));
+        addLines(d.taken, tips.get("Total de dano sofrido"));
+        d.dealtTotal = cell(medidas, "geral", "Dano causado");
+        d.takenTotal = cell(medidas, "geral", "Total de dano sofrido");
+        d.takenBeforeMitigation = cell(medidas, "dano_sofrido", "Dano pré-mitigação sofrido");
+        return d;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void addLines(Map<String, Double> into, Object tip) {
+        if (!(tip instanceof Map)) {
+            return;
+        }
+        for (Object l : (List<Object>) ((Map<String, Object>) tip).getOrDefault("linhas", List.of())) {
+            Map<String, Object> dano = (Map<String, Object>) ((Map<String, Object>) l).get("dano");
+            if (dano == null) {
+                continue;
+            }
+            dano.forEach((k, v) -> {
+                if (v instanceof Number) {
+                    into.merge(k, ((Number) v).doubleValue(), Double::sum);
+                }
+            });
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Double cell(Map<String, Object> medidas, String view, String column) {
+        Object c = ((Map<String, Object>) medidas.getOrDefault(view, Map.of())).get(column);
+        Object v = c instanceof Map ? ((Map<String, Object>) c).get("valor") : null;
+        return v instanceof Number ? ((Number) v).doubleValue() : null;
+    }
+
+    /** Each final item of a player of a real match, with its end stats, gold value and the estimates. */
+    public Map<String, Object> items(long matchId, String key) throws Exception {
+        if (key == null || key.length() != 2) {
+            throw new IllegalArgumentException("Jogador desconhecido: " + key);
+        }
+        RealCalibrationService.Ready r = calibration.match(matchId);
+        RealCalibrationService.Player p = r.players.stream().filter(x -> x.key.equals(key)).findFirst().orElse(null);
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("partida", matchId);
+        out.put("jogador", key);
+        if (p == null || p.champion == null || p.items.isEmpty()) {
+            out.put("fora", r.skip != null ? r.skip : "sem campeão ou itens lidos");
+            out.put("itens", List.of());
+            return out;
+        }
+        String medidas = jdbc.queryForObject("SELECT medidas FROM partida_importada_jogador WHERE partida_id = ? AND lado = ? AND n = ?",
+                String.class, matchId, key.substring(0, 1), Integer.parseInt(key.substring(1)));
+        Damage damage = damageOf(medidas == null ? Map.of() : JSON.readValue(medidas, new TypeReference<Map<String, Object>>() { }));
+
+        BuildRepository.Build b = JSON.convertValue(league.base(p.champion), BuildRepository.Build.class);
+        b.id = null;
+        b.runePage = p.page;
+        if (!p.spells.isEmpty()) {
+            b.spells = new ArrayList<>(p.spells);
+        }
+        Model.ReferenceData ref = planner.referenceData();
+        double xp = RealCalibrationService.XP_PER_MIN * p.xpFactor * r.minute;
+        int level = 1;
+        for (Map.Entry<Integer, Double> e : ref.xpTable.entrySet()) {
+            if (e.getKey() <= 15 && xp + 1e-9 >= e.getValue()) {
+                level = Math.max(level, e.getKey());
+            }
+        }
+        Model.MinutePoint end = planner.snapshot(b, p.items, level, r.minute);
+        Map<String, Double> prices = planner.priceTable().asMap();
+
+        out.put("campeao", p.champion);
+        out.put("minuto", r.minute);
+        out.put("nivel", level);
+        out.put("total", end.total);
+        out.put("dano", damage);
+        List<Map<String, Object>> items = new ArrayList<>();
+        for (int i = 0; i < p.items.size(); i++) {
+            long id = p.items.get(i);
+            Model.ItemContribution c = end.contributions.stream().filter(x -> !x.rune && !x.implied && x.itemId == id).findFirst().orElse(null);
+            Model.ItemDef def = ref.items.get(id);
+            Map<String, Double> stats = new LinkedHashMap<>();
+            if (c != null) {
+                c.flat.forEach((k, v) -> stats.merge(k, v, Double::sum));
+                c.passives.forEach((k, v) -> stats.merge(k, v, Double::sum));
+            }
+            double gold = 0;
+            for (Map.Entry<String, Double> e : stats.entrySet()) {
+                gold += e.getValue() * prices.getOrDefault(e.getKey(), 0.0);
+            }
+            List<Estimate> est = estimate(stats, end.total, damage);
+            Map<String, Object> row = new LinkedHashMap<>();
+            row.put("id", id);
+            row.put("nome", p.itemNames.get(i));
+            row.put("custo", def == null ? null : def.cost);
+            row.put("status", stats);
+            row.put("ouro_status", Math.round(gold));
+            row.put("eficiencia_ouro", def == null || def.cost <= 0 ? null : Math.round(100.0 * gold / def.cost));
+            row.put("estimativas", est);
+            double dmg = est.stream().mapToDouble(e -> e.value).sum();
+            row.put("dano_estimado", Math.round(dmg));
+            row.put("dano_por_mil", def == null || def.cost <= 0 ? null : Math.round(1000.0 * dmg / def.cost));
+            items.add(row);
+        }
+        out.put("itens", items);
+        return out;
+    }
+}

@@ -180,6 +180,15 @@ public class ImportedMatchController {
         }
     }
 
+    @GetMapping("/{id}/print/{name}")
+    public ResponseEntity<Resource> screenshot(@PathVariable long id, @PathVariable String name) {
+        try {
+            return ResponseEntity.ok().contentType(MediaType.parseMediaType("image/webp")).body(new FileSystemResource(matches.screenshot(id, name)));
+        } catch (Exception e) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage());
+        }
+    }
+
     @PutMapping("/{id}/anotacao")
     public Map<String, Object> annotate(@PathVariable long id, @RequestBody Map<String, Object> form) {
         try {
@@ -217,6 +226,26 @@ public class ImportedMatchController {
         try {
             matches.confirmPlayers((String) body.get("campeao"), List.of(Map.of("partida", id, "jogador", key)));
             return matches.match(id);
+        } catch (Exception e) {
+            throw bad(e);
+        }
+    }
+
+    /**
+     * The general confirmation: every match sent (or every one not confirmed yet) with all ten champions filled is
+     * confirmed as it is read, with the fixes already made; the ones still missing a champion are returned apart.
+     */
+    @PostMapping("/confirmar-todas")
+    public Map<String, Object> confirmAll(@RequestBody(required = false) Map<String, Object> body) {
+        try {
+            List<Long> ids = new java.util.ArrayList<>();
+            Object sent = body == null ? null : body.get("ids");
+            if (sent instanceof List) {
+                for (Object o : (List<?>) sent) {
+                    ids.add(((Number) o).longValue());
+                }
+            }
+            return matches.confirmAll(ids.isEmpty() ? null : ids);
         } catch (Exception e) {
             throw bad(e);
         }

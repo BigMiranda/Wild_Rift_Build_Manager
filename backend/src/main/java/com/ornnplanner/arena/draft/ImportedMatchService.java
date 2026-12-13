@@ -539,6 +539,25 @@ public class ImportedMatchService {
         return p;
     }
 
+    /** The match screen's names for the game's screenshots a case can be checked against. */
+    private static final java.util.regex.Pattern SCREENSHOT = java.util.regex.Pattern.compile("(01-placar|10-dados-[0-6]-[a-z_]+|[23]0-(runa|item)-[ai][1-5])\\.webp");
+
+    /**
+     * One of the match's own screenshots (the scoreboard, a Dados view, a player's rune or item screen), for the
+     * general confirmation's "check against the game" (local only; the names are a fixed pattern, never a path).
+     */
+    public Path screenshot(long id, String name) {
+        if (name == null || !SCREENSHOT.matcher(name).matches()) {
+            throw new IllegalArgumentException("Print desconhecida: " + name);
+        }
+        String folderKey = jdbc.queryForObject("SELECT pasta FROM partida_importada WHERE id = ?", String.class, id);
+        Path p = folder(folderKey).resolve(name);
+        if (!Files.exists(p)) {
+            throw new IllegalArgumentException("Sem a print " + name);
+        }
+        return p;
+    }
+
     // ------------------------------------------------------------------ the user's form (Rodada 24)
 
     /**
@@ -639,6 +658,31 @@ public class ImportedMatchService {
     }
 
     /** Every filled champion of a match confirmed as it is (the reader's suggestions accepted). */
+    /**
+     * The general confirmation (the match screen asks for none of its own): each match of {@code ids} (null = every one
+     * not confirmed) with all ten champions filled is confirmed; the others are listed with the players still missing.
+     */
+    public Map<String, Object> confirmAll(List<Long> ids) {
+        List<Long> todo = ids != null ? ids
+                : jdbc.queryForList("SELECT id FROM partida_importada WHERE estado <> 'confirmada' OR estado IS NULL ORDER BY id", Long.class);
+        List<Long> done = new ArrayList<>();
+        Map<Long, List<String>> missing = new LinkedHashMap<>();
+        for (long id : todo) {
+            List<String> empty = jdbc.queryForList("SELECT lado || n FROM partida_importada_jogador WHERE partida_id = ? "
+                    + "AND (campeao IS NULL OR trim(campeao) = '') ORDER BY lado, n", String.class, id);
+            if (!empty.isEmpty()) {
+                missing.put(id, empty);
+                continue;
+            }
+            confirmMatch(id);
+            done.add(id);
+        }
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("confirmadas", done);
+        out.put("faltando", missing);
+        return out;
+    }
+
     public String confirmMatch(long id) {
         jdbc.update("UPDATE partida_importada_jogador SET confirmado = 1 WHERE partida_id = ? AND campeao IS NOT NULL AND trim(campeao) <> ''", id);
         String state = refreshState(id);

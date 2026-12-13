@@ -4,6 +4,7 @@ import { t } from '../i18n.js';
 import { navigate } from '../router.js';
 import { ChampionAvatar } from '../components/ChampionAvatar.jsx';
 import { KEYS, when } from '../components/RealMatchEditor.jsx';
+import ReadingReview from '../components/ReadingReview.jsx';
 
 /** The match screen last opened (the sub tab "Partida" goes back to it). */
 export const LAST_MATCH = 'ornn-planner-last-real-match';
@@ -69,6 +70,7 @@ export default function RealMatches() {
 
   return (
     <div className="main real-matches">
+      {rows && <ReadingReview rows={rows} onChanged={load} />}
       <section className="panel">
         <h3>{t('rm.listTitle')} <small className="muted">{rows ? t('rm.listCount', { n: sorted.length, total: all.length }) : ''}</small></h3>
         <p className="muted small">{t('rm.listHelp')}</p>

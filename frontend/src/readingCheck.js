@@ -1,0 +1,128 @@
+/**
+ * The general confirmation of the real matches' readings (pure, tested by `npm test`): no match asks for its own
+ * confirmation; the screen confirms them all at once and shows only the cases that do not fit the others, each one a
+ * click away from its fix.
+ */
+
+export const KEYS = ['a1', 'a2', 'a3', 'a4', 'a5', 'i1', 'i2', 'i3', 'i4', 'i5'];
+export const SLOTS = { itens: 6, runas: 5, feiticos: 2 };
+// the reader's distance past which an icon is worth a look (it was accepted only for being ahead of the second one)
+export const DOUBT = { itens: 0.55, runas: 0.5, feiticos: 0.5 };
+// a champion suggestion is taken as it is when it comes from a confirmed portrait this close, or from the seed's icon this close
+export const CHAMPION_OK = { confirmado: 0.3, referencia: 0.15 };
+
+/** The six item slots as the game shows them: the boots always in the last one, the other items in the first five. */
+export const BOOT_SLOT = 5;
+export function itemSlots(list, nameOf, boots) {
+  const isBoot = (e) => !!boots?.has(nameOf(e));
+  const rest = list.filter((e) => e != null && nameOf(e) && !isBoot(e));
+  const boot = list.find((e) => e != null && isBoot(e));
+  const out = rest.slice(0, BOOT_SLOT);
+  while (out.length < BOOT_SLOT) out.push(null);
+  out.push(boot ?? rest[BOOT_SLOT] ?? null);
+  return out;
+}
+
+/** The shop's exclusive groups a player's items break: [{group, items}]. */
+export function exclusiveClashes(names, groups) {
+  const by = {};
+  for (const n of new Set((names ?? []).filter(Boolean))) {
+    for (const g of groups?.[n] ?? []) (by[g] ??= []).push(n);
+  }
+  return Object.entries(by).filter(([, items]) => items.length > 1).map(([group, items]) => ({ group, items }));
+}
+
+const parse = (s) => {
+  if (s && typeof s === 'object') return s;
+  try {
+    return JSON.parse(s ?? '{}');
+  } catch {
+    return {};
+  }
+};
+
+/** Whether a champion suggestion is sure enough to be confirmed with the rest. */
+export function championSure(sug) {
+  if (!sug?.campeao) return false;
+  const limit = CHAMPION_OK[sug.fonte];
+  return limit != null && Number(sug.distancia) <= limit;
+}
+
+/**
+ * The cases of one imported match (the `/api/partidas-importadas/{id}` payload) that do not fit: a champion missing,
+ * unsure or repeated in the match; an icon read with doubt; items the shop never sells together. A player already
+ * confirmed and a kind already corrected by the user are left alone.
+ */
+export function matchCases(m, cat) {
+  const out = [];
+  const players = Object.fromEntries((m?.jogadores ?? []).map((p) => [`${p.lado}${p.n}`, p]));
+  const fixes = m?.anotacao?.correcoes ?? {};
+  const seen = {};
+  for (const k of KEYS) {
+    const c = players[k]?.campeao;
+    if (c) (seen[c] ??= []).push(k);
+  }
+  for (const k of KEYS) {
+    const p = players[k];
+    if (!p) continue;
+    const champ = p.campeao || null;
+    const sug = m.sugestoes?.[k];
+    const base = { partida: m.id, data_hora: m.data_hora, k, campeao: champ };
+    if (!champ) out.push({ ...base, kind: 'campeao', reason: 'falta', options: sug?.opcoes ?? [] });
+    else if (seen[champ]?.length > 1) out.push({ ...base, kind: 'campeao', reason: 'repetido', options: sug?.opcoes ?? [] });
+    else if (p.confirmado !== 1 && !(championSure(sug) && sug.campeao === champ)) {
+      out.push({ ...base, kind: 'campeao', reason: 'incerto', distancia: sug?.distancia, fonte: sug?.fonte, options: sug?.opcoes ?? [] });
+    }
+    const x = parse(p.medidas);
+    for (const kind of Object.keys(SLOTS)) {
+      if (fixes[k]?.[kind]) continue;
+      let read = x.equipamento?.[kind] ?? [];
+      if (kind === 'itens') read = itemSlots(read, (e) => e?.nome, cat?.boots);
+      read.forEach((r, slot) => {
+        if (r?.nome && Number(r.distancia) > DOUBT[kind]) {
+          out.push({ ...base, kind, reason: 'incerto', slot, read: r.nome, distancia: r.distancia });
+        }
+      });
+      if (kind === 'itens') {
+        for (const c of exclusiveClashes(read.map((r) => r?.nome), cat?.groups)) {
+          out.push({ ...base, kind, reason: 'conflito', slot: read.findIndex((r) => r?.nome === c.items[1]), read: c.items.join(' + '), group: c.group });
+        }
+      }
+    }
+  }
+  return out;
+}
+
+/**
+ * The cases of many matches put side by side: a champion's unsure readings grouped by the champion read (the portraits
+ * that do not look like the others stand out), the icons by the name read. Groups with more cases first.
+ */
+export function groupCases(cases) {
+  const by = new Map();
+  for (const c of cases) {
+    const key = c.kind === 'campeao' ? `campeao|${c.reason === 'falta' ? '' : c.campeao}` : `${c.kind}|${c.reason}|${c.read}`;
+    if (!by.has(key)) by.set(key, { key, kind: c.kind, name: c.kind === 'campeao' ? c.campeao : c.read, cases: [] });
+    by.get(key).cases.push(c);
+  }
+  return [...by.values()].sort((a, b) => b.cases.length - a.cases.length || String(a.name ?? '').localeCompare(String(b.name ?? '')));
+}
+
+/**
+ * K / D / A of a player from what the reader read (the scoreboard's own numbers are not read): kills from the Dados
+ * cell, deaths from the damage taken over the damage taken per death (minus one), assists from the kill participation over the
+ * team's kills. Null where the numbers are missing.
+ */
+export function kdaOf(x, teamKills) {
+  const v = (view, col) => {
+    const c = x?.[view]?.[col];
+    return c?.valor != null ? Number(c.valor) : null;
+  };
+  const kills = v('dano_causado', 'Abates de Campeões');
+  const taken = v('dano_sofrido', 'Total de dano sofrido') ?? v('geral', 'Total de dano sofrido');
+  const perDeath = v('dano_sofrido', 'Dano sofrido por morte');
+  // the game divides the damage taken by deaths + 1 (checked on the scoreboards: 22809 / 3802 = 6 for 5 deaths)
+  const deaths = taken != null && perDeath != null && perDeath > 0 ? Math.max(0, Math.round(taken / perDeath) - 1) : null;
+  const kp = x?.geral?.['Participação em confrontos de equipe']?.pct ?? x?.equipe?.['Participação em confrontos de equipe']?.pct;
+  const assists = kp != null && kills != null && teamKills > 0 ? Math.max(0, Math.round((Number(kp) * teamKills) / 100 - kills)) : null;
+  return { kills, deaths, assists };
+}

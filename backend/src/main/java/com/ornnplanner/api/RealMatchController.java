@@ -38,9 +38,12 @@ public class RealMatchController {
     private final WhatIfService whatIf;
     private final ProposalService proposals;
     private final ApplicationService applications;
+    private final com.ornnplanner.arena.draft.RealItemValueService itemValues;
 
     public RealMatchController(RealMatchScreenService screen, UserPathService paths, RealMatchOpenService open, WhatIfService whatIf,
-                               ProposalService proposals, ApplicationService applications) {
+                               ProposalService proposals, ApplicationService applications,
+                               com.ornnplanner.arena.draft.RealItemValueService itemValues) {
+        this.itemValues = itemValues;
         this.screen = screen;
         this.paths = paths;
         this.open = open;
@@ -51,6 +54,16 @@ public class RealMatchController {
 
     private static ResponseStatusException bad(Exception e) {
         return new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
+    }
+
+    /** The match screen's item detail: one player's final items, their end stats and what they did in the match (EST). */
+    @GetMapping("/{id}/itens/{jogador}")
+    public Map<String, Object> items(@PathVariable long id, @PathVariable String jogador) {
+        try {
+            return itemValues.items(id, jogador);
+        } catch (Exception e) {
+            throw bad(e);
+        }
     }
 
     // ------------------------------------------------------------------ part 4: "e se"

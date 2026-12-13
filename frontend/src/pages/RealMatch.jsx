@@ -10,80 +10,15 @@ import { MatchPaths } from '../components/PathEditor.jsx';
 import OpenIn from '../components/OpenIn.jsx';
 import ProposalsPanel from '../components/ProposalsPanel.jsx';
 import WhatIfPanel from '../components/WhatIfPanel.jsx';
+import { GameBoard, GameItems, GameStats, ItemDetail } from '../components/MatchBoard.jsx';
 
 /** The views of the Dados screen, in the game's order (the medidas' keys that are not a view are left out). */
-const VIEWS = ['geral', 'equipe', 'dano_causado', 'dano_sofrido', 'ouro', 'visao', 'exp'];
-const NOT_VIEWS = new Set(['dicas', 'equipamento']);
 const DAMAGE_TYPES = ['fisico', 'magico', 'verdadeiro'];
-export const TABS = ['placar', 'graficos', 'dano', 'equipamento', 'anotacoes', 'analises', 'propostas', 'simular'];
+// placar / dados / itens copy the game's end screens; equipamento is where the reading is corrected
+export const TABS = ['placar', 'dados', 'itens', 'graficos', 'dano', 'analises', 'propostas', 'simular', 'anotacoes', 'equipamento'];
 
 const num = (v) => (v == null ? '—' : Number(v).toLocaleString('pt-BR', { maximumFractionDigits: 1 }));
 const short = (v) => (v == null ? '—' : Math.abs(v) >= 1000 ? `${(v / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}k` : num(v));
-
-/** Each view's columns, as the matches stored them (the union over the ten players, in their order). */
-function columnsOf(players) {
-  const out = [];
-  const views = [...VIEWS, ...new Set(players.flatMap((p) => Object.keys(p.medidas ?? {})).filter((v) => !VIEWS.includes(v) && !NOT_VIEWS.has(v)))];
-  for (const v of views) {
-    const cols = [];
-    for (const p of players) {
-      for (const c of Object.keys(p.medidas?.[v] ?? {})) if (!cols.includes(c)) cols.push(c);
-    }
-    if (cols.length) out.push({ view: v, cols });
-  }
-  return out;
-}
-
-/** Placar: the ten with every column of every view, value and %, ordered by any column; mine and my lane opponent marked. */
-function Scoreboard({ m, onPlayer }) {
-  const players = m.jogadores ?? [];
-  const groups = useMemo(() => columnsOf(players), [m]);
-  const [order, setOrder] = useState(null);   // {view, col, desc}
-  const value = (p, o) => p.medidas?.[o.view]?.[o.col]?.valor;
-  const rows = order
-    ? [...players].sort((a, b) => ((value(b, order) ?? -Infinity) - (value(a, order) ?? -Infinity)) * (order.desc ? 1 : -1))
-    : players;
-  const opp = m.adversario_rota?.jogador;
-  return (
-    <div className="rm-scroll">
-      <table className="data rm-score">
-        <thead>
-          <tr>
-            <th className="l" rowSpan={2}>{t('rm.player')}</th>
-            {groups.map((g) => <th key={g.view} colSpan={g.cols.length} className="rm-view">{t(`rm.view.${g.view}`)}</th>)}
-          </tr>
-          <tr>
-            {groups.flatMap((g) => g.cols.map((c) => {
-              const on = order?.view === g.view && order?.col === c;
-              return (
-                <th key={`${g.view}|${c}`} className="sortable" title={c}
-                  onClick={() => setOrder(on ? (order.desc ? { ...order, desc: false } : null) : { view: g.view, col: c, desc: true })}>
-                  {c}{on ? (order.desc ? ' ▾' : ' ▴') : ''}
-                </th>
-              );
-            }))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((p) => (
-            <tr key={p.jogador} className={`${p.lado === 'a' ? 'rm-ally' : 'rm-enemy'}${p.jogador === m.meu ? ' rm-me' : ''}${p.jogador === opp ? ' rm-opp' : ''}`}>
-              <td className="l">
-                <button type="button" className="link" onClick={() => onPlayer?.(p.jogador)}>
-                  <ChampionAvatar name={p.campeao} size={20} /> {p.campeao ?? '?'}
-                </button>
-                <span className="muted small"> {p.jogador}{p.jogador === m.meu ? ` · ${t('calib.you')}` : ''}{p.jogador === opp ? ` · ${t('rm.opponent')}` : ''}</span>
-              </td>
-              {groups.flatMap((g) => g.cols.map((c) => {
-                const x = p.medidas?.[g.view]?.[c];
-                return <td key={`${g.view}|${c}`}>{x?.valor != null ? short(x.valor) : '—'}{x?.pct != null ? <small className="muted"> {num(x.pct)}%</small> : null}</td>;
-              }))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
 
 /** Gráficos: the gold and XP curves (the team's lead), with the minutes of the form's objectives when it has them. */
 function Charts({ m }) {
@@ -248,6 +183,8 @@ export default function RealMatch({ id: routeId }) {
   const [version, setVersion] = useState(0);
   // part 4/5: the variants a proposal sends to the "e se" tab
   const [whatIfSeed, setWhatIfSeed] = useState(null);
+  // the item whose detail is open: {k, name}
+  const [item, setItem] = useState(null);
   useEffect(() => {
     if (!id) return;
     try {
@@ -298,7 +235,9 @@ export default function RealMatch({ id: routeId }) {
         {TABS.map((k) => <button key={k} type="button" className={tab === k ? 'active' : ''} onClick={() => setTab(k)}>{t(`rm.tab.${k}`)}</button>)}
       </nav>
       <section className="panel">
-        {tab === 'placar' && <Scoreboard m={m} onPlayer={() => setTab('equipamento')} />}
+        {tab === 'placar' && <GameBoard m={m} cat={cat} onItem={(k, name) => setItem({ k, name })} onPlayer={() => setTab('itens')} />}
+        {tab === 'dados' && <GameStats m={m} cat={cat} />}
+        {tab === 'itens' && <GameItems m={m} cat={cat} onItem={(k, name) => setItem({ k, name })} />}
         {tab === 'graficos' && <Charts m={m} />}
         {tab === 'dano' && <Damage m={m} />}
         {tab === 'equipamento' && <><RealMatchEditor id={id} embedded onSaved={reload} /><MatchPaths m={m} cat={cat} onSaved={reload} /></>}
@@ -307,6 +246,7 @@ export default function RealMatch({ id: routeId }) {
         {tab === 'propostas' && <ProposalsPanel m={m} onApply={(v) => { setWhatIfSeed(v); setTab('simular'); }} />}
         {tab === 'simular' && <WhatIfPanel m={m} cat={cat} seed={whatIfSeed} onUsePath={reload} />}
       </section>
+      {item && <ItemDetail m={m} k={item.k} name={item.name} cat={cat} onClose={() => setItem(null)} />}
     </div>
   );
 }
