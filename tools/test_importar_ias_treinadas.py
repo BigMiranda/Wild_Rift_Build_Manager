@@ -69,6 +69,7 @@ class ImportTest(unittest.TestCase):
         queue(self.copy, 'Ahri', 'recusada', ahri, '2026-12-06T01:59')
         queue(self.copy, 'Darius', 'aceita', darius2, '2026-12-06T02:59')
         queue(self.copy, 'Ornn', 'pendente', None, '2026-12-06T03:59')
+        queue(self.copy, 'Irelia', 'sem_melhora', None, '2026-12-06T04:59')   # nothing saved, but the attempt counts
         result(self.copy, darius2, 'Darius')
         # meanwhile, this computer trained a Darius v2 of its own
         policy(self.real, 'Darius', 2, '2026-12-05T20:00')
@@ -91,12 +92,13 @@ class ImportTest(unittest.TestCase):
         self.assertEqual(one(self.real, 'SELECT COUNT(*) FROM ai_validation WHERE policy_id = ?', (darius3[0],))[0], 1)
         self.assertEqual(one(self.real, "SELECT COUNT(*) FROM ai_validation WHERE policy_id IS NULL AND champion = 'Darius'")[0], 1)
         # the finished queue rows (not the pending one), with the result's policy remapped
-        self.assertEqual(out['fila'], 3)
+        self.assertEqual(out['fila'], 4)
         row = one(self.real, "SELECT policy_id, result, campaign FROM ai_training_queue WHERE owner = 'Ahri'")
         self.assertEqual(row[0], ahri[0])
         self.assertEqual(json.loads(row[1])['policyId'], ahri[0])
         self.assertIn('outro computador', row[2])
         self.assertIsNone(one(self.real, "SELECT 1 FROM ai_training_queue WHERE owner = 'Ornn'"))
+        self.assertEqual(one(self.real, "SELECT status, policy_id FROM ai_training_queue WHERE owner = 'Irelia'"), ('sem_melhora', None))
         self.assertEqual(one(self.real, 'SELECT policy_id FROM ai_result')[0], darius3[0])
 
     def test_a_second_import_copies_nothing(self):

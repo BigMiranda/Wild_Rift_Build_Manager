@@ -6,8 +6,8 @@ cópia do banco. Este script copia de volta o que ela produziu, só o que o banc
   - as IAs (`arena_policy`), com novos ids; a versão é renumerada se o campeão já tiver aquela versão aqui;
   - as matrizes de validação delas (`ai_validation`), que o Automático e a tabela dos 143 leem para decidir qual IA vale
     (sem elas, uma IA de campeão nunca passa a da classe);
-  - as linhas terminadas da fila da campanha (`ai_training_queue`: aceita, recusada, erro), para a tela mostrar o
-    resultado e o motivo de cada uma;
+  - as linhas terminadas da fila da campanha (`ai_training_queue`: aceita, recusada, sem_melhora, erro), para a tela
+    mostrar o resultado e o motivo de cada uma (e a próxima campanha não repetir um "sem melhora" com a mesma receita);
   - o histórico de lutas das IAs copiadas (`ai_result`).
 Uma IA é a mesma nos dois bancos pelo campeão, o objetivo e a data de criação; rodar de novo não duplica nada.
 
@@ -27,7 +27,7 @@ import os
 import sqlite3
 import sys
 
-TERMINAL = ('aceita', 'recusada', 'erro')
+TERMINAL = ('aceita', 'recusada', 'sem_melhora', 'erro')
 
 
 def columns(db, table):
