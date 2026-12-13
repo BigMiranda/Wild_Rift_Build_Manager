@@ -2749,6 +2749,14 @@ const EN = {
   'back.calibration': 'the calibration',
   'back.draft': 'Draft and match',
   'back.openMatch': 'open the match',
+  'plan.windows.title': 'Game plan: the windows',
+  'plan.windows.help': 'When the plan let the champion attack (Rodada 28, planos_7_3h.yml, EST): when each window opened and closed, and why.',
+  'plan.windows.row': '{from} s → {to} s',
+  'plan.windows.opened': 'opened: {why}',
+  'plan.windows.closed': 'closed: {why}',
+  'plan.select': 'Plan',
+  'plan.selectTitle': 'Game plan (Rodada 28, EST): when the brain goes in and when it backs off. The posture of a trained AI still says how much to risk inside the window.',
+  'plan.none': 'none',
 };
 
 const PT = {
@@ -5541,6 +5549,14 @@ const PT = {
   'back.calibration': 'a calibração',
   'back.draft': 'Draft e partida',
   'back.openMatch': 'abrir a partida',
+  'plan.windows.title': 'Plano de jogo: as janelas',
+  'plan.windows.help': 'Quando o plano deixou o campeão atacar (Rodada 28, planos_7_3h.yml, EST): quando cada janela abriu e fechou, e por quê.',
+  'plan.windows.row': '{from} s → {to} s',
+  'plan.windows.opened': 'abriu: {why}',
+  'plan.windows.closed': 'fechou: {why}',
+  'plan.select': 'Plano',
+  'plan.selectTitle': 'Plano de jogo (Rodada 28, EST): quando o cérebro entra e quando recua. A postura de uma IA treinada continua dizendo quanto arriscar dentro da janela.',
+  'plan.none': 'nenhum',
 };
 
 Object.assign(EN, EN9);

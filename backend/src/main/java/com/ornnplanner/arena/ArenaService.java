@@ -72,6 +72,18 @@ public class ArenaService {
             .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
     @SuppressWarnings("unchecked")
+    /** Rodada 28: the game plans (set by Spring; null in a hand-made service, where no slot asks for a plan). */
+    private com.ornnplanner.arena.style.PlanCatalog plans;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void setPlans(com.ornnplanner.arena.style.PlanCatalog plans) {
+        this.plans = plans;
+    }
+
+    public com.ornnplanner.arena.style.PlanCatalog plans() {
+        return plans;
+    }
+
     public ArenaService(FighterBuilder combat, CombatCatalog catalog, BuildRepository builds, RuneCatalog runes,
                         JdbcTemplate jdbc, PolicyRepository policies, ComboRepository combos, AutoBrain auto,
                         com.ornnplanner.service.PlannerService planner,
@@ -574,6 +586,16 @@ public class ArenaService {
             }
             in.combos = combos.forPolicy(in.f.champion, null);   // the library's active combos, best first
             in.policy = policy(slot.brain, in);
+            if (slot.plan != null && !slot.plan.isBlank()) {
+                if (plans == null || !plans.known(slot.plan)) {
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Plano de jogo desconhecido: " + slot.plan + ".");
+                }
+                in.plan = plans.resolve(slot.plan, kit, f.runes.isEmpty() ? null : f.runes.get(0));
+            }
+            if (slot.style != null && com.ornnplanner.arena.ai.Observation.STYLES.contains(slot.style)) {
+                in.style = slot.style;
+            }
+            in.delivery = slot.delivery;
             in.baseAttackSpeed = f.baseAttackSpeed > 0 ? f.baseAttackSpeed : 0.7;
             in.attackSpeedRatio = f.baseAttackSpeed > 0 ? f.attackSpeedRatio : 0;
             double[] start = sc.rift != null ? riftStart(slot.team, perTeam[slot.team]++) : start(slot.team, perTeam[slot.team]++, ofTeam[slot.team]);

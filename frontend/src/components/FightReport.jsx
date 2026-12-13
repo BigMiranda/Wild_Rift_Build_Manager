@@ -472,6 +472,25 @@ function MoreSection({ result, label, colors }) {
           </ul>
         </details>
       )}
+      {fr.some((f) => f.planWindows?.length) && (
+        <details className="report-details">
+          <summary>{t('plan.windows.title')}</summary>
+          <p className="muted small">{t('plan.windows.help')}</p>
+          {fr.map((f, i) => f.planWindows?.length > 0 && (
+            <div key={i}>
+              <p className="small"><span className="swatch" style={{ background: colors[i] }} />{i + 1} · {label(i)}: <b>{f.plan}</b></p>
+              <ul className="report-events">
+                {f.planWindows.map((w, k) => (
+                  <li key={k}>
+                    {t('plan.windows.row', { from: w.de?.toFixed(1), to: w.ate == null ? '—' : w.ate.toFixed(1) })}{' '}
+                    <span className="muted">{t('plan.windows.opened', { why: w.abriu })}{w.fechou ? ` · ${t('plan.windows.closed', { why: w.fechou })}` : ''}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </details>
+      )}
       {result.combos?.length > 0 && (
         <details className="report-details">
           <summary>{t('arena.combos.title', { n: result.combos.length })}</summary>

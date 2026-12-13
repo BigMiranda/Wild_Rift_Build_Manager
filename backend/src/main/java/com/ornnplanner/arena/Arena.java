@@ -119,6 +119,8 @@ public class Arena {
         public ArenaModel.Dummy dummy;
         /** Rodada 15: record its health at each whole second ({@code FighterStats.healthTrail}; the effectiveness tests). */
         public boolean healthTrail;
+        /** Rodada 28: measure how it delivers its damage ({@code FighterStats.delivery}; the threat profiles). */
+        public boolean delivery;
         /** What the automatic brain picked for it (null = a brain set by hand). */
         public AutoBrain.Choice autoChoice;
         /** Share of its health it starts with (null = full): drills of training, the lab. */
@@ -138,6 +140,11 @@ public class Arena {
          * farmar); null or "padrao" = the schema 3 vector. The rules and the script never read it.
          */
         public String style;
+        /**
+         * Rodada 28: the game plan, a layer above the policy that opens and closes the windows in which it may attack
+         * (null = none: the policy alone, as before). Only fighters with a policy follow it.
+         */
+        public com.ornnplanner.arena.style.GamePlan plan;
 
         /**
          * A shallow copy (same fighter, sheet and build effects, which a run only reads): to change the start or the
@@ -165,6 +172,7 @@ public class Arena {
             c.script = script;
             c.dummy = dummy;
             c.healthTrail = healthTrail;
+            c.delivery = delivery;
             c.startHealth = startHealth;
             c.startCooldowns = startCooldowns;
             c.startResource = startResource;
@@ -173,6 +181,7 @@ public class Arena {
             c.permanentStacks = permanentStacks;
             c.objectives = objectives;
             c.style = style;
+            c.plan = plan;
             return c;
         }
     }
@@ -422,6 +431,23 @@ public class Arena {
         boolean hidden;
         double shownUntil = -1;
         double lastStruck = -100;
+        /** Rodada 28: the game plan's window (open or not, since when, why) and the time its resource was spent. */
+        boolean planOpen;
+        double planOpenedAt = -1;
+        double planClosedAt = -100;
+        double planSpentAt = -1;
+        double planAt = -1;
+        boolean planCornered;
+        double planCorneredSince = -1;
+        /** The rune of the plan procced while the window was open (Grasp's next charge time when it opened). */
+        double planRuneMark = -1;
+        /** Rodada 28: how it delivers its damage to enemy champions (null = not measured). */
+        Delivery dl;
+        Map<String, Object> planRow;
+        /** Rodada 28: the sheet's escudo_passivo (the shield it gets back after some seconds without taking damage). */
+        String passiveShieldKey;
+        double passiveShieldMax;
+        double passiveShieldAfter;
         /** Way around the walls, by goal. */
         double[][] path;
         int pathAt;
@@ -1145,6 +1171,7 @@ public class Arena {
                 trackBehavior();
             }
             trail();
+            deliveryStep();
             if (now >= nextFrame - 1e-9) {
                 frame();
                 nextFrame += FRAME_EVERY;
@@ -1192,6 +1219,13 @@ public class Arena {
         }
         units.removeIf(u -> u.npc);
         for (U u : units) {
+            if (u.planRow != null && u.planRow.get("ate") == null) {
+                u.planRow.put("ate", round3(now));
+                u.planRow.put("fechou", "fim da luta");
+            }
+            if (u.dl != null) {
+                u.r.delivery = u.dl.summary(now);
+            }
             u.r.eventSummary = ArenaEvents.summary(u.r.events);
             for (String slot : ActionSpace.SLOTS) {
                 if (u.rank(slot) > 0 && ability(u, slot) != null) {
@@ -1415,6 +1449,19 @@ public class Arena {
         });
         in.f.magicShieldSources.forEach((src, v) -> u.shieldMagic.merge(key(u, src), v, Double::sum));
         in.f.physicalShieldSources.forEach((src, v) -> u.shieldPhysical.merge(key(u, src), v, Double::sum));
+        Map<String, Object> passive = in.kit == null ? null : map(in.kit.get("escudo_passivo"));
+        if (passive != null) {
+            u.passiveShieldKey = key(u, "Passiva: " + passive.getOrDefault("nome", "escudo"));
+            u.passiveShieldMax = num(passive.get("vida_max"), 0.1) * u.maxHp;
+            u.passiveShieldAfter = num(passive.get("apos_sem_dano"), 8);
+            u.shield.merge(u.passiveShieldKey, u.passiveShieldMax, Double::sum);   // it starts the fight with the shield up
+        }
+        if (in.plan != null) {
+            u.r.plan = in.plan.name;
+        }
+        if (in.delivery) {
+            u.dl = new Delivery();
+        }
         u.healPool = in.f.healSources.values().stream().mapToDouble(Double::doubleValue).sum();
         u.healRate = u.healPool / 5;
         Map<String, Object> res = map(u.kit("recurso"));
@@ -1664,7 +1711,7 @@ public class Arena {
         if (first && interval > 0 && u.lastAction >= 0 && now < u.nextDecision - 1e-9 && turn.valid(u.lastAction)) {
             return u.lastAction;
         }
-        Policy.Decision d = u.policy.decide(turn.obs, turn);
+        Policy.Decision d = u.in.plan == null ? u.policy.decide(turn.obs, turn) : planDecide(turn);
         if (d.tag != null) {
             count(u, "diretriz:" + d.tag);
         }
@@ -1691,6 +1738,432 @@ public class Arena {
                     u.f.name + ": " + ActionSpace.describe(d.action) + " (" + why + ")"));
         }
         return d.action;
+    }
+
+    // ------------------------------------------------------------------ Rodada 28: the game plan
+
+    /** The passive shield comes back after its seconds without taking damage, and counts as up while it holds. */
+    private void tickPassiveShield(U u) {
+        boolean up = u.shield.getOrDefault(u.passiveShieldKey, 0.0) > 1e-6;
+        if (!up && now - u.lastStruck >= u.passiveShieldAfter - 1e-9) {
+            addShield(u, u.passiveShieldMax, u.passiveShieldKey, Double.MAX_VALUE, null);
+            count(u, "escudo_passiva_recarregou");
+        }
+    }
+
+    private boolean passiveShieldUp(U u) {
+        return u.passiveShieldKey != null && u.shield.getOrDefault(u.passiveShieldKey, 0.0) > 1e-6;
+    }
+
+    /** A rune of the plan that charges in combat (Grasp: its next strike time), else its cooldown. */
+    private boolean planRuneReady(U u, String rune) {
+        Double at = u.strikeReady.get("runa:" + rune);
+        return at == null || now >= at - 1e-9;
+    }
+
+    /** The plan's decision: the policy, with what the window allows; out of it, backing off from the opponent. */
+    private Policy.Decision planDecide(Turn turn) {
+        U u = turn.u;
+        com.ornnplanner.arena.style.GamePlan p = u.in.plan;
+        if (u.planAt != now) {
+            u.planAt = now;
+            planWindow(u, p, turn.target);
+        }
+        if (u.planOpen) {
+            if (com.ornnplanner.arena.style.GamePlan.POKE.equals(p.resource)) {
+                return u.policy.decide(turn.obs, a -> turn.valid(a) && pokeAllows(u, p, a) && !keptForEscape(u, p, a));
+            }
+            return u.policy.decide(turn.obs, turn);
+        }
+        Policy.Decision d = u.policy.decide(turn.obs, a -> turn.valid(a) && !offensive(u, a) && !keptForEscape(u, p, a));
+        if (d.action == ActionSpace.IDLE && turn.target != null && turn.valid(ActionSpace.RETREAT)) {
+            U t = turn.target;
+            double keep = t.attackRange() + u.radius() + t.radius() + p.backMargin;
+            if (dist(u.x, u.y, t.x, t.y) < keep) {
+                return Policy.Decision.of(ActionSpace.RETREAT);
+            }
+        }
+        return d;
+    }
+
+    /** The abilities whose cost the plan keeps in reserve are kept for escaping: cast only below the defensive health. */
+    private boolean keptForEscape(U u, com.ornnplanner.arena.style.GamePlan p, int a) {
+        if (p.reserveSlots.isEmpty() || !ActionSpace.isCast(a) || u.hp < 0.35 * u.maxHp) {
+            return false;
+        }
+        return p.reserveSlots.contains(ActionSpace.SLOTS.get(ActionSpace.slotOf(a)))
+                && !ActionSpace.SLOTS.get(ActionSpace.slotOf(a)).equals(p.pokeSlot);
+    }
+
+    /** An action that attacks: a damaging cast, an attack or a kite, a combo, a recast, a damage active. */
+    private boolean offensive(U u, int a) {
+        if (ActionSpace.isAttack(a) || ActionSpace.isKite(a) || ActionSpace.isCombo(a) || ActionSpace.isRecast(a)) {
+            return true;
+        }
+        if (ActionSpace.isCast(a)) {
+            Map<String, Object> ab = ability(u, ActionSpace.SLOTS.get(ActionSpace.slotOf(a)));
+            return ab == null || ab.get("dano") != null || ab.get("danos") != null || ab.get("_parsed") != null;
+        }
+        if (ActionSpace.isActive(a)) {
+            int i = a - ActionSpace.ACTIVE;
+            return i < u.actives.size() && com.ornnplanner.arena.ai.Observation.DAMAGE.equals(activeKind(u, u.actives.get(i)));
+        }
+        return false;
+    }
+
+    /** In a poke window: only the poking ability among the damaging casts, above the reserve; moving to its range. */
+    private boolean pokeAllows(U u, com.ornnplanner.arena.style.GamePlan p, int a) {
+        if (ActionSpace.isCast(a)) {
+            String slot = ActionSpace.SLOTS.get(ActionSpace.slotOf(a));
+            if (!slot.equals(p.pokeSlot)) {
+                return !offensive(u, a);
+            }
+            return aboveReserve(u, p, slot);
+        }
+        return !ActionSpace.isCombo(a) && !ActionSpace.isRecast(a);
+    }
+
+    /** Casting this ability leaves at least the plan's reserve (the cost of its reserve abilities) of the resource. */
+    private boolean aboveReserve(U u, com.ornnplanner.arena.style.GamePlan p, String slot) {
+        if (p.reserveSlots.isEmpty()) {
+            return true;
+        }
+        double reserve = 0;
+        for (String s : p.reserveSlots) {
+            Map<String, Object> ab = ability(u, s);
+            if (ab != null && u.rank(s) > 0) {
+                reserve += val(ab, "custo", u.rank(s), u.f.level, 0);
+            }
+        }
+        Map<String, Object> ab = ability(u, slot);
+        double cost = ab == null ? 0 : val(ab, "custo", Math.max(1, u.rank(slot)), u.f.level, 0);
+        return u.resource - cost >= reserve - 1e-9;
+    }
+
+    // ------------------------------------------------------------------ Rodada 28: how damage is delivered
+
+    /** A gap this long without hitting an enemy champion ends a trade (s). */
+    static final double TRADE_GAP = 2.0;
+    /** The window of the burst measure (s) and the start of the sustained one (s after its first hit). */
+    static final double BURST_WINDOW = 3.0;
+    static final double SUSTAINED_AFTER = 5.0;
+    /** Melee: the nearest enemy champion within this distance (edge to edge). */
+    static final double MELEE_GAP = 175;
+    /** A dash or a blink that brings it this much nearer the nearest enemy champion goes in (farther: goes out). */
+    static final double DASH_SHIFT = 150;
+
+    /** How a unit delivers its damage to enemy champions (descriptive: no fight reads it). */
+    static final class Delivery {
+        double total;
+        final double[] byKind = new double[5];
+        double poke;
+        double first = -1;
+        double lastHit = -100;
+        double tradeStart = -1;
+        int trades;
+        double tradeTime;
+        double meleeTime;
+        double aliveTime;
+        int dashIn;
+        int dashOut;
+        final List<double[]> hits = new ArrayList<>();
+
+        final Map<String, Double> byType = new java.util.TreeMap<>();
+
+        void hit(double now, double dmg, int kind, String type, boolean outOfReach) {
+            total += dmg;
+            byType.merge(type == null ? "fisico" : type, dmg, Double::sum);
+            byKind[Math.max(0, Math.min(4, kind))] += dmg;
+            if (outOfReach && kind != DOT && kind != REFLECT) {
+                poke += dmg;
+            }
+            if (kind == ATTACK || kind == ABILITY || kind == ITEM) {
+                if (now - lastHit > TRADE_GAP) {
+                    if (tradeStart >= 0) {
+                        tradeTime += lastHit - tradeStart;
+                    }
+                    trades++;
+                    tradeStart = now;
+                }
+                lastHit = now;
+            }
+            if (first < 0) {
+                first = now;
+            }
+            hits.add(new double[] {now, dmg});
+        }
+
+        Map<String, Double> summary(double end) {
+            Map<String, Double> m = new LinkedHashMap<>();
+            double tt = tradeTime + (tradeStart >= 0 ? lastHit - tradeStart : 0);
+            double best = 0;
+            double after = 0;
+            int j = 0;
+            double window = 0;
+            for (int i = 0; i < hits.size(); i++) {
+                window += hits.get(i)[1];
+                while (hits.get(i)[0] - hits.get(j)[0] > BURST_WINDOW - 1e-9) {
+                    window -= hits.get(j)[1];
+                    j++;
+                }
+                best = Math.max(best, window);
+                if (hits.get(i)[0] >= first + SUSTAINED_AFTER - 1e-9) {
+                    after += hits.get(i)[1];
+                }
+            }
+            double alive = Math.max(1e-9, aliveTime);
+            m.put("dano", round3(total));
+            m.put("ataques", round3(byKind[ATTACK]));
+            m.put("habilidades", round3(byKind[ABILITY]));
+            m.put("itens", round3(byKind[ITEM]));
+            m.put("periodico", round3(byKind[DOT]));
+            m.put("reflexo", round3(byKind[REFLECT]));
+            m.put("cutucada", round3(poke));
+            m.put("explosao_3s", round3(best));
+            m.put("apos_5s", round3(after));
+            m.put("trocas", (double) trades);
+            m.put("tempo_trocando", round3(tt));
+            m.put("tempo_corpo", round3(meleeTime));
+            m.put("tempo_vivo", round3(aliveTime));
+            m.put("trocas_por_min", round3(trades * 60 / alive));
+            m.put("avanco_entra", (double) dashIn);
+            m.put("avanco_sai", (double) dashOut);
+            for (String ty : List.of("fisico", "magico", "verdadeiro")) {
+                m.put(ty, round3(byType.getOrDefault(ty, 0.0)));
+            }
+            return m;
+        }
+    }
+
+    /** Every step: time alive and time in melee with an enemy champion, for the units measured. */
+    private void deliveryStep() {
+        for (U u : units) {
+            if (u.dl == null || u.dead) {
+                continue;
+            }
+            u.dl.aliveTime += DT;
+            for (U v : units) {
+                if (v.team() != u.team() && !v.npc && v.owner == null && !v.dead
+                        && dist(u.x, u.y, v.x, v.y) <= MELEE_GAP + u.radius() + v.radius()) {
+                    u.dl.meleeTime += DT;
+                    break;
+                }
+            }
+        }
+    }
+
+    /** A dash or a blink from (x0, y0) to (x1, y1): toward or away from the nearest enemy champion. */
+    private void deliveryDash(U u, double x0, double y0, double x1, double y1) {
+        if (u.dl == null) {
+            return;
+        }
+        U near = null;
+        double best = 1500;
+        for (U v : units) {
+            if (v.team() != u.team() && !v.npc && v.owner == null && !v.dead) {
+                double d = dist(x0, y0, v.x, v.y);
+                if (d < best) {
+                    best = d;
+                    near = v;
+                }
+            }
+        }
+        if (near == null) {
+            return;
+        }
+        double after = dist(x1, y1, near.x, near.y);
+        if (after < best - DASH_SHIFT) {
+            u.dl.dashIn++;
+        } else if (after > best + DASH_SHIFT) {
+            u.dl.dashOut++;
+        }
+    }
+
+    /** Opens or closes the plan's window (once per step), logging each window and why. */
+    private void planWindow(U u, com.ornnplanner.arena.style.GamePlan p, U t) {
+        String kind = p.resource;
+        if (com.ornnplanner.arena.style.GamePlan.NONE.equals(kind)) {
+            if (!u.planOpen) {
+                openPlan(u, "sempre aberta (troca longa)");
+            }
+            return;
+        }
+        boolean ready = planReady(u, p, t);
+        if (!u.planOpen) {
+            boolean pressed = t != null && now - u.lastStruck < p.pressedWithin
+                    && dist(u.x, u.y, t.x, t.y) < t.attackRange() + u.radius() + t.radius() + 100;
+            if (pressed) {
+                if (u.planCorneredSince < 0) {
+                    u.planCorneredSince = Math.max(u.lastStruck, now - p.pressedWithin);
+                }
+            } else {
+                u.planCorneredSince = -1;
+            }
+            if (u.planCorneredSince >= 0 && now - u.planCorneredSince >= p.fightBackAfter - 1e-9) {
+                u.planCornered = true;
+                openPlan(u, "encurralado: apanhando há " + fmt(now - u.planCorneredSince) + " s sem sair");
+            } else if (ready && now - u.planClosedAt >= p.backMin - 1e-9) {
+                openPlan(u, readyWhy(u, p));
+            }
+            return;
+        }
+        String why = null;
+        if (u.planCornered) {
+            if (now - u.lastStruck >= p.freeAfter - 1e-9) {
+                why = "saiu do aperto";
+            }
+        } else if (com.ornnplanner.arena.style.GamePlan.REACH.equals(kind)) {
+            if (!ready) {
+                why = "o adversário saiu do alcance";
+            }
+        } else {
+            if (u.planSpentAt < 0) {
+                String spent = planSpent(u, p, t);
+                if (spent != null) {
+                    u.planSpentAt = now;
+                    u.planRow.put("gasto", spent);
+                }
+            }
+            if (u.planSpentAt >= 0 && now - u.planSpentAt >= p.tradeShort - 1e-9) {
+                why = String.valueOf(u.planRow.get("gasto"));
+            } else if (now - u.planOpenedAt >= p.windowMax - 1e-9) {
+                why = "janela máxima (" + fmt(p.windowMax) + " s)";
+            } else if (t == null || t.dead) {
+                why = "sem alvo";
+            }
+        }
+        if (why != null) {
+            closePlan(u, why);
+        }
+    }
+
+    private void openPlan(U u, String why) {
+        u.planOpen = true;
+        u.planOpenedAt = now;
+        u.planSpentAt = -1;
+        u.planCorneredSince = -1;
+        u.planRuneMark = u.in.plan.rune == null ? -1 : u.strikeReady.getOrDefault("runa:" + u.in.plan.rune, -1.0);
+        u.planRow = new LinkedHashMap<>();
+        u.planRow.put("de", round3(now));
+        u.planRow.put("ate", null);
+        u.planRow.put("abriu", why);
+        u.r.planWindows.add(u.planRow);
+        count(u, "plano:janela_abriu");
+    }
+
+    private void closePlan(U u, String why) {
+        u.planOpen = false;
+        u.planCornered = false;
+        u.planClosedAt = now;
+        u.planRow.put("ate", round3(now));
+        u.planRow.put("fechou", why);
+        count(u, "plano:janela_fechou");
+    }
+
+    /** The plan's resource is up (and, for the poke, the reserve is kept). */
+    private boolean planReady(U u, com.ornnplanner.arena.style.GamePlan p, U t) {
+        switch (p.resource) {
+            case com.ornnplanner.arena.style.GamePlan.TRADE:
+                if (com.ornnplanner.arena.style.GamePlan.FROM_SHIELD.equals(p.tradeSource)) {
+                    return passiveShieldUp(u);
+                }
+                if (com.ornnplanner.arena.style.GamePlan.FROM_RUNE.equals(p.tradeSource)) {
+                    return planRuneReady(u, p.rune);
+                }
+                return p.tradeSlot != null && isReady(u, p.tradeSlot);
+            case com.ornnplanner.arena.style.GamePlan.POKE:
+                return p.pokeSlot != null && isReady(u, p.pokeSlot) && (p.rune == null || runeReady(u, p.rune))
+                        && aboveReserve(u, p, p.pokeSlot);
+            case com.ornnplanner.arena.style.GamePlan.COMBO: {
+                if (t == null || t.dead || p.comboSlots.isEmpty()) {
+                    return false;
+                }
+                double burst = 0;
+                boolean any = false;
+                for (String slot : p.comboSlots) {
+                    if (u.rank(slot) <= 0) {
+                        continue;
+                    }
+                    if (!isReady(u, slot)) {
+                        return false;
+                    }
+                    any = true;
+                    burst += burstOf(u, t, slot);
+                }
+                return any && burst >= t.hp - p.healthThreshold * t.maxHp;
+            }
+            case com.ornnplanner.arena.style.GamePlan.REACH:
+                return t != null && !t.dead && dist(u.x, u.y, t.x, t.y) <= u.attackRange() + u.radius() + t.radius() + p.answerMargin;
+            default:
+                return true;
+        }
+    }
+
+    /** What spent the resource in an open window (null = not spent yet). */
+    private String planSpent(U u, com.ornnplanner.arena.style.GamePlan p, U t) {
+        if (p.rune != null && com.ornnplanner.arena.style.GamePlan.TRADE.equals(p.resource)
+                && u.strikeReady.getOrDefault("runa:" + p.rune, -1.0) > u.planRuneMark + 1e-9 && !planRuneReady(u, p.rune)) {
+            return "a runa " + p.rune + " foi gasta";
+        }
+        switch (p.resource) {
+            case com.ornnplanner.arena.style.GamePlan.TRADE:
+                if (com.ornnplanner.arena.style.GamePlan.FROM_SHIELD.equals(p.tradeSource)) {
+                    return passiveShieldUp(u) ? null : "o escudo da passiva foi quebrado";
+                }
+                if (com.ornnplanner.arena.style.GamePlan.FROM_ABILITY.equals(p.tradeSource)) {
+                    return p.tradeSlot != null && !isReady(u, p.tradeSlot) ? "a habilidade " + p.tradeSlot + " foi usada" : null;
+                }
+                return null;
+            case com.ornnplanner.arena.style.GamePlan.POKE:
+                return p.pokeSlot != null && !isReady(u, p.pokeSlot) ? "cutucou com a habilidade " + p.pokeSlot : null;
+            case com.ornnplanner.arena.style.GamePlan.COMBO: {
+                if (t == null || t.dead) {
+                    return "o alvo caiu";
+                }
+                for (String slot : p.comboSlots) {
+                    if (u.rank(slot) > 0 && isReady(u, slot)) {
+                        return null;
+                    }
+                }
+                return "o combo foi usado";
+            }
+            default:
+                return null;
+        }
+    }
+
+    private String readyWhy(U u, com.ornnplanner.arena.style.GamePlan p) {
+        switch (p.resource) {
+            case com.ornnplanner.arena.style.GamePlan.TRADE:
+                if (com.ornnplanner.arena.style.GamePlan.FROM_SHIELD.equals(p.tradeSource)) {
+                    return "o escudo da passiva está de pé";
+                }
+                if (com.ornnplanner.arena.style.GamePlan.FROM_RUNE.equals(p.tradeSource)) {
+                    return "a runa " + p.rune + " está pronta";
+                }
+                return "a habilidade " + p.tradeSlot + " está pronta";
+            case com.ornnplanner.arena.style.GamePlan.POKE:
+                return "a habilidade " + p.pokeSlot + " está pronta" + (p.rune != null ? " e a runa " + p.rune + " também" : "");
+            case com.ornnplanner.arena.style.GamePlan.COMBO:
+                return "o combo está pronto e o dano estimado deixa o alvo abaixo de " + Math.round(100 * p.healthThreshold) + "%";
+            case com.ornnplanner.arena.style.GamePlan.REACH:
+                return "o adversário entrou no alcance";
+            default:
+                return "pronto";
+        }
+    }
+
+    /** An ability's damage on the target after resistances, by its sheet formula (0 for abilities read from text). */
+    private double burstOf(U u, U t, String slot) {
+        Map<String, Object> ab = ability(u, slot);
+        Map<String, Object> d = ab == null ? null : map(ab.get("dano"));
+        if (d == null) {
+            return 0;
+        }
+        int rank = Math.max(1, u.rank(slot));
+        Map<String, Object> m = new LinkedHashMap<>();
+        through(m, u, t, type(d), formula(d, u, t, rank));
+        return m.get("afterResist") instanceof Number ? ((Number) m.get("afterResist")).doubleValue() : 0;
     }
 
     /** A done instant action as an order of the timeline (what "turn into a timeline" gives back). */
@@ -4130,6 +4603,7 @@ public class Arena {
             u.recast.remove(slot + ":used");
             renektonFury(u, slot, hits[0], strong);
         };
+        deliveryDash(u, u.x, u.y, dash.tx, dash.ty);
         u.dash = dash;
         u.busyState = "dash";
         flash("line", label, u, u.x, u.y, null, d, a, dash.hitRadius * 2);
@@ -4399,6 +4873,7 @@ public class Arena {
             };
             u.dash = dash;
             u.busyState = "dash";
+            deliveryDash(u, u.x, u.y, dash.tx, dash.ty);
             event(u, "reconjurou R (cabeçada)");
             return "done";
         }
@@ -4749,8 +5224,11 @@ public class Arena {
                 double ty = y != null ? y : t != null ? t.y : u.y;
                 double a = Math.atan2(ty - u.y, tx - u.x);
                 double d = Math.min(400, dist(u.x, u.y, tx, ty));
+                double fx = u.x;
+                double fy = u.y;
                 u.x = clampX(u.x + Math.cos(a) * d);
                 u.y = clampY(u.y + Math.sin(a) * d);
+                deliveryDash(u, fx, fy, u.x, u.y);
                 u.dashedAt = now;
                 break;
             }
@@ -5641,6 +6119,12 @@ public class Arena {
         dmg = Math.max(0, dmg - prevented);
         store(a, dmg, true, t);
         store(t, dmg, false, a);
+        if (dmg > 0 && !t.npc && t.owner == null && t.team() != a.team()) {
+            U by = a.owner != null ? a.owner : a;
+            if (by.dl != null) {
+                by.dl.hit(now, dmg, kind, type, dist(a.x, a.y, t.x, t.y) > t.attackRange() + a.radius() + t.radius() + 1e-6);
+            }
+        }
         if (kind == ATTACK || kind == ABILITY) {
             a.hitsDealt++;
         }
@@ -9965,6 +10449,7 @@ public class Arena {
             x = clampX(u.x + Math.cos(a) * d);
             y = clampY(u.y + Math.sin(a) * d);
         }
+        deliveryDash(u, u.x, u.y, x, y);
         u.x = x;
         u.y = y;
         u.facing = a;
@@ -10300,6 +10785,9 @@ public class Arena {
         for (U t : units) {
             if (t.dead) {
                 continue;
+            }
+            if (t.passiveShieldKey != null) {
+                tickPassiveShield(t);
             }
             if (now >= t.nextHpSample - 1e-9) {
                 t.nextHpSample = now + 0.1;

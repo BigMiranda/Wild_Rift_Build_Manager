@@ -1,4 +1,5 @@
 import { Fragment, Profiler, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { usePlans, planName } from '../plans.js';
 import { pageZoom } from '../zoom.js';
 import { BuildLink } from '../components/BuildPreview.jsx';
 import { useTask } from '../tasks.js';
@@ -6,7 +7,7 @@ import { api } from '../api.js';
 import { defaultBrain } from '../brainDefaults.js';
 import ObjectivesPicker from '../components/ObjectivesPicker.jsx';
 import ItemPicker from '../components/ShopPicker.jsx';
-import { t } from '../i18n.js';
+import { t, currentLang } from '../i18n.js';
 import { n0, n1 } from '../format.js';
 import MinuteInput from '../components/MinuteInput.jsx';
 import { ChampionAvatar } from '../components/ChampionPicker.jsx';
@@ -1340,6 +1341,20 @@ function choiceText(c, name) {
   return t(`arena.autoBrain.${c.kind}`, { v: c.version, owner: c.owner, how });
 }
 
+/** Rodada 28: the game plan above the brain (none = the brain alone). */
+function PlanSelect({ value, onChange }) {
+  const plans = usePlans();
+  if (!plans.length) return null;
+  return (
+    <label className="inline" title={t('plan.selectTitle')}>{t('plan.select')}
+      <select value={value} onChange={(e) => onChange(e.target.value)}>
+        <option value="">{t('plan.none')}</option>
+        {plans.map((p) => <option key={p.chave} value={p.chave} title={currentLang() === 'en' ? p.descricao_en : p.descricao}>{planName(p, currentLang())}</option>)}
+      </select>
+    </label>
+  );
+}
+
 function FighterSlot({ index, slot, builds, names, fighters, planned, stats, onChange, onRemove, policies, brainOrders, onToTimeline, choice }) {
   const enemies = fighters.map((f, i) => ({ f, i })).filter(({ f }) => f.team !== slot.team);
   const mine = policies.filter((p) => champKey(p.champion) === champKey(names[index]) || p.id === choice?.policyId);
@@ -1403,6 +1418,7 @@ function FighterSlot({ index, slot, builds, names, fighters, planned, stats, onC
             {brain.startsWith('ai:') && !mine.some((p) => `ai:${p.id}` === brain) && <option value={brain}>{t('arena.brain.missing')}</option>}
           </select>
         </label>
+        {brain !== 'script' && <PlanSelect value={slot.plan ?? ''} onChange={(plan) => onChange({ plan: plan || null })} />}
         {brain !== 'script' && brainOrders > 0 && (
           <button className="link" title={t('arena.toTimelineTitle')} onClick={onToTimeline}>{t('arena.toTimeline', { n: brainOrders })}</button>
         )}

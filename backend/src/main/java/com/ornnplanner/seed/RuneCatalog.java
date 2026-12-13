@@ -96,6 +96,11 @@ public class RuneCatalog {
         public Rate rate;
         /** Earns gold: the build gives how much and when. */
         public boolean extraGold;
+        /**
+         * Rodada 28: the window this keystone opens for a game plan: troca (a trade resource, the plan "trocar e recuar"
+         * waits for it) or cutucada (a poke resource, "cutucar na janela"); null = none.
+         */
+        public String window;
         transient List<Map<String, Object>> statusRaw = new ArrayList<>();
         transient List<Map<String, Object>> effectsRaw = new ArrayList<>();
     }
@@ -172,6 +177,7 @@ public class RuneCatalog {
         r.tree = tree;
         r.row = row;
         r.tags = str(v.get("tags"));
+        r.window = v.get("janela") == null ? null : str(v.get("janela"));
         r.text = str(v.get("texto"));
         r.marker = str(v.get("marcador"));
         r.icon = slug(name) + ".png";

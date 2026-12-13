@@ -87,6 +87,10 @@
 #   invoca        na forma invocacao: {nome, comportamento: segue | ataca | parada | explode | mina | clone, vida, dda, armadura, rm,
 #                 velocidade, velocidade_ataque, alcance, raio, duracao, quantidade, fracao (clone), raio_disparo, raio_explosao,
 #                 arma_em, dano, efeitos, morre_com_dono}; vida e dda podem ser fórmulas do dono
+#   escudo_passivo  Rodada 28: {nome, vida_max (fração da Vida máxima), apos_sem_dano (s)}: começa com o escudo e o ganha de novo
+#                 depois desses segundos sem sofrer dano
+#   recurso_de_troca  Rodada 28 (planos_7_3h.yml): o que o plano "trocar e recuar" espera voltar: escudo_passiva (pede
+#                 escudo_passivo) ou "habilidade:<1|2|3|R>"; sem ele, a runa de troca da página ou a habilidade de mais dano
 #   recurso       tipo: mana | energia (começa cheio, paga `custo` por rank; max, por_s) | furia | calor | sem_custo. Mana sem `max`
 #                 usa o status de Mana Máxima
 # Rodada das fichas, lote 1 (docs/fichas/lote-1.md; fichas sintéticas no mesmo arquivo de teste):
@@ -588,6 +592,7 @@ campeoes:
     espera_ataque: 0.25      # EST
     lacunas: [bonus_alvo_mais_proximo, regeneracao_fora_de_combate]
     nota: "a passiva (regenera fora de combate) e o passivo da W (+10% de Armadura e RM) não estão na ficha"
+    recurso_de_troca: "habilidade:1"   # Rodada 28 (EST): a troca curta é a Q; a passiva que regenera fora de combate falta
     habilidades:
       "1":
         nome: Acerto Decisivo
@@ -1070,7 +1075,9 @@ campeoes:
     alcance: 175             # EST
     espera_ataque: 0.25      # EST
     lacunas: [ataque_com_area]
-    nota: "a passiva (escudo de 10% da Vida após 8 s sem dano) e a Armadura passiva da W não estão na ficha"
+    nota: "a Armadura passiva da W não está na ficha; a passiva (escudo de 10% da Vida após 8 s sem dano) entrou na Rodada 28"
+    escudo_passivo: {nome: Escudo de Granito, vida_max: 0.10, apos_sem_dano: 8}   # Rodada 28; texto do jogo, 8 s: WR
+    recurso_de_troca: escudo_passiva   # Rodada 28 (EST): troca com o escudo de pé e recua até ele voltar
     mobilidade: {"R": avanco}
     habilidades:
       "1":
@@ -1399,6 +1406,7 @@ campeoes:
     lacunas: [reviver_em_forma, avanco_dirigivel]
     nota: "D: a reanimação da passiva (uma segunda vida que decai) não existe no motor e muda o fim da luta"
     mobilidade: {"R": avanco}
+    recurso_de_troca: "habilidade:2"   # Rodada 28 (EST): troca com o escudo da W e sai quando ele acaba
     habilidades:
       "1":
         nome: Golpe Demolidor

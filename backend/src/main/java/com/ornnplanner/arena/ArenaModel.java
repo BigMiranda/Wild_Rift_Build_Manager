@@ -38,6 +38,15 @@ public final class ArenaModel {
          * tactical (also dodges, retreats, kites, recasts and uses actives and spells).
          */
         public String brain;
+        /**
+         * Rodada 28: the game plan above the brain (planos_<patch>.yml: trocar_recuar, cutucar_janela, entrar_janela,
+         * troca_longa, segurar); null = none. Only a brain with a policy follows it (the script does not).
+         */
+        public String plan;
+        /** Rodada 28: the posture asked of a trained AI (one of {@code Observation.STYLES}); null = its default. */
+        public String style;
+        /** Rodada 28: measure how it delivers its damage ({@code FighterStats.delivery}). */
+        public boolean delivery;
         /** Second at which a delayed status turns on (source -> s), instead of its own conditions. */
         public Map<String, Double> activations = new LinkedHashMap<>();
         /**
@@ -642,6 +651,17 @@ public final class ArenaModel {
             /** Rodada 25, part 2: healing it gave (to itself or allies) over full health, wasted. */
             public double healWasted;
         }
+        /** Rodada 28: its game plan (null = none) and each window it opened: {de, ate, abriu, fechou, gasto}. */
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        public String plan;
+        @JsonInclude(JsonInclude.Include.NON_EMPTY)
+        public List<Map<String, Object>> planWindows = new ArrayList<>();
+        /**
+         * Rodada 28: how it delivered its damage to enemy champions (only when its input asks, {@code Arena.Input.delivery}):
+         * by kind, from out of their reach, the best 3 s, after the first 5 s, trades, time in melee, dashes in and out.
+         */
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        public Map<String, Double> delivery;
         /** Where it ended the fight. */
         public double endX;
         public double endY;

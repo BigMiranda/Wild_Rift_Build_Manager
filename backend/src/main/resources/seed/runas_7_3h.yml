@@ -26,6 +26,8 @@
 #              almas da Colheita Sombria, acertos do Cometa Arcano), lidos no minuto da luta.
 #   opcao.por_tempo  a opção muda com o minuto da partida (degraus {inicio, valor}, cada um até o próximo): o padrão
 #              da runa; a build pode dar os seus
+#   janela     Rodada 28 (EST): a janela que a fundamental abre para um plano de jogo (planos_7_3h.yml): troca (o recurso
+#              que "trocar e recuar" espera voltar) ou cutucada (o de "cutucar na janela")
 #   ouro_extra runa que rende ouro: o usuário informa quanto ganhou e em que minutos (adianta as compras)
 # Status de Força Adaptativa foram modelados como Dano de Ataque (o que o Ornn recebe).
 patch: "7.3h"
@@ -97,6 +99,7 @@ fundamentais:
     - {passiva: Conquistador, tipo: "% Vampirismo Universal", valor: 9, condicional: true}  # corpo a corpo (distância: 5)
   Aperto dos Mortos-Vivos:
     fonte_7_3b: nota de patch
+    janela: troca
     tags: Tanque, Cura
     texto: >-
       A cada 3s em combate, seu próximo ataque contra um Campeão será fortalecido. Dano Mágico adicional: 3% da Vida
@@ -133,6 +136,7 @@ fundamentais:
     - {passiva: Aery, tipo: Escudo em Aliados, ratio: 0.1, ref: Dano de Ataque, escopo: bonus, condicional: true}
     - {passiva: Aery, tipo: Escudo em Aliados, ratio: 0.05, ref: Poder de Habilidade, escopo: total, condicional: true}
   Cometa Arcano:
+    janela: cutucada
     tags: Poke, aumento de acúmulos
     texto: >-
       Causar dano a um Campeão com uma habilidade lançará um cometa onde ele estiver. Quando um cometa atinge um

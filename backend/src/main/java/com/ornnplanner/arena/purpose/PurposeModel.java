@@ -90,6 +90,11 @@ public final class PurposeModel {
     }
 
     private final Map<String, Object> seed;
+
+    /** The seed (propositos_<patch>.yml). */
+    public Map<String, Object> seed() {
+        return seed;
+    }
     private final Map<String, Map<String, Object>> purposes;
     private final Map<String, String> groupOf;
     private final Map<String, String> conversion;

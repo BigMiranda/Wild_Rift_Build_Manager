@@ -667,3 +667,47 @@ CREATE TABLE IF NOT EXISTS impacto_patch (
     segundos  REAL,
     resultado TEXT NOT NULL                       -- JSON: ranking, items, runes, campaigns to redo, prediction, times
 );
+
+-- Rodada 28: a game style made by hand (champion, lane, purpose, posture, keystone, plan) next to the candidates the
+-- app derives (StyleService). Never exported: it is the user's.
+CREATE TABLE IF NOT EXISTS estilo_jogo (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    campeao    TEXT NOT NULL,
+    dados      TEXT NOT NULL,                     -- JSON: {rota, proposito, postura, essencial, secundaria, plano, nome}
+    criado_em  TEXT NOT NULL
+);
+
+-- Rodada 28, part 2: one fight of a threat profile (a style of a champion, a phase, an opponent, a seed) and what it
+-- measured (damage type, delivery, sustain, engage and escape). The profile is read from these rows; a batch that stops
+-- resumes from the ones already here. Game data: the export keeps them.
+CREATE TABLE IF NOT EXISTS perfil_luta (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    patch      TEXT NOT NULL,
+    chave      TEXT NOT NULL,                     -- sha of what decides the fight
+    campeao    TEXT NOT NULL,
+    estilo     TEXT NOT NULL,
+    fase       TEXT NOT NULL,
+    tipo       TEXT NOT NULL,                     -- rota | dupla | equipe
+    oponente   TEXT,
+    semente    INTEGER NOT NULL,
+    medidas    TEXT NOT NULL,                     -- JSON
+    criado_em  TEXT NOT NULL
+);
+CREATE UNIQUE INDEX IF NOT EXISTS perfil_luta_chave ON perfil_luta (patch, chave);
+CREATE INDEX IF NOT EXISTS perfil_luta_campeao ON perfil_luta (patch, campeao, estilo);
+
+-- Rodada 28, part 4: one fight of a controlled experiment: the same lane duel, state and seed, with and without one
+-- response (resposta = 'base' for the reference). Game data: the export keeps them.
+CREATE TABLE IF NOT EXISTS resposta_luta (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    patch      TEXT NOT NULL,
+    chave      TEXT NOT NULL,
+    campeao    TEXT NOT NULL,
+    estilo     TEXT NOT NULL,
+    oponente   TEXT NOT NULL,
+    resposta   TEXT NOT NULL,
+    semente    INTEGER NOT NULL,
+    medidas    TEXT NOT NULL,                     -- JSON
+    criado_em  TEXT NOT NULL
+);
+CREATE UNIQUE INDEX IF NOT EXISTS resposta_luta_chave ON resposta_luta (patch, chave);

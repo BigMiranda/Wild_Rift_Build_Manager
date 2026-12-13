@@ -1,0 +1,115 @@
+# Rodada 28, parte 1: os planos de jogo, uma camada do cérebro acima da postura. A postura (o estilo da IA da Rodada 21)
+# diz quanto arriscar; o plano diz QUANDO entrar e sair. Tudo EST: números de partida para o usuário conferir.
+#
+# Os planos são genéricos: nenhum cita campeão. O recurso de cada um vem da ficha (`recurso_de_troca`,
+# `escudo_passivo`, as habilidades) e da runa fundamental (`janela: troca | cutucada` em runas_<patch>.yml).
+#
+# Campos de um plano:
+#   nome, nome_en, descricao, descricao_en   o que a interface mostra
+#   recurso       troca (o recurso de troca: o escudo da passiva, a runa de troca ou a habilidade de mais dano),
+#                 cutucada (a runa de cutucada ou a habilidade de alcance), combo (as habilidades de dano e os feitiços),
+#                 nenhum (sempre aberto) ou alcance (só quando o adversário entra no alcance)
+#   troca_curta   s que a janela fica aberta depois de gastar o recurso (a troca termina)
+#   janela_max    s: a janela fecha mesmo sem gastar o recurso
+#   recuo_min     s fora antes de abrir de novo
+#   margem_recuo  fora da janela, fica a esta distância além do alcance do ataque do adversário
+#   revida_apos   s apanhando fora da janela sem conseguir sair: abre ("encurralado")
+#   limiar_vida   (entrar na janela) abre quando o dano estimado deixa o alvo abaixo desta fração da Vida máxima
+#   responde      (segurar) abre quando o adversário está a até alcance + esta margem
+#   compativel    quando o plano vale para um estilo: pagina (a janela da fundamental), ficha (o que a ficha precisa ter)
+patch: "7.3h"
+fonte: "EST (Rodada 28, 13/12/2026): a conferir com o usuário"
+
+# A habilidade de cutucada: a de dano com o maior alcance, a partir deste, que não seja a ultimate, um avanço, um ataque
+# fortalecido ou uma habilidade em si mesmo.
+cutucada:
+  alcance_min: 500
+  formas_fora: [avanco, ataque, proprio, piscar, teleporte, parede, anexar]
+# A reserva de recurso de "cutucar na janela" (só com `recurso: {tipo: mana}` na ficha): o custo da habilidade de fuga
+# (`mobilidade` da ficha); sem ela, o de todas as habilidades de dano (o combo).
+reserva: fuga_ou_combo
+# Encurralado: apanhando há `revida_apos` s (de cada plano) conta como aperto enquanto o último golpe foi há menos de
+# `golpe_recente` s (um ataque básico lento vem a cada ~1,4 s); a janela de revide fecha `saiu_apos` s sem apanhar.
+encurralado: {golpe_recente: 1.6, saiu_apos: 2.5}
+# Os estilos candidatos (parte 1): os planos de cada propósito, em ordem (o primeiro compatível vale mais); os outros
+# planos entram com o peso `fora_do_proposito`.
+por_proposito:
+  dano_sustentado_ataques: [troca_longa, segurar]
+  rajada: [entrar_janela, cutucar_janela]
+  dano_continuo_habilidades: [cutucar_janela, troca_longa]
+  linha_de_frente_que_inicia: [trocar_recuar, entrar_janela, segurar]
+  duelista_lateral: [trocar_recuar, troca_longa]
+  controle_e_protecao: [cutucar_janela, segurar]
+  anti_carregador: [entrar_janela, cutucar_janela]
+# Postura de cada plano nos estilos candidatos (Observation.STYLES).
+postura:
+  trocar_recuar: cauteloso
+  cutucar_janela: cauteloso
+  entrar_janela: agressivo
+  troca_longa: padrao
+  segurar: farmar
+# A página que um plano pede, quando o estilo não traz uma: a fundamental com essa janela (runas_<patch>.yml).
+pagina_por_janela:
+  troca: troca
+  cutucada: cutucada
+
+planos:
+  trocar_recuar:
+    nome: Trocar e recuar
+    nome_en: Trade and back off
+    descricao: "Entra quando o recurso de troca está pronto, troca curto, recua quando ele foi gasto e espera ele voltar."
+    descricao_en: "Goes in when the trade resource is up, trades short, backs off once it is spent and waits for it."
+    recurso: troca
+    troca_curta: 1.0
+    janela_max: 4.0
+    recuo_min: 1.5
+    margem_recuo: 150
+    revida_apos: 2.0
+    compativel: {pagina: [troca], ficha: [recurso_de_troca, escudo_passivo]}
+  cutucar_janela:
+    nome: Cutucar na janela
+    nome_en: Poke in the window
+    descricao: "Cutuca quando a runa de cutucada ou a habilidade de alcance está pronta, no alcance dela e fora do dele, e não cutuca abaixo da reserva de mana."
+    descricao_en: "Pokes when the poke rune or the long-range ability is up, in its range and out of the opponent's, never below the mana reserve."
+    recurso: cutucada
+    troca_curta: 0.5
+    janela_max: 3.0
+    recuo_min: 1.0
+    margem_recuo: 150
+    revida_apos: 2.0
+    compativel: {pagina: [cutucada], ficha: [habilidade_de_cutucada]}
+  entrar_janela:
+    nome: Entrar na janela
+    nome_en: All-in in the window
+    descricao: "Entra com tudo quando o combo e os feitiços estão prontos e o dano estimado mata ou deixa o adversário abaixo do limiar."
+    descricao_en: "Goes all in when the combo and spells are up and the estimated damage kills or leaves the opponent under the threshold."
+    recurso: combo
+    limiar_vida: 0.25
+    troca_curta: 1.5
+    janela_max: 5.0
+    recuo_min: 1.0
+    margem_recuo: 150
+    revida_apos: 2.0
+    compativel: {ficha: [explosao], classe: [Assassino], subclasse: [Explosivo, Assassino]}
+  troca_longa:
+    nome: Troca longa
+    nome_en: Long trade
+    descricao: "Fica na luta: para quem vence pelo DPS sustentado ou pelo sustento."
+    descricao_en: "Stays in the fight: for who wins by sustained damage or sustain."
+    recurso: nenhum
+    compativel: {}
+  segurar:
+    nome: Segurar
+    nome_en: Hold
+    descricao: "Só farma e responde: abre quando o adversário entra no alcance. Para estilos de fim de jogo."
+    descricao_en: "Farms and answers: opens when the opponent steps in range. For late-game styles."
+    recurso: alcance
+    responde: 50
+    margem_recuo: 150
+    compativel: {}
+
+# Estimativa de explosão da ficha (perfil estático) que torna "entrar na janela" compatível (a classe e a subclasse do
+# plano também tornam: a explosão estática não separa os assassinos, que trocam pela ultimate).
+explosao_min: 0.40
+# Peso no estilo candidato de um plano que o propósito não lista (os listados: 1, 0,6, 0,36...).
+fora_do_proposito: 0.15

@@ -14,7 +14,9 @@ public final class SheetValidator {
 
     private static final Set<String> CHAMPION = Set.of("raio", "alcance", "espera_ataque", "velocidade_projetil", "efeitos_de_forma",
             "habilidades", "fragil", "mobilidade", "acumulos", "recurso", "marcas", "marcas_ksante", "formas", "forma_inicial", "fontes", "nota", "qualidade",
-            "armazena", "acumulos_permanentes", "lacunas", "ao_atacar");
+            "armazena", "acumulos_permanentes", "lacunas", "ao_atacar",
+            // Rodada 28: the game plan's trade resource and the passive shield that comes back
+            "recurso_de_troca", "escudo_passivo");
     private static final Set<String> ON_ATTACK = Set.of("nome", "dano", "ao_longo", "acumula");
     private static final Set<String> SHAPES = Set.of("linha", "area", "cone", "avanco", "alvo", "ataque", "proprio", "canal", "campo",
             "elemental", "empurrao", "tudo_ou_nada", "zonas", "piscar", "teleporte", "invocacao", "parede", "anexar", "volta_no_tempo");
