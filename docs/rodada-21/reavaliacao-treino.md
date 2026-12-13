@@ -627,3 +627,10 @@ O seed passa a ter esta receita (`selecao: a_cada 4, sementes 3, volta 5, voltas
 100 gerações na classe (completo; 60 no rápido) e paciência 8 (32 gerações sem mais êxitos que antes): nos três treinos
 acima ela só pararia o Atirador, na geração 60, já no patamar escolhido. Os campeões: 40 (completo) e 24 (rápido), sem
 medida. Como a receita mudou, a campanha manda de novo quem tinha falhado (`AiCampaignService.failedAgain`).
+
+**Aviso (13/12/2026, à noite).** As rodadas 7 a 9 e a campanha de 13/12 rodaram numa worktree sem
+`backend/data/meta/meta.json` (fora do git): sem a presença no meta, `LeagueService.ofClass` ordena os campeões só pela
+qualidade da ficha e pelo nome, e o banco de validação usa outros campeões (chave `f2b7…` para o Mago, contra `032b…` no
+app). As comparações entre receitas continuam valendo (todas no mesmo banco), mas os números absolutos não são os do
+banco do app: no banco do app, a IA v2 do Mago fica +4,6 acima do Tático, e não −0,2. As classes e os campeões foram
+postos de novo na fila do próprio app, que usa o banco certo e valida também a IA em uso nele.
