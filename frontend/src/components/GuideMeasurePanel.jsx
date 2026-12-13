@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { api } from '../api.js';
 import { t } from '../i18n.js';
 import { useTask } from '../tasks.js';
+import { PUBLIC } from '../publicMode.js';
 
 const n0 = (v) => (v == null || Number.isNaN(v) ? '—' : Math.round(v).toString());
 
@@ -97,6 +98,53 @@ export default function GuideMeasurePanel({ guide, draft, guides = [], builds = 
           <p className="muted">{t('gm.fights', { n: r.matrices.reduce((a, m) => a + m.fights, 0), s: n0(r.seconds) })}</p>
         </div>
       )}
+      {guide?.id && !PUBLIC && <BranchWpa id={guide.id} />}
+    </div>
+  );
+}
+
+/**
+ * Rodada 27, part 2: each branch of the guide against the core by forks (the same match up to the purchase where the
+ * branch leaves, then each copy its way): "this branch is worth +X pp of victory".
+ */
+function BranchWpa({ id }) {
+  const [data, setData] = useState(null);
+  const [error, setError] = useState(null);
+  const timer = useRef(null);
+  const load = () => api.get(`/api/vitoria/guia/${id}`).then(setData).catch((e) => setError(e.message));
+  useEffect(() => {
+    load();
+    return () => clearTimeout(timer.current);
+  }, [id]);
+  useEffect(() => {
+    clearTimeout(timer.current);
+    if (data?.job?.running) timer.current = setTimeout(load, 4000);
+  }, [data]);
+  const start = () => api.post(`/api/vitoria/guia/${id}`).then(load).catch((e) => setError(e.message));
+  const res = data?.resultado;
+  const pp = (v) => (v == null || Number.isNaN(v) ? '—' : `${v >= 0 ? '+' : ''}${(v * 100).toFixed(1).replace('.', ',')} pp`);
+  return (
+    <div className="panel-sub">
+      <h4>{t('gm.wpa')} <small className="muted">{t('gm.wpaHelp')}</small></h4>
+      <div className="row">
+        <button disabled={data?.job?.running} onClick={start}>{t('gm.wpaRun')}</button>
+        {data?.job?.running && <span className="muted small">{data.job.champion}: {data.job.done}/{data.job.total}</span>}
+      </div>
+      {error && <div className="error">{error}</div>}
+      {data?.job?.error && !data.job.running && <div className="error">{data.job.error}</div>}
+      {res && (
+        <table className="data small">
+          <thead><tr><th className="l">{t('gm.wpaBranch')}</th><th>ΔWPA</th><th>{t('gm.wpaEnd')}</th><th>{t('gm.cases')}</th></tr></thead>
+          <tbody>{(res.ramos ?? []).map((b) => (
+            <tr key={b.ramo} title={b.frase}>
+              <td className="l">{b.ramo}: {(b.quando ?? []).join(', ') || '—'}</td>
+              <td className={b.delta_wpa?.[0] > 0 ? 'good' : 'bad'}>{pp(b.delta_wpa?.[0])} <small className="muted">± {pp(b.delta_wpa?.[1]).replace('+', '')}</small></td>
+              <td>{pp(b.delta_fim?.[0])}</td><td>{b.casos}</td>
+            </tr>
+          ))}</tbody>
+        </table>
+      )}
+      {res && <p className="muted small">{t('gm.wpaNote', { m: res.ramos?.[0]?.minutos ?? '', lane: res.rota })}</p>}
     </div>
   );
 }

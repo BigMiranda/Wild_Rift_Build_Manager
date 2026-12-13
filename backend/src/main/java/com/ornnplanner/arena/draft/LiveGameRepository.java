@@ -88,7 +88,7 @@ public class LiveGameRepository {
     }
 
     /** A deep copy of a build (through JSON), to change it without touching the original. */
-    static com.ornnplanner.repo.BuildRepository.Build copy(com.ornnplanner.repo.BuildRepository.Build b) {
+    public static com.ornnplanner.repo.BuildRepository.Build copy(com.ornnplanner.repo.BuildRepository.Build b) {
         return JSON.convertValue(b, com.ornnplanner.repo.BuildRepository.Build.class);
     }
 

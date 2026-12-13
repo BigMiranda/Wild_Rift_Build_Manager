@@ -136,4 +136,138 @@ aos 5 min tende a disparar; no jogo real, 2k aos 5 min ainda se perde.
 **No banco do app não há partidas geradas ainda.** O relatório roda numa cópia. Na tela, "Gerar partidas simuladas" e
 depois "Ajustar e avaliar" (uns 16 min para 600 partidas).
 
-<!-- PARTES -->
+## Parte 2 — O valor de uma decisão por bifurcação (WPA) ✅
+
+**A bifurcação** (`MatchService.Fork`, `ForkService`):
+- Todas as cópias jogam a mesma partida simulada (o mesmo draft e a mesma semente) até a decisão. A decisão é a N-ésima
+  compra de um jogador.
+- Ali cada cópia troca o que se decide: a ordem dos itens daquele ponto em diante (item, bota ou a ordem dos dois
+  últimos) ou o estilo de rota. A runa e o objetivo ficam para depois: a partida não troca runas no meio, e o macro de
+  objetivos é por lado.
+- Depois da decisão, cada cópia sorteia a própria semente (`Match.reseed`). As opções usam as **mesmas** sementes
+  depois da decisão, e é isso que permite parear.
+
+As duas medidas:
+- **WPA curto** = w(k min depois) − w(na decisão), com k = 5 e 10;
+- **vitória real** − W0.
+
+**Viés zero por construção.** O W0 é o mesmo para todas as opções de uma bifurcação: a maior diferença medida é
+**0,0** (`w0_diferenca_max`). Essa é a diferença para a tese. Lá, quem comprou cada item já estava em partidas
+diferentes, e o W no momento da compra era o único controle.
+
+**A leitura pareada.** Cada cópia é comparada com a média das opções que sortearam a mesma semente depois da decisão.
+Assim sai a sorte do draft e da semente, e sobra o efeito da própria decisão. É ela que decide, e o tamanho do ganho
+aparece nas sementes necessárias:
+
+| leitura (casos de Shen e Ornn) | desvio padrão por cópia | cópias para ±1 pp |
+|---|---|---|
+| WPA 10 min, sem parear | 0,28 a 0,31 | 760 a 950 |
+| **WPA 10 min, pareado** | 0,08 a 0,12 | **58 a 150** |
+| vitória − W0, pareada | 0,32 a 0,40 | 1.000 a 1.600 |
+
+**Custo:** 7,9 s de máquina por cópia para Shen e 11,8 s para Ornn (partida até 35 min, uma cópia por núcleo), ou
+0,4 a 0,55 s de parede em 20 núcleos.
+
+**Eliminação sucessiva:**
+- as cópias rodam em lotes de 6, até 24 por opção;
+- uma opção atrás da melhor por 2 erros padrão sai cedo;
+- o lote para quando o erro padrão de todas as sobreviventes fica abaixo de 1 pp.
+
+Nos casos da tese, ela cortou de 132 a 144 cópias por item e tipo de dano para algumas a menos. Valores EST em
+`vitoria_7_3h.yml › bifurcacao`.
+
+**Concordância** entre o WPA curto e a vitória (Pearson por cópia): 0,54 e 0,58 para Shen (físico, mágico), 0,36 e 0,47
+para Ornn. Os dois apontam na mesma direção, mas o WPA curto só vê os 10 minutos seguintes. A vitória vê a partida
+inteira, só que custa 10 vezes mais sementes pela mesma precisão.
+
+**Onde se usa:**
+- **Nas guias:** Guias › medir › "Ramos em probabilidade de vitória" (`ForkService.guideBranches`,
+  `POST /api/vitoria/guia/{id}`):
+  - cada ramo é medido contra o núcleo, a partir da compra em que sai, em 3 drafts da rota sorteados da meta, pareado
+    por semente;
+  - a frase vai para a nota do ramo: "este ramo vale +X pp de vitória (± E) 10 min depois da decisão";
+  - na guia de teste do Ornn (um ramo "2+ inimigos de dano mágico" que troca o 2º item): **+3,8 pp (± 3,4)** em 72 casos,
+    89 s. Ainda não se distingue de zero.
+- **Na situação ao vivo** (Rodada 23, `SituationService`): cada opção mostra o **WPA previsto**, w(ouro + valor da
+  opção, minuto) − w(ouro, minuto), pelo w reduzido da Parte 1, em vez do "ouro equivalente". O ouro fica entre
+  parênteses, e as opções são ordenadas pelo WPA.
+- **No draft (opcional, não feito):** o w daqui não tem características de composição, então o w no minuto 0 é 50%
+  para qualquer draft. Esse papel já é da calibração do draft na partida inteira (20.b,
+  `DraftTablesService.calibrateOnMatches`).
+
+🎯 Testes (`MatchForkTest`):
+- todas as cópias chegam à decisão no mesmo estado (o mesmo W0), com outra ordem ou outra semente depois;
+- a decisão muda a ordem só daquela cópia;
+- a mesma cópia é idêntica entre duas execuções.
+
+## Parte 3 — O caso da tese, no Wild Rift ✅
+
+**O experimento** (`ForkService.thesisCase`, seed `caso_tese`):
+- **O campeão** no Barão.
+- **Os candidatos:** os 4 primeiros itens lendários mais prováveis da progressão (Rodada 19), sem botas.
+- **Os adversários de rota:** os 3 mais presentes de cada tipo de dano, físico ou mágico, pela parcela do dano no perfil
+  do campeão (acima de 0,6).
+- **Os drafts:** 2 por adversário, com o resto sorteado da meta.
+- **A decisão:** o 1º item, tomada na primeira compra (minuto 0). O W0 é o w do estado inicial, igual entre os itens.
+
+Shen levou 453 s e Ornn 624 s. **O mesmo resultado sai em duas execuções** (o caso rodou duas vezes, idêntico).
+
+**Shen.** Adversários físicos: Darius, Garen, Sett. Mágicos: Nasus, Cho'Gath, Teemo.
+
+| dano do adversário | 1º item | frequência como 1º | **ΔW 10 min pareado** | vitória pareada | W0 | vitória | casos |
+|---|---|---|---|---|---|---|---|
+| físico | Manto da Meia-noite | 54% | −0,0 ± 0,8 | +0,4 ± 2,9 | 49% | 62,5% | 144 |
+| físico | Desespero Eterno | 9% | −2,3 ± 0,8 | +1,1 ± 2,9 | 49% | 62,1% | 132 |
+| físico | **Anjo Guardião** | 6% | **+4,1 ± 0,7** | +1,0 ± 2,8 | 49% | 63,1% | 144 |
+| físico | Duplaguarda de Amaranto | 3% | −2,1 ± 0,8 | −2,6 ± 3,3 | 49% | 58,3% | 132 |
+| mágico | Manto da Meia-noite | 54% | +1,4 ± 1,0 | −1,7 ± 2,9 | 49% | 45,1% | 144 |
+| mágico | Desespero Eterno | 9% | −2,4 ± 0,7 | −0,3 ± 2,7 | 49% | 46,5% | 144 |
+| mágico | **Anjo Guardião** | 6% | **+2,9 ± 0,7** | +1,0 ± 2,7 | 49% | 47,9% | 144 |
+| mágico | Duplaguarda de Amaranto | 3% | −2,0 ± 0,6 | +1,1 ± 2,9 | 49% | 47,9% | 144 |
+
+**Ornn.** Os mesmos adversários.
+
+| dano do adversário | 1º item | frequência como 1º | ΔW 10 min pareado | **vitória pareada** | W0 | vitória | casos |
+|---|---|---|---|---|---|---|---|
+| físico | Manto da Meia-noite | 29% | +1,2 ± 0,9 | +0,2 ± 3,2 | 52% | 40,3% | 126 |
+| físico | Desespero Eterno | 17% | +0,5 ± 0,9 | −0,4 ± 3,5 | 52% | 39,7% | 126 |
+| físico | **Coração de Aço** | 8% | +0,2 ± 1,0 | **+7,0 ± 3,3** | 52% | 47,1% | 126 |
+| físico | Duplaguarda de Amaranto | 3% | −1,9 ± 1,0 | **−6,8 ± 3,4** | 52% | 33,3% | 126 |
+| mágico | **Manto da Meia-noite** | 29% | +0,7 ± 0,8 | **+5,1 ± 3,4** | 49% | 56,9% | 144 |
+| mágico | Desespero Eterno | 17% | −1,0 ± 0,8 | −5,9 ± 3,2 | 49% | 45,9% | 144 |
+| mágico | Coração de Aço | 8% | +0,9 ± 0,9 | −1,6 ± 3,3 | 49% | 50,1% | 144 |
+| mágico | Duplaguarda de Amaranto | 3% | −0,6 ± 0,9 | +2,4 ± 3,1 | 49% | 54,2% | 144 |
+
+**Comparação com a forma da conclusão da tese.** A tese concluiu: um item contra dano físico, outro contra mágico, e o
+item mais popular contra mágico era o pior.
+
+- **Shen: o simulador não separa por tipo de dano.** O Anjo Guardião é o melhor nos 10 min seguintes contra os dois tipos
+  (+4,1 e +2,9 pp, uns 5 erros padrão), e Desespero e Duplaguarda são os piores contra os dois. A vitória pareada não
+  separa nenhum item (todos dentro de ±3 pp).
+  - **Por quê:** a rota simulada é decidida pelas trocas de vida e pelas mortes dos primeiros minutos. O Anjo devolve uma
+    morte, e uma morte evitada vale nos dois tipos. As resistências dos outros itens mudam menos o resultado de uma troca
+    do que no LoL de PC.
+  - **O item mais popular contra mágico** (o Manto, 54%) **não é o pior** em 10 min: é o segundo. Na vitória pareada
+    ele fica por último (−1,7 ± 2,9), mas dentro do ruído.
+- **Ornn: a forma aparece, só que invertida.** Na vitória pareada, contra físico o melhor é o **Coração de Aço**
+  (+7,0 ± 3,3, uns 2 erros padrão) e o pior a Duplaguarda (−6,8 ± 3,4). Contra mágico o melhor é o **Manto da Meia-noite**
+  (+5,1 ± 3,4), e o Coração de Aço cai para −1,6.
+  - Há, então, um item contra cada tipo, como na tese. Mas o Coração de Aço sai contra físico, não contra mágico.
+  - **Ligação com a Rodada 22:** lá, o Coração de Aço (muita vida, nenhum escudo) era o item exposto ao dano em % da vida
+    máxima.
+    - Nas fichas, esse dano (`vida_max_alvo`) está em 1 dos 3 adversários físicos (Sett) e em 2 dos 3 mágicos (Nasus,
+      Cho'Gath).
+    - O Coração de Aço vai bem justamente onde esse dano é minoria e cai onde é maioria.
+    - Isso concorda com a Rodada 22, mas não prova a causa: o tipo de dano e o % da vida andam juntos nestes 6
+      adversários. Separar os dois pede adversários escolhidos pela mecânica, não pelo tipo.
+  - O item mais popular (o Manto, 29%) é o **melhor** contra mágico, o oposto da tese.
+  - Essa leitura vem da vitória (no 10 min nada se separa) e está no limite de 2 erros padrão. Para firmar, seriam umas
+    500 cópias por item.
+- **O que o experimento mostra de mais firme:** sem parear, as vitórias brutas ficam entre 33% e 63%, e as diferenças
+  entre itens parecem grandes (Ornn contra físico: 47,1% com o Coração de Aço contra 33,3% com a Duplaguarda). Elas vêm
+  quase todas do draft e da semente. Na tese, o W no momento da compra era o único controle desse tipo de ruído; aqui o
+  pareamento o tira por construção.
+
+**Na tela:** Relatórios › Probabilidade de vitória › "Caso da tese: Shen / Ornn". A tabela mostra o ΔW em 5 e 10 min e o
+fim sem parear, o pareado, W0, vitória, casos e sementes para ±1 pp. O melhor por tipo, pelo ΔW pareado, fica em destaque. Os resultados
+ficam em `aprendizado.vitoria_tese_<campeão>`.

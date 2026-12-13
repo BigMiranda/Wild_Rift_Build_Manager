@@ -59,6 +59,8 @@ public class SituationService {
         public double second;
         public Map<String, Double> taken = new LinkedHashMap<>();
         public int seeds;
+        /** Rodada 27: the ally side's gold minus the enemies' now (null: unknown, read as even). */
+        public Double goldDiff;
     }
 
     public static class Option {
@@ -68,6 +70,11 @@ public class SituationService {
         public boolean applies = true;
         public String why;
         public Map<String, Double> measures = new LinkedHashMap<>();
+        /**
+         * Rodada 27, part 2: the predicted WPA, the change in the side's win probability the option's gold equivalent
+         * makes now (the simulator's w on gold and minute); null when no model was fitted.
+         */
+        public Double wpa;
     }
 
     public static class Answer {
@@ -276,10 +283,41 @@ public class SituationService {
                         myBounty, killer.champion, killer.kills, killer.deaths, "; o valor do abate é estimado pelo KDA (sem a recompensa visível)");
         tower.measures.put("abate_negado", myBounty);
         a.options.add(tower);
-        a.options.sort(Comparator.comparing((Option o) -> !o.applies).thenComparingDouble(o -> -o.value));
+        winValue(r, a);
+        a.options.sort(Comparator.comparing((Option o) -> !o.applies).thenComparingDouble(o -> o.wpa != null ? -o.wpa : -o.value));
         a.confidence = lowSheet || lowInfo ? "baixa" + (lowSheet ? " (fichas de geometria EST)" : "") + (lowInfo ? " (falta posição ou itens)" : "") : "média";
         a.notes.add("\"sem ultimate\" ainda não tira a ultimate da IA nas lutas: só o Flash sai dos feitiços.");
         return a;
+    }
+
+    private org.springframework.beans.factory.ObjectProvider<com.ornnplanner.arena.winprob.WinProbabilityService> winProbability;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    void setWinProbability(org.springframework.beans.factory.ObjectProvider<com.ornnplanner.arena.winprob.WinProbabilityService> w) {
+        this.winProbability = w;
+    }
+
+    /**
+     * Rodada 27, part 2: each option's value as the predicted WPA in place of the gold equivalent: w(gold difference +
+     * the option's gold, minute) - w(gold difference, minute), the simulator's w reduced to gold and minute. The order
+     * does not change (w grows with gold at a fixed minute); the number now says how much chance of winning it is.
+     */
+    void winValue(Request r, Answer a) {
+        com.ornnplanner.arena.winprob.WinProbabilityService wp = winProbability == null ? null : winProbability.getIfAvailable();
+        com.ornnplanner.arena.winprob.WinModel m = wp == null ? null : wp.reducedModel();
+        if (m == null) {
+            return;
+        }
+        double minute = r.second / 60;
+        double d0 = r.goldDiff == null ? 0 : r.goldDiff;
+        double now = m.predict(com.ornnplanner.arena.winprob.WinFeatures.reduced(d0, minute));
+        for (Option o : a.options) {
+            o.wpa = m.predict(com.ornnplanner.arena.winprob.WinFeatures.reduced(d0 + o.value, minute)) - now;
+            o.measures.put("wpa", o.wpa);
+        }
+        a.notes.add(String.format(Locale.ROOT, "Valor em %% de vitória (WPA previsto): a chance do time agora é %.0f%%%s; o ouro equivalente de cada opção "
+                + "mudaria essa chance pelo w do simulador (ouro e minuto). Associação no simulador, não garantia.", now * 100,
+                r.goldDiff == null ? " (sem a diferença de ouro, lida como empate)" : ""));
     }
 
     /** One local fight: the near champions on the full map, the ally with the style; the ally's outcome. */

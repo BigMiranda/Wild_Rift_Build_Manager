@@ -194,9 +194,70 @@ export default function WinProbability() {
   );
 }
 
-/** Parts 2 and 3: the forks (filled in by the next parts). */
-function WinForks() {
-  return null;
+/** Parts 2 and 3: the thesis case by forks (the first item by the lane opponent's damage type). */
+function WinForks({ s, reload, setError }) {
+  const job = s?.tese;
+  const results = s?.tese_resultados ?? {};
+  const timer = useRef(null);
+  useEffect(() => {
+    clearTimeout(timer.current);
+    if (job?.running) timer.current = setTimeout(reload, 4000);
+    return () => clearTimeout(timer.current);
+  }, [job?.running, job?.done]);
+  const start = (c) => api.post(`/api/vitoria/tese?campeao=${encodeURIComponent(c)}`).then(reload).catch((e) => setError(e.message));
+  if (!s) return null;
+  return (
+    <section className="panel">
+      <h3>{t('wp.fork')}</h3>
+      <p className="muted small">{t('wp.forkHelp')}</p>
+      <div className="row">
+        {(s.tese_campeoes ?? []).map((c) => (
+          <button key={c} type="button" disabled={job?.running || !s.ajuste?.modelo} onClick={() => start(c)}>{t('wp.thesisRun', { c })}</button>
+        ))}
+        {!s.ajuste?.modelo && <small className="muted">{t('wp.needModel')}</small>}
+      </div>
+      {job?.running && <p className="muted">{t('wp.thesisRunning', { c: job.champion, done: job.done, total: job.total })}</p>}
+      {job?.error && <p className="error">{job.error}</p>}
+      {Object.entries(results).map(([c, r]) => <ThesisTable key={c} r={r} />)}
+    </section>
+  );
+}
+
+function ThesisTable({ r }) {
+  const minutes = Object.keys(r.tabela?.[0]?.wpa ?? {});
+  const k = minutes[minutes.length - 1];
+  const best = {};
+  for (const ty of ['fisico', 'magico']) {
+    const rows = (r.tabela ?? []).filter((x) => x.tipo === ty);
+    if (rows.length) best[ty] = rows.reduce((a, b) => ((b.pareado?.[0] ?? b.wpa?.[k]?.[0] ?? -9) > (a.pareado?.[0] ?? a.wpa?.[k]?.[0] ?? -9) ? b : a)).item;
+  }
+  const se = (v) => (v == null || Number.isNaN(v) ? '' : `± ${(v * 100).toFixed(1).replace('.', ',')}`);
+  const fmt2 = (v) => (v == null ? '—' : v.toFixed(2).replace('.', ','));
+  return (
+    <div className="panel-sub">
+      <h4>{r.campeao} <small className="muted">{t('wp.thesisMeta', { lane: r.rota, at: (r.casos?.[0]?.minuto_decisao ?? 0).toFixed(1).replace('.', ','), w0: pp(r.w0_diferenca_max), s: Math.round(r.segundos ?? 0), per: (r.segundos_por_copia ?? 0).toFixed(1).replace('.', ',') })}</small></h4>
+      <p className="muted small">{t('wp.thesisOpp', { f: (r.adversarios?.fisico ?? []).join(', ') || '—', m: (r.adversarios?.magico ?? []).join(', ') || '—' })}</p>
+      <table className="data">
+        <thead><tr><th className="l">{t('wp.damageType')}</th><th className="l">{t('wp.item')}</th><th>{t('wp.popularity')}</th>
+          {minutes.map((m) => <th key={m}>ΔW {m}</th>)}<th>{t('wp.endDelta')}</th><th title={t('wp.pairedHelp')}>{t('wp.paired', { k })}</th><th title={t('wp.pairedHelp')}>{t('wp.pairedEnd')}</th><th>W0</th><th>{t('wp.winRate')}</th><th>{t('wp.cases')}</th><th title={t('wp.seedsHelp')}>{t('wp.seeds')}</th></tr></thead>
+        <tbody>
+          {(r.tabela ?? []).map((x) => (
+            <tr key={`${x.tipo}|${x.item}`}>
+              <td className="l">{t(`wp.type.${x.tipo}`)}</td>
+              <td className={`l${best[x.tipo] === x.item ? ' wp-best' : ''}`}>{x.item}</td>
+              <td>{pct(x.popularidade, 0)}</td>
+              {minutes.map((m) => <td key={m}>{pp(x.wpa?.[m]?.[0])} <small className="muted">{se(x.wpa?.[m]?.[1])}</small></td>)}
+              <td>{pp(x.fim?.[0])} <small className="muted">{se(x.fim?.[1])}</small></td>
+              <td><b>{pp(x.pareado?.[0])}</b> <small className="muted">{se(x.pareado?.[1])}</small></td>
+              <td>{pp(x.pareado_fim?.[0])} <small className="muted">{se(x.pareado_fim?.[1])}</small></td>
+              <td>{pct(x.w0)}</td><td>{pct(x.vitoria)}</td><td>{x.casos}</td><td>{x.sementes_para_alvo ?? '—'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="muted small">{t('wp.agreement', { f: fmt2(r.concordancia?.fisico), m: fmt2(r.concordancia?.magico) })}</p>
+    </div>
+  );
 }
 
 export { pct, pp };

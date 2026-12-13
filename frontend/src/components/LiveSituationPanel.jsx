@@ -23,7 +23,11 @@ export function situationOf(game, ally, enemy, selected, now) {
   (game?.events ?? []).forEach((e) => {
     if (['dragao', 'arauto', 'barao'].includes(e.kind)) taken[e.kind] = Math.max(taken[e.kind] ?? 0, e.t ?? 0);
   });
-  return { players, ally: allyIndex, second: now, taken };
+  // Rodada 27: the gold difference for the predicted WPA, only when the user read every player's gold
+  const golds = [[ally, 1], [enemy, -1]].flatMap(([side, sign]) => (game?.[teamKey(side)]?.players ?? [])
+    .filter((p) => p.champion).map((p) => (p.gold == null ? null : sign * p.gold)));
+  const goldDiff = golds.length && golds.every((g) => g != null) ? golds.reduce((a, b) => a + b, 0) : null;
+  return { players, ally: allyIndex, second: now, taken, goldDiff };
 }
 
 /**
@@ -59,7 +63,7 @@ export default function LiveSituationPanel({ game, ally, enemy, selected, now })
           <ol className="sit-options">
             {answer.options.map((o) => (
               <li key={o.key} className={o.applies ? '' : 'muted'}>
-                <b>{o.name}</b> <span className={o.value >= 0 ? 'good' : 'bad'}>{o.value >= 0 ? '+' : ''}{Math.round(o.value)}</span>
+                <b>{o.name}</b> {o.wpa != null && <span className={o.wpa >= 0 ? 'good' : 'bad'} title={t('live.sit.wpaTitle')}>{o.wpa >= 0 ? '+' : ''}{(o.wpa * 100).toFixed(1).replace('.', ',')} pp </span>}<span className={o.value >= 0 ? 'good' : 'bad'}>{o.wpa != null ? '(' : ''}{o.value >= 0 ? '+' : ''}{Math.round(o.value)}{o.wpa != null ? ` ${t('live.sit.gold')})` : ''}</span>
                 <br /><small>{o.why}</small>
               </li>
             ))}
