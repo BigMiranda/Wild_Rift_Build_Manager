@@ -613,11 +613,13 @@ public class ArenaService {
             BuildRepository.Build found = slot.build != null ? slot.build : builds.findBuild(slot.buildId).orElseThrow(
                     () -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Build " + slot.buildId + " não existe."));
             String guidePlan = null;
+            String guideWhen = null;
             if (slot.guideId != null && guideReader != null) {
                 GuideRead gr = readGuide(sc, slot, found);
                 if (gr != null && gr.build != null) {
                     found = gr.build;
                     guidePlan = gr.plan;
+                    guideWhen = gr.when.isEmpty() ? "—" : String.join(" · ", gr.when);
                 }
             }
             boolean guided = found != slot.build && slot.guideId != null;
@@ -670,6 +672,7 @@ public class ArenaService {
                 in.style = slot.style;
             }
             in.delivery = slot.delivery;
+            in.guide = guideWhen;
             in.baseAttackSpeed = f.baseAttackSpeed > 0 ? f.baseAttackSpeed : 0.7;
             in.attackSpeedRatio = f.baseAttackSpeed > 0 ? f.attackSpeedRatio : 0;
             double[] start = sc.rift != null ? riftStart(slot.team, perTeam[slot.team]++) : start(slot.team, perTeam[slot.team]++, ofTeam[slot.team]);

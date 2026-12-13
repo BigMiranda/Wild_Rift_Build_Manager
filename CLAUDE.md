@@ -277,6 +277,20 @@ Backend: Spring Boot 2.7 (web + jdbc), Java 11, package `com.ornnplanner`. **No 
   (descriptive, out of the golden fingerprint), a form's status by the rank of the ability that entered it (Rek'Sai).
   Report: `-Dcalib.report=data/ornn-planner.db` (+ `-Dcalib.set=ajuste|teste|todas -Dcalib.variant=A|B|C -Dcalib.noise=true`)
   — `RealCalibrationReportTest`, on a copy.
+- Rodada 28 (`docs/rodada-28.md`): styles, game plans, threat profiles and responses, `arena/style/`. A champion's game
+  styles (`StyleService`: purpose x plan x rune page, `planos_7_3h.yml`, `GamePlan` windows above the brain,
+  `ArenaModel.Slot.plan`); each style's threat profile by phase (`ThreatProfileService` / `ThreatProfileModel`, labels and
+  thresholds EST in `perfis_ameaca_7_3h.yml`, fights kept in table `perfil_luta`), rated viable / likely
+  (`StyleRatingModel`); measured responses to each profile (`ResponseService` / `ResponseModel`, table `resposta_luta`,
+  the recipe written to `respostas_7_3h.yml`); the "Como jogar" card (`HowToPlayService`, `como_jogar_7_3h.yml`,
+  `components/HowToPlayCard.jsx`). Guides: conditions `adversario_perfil` / `inimigos_perfil` and the optional
+  `pre_partida` block (schema v47, runes and spells per condition, mirrored in `guideShape.js`, fixture
+  `frontend/test/guia-pre-partida.json`); a guide in an Arena slot (`Slot.guideId`, `ArenaService.GuideReader`, the reading
+  in `FighterStats.guide`). Everywhere: `components/ProfileTags.jsx` beside the portraits (`GET /api/etiquetas-perfil`,
+  `ThreatProfileService.tags`, warmed in the background at start; the draft reads them only once ready), filters by
+  profile / style / plan, the team summary by phase (`profileSummary.js`, tested by `npm test`), the draft's counter-pick
+  profile input (`contra.perfis` in `draft_7_3f.yml`, EST) and live tips (`dica` per label). The export writes table
+  `public_profile` (tags and recipe, never the real-match counts) and drops `perfil_luta` / `resposta_luta`.
 - Rodada 29 (`docs/rodada-29.md`): the real match on screens of its own, Partidas › Lista / Partida (`pages/RealMatches.jsx`,
   `pages/RealMatch.jsx`, `api/RealMatchController` `/api/partidas-reais`, local only). `RealMatchScreenService.TABLES` is the
   inventory of every table that keeps something of a match (each must be in `PublicExporter.DROPPED`; `RealMatchScreenTest`

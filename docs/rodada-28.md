@@ -536,3 +536,142 @@ Início: 13/12/2026.
     `loadChampions` foi para `championList.js`.
   - As etiquetas apertavam o nome no cartão da partida; agora ficam numa linha própria.
 
+## Parte 8 — Fechamento ✅
+
+- **Testes** (o que o prompt pede e onde está):
+
+  | pedido | teste |
+  |---|---|
+  | o rótulo é determinístico com o mesmo seed e as mesmas sementes | `ThreatProfileTest.theLabelsAreDeterministic` |
+  | corpo a corpo + cura sai "contato repetitivo · sustento" | `ThreatProfileTest.aMeleeChampionThatHealsReadsRepeatedContactAndSustain` |
+  | resposta sem efeito dá Δ zero e não entra na receita | `ResponseModelTest.aResponseWithNoEffectGivesZeroAndStaysOut` |
+  | guia antiga, sem `pre_partida`, lê igual | `GuidePreMatchTest` |
+  | a mesma guia na Arena contra dois perfis lê ramos diferentes; uma build lê igual | `GuideArenaProfileTest` (novo) |
+  | dois estilos (página de troca × de cutucada) com perfis diferentes | `ThreatProfileTest.twoStylesOfTheSameChampionReadTwoProfiles` |
+  | `pre_partida` no espelho JS bate com o Java | `frontend/test/guidePreMatch.test.mjs` (fixture de 60 casos) |
+  | a exportação não leva as contagens das partidas reais | `ProfileTagsExportTest` |
+
+  - **`GuideArenaProfileTest`:**
+    - Roda a Arena de verdade (1 x 1, 4 s) com a mesma guia de Ornn contra Darius ("contato repetitivo") e contra Ziggs
+      ("cutucada").
+    - Os perfis vêm de uma tabela do teste (`GuideService.profileOverride`), porque o banco de teste não tem lutas de
+      perfil.
+    - A leitura da guia aparece no resultado (`FighterStats.guide`, novo e só descritivo, fora da impressão digital das
+      lutas): "…cutucada: não" e a linha de pré-partida contra Darius; "…cutucada: sim" e nenhuma linha contra Ziggs.
+    - Sem guia, a mesma build lê igual contra os dois.
+- **A tabela de perfis por fase.** São os 10 campeões perfilados mais frequentes nas partidas do usuário (74
+  partidas), com o Malphite. Os mais frequentes de todos (K'Sante 31, Sylas 15, Lulu 14, Jhin 13) ainda não têm luta de
+  perfil e ficam de fora. Tudo medido na cópia do banco (backend/data/r28), patch 7.3h, 13/12/2026, rótulos EST:
+
+| campeão | nas partidas | estilo mais provável | rotas | meio de jogo | fim de jogo |
+|---|---|---|---|---|---|
+| Ornn | 24 | Linha de frente que inicia · Trocar e recuar · Aperto dos Mortos-Vivos | contato repetitivo · escapista · explosão; físico + mágico | escapista · iniciador · contato repetitivo; físico + mágico | escapista · contato repetitivo · sustento (cura); físico + mágico |
+| Kai'Sa | 21 | Dano sustentado por ataques · Troca longa · Ritmo Fatal | explosão; físico | — | — |
+| Ezreal | 14 | Dano sustentado por ataques · Troca longa · Conquistador | explosão; físico | — | — |
+| Nami | 13 | Dano sustentado por ataques · Troca longa · Ímpeto Gradual | explosão; físico + mágico | — | — |
+| Darius | 12 | Duelista de rota lateral · Troca longa · Conquistador | contato repetitivo · explosão · sustento (cura); físico | contato repetitivo · sustento (cura) · explosão; físico | contato repetitivo · sustento (cura) · explosão; físico |
+| Lux | 12 | Dano sustentado por ataques · Troca longa · Ímpeto Gradual | DPS sustentado; físico + mágico | — | — |
+| Ahri | 10 | Dano sustentado por ataques · Troca longa · Agilidade nos Pés | sustento (cura) · explosão; físico + mágico | — | — |
+| Jinx | 10 | Dano sustentado por ataques · Troca longa · Guardião | explosão; físico | — | — |
+| Mordekaiser | 8 | Dano contínuo por habilidades · Troca longa · Agilidade nos Pés | contato repetitivo; físico + mágico | — | — |
+| Malphite | 3 | Linha de frente que inicia · Trocar e recuar · Aperto dos Mortos-Vivos | sustento (escudo) · iniciador · explosão; físico + mágico | sustento (escudo) · contato repetitivo · iniciador; mágico | sustento (cura) · contato repetitivo · iniciador; mágico |
+
+  - "—" = a fase não foi medida. Estes campeões só rodaram o orçamento rápido, que mede as fases de rota; Ornn,
+    Darius e Malphite rodaram o completo.
+  - **A conferir pelo usuário:**
+    - o estilo mais provável de Nami, Lux e Ahri sai "Dano sustentado por ataques", pelo propósito que a parte 1 leu
+      das builds salvas;
+    - Kai'Sa sai só "física".
+
+- **Os estilos dos mesmos campeões** (a efetividade da parte 3, com o intervalo; a probabilidade; viável; o destaque):
+
+| campeão | estilo | rota | efetividade (intervalo) | probabilidade | viável | destaque |
+|---|---|---|---|---|---|---|
+| Ornn | Linha de frente que inicia · Trocar e recuar · Aperto dos Mortos-Vivos | Barão | 47,6 (42,8–52,4) | 56% | sim | — |
+| Ornn | Dano contínuo por habilidades · Troca longa · Suserano do Gelo | Barão | 47,6 (42,8–52,5) | 1% | sim | — |
+| Ornn | Linha de frente que inicia · Segurar · Suserano do Gelo | Barão | 48,9 (45,2–52,6) | 30% | sim | — |
+| Ornn | Linha de frente que inicia · Troca longa · Suserano do Gelo | Barão | 46,8 (42,0–51,6) | 12% | sim | — |
+| Ornn | Dano contínuo por habilidades · Segurar · Suserano do Gelo | Barão | 51,0 (46,2–55,7) | 0% | sim | aposta |
+| Ornn | Dano contínuo por habilidades · Cutucar na janela · Cometa Arcano | Barão | 44,9 (40,5–49,3) | 0% | sim | — |
+| Kai'Sa | Dano sustentado por ataques · Troca longa · Ritmo Fatal | Dragão | 39,1 (34,3–43,9) | 62% | sim | — |
+| Kai'Sa | Dano sustentado por ataques · Segurar · Ritmo Fatal | Dragão | — | 37% | não | — |
+| Kai'Sa | Dano sustentado por ataques · Cutucar na janela · Cometa Arcano | Dragão | — | 0% | não | — |
+| Kai'Sa | Dano sustentado por ataques · Trocar e recuar · Aperto dos Mortos-Vivos | Dragão | — | 0% | não | — |
+| Ezreal | Dano sustentado por ataques · Troca longa · Conquistador | Dragão | 34,7 (31,9–37,6) | 57% | sim | — |
+| Ezreal | Dano sustentado por ataques · Segurar · Conquistador | Dragão | — | 34% | não | — |
+| Ezreal | Dano sustentado por ataques · Entrar na janela · Conquistador | Dragão | — | 8% | não | — |
+| Ezreal | Dano sustentado por ataques · Cutucar na janela · Cometa Arcano | Dragão | — | 0% | não | — |
+| Ezreal | Dano sustentado por ataques · Trocar e recuar · Aperto dos Mortos-Vivos | Dragão | — | 0% | não | — |
+| Nami | Dano sustentado por ataques · Troca longa · Ímpeto Gradual | Suporte | 59,9 (49,8–69,9) | 46% | sim | — |
+| Nami | Dano sustentado por ataques · Segurar · Ímpeto Gradual | Suporte | — | 27% | não | — |
+| Nami | Controle e proteção · Segurar · Ímpeto Gradual | Suporte | — | 16% | não | — |
+| Nami | Dano sustentado por ataques · Entrar na janela · Ímpeto Gradual | Suporte | — | 7% | não | — |
+| Nami | Controle e proteção · Cutucar na janela · Cometa Arcano | Suporte | — | 3% | não | — |
+| Nami | Dano sustentado por ataques · Trocar e recuar · Aperto dos Mortos-Vivos | Suporte | — | 0% | não | — |
+| Darius | Duelista de rota lateral · Troca longa · Conquistador | Barão | 63,7 (59,2–68,1) | 62% | sim | — |
+| Darius | Duelista de rota lateral · Troca longa · Conquistador | Selva | 73,9 (71,9–75,8) | 15% | sim | — |
+| Darius | Duelista de rota lateral · Segurar · Conquistador | Barão | 68,4 (64,0–72,7) | 16% | sim | — |
+| Darius | Duelista de rota lateral · Segurar · Conquistador | Selva | 73,3 (71,5–75,1) | 4% | sim | aposta |
+| Darius | Duelista de rota lateral · Trocar e recuar · Aperto dos Mortos-Vivos | Barão | 59,8 (54,9–64,6) | 3% | não | — |
+| Darius | Duelista de rota lateral · Cutucar na janela · Cometa Arcano | Barão | 64,2 (60,5–67,9) | 0% | sim | — |
+| Lux | Dano sustentado por ataques · Troca longa · Ímpeto Gradual | Meio | 62,6 (52,7–72,4) | 26% | sim | — |
+| Lux | Dano sustentado por ataques · Segurar · Ímpeto Gradual | Meio | — | 16% | não | — |
+| Lux | Rajada · Entrar na janela · Ímpeto Gradual | Meio | — | 16% | não | — |
+| Lux | Dano sustentado por ataques · Troca longa · Ímpeto Gradual | Suporte | — | 39% | não | — |
+| Lux | Rajada · Cutucar na janela · Cometa Arcano | Meio | — | 4% | não | — |
+| Lux | Dano sustentado por ataques · Trocar e recuar · Aperto dos Mortos-Vivos | Meio | — | 0% | não | — |
+| Ahri | Dano sustentado por ataques · Troca longa · Agilidade nos Pés | Meio | 81,7 (73,5–89,8) | 47% | sim | — |
+| Ahri | Dano sustentado por ataques · Segurar · Agilidade nos Pés | Meio | — | 28% | não | — |
+| Ahri | Dano contínuo por habilidades · Troca longa · Agilidade nos Pés | Meio | — | 17% | não | — |
+| Ahri | Dano sustentado por ataques · Entrar na janela · Agilidade nos Pés | Meio | — | 7% | não | — |
+| Ahri | Dano contínuo por habilidades · Cutucar na janela · Cometa Arcano | Meio | — | 1% | não | — |
+| Ahri | Dano sustentado por ataques · Trocar e recuar · Aperto dos Mortos-Vivos | Meio | — | 0% | não | — |
+| Jinx | Dano sustentado por ataques · Troca longa · Guardião | Dragão | 30,8 (24,8–36,7) | 62% | sim | — |
+| Jinx | Dano sustentado por ataques · Segurar · Guardião | Dragão | — | 37% | não | — |
+| Jinx | Dano sustentado por ataques · Cutucar na janela · Cometa Arcano | Dragão | — | 0% | não | — |
+| Jinx | Dano sustentado por ataques · Trocar e recuar · Aperto dos Mortos-Vivos | Dragão | — | 0% | não | — |
+| Mordekaiser | Dano contínuo por habilidades · Troca longa · Agilidade nos Pés | Barão | 36,4 (24,9–47,8) | 38% | sim | — |
+| Mordekaiser | Duelista de rota lateral · Troca longa · Agilidade nos Pés | Barão | — | 45% | não | — |
+| Mordekaiser | Dano contínuo por habilidades · Troca longa · Agilidade nos Pés | Selva | — | 2% | não | — |
+| Mordekaiser | Dano contínuo por habilidades · Segurar · Agilidade nos Pés | Barão | — | 9% | não | — |
+| Mordekaiser | Dano contínuo por habilidades · Cutucar na janela · Cometa Arcano | Barão | — | 2% | não | — |
+| Mordekaiser | Duelista de rota lateral · Trocar e recuar · Aperto dos Mortos-Vivos | Barão | — | 3% | não | — |
+| Malphite | Linha de frente que inicia · Trocar e recuar · Aperto dos Mortos-Vivos | Suporte | 58,2 (55,0–61,4) | 33% | sim | — |
+| Malphite | Linha de frente que inicia · Segurar · Ímpeto Gradual | Suporte | 52,0 (48,7–55,2) | 32% | sim | — |
+| Malphite | Linha de frente que inicia · Troca longa · Ímpeto Gradual | Suporte | 59,3 (55,6–62,9) | 13% | sim | — |
+| Malphite | Linha de frente que inicia · Trocar e recuar · Aperto dos Mortos-Vivos | Barão | 62,5 (58,7–66,3) | 11% | sim | — |
+| Malphite | Linha de frente que inicia · Segurar · Ímpeto Gradual | Barão | 59,2 (53,9–64,5) | 11% | sim | — |
+| Malphite | Linha de frente que inicia · Cutucar na janela · Cometa Arcano | Suporte | 52,8 (49,9–55,7) | 1% | sim | — |
+
+- **A receita do caso do usuário:** "Aperto dos Mortos-Vivos + corta-cura + Botas Galvanizadas de Aço", contra rotas
+  "contato repetitivo", quase todas com sustento e físicas (Darius, Malphite, Jax, Fiora, Sett, Garen e Ornn no Barão).
+  Medido na parte 4:
+  - as três juntas: +0,7 contra o perfil do caso, intervalo cruzando zero. **Não entram na receita.**
+  - o que mais rende é o corta-cura sozinho: +5,7 (−0,8 a 12,3);
+  - depois a bota: +3,2;
+  - o Aperto sozinho não muda nada: −0,5.
+
+  A guia pode levar isso como linha de pré-partida e ramo (parte 6), mas a montagem só põe o que passa do limiar
+  medido.
+- **O tempo gasto** (pelo relógio dos commits, 13/12/2026):
+
+  | parte | commit | hora |
+  |---|---|---|
+  | 0 | 7016575 | 03:03 |
+  | 1 | f41973d | 03:35 |
+  | 2 | e850b88 | 04:11 |
+  | 3 | d1cb234 | 04:34 |
+  | 4 | 4d40a84 | 05:05 |
+  | (pedido do usuário: a tela da partida real) | 7a4c27d | 08:04 |
+  | 5 | 4570cf0 | 08:31 |
+  | 6 | 69b9ac2 | 08:49 |
+  | 7 | 37f116b | 09:37 |
+  | 8 | o commit desta parte (suíte: 700 testes, 0 falhas; npm test 31/31) | ~10:30 |
+
+  - Entre a parte 4 e a 5 vieram o pedido da tela da partida e uma pausa pelo limite de uso.
+  - As suítes completas levam de 20 a 30 min cada e rodaram em segundo plano, junto com o trabalho.
+- **Fechamento:**
+  - `CLAUDE.md` com a Rodada 28;
+  - a linha 12 da `fila-domingo.md`;
+  - as entradas `backend-r28` / `frontend-r28` saem do `.claude/launch.json`, que não é versionado.
+  - Nada foi enviado (sem push).

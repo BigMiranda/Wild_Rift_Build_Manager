@@ -273,11 +273,21 @@ public class GuideService implements com.ornnplanner.arena.ArenaService.GuideRea
         return ctx;
     }
 
+    private volatile java.util.function.Function<String, List<String>> profileOverride;
+
+    /** Tests: the profiles read from a table instead of the kept fights (null = the fights again). */
+    void profileOverride(java.util.function.Function<String, List<String>> reader) {
+        this.profileOverride = reader;
+    }
+
     /**
      * Rodada 28, part 6: the reader of a champion's threat profile in the lane (the recipe's keys: labels and damage
      * type), kept ten minutes (a profile batch changes it); null in the public version.
      */
     public java.util.function.Function<String, List<String>> profileReader() {
+        if (profileOverride != null) {
+            return profileOverride;
+        }
         com.ornnplanner.arena.style.ResponseService rs = responses.getIfAvailable();
         if (rs == null) {
             return null;

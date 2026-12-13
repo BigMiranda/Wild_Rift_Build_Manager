@@ -657,6 +657,9 @@ public final class ArenaModel {
             /** Rodada 25, part 2: healing it gave (to itself or allies) over full health, wasted. */
             public double healWasted;
         }
+        /** Rodada 28, part 8: what its guide read ("condition: sim / não", the pre-match line); null without a guide. */
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        public String guide;
         /** Rodada 28: its game plan (null = none) and each window it opened: {de, ate, abriu, fechou, gasto}. */
         @JsonInclude(JsonInclude.Include.NON_NULL)
         public String plan;

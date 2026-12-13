@@ -145,6 +145,8 @@ public class Arena {
          * (null = none: the policy alone, as before). Only fighters with a policy follow it.
          */
         public com.ornnplanner.arena.style.GamePlan plan;
+        /** Rodada 28, part 8: the guide's reading for this fighter, in words (descriptive: the fight never reads it). */
+        public String guide;
 
         /**
          * A shallow copy (same fighter, sheet and build effects, which a run only reads): to change the start or the
@@ -182,6 +184,7 @@ public class Arena {
             c.objectives = objectives;
             c.style = style;
             c.plan = plan;
+            c.guide = guide;
             return c;
         }
     }
@@ -1459,6 +1462,7 @@ public class Arena {
         if (in.plan != null) {
             u.r.plan = in.plan.name;
         }
+        u.r.guide = in.guide;
         if (in.delivery) {
             u.dl = new Delivery();
         }
