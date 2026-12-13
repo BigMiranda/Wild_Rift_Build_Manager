@@ -28,6 +28,9 @@ import java.util.Map;
  *
  * <pre>./mvnw test -Dtest=AiCampaignReportTest -Daicamp.report=data/ornn-planner.db [-Daicamp.champions=3
  * -Daicamp.budget=rapido -Daicamp.out=target/aicamp/relatorio.md]</pre>
+ * <p>{@code -Daicamp.names=Ornn,Shen} trains these champions instead of the first ones of the order, and
+ * {@code -Daicamp.force=true} queues them even when their AI is up to date. The copy keeps what it trained:
+ * {@code tools/importar_ias_treinadas.py --copia target/aicamp/copy.db} brings it to the real database.
  */
 @SpringBootTest(properties = {"server.port=0"})
 @EnabledIfSystemProperty(named = "aicamp.report", matches = ".+")
@@ -82,7 +85,12 @@ class AiCampaignReportTest {
                 firstChampions.add(o);
             }
         }
+        String names = System.getProperty("aicamp.names", "");
+        if (!names.isBlank()) {
+            firstChampions = new ArrayList<>(List.of(names.split(",")));
+        }
         q.champions = firstChampions;
+        q.force = Boolean.getBoolean("aicamp.force");
         String only = System.getProperty("aicamp.classes", "");
         if (!only.isBlank()) {
             q.classNames = List.of(only.split(","));
