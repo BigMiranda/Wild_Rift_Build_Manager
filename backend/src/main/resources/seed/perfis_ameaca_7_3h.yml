@@ -63,40 +63,58 @@ rotulos:
   contato_repetitivo:
     nome: contato repetitivo
     nome_en: repeated contact
+    dica: "evite trocas longas na rota; ele vence a troca repetida. Troque curto e saia"   # Rodada 28, parte 7 (EST): o que este perfil do adversário pede
+    dica_en: "avoid long trades in lane; it wins the repeated trade. Trade short and step back"
     condicoes: {trocas_por_min: 2.0, corpo: 0.30}
   cutucada:
     nome: cutucada
     nome_en: poke
+    dica: "não fique parado na linha das habilidades; entre quando ele gastar a cutucada"   # Rodada 28, parte 7 (EST): o que este perfil do adversário pede
+    dica_en: "don't stand in the line of its abilities; go in when it has spent its poke"
     condicoes: {cutucada: 0.35}
   explosao:
     nome: explosão
     nome_en: burst
+    dica: "respeite a explosão: troque quando as habilidades dele estiverem em recarga"   # Rodada 28, parte 7 (EST): o que este perfil do adversário pede
+    dica_en: "respect the burst: trade when its abilities are on cooldown"
     condicoes: {explosao: 0.50}
   dano_ao_longo_do_tempo:
     nome: dano ao longo do tempo
     nome_en: damage over time
+    dica: "o dano dele vem com o tempo: lutas curtas e recuar para curar ajudam"   # Rodada 28, parte 7 (EST): o que este perfil do adversário pede
+    dica_en: "its damage comes over time: short fights and backing to heal help"
     condicoes: {periodico: 0.20}
   dps_sustentado:
     nome: DPS sustentado
     nome_en: sustained DPS
+    dica: "ele cresce na luta longa: decida a troca nos primeiros segundos ou saia"   # Rodada 28, parte 7 (EST): o que este perfil do adversário pede
+    dica_en: "it grows in long fights: settle the trade in the first seconds or leave"
     condicoes: {sustentado: 0.60, ataques: 0.50}
   sustento:
     nome: sustento
     nome_en: sustain
+    dica: "ele se cura: cutucada sozinha não basta; procure o abate de uma vez ou o corte de cura"   # Rodada 28, parte 7 (EST): o que este perfil do adversário pede
+    dica_en: "it heals: poke alone is not enough; look for the kill in one go or healing cuts"
     condicoes: {sustento: 0.20}
     # o complemento entre parênteses: escudo quando o escudo é a maior parte, senão cura
     detalhe: {medida: sustento_escudo, acima: 0.5, sim: escudo, nao: cura, sim_en: shield, nao_en: heal}
   sustento_aliados:
     nome: sustento (aliados)
     nome_en: sustain (allies)
+    dica: "ele cura os aliados: foque quem ele protege só depois de tirá-lo da luta"   # Rodada 28, parte 7 (EST): o que este perfil do adversário pede
+    dica_en: "it heals its allies: focus whom it protects only after taking it out of the fight"
     condicoes: {sustento_aliados: 0.25}
   iniciador:
     nome: iniciador
     nome_en: engager
+    dica: "ele começa a luta: guarde o deslocamento ou a fuga para depois da entrada dele"   # Rodada 28, parte 7 (EST): o que este perfil do adversário pede
+    dica_en: "it starts the fight: keep your dash or escape for after it goes in"
     condicoes: {avanco_entra: 0.5, controle: 1.0}
   escapista:
     nome: escapista
     nome_en: escape artist
+    dica: "ele escapa fácil: só gaste o controle quando a fuga dele estiver em recarga"   # Rodada 28, parte 7 (EST): o que este perfil do adversário pede
+    dica_en: "it escapes easily: spend your crowd control only when its escape is on cooldown"
     condicoes: {avanco_sai: 0.5}
 
 # O tipo de dano: um tipo só quando ele passa de `dominante`; senão os que passam de `presente`, juntos com " + ";

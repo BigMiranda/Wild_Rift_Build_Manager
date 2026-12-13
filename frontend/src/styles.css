@@ -2318,3 +2318,17 @@ td.wi-down { background: rgba(224, 96, 96, .12); }
 .htp-s.sem_medida .htp-text, .htp-s.plano .htp-text { color: var(--text-2); }
 .htp-measure { display: block; font-size: .78rem; color: var(--muted); margin: 2px 0 4px; }
 .htp-est { color: var(--warn-border); font-weight: 600; }
+
+/* Rodada 28, part 7: the threat profile tags beside the portraits */
+.ptags { position: relative; display: inline-flex; vertical-align: middle; }
+.ptags .threat-tag { font-size: 0.78em; }
+.ptags-btn { background: none; border: 0; padding: 0; cursor: pointer; display: inline-flex; flex-wrap: wrap; gap: 3px; color: inherit; font: inherit; }
+.ptags-pop { position: absolute; z-index: 60; top: calc(100% + 4px); left: 0; min-width: 280px; max-width: 440px; background: var(--surface-2);
+  border: 1px solid var(--border-strong); border-radius: 6px; padding: 8px 10px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45); text-align: left; font-size: 0.9rem; }
+.ptags-phase { margin: 4px 0; }
+.ptags-team { display: flex; flex-direction: column; gap: 2px; margin-top: 6px; padding-top: 4px; border-top: 1px dashed var(--border); }
+.live-card { flex-wrap: wrap; }
+.live-card-tags { flex: 0 0 100%; display: block; padding: 0 6px 4px 52px; }
+.atlas-tags .ptags { margin-right: 6px; }
+.champ-tile .ptags { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; max-width: 100%; }
+.htp-styles td { vertical-align: top; }

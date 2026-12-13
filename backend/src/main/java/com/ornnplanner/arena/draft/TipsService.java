@@ -121,6 +121,7 @@ public class TipsService {
             windows(r, g, me, e, minute);
             kit(r, me, e, minute);
             guide(r, me, e);
+            profile(r, me, e);
         }
         r.seconds = (System.nanoTime() - t0) / 1e9;
         return r;
@@ -385,6 +386,91 @@ public class TipsService {
             r.tips.add(new Tip(e.champion, "guia", "estiloSubclasse", "guia", "style", best, "lead", round(top),
                     "sub", subs.isEmpty() ? "" : subs.get(0), "rivals", String.join(", ", rivals)));
         }
+    }
+
+    // ------------------------------------------------------------------ Rodada 28, part 7: the rival's threat profile
+
+    private org.springframework.beans.factory.ObjectProvider<com.ornnplanner.arena.style.ThreatProfileService> threats;
+    private org.springframework.beans.factory.ObjectProvider<com.ornnplanner.arena.style.ResponseService> responses;
+    private org.springframework.beans.factory.ObjectProvider<com.ornnplanner.arena.style.StyleService> styles;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setProfiles(org.springframework.beans.factory.ObjectProvider<com.ornnplanner.arena.style.ThreatProfileService> threats,
+                            org.springframework.beans.factory.ObjectProvider<com.ornnplanner.arena.style.ResponseService> responses,
+                            org.springframework.beans.factory.ObjectProvider<com.ornnplanner.arena.style.StyleService> styles) {
+        this.threats = threats;
+        this.responses = responses;
+        this.styles = styles;
+    }
+
+    /**
+     * What the enemy's lane profile asks of the player (the seed's phrase per label, EST) and, against the lane rival,
+     * the recipe's responses for the player's group: "contato repetitivo físico → Aperto + Botas Galvanizadas".
+     */
+    @SuppressWarnings("unchecked")
+    private void profile(Result r, LiveGameModel.Player me, LiveGameModel.Player e) {
+        com.ornnplanner.arena.style.ThreatProfileService ts = threats == null ? null : threats.getIfAvailable();
+        if (ts == null) {
+            return;
+        }
+        com.ornnplanner.arena.style.ThreatProfileService.Tag tag;
+        try {
+            tag = ts.tags(List.of(e.champion)).get(e.champion);
+        } catch (RuntimeException ex) {
+            return;
+        }
+        if (tag == null || tag.lanes == null) {
+            return;
+        }
+        Map<String, Object> labels = (Map<String, Object>) ts.seed().getOrDefault("rotulos", Map.of());
+        List<String> keys = new ArrayList<>();
+        List<String> words = new ArrayList<>();
+        for (com.ornnplanner.arena.style.ThreatProfileModel.Label l : tag.lanes.labels) {
+            keys.add(l.key);
+            words.add(l.name);
+            Map<String, Object> def = (Map<String, Object>) labels.getOrDefault(l.key, Map.of());
+            if (def.get("dica") != null) {
+                r.tips.add(mark(new Tip(e.champion, "perfil", "pede", "perfil", "name", l.name, "nameEn", l.nameEn,
+                        "text", def.get("dica"), "textEn", def.getOrDefault("dica_en", def.get("dica")), "styleName", tag.style), null, true));
+            }
+        }
+        boolean rival = me.lane != null && me.lane.equals(e.lane);
+        com.ornnplanner.arena.style.ResponseService rs = responses == null ? null : responses.getIfAvailable();
+        com.ornnplanner.arena.style.StyleService st = styles == null ? null : styles.getIfAvailable();
+        if (!rival || rs == null || st == null) {
+            return;
+        }
+        com.ornnplanner.arena.style.StyleService.Style mine = st.withKeystone(me.champion, me.runes == null ? null : me.runes.keystone, me.lane);
+        if (mine == null) {
+            List<com.ornnplanner.arena.style.StyleService.Style> c = st.candidates(me.champion);
+            mine = c.isEmpty() ? null : c.get(0);
+        }
+        if (mine == null) {
+            return;
+        }
+        if (tag.lanes.damageType != null) {
+            keys.add(tag.lanes.damageType);
+        }
+        String group = rs.groupOf(me.champion, mine);
+        List<com.ornnplanner.arena.style.ResponseModel.Entry> hits = new ArrayList<>();
+        for (com.ornnplanner.arena.style.ResponseModel.Entry x : rs.written()) {
+            if ("entra".equals(x.verdict) && group.equals(x.group) && keys.contains(x.profile)) {
+                hits.add(x);
+            }
+        }
+        if (hits.isEmpty()) {
+            return;
+        }
+        hits.sort((a, b) -> Double.compare(b.mean, a.mean));
+        List<String> names = new ArrayList<>();
+        for (com.ornnplanner.arena.style.ResponseModel.Entry x : hits) {
+            if (names.size() < 3 && !names.contains(x.responseName)) {
+                names.add(x.responseName);
+            }
+        }
+        String profile = String.join(" ", words) + (tag.lanes.damageType == null ? "" : " " + tag.lanes.damageType);
+        r.tips.add(new Tip(e.champion, "perfil", "receita", "receita", "profile", profile.trim(), "responses", String.join(" + ", names),
+                "delta", round(hits.get(0).mean), "pairs", hits.get(0).pairs, "group", group));
     }
 
     private static double round(double v) {

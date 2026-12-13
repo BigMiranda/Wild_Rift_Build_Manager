@@ -2,6 +2,7 @@ import { Fragment, Profiler, useCallback, useEffect, useId, useMemo, useRef, use
 import { usePlans, planName } from '../plans.js';
 import { pageZoom } from '../zoom.js';
 import { BuildLink } from '../components/BuildPreview.jsx';
+import ProfileTags from '../components/ProfileTags.jsx';
 import { useTask } from '../tasks.js';
 import { api } from '../api.js';
 import { defaultBrain } from '../brainDefaults.js';
@@ -1399,6 +1400,7 @@ function FighterSlot({ index, slot, builds, names, fighters, planned, stats, onC
             {builds.map((b) => <option key={b.id} value={b.id}>{b.name} · {b.unitCode}</option>)}
           </select>
         )}
+        {names[index] && <ProfileTags champion={names[index]} compact />}
         {build && <BuildLink id={build.id} name={build.name} minute={slot.minute ?? undefined}>{t('preview.short')}</BuildLink>}
         <label className="inline slot-minute" title={t('arena.slotMinuteTitle')}>{t('arena.slotMinute')}
           <MinuteInput value={slot.minute} placeholder={t('report.minuteAuto')} onChange={(minute) => onChange({ minute })} />

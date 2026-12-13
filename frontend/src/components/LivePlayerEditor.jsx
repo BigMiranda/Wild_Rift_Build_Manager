@@ -8,6 +8,7 @@ import ShopBrowser from './ShopBrowser.jsx';
 import RuneEditor from './RuneEditor.jsx';
 import { LANES, buy } from '../liveGame.js';
 import PickLanes from './PickLanes.jsx';
+import ProfileTags, { useProfileFilter } from './ProfileTags.jsx';
 
 const plain = (s) => String(s ?? '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
@@ -19,11 +20,14 @@ export function ChampionGrid({ champions, lanesOf, unavailable = new Set(), fear
   const [query, setQuery] = useState('');
   const [lane, setLane] = useState(startLane ?? null);
   const input = useRef(null);
+  // Rodada 28, part 7: the filters by profile, style and plan
+  const pf = useProfileFilter(true);
   useEffect(() => { setTimeout(() => input.current?.focus(), 0); }, []);
   const shown = useMemo(() => {
     const q = plain(query).trim();
-    return champions.filter((c) => (!q || plain(c.nome).includes(q)) && (!lane || (lanesOf(c.nome) ?? []).includes(lane)));
-  }, [champions, query, lane, lanesOf]);
+    return champions.filter((c) => (!q || plain(c.nome).includes(q)) && (!lane || (lanesOf(c.nome) ?? []).includes(lane)) && pf.test(c.nome));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [champions, query, lane, lanesOf, pf.key]);
   return (
     <>
       <div className="live-grid-tools">
@@ -39,6 +43,7 @@ export function ChampionGrid({ champions, lanesOf, unavailable = new Set(), fear
             <button key={l} type="button" className={lane === l ? 'active' : ''} onClick={() => setLane(l)}>{l}</button>
           ))}
         </div>
+        {pf.selects && <div className="row">{pf.selects}</div>}
       </div>
       <ul className="champ-grid live-champ-grid">
         {shown.map((c) => {
@@ -50,6 +55,7 @@ export function ChampionGrid({ champions, lanesOf, unavailable = new Set(), fear
                 <ChampionAvatar name={c.nome} size={52} />
                 <span className="champ-tile-name">{c.nome}</span>
                 <small className="champ-tile-title">{(lanesOf(c.nome) ?? []).join(' · ')}</small>
+                {pf.tags?.[c.nome] && <ProfileTags champion={c.nome} compact still />}
               </button>
             </li>
           );

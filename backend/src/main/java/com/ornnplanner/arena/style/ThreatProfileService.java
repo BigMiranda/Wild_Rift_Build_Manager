@@ -741,6 +741,162 @@ public class ThreatProfileService {
         return out;
     }
 
+    // ------------------------------------------------------------------ part 7: the tags beside the portraits
+
+    /** A style in a tag: what it is and how it rates, never where its page came from (the user's own counts). */
+    public static class TagStyle {
+        public String key;
+        public String name;
+        public String lane;
+        public String purpose;
+        public String purposeName;
+        public String plan;
+        public String planName;
+        public String keystone;
+        public String posture;
+        public boolean viable;
+        public String highlight;
+        public String why;
+        public String whyEn;
+        public StyleRatingModel.Part effectiveness;
+        public double probability;
+        /** The style's lane profile (labels and damage type). */
+        public ThreatProfileModel.Phase lanes;
+    }
+
+    /**
+     * Part 7: a champion's tag, the likeliest style's profile (the lanes' labels and damage type) with its phases and
+     * the styles in short. Only what the Arena measured and the seed say: nothing of the user's real matches.
+     */
+    public static class Tag {
+        public String champion;
+        public String patch;
+        public String style;
+        public String styleKey;
+        public String lane;
+        public String plan;
+        public String planName;
+        public ThreatProfileModel.Phase lanes;
+        public List<ThreatProfileModel.Phase> phases = new ArrayList<>();
+        public List<TagStyle> styles = new ArrayList<>();
+    }
+
+    private final Map<String, Object[]> tagCache = new ConcurrentHashMap<>();
+    private static final long TAG_TTL_MS = 30 * 60_000L;
+    private volatile boolean tagsWarm;
+
+    /**
+     * The tags of every profiled champion, computed once in the background after the start (a profile takes about a
+     * second): the screens find them cached, and the draft reads them only once ready ({@link #tagsIfReady}).
+     */
+    @org.springframework.context.event.EventListener(org.springframework.boot.context.event.ApplicationReadyEvent.class)
+    public void warmTags() {
+        Thread t = new Thread(() -> {
+            try {
+                tags(null);
+            } catch (RuntimeException e) {
+                // a profile that fails stays out; the screens ask again
+            }
+            tagsWarm = true;
+        }, "perfis-etiquetas");
+        t.setDaemon(true);
+        t.start();
+    }
+
+    /**
+     * The cached tags once the warm-up ended (null before): what the draft reads, never computing on the way. Until
+     * then the counter-pick reads no profile, as with the mechanics.
+     */
+    public Map<String, Tag> tagsIfReady() {
+        if (!tagsWarm) {
+            return null;
+        }
+        Map<String, Tag> out = new java.util.TreeMap<>();
+        tagCache.forEach((k, v) -> {
+            if (v[2] != null) {
+                out.put(k, (Tag) v[2]);
+            }
+        });
+        return out;
+    }
+
+    /** The champions with a fight kept in this patch, in name order. */
+    public List<String> profiled() {
+        return jdbc.queryForList("SELECT DISTINCT campeao FROM perfil_luta WHERE patch = ? ORDER BY campeao", String.class, patch);
+    }
+
+    /**
+     * The tags of some champions (all profiled when empty); a champion with no fight measured has none. Cached by
+     * champion until the kept fights change or 10 minutes pass (the styles lean on the saved builds).
+     */
+    public Map<String, Tag> tags(List<String> champions) {
+        List<String> have = profiled();
+        List<String> names = champions == null || champions.isEmpty() ? have : champions;
+        Map<String, Object> stamp = jdbc.queryForMap("SELECT COUNT(*) AS n, COALESCE(MAX(id), 0) AS m FROM perfil_luta WHERE patch = ?", patch);
+        String version = stamp.get("n") + ":" + stamp.get("m");
+        long now = System.currentTimeMillis();
+        Map<String, Tag> out = new LinkedHashMap<>();
+        for (String name : new LinkedHashSet<>(names)) {
+            ChampionProfiles.Profile prof = name == null ? null : profiles.of(name);
+            if (prof == null || !have.contains(prof.name)) {
+                continue;   // no fight kept: no tag (and no profile computed for nothing)
+            }
+            Object[] hit = tagCache.get(prof.name);
+            Tag tag;
+            if (hit != null && version.equals(hit[0]) && now - (long) hit[1] < TAG_TTL_MS) {
+                tag = (Tag) hit[2];
+            } else {
+                tag = tagOf(profile(prof.name));
+                tagCache.put(prof.name, new Object[] {version, now, tag});
+            }
+            if (tag != null) {
+                out.put(name, tag);
+            }
+        }
+        return out;
+    }
+
+    /** A profile in short (null with no fight measured). */
+    public static Tag tagOf(ChampionThreat ct) {
+        if (ct == null || ct.profile == null) {
+            return null;
+        }
+        Tag t = new Tag();
+        t.champion = ct.champion;
+        t.patch = ct.patch;
+        StyleService.Style top = ct.profile.style;
+        t.style = top.name;
+        t.styleKey = top.key;
+        t.lane = top.lane;
+        t.plan = top.plan;
+        t.planName = top.planName;
+        t.lanes = ct.profile.lanes;
+        t.phases = ct.profile.phases;
+        for (StyleProfile sp : ct.styles) {
+            TagStyle ts = new TagStyle();
+            ts.key = sp.style.key;
+            ts.name = sp.style.name;
+            ts.lane = sp.style.lane;
+            ts.purpose = sp.style.purpose;
+            ts.purposeName = sp.style.purposeName;
+            ts.plan = sp.style.plan;
+            ts.planName = sp.style.planName;
+            ts.keystone = sp.style.keystone;
+            ts.posture = sp.style.posture;
+            ts.lanes = sp.lanes;
+            if (sp.rating != null) {
+                ts.viable = sp.rating.viable;
+                ts.highlight = sp.rating.highlight;
+                ts.why = sp.rating.why;
+                ts.whyEn = sp.rating.whyEn;
+                ts.effectiveness = sp.rating.effectiveness;
+                ts.probability = sp.rating.probability;
+            }
+            t.styles.add(ts);
+        }
+        return t;
+    }
+
     /** The damage type of the champion in the user's real matches: the "Dano causado" tooltip bars, by type. */
     @SuppressWarnings("unchecked")
     public Map<String, Object> realDamage(String champion) {

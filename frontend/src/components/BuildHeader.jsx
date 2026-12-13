@@ -3,6 +3,7 @@ import { mmss } from '../format.js';
 import { useBuild } from '../buildContext.jsx';
 import { useDrawer } from './Drawer.jsx';
 import { ChampionAvatar } from './ChampionPicker.jsx';
+import ProfileTags from './ProfileTags.jsx';
 import InventorySlots from './InventorySlots.jsx';
 import MinuteInput from './MinuteInput.jsx';
 import TestInArena from './TestInArena.jsx';
@@ -37,6 +38,7 @@ export default function BuildHeader() {
           <small className="muted">{unit?.name ?? draft.unitCode}{point ? ` · ${t('bar.lv', { n: point.level })}` : ''}</small>
         </span>
       </span>
+      <ProfileTags unitCode={draft.unitCode} compact />
       <InventorySlots ids={ids} itemsById={itemsById} size={32} onPick={readItem} />
       <label className="bh-minute" title={t('header.minuteHelp')}>
         <span>{t('header.minute')}</span>

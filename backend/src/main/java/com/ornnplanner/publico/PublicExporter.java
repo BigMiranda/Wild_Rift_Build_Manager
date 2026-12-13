@@ -60,7 +60,7 @@ public class PublicExporter {
             "live_game", "draft_apelido", "draft_tabelas", "amostra_luta", "amostra_partida", "aprendizado", "aprendizado_historico", "caso_real_luta", "partida_importada",
             "partida_importada_jogador", "partida_anotacao", "vitoria_modelo", "calibracao_real", "impacto_patch",
             "partida_detalhe_usuario", "partida_simulacao", "partida_proposta", "aplicacao_partida",
-            "aplicacao_partida_jogo", "estilo_jogo");
+            "aplicacao_partida_jogo", "estilo_jogo", "perfil_luta", "resposta_luta");
     /** Columns no public read touches: dropped (table → columns). */
     static final Map<String, List<String>> DROPPED_COLUMNS = Map.of("build", List.of("include_conditional"));
 
@@ -76,6 +76,8 @@ public class PublicExporter {
         public List<String> guides = new ArrayList<>();
         public List<String> scenarios = new ArrayList<>();
         public int effects;
+        /** Rodada 28, part 7: the champions whose profile tag went out. */
+        public int profiles;
         public Map<String, Long> counts = new TreeMap<>();
         public List<String> excluded = new ArrayList<>();
     }
@@ -87,6 +89,16 @@ public class PublicExporter {
     private final PolicyRepository policies;
     private final ChampionCatalog champions;
     private final String defaultOut;
+    private org.springframework.beans.factory.ObjectProvider<com.ornnplanner.arena.style.ThreatProfileService> threats;
+    private org.springframework.beans.factory.ObjectProvider<com.ornnplanner.arena.style.ResponseService> responses;
+
+    /** Rodada 28, part 7: the profiles and the recipe that go out (absent in tests that build the exporter by hand). */
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setProfiles(org.springframework.beans.factory.ObjectProvider<com.ornnplanner.arena.style.ThreatProfileService> threats,
+                            org.springframework.beans.factory.ObjectProvider<com.ornnplanner.arena.style.ResponseService> responses) {
+        this.threats = threats;
+        this.responses = responses;
+    }
 
     public PublicExporter(JdbcTemplate jdbc, BuildRepository builds, PlannerService planner, EffectTestService effect,
                           PolicyRepository policies, ChampionCatalog champions,
@@ -142,6 +154,11 @@ public class PublicExporter {
         List<Object[]> effects = basicEffects(publicBuilds);
         rep.effects = effects.size();
 
+        // 2.b Rodada 28, part 7: the profiles, styles and recipe (the Arena's measures; no real match counts)
+        Map<String, Object> profileRows = com.ornnplanner.api.ProfileTagsController.exportRows(
+                threats == null ? null : threats.getIfAvailable(), responses == null ? null : responses.getIfAvailable());
+        rep.profiles = (int) profileRows.keySet().stream().filter(k -> k.startsWith("tag:")).count();
+
         // 3. the AIs the automatic brain may pick (and the ones the public scenarios name): weights only
         Set<Long> keptPolicies = keptPolicies(scenarios.values());
 
@@ -154,6 +171,7 @@ public class PublicExporter {
                 trim(c, folderIds, buildIds, scenarios.keySet(), keptPolicies, rep);
                 scrub(c, scrubber, rep);
                 write(c, effects, rep);
+                writeProfiles(c, profileRows);
                 indexes(c);
                 try (Statement st = c.createStatement()) {
                     st.execute("VACUUM");
@@ -481,6 +499,18 @@ public class PublicExporter {
             for (Map.Entry<String, String> e : info.entrySet()) {
                 ps.setString(1, e.getKey());
                 ps.setString(2, e.getValue());
+                ps.executeUpdate();
+            }
+        }
+    }
+
+    /** Rodada 28, part 7: table public_profile (key → JSON), read by {@code ProfileTagsController} in public mode. */
+    private static void writeProfiles(Connection c, Map<String, Object> rows) throws SQLException, JsonProcessingException {
+        exec(c, "CREATE TABLE public_profile (key TEXT PRIMARY KEY, data TEXT NOT NULL)");
+        try (PreparedStatement ps = c.prepareStatement("INSERT INTO public_profile (key, data) VALUES (?,?)")) {
+            for (Map.Entry<String, Object> e : rows.entrySet()) {
+                ps.setString(1, e.getKey());
+                ps.setString(2, JSON.writeValueAsString(e.getValue()));
                 ps.executeUpdate();
             }
         }

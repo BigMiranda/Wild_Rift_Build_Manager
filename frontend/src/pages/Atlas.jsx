@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import ProfileTags from '../components/ProfileTags.jsx';
 import { api } from '../api.js';
 import ItemIcon from '../components/ItemIcon.jsx';
 import ItemPicker from '../components/ShopPicker.jsx';
@@ -763,6 +764,11 @@ export default function Atlas() {
       {run && m && (
         <section className="panel">
           <h3>{run.name}</h3>
+          {run.config?.a && (
+            <p className="small atlas-tags">
+              A: {run.config.a} <ProfileTags unitCode={run.config.a} /> · B: {run.config.b} <ProfileTags unitCode={run.config.b} />
+            </p>
+          )}
           {run.result.minutes.length > 1 && (
             <div className="chips">
               {run.result.minutes.map((x) => (

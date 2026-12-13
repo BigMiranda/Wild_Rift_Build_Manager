@@ -160,6 +160,16 @@ public class DraftService {
         w.counterFullAfter = (int) num(ct.get("cheio_com"), w.counterFullAfter);
         w.counterTop = num(ct.get("mais_forte"), w.counterTop);
         w.banCounter = num(ct.get("banimentos"), w.banCounter);
+        w.counterProfile = num(ct.get("perfis"), w.counterProfile);
+        if (ct.get("perfis_vencem") instanceof Map) {
+            ((Map<String, Object>) ct.get("perfis_vencem")).forEach((k, v) -> {
+                List<String> beaten = new ArrayList<>();
+                if (v instanceof List) {
+                    ((List<Object>) v).forEach(x -> beaten.add(String.valueOf(x)));
+                }
+                w.profileBeats.put(k, beaten);
+            });
+        }
         w.metaPresence = num(m.get("presenca"), w.metaPresence);
         w.metaBan = num(m.get("banimento"), w.metaBan);
         w.metaWin = num(m.get("vitoria"), w.metaWin);
@@ -259,7 +269,8 @@ public class DraftService {
         };
         Map<String, Map<String, DraftModel.Meta>> mt = meta.of(g.elo);
         DraftModel model = new DraftModel(champs(profiles, mt, w, minShare(), unseenSeedLane()), mt, m, w, catalog.lanes())
-                .withPunish(punish());
+                .withPunish(punish())
+                .withProfiles(profileLabels());
         // Rodada 20.b: the duo's partners by the most likely assignment of each team
         for (String side : List.of(LiveGameModel.BLUE, LiveGameModel.RED)) {
             List<DraftModel.Pick> ps = board.of(side);
@@ -269,6 +280,35 @@ public class DraftService {
             }
         }
         return model;
+    }
+
+    private org.springframework.beans.factory.ObjectProvider<com.ornnplanner.arena.style.ThreatProfileService> threats;
+
+    /** Rodada 28, part 7: the threat profiles (local only; absent, the counter-pick reads no profile). */
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setThreats(org.springframework.beans.factory.ObjectProvider<com.ornnplanner.arena.style.ThreatProfileService> threats) {
+        this.threats = threats;
+    }
+
+    /** Rodada 28, part 7: every profiled champion's lane labels (empty without profiles or with a zero weight). */
+    Map<String, List<String>> profileLabels() {
+        com.ornnplanner.arena.style.ThreatProfileService ts = threats == null ? null : threats.getIfAvailable();
+        if (ts == null || weights().counterProfile == 0) {
+            return Map.of();
+        }
+        Map<String, com.ornnplanner.arena.style.ThreatProfileService.Tag> ready = ts.tagsIfReady();
+        if (ready == null) {
+            return Map.of();
+        }
+        Map<String, List<String>> out = new LinkedHashMap<>();
+        ready.forEach((name, tag) -> {
+            List<String> keys = new ArrayList<>();
+            if (tag.lanes != null) {
+                tag.lanes.labels.forEach(l -> keys.add(l.key));
+            }
+            out.put(name, keys);
+        });
+        return out;
     }
 
     /** Rodada 20.b, Parte 3: the mechanics that punish (contra_mecanicas_7_3f.yml), as the model reads them. */

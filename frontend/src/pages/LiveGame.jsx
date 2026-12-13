@@ -6,6 +6,7 @@ import { useBuild } from '../buildContext.jsx';
 import { useRoute } from '../router.js';
 import { loadChampions } from '../components/ChampionPicker.jsx';
 import { ChampionAvatar } from '../components/ChampionAvatar.jsx';
+import ProfileTags, { TeamProfileSummary } from '../components/ProfileTags.jsx';
 import ItemIcon from '../components/ItemIcon.jsx';
 import LivePlayerEditor, { ChampionGrid, SpellRuneIcons } from '../components/LivePlayerEditor.jsx';
 import {
@@ -291,6 +292,7 @@ export default function LiveGame() {
               </button>
               <button type="button" className="live-card-edit" aria-label={t('live.edit')} title={t('live.edit')}
                 onClick={() => setEditing({ side, index: i })}>✎</button>
+              {p.champion && <span className="live-card-tags"><ProfileTags champion={p.champion} compact /></span>}
               {inDraft && p.champion && !p.lane && (
                 <PickLanes compact player={p} possible={possibleOf(p.champion)}
                   onChange={(lanes) => change(updatePlayer(game, side, i, (x) => { x.lanes = lanes; }))} />
@@ -298,6 +300,7 @@ export default function LiveGame() {
             </div>
           );
         })}
+        <TeamProfileSummary champions={tm.players.map((p) => p.champion)} />
       </section>
     );
   };

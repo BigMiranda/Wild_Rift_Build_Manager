@@ -103,6 +103,13 @@ nota:
     mais_forte: 0.6           # numa rota, o risco = 0,6 x o contra mais forte + 0,4 x a média dos 3 mais fortes
     mecanicas: 0.3            # a punição por mecânicas (contra_mecanicas_7_3f.yml) somada à vantagem medida, 0..1
     banimentos: 0.5           # banimentos: o peso de contra-escolher os picks já feitos do seu time
+    # Rodada 28, parte 7 (EST, até o usuário conferir): o perfil de ameaça na rota (perfis_ameaca_7_3h.yml) como mais uma
+    # entrada da punição, somada à vantagem medida e às mecânicas, sem substituí-las. 0 desliga.
+    perfis: 0.15
+    perfis_vencem:            # rótulo de quem pune -> rótulos que ele pune
+      cutucada: [contato_repetitivo]     # quem cutuca de longe pune quem precisa encostar para trocar
+      sustento: [cutucada]               # quem se cura desfaz a cutucada
+      contato_repetitivo: [explosao]     # a troca repetida vence quem gastou a explosão e espera a recarga
   # A árvore de cenários: só os `feixe` primeiros de cada passo são calculados; um ramo se expande ao tocar nele.
   feixe: 5
   # Rodada 20.b, Parte 2: picks livres de rota. Cada pick tem rotas possíveis e o time, uma distribuição de rotas (as 120

@@ -2,17 +2,15 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '../api.js';
 import { t } from '../i18n.js';
 
-/** Champion summaries for the picker (code, nome, titulo, recurso, habilidades, efeitos), loaded once. */
-let cache = null;
-export function loadChampions() {
-  if (!cache) cache = api.get('/api/champions').catch((e) => { cache = null; throw e; });
-  return cache;
-}
+import { loadChampions } from '../championList.js';
+
+export { loadChampions };
 
 const plain = (s) => String(s ?? '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
 export { ChampionAvatar } from './ChampionAvatar.jsx';
 import { ChampionAvatar } from './ChampionAvatar.jsx';
+import ProfileTags, { useProfileFilter } from './ProfileTags.jsx';
 
 /**
  * Unit field of the build: the current champion as a button, opening a searchable grid of every champion (name,
@@ -23,6 +21,9 @@ export default function ChampionPicker({ units, value, onChange }) {
   const [query, setQuery] = useState('');
   const [champs, setChamps] = useState([]);
   const input = useRef(null);
+  // Rodada 28, part 7: the filters by profile, style and plan (the tags are asked when the grid opens)
+  const pf = useProfileFilter(open);
+  const tags = pf.tags;
   useEffect(() => { loadChampions().then(setChamps).catch(() => setChamps([])); }, []);
   useEffect(() => {
     if (!open) return undefined;
@@ -37,9 +38,11 @@ export default function ChampionPicker({ units, value, onChange }) {
   const entries = useMemo(() => units.map((u) => ({ ...u, champ: byCode.get(u.code) })), [units, byCode]);
   const shown = useMemo(() => {
     const q = plain(query).trim();
-    if (!q) return entries;
-    return entries.filter((e) => [e.name, e.champ?.titulo, ...(e.champ?.habilidades ?? [])].some((s) => plain(s).includes(q)));
-  }, [entries, query]);
+    const byProfile = entries.filter((e) => pf.test(e.name));
+    if (!q) return byProfile;
+    return byProfile.filter((e) => [e.name, e.champ?.titulo, ...(e.champ?.habilidades ?? [])].some((s) => plain(s).includes(q)));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [entries, query, pf.key]);
   const current = entries.find((e) => e.code === value);
   const pick = (code) => { onChange(code); setOpen(false); };
 
@@ -59,6 +62,7 @@ export default function ChampionPicker({ units, value, onChange }) {
             <input ref={input} className="champ-search" type="search" value={query} placeholder={t('picker.search')}
               aria-label={t('picker.search')} onChange={(e) => setQuery(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter' && shown[0]) pick(shown[0].code); }} />
+            {pf.selects}
             <small className="muted">{t('picker.count', { n: shown.length })}</small>
           </div>
           <ul className="champ-grid">
@@ -71,6 +75,7 @@ export default function ChampionPicker({ units, value, onChange }) {
                     <ChampionAvatar name={e.name} size={56} />
                     <span className="champ-tile-name">{e.name}</span>
                     <small className="champ-tile-title">{hit || e.champ?.titulo || ''}</small>
+                    {tags?.[e.name] && <ProfileTags champion={e.name} compact still />}
                     {e.champ?.efeitos > 0 && <span className="champ-tile-badge" title={t('champ.effectsCount', { n: e.champ.efeitos })}>{e.champ.efeitos}</span>}
                   </button>
                 </li>

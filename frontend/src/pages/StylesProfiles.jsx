@@ -8,67 +8,14 @@ import { loadChampions } from '../components/ChampionPicker.jsx';
 import { ChampionAvatar } from '../components/ChampionAvatar.jsx';
 import Help from '../components/Help.jsx';
 import ResponsesPanel from '../components/ResponsesPanel.jsx';
+import { ProfileText, Measures, Rating, f1 } from '../components/ProfileTags.jsx';
+
+export { ProfileText, Rating };
 
 const pct = (v) => (v == null ? '—' : `${Math.round(100 * v)}%`);
 const POSTURES = ['padrao', 'agressivo', 'cauteloso', 'enrolar', 'fugir', 'farmar'];
 
-/** A profile in words, with the numbers behind each label one hover away. */
-export function ProfileText({ phase }) {
-  if (!phase) return <span className="muted">{t('threat.none')}</span>;
-  const en = currentLang() === 'en';
-  return (
-    <span className="threat-labels">
-      {phase.labels.map((l) => (
-        <span key={l.key} className={`threat-tag${l.incomplete ? ' warn' : ''}`}
-          title={`${Object.entries(l.because).map(([k, [v, lim]]) => `${k} ${v} ≥ ${lim}`).join(' · ')}${l.incomplete ? ` — ${t('threat.incomplete', { gaps: l.gaps.join(', ') || 'D' })}` : ''}`}>
-          {en ? l.nameEn : l.name}{l.incomplete ? ' ⚠' : ''}
-        </span>
-      ))}
-      {phase.damageType && <span className="threat-tag type">{en ? phase.damageTypeEn : phase.damageType}</span>}
-    </span>
-  );
-}
-
-/** The derived measures of a phase, in a small table. */
-function Measures({ m }) {
-  const rows = [
-    ['ataques', pct], ['habilidades', pct], ['periodico', pct], ['cutucada', pct], ['explosao', pct], ['sustentado', pct],
-    ['trocas_por_min', (v) => v], ['troca_media', (v) => `${v} s`], ['corpo', pct], ['sustento', pct], ['sustento_aliados', pct],
-    ['avanco_entra', (v) => v], ['avanco_sai', (v) => v], ['controle', (v) => `${v} s`],
-    ['fisico', pct], ['magico', pct], ['verdadeiro', pct], ['dano_por_luta', (v) => Math.round(v)], ['venceu', pct],
-  ];
-  return (
-    <table className="compact threat-measures">
-      <tbody>
-        {rows.map(([k, f]) => (
-          <tr key={k}><td title={t(`threat.m.${k}.title`)}>{t(`threat.m.${k}`)}</td><td className="num">{m?.[k] == null ? '—' : f(m[k])}</td></tr>
-        ))}
-      </tbody>
-    </table>
-  );
-}
-
 /** Rodada 28, parts 1 and 2: Relatórios › Estilos e perfis. A champion's game styles and the threat profile of each. */
-/** Part 3: a style's effectiveness with its interval, viable or not, and its highlight with the measured reason. */
-function Rating({ r }) {
-  if (!r?.effectiveness) return <span className="muted">—</span>;
-  const e = r.effectiveness;
-  const parts = Object.entries(r.parts ?? {}).filter(([, p]) => p)
-    .map(([k, p]) => `${t(`threat.part.${k}`)}: ${f1(p.mean)} (${f1(p.low)}–${f1(p.high)}, n=${p.n})`).join(' · ');
-  const en = currentLang() === 'en';
-  return (
-    <span title={parts}>
-      {f1(e.mean)} <small className="muted">({f1(e.low)}–{f1(e.high)})</small>
-      {' '}{r.viable ? <span className="threat-viable">{t('threat.viable')}</span> : <span className="muted">{t('threat.notViable', { gap: f1(r.gap) })}</span>}
-      {r.highlight && <span className={`threat-hl threat-hl-${r.highlight}`} title={en ? r.whyEn : r.why}> {t(`threat.hl.${r.highlight}`)}</span>}
-    </span>
-  );
-}
-
-function f1(v) {
-  return v == null ? '—' : (Math.round(v * 10) / 10).toLocaleString(currentLang() === 'en' ? 'en-US' : 'pt-BR');
-}
-
 /** Where the probability leaned, and the meta's win rate shown beside (calibrated only with 21.b's calibration). */
 function RatingNotes({ data }) {
   const p = data.probability ?? {};

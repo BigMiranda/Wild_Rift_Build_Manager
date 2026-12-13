@@ -10,6 +10,8 @@ import { t } from '../i18n.js';
 import { mmss, n0, n1 } from '../format.js';
 import { filterBuilds, filterChampions, filterOptions, KIND_LABEL, KINDS, RUNES_FROM, sectionOf } from './data.js';
 import { siteHref, useSite } from './StaticApp.jsx';
+import ProfileTags from '../components/ProfileTags.jsx';
+import { loadAllTags, filterOptions as profileOptions, passes } from '../profileTags.js';
 
 const GRADE = (g) => (g ? t(`efx.grade.${g}`) : '');
 const gradeOf = (v, grades) => (grades ?? []).find((g) => g.from == null || v >= g.from)?.key ?? null;
@@ -41,9 +43,15 @@ const archName = (key) => archetypeLabel({ key });
 /** Campeões: a grid, with search and filters by class, lane and archetype. */
 export function ChampionsPage() {
   const { manifest } = useSite();
-  const [f, setF] = useState({ text: '', cls: '', lane: '', archetype: '' });
+  const [f, setF] = useState({ text: '', cls: '', lane: '', archetype: '', label: '', purpose: '', plan: '' });
   const opts = useMemo(() => filterOptions(manifest.champions), [manifest]);
-  const list = filterChampions(manifest.champions, f).sort((a, b) => a.champion.localeCompare(b.champion, 'pt-BR'));
+  // Rodada 28, part 7: the threat profiles (one file) and the filters by profile, style and plan
+  const [tags, setTags] = useState({});
+  useEffect(() => { loadAllTags().then((x) => setTags(x ?? {})); }, []);
+  const popts = useMemo(() => profileOptions(tags), [tags]);
+  const pnames = useMemo(() => Object.fromEntries([...popts.labels, ...popts.purposes, ...popts.plans]), [popts]);
+  const list = filterChampions(manifest.champions, f).filter((c) => passes(tags[c.champion], f))
+    .sort((a, b) => a.champion.localeCompare(b.champion, 'pt-BR'));
   const set = (k) => (v) => setF((x) => ({ ...x, [k]: v }));
   return (
     <section>
@@ -56,6 +64,13 @@ export function ChampionsPage() {
         <Select label="Classe" value={f.cls} onChange={set('cls')} options={opts.classes} />
         <Select label="Rota" value={f.lane} onChange={set('lane')} options={opts.lanes} />
         <Select label="Arquétipo" value={f.archetype} onChange={set('archetype')} options={opts.archetypes} render={archName} />
+        {popts.labels.length > 0 && (
+          <>
+            <Select label="Perfil" value={f.label} onChange={set('label')} options={popts.labels.map((x) => x[0])} render={(k) => pnames[k] ?? k} />
+            <Select label="Estilo" value={f.purpose} onChange={set('purpose')} options={popts.purposes.map((x) => x[0])} render={(k) => pnames[k] ?? k} />
+            <Select label="Plano" value={f.plan} onChange={set('plan')} options={popts.plans.map((x) => x[0])} render={(k) => pnames[k] ?? k} />
+          </>
+        )}
       </div>
       {list.length === 0 && <p className="muted">Nenhum campeão com esses filtros.</p>}
       <ul className="site-grid">
@@ -66,6 +81,7 @@ export function ChampionsPage() {
               <strong>{c.champion}</strong>
               <small className="muted">{[c.championClass, ...(c.lanes ?? [])].filter(Boolean).join(' · ')}</small>
               <small>{c.builds} build{c.builds === 1 ? '' : 's'}{c.discovered ? ' · Descoberta' : ''}</small>
+              <ProfileTags champion={c.champion} compact still />
             </a>
           </li>
         ))}
@@ -181,6 +197,7 @@ export function ChampionPage({ unit }) {
     <section>
       <p><a href="#/">← Campeões</a></p>
       <h1 className="site-title site-title-champ"><ChampionAvatar name={c.champion} size={48} /> {c.champion}</h1>
+      <p><ProfileTags champion={c.champion} /></p>
       <p className="muted">{[c.championClass, ...(c.lanes ?? [])].filter(Boolean).join(' · ')}
         {c.subclasses?.length ? ` · ${c.subclasses.join(', ')}` : ''}
         {c.quality ? ` · ficha ${c.quality}` : ''}{c.budget ? ` · Descoberta ${c.budget === 'completo' ? 'completa' : 'rápida'}` : ''}</p>

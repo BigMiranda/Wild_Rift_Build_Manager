@@ -4,6 +4,7 @@ import { api } from '../api.js';
 import { t } from '../i18n.js';
 import { navigate } from '../router.js';
 import { ChampionAvatar } from '../components/ChampionAvatar.jsx';
+import ProfileTags from '../components/ProfileTags.jsx';
 import RealMatchEditor, { KEYS, MatchForm, loadCatalogs, when } from '../components/RealMatchEditor.jsx';
 import { LAST_MATCH, lastMatch } from './RealMatches.jsx';
 import { MatchPaths } from '../components/PathEditor.jsx';
@@ -153,7 +154,7 @@ function Analyses({ m }) {
             <tbody>
               {(fight.jogadores ?? []).map((p) => (
                 <tr key={p.jogador} className={p.jogador === m.meu ? 'rm-me' : ''}>
-                  <td className="l"><ChampionAvatar name={p.campeao} size={18} /> {p.campeao} <span className="muted small">{p.classe}{p.caminho ? ` · ${t(`rm.path.${p.caminho}`)}` : ''}</span></td>
+                  <td className="l"><ChampionAvatar name={p.campeao} size={18} /> {p.campeao} <span className="muted small">{p.classe}{p.caminho ? ` · ${t(`rm.path.${p.caminho}`)}` : ''}</span> <ProfileTags champion={p.campeao} compact /></td>
                   {['dano', 'sofrido', 'cura'].flatMap((k) => [
                     <td key={`${k}s`}>{num(p.parcelas?.[k]?.previsto)}%</td>,
                     <td key={`${k}r`} className="muted">{p.parcelas?.[k]?.real != null ? `${num(p.parcelas[k].real)}%` : '—'}</td>,

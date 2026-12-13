@@ -461,3 +461,78 @@ Início: 13/12/2026.
     - a montagem tenta os perfis;
     - a fixture do espelho.
   - `frontend/test/guidePreMatch.test.mjs`: a paridade em JS.
+
+## Parte 7 — Em todo o app ✅
+
+- **Etiquetas do perfil:** o perfil de ameaça do estilo mais provável, ao lado do retrato.
+  - Mostram os rótulos da fase "rotas" e o tipo de dano. Um toque abre as fases, os números das rotas e os outros
+    estilos.
+  - Componente `components/ProfileTags.jsx`, que agora também guarda `ProfileText`, `Measures` e `Rating`, antes da
+    página Estilos e perfis.
+  - Os pedidos dos campeões na tela vão juntos (`profileTags.js`, um pedido a cada 30 ms) para
+    `GET /api/etiquetas-perfil?campeoes=`.
+  - Aparecem em:
+    - Draft e partida: cada cartão, e o resumo do time;
+    - Builds: a prévia da build;
+    - Build: o cabeçalho;
+    - Atlas: os dois lados da execução;
+    - Arena: cada lutador;
+    - a partida real (Rodada 29): a tabela de jogadores;
+    - o site: os cartões de campeão e a página do campeão.
+- **`ThreatProfileService.tags`:**
+  - Só campeões com luta guardada no patch. Os outros não têm etiqueta, e nenhum perfil é calculado à toa.
+  - Cache por campeão, até mudarem as lutas guardadas ou passarem 30 min.
+  - Um perfil leva cerca de 1 s (6 s com a suíte rodando junto). Por isso as etiquetas de todos são aquecidas em segundo
+    plano depois da partida do app; com 27 campeões perfilados, ficaram prontas em menos de 40 s.
+- **Filtros por perfil, estilo e plano** nas listas de campeões:
+  - o seletor de campeão da build;
+  - a grade do draft;
+  - a lista do site.
+  - Perfil = um rótulo da rota. Estilo = o propósito; plano = o plano de jogo de algum estilo viável (ou de qualquer um,
+    se nenhum for viável). A parte pura está em `profileSummary.js`, testada por `npm test`.
+- **Draft:**
+  - **Resumo de cada time por fase** (`TeamProfileSummary`). Ex. medido no jogo salvo 1: "Rotas: 2 de 5 físicos ·
+    1 de 5 mágicos · 2× explosão (3 sem perfil)".
+  - **A receita como dica** (`TipsService`, tipo `perfil`, chave `receita`), contra o adversário de rota: "Adversário de
+    rota contato repetitivo físico → Aperto + … (receita: +Δ pontos em n pares, grupo)".
+    - Vale para o grupo do campeão aliado, pelo estilo da fundamental que ele leva, senão o mais provável.
+    - Ornn contra Mordekaiser no jogo 1 não tem resposta que entra (só as ruins da parte 5), então essa dica não aparece
+      lá.
+  - **Contra-escolha:**
+    - O perfil é mais uma entrada da punição (`DraftModel.punishes`): `contra.perfis: 0.15` × 1 quando um rótulo do
+      perfil de quem pune vence um rótulo de quem é punido (`contra.perfis_vencem` em `draft_7_3f.yml`, EST).
+    - Isso se soma à vantagem medida e às mecânicas, sem substituí-las.
+    - O draft lê só as etiquetas já aquecidas (`tagsIfReady`), como as mecânicas: antes disso, nenhum perfil conta.
+- **Dicas ao vivo** (`tip.perfil.pede`): o que cada rótulo do perfil do inimigo pede, numa frase do seed por rótulo
+  (`dica` / `dica_en` em `perfis_ameaca_7_3h.yml`, EST). Ex. contra Mordekaiser: "contato repetitivo: evite trocas
+  longas na rota; ele vence a troca repetida. Troque curto e saia."
+- **Página do campeão:**
+  - todos os estilos com a efetividade e o intervalo, a probabilidade, o destaque (armadilha / aposta) e o perfil de
+    cada fase;
+  - depois, os cartões "como jogar" dos estilos viáveis.
+- **Exportação pública:**
+  - `PublicExporter` escreve na cópia a tabela `public_profile`: as etiquetas de todos os perfilados (`tag:<campeão>`)
+    e a receita (`receita`).
+  - A etiqueta (`ThreatProfileService.Tag`) carrega só o que a Arena mediu e o seed diz. Não carrega:
+    - `pageSources` (as contagens de partidas reais e de builds);
+    - `notes`;
+    - o dano real (`real`);
+    - as builds por propósito.
+  - `perfil_luta` e `resposta_luta` saem da cópia (`DROPPED`), e as tabelas das partidas reais já saíam.
+  - `ProfileTagsController` (`/api/etiquetas-perfil` e `/receita`) funciona nos dois modos: lê `public_profile` quando o
+    banco é uma exportação, senão calcula. Está no `PublicApi`, e `tools/site_estatico.py` grava os dois arquivos.
+- **Testes:**
+  - `ProfileTagsExportTest`: a etiqueta sem as contagens reais, nenhuma etiqueta sem perfil, `DROPPED`;
+  - `DraftModelTest`: o perfil como entrada pesada no seed, sem tirar a vantagem medida;
+  - `frontend/test/profileSummary.test.mjs`.
+- **Conferido na cópia do banco (backend-r28):**
+  - Draft e partida, jogo salvo 1: as etiquetas em cada cartão, o resumo dos dois times, o toque com as fases de Ornn
+    e a dica de Mordekaiser.
+  - O cabeçalho da build de Darius.
+  - O filtro "cutucada" no seletor (Leona, Ziggs).
+  - A página do campeão de Darius: seis estilos, com "★ aposta" no Segurar da Selva.
+- **Corrigido no caminho:**
+  - Um ciclo de importação (ChampionPicker ↔ ProfileTags) fazia o Vite recarregar sem parar.
+    `loadChampions` foi para `championList.js`.
+  - As etiquetas apertavam o nome no cartão da partida; agora ficam numa linha própria.
+

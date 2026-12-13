@@ -51,6 +51,7 @@ public final class PublicApi {
             get("/api/arena/facts"), get("/api/arena/templates"), get("/api/arena/rift-rules"), get("/api/arena/kits"),
             get("/api/arena/scenarios"), get("/api/arena/scenarios/*"), get("/api/arena/policies"),
             get("/api/arena/combos"),
+            get("/api/etiquetas-perfil"), get("/api/etiquetas-perfil/receita"),
             get("/api/public/info"), get("/api/public/effect"),
             // the community (part 4): send with consent, take back, read the approved guides; candidates by token
             send("POST", "/api/community/builds"), send("DELETE", "/api/community/mine"),

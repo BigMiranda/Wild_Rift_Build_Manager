@@ -525,6 +525,10 @@ def main(argv=None):
               '/api/effect/meta', '/api/effect/reports/basico', '/api/score/rules']:
         s.get(p)
     offense_meta = s.get('/api/offense/meta', required=False)
+    # Rodada 28, parte 7: os perfis de ameaça (etiquetas ao lado dos retratos), os estilos e a receita; sem contagens
+    # das partidas reais (a exportação já os escreveu na tabela public_profile)
+    s.get('/api/etiquetas-perfil', required=False)
+    s.get('/api/etiquetas-perfil/receita', required=False)
     champions = {c['code']: c for c in s.read('/api/champions') or []}
     profiles = {p['code']: p for p in s.read('/api/champions/profiles') or []}
     basic = s.read('/api/effect/reports/basico') or {}

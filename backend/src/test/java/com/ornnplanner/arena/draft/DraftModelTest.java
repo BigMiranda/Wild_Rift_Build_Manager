@@ -387,4 +387,22 @@ class DraftModelTest {
         assertEquals(1, CounterMechanics.shortDashes(kit, 450, 8));
         assertEquals(1, CounterMechanics.healthShareTerms(kit));
     }
+
+    @Test
+    void theProfileIsOneMoreInputOfTheCounterPickWeighedInTheSeed() {
+        DraftModel without = new DraftModel(champs(), Map.of(), ONE_COUNTER, new DraftModel.Weights(), LANES);
+        DraftModel.Weights w = new DraftModel.Weights();
+        w.counterProfile = 0.15;
+        w.profileBeats.put("cutucada", List.of("contato_repetitivo"));
+        DraftModel with = new DraftModel(champs(), Map.of(), ONE_COUNTER, w, LANES)
+                .withProfiles(Map.of("Barão2", List.of("cutucada"), "Barão3", List.of("contato_repetitivo", "sustento")));
+        // the pair adds the weight; the reverse, a champion with no profile and a zero weight add nothing
+        assertEquals(without.punishes("Barão2", "Barão3", "Barão") + 0.15, with.punishes("Barão2", "Barão3", "Barão"), 1e-9);
+        assertEquals(without.punishes("Barão3", "Barão2", "Barão"), with.punishes("Barão3", "Barão2", "Barão"), 1e-9);
+        assertEquals(without.punishes("Barão2", "Barão4", "Barão"), with.punishes("Barão2", "Barão4", "Barão"), 1e-9);
+        assertEquals(0, without.withProfiles(Map.of("Barão2", List.of("cutucada"), "Barão3", List.of("contato_repetitivo")))
+                .punishes("Barão2", "Barão3", "Barão") - without.punishes("Barão2", "Barão3", "Barão"), 1e-9);
+        // the measured advantage stays: the strong counter is still the strongest
+        assertTrue(with.punishes("Barão6", "Barão5", "Barão") > with.punishes("Barão2", "Barão3", "Barão"));
+    }
 }

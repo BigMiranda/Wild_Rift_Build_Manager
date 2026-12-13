@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { ProfileText, Rating } from './ProfileTags.jsx';
 import { api } from '../api.js';
 import { currentLang, t } from '../i18n.js';
 import { ChampionAvatar } from './ChampionAvatar.jsx';
@@ -94,21 +95,43 @@ export default function HowToPlayCard({ champion: name, unitCode, style, keyston
 /** The champion page's cards: one per style the effectiveness found viable (part 3), the likeliest first. */
 export function ViableStyles({ champion }) {
   const [styles, setStyles] = useState(null);
+  const [all, setAll] = useState([]);
   const [error, setError] = useState(null);
   useEffect(() => {
     if (!champion) return;
     setStyles(null);
     setError(null);
     api.get(`/api/perfis-ameaca?campeao=${encodeURIComponent(champion)}`)
-      .then((d) => setStyles((d.styles ?? []).filter((s) => s.rating?.viable)))
+      .then((d) => { setAll(d.styles ?? []); setStyles((d.styles ?? []).filter((s) => s.rating?.viable)); })
       .catch((e) => setError(e.message));
   }, [champion]);
   if (!champion) return null;
+  const en = currentLang() === 'en';
   return (
     <div className="htp-viable">
       <h4>{t('htp.viable')}</h4>
       <p className="muted small">{t('htp.viableHelp')}</p>
       {error && <p className="error small">{error}</p>}
+      {all.some((s) => s.fights > 0) && (
+        // Rodada 28, part 7: every style with its effectiveness, probability, highlight (trap / bet) and profile by phase
+        <table className="compact htp-styles">
+          <thead><tr><th>{t('threat.col.style')}</th><th>{t('threat.col.eff')}</th><th>{t('threat.col.prob')}</th><th>{t('threat.col.profile')}</th></tr></thead>
+          <tbody>
+            {all.map((s) => (
+              <tr key={s.style.key} className={s.rating?.viable ? '' : 'muted'}>
+                <td>{s.style.name}{s.style.lane ? <small className="muted"> · {s.style.lane}</small> : null}</td>
+                <td className="num"><Rating r={s.rating} /></td>
+                <td className="num">{s.rating ? `${Math.round(100 * s.rating.probability)}%` : '—'}</td>
+                <td>
+                  {s.phases.length === 0 ? <span className="muted">{t('threat.none')}</span> : s.phases.map((p) => (
+                    <div key={p.phase} className="small"><b>{en ? p.nameEn : p.name}:</b> <ProfileText phase={p} /></div>
+                  ))}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
       {styles && !styles.length && <p className="muted small">{t('htp.noneViable')}</p>}
       {(styles ?? []).map((s) => <HowToPlayCard key={s.style.key} champion={champion} style={s.style.key} />)}
     </div>

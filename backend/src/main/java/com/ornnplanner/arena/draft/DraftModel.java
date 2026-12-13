@@ -88,6 +88,13 @@ public final class DraftModel {
         public double flexMin = 0.15;
         /** Rodada 20.b: the mechanics' punishment added to the measured advantage in the counter-pick risk. */
         public double counterMechanics = 0.3;
+        /**
+         * Rodada 28, part 7: the threat profiles' punishment added to the measured advantage, one more input weighed in
+         * the seed (contra.perfis); 0 = the profiles do not count.
+         */
+        public double counterProfile = 0;
+        /** Rodada 28, part 7: a profile label → the labels it punishes (contra.perfis_vencem, EST). */
+        public Map<String, List<String>> profileBeats = new LinkedHashMap<>();
         /** Rodada 20.b: the counter-pick risk is full with this many picks of the other side still to come. */
         public int counterFullAfter = 5;
         /** Rodada 20.b: in a lane's counter-pick risk, the strongest counter's share (the mean of the 3 strongest, the rest). */
@@ -233,6 +240,32 @@ public final class DraftModel {
         return champs.get(name);
     }
 
+    /** Rodada 28, part 7: each champion's lane profile labels (absent = no profile measured). */
+    private Map<String, List<String>> profileLabels = Map.of();
+
+    /** Rodada 28, part 7: the champions' lane profile labels, for the counter-pick's profile input. */
+    public DraftModel withProfiles(Map<String, List<String>> labels) {
+        this.profileLabels = labels == null ? Map.of() : labels;
+        return this;
+    }
+
+    /** Rodada 28, part 7: 1 when a label of o's profile punishes a label of c's (the seed's pairs), else 0. */
+    public double profilePunish(String o, String c) {
+        List<String> lo = profileLabels.get(o);
+        List<String> lc = profileLabels.get(c);
+        if (lo == null || lc == null) {
+            return 0;
+        }
+        for (String l : lo) {
+            for (String beaten : w.profileBeats.getOrDefault(l, List.of())) {
+                if (lc.contains(beaten)) {
+                    return 1;
+                }
+            }
+        }
+        return 0;
+    }
+
     /** Rodada 20.b: the mechanics that punish (null = only the measured matchup). */
     public DraftModel withPunish(Punish p) {
         this.punish = p;
@@ -275,12 +308,13 @@ public final class DraftModel {
 
     /**
      * Rodada 20.b: how much o punishes c in a lane, for the counter-pick risk and the bans: the measured (or profile)
-     * advantage plus the mechanics' punishment, clamped to 0..1.
+     * advantage plus the mechanics' punishment (and, Rodada 28, the profiles'), clamped to 0..1.
      */
     public double punishes(String o, String c, String lane) {
         double a = advantage(o, c, lane);
         double m = punish == null ? 0 : punish.of(o, c);
-        return Math.max(0, Math.min(1, a + w.counterMechanics * m));
+        double pr = w.counterProfile == 0 ? 0 : profilePunish(o, c);
+        return Math.max(0, Math.min(1, a + w.counterMechanics * m + w.counterProfile * pr));
     }
 
     /** Rodada 20.b: a champion's lane chances from the seed's order alone (sums to 1). */

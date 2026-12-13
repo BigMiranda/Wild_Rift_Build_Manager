@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import ProfileTags from './ProfileTags.jsx';
 import { api } from '../api.js';
 import { statLabel, t } from '../i18n.js';
 import { mmss, statValue } from '../format.js';
@@ -45,7 +46,7 @@ export default function BuildPreview({ id, minute }) {
   };
   return (
     <div className="build-preview">
-      <p className="muted small">{b.unitCode}{p ? ` · ${mmss(p.minute)} · ${t('bar.lv', { n: p.level })}` : ''} · {b.goldPerMin} {t('preview.gpm')}</p>
+      <p className="muted small">{b.unitCode}{p ? ` · ${mmss(p.minute)} · ${t('bar.lv', { n: p.level })}` : ''} · {b.goldPerMin} {t('preview.gpm')} <ProfileTags unitCode={b.unitCode} compact /></p>
       <h4>{t('preview.items')}</h4>
       <div className="preview-items">
         {items.map((s, i) => (
