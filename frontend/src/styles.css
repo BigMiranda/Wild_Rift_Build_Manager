@@ -2184,3 +2184,9 @@ td.wi-down { background: rgba(224, 96, 96, .12); }
 .threat-phases { margin-top: 6px; display: flex; flex-direction: column; gap: 6px; }
 .threat-measures td { padding: 0 6px; font-size: 0.85em; }
 .threat-form input { width: 9em; }
+
+/* Rodada 28, parte 3: viável e os destaques */
+.threat-viable { color: var(--good, #4caf50); font-size: 0.85em; }
+.threat-hl { font-size: 0.85em; font-weight: 600; cursor: help; }
+.threat-hl-armadilha { color: var(--warn, #e0a030); }
+.threat-hl-aposta { color: var(--accent, #6ab0ff); }

@@ -48,6 +48,39 @@ function Measures({ m }) {
 }
 
 /** Rodada 28, parts 1 and 2: Relatórios › Estilos e perfis. A champion's game styles and the threat profile of each. */
+/** Part 3: a style's effectiveness with its interval, viable or not, and its highlight with the measured reason. */
+function Rating({ r }) {
+  if (!r?.effectiveness) return <span className="muted">—</span>;
+  const e = r.effectiveness;
+  const parts = Object.entries(r.parts ?? {}).filter(([, p]) => p)
+    .map(([k, p]) => `${t(`threat.part.${k}`)}: ${f1(p.mean)} (${f1(p.low)}–${f1(p.high)}, n=${p.n})`).join(' · ');
+  const en = currentLang() === 'en';
+  return (
+    <span title={parts}>
+      {f1(e.mean)} <small className="muted">({f1(e.low)}–{f1(e.high)})</small>
+      {' '}{r.viable ? <span className="threat-viable">{t('threat.viable')}</span> : <span className="muted">{t('threat.notViable', { gap: f1(r.gap) })}</span>}
+      {r.highlight && <span className={`threat-hl threat-hl-${r.highlight}`} title={en ? r.whyEn : r.why}> {t(`threat.hl.${r.highlight}`)}</span>}
+    </span>
+  );
+}
+
+function f1(v) {
+  return v == null ? '—' : (Math.round(v * 10) / 10).toLocaleString(currentLang() === 'en' ? 'en-US' : 'pt-BR');
+}
+
+/** Where the probability leaned, and the meta's win rate shown beside (calibrated only with 21.b's calibration). */
+function RatingNotes({ data }) {
+  const p = data.probability ?? {};
+  const lanes = Object.entries(p.meta_rotas ?? {}).map(([k, v]) => `${k} ${Math.round(100 * v)}%`).join(' · ');
+  const byPurpose = Object.entries(p.builds_por_proposito ?? {}).map(([k, v]) => `${k} ${v}`).join(' · ');
+  return (
+    <p className="muted small">
+      {t('threat.probSources', { lanes: lanes || t('threat.none'), builds: byPurpose || t('threat.none') })}{' '}
+      {data.calibrated ? t('threat.calibrated') : t('threat.notCalibrated')}
+    </p>
+  );
+}
+
 export default function StylesProfiles() {
   const { draft } = useBuild();
   const plans = usePlans();
@@ -137,7 +170,9 @@ export default function StylesProfiles() {
         <thead>
           <tr>
             <th>{t('threat.col.style')}</th><th>{t('threat.col.lane')}</th><th>{t('threat.col.plan')}</th><th>{t('threat.col.page')}</th>
-            <th>{t('threat.col.posture')}</th><th title={t('threat.col.priorTitle')}>{t('threat.col.prior')}</th><th>{t('threat.col.profile')}</th><th />
+            <th>{t('threat.col.posture')}</th><th title={t('threat.col.priorTitle')}>{t('threat.col.prior')}</th>
+            <th title={t('threat.col.effTitle')}>{t('threat.col.eff')}</th><th title={t('threat.col.probTitle')}>{t('threat.col.prob')}</th>
+            <th title={t('threat.col.metaWinTitle')}>{t('threat.col.metaWin')}</th><th>{t('threat.col.profile')}</th><th />
           </tr>
         </thead>
         <tbody>
@@ -149,6 +184,9 @@ export default function StylesProfiles() {
               <td title={Object.entries(s.style.pageSources ?? {}).map(([k, v]) => `${k}: ${v}`).join(' · ')}>{s.style.keystone ?? '—'}</td>
               <td>{s.style.posture}</td>
               <td className="num">{s.style.origin === 'usuario' ? '—' : pct(s.style.prior)}</td>
+              <td className="num"><Rating r={s.rating} /></td>
+              <td className="num">{s.rating ? pct(s.rating.probability) : '—'}</td>
+              <td className="num">{s.metaWin == null ? '—' : pct(s.metaWin)}</td>
               <td>
                 <ProfileText phase={s.lanes} />
                 {s.phases.length > 0 && (
@@ -172,6 +210,7 @@ export default function StylesProfiles() {
           ))}
         </tbody>
       </table>
+      {data && <RatingNotes data={data} />}
       {!form && <button className="link" onClick={() => setForm({ rota: data?.styles?.[0]?.style?.lane, postura: 'padrao', plano: 'troca_longa' })}>{t('threat.newStyle')}</button>}
       {form && (
         <div className="row threat-form">

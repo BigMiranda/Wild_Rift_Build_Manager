@@ -189,3 +189,76 @@ Início: 13/12/2026.
     - uma lacuna da ficha marca só o rótulo que toca;
     - a regra do tipo de dano.
   - A suíte inteira e `npm run build` estão no commit.
+
+## Parte 3 — Estilos viáveis, prováveis e a efetividade ✅
+
+- **A efetividade, medida (`StyleRatingModel`, puro, e `ThreatProfileService.rate`).** Ela vem das mesmas lutas da
+  parte 2.
+  - Cada luta guarda a **margem de vida**: a fração de vida que sobra ao time do campeão menos a do outro time, com
+    morto valendo 0. Cada luta vale 50 + 50 × a margem.
+  - Guarda também a vida final, o empate e o tempo até o primeiro abate (este para a parte 4).
+  - Três partes, com os pesos do seed (`perfis_ameaca_7_3h.yml › efetividade`, EST), reescalados sobre as partes
+    medidas:
+    - **duelos**: as fases de rota, peso 0,45;
+    - **equipe**: o meio e o fim de jogo, peso 0,35;
+    - **nota da build**: a nota robusta (`nota_builds`) da build do caminho do estilo, peso 0,20. A build é a
+      progressão até o minuto 20, no arquétipo do propósito, com a página do estilo. Só entra no orçamento completo,
+      uma por estilo.
+  - O intervalo é a média ± 1,96 erro padrão das lutas (oponentes × sementes). As partes somam os erros em quadratura.
+  - `RULES` foi para 4. As lutas são determinísticas: os perfis da parte 2 não mudaram com a nova medida.
+- **A probabilidade, observada:** o peso do estilo da parte 1 inclinado por duas fontes.
+  - O peso já vinha dos propósitos e das páginas das builds salvas, da Descoberta e das partidas reais, essas só pela
+    contagem.
+  - **A parte da rota na meta:** a presença em cada rota sobre a do campeão, mais 0,05, no lugar do fator de rota da
+    parte 1.
+  - **As builds salvas lidas pelo propósito:** (as do propósito + 1) / (a média + 1).
+  - Não há builds da meta chinesa importadas (`meta_build` vazia nos dois bancos): essa fonte fica vazia, e a tela diz
+    o que inclinou.
+- **Viável, armadilha e aposta:**
+  - **viável:** o topo do intervalo do estilo não fica abaixo da base do intervalo do melhor estilo por mais que o
+    limiar (6 pontos, EST);
+  - **armadilha:** provável (a partir de 20%) e não viável;
+  - **aposta:** viável, rara (até 10%) e a até 3 pontos do melhor.
+
+  O motivo sai em palavras, com os números.
+- **A vitória real da meta** fica ao lado, por rota. A calibração da 21.b não existe em nenhum dos dois bancos
+  (`aprendizado › calibracao`), então é só o lado a lado, e a tela diz isso.
+- **Na tela** (Relatórios › Estilos e perfis), colunas novas:
+  - Efetividade (com o intervalo, "viável" ou "N abaixo do melhor", e o destaque; as partes ao passar o mouse);
+  - Observada;
+  - Vitória real (meta).
+
+  Embaixo, de onde veio a probabilidade.
+- **O lote completo** dos 9 campeões levou **492 s**: 3229 tarefas, das quais 54 notas de build de ~20–35 s cada. Os
+  lotes agora rodam as lutas primeiro e as notas no fim.
+- **O que a medida mostrou (7.3h, 13/12/2026):**
+
+  | campeão | estilo mais provável (observada) | efetividade | melhor estilo | destaques | vitória real (meta) |
+  |---|---|---|---|---|---|
+  | Malphite | Suporte · Trocar e recuar · Aperto (33%) | 58,2 (55,0–61,4) | Barão · Trocar e recuar · Aperto, 62,5 | — | 51,6% |
+  | Sett | Troca longa · Agilidade nos Pés (69%) | 46,5 (41,6–51,5) | Segurar · Agilidade, 56,1 | — | 50,5% |
+  | Darius | Barão · Troca longa · Conquistador (62%) | 63,7 (59,2–68,1) | Selva · Troca longa, 73,9 | aposta: Selva · Segurar (4%) | 51,1% / 53,9% |
+  | Teemo | Barão · Troca longa · Agilidade (42%) | 62,9 (60,0–65,7) | Meio · Segurar, 65,3 | — | 51,9% |
+  | Ziggs | Entrar na janela · Guardião (62%) | 70,4 (67,3–73,6) | Segurar · Guardião, 72,6 | apostas: Segurar (9%), Trocar e recuar · Aperto (0%) | 47,5% |
+  | Zed | Entrar na janela · Guardião (52%) | 43,6 (37,2–49,9) | Segurar · Guardião, 51,1 | aposta: Segurar (8%) | 49,3% |
+  | Vayne | Troca longa · Primeiro Ataque (62%) | 41,8 (37,4–46,2) | Cutucar na janela · Cometa, 50,7 | aposta: Cometa (0%) | 47,6% |
+  | Soraka | Dano sustentado · Troca longa (48%) | 45,7 (40,2–51,1) | Trocar e recuar · Aperto, 50,6 | aposta: Aperto (0%) | 52,8% |
+  | Ornn | Barão · Trocar e recuar · Aperto (56%) | 47,6 (42,8–52,4) | Dano contínuo · Segurar · Suserano, 51,0 | aposta: esse (0%) | — |
+
+  - Com o limiar de 6 pontos e os intervalos largos, quase tudo é viável: só o Darius com Aperto não é (14 abaixo do
+    melhor). Nenhuma armadilha apareceu.
+  - O caso mais perto de armadilha é o Sett: o estilo de 69% fica 9,6 pontos abaixo do melhor, mas os intervalos se
+    tocam.
+  - O plano "Segurar" é o melhor em 4 dos 9 campeões e aparece pouco nas fontes. Isso conta das IAs (que ganham mais
+    trocando menos) tanto quanto do campeão: fica como achado para o usuário, sem mexer.
+  - A simulação e a meta real não andam juntas: Ziggs 70 contra 47,5% reais, Vayne 42 contra 47,6%. É por isso que a
+    vitória real fica ao lado e não se mistura.
+  - **Achado sobre a parte 1:** a meta põe o Ornn 100% no Suporte, mas os estilos dele são do Barão, pela rota do
+    perfil do campeão. Por isso não há vitória real ao lado para ele. Um próximo passo é tirar as rotas dos estilos da
+    meta quando ela existir; isso não foi feito aqui, porque muda as chaves e todas as lutas.
+- **Testes:** `StyleRatingModelTest`:
+  - o intervalo encolhe com mais lutas;
+  - os pesos se reescalam sobre as partes medidas;
+  - provável e fraco é armadilha, raro e forte é aposta, e a probabilidade soma 1;
+  - um estilo mal medido mas perto segue viável pelo intervalo;
+  - as inclinações mexem na probabilidade.

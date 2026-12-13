@@ -48,7 +48,7 @@ import java.util.concurrent.atomic.AtomicLong;
 public class ThreatProfileService {
 
     /** Goes up when a change in how a fight is built or measured makes the kept fights stale. */
-    public static final int RULES = 3;
+    public static final int RULES = 4;
     private static final ObjectMapper JSON = new ObjectMapper();
 
     private final Map<String, Object> seed;
@@ -68,9 +68,20 @@ public class ThreatProfileService {
     /** Wall seconds per fight by type, measured in this process (the estimate's source once there are some). */
     private final Map<String, double[]> clock = new ConcurrentHashMap<>();
 
+    private final com.ornnplanner.arena.calc.BuildScore scorer;
+    private final com.ornnplanner.arena.draft.MetaStats meta;
+    private final com.ornnplanner.arena.purpose.PurposeService purposes;
+    private final BuildRepository builds;
+
     public ThreatProfileService(@Value("${planner.seed.threats:classpath:seed/perfis_ameaca_7_3h.yml}") Resource file,
                                 StyleService styles, @Lazy LeagueService league, ArenaService arena, ChampionProfiles profiles,
-                                JdbcTemplate jdbc, com.ornnplanner.seed.ChampionCatalog champions) {
+                                JdbcTemplate jdbc, com.ornnplanner.seed.ChampionCatalog champions,
+                                @Lazy com.ornnplanner.arena.calc.BuildScore scorer, com.ornnplanner.arena.draft.MetaStats meta,
+                                @Lazy com.ornnplanner.arena.purpose.PurposeService purposes, BuildRepository builds) {
+        this.scorer = scorer;
+        this.meta = meta;
+        this.purposes = purposes;
+        this.builds = builds;
         try (InputStream in = file.getInputStream()) {
             this.seed = new Yaml().load(in);
         } catch (IOException e) {
@@ -175,10 +186,34 @@ public class ThreatProfileService {
                     }
                 }
             }
+            if (notaIn(budget)) {
+                Spec sp = new Spec();
+                sp.champion = prof.name;
+                sp.style = s;
+                sp.phase = NOTA;
+                sp.minute = ThreatProfileModel.num(notaSeed().get("minuto"), 20);
+                sp.type = NOTA;
+                sp.opponent = "-";
+                sp.seed = 0;
+                sp.key = key(sp);
+                out.add(sp);
+            }
         }
         return out;
     }
 
+    /** The phase and type of the style path's build score (part 3). */
+    public static final String NOTA = "nota";
+
+    private Map<String, Object> notaSeed() {
+        return ThreatProfileModel.map(ThreatProfileModel.map(seed.get("efetividade")).get("nota_builds"));
+    }
+
+    @SuppressWarnings("unchecked")
+    private boolean notaIn(String budget) {
+        Object b = notaSeed().get("orcamentos");
+        return b instanceof List && ((List<Object>) b).contains(budget);
+    }
 
     private String key(Spec sp) {
         Map<String, Object> fp = new LinkedHashMap<>();
@@ -223,6 +258,9 @@ public class ThreatProfileService {
     /** One fight run and kept. */
     @SuppressWarnings("unchecked")
     Map<String, Double> fight(Spec sp) {
+        if (NOTA.equals(sp.type)) {
+            return scoreBuild(sp);
+        }
         long t0 = System.nanoTime();
         String brain = String.valueOf(seed.getOrDefault("cerebro", "auto"));
         Map<String, Object> durations = ThreatProfileModel.map(seed.get("duracao"));
@@ -311,8 +349,72 @@ public class ThreatProfileService {
         m.put("controle", f.events.getOrDefault("controle_causado", 0.0));
         m.put("sobreviveu", f.deathTime == null ? 1.0 : 0.0);
         m.put("venceu", r.winner == 0 ? 1.0 : 0.0);
+        // part 3: the health margin (the champion's team's health share left minus the other team's) and the first kill
+        double[] hp = new double[2];
+        int[] count = new int[2];
+        double firstKill = r.duration;
+        for (int i = 0; i < Math.min(sc.fighters.size(), r.fighters.size()); i++) {
+            ArenaModel.FighterStats x = r.fighters.get(i);
+            int side = x.team == 0 ? 0 : 1;
+            hp[side] += x.deathTime != null || x.maxHealth <= 0 ? 0 : Math.max(0, Math.min(1, x.health / x.maxHealth));
+            count[side]++;
+            if (side == 1 && x.deathTime != null) {
+                firstKill = Math.min(firstKill, x.deathTime);
+            }
+        }
+        m.put("vida_final", f.deathTime != null || f.maxHealth <= 0 ? 0.0 : ThreatProfileModel.round(f.health / f.maxHealth));
+        m.put("margem", ThreatProfileModel.round(hp[0] / Math.max(1, count[0]) - hp[1] / Math.max(1, count[1])));
+        m.put("empate", r.winner < 0 ? 1.0 : 0.0);
+        m.put("primeiro_abate", ThreatProfileModel.round(firstKill));
         double secs = (System.nanoTime() - t0) / 1e9;
         clock.compute(sp.type, (k, v) -> v == null ? new double[] {secs, 1} : new double[] {v[0] + secs, v[1] + 1});
+        try {
+            jdbc.update("INSERT OR REPLACE INTO perfil_luta (patch, chave, campeao, estilo, fase, tipo, oponente, semente, medidas, criado_em)"
+                    + " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", patch, sp.key, sp.champion, sp.style.key, sp.phase, sp.type,
+                    sp.opponent, sp.seed, JSON.writeValueAsString(m), Instant.now().toString());
+        } catch (IOException e) {
+            throw new IllegalStateException(e);
+        }
+        return m;
+    }
+
+    /**
+     * The robust build score (nota_builds) of the style's path: the base build with the style's page, holding the natural
+     * progression's items up to the seed's minute within the archetype of the style's purpose.
+     */
+    Map<String, Double> scoreBuild(Spec sp) {
+        long t0 = System.nanoTime();
+        BuildRepository.Build b = JSON.convertValue(league.base(sp.champion), BuildRepository.Build.class);
+        b.id = null;
+        b.name = sp.champion + " · " + sp.style.name;
+        if (b.runePage == null) {
+            b.runePage = new BuildRepository.RunePage();
+        }
+        if (sp.style.keystone != null) {
+            b.runePage.keystone = sp.style.keystone;
+        }
+        if (sp.style.secondary != null) {
+            b.runePage.secondaryRune = sp.style.secondary;
+        }
+        List<String> enemies = names(ThreatProfileModel.map(seed.get("equipe")).get("inimigos"), sp.champion);
+        List<Long> items = league.items(sp.champion, sp.minute, enemies, Long.parseLong(sp.key.substring(0, 12), 16),
+                archetypeOf(sp.style.purpose));
+        b.steps = new ArrayList<>();
+        for (Long id : items) {
+            BuildRepository.Step st = new BuildRepository.Step();
+            st.itemId = id;
+            b.steps.add(st);
+        }
+        Map<String, Double> m = new LinkedHashMap<>();
+        m.put("itens", (double) items.size());
+        if (!items.isEmpty()) {
+            com.ornnplanner.arena.calc.BuildScore.Robust rob = scorer.robust(b, null, com.ornnplanner.arena.calc.BuildScore.Options.quick());
+            m.put("nota", ThreatProfileModel.round(rob.total));
+            m.put("media", ThreatProfileModel.round(rob.mean));
+            m.put("p20", ThreatProfileModel.round(rob.p20));
+        }
+        double secs = (System.nanoTime() - t0) / 1e9;
+        clock.compute(NOTA, (k, v) -> v == null ? new double[] {secs, 1} : new double[] {v[0] + secs, v[1] + 1});
         try {
             jdbc.update("INSERT OR REPLACE INTO perfil_luta (patch, chave, campeao, estilo, fase, tipo, oponente, semente, medidas, criado_em)"
                     + " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", patch, sp.key, sp.champion, sp.style.key, sp.phase, sp.type,
@@ -461,6 +563,8 @@ public class ThreatProfileService {
                     }
                 }
             }
+            // the fights first, the build scores (slow, many fights each) at the end: the profiles read sooner
+            todo.sort(java.util.Comparator.comparing((Spec s) -> NOTA.equals(s.type)));
             j.total = todo.size();
             ExecutorService pool = Executors.newFixedThreadPool(threads(), r -> {
                 Thread t = new Thread(r, "perfil-luta");
@@ -521,6 +625,10 @@ public class ThreatProfileService {
         /** The lane phases together ("rotas"), the profile the expected table compares. */
         public ThreatProfileModel.Phase lanes;
         public int fights;
+        /** Part 3: effectiveness, probability, viable and the highlight. */
+        public StyleRatingModel.Rating rating;
+        /** The real win rate of the champion in the style's lane, from the imported meta (null without one). */
+        public Double metaWin;
     }
 
     /** The champion's profiles: one per style, the likeliest first; plus the real matches' damage type. */
@@ -532,6 +640,10 @@ public class ThreatProfileService {
         public StyleProfile profile;
         /** The damage type in the user's real matches (the tooltips' bars), by the same rule. */
         public Map<String, Object> real;
+        /** Where the probability leaned: the meta's lane shares and the saved builds by purpose. */
+        public Map<String, Object> probability = new LinkedHashMap<>();
+        /** Whether the 21.b calibration exists (without it the meta's win rate is only shown beside). */
+        public boolean calibrated;
         public List<String> notes = new ArrayList<>();
     }
 
@@ -594,6 +706,7 @@ public class ThreatProfileService {
             }
             out.styles.add(sp);
         }
+        rate(prof, out, byStylePhase);
         out.profile = out.styles.isEmpty() || out.styles.get(0).fights == 0 ? null : out.styles.get(0);
         out.real = realDamage(prof.name);
         if (out.profile == null) {
@@ -645,6 +758,93 @@ public class ThreatProfileService {
         out.put("tipo", t[0]);
         out.put("tipo_en", t[1]);
         return out;
+    }
+
+    /** Part 3: each style's effectiveness (the kept fights' points and build score), probability and highlight. */
+    @SuppressWarnings("unchecked")
+    void rate(ChampionProfiles.Profile prof, ChampionThreat out, Map<String, List<Map<String, Double>>> byStylePhase) {
+        Map<String, Object> block = ThreatProfileModel.map(seed.get("efetividade"));
+        Map<String, Object> parts = ThreatProfileModel.map(block.get("partes"));
+        Map<String, Object> prob = ThreatProfileModel.map(block.get("probabilidade"));
+        // the meta's lane shares of the champion
+        Map<String, Double> laneShare = new LinkedHashMap<>();
+        Map<String, Double> laneWin = new LinkedHashMap<>();
+        Map<String, com.ornnplanner.arena.draft.DraftModel.Meta> m = meta.of(null).get(prof.name);
+        if (m != null) {
+            double sum = m.values().stream().mapToDouble(x -> x.presence).sum();
+            m.forEach((lane, x) -> {
+                laneShare.put(lane, sum <= 0 ? 0 : ThreatProfileModel.round(x.presence / sum));
+                laneWin.put(lane, x.win);
+            });
+        }
+        out.probability.put("meta_rotas", laneShare);
+        // the saved builds of the champion, read by purpose
+        Map<String, Integer> byPurpose = new java.util.TreeMap<>();
+        for (BuildRepository.Build s : builds.findBuildSummaries()) {
+            if (prof.code == null || !prof.code.equals(s.unitCode)) {
+                continue;
+            }
+            try {
+                BuildRepository.Build b = builds.findBuild(s.id).orElse(null);
+                com.ornnplanner.arena.purpose.PurposeModel.Coherence c = b == null || b.steps.isEmpty() ? null
+                        : purposes.coherence(b, null, java.util.Set.of(), false);
+                if (c != null && c.purpose != null) {
+                    byPurpose.merge(c.purpose, 1, Integer::sum);
+                }
+            } catch (RuntimeException e) {
+                // a build the purpose cannot read leans nothing
+            }
+        }
+        out.probability.put("builds_por_proposito", byPurpose);
+        java.util.Set<String> stylePurposes = new LinkedHashSet<>();
+        out.styles.forEach(sp -> stylePurposes.add(sp.style.purpose));
+        double savedMean = stylePurposes.isEmpty() ? 0
+                : stylePurposes.stream().mapToInt(p -> byPurpose.getOrDefault(p, 0)).sum() / (double) stylePurposes.size();
+        String mainLane = prof.lanes.isEmpty() ? "Meio" : prof.lanes.get(0);
+        List<StyleRatingModel.Input> ins = new ArrayList<>();
+        for (StyleProfile sp : out.styles) {
+            StyleRatingModel.Input in = new StyleRatingModel.Input();
+            in.key = sp.style.key;
+            in.name = sp.style.name;
+            in.prior = sp.style.prior;
+            if (!laneShare.isEmpty()) {
+                double factor = mainLane.equals(sp.style.lane) ? ThreatProfileModel.num(prob.get("fator_rota_principal"), 1)
+                        : ThreatProfileModel.num(prob.get("fator_rota_outra"), 0.4);
+                in.laneLean = (laneShare.getOrDefault(sp.style.lane, 0.0) + ThreatProfileModel.num(prob.get("rota_minimo"), 0.05)) / factor;
+            }
+            if (!byPurpose.isEmpty()) {
+                in.purposeLean = (byPurpose.getOrDefault(sp.style.purpose, 0) + 1) / (savedMean + 1);
+            }
+            for (Map.Entry<String, Object> e : parts.entrySet()) {
+                List<Double> pts = new ArrayList<>();
+                if (e.getKey().equals("nota_builds")) {
+                    for (Map<String, Double> row : byStylePhase.getOrDefault(sp.style.key + "\u0000" + NOTA, List.of())) {
+                        if (row.get("nota") != null) {
+                            pts.add(row.get("nota"));
+                        }
+                    }
+                } else {
+                    Object phs = ThreatProfileModel.map(e.getValue()).get("fases");
+                    for (Object ph : phs instanceof List ? (List<Object>) phs : List.of()) {
+                        for (Map<String, Double> row : byStylePhase.getOrDefault(sp.style.key + "\u0000" + ph, List.of())) {
+                            if (row.get("margem") != null) {
+                                pts.add(50 + 50 * row.get("margem"));
+                            }
+                        }
+                    }
+                }
+                if (!pts.isEmpty()) {
+                    in.points.put(e.getKey(), pts);
+                }
+            }
+            ins.add(in);
+            sp.metaWin = laneWin.get(sp.style.lane);
+        }
+        List<StyleRatingModel.Rating> rs = StyleRatingModel.rate(seed, ins);
+        for (int i = 0; i < rs.size(); i++) {
+            out.styles.get(i).rating = rs.get(i);
+        }
+        out.calibrated = !jdbc.queryForList("SELECT 1 FROM aprendizado WHERE chave = 'calibracao'").isEmpty();
     }
 
     /**

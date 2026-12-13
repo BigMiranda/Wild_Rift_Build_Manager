@@ -14,7 +14,7 @@ duracao: {rota: 30, dupla: 25, equipe: 25}
 # Sementes por luta, por orçamento.
 sementes: {rapido: 2, completo: 3}
 # Estimativa inicial do tempo de uma luta (s de relógio por luta, por tipo); a tela troca pela média medida.
-segundos_por_luta: {rota: 1.2, dupla: 0.5, equipe: 1.5}
+segundos_por_luta: {rota: 1.2, dupla: 0.5, equipe: 1.5, nota: 20}
 
 # As fases. `lutas`: rota (1x1 na rota do campeão, com tropas e torres; na Selva, campo aberto), dupla (2x2: na rota
 # do Dragão e do Suporte, o par da rota; fora dela, um aliado e um inimigo de `equipe`), equipe3 e equipe5.
@@ -136,3 +136,27 @@ esperados:
   - {campeao: Vayne, fase: rotas, rotulos: [dps_sustentado], tipo: fisico + verdadeiro}
   - {campeao: Soraka, fase: rotas, rotulos: [sustento_aliados]}
   - {campeao: Ornn, fase: rotas, rotulos: [iniciador], tipo: misto}
+
+# Rodada 28, parte 3: as três notas de cada estilo (EST, até o usuário conferir).
+efetividade:
+  # Os pontos de uma luta (0 a 100): 50 + 50 x a margem, a fração de vida que sobra ao time do campeão menos a do
+  # outro time (morto = 0). `duelos` são as lutas das fases de rota; `equipe` as do meio e do fim de jogo (2x2, 3x3,
+  # 5x5); `nota_builds` é a nota robusta (nota_builds) da build do caminho do estilo: a progressão natural até o
+  # `minuto`, no arquétipo do propósito, com a página do estilo. Pesos reescalados sobre as partes medidas.
+  partes:
+    duelos: {peso: 0.45, fases: [rota_inicio, rota_fim]}
+    equipe: {peso: 0.35, fases: [meio, fim]}
+    nota_builds: {peso: 0.20}
+  nota_builds: {minuto: 20, orcamentos: [completo]}
+  # o intervalo: média ± z x erro padrão das lutas (oponentes x sementes); as partes somam os erros em quadratura
+  z: 1.96
+  # viável: o topo do intervalo do estilo não fica abaixo da base do intervalo do melhor estilo por mais que o limiar
+  viavel: {limiar: 6}
+  # provável e não viável
+  armadilha: {provavel_min: 0.20}
+  # viável, raro e perto do melhor (pontos)
+  aposta: {provavel_max: 0.10, perto_do_melhor: 3}
+  # A probabilidade observada: o peso do estilo da parte 1 (propósitos, páginas das builds salvas, da Descoberta e das
+  # partidas reais) x a parte da rota na meta (presença da rota sobre a do campeão, mais `rota_minimo`, em lugar do
+  # fator de rota da parte 1) x as builds salvas lidas pelo propósito ((as do propósito + 1) / (a média + 1)).
+  probabilidade: {rota_minimo: 0.05, fator_rota_principal: 1.0, fator_rota_outra: 0.4}
