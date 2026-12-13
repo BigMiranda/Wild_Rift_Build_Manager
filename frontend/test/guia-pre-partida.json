@@ -1,0 +1,6646 @@
+{
+  "_" : "Rodada 28, parte 6: gerado por GuidePreMatchTest (-Dguide.write=true); lido por frontend/test/guidePreMatch.test.mjs",
+  "cases" : [ {
+    "block" : [ {
+      "cond" : {
+        "type" : "inimigos_dano",
+        "value" : "fisico",
+        "count" : 3,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K0",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : {
+        "type" : "inimigos_perfil",
+        "value" : "físico",
+        "count" : 1,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K1",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : {
+        "type" : "inimigos_perfil",
+        "value" : "mágico",
+        "count" : 2,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K2",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : {
+        "type" : "adversario_mecanica",
+        "value" : "cura",
+        "count" : null,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K3",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    } ],
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "C0",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "contato_repetitivo", "sustento", "físico", "mágico" ]
+      }, {
+        "champion" : "C1",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "explosao", "físico" ]
+      }, {
+        "champion" : "C2",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "contato_repetitivo", "iniciador", "mágico" ]
+      }, {
+        "champion" : "C3",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "contato_repetitivo", "cutucada", "sustento", "físico" ]
+      }, {
+        "champion" : "C4",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "físico", "mágico" ]
+      } ],
+      "laneOpponent" : 2,
+      "style" : "agressivo",
+      "lane" : "Meio",
+      "goldDiff" : -1.0,
+      "minute" : 24.0
+    },
+    "taken" : "K1",
+    "reduced" : [ "K1" ]
+  }, {
+    "block" : [ {
+      "cond" : {
+        "type" : "ouro",
+        "value" : "atras",
+        "count" : null,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K0",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    } ],
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "C0",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "contato_repetitivo", "iniciador", "mágico" ]
+      }, {
+        "champion" : "C1",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "explosao", "mágico" ]
+      }, {
+        "champion" : "C2",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "cutucada", "sustento", "físico" ]
+      }, {
+        "champion" : "C3",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "físico", "mágico" ]
+      }, {
+        "champion" : "C4",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "contato_repetitivo", "sustento", "físico" ]
+      } ],
+      "laneOpponent" : 2,
+      "style" : "padrao",
+      "lane" : "Barão",
+      "goldDiff" : 0.0,
+      "minute" : 17.0
+    },
+    "taken" : null,
+    "reduced" : [ "K0:ouro" ]
+  }, {
+    "block" : [ {
+      "cond" : {
+        "type" : "adversario_perfil",
+        "value" : "sustento,explosao",
+        "count" : null,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K0",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : null,
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K1",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    } ],
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "C0",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "cutucada", "explosao", "mágico" ]
+      }, {
+        "champion" : "C1",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "mágico" ]
+      }, {
+        "champion" : "C2",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "cutucada", "sustento", "iniciador", "mágico" ]
+      }, {
+        "champion" : "C3",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "cutucada", "sustento" ]
+      }, {
+        "champion" : "C4",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "sustento", "mágico" ]
+      } ],
+      "laneOpponent" : 3,
+      "style" : "padrao",
+      "lane" : "Meio",
+      "goldDiff" : 0.0,
+      "minute" : 20.0
+    },
+    "taken" : "K0",
+    "reduced" : [ "K0" ]
+  }, {
+    "block" : [ {
+      "cond" : {
+        "type" : "inimigos_dano",
+        "value" : "magico",
+        "count" : 4,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K0",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : {
+        "type" : "rota",
+        "value" : "Meio",
+        "count" : null,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K1",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    } ],
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "C0",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "sustento", "iniciador" ]
+      }, {
+        "champion" : "C1",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "explosao" ]
+      }, {
+        "champion" : "C2",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "cutucada", "iniciador", "físico" ]
+      }, {
+        "champion" : "C3",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "explosao", "iniciador", "físico" ]
+      }, {
+        "champion" : "C4",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "cutucada", "explosao", "sustento" ]
+      } ],
+      "laneOpponent" : 2,
+      "style" : "agressivo",
+      "lane" : "Meio",
+      "goldDiff" : -1.0,
+      "minute" : 1.0
+    },
+    "taken" : "K1",
+    "reduced" : [ "K1" ]
+  }, {
+    "block" : [ {
+      "cond" : {
+        "type" : "inimigos_dano",
+        "value" : "fisico",
+        "count" : 3,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K0",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : null,
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K1",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    } ],
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "C0",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ ]
+      }, {
+        "champion" : "C1",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "contato_repetitivo", "cutucada", "explosao", "sustento" ]
+      }, {
+        "champion" : "C2",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "contato_repetitivo" ]
+      }, {
+        "champion" : "C3",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "físico" ]
+      }, {
+        "champion" : "C4",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "sustento" ]
+      } ],
+      "laneOpponent" : 1,
+      "style" : "agressivo",
+      "lane" : "Meio",
+      "goldDiff" : 0.0,
+      "minute" : 2.0
+    },
+    "taken" : "K0",
+    "reduced" : [ "K0" ]
+  }, {
+    "block" : [ {
+      "cond" : {
+        "type" : "inimigos_perfil",
+        "value" : "sustento",
+        "count" : 1,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K0",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    } ],
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "C0",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "sustento", "mágico" ]
+      }, {
+        "champion" : "C1",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ ]
+      }, {
+        "champion" : "C2",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "contato_repetitivo" ]
+      }, {
+        "champion" : "C3",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "contato_repetitivo", "físico" ]
+      }, {
+        "champion" : "C4",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "contato_repetitivo" ]
+      } ],
+      "laneOpponent" : 0,
+      "style" : "padrao",
+      "lane" : "Meio",
+      "goldDiff" : -1.0,
+      "minute" : 21.0
+    },
+    "taken" : "K0",
+    "reduced" : [ "K0" ]
+  }, {
+    "block" : [ {
+      "cond" : null,
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K0",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    } ],
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "C0",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "cutucada", "sustento" ]
+      }, {
+        "champion" : "C1",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "iniciador", "mágico" ]
+      }, {
+        "champion" : "C2",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "contato_repetitivo", "cutucada", "mágico" ]
+      }, {
+        "champion" : "C3",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "contato_repetitivo", "mágico" ]
+      }, {
+        "champion" : "C4",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "mágico" ]
+      } ],
+      "laneOpponent" : 4,
+      "style" : "padrao",
+      "lane" : "Meio",
+      "goldDiff" : 1.0,
+      "minute" : 17.0
+    },
+    "taken" : "K0",
+    "reduced" : [ "K0" ]
+  }, {
+    "block" : [ {
+      "cond" : {
+        "type" : "inimigos_perfil",
+        "value" : "mágico",
+        "count" : 1,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K0",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    } ],
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "C0",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "contato_repetitivo", "físico" ]
+      }, {
+        "champion" : "C1",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "contato_repetitivo", "cutucada", "mágico" ]
+      }, {
+        "champion" : "C2",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "explosao" ]
+      }, {
+        "champion" : "C3",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "iniciador", "físico" ]
+      }, {
+        "champion" : "C4",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "contato_repetitivo", "cutucada", "iniciador", "físico" ]
+      } ],
+      "laneOpponent" : 0,
+      "style" : "agressivo",
+      "lane" : "Meio",
+      "goldDiff" : 1.0,
+      "minute" : 4.0
+    },
+    "taken" : "K0",
+    "reduced" : [ "K0" ]
+  }, {
+    "block" : [ {
+      "cond" : null,
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K0",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    } ],
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "C0",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "sustento" ]
+      }, {
+        "champion" : "C1",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ ]
+      }, {
+        "champion" : "C2",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "explosao", "sustento", "mágico" ]
+      }, {
+        "champion" : "C3",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "contato_repetitivo", "cutucada", "explosao", "iniciador", "físico" ]
+      }, {
+        "champion" : "C4",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "físico" ]
+      } ],
+      "laneOpponent" : 2,
+      "style" : "padrao",
+      "lane" : "Meio",
+      "goldDiff" : -1.0,
+      "minute" : 8.0
+    },
+    "taken" : "K0",
+    "reduced" : [ "K0" ]
+  }, {
+    "block" : [ {
+      "cond" : {
+        "type" : "estilo",
+        "value" : "agressivo",
+        "count" : null,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K0",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : null,
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K1",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    } ],
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "C0",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ ]
+      }, {
+        "champion" : "C1",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "explosao", "iniciador" ]
+      }, {
+        "champion" : "C2",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "contato_repetitivo", "cutucada" ]
+      }, {
+        "champion" : "C3",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "contato_repetitivo", "explosao", "físico", "mágico" ]
+      }, {
+        "champion" : "C4",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "sustento", "mágico" ]
+      } ],
+      "laneOpponent" : 1,
+      "style" : "padrao",
+      "lane" : "Barão",
+      "goldDiff" : 0.0,
+      "minute" : 5.0
+    },
+    "taken" : "K1",
+    "reduced" : [ "K1" ]
+  }, {
+    "block" : [ {
+      "cond" : {
+        "type" : "inimigos_dano",
+        "value" : "fisico",
+        "count" : 2,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K0",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : {
+        "type" : "adversario_mecanica",
+        "value" : "projeteis",
+        "count" : null,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K1",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : {
+        "type" : "ouro",
+        "value" : "atras",
+        "count" : null,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K2",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    } ],
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "C0",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "contato_repetitivo", "mágico" ]
+      }, {
+        "champion" : "C1",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "contato_repetitivo" ]
+      }, {
+        "champion" : "C2",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ ]
+      }, {
+        "champion" : "C3",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "cutucada", "físico" ]
+      }, {
+        "champion" : "C4",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ ]
+      } ],
+      "laneOpponent" : 3,
+      "style" : "agressivo",
+      "lane" : "Meio",
+      "goldDiff" : -1.0,
+      "minute" : 3.0
+    },
+    "taken" : "K1",
+    "reduced" : [ "K1" ]
+  }, {
+    "block" : [ {
+      "cond" : {
+        "type" : "inimigos_dano",
+        "value" : "fisico",
+        "count" : 4,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K0",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : {
+        "type" : "minuto",
+        "value" : null,
+        "count" : null,
+        "op" : "<",
+        "number" : 10.0,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K1",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : {
+        "type" : "ouro",
+        "value" : "atras",
+        "count" : null,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K2",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : {
+        "type" : "adversario_mecanica",
+        "value" : "cura",
+        "count" : null,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K3",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    } ],
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "C0",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "físico" ]
+      }, {
+        "champion" : "C1",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "explosao", "sustento", "iniciador" ]
+      }, {
+        "champion" : "C2",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "cutucada" ]
+      }, {
+        "champion" : "C3",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ ]
+      }, {
+        "champion" : "C4",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "cutucada", "físico", "mágico" ]
+      } ],
+      "laneOpponent" : 3,
+      "style" : "padrao",
+      "lane" : "Meio",
+      "goldDiff" : 0.0,
+      "minute" : 5.0
+    },
+    "taken" : "K1",
+    "reduced" : [ "K1:minuto", "K2:ouro", "K3" ]
+  }, {
+    "block" : [ {
+      "cond" : {
+        "type" : "rota",
+        "value" : "Meio",
+        "count" : null,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K0",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : {
+        "type" : "inimigos_perfil",
+        "value" : "físico",
+        "count" : 1,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K1",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : {
+        "type" : "inimigos_perfil",
+        "value" : "cutucada",
+        "count" : 3,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K2",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : {
+        "type" : "ouro",
+        "value" : "atras",
+        "count" : null,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K3",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    } ],
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "C0",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "explosao", "iniciador" ]
+      }, {
+        "champion" : "C1",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "cutucada" ]
+      }, {
+        "champion" : "C2",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "sustento" ]
+      }, {
+        "champion" : "C3",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "explosao" ]
+      }, {
+        "champion" : "C4",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "contato_repetitivo", "explosao", "sustento" ]
+      } ],
+      "laneOpponent" : 1,
+      "style" : "padrao",
+      "lane" : "Meio",
+      "goldDiff" : -1.0,
+      "minute" : 3.0
+    },
+    "taken" : "K0",
+    "reduced" : [ "K0" ]
+  }, {
+    "block" : [ {
+      "cond" : {
+        "type" : "inimigos_perfil",
+        "value" : "físico",
+        "count" : 2,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K0",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    } ],
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "C0",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ ]
+      }, {
+        "champion" : "C1",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "cutucada", "explosao" ]
+      }, {
+        "champion" : "C2",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "contato_repetitivo", "sustento", "iniciador", "físico" ]
+      }, {
+        "champion" : "C3",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "iniciador" ]
+      }, {
+        "champion" : "C4",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "contato_repetitivo", "iniciador", "físico" ]
+      } ],
+      "laneOpponent" : 2,
+      "style" : "agressivo",
+      "lane" : "Meio",
+      "goldDiff" : -1.0,
+      "minute" : 2.0
+    },
+    "taken" : "K0",
+    "reduced" : [ "K0" ]
+  }, {
+    "block" : [ {
+      "cond" : {
+        "type" : "inimigos_dano",
+        "value" : "fisico",
+        "count" : 2,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K0",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : {
+        "type" : "inimigos_dano",
+        "value" : "fisico",
+        "count" : 4,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K1",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : {
+        "type" : "minuto",
+        "value" : null,
+        "count" : null,
+        "op" : ">=",
+        "number" : 15.0,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K2",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : null,
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K3",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    } ],
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "C0",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ ]
+      }, {
+        "champion" : "C1",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "físico" ]
+      }, {
+        "champion" : "C2",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "contato_repetitivo", "explosao", "mágico" ]
+      }, {
+        "champion" : "C3",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "cutucada", "explosao", "sustento", "físico", "mágico" ]
+      }, {
+        "champion" : "C4",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "iniciador", "físico" ]
+      } ],
+      "laneOpponent" : 2,
+      "style" : "padrao",
+      "lane" : "Barão",
+      "goldDiff" : 1.0,
+      "minute" : 4.0
+    },
+    "taken" : "K0",
+    "reduced" : [ "K0" ]
+  }, {
+    "block" : [ {
+      "cond" : {
+        "type" : "estilo",
+        "value" : "padrao",
+        "count" : null,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K0",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : {
+        "type" : "inimigos_dano",
+        "value" : "magico",
+        "count" : 1,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K1",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : {
+        "type" : "rota",
+        "value" : "Meio",
+        "count" : null,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K2",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : {
+        "type" : "rota",
+        "value" : "Meio",
+        "count" : null,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K3",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    } ],
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "C0",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "explosao", "iniciador" ]
+      }, {
+        "champion" : "C1",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "contato_repetitivo", "cutucada", "iniciador", "mágico" ]
+      }, {
+        "champion" : "C2",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "contato_repetitivo", "cutucada", "explosao", "sustento", "mágico" ]
+      }, {
+        "champion" : "C3",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "iniciador" ]
+      }, {
+        "champion" : "C4",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ ]
+      } ],
+      "laneOpponent" : 0,
+      "style" : "agressivo",
+      "lane" : "Meio",
+      "goldDiff" : 0.0,
+      "minute" : 1.0
+    },
+    "taken" : "K1",
+    "reduced" : [ "K1" ]
+  }, {
+    "block" : [ {
+      "cond" : {
+        "type" : "minuto",
+        "value" : null,
+        "count" : null,
+        "op" : ">=",
+        "number" : 19.0,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K0",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    } ],
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "C0",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "contato_repetitivo", "sustento" ]
+      }, {
+        "champion" : "C1",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "contato_repetitivo", "sustento", "físico" ]
+      }, {
+        "champion" : "C2",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "contato_repetitivo", "explosao", "mágico" ]
+      }, {
+        "champion" : "C3",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ ]
+      }, {
+        "champion" : "C4",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "contato_repetitivo", "sustento" ]
+      } ],
+      "laneOpponent" : 4,
+      "style" : "padrao",
+      "lane" : "Barão",
+      "goldDiff" : 1.0,
+      "minute" : 4.0
+    },
+    "taken" : null,
+    "reduced" : [ "K0:minuto" ]
+  }, {
+    "block" : [ {
+      "cond" : {
+        "type" : "adversario_mecanica",
+        "value" : "cura",
+        "count" : null,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K0",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : {
+        "type" : "estilo",
+        "value" : "agressivo",
+        "count" : null,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K1",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : {
+        "type" : "minuto",
+        "value" : null,
+        "count" : null,
+        "op" : ">=",
+        "number" : 17.0,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K2",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : null,
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K3",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    } ],
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "C0",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "físico", "mágico" ]
+      }, {
+        "champion" : "C1",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "contato_repetitivo", "explosao", "iniciador" ]
+      }, {
+        "champion" : "C2",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ ]
+      }, {
+        "champion" : "C3",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "cutucada", "explosao", "iniciador", "físico", "mágico" ]
+      }, {
+        "champion" : "C4",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "físico", "mágico" ]
+      } ],
+      "laneOpponent" : 4,
+      "style" : "agressivo",
+      "lane" : "Barão",
+      "goldDiff" : 1.0,
+      "minute" : 19.0
+    },
+    "taken" : "K0",
+    "reduced" : [ "K0" ]
+  }, {
+    "block" : [ {
+      "cond" : {
+        "type" : "adversario_perfil",
+        "value" : "explosao",
+        "count" : null,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K0",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : {
+        "type" : "rota",
+        "value" : "Meio",
+        "count" : null,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K1",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : {
+        "type" : "inimigos_perfil",
+        "value" : "contato_repetitivo",
+        "count" : 2,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K2",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : null,
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K3",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    } ],
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "C0",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "contato_repetitivo", "cutucada" ]
+      }, {
+        "champion" : "C1",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ ]
+      }, {
+        "champion" : "C2",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "explosao", "físico" ]
+      }, {
+        "champion" : "C3",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "sustento", "iniciador" ]
+      }, {
+        "champion" : "C4",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "explosao", "físico", "mágico" ]
+      } ],
+      "laneOpponent" : 2,
+      "style" : "agressivo",
+      "lane" : "Barão",
+      "goldDiff" : 0.0,
+      "minute" : 21.0
+    },
+    "taken" : "K0",
+    "reduced" : [ "K0" ]
+  }, {
+    "block" : [ {
+      "cond" : null,
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K0",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    } ],
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "C0",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "contato_repetitivo", "cutucada", "físico", "mágico" ]
+      }, {
+        "champion" : "C1",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "cutucada", "explosao", "iniciador" ]
+      }, {
+        "champion" : "C2",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "iniciador" ]
+      }, {
+        "champion" : "C3",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "contato_repetitivo", "sustento", "iniciador", "físico" ]
+      }, {
+        "champion" : "C4",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "cutucada", "sustento", "iniciador", "mágico" ]
+      } ],
+      "laneOpponent" : 0,
+      "style" : "padrao",
+      "lane" : "Barão",
+      "goldDiff" : -1.0,
+      "minute" : 22.0
+    },
+    "taken" : "K0",
+    "reduced" : [ "K0" ]
+  }, {
+    "block" : [ {
+      "cond" : {
+        "type" : "minuto",
+        "value" : null,
+        "count" : null,
+        "op" : "<",
+        "number" : 14.0,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K0",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : null,
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K1",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    } ],
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "C0",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "contato_repetitivo", "iniciador", "mágico" ]
+      }, {
+        "champion" : "C1",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "explosao", "mágico" ]
+      }, {
+        "champion" : "C2",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "contato_repetitivo", "iniciador", "físico" ]
+      }, {
+        "champion" : "C3",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "contato_repetitivo", "iniciador", "mágico" ]
+      }, {
+        "champion" : "C4",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "cutucada", "sustento", "físico", "mágico" ]
+      } ],
+      "laneOpponent" : 4,
+      "style" : "agressivo",
+      "lane" : "Meio",
+      "goldDiff" : -1.0,
+      "minute" : 10.0
+    },
+    "taken" : "K0",
+    "reduced" : [ "K0:minuto", "K1" ]
+  }, {
+    "block" : [ {
+      "cond" : {
+        "type" : "ouro",
+        "value" : "frente",
+        "count" : null,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K0",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : {
+        "type" : "adversario_perfil",
+        "value" : "físico,físico",
+        "count" : null,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K1",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    } ],
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "C0",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "contato_repetitivo", "físico" ]
+      }, {
+        "champion" : "C1",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ ]
+      }, {
+        "champion" : "C2",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "cutucada", "sustento" ]
+      }, {
+        "champion" : "C3",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "contato_repetitivo", "explosao", "iniciador", "mágico" ]
+      }, {
+        "champion" : "C4",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "sustento", "iniciador", "físico" ]
+      } ],
+      "laneOpponent" : 1,
+      "style" : "padrao",
+      "lane" : "Barão",
+      "goldDiff" : 0.0,
+      "minute" : 4.0
+    },
+    "taken" : null,
+    "reduced" : [ "K0:ouro" ]
+  }, {
+    "block" : [ {
+      "cond" : {
+        "type" : "inimigos_dano",
+        "value" : "fisico",
+        "count" : 2,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K0",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : {
+        "type" : "adversario_mecanica",
+        "value" : "cura",
+        "count" : null,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K1",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : {
+        "type" : "rota",
+        "value" : "Meio",
+        "count" : null,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K2",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : null,
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K3",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    } ],
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "C0",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ ]
+      }, {
+        "champion" : "C1",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "contato_repetitivo", "sustento" ]
+      }, {
+        "champion" : "C2",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "explosao", "mágico" ]
+      }, {
+        "champion" : "C3",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "cutucada", "explosao" ]
+      }, {
+        "champion" : "C4",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "cutucada" ]
+      } ],
+      "laneOpponent" : 2,
+      "style" : "padrao",
+      "lane" : "Barão",
+      "goldDiff" : 0.0,
+      "minute" : 20.0
+    },
+    "taken" : "K1",
+    "reduced" : [ "K1" ]
+  }, {
+    "block" : [ {
+      "cond" : {
+        "type" : "adversario_perfil",
+        "value" : "explosao",
+        "count" : null,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K0",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : {
+        "type" : "adversario_mecanica",
+        "value" : "cura",
+        "count" : null,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K1",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    } ],
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "C0",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "iniciador", "mágico" ]
+      }, {
+        "champion" : "C1",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "físico", "mágico" ]
+      }, {
+        "champion" : "C2",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "contato_repetitivo", "explosao", "mágico" ]
+      }, {
+        "champion" : "C3",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "sustento", "físico", "mágico" ]
+      }, {
+        "champion" : "C4",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "contato_repetitivo", "sustento", "iniciador", "mágico" ]
+      } ],
+      "laneOpponent" : 0,
+      "style" : "agressivo",
+      "lane" : "Barão",
+      "goldDiff" : 0.0,
+      "minute" : 6.0
+    },
+    "taken" : null,
+    "reduced" : [ ]
+  }, {
+    "block" : [ {
+      "cond" : {
+        "type" : "inimigos_perfil",
+        "value" : "físico",
+        "count" : 1,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K0",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : null,
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K1",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    } ],
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "C0",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "contato_repetitivo", "cutucada", "iniciador", "físico" ]
+      }, {
+        "champion" : "C1",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "iniciador" ]
+      }, {
+        "champion" : "C2",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ ]
+      }, {
+        "champion" : "C3",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "cutucada", "físico", "mágico" ]
+      }, {
+        "champion" : "C4",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "explosao", "sustento" ]
+      } ],
+      "laneOpponent" : 4,
+      "style" : "agressivo",
+      "lane" : "Meio",
+      "goldDiff" : 1.0,
+      "minute" : 22.0
+    },
+    "taken" : "K0",
+    "reduced" : [ "K0" ]
+  }, {
+    "block" : [ {
+      "cond" : {
+        "type" : "estilo",
+        "value" : "padrao",
+        "count" : null,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K0",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : {
+        "type" : "rota",
+        "value" : "Barão",
+        "count" : null,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K1",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : {
+        "type" : "inimigos_perfil",
+        "value" : "cutucada",
+        "count" : 1,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K2",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : null,
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K3",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    } ],
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "C0",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "cutucada", "físico" ]
+      }, {
+        "champion" : "C1",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "contato_repetitivo", "iniciador" ]
+      }, {
+        "champion" : "C2",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "contato_repetitivo", "sustento" ]
+      }, {
+        "champion" : "C3",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "explosao" ]
+      }, {
+        "champion" : "C4",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "explosao" ]
+      } ],
+      "laneOpponent" : 3,
+      "style" : "padrao",
+      "lane" : "Meio",
+      "goldDiff" : 1.0,
+      "minute" : 19.0
+    },
+    "taken" : "K0",
+    "reduced" : [ "K0" ]
+  }, {
+    "block" : [ {
+      "cond" : {
+        "type" : "estilo",
+        "value" : "agressivo",
+        "count" : null,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K0",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : {
+        "type" : "adversario_perfil",
+        "value" : "mágico",
+        "count" : null,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K1",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    } ],
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "C0",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "sustento", "iniciador" ]
+      }, {
+        "champion" : "C1",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "explosao", "sustento", "iniciador", "físico", "mágico" ]
+      }, {
+        "champion" : "C2",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "explosao", "iniciador" ]
+      }, {
+        "champion" : "C3",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "contato_repetitivo", "explosao", "físico", "mágico" ]
+      }, {
+        "champion" : "C4",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "iniciador" ]
+      } ],
+      "laneOpponent" : 0,
+      "style" : "agressivo",
+      "lane" : "Barão",
+      "goldDiff" : 1.0,
+      "minute" : 17.0
+    },
+    "taken" : "K0",
+    "reduced" : [ "K0" ]
+  }, {
+    "block" : [ {
+      "cond" : {
+        "type" : "estilo",
+        "value" : "padrao",
+        "count" : null,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K0",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    } ],
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "C0",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "sustento", "mágico" ]
+      }, {
+        "champion" : "C1",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "contato_repetitivo", "sustento", "mágico" ]
+      }, {
+        "champion" : "C2",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "explosao", "iniciador", "físico" ]
+      }, {
+        "champion" : "C3",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "cutucada", "iniciador", "físico" ]
+      }, {
+        "champion" : "C4",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ ]
+      } ],
+      "laneOpponent" : 1,
+      "style" : "agressivo",
+      "lane" : "Barão",
+      "goldDiff" : 0.0,
+      "minute" : 15.0
+    },
+    "taken" : null,
+    "reduced" : [ ]
+  }, {
+    "block" : [ {
+      "cond" : {
+        "type" : "minuto",
+        "value" : null,
+        "count" : null,
+        "op" : ">=",
+        "number" : 16.0,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K0",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : {
+        "type" : "adversario_perfil",
+        "value" : "mágico,cutucada",
+        "count" : null,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K1",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    } ],
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "C0",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ ]
+      }, {
+        "champion" : "C1",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "explosao", "iniciador" ]
+      }, {
+        "champion" : "C2",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "contato_repetitivo", "sustento", "físico" ]
+      }, {
+        "champion" : "C3",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "explosao", "iniciador" ]
+      }, {
+        "champion" : "C4",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ ]
+      } ],
+      "laneOpponent" : 0,
+      "style" : "agressivo",
+      "lane" : "Barão",
+      "goldDiff" : -1.0,
+      "minute" : 10.0
+    },
+    "taken" : null,
+    "reduced" : [ "K0:minuto" ]
+  }, {
+    "block" : [ {
+      "cond" : {
+        "type" : "adversario_mecanica",
+        "value" : "cura",
+        "count" : null,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K0",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : null,
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K1",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    } ],
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "C0",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "explosao", "sustento" ]
+      }, {
+        "champion" : "C1",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "cutucada", "iniciador", "físico", "mágico" ]
+      }, {
+        "champion" : "C2",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "contato_repetitivo", "sustento", "iniciador", "mágico" ]
+      }, {
+        "champion" : "C3",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "contato_repetitivo", "sustento", "iniciador" ]
+      }, {
+        "champion" : "C4",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "contato_repetitivo", "mágico" ]
+      } ],
+      "laneOpponent" : 4,
+      "style" : "agressivo",
+      "lane" : "Barão",
+      "goldDiff" : 0.0,
+      "minute" : 8.0
+    },
+    "taken" : "K1",
+    "reduced" : [ "K1" ]
+  }, {
+    "block" : [ {
+      "cond" : {
+        "type" : "minuto",
+        "value" : null,
+        "count" : null,
+        "op" : ">=",
+        "number" : 13.0,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K0",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : {
+        "type" : "minuto",
+        "value" : null,
+        "count" : null,
+        "op" : "<",
+        "number" : 11.0,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K1",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : {
+        "type" : "estilo",
+        "value" : "padrao",
+        "count" : null,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K2",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : null,
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K3",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    } ],
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "C0",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "contato_repetitivo", "cutucada", "explosao", "sustento", "físico" ]
+      }, {
+        "champion" : "C1",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "sustento", "mágico" ]
+      }, {
+        "champion" : "C2",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "explosao", "sustento" ]
+      }, {
+        "champion" : "C3",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "contato_repetitivo", "explosao", "sustento", "mágico" ]
+      }, {
+        "champion" : "C4",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "explosao" ]
+      } ],
+      "laneOpponent" : 4,
+      "style" : "padrao",
+      "lane" : "Meio",
+      "goldDiff" : 0.0,
+      "minute" : 11.0
+    },
+    "taken" : "K2",
+    "reduced" : [ "K0:minuto", "K1:minuto", "K2" ]
+  }, {
+    "block" : [ {
+      "cond" : {
+        "type" : "adversario_perfil",
+        "value" : "mágico,físico",
+        "count" : null,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K0",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : {
+        "type" : "ouro",
+        "value" : "atras",
+        "count" : null,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K1",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : {
+        "type" : "inimigos_perfil",
+        "value" : "iniciador",
+        "count" : 1,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K2",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : null,
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K3",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    } ],
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "C0",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "contato_repetitivo", "iniciador" ]
+      }, {
+        "champion" : "C1",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "contato_repetitivo", "cutucada" ]
+      }, {
+        "champion" : "C2",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "contato_repetitivo", "sustento", "iniciador" ]
+      }, {
+        "champion" : "C3",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "contato_repetitivo", "explosao" ]
+      }, {
+        "champion" : "C4",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "iniciador", "físico", "mágico" ]
+      } ],
+      "laneOpponent" : 3,
+      "style" : "padrao",
+      "lane" : "Meio",
+      "goldDiff" : -1.0,
+      "minute" : 16.0
+    },
+    "taken" : "K1",
+    "reduced" : [ "K1:ouro", "K2" ]
+  }, {
+    "block" : [ {
+      "cond" : {
+        "type" : "ouro",
+        "value" : "atras",
+        "count" : null,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K0",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : {
+        "type" : "adversario_perfil",
+        "value" : "iniciador",
+        "count" : null,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K1",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    } ],
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "C0",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "contato_repetitivo", "cutucada", "físico" ]
+      }, {
+        "champion" : "C1",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "cutucada", "explosao", "iniciador" ]
+      }, {
+        "champion" : "C2",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "contato_repetitivo", "explosao", "iniciador" ]
+      }, {
+        "champion" : "C3",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "contato_repetitivo", "físico" ]
+      }, {
+        "champion" : "C4",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "cutucada", "iniciador", "mágico" ]
+      } ],
+      "laneOpponent" : 1,
+      "style" : "agressivo",
+      "lane" : "Meio",
+      "goldDiff" : -1.0,
+      "minute" : 13.0
+    },
+    "taken" : "K0",
+    "reduced" : [ "K0:ouro", "K1" ]
+  }, {
+    "block" : [ {
+      "cond" : {
+        "type" : "inimigos_dano",
+        "value" : "magico",
+        "count" : 3,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K0",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    } ],
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "C0",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "contato_repetitivo", "iniciador", "físico" ]
+      }, {
+        "champion" : "C1",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "sustento", "mágico" ]
+      }, {
+        "champion" : "C2",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "cutucada", "explosao", "físico", "mágico" ]
+      }, {
+        "champion" : "C3",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "explosao" ]
+      }, {
+        "champion" : "C4",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "explosao", "sustento", "iniciador", "mágico" ]
+      } ],
+      "laneOpponent" : 4,
+      "style" : "padrao",
+      "lane" : "Meio",
+      "goldDiff" : 1.0,
+      "minute" : 22.0
+    },
+    "taken" : "K0",
+    "reduced" : [ "K0" ]
+  }, {
+    "block" : [ {
+      "cond" : {
+        "type" : "rota",
+        "value" : "Meio",
+        "count" : null,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K0",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : {
+        "type" : "inimigos_perfil",
+        "value" : "contato_repetitivo",
+        "count" : 1,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K1",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : {
+        "type" : "adversario_mecanica",
+        "value" : "cura",
+        "count" : null,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K2",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    } ],
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "C0",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "cutucada", "explosao", "sustento", "iniciador", "físico" ]
+      }, {
+        "champion" : "C1",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "cutucada", "sustento", "físico" ]
+      }, {
+        "champion" : "C2",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "explosao" ]
+      }, {
+        "champion" : "C3",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "cutucada", "iniciador" ]
+      }, {
+        "champion" : "C4",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "sustento", "iniciador" ]
+      } ],
+      "laneOpponent" : 3,
+      "style" : "agressivo",
+      "lane" : "Meio",
+      "goldDiff" : -1.0,
+      "minute" : 23.0
+    },
+    "taken" : "K0",
+    "reduced" : [ "K0" ]
+  }, {
+    "block" : [ {
+      "cond" : {
+        "type" : "estilo",
+        "value" : "padrao",
+        "count" : null,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K0",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : {
+        "type" : "adversario_mecanica",
+        "value" : "cura",
+        "count" : null,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K1",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    } ],
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "C0",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "contato_repetitivo", "cutucada", "iniciador" ]
+      }, {
+        "champion" : "C1",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ ]
+      }, {
+        "champion" : "C2",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "contato_repetitivo", "iniciador" ]
+      }, {
+        "champion" : "C3",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "cutucada", "iniciador", "físico" ]
+      }, {
+        "champion" : "C4",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "cutucada", "físico", "mágico" ]
+      } ],
+      "laneOpponent" : 1,
+      "style" : "padrao",
+      "lane" : "Barão",
+      "goldDiff" : 0.0,
+      "minute" : 8.0
+    },
+    "taken" : "K0",
+    "reduced" : [ "K0" ]
+  }, {
+    "block" : [ {
+      "cond" : {
+        "type" : "minuto",
+        "value" : null,
+        "count" : null,
+        "op" : "<",
+        "number" : 7.0,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K0",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : {
+        "type" : "adversario_perfil",
+        "value" : "sustento",
+        "count" : null,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K1",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    } ],
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "C0",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "físico", "mágico" ]
+      }, {
+        "champion" : "C1",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ ]
+      }, {
+        "champion" : "C2",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "contato_repetitivo" ]
+      }, {
+        "champion" : "C3",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "contato_repetitivo", "cutucada" ]
+      }, {
+        "champion" : "C4",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "explosao", "físico" ]
+      } ],
+      "laneOpponent" : 1,
+      "style" : "agressivo",
+      "lane" : "Barão",
+      "goldDiff" : 1.0,
+      "minute" : 10.0
+    },
+    "taken" : null,
+    "reduced" : [ "K0:minuto" ]
+  }, {
+    "block" : [ {
+      "cond" : null,
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K0",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    } ],
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "C0",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "contato_repetitivo", "cutucada", "físico" ]
+      }, {
+        "champion" : "C1",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "explosao", "mágico" ]
+      }, {
+        "champion" : "C2",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "explosao", "mágico" ]
+      }, {
+        "champion" : "C3",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "cutucada", "explosao", "iniciador", "físico" ]
+      }, {
+        "champion" : "C4",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "explosao" ]
+      } ],
+      "laneOpponent" : 4,
+      "style" : "padrao",
+      "lane" : "Meio",
+      "goldDiff" : 1.0,
+      "minute" : 10.0
+    },
+    "taken" : "K0",
+    "reduced" : [ "K0" ]
+  }, {
+    "block" : [ {
+      "cond" : {
+        "type" : "inimigos_dano",
+        "value" : "magico",
+        "count" : 1,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K0",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : null,
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K1",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    } ],
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "C0",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "físico" ]
+      }, {
+        "champion" : "C1",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "cutucada", "sustento" ]
+      }, {
+        "champion" : "C2",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "explosao" ]
+      }, {
+        "champion" : "C3",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "contato_repetitivo", "iniciador", "físico" ]
+      }, {
+        "champion" : "C4",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "cutucada", "explosao", "iniciador", "mágico" ]
+      } ],
+      "laneOpponent" : 0,
+      "style" : "padrao",
+      "lane" : "Barão",
+      "goldDiff" : 0.0,
+      "minute" : 21.0
+    },
+    "taken" : "K0",
+    "reduced" : [ "K0" ]
+  }, {
+    "block" : [ {
+      "cond" : null,
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K0",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    } ],
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "C0",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "contato_repetitivo", "cutucada" ]
+      }, {
+        "champion" : "C1",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "sustento", "iniciador", "físico" ]
+      }, {
+        "champion" : "C2",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "cutucada", "explosao", "iniciador" ]
+      }, {
+        "champion" : "C3",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "explosao" ]
+      }, {
+        "champion" : "C4",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "iniciador" ]
+      } ],
+      "laneOpponent" : 0,
+      "style" : "agressivo",
+      "lane" : "Barão",
+      "goldDiff" : 0.0,
+      "minute" : 15.0
+    },
+    "taken" : "K0",
+    "reduced" : [ "K0" ]
+  }, {
+    "block" : [ {
+      "cond" : {
+        "type" : "inimigos_dano",
+        "value" : "fisico",
+        "count" : 2,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K0",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : {
+        "type" : "inimigos_perfil",
+        "value" : "cutucada",
+        "count" : 1,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K1",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : {
+        "type" : "adversario_perfil",
+        "value" : "explosao,iniciador",
+        "count" : null,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K2",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    } ],
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "C0",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "cutucada", "explosao", "sustento" ]
+      }, {
+        "champion" : "C1",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "cutucada", "explosao", "físico" ]
+      }, {
+        "champion" : "C2",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "explosao", "iniciador" ]
+      }, {
+        "champion" : "C3",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "cutucada", "explosao", "iniciador" ]
+      }, {
+        "champion" : "C4",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "contato_repetitivo", "iniciador", "mágico" ]
+      } ],
+      "laneOpponent" : 1,
+      "style" : "padrao",
+      "lane" : "Meio",
+      "goldDiff" : -1.0,
+      "minute" : 16.0
+    },
+    "taken" : "K0",
+    "reduced" : [ "K0" ]
+  }, {
+    "block" : [ {
+      "cond" : {
+        "type" : "adversario_perfil",
+        "value" : "iniciador,explosao",
+        "count" : null,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K0",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    } ],
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "C0",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "contato_repetitivo", "explosao", "mágico" ]
+      }, {
+        "champion" : "C1",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "contato_repetitivo", "mágico" ]
+      }, {
+        "champion" : "C2",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ ]
+      }, {
+        "champion" : "C3",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "cutucada", "explosao", "sustento", "mágico" ]
+      }, {
+        "champion" : "C4",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "cutucada", "sustento" ]
+      } ],
+      "laneOpponent" : 0,
+      "style" : "padrao",
+      "lane" : "Meio",
+      "goldDiff" : 0.0,
+      "minute" : 19.0
+    },
+    "taken" : "K0",
+    "reduced" : [ "K0" ]
+  }, {
+    "block" : [ {
+      "cond" : {
+        "type" : "inimigos_perfil",
+        "value" : "contato_repetitivo",
+        "count" : 1,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K0",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : {
+        "type" : "rota",
+        "value" : "Meio",
+        "count" : null,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K1",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : {
+        "type" : "inimigos_perfil",
+        "value" : "cutucada",
+        "count" : 3,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K2",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : {
+        "type" : "ouro",
+        "value" : "atras",
+        "count" : null,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K3",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    } ],
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "C0",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "contato_repetitivo", "físico" ]
+      }, {
+        "champion" : "C1",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "mágico" ]
+      }, {
+        "champion" : "C2",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "sustento" ]
+      }, {
+        "champion" : "C3",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "cutucada", "sustento", "iniciador" ]
+      }, {
+        "champion" : "C4",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "explosao", "iniciador" ]
+      } ],
+      "laneOpponent" : 3,
+      "style" : "agressivo",
+      "lane" : "Barão",
+      "goldDiff" : 1.0,
+      "minute" : 16.0
+    },
+    "taken" : "K0",
+    "reduced" : [ "K0" ]
+  }, {
+    "block" : [ {
+      "cond" : {
+        "type" : "ouro",
+        "value" : "frente",
+        "count" : null,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K0",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : {
+        "type" : "minuto",
+        "value" : null,
+        "count" : null,
+        "op" : ">=",
+        "number" : 5.0,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K1",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : null,
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K2",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    } ],
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "C0",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "contato_repetitivo" ]
+      }, {
+        "champion" : "C1",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "contato_repetitivo", "explosao", "iniciador" ]
+      }, {
+        "champion" : "C2",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "contato_repetitivo", "cutucada", "sustento", "mágico" ]
+      }, {
+        "champion" : "C3",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "cutucada" ]
+      }, {
+        "champion" : "C4",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "cutucada", "sustento" ]
+      } ],
+      "laneOpponent" : 2,
+      "style" : "agressivo",
+      "lane" : "Meio",
+      "goldDiff" : 1.0,
+      "minute" : 9.0
+    },
+    "taken" : "K0",
+    "reduced" : [ "K0:ouro", "K1:minuto", "K2" ]
+  }, {
+    "block" : [ {
+      "cond" : {
+        "type" : "minuto",
+        "value" : null,
+        "count" : null,
+        "op" : "<",
+        "number" : 15.0,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K0",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : {
+        "type" : "inimigos_dano",
+        "value" : "fisico",
+        "count" : 4,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K1",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : null,
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K2",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    } ],
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "C0",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "contato_repetitivo", "iniciador", "físico", "mágico" ]
+      }, {
+        "champion" : "C1",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "mágico" ]
+      }, {
+        "champion" : "C2",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "cutucada", "iniciador", "físico", "mágico" ]
+      }, {
+        "champion" : "C3",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "cutucada", "sustento", "iniciador" ]
+      }, {
+        "champion" : "C4",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "cutucada", "explosao", "iniciador" ]
+      } ],
+      "laneOpponent" : 0,
+      "style" : "agressivo",
+      "lane" : "Meio",
+      "goldDiff" : 0.0,
+      "minute" : 21.0
+    },
+    "taken" : "K2",
+    "reduced" : [ "K0:minuto", "K2" ]
+  }, {
+    "block" : [ {
+      "cond" : {
+        "type" : "adversario_mecanica",
+        "value" : "projeteis",
+        "count" : null,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K0",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : {
+        "type" : "adversario_perfil",
+        "value" : "explosao,mágico",
+        "count" : null,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K1",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : {
+        "type" : "adversario_mecanica",
+        "value" : "projeteis",
+        "count" : null,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K2",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    } ],
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "C0",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ ]
+      }, {
+        "champion" : "C1",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "mágico" ]
+      }, {
+        "champion" : "C2",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "contato_repetitivo" ]
+      }, {
+        "champion" : "C3",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "contato_repetitivo", "explosao", "iniciador", "físico" ]
+      }, {
+        "champion" : "C4",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "contato_repetitivo", "mágico" ]
+      } ],
+      "laneOpponent" : 2,
+      "style" : "agressivo",
+      "lane" : "Meio",
+      "goldDiff" : 0.0,
+      "minute" : 20.0
+    },
+    "taken" : "K0",
+    "reduced" : [ "K0" ]
+  }, {
+    "block" : [ {
+      "cond" : {
+        "type" : "adversario_perfil",
+        "value" : "físico",
+        "count" : null,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K0",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : {
+        "type" : "adversario_perfil",
+        "value" : "sustento,iniciador",
+        "count" : null,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K1",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : {
+        "type" : "minuto",
+        "value" : null,
+        "count" : null,
+        "op" : ">=",
+        "number" : 15.0,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K2",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : null,
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K3",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    } ],
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "C0",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "explosao", "mágico" ]
+      }, {
+        "champion" : "C1",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "físico" ]
+      }, {
+        "champion" : "C2",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "contato_repetitivo", "cutucada", "explosao", "físico", "mágico" ]
+      }, {
+        "champion" : "C3",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "cutucada", "sustento", "físico", "mágico" ]
+      }, {
+        "champion" : "C4",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "mágico" ]
+      } ],
+      "laneOpponent" : 0,
+      "style" : "padrao",
+      "lane" : "Barão",
+      "goldDiff" : 0.0,
+      "minute" : 10.0
+    },
+    "taken" : "K3",
+    "reduced" : [ "K2:minuto", "K3" ]
+  }, {
+    "block" : [ {
+      "cond" : {
+        "type" : "estilo",
+        "value" : "agressivo",
+        "count" : null,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K0",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : {
+        "type" : "adversario_perfil",
+        "value" : "contato_repetitivo",
+        "count" : null,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K1",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : {
+        "type" : "estilo",
+        "value" : "agressivo",
+        "count" : null,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K2",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : {
+        "type" : "estilo",
+        "value" : "padrao",
+        "count" : null,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K3",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    } ],
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "C0",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "sustento", "mágico" ]
+      }, {
+        "champion" : "C1",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "cutucada", "sustento" ]
+      }, {
+        "champion" : "C2",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "contato_repetitivo", "cutucada" ]
+      }, {
+        "champion" : "C3",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "cutucada", "iniciador", "físico" ]
+      }, {
+        "champion" : "C4",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ ]
+      } ],
+      "laneOpponent" : 3,
+      "style" : "padrao",
+      "lane" : "Barão",
+      "goldDiff" : -1.0,
+      "minute" : 4.0
+    },
+    "taken" : "K3",
+    "reduced" : [ "K3" ]
+  }, {
+    "block" : [ {
+      "cond" : {
+        "type" : "ouro",
+        "value" : "frente",
+        "count" : null,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K0",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : {
+        "type" : "adversario_perfil",
+        "value" : "físico",
+        "count" : null,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K1",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    } ],
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "C0",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "iniciador", "mágico" ]
+      }, {
+        "champion" : "C1",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "cutucada", "iniciador", "físico", "mágico" ]
+      }, {
+        "champion" : "C2",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "contato_repetitivo", "cutucada", "sustento", "iniciador", "mágico" ]
+      }, {
+        "champion" : "C3",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "contato_repetitivo", "explosao", "sustento", "iniciador", "físico" ]
+      }, {
+        "champion" : "C4",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "explosao", "físico" ]
+      } ],
+      "laneOpponent" : 2,
+      "style" : "padrao",
+      "lane" : "Barão",
+      "goldDiff" : -1.0,
+      "minute" : 9.0
+    },
+    "taken" : null,
+    "reduced" : [ "K0:ouro" ]
+  }, {
+    "block" : [ {
+      "cond" : {
+        "type" : "ouro",
+        "value" : "frente",
+        "count" : null,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K0",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : {
+        "type" : "inimigos_perfil",
+        "value" : "mágico",
+        "count" : 3,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K1",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : {
+        "type" : "adversario_perfil",
+        "value" : "sustento",
+        "count" : null,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K2",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    } ],
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "C0",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "iniciador" ]
+      }, {
+        "champion" : "C1",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "sustento", "físico", "mágico" ]
+      }, {
+        "champion" : "C2",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "físico" ]
+      }, {
+        "champion" : "C3",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "contato_repetitivo", "cutucada", "explosao", "sustento" ]
+      }, {
+        "champion" : "C4",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "mágico" ]
+      } ],
+      "laneOpponent" : 1,
+      "style" : "agressivo",
+      "lane" : "Barão",
+      "goldDiff" : 1.0,
+      "minute" : 6.0
+    },
+    "taken" : "K0",
+    "reduced" : [ "K0:ouro", "K2" ]
+  }, {
+    "block" : [ {
+      "cond" : {
+        "type" : "inimigos_perfil",
+        "value" : "mágico",
+        "count" : 3,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K0",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : {
+        "type" : "minuto",
+        "value" : null,
+        "count" : null,
+        "op" : "<",
+        "number" : 5.0,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K1",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : {
+        "type" : "inimigos_perfil",
+        "value" : "cutucada",
+        "count" : 3,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K2",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    } ],
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "C0",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "contato_repetitivo", "cutucada", "sustento", "iniciador" ]
+      }, {
+        "champion" : "C1",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "físico", "mágico" ]
+      }, {
+        "champion" : "C2",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "contato_repetitivo", "explosao", "sustento", "iniciador", "físico" ]
+      }, {
+        "champion" : "C3",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "explosao", "iniciador" ]
+      }, {
+        "champion" : "C4",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "contato_repetitivo", "explosao", "sustento", "iniciador" ]
+      } ],
+      "laneOpponent" : 1,
+      "style" : "padrao",
+      "lane" : "Barão",
+      "goldDiff" : 0.0,
+      "minute" : 24.0
+    },
+    "taken" : null,
+    "reduced" : [ "K1:minuto" ]
+  }, {
+    "block" : [ {
+      "cond" : {
+        "type" : "estilo",
+        "value" : "padrao",
+        "count" : null,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K0",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : {
+        "type" : "minuto",
+        "value" : null,
+        "count" : null,
+        "op" : ">=",
+        "number" : 13.0,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K1",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : {
+        "type" : "rota",
+        "value" : "Meio",
+        "count" : null,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K2",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : null,
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K3",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    } ],
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "C0",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ ]
+      }, {
+        "champion" : "C1",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "explosao" ]
+      }, {
+        "champion" : "C2",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ ]
+      }, {
+        "champion" : "C3",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "contato_repetitivo", "cutucada", "físico" ]
+      }, {
+        "champion" : "C4",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "contato_repetitivo", "físico", "mágico" ]
+      } ],
+      "laneOpponent" : 2,
+      "style" : "agressivo",
+      "lane" : "Meio",
+      "goldDiff" : 0.0,
+      "minute" : 2.0
+    },
+    "taken" : "K2",
+    "reduced" : [ "K1:minuto", "K2" ]
+  }, {
+    "block" : [ {
+      "cond" : {
+        "type" : "minuto",
+        "value" : null,
+        "count" : null,
+        "op" : ">=",
+        "number" : 19.0,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K0",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : {
+        "type" : "adversario_mecanica",
+        "value" : "cura",
+        "count" : null,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K1",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : {
+        "type" : "rota",
+        "value" : "Meio",
+        "count" : null,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K2",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : null,
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K3",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    } ],
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "C0",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "sustento", "iniciador", "físico", "mágico" ]
+      }, {
+        "champion" : "C1",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "iniciador" ]
+      }, {
+        "champion" : "C2",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "explosao", "iniciador" ]
+      }, {
+        "champion" : "C3",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "cutucada" ]
+      }, {
+        "champion" : "C4",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "sustento", "iniciador", "físico", "mágico" ]
+      } ],
+      "laneOpponent" : 2,
+      "style" : "padrao",
+      "lane" : "Meio",
+      "goldDiff" : 0.0,
+      "minute" : 14.0
+    },
+    "taken" : "K1",
+    "reduced" : [ "K0:minuto", "K1" ]
+  }, {
+    "block" : [ {
+      "cond" : {
+        "type" : "inimigos_perfil",
+        "value" : "sustento",
+        "count" : 1,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K0",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : {
+        "type" : "estilo",
+        "value" : "padrao",
+        "count" : null,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K1",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : null,
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K2",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    } ],
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "C0",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "iniciador" ]
+      }, {
+        "champion" : "C1",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "explosao", "sustento", "iniciador", "mágico" ]
+      }, {
+        "champion" : "C2",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "contato_repetitivo", "cutucada", "explosao", "iniciador" ]
+      }, {
+        "champion" : "C3",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "iniciador", "físico", "mágico" ]
+      }, {
+        "champion" : "C4",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "contato_repetitivo", "sustento", "iniciador", "físico" ]
+      } ],
+      "laneOpponent" : 4,
+      "style" : "agressivo",
+      "lane" : "Barão",
+      "goldDiff" : -1.0,
+      "minute" : 23.0
+    },
+    "taken" : "K0",
+    "reduced" : [ "K0" ]
+  }, {
+    "block" : [ {
+      "cond" : {
+        "type" : "adversario_perfil",
+        "value" : "mágico",
+        "count" : null,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K0",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : {
+        "type" : "inimigos_dano",
+        "value" : "magico",
+        "count" : 3,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K1",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : {
+        "type" : "rota",
+        "value" : "Meio",
+        "count" : null,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K2",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    } ],
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "C0",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "contato_repetitivo", "físico" ]
+      }, {
+        "champion" : "C1",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "iniciador" ]
+      }, {
+        "champion" : "C2",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "sustento", "físico" ]
+      }, {
+        "champion" : "C3",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "explosao", "sustento" ]
+      }, {
+        "champion" : "C4",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "sustento", "mágico" ]
+      } ],
+      "laneOpponent" : 3,
+      "style" : "padrao",
+      "lane" : "Meio",
+      "goldDiff" : 1.0,
+      "minute" : 4.0
+    },
+    "taken" : "K1",
+    "reduced" : [ "K1" ]
+  }, {
+    "block" : [ {
+      "cond" : null,
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K0",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    } ],
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "C0",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "contato_repetitivo", "explosao", "iniciador" ]
+      }, {
+        "champion" : "C1",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "sustento", "iniciador", "mágico" ]
+      }, {
+        "champion" : "C2",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "explosao", "físico" ]
+      }, {
+        "champion" : "C3",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "contato_repetitivo", "sustento", "iniciador", "mágico" ]
+      }, {
+        "champion" : "C4",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "físico" ]
+      } ],
+      "laneOpponent" : 4,
+      "style" : "padrao",
+      "lane" : "Meio",
+      "goldDiff" : -1.0,
+      "minute" : 3.0
+    },
+    "taken" : "K0",
+    "reduced" : [ "K0" ]
+  }, {
+    "block" : [ {
+      "cond" : {
+        "type" : "inimigos_perfil",
+        "value" : "iniciador",
+        "count" : 2,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K0",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    } ],
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "C0",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "contato_repetitivo", "cutucada", "sustento", "iniciador" ]
+      }, {
+        "champion" : "C1",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "cutucada", "sustento", "físico" ]
+      }, {
+        "champion" : "C2",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "cutucada", "explosao", "sustento" ]
+      }, {
+        "champion" : "C3",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "contato_repetitivo", "cutucada", "sustento" ]
+      }, {
+        "champion" : "C4",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "contato_repetitivo", "sustento", "físico" ]
+      } ],
+      "laneOpponent" : 4,
+      "style" : "padrao",
+      "lane" : "Meio",
+      "goldDiff" : 1.0,
+      "minute" : 5.0
+    },
+    "taken" : null,
+    "reduced" : [ ]
+  }, {
+    "block" : [ {
+      "cond" : {
+        "type" : "inimigos_dano",
+        "value" : "fisico",
+        "count" : 1,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K0",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    } ],
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "C0",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "contato_repetitivo" ]
+      }, {
+        "champion" : "C1",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ ]
+      }, {
+        "champion" : "C2",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "cutucada" ]
+      }, {
+        "champion" : "C3",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "cutucada" ]
+      }, {
+        "champion" : "C4",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "explosao", "físico" ]
+      } ],
+      "laneOpponent" : 3,
+      "style" : "agressivo",
+      "lane" : "Meio",
+      "goldDiff" : -1.0,
+      "minute" : 20.0
+    },
+    "taken" : "K0",
+    "reduced" : [ "K0" ]
+  }, {
+    "block" : [ {
+      "cond" : {
+        "type" : "adversario_perfil",
+        "value" : "físico,iniciador",
+        "count" : null,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K0",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : {
+        "type" : "adversario_perfil",
+        "value" : "explosao,mágico",
+        "count" : null,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K1",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : {
+        "type" : "adversario_mecanica",
+        "value" : "projeteis",
+        "count" : null,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K2",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : {
+        "type" : "inimigos_perfil",
+        "value" : "cutucada",
+        "count" : 2,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K3",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    } ],
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "C0",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "físico" ]
+      }, {
+        "champion" : "C1",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "contato_repetitivo", "iniciador", "físico" ]
+      }, {
+        "champion" : "C2",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "explosao" ]
+      }, {
+        "champion" : "C3",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "explosao", "sustento" ]
+      }, {
+        "champion" : "C4",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "sustento" ]
+      } ],
+      "laneOpponent" : 0,
+      "style" : "agressivo",
+      "lane" : "Meio",
+      "goldDiff" : -1.0,
+      "minute" : 9.0
+    },
+    "taken" : "K0",
+    "reduced" : [ "K0" ]
+  }, {
+    "block" : [ {
+      "cond" : {
+        "type" : "rota",
+        "value" : "Meio",
+        "count" : null,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K0",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    }, {
+      "cond" : {
+        "type" : "estilo",
+        "value" : "agressivo",
+        "count" : null,
+        "op" : ">=",
+        "number" : null,
+        "itemId" : null
+      },
+      "runePage" : {
+        "primary" : null,
+        "secondary" : null,
+        "keystone" : "K1",
+        "primaryRunes" : [ ],
+        "secondaryRune" : null,
+        "options" : { },
+        "optionSteps" : { },
+        "conditional" : { },
+        "rates" : { },
+        "gold" : { }
+      },
+      "spells" : [ "Flash" ],
+      "note" : null
+    } ],
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "C0",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "explosao", "sustento", "físico" ]
+      }, {
+        "champion" : "C1",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "cutucada", "iniciador" ]
+      }, {
+        "champion" : "C2",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "contato_repetitivo", "cutucada", "explosao", "físico", "mágico" ]
+      }, {
+        "champion" : "C3",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "fisico",
+        "items" : [ ],
+        "mechanics" : [ "projeteis" ],
+        "profile" : [ "cutucada", "iniciador" ]
+      }, {
+        "champion" : "C4",
+        "championClass" : null,
+        "archetype" : null,
+        "subclasses" : [ ],
+        "damage" : "magico",
+        "items" : [ ],
+        "mechanics" : [ "cura" ],
+        "profile" : [ "contato_repetitivo", "iniciador", "físico", "mágico" ]
+      } ],
+      "laneOpponent" : 3,
+      "style" : "padrao",
+      "lane" : "Barão",
+      "goldDiff" : -1.0,
+      "minute" : 21.0
+    },
+    "taken" : null,
+    "reduced" : [ ]
+  } ]
+}

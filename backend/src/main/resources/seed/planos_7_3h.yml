@@ -48,6 +48,14 @@ postura:
   entrar_janela: agressivo
   troca_longa: padrao
   segurar: farmar
+# Rodada 28, parte 6 (EST): como cada plano joga a fase de rotas na partida simulada (estilos_rota do macro_<patch>.yml),
+# quando a vaga não diz o seu estilo e a guia (ou a build) dá a página.
+estilo_rota:
+  trocar_recuar: trocas_curtas
+  cutucar_janela: trocas_curtas
+  entrar_janela: pressao
+  troca_longa: trocas_longas
+  segurar: recuado
 # A página que um plano pede, quando o estilo não traz uma: a fundamental com essa janela (runas_<patch>.yml).
 pagina_por_janela:
   troca: troca

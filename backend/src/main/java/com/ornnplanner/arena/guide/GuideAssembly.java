@@ -65,7 +65,20 @@ public final class GuideAssembly {
             for (String m : ctx.laneOpponent.mechanics) {
                 add(out, "adversario_mecanica", m, null);
             }
+            // Rodada 28, part 6: the lane opponent's threat profile (labels and damage type), when the context reads it
+            for (String p : Guide.profileOf(ctx.laneOpponent, ctx)) {
+                add(out, "adversario_perfil", p, null);
+            }
         }
+        Map<String, Integer> prof = new LinkedHashMap<>();
+        for (Guide.Enemy e : ctx.enemies) {
+            new java.util.LinkedHashSet<>(Guide.profileOf(e, ctx)).forEach(p -> prof.merge(p, 1, Integer::sum));
+        }
+        prof.forEach((p, n) -> {
+            for (int k = 1; k <= Math.min(n, 3); k++) {
+                add(out, "inimigos_perfil", p, k);
+            }
+        });
         Map<String, Integer> mech = new LinkedHashMap<>();
         Map<String, Integer> dmg = new LinkedHashMap<>();
         for (Guide.Enemy e : ctx.enemies) {

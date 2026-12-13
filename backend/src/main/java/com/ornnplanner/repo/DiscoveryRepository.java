@@ -246,6 +246,8 @@ public class DiscoveryRepository {
         public String updatedAt;
         /** Goes to the public version's export (Rodada 11). */
         public boolean publico;
+        /** Rodada 28, part 6: the pre-match block as JSON (null = none). */
+        public String prePartida;
     }
 
     public List<GuideRow> guides(String unitCode) {
@@ -260,6 +262,7 @@ public class DiscoveryRepository {
             g.createdAt = rs.getString("created_at");
             g.updatedAt = rs.getString("updated_at");
             g.publico = rs.getInt("publico") == 1;
+            g.prePartida = rs.getString("pre_partida");
             return g;
         }, args);
     }
@@ -271,13 +274,13 @@ public class DiscoveryRepository {
     public GuideRow saveGuide(GuideRow g) {
         String now = Instant.now().toString();
         g.updatedAt = now;
-        if (g.id != null && jdbc.update("UPDATE build_guide SET unit_code = ?, name = ?, tree = ?, updated_at = ?, publico = ? WHERE id = ?",
-                g.unitCode, g.name, g.tree, now, g.publico ? 1 : 0, g.id) > 0) {
+        if (g.id != null && jdbc.update("UPDATE build_guide SET unit_code = ?, name = ?, tree = ?, updated_at = ?, publico = ?, pre_partida = ? WHERE id = ?",
+                g.unitCode, g.name, g.tree, now, g.publico ? 1 : 0, g.prePartida, g.id) > 0) {
             return g;
         }
         KeyHolder kh = new GeneratedKeyHolder();
         jdbc.update(con -> {
-            PreparedStatement ps = con.prepareStatement("INSERT INTO build_guide (unit_code, name, tree, created_at, updated_at, publico) VALUES (?,?,?,?,?,?)",
+            PreparedStatement ps = con.prepareStatement("INSERT INTO build_guide (unit_code, name, tree, created_at, updated_at, publico, pre_partida) VALUES (?,?,?,?,?,?,?)",
                     Statement.RETURN_GENERATED_KEYS);
             ps.setString(1, g.unitCode);
             ps.setString(2, g.name);
@@ -285,6 +288,7 @@ public class DiscoveryRepository {
             ps.setString(4, now);
             ps.setString(5, now);
             ps.setInt(6, g.publico ? 1 : 0);
+            ps.setString(7, g.prePartida);
             return ps;
         }, kh);
         g.id = kh.getKey().longValue();

@@ -29,7 +29,7 @@ import java.util.Map;
  * branches, and suggesting one from the calculator's tree of both sides or from a discovery.
  */
 @Service
-public class GuideService {
+public class GuideService implements com.ornnplanner.arena.ArenaService.GuideReader {
 
     private static final ObjectMapper JSON = new ObjectMapper().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
@@ -42,6 +42,9 @@ public class GuideService {
         public String updatedAt;
         /** Goes to the public version's export (Rodada 11). */
         public boolean publico;
+        /** Rodada 28, part 6: the pre-match block (runes and spells per condition; empty = the build's own). */
+        @com.fasterxml.jackson.annotation.JsonProperty("pre_partida")
+        public List<Guide.PreMatch> prePartida = new ArrayList<>();
     }
 
     /** A match to read a guide against: builds (saved) of the enemies, the lane opponent among them, gold and minute. */
@@ -63,6 +66,9 @@ public class GuideService {
         public List<Long> order = new ArrayList<>();
         public BuildRepository.RunePage runePage;
         public Guide.Context context;
+        /** Rodada 28, part 6: the pre-match line taken (null = none) and its spells (null = the build's). */
+        public Guide.PreMatch preMatch;
+        public List<String> spells;
     }
 
     /** A guide's evaluation: each path's score and weight, and the weighted mean. */
@@ -88,11 +94,20 @@ public class GuideService {
     private final DiscoveryService discovery;
     private final EffectTestService effect;
     private final com.ornnplanner.arena.fight.ChampionProfiles profiles;
+    /** Rodada 28, part 6: who reads a champion's threat profile (local only: absent in the public version). */
+    private final org.springframework.beans.factory.ObjectProvider<com.ornnplanner.arena.style.ResponseService> responses;
+    private final Map<String, List<String>> profileCache = new java.util.concurrent.ConcurrentHashMap<>();
+    private final org.springframework.beans.factory.ObjectProvider<com.ornnplanner.arena.style.StyleService> styles;
+    private volatile long profileCacheAt;
 
     public GuideService(DiscoveryRepository repo, BuildRepository builds, PlannerService planner, BuildScore scorer,
                         BuildArchetypes archetypes, CalculatorService calc, DiscoveryService discovery, EffectTestService effect,
-                        com.ornnplanner.arena.fight.ChampionProfiles profiles) {
+                        com.ornnplanner.arena.fight.ChampionProfiles profiles,
+                        org.springframework.beans.factory.ObjectProvider<com.ornnplanner.arena.style.ResponseService> responses,
+                        org.springframework.beans.factory.ObjectProvider<com.ornnplanner.arena.style.StyleService> styles) {
         this.profiles = profiles;
+        this.responses = responses;
+        this.styles = styles;
         this.repo = repo;
         this.builds = builds;
         this.planner = planner;
@@ -130,6 +145,7 @@ public class GuideService {
         // Rodada 22: the reconnection is detected on save (the branches' common end goes after the condition)
         g.tree = write(Guide.normalize(v.nodes));
         g.publico = v.publico;
+        g.prePartida = v.prePartida == null || v.prePartida.isEmpty() ? null : write(v.prePartida);
         return view(repo.saveGuide(g));
     }
 
@@ -148,6 +164,13 @@ public class GuideService {
             v.nodes = JSON.readValue(g.tree, new TypeReference<List<Guide.Node>>() { });
         } catch (Exception e) {
             v.nodes = new ArrayList<>();
+        }
+        if (g.prePartida != null && !g.prePartida.isBlank()) {
+            try {
+                v.prePartida = JSON.readValue(g.prePartida, new TypeReference<List<Guide.PreMatch>>() { });
+            } catch (Exception e) {
+                v.prePartida = new ArrayList<>();
+            }
         }
         return v;
     }
@@ -246,7 +269,26 @@ public class GuideService {
         ctx.minute = m.minute == null ? 0 : m.minute;
         ctx.style = m.style;
         ctx.lane = m.lane;
+        ctx.profiles = profileReader();
         return ctx;
+    }
+
+    /**
+     * Rodada 28, part 6: the reader of a champion's threat profile in the lane (the recipe's keys: labels and damage
+     * type), kept ten minutes (a profile batch changes it); null in the public version.
+     */
+    public java.util.function.Function<String, List<String>> profileReader() {
+        com.ornnplanner.arena.style.ResponseService rs = responses.getIfAvailable();
+        if (rs == null) {
+            return null;
+        }
+        return champion -> {
+            if (System.currentTimeMillis() - profileCacheAt > 600_000) {
+                profileCache.clear();
+                profileCacheAt = System.currentTimeMillis();
+            }
+            return profileCache.computeIfAbsent(champion, c -> List.copyOf(rs.profileOf(c)));
+        };
     }
 
     /**
@@ -262,6 +304,20 @@ public class GuideService {
     public Reading resolve(View g, BuildRepository.Build base, Guide.Context ctx) {
         Reading r = new Reading();
         r.context = ctx;
+        if (ctx.profiles == null) {
+            ctx.profiles = profileReader();
+        }
+        // Rodada 28, part 6: the pre-match line first (a "runas" decision of the tree, when the path has one, comes after)
+        Guide.PreMatch pm = Guide.preMatch(g.prePartida, ctx);
+        if (pm != null) {
+            r.preMatch = pm;
+            if (pm.runePage != null) {
+                r.runePage = pm.runePage;
+            }
+            if (pm.spells != null && !pm.spells.isEmpty()) {
+                r.spells = new ArrayList<>(pm.spells);
+            }
+        }
         double start = ctx.minute;
         for (int guard = 0; guard < 20; guard++) {
             BuildRepository.Build b = withOrder(base, r.order);
@@ -346,6 +402,7 @@ public class GuideService {
         ctx.style = d.estilo;
         ctx.minute = d.minuto;
         ctx.goldDiff = d.ouro;
+        ctx.profiles = profileReader();
         return ctx;
     }
 
@@ -356,7 +413,9 @@ public class GuideService {
         v.unitCode = g.unitCode;
         v.name = g.name;
         v.publico = g.publico;
-        v.nodes = Guide.reduce(g.nodes, context(d), Guide.DRAFT);
+        Guide.Context ctx = context(d);
+        v.nodes = Guide.reduce(g.nodes, ctx, Guide.DRAFT);
+        v.prePartida = Guide.reducePre(g.prePartida, ctx, Guide.DRAFT);
         return v;
     }
 
@@ -408,6 +467,46 @@ public class GuideService {
         return withOrder(base, order);
     }
 
+    /**
+     * Rodada 28, part 6: a guide read for an Arena slot (Lab, 1 x 1, 5 x 5): against the other side's champions, the
+     * lane opponent among them; its order (the base's when the guide buys nothing), page and spells, and the plan of the
+     * page (the champion's likeliest style with that keystone; null in the public version or with no such style).
+     */
+    @Override
+    public com.ornnplanner.arena.ArenaService.GuideRead read(long guideId, BuildRepository.Build base, String champion,
+                                                             List<String> enemies, String laneOpponent) {
+        View g = get(guideId);
+        DraftContext d = new DraftContext();
+        d.inimigos = new ArrayList<>(enemies);
+        d.adversario = laneOpponent;
+        Guide.Context ctx = context(d);
+        Reading r = resolve(g, base, ctx);
+        com.ornnplanner.arena.ArenaService.GuideRead out = new com.ornnplanner.arena.ArenaService.GuideRead();
+        if (r.order.isEmpty()) {
+            out.build = JSON.convertValue(base, BuildRepository.Build.class);
+            out.build.id = null;
+        } else {
+            out.build = withOrder(base, r.order);
+        }
+        out.build.name = base.name + " (guia " + g.name + ")";
+        if (r.runePage != null) {
+            out.build.runePage = r.runePage;
+        }
+        if (r.spells != null) {
+            out.build.spells = new ArrayList<>(r.spells);
+        }
+        out.when = Guide.trace(g.nodes, ctx);
+        if (r.preMatch != null && r.preMatch.cond != null) {
+            out.when.add(0, "pré-partida: " + Guide.describe(r.preMatch.cond));
+        }
+        com.ornnplanner.arena.style.StyleService st = styles.getIfAvailable();
+        if (st != null && out.build.runePage != null) {
+            com.ornnplanner.arena.style.StyleService.Style s = st.withKeystone(champion, out.build.runePage.keystone, null);
+            out.plan = s == null ? null : s.plan;
+        }
+        return out;
+    }
+
     /** The base build with this order (and nothing else changed). */
     BuildRepository.Build withOrder(BuildRepository.Build base, List<Long> order) {
         BuildRepository.Build b = JSON.convertValue(base, BuildRepository.Build.class);
@@ -440,7 +539,25 @@ public class GuideService {
         Evaluation ev = new Evaluation();
         double sum = 0;
         double w = 0;
+        // Rodada 28, part 6: the pre-match lines split each path as a condition does (a line with no frequency known:
+        // half the rest; one without a condition takes all that is left; what no line takes keeps the build's page)
+        List<Object[]> lines = new ArrayList<>();
+        double rest = 1;
+        for (Guide.PreMatch pm : g.prePartida == null ? List.<Guide.PreMatch>of() : g.prePartida) {
+            double f = pm.cond == null ? 1 : 0.5;
+            lines.add(new Object[] {pm, rest * f});
+            rest *= 1 - f;
+            if (pm.cond == null) {
+                break;
+            }
+        }
+        if (rest > 1e-12) {
+            lines.add(new Object[] {null, rest});
+        }
         for (Guide.Path p : Guide.paths(g.nodes)) {
+          for (Object[] line : lines) {
+            Guide.PreMatch pm = (Guide.PreMatch) line[0];
+            double lw = (Double) line[1];
             List<Long> order = new ArrayList<>();
             BuildRepository.RunePage page = null;
             for (Guide.Node n : p.decisions) {
@@ -455,18 +572,29 @@ public class GuideService {
                 }
             }
             BuildRepository.Build b = withOrder(base, order);
+            if (pm != null && pm.runePage != null) {
+                b.runePage = pm.runePage;
+            }
+            if (pm != null && pm.spells != null && !pm.spells.isEmpty()) {
+                b.spells = new ArrayList<>(pm.spells);
+            }
             if (page != null) {
                 b.runePage = page;
             }
             double s = order.isEmpty() ? 0 : scorer.robust(b, null).total;
+            List<String> choices = new ArrayList<>(p.choices);
+            if (pm != null) {
+                choices.add("pré-partida: " + (pm.cond == null ? "sempre" : Guide.describe(pm.cond)));
+            }
             Map<String, Object> row = new LinkedHashMap<>();
-            row.put("choices", p.choices);
+            row.put("choices", choices);
             row.put("order", order);
-            row.put("weight", p.weight);
+            row.put("weight", p.weight * lw);
             row.put("score", s);
             ev.paths.add(row);
-            sum += p.weight * s;
-            w += p.weight;
+            sum += p.weight * lw * s;
+            w += p.weight * lw;
+          }
         }
         ev.score = w > 0 ? sum / w : 0;
         return ev;

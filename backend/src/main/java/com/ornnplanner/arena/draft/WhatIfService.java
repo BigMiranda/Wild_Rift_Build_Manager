@@ -229,6 +229,16 @@ public class WhatIfService {
             if (built != null && built.runePage != null) {
                 q.page = built.runePage;
             }
+            // Rodada 28, part 6: the pre-match block read against the real opponents (their threat profiles too)
+            com.ornnplanner.arena.guide.Guide.PreMatch pm = reduced.prePartida.isEmpty() ? null : reduced.prePartida.get(0);
+            if (pm != null && pm.cond == null) {
+                if (pm.runePage != null) {
+                    q.page = pm.runePage;
+                }
+                if (pm.spells != null && !pm.spells.isEmpty()) {
+                    q.spells = new ArrayList<>(pm.spells);
+                }
+            }
             d.fonte = "guia " + g.name;
             // the branch read: the reduced guide has no conditions left, so its order is found among the whole guide's
             // paths, whose "quando" says which conditions held (empty = the core)

@@ -98,6 +98,34 @@ public class StyleService {
         return out;
     }
 
+    /**
+     * Rodada 28, part 6: the champion's likeliest style with a keystone (a guide's or a build's page), in the lane when
+     * one is given; null when no style has it.
+     */
+    public Style withKeystone(String champion, String keystone, String lane) {
+        if (keystone == null) {
+            return null;
+        }
+        Style any = null;
+        for (Style s : candidates(champion)) {
+            if (keystone.equals(s.keystone)) {
+                if (lane == null || lane.equals(s.lane)) {
+                    return s;
+                }
+                if (any == null) {
+                    any = s;
+                }
+            }
+        }
+        return any;
+    }
+
+    /** Rodada 28, part 6: the match's lane style a plan plays (planos_<patch>.yml › estilo_rota), or null. */
+    public String laneStyleOf(String plan) {
+        Object v = GamePlan.map(plans.seed().get("estilo_rota")).get(plan);
+        return v == null ? null : String.valueOf(v);
+    }
+
     /** A style by its key (a candidate or the user's), or null. */
     public Style find(String champion, String key) {
         for (Style s : styles(champion)) {

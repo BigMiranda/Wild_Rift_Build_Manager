@@ -68,6 +68,8 @@ public class GuideAssemblyService {
         public List<String> candidates = new ArrayList<>();
         public double coreNote;
         public double guideNote;
+        /** Rodada 28, part 6: the pre-match lines from the recipe (pages and spells against a profile), with their reason. */
+        public List<Guide.PreMatch> preMatch = new ArrayList<>();
         public List<String> notes = new ArrayList<>();
         public String error;
         public volatile boolean stop;
@@ -80,6 +82,9 @@ public class GuideAssemblyService {
     private final DiscoveryService discovery;
     private final CalculatorService calc;
     private final BuildRepository builds;
+    /** Rodada 28, part 6: the recipe of responses and the styles (local only, like this service's screens). */
+    private final org.springframework.beans.factory.ObjectProvider<com.ornnplanner.arena.style.ResponseService> responses;
+    private final org.springframework.beans.factory.ObjectProvider<com.ornnplanner.arena.style.StyleService> styles;
     private final Map<Long, Job> jobs = new ConcurrentHashMap<>();
     private final AtomicLong ids = new AtomicLong();
     private final ExecutorService runner = Executors.newSingleThreadExecutor(r -> {
@@ -89,7 +94,11 @@ public class GuideAssemblyService {
     });
 
     public GuideAssemblyService(RealCaseService cases, @Lazy GuideService guides, PlannerService planner, DiscoveryRepository discoveries,
-                                @Lazy DiscoveryService discovery, @Lazy CalculatorService calc, BuildRepository builds) {
+                                @Lazy DiscoveryService discovery, @Lazy CalculatorService calc, BuildRepository builds,
+                                org.springframework.beans.factory.ObjectProvider<com.ornnplanner.arena.style.ResponseService> responses,
+                                org.springframework.beans.factory.ObjectProvider<com.ornnplanner.arena.style.StyleService> styles) {
+        this.responses = responses;
+        this.styles = styles;
         this.cases = cases;
         this.guides = guides;
         this.planner = planner;
@@ -136,8 +145,13 @@ public class GuideAssemblyService {
         if (cands.isEmpty()) {
             throw new IllegalArgumentException("Sem candidatas: rode a Descoberta (ou a calculadora) deste campeão antes.");
         }
-        cands.forEach(c -> j.candidates.add(c.label));
         String champion = guides == null ? null : cases.purposes().championOf(base.unitCode);
+        Recipe recipe = recipe(champion, base);
+        int added = recipe.addItemCandidates(cands, base);
+        if (added > 0) {
+            j.notes.add("Receita da Rodada 28: " + added + " resposta(s) de item do grupo " + recipe.group + " entram como candidatas.");
+        }
+        cands.forEach(c -> j.candidates.add(c.label));
         String lane = r.rota != null ? r.rota : r.draft != null && r.draft.rota != null ? r.draft.rota : cases.laneOf(champion);
         RealCaseModel.Budget budget = cases.budget(r.orcamento);
         Map<String, Map<String, Double>> presence = null;
@@ -180,17 +194,21 @@ public class GuideAssemblyService {
                     scored.get(at).scores[c] = cell.score;
                 }
             }
-            publish(r, base, cands, scored, j);
+            publish(r, base, cands, scored, j, recipe);
         }
     }
 
     /** The guide so far, reduced to the draft when there is one. */
-    private void publish(Request r, BuildRepository.Build base, List<GuideAssembly.Candidate> cands, List<GuideAssembly.CaseScores> scored, Job j) {
+    private void publish(Request r, BuildRepository.Build base, List<GuideAssembly.Candidate> cands, List<GuideAssembly.CaseScores> scored, Job j,
+                         Recipe recipe) {
         GuideAssembly.Result res = GuideAssembly.assemble(cands, scored, 3, 0.1, 4);
         GuideService.View v = new GuideService.View();
         v.unitCode = base.unitCode;
         v.name = r.nome != null ? r.nome : "Montada pelos casos reais";
         v.nodes = res.nodes;
+        // Rodada 28, part 6: the pages and spells of the recipe as the pre-match block, where the profile splits the cases
+        v.prePartida = recipe.preMatch(base, scored, 0.1, Math.max(0, 4 - res.branches.size()));
+        j.preMatch = v.prePartida;
         if (r.draft != null) {
             v = guides.reduce(v, r.draft);
         }
@@ -198,6 +216,130 @@ public class GuideAssemblyService {
         j.branches = res.branches;
         j.coreNote = res.coreNote;
         j.guideNote = res.guideNote;
+    }
+
+    // ------------------------------------------------------------------ Rodada 28, part 6: the recipe in the assembly
+
+    /** The recipe lines that enter for the champion's group (its style by the base page), and how to apply them. */
+    final class Recipe {
+        String group;
+        String champion;
+        com.ornnplanner.arena.style.StyleService.Style style;
+        List<com.ornnplanner.arena.style.ResponseModel.Entry> lines = new ArrayList<>();
+        List<com.ornnplanner.arena.style.ResponseService.Candidate> candidates = new ArrayList<>();
+
+        com.ornnplanner.arena.style.ResponseService.Candidate candidate(String key) {
+            return candidates.stream().filter(c -> c.key.equals(key)).findFirst().orElse(null);
+        }
+
+        /** The item responses (boots, items) as candidates: the core's order with the response's item in; at most 3. */
+        int addItemCandidates(List<GuideAssembly.Candidate> cands, BuildRepository.Build base) {
+            com.ornnplanner.arena.style.ResponseService rs = responses.getIfAvailable();
+            if (rs == null || cands.isEmpty() || lines.isEmpty()) {
+                return 0;
+            }
+            Set<String> seen = new LinkedHashSet<>();
+            cands.forEach(c -> seen.add(c.order.toString()));
+            int n = 0;
+            for (com.ornnplanner.arena.style.ResponseModel.Entry e : lines) {
+                com.ornnplanner.arena.style.ResponseService.Candidate x = candidate(e.response);
+                if (x == null || !("bota".equals(x.kind) || "item".equals(x.kind)) || n >= 3) {
+                    continue;
+                }
+                com.ornnplanner.arena.ArenaModel.Slot slot = new com.ornnplanner.arena.ArenaModel.Slot();
+                slot.build = JSON.convertValue(base, BuildRepository.Build.class);
+                slot.holdItems = new ArrayList<>(cands.get(0).order);
+                if (rs.apply(x, slot) == null || !seen.add(slot.holdItems.toString())) {
+                    continue;
+                }
+                GuideAssembly.Candidate c = new GuideAssembly.Candidate();
+                c.label = "resposta " + e.responseName + " (contra " + e.profile.replace('_', ' ') + ")";
+                c.order = new ArrayList<>(slot.holdItems);
+                c.boots = cands.get(0).boots;
+                cands.add(c);
+                n++;
+            }
+            return n;
+        }
+
+        /**
+         * The page and spell responses as pre-match lines: "adversario_perfil = the line's profile" where it covers
+         * between {@code minSupport} and 1 - minSupport of the cases' weight, the biggest Δ first, one per profile, at
+         * most {@code room}. The recipe measured them (Δ over its threshold, 3 points): the reason goes in the note.
+         */
+        List<Guide.PreMatch> preMatch(BuildRepository.Build base, List<GuideAssembly.CaseScores> cases, double minSupport, int room) {
+            List<Guide.PreMatch> out = new ArrayList<>();
+            com.ornnplanner.arena.style.ResponseService rs = responses.getIfAvailable();
+            if (rs == null || room <= 0) {
+                return out;
+            }
+            double total = cases.stream().mapToDouble(c -> c.weight).sum();
+            Set<String> profiles = new LinkedHashSet<>();
+            List<com.ornnplanner.arena.style.ResponseModel.Entry> sorted = new ArrayList<>(lines);
+            sorted.sort((a, b) -> Double.compare(b.mean, a.mean));
+            for (com.ornnplanner.arena.style.ResponseModel.Entry e : sorted) {
+                com.ornnplanner.arena.style.ResponseService.Candidate x = candidate(e.response);
+                if (x == null || "bota".equals(x.kind) || "item".equals(x.kind) || profiles.contains(e.profile) || out.size() >= room) {
+                    continue;
+                }
+                Guide.Condition c = new Guide.Condition();
+                c.type = "adversario_perfil";
+                c.value = e.profile;
+                double w = 0;
+                for (GuideAssembly.CaseScores k : cases) {
+                    if (Guide.holds(c, k.ctx)) {
+                        w += k.weight;
+                    }
+                }
+                double support = total <= 0 ? 0 : w / total;
+                if (support < minSupport || support > 1 - minSupport) {
+                    continue;
+                }
+                com.ornnplanner.arena.ArenaModel.Slot slot = new com.ornnplanner.arena.ArenaModel.Slot();
+                slot.build = JSON.convertValue(base, BuildRepository.Build.class);
+                if (slot.build.runePage == null) {
+                    slot.build.runePage = new BuildRepository.RunePage();
+                }
+                rs.apply(x, slot);
+                Guide.PreMatch p = new Guide.PreMatch();
+                p.cond = c;
+                p.runePage = slot.build.runePage;
+                p.spells = slot.build.spells == null ? null : new ArrayList<>(slot.build.spells);
+                p.note = String.format(java.util.Locale.ROOT, "receita: %s %+.1f pontos (%.1f a %.1f; %d pares), %.0f%% dos casos",
+                        e.responseName, e.mean, e.low, e.high, e.pairs, 100 * support).replace('.', ',');
+                out.add(p);
+                profiles.add(e.profile);
+            }
+            return out;
+        }
+    }
+
+    /** The recipe of the champion's group (empty in the public version, without styles or a written recipe). */
+    Recipe recipe(String champion, BuildRepository.Build base) {
+        Recipe out = new Recipe();
+        out.champion = champion;
+        com.ornnplanner.arena.style.ResponseService rs = responses.getIfAvailable();
+        com.ornnplanner.arena.style.StyleService st = styles.getIfAvailable();
+        if (rs == null || st == null || champion == null) {
+            return out;
+        }
+        com.ornnplanner.arena.style.StyleService.Style s = st.withKeystone(champion, base.runePage == null ? null : base.runePage.keystone, null);
+        if (s == null) {
+            List<com.ornnplanner.arena.style.StyleService.Style> all = st.candidates(champion);
+            s = all.isEmpty() ? null : all.get(0);
+        }
+        if (s == null) {
+            return out;
+        }
+        out.style = s;
+        out.group = rs.groupOf(champion, s);
+        for (com.ornnplanner.arena.style.ResponseModel.Entry e : rs.written()) {
+            if ("entra".equals(e.verdict) && out.group.equals(e.group)) {
+                out.lines.add(e);
+            }
+        }
+        out.candidates = rs.candidates(champion, s);
+        return out;
     }
 
     /** The presence of a draft: the lane opponent alone in the lane, the drafted enemies and allies in every other lane. */

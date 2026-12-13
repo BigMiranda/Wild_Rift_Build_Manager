@@ -76,6 +76,16 @@ export default function GuideAssemblyPanel({ request, itemName, onUse, label }) 
           ))}
         </ul>
       )}
+      {job?.preMatch?.length > 0 && (
+        <>
+          <strong className="small">{t('guide.pre.title')}</strong>
+          <ul className="small">
+            {job.preMatch.map((p, i) => (
+              <li key={i}>{p.cond ? `${t('guide.cond.adversario_perfil')} ${String(p.cond.value).replace(/_/g, ' ')}` : t('guide.pre.always')}: <b>{p.runePage?.keystone ?? '—'}</b> · {(p.spells ?? []).join(' + ')} <span className="muted">{p.note}</span></li>
+            ))}
+          </ul>
+        </>
+      )}
       {job?.notes?.length > 0 && <ul className="small muted">{job.notes.map((n, i) => <li key={i}>{n}</li>)}</ul>}
     </div>
   );

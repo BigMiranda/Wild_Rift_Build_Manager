@@ -46,7 +46,9 @@ public final class Guide {
      * inimigos_mecanica (value: a mechanic the enemies have, from the counter-mechanics seed and the profile: cura,
      * escudos, linha_sem_fuga, saltos_curtos, projeteis, dano_pct_vida, dano_verdadeiro, item_feridas, item_corta_escudo,
      * linha_de_frente, split...; count), estilo (value: the requested play style), rota (value: my lane),
-     * adversario_mecanica (value: a mechanic of the lane opponent).
+     * adversario_mecanica (value: a mechanic of the lane opponent); Rodada 28, part 6: adversario_perfil (value: threat
+     * profile keys separated by commas, any of them: the lane opponent's lane profile, its labels and damage type) and
+     * inimigos_perfil (the same; count: enemies with one of them).
      */
     public static class Condition {
         public String type;
@@ -69,6 +71,11 @@ public final class Guide {
         public List<Long> items = new ArrayList<>();
         /** Rodada 22: its mechanics (vulnerabilities and punishments of the counter-mechanics, linha_de_frente, split). */
         public List<String> mechanics = new ArrayList<>();
+        /**
+         * Rodada 28, part 6: its threat profile in the lane (the labels' keys and the damage type's), as the recipe reads
+         * it. Null = not read yet: {@link #profileOf} asks the context's reader the first time a condition needs it.
+         */
+        public List<String> profile;
     }
 
     /** What a guide is read against. */
@@ -81,6 +88,31 @@ public final class Guide {
         /** Rodada 22: the requested play style and my lane (null = not known: those conditions read false). */
         public String style;
         public String lane;
+        /** Rodada 28, part 6: who reads an enemy's threat profile (null = unknown: the profile conditions read false). */
+        @com.fasterxml.jackson.annotation.JsonIgnore
+        public transient java.util.function.Function<String, List<String>> profiles;
+    }
+
+    /** An enemy's threat profile, read once through the context's reader (empty when there is none). */
+    public static List<String> profileOf(Enemy e, Context ctx) {
+        if (e == null) {
+            return List.of();
+        }
+        if (e.profile == null) {
+            List<String> p = null;
+            if (ctx != null && ctx.profiles != null && e.champion != null) {
+                try {
+                    p = ctx.profiles.apply(e.champion);
+                } catch (RuntimeException ex) {
+                    p = null;   // a champion without fights: no profile
+                }
+            }
+            if (p == null) {
+                return List.of();   // not kept: another context may have a reader
+            }
+            e.profile = new ArrayList<>(p);
+        }
+        return e.profile;
     }
 
     /** Whether a condition holds in a context. */
@@ -114,6 +146,10 @@ public final class Guide {
                 return ctx.enemies.stream().filter(e -> anyOf(e.mechanics, c.value)).count() >= need;
             case "adversario_mecanica":
                 return ctx.laneOpponent != null && anyOf(ctx.laneOpponent.mechanics, c.value);
+            case "adversario_perfil":
+                return ctx.laneOpponent != null && anyOf(profileOf(ctx.laneOpponent, ctx), c.value);
+            case "inimigos_perfil":
+                return ctx.enemies.stream().filter(e -> anyOf(profileOf(e, ctx), c.value)).count() >= need;
             case "estilo":
                 return eq(ctx.style, c.value);
             case "rota":
@@ -138,6 +174,23 @@ public final class Guide {
 
     private static boolean eq(String a, String b) {
         return a != null && b != null && a.trim().toLowerCase(Locale.ROOT).equals(b.trim().toLowerCase(Locale.ROOT));
+    }
+
+    /** Rodada 28, part 6: the conditions a context meets on its way through the guide, in words ("X: sim" / "X: não"). */
+    public static List<String> trace(List<Node> nodes, Context ctx) {
+        List<String> out = new ArrayList<>();
+        traceInto(nodes, ctx, out);
+        return out;
+    }
+
+    private static void traceInto(List<Node> nodes, Context ctx, List<String> out) {
+        for (Node n : nodes == null ? List.<Node>of() : nodes) {
+            if ("condicao".equals(n.kind)) {
+                boolean yes = holds(n.cond, ctx);
+                out.add(describe(n.cond) + (yes ? ": sim" : ": não"));
+                traceInto(yes ? n.then : n.otherwise, ctx, out);
+            }
+        }
     }
 
     /** The decisions a context takes through the guide, in order. */
@@ -238,6 +291,10 @@ public final class Guide {
                 return n + "inimigos com " + String.join(" ou ", c.value == null ? new String[0] : c.value.split(","));
             case "adversario_mecanica":
                 return "adversário de rota com " + String.join(" ou ", c.value == null ? new String[0] : c.value.split(","));
+            case "adversario_perfil":
+                return "adversário de rota com perfil " + profileWords(c.value);
+            case "inimigos_perfil":
+                return n + "inimigos com perfil " + profileWords(c.value);
             case "estilo":
                 return "estilo " + c.value;
             case "rota":
@@ -245,6 +302,64 @@ public final class Guide {
             default:
                 return c.type;
         }
+    }
+
+    /** A profile list in words: the keys with spaces, "ou" between them (contato_repetitivo -> contato repetitivo). */
+    static String profileWords(String list) {
+        List<String> out = new ArrayList<>();
+        for (String k : list == null ? new String[0] : list.split(",")) {
+            out.add(k.trim().replace('_', ' '));
+        }
+        return String.join(" ou ", out);
+    }
+
+    // ------------------------------------------------------------------ Rodada 28, part 6: the pre-match block
+
+    /**
+     * One line of a guide's pre-match block: the page and spells to start with when its condition holds (null = always).
+     * The block is read in order and the first line that holds is the match's; a guide without it starts with the
+     * build's page and spells, as before.
+     */
+    public static class PreMatch {
+        public Condition cond;
+        public BuildRepository.RunePage runePage;
+        public List<String> spells;
+        public String note;
+    }
+
+    /** The pre-match line a context takes (the first that holds; null = none: the build's own). */
+    public static PreMatch preMatch(List<PreMatch> block, Context ctx) {
+        for (PreMatch p : block == null ? List.<PreMatch>of() : block) {
+            if (p != null && (p.cond == null || holds(p.cond, ctx))) {
+                return p;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * The pre-match block reduced to a match: lines whose condition is of a {@code known} type are decided (the first
+     * that holds ends the block; one that fails goes away); lines of other types stay, in order.
+     */
+    public static List<PreMatch> reducePre(List<PreMatch> block, Context ctx, java.util.Set<String> known) {
+        List<PreMatch> out = new ArrayList<>();
+        for (PreMatch p : block == null ? List.<PreMatch>of() : block) {
+            if (p == null) {
+                continue;
+            }
+            if (p.cond == null || known.contains(p.cond.type) && holds(p.cond, ctx)) {
+                PreMatch x = new PreMatch();
+                x.runePage = p.runePage;
+                x.spells = p.spells;
+                x.note = p.note == null && p.cond != null ? describe(p.cond) : p.note;
+                out.add(x);
+                break;
+            }
+            if (!known.contains(p.cond.type)) {
+                out.add(p);
+            }
+        }
+        return out;
     }
 
     // ------------------------------------------------------------------ Rodada 22: the guide as a branched build
@@ -292,7 +407,8 @@ public final class Guide {
      * branches of that match; the others (gold, minute, finished items) stay for the game.
      */
     public static final java.util.Set<String> DRAFT = java.util.Set.of("inimigos_classe", "inimigos_dano", "inimigos_subclasse",
-            "inimigos_mecanica", "adversario_rota", "adversario_subclasse", "adversario_mecanica", "rota", "estilo");
+            "inimigos_mecanica", "adversario_rota", "adversario_subclasse", "adversario_mecanica", "rota", "estilo",
+            "adversario_perfil", "inimigos_perfil");
 
     /**
      * Rodada 22, part 4: a guide reduced to the branches of a match: every condition of {@code known} types is decided by

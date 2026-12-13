@@ -19,7 +19,7 @@ import java.util.List;
 public class SchemaManager {
 
     private static final Logger log = LoggerFactory.getLogger(SchemaManager.class);
-    static final int VERSION = 46;
+    static final int VERSION = 47;
 
     private final JdbcTemplate jdbc;
     private final DataSource dataSource;
@@ -224,6 +224,11 @@ public class SchemaManager {
         // real matches, and each match's reading) are new tables, created by schema.sql.
         // v46 (Rodada 28): estilo_jogo (the user's hand-made game styles), perfil_luta (the fights behind the threat
         // profiles) and resposta_luta (the controlled experiments of the responses) are new tables, created by schema.sql.
+        if (version < 47 && tableExists("build_guide") && !columnExists("build_guide", "pre_partida")) {
+            // v47 (Rodada 28, part 6): a guide's optional pre-match block (runes and spells per condition), as JSON; the
+            // guides saved before have none and read as before
+            jdbc.execute("ALTER TABLE build_guide ADD COLUMN pre_partida TEXT");
+        }
         if (version < VERSION) {
             jdbc.execute("PRAGMA user_version = " + VERSION);
         }

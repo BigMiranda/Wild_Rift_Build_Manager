@@ -67,3 +67,70 @@ export function guideShape(nodes, describe = (c) => c?.type ?? '?') {
   }
   return { core, branches: [...seen.values()] };
 }
+
+// ---------------------------------------------------------------- Rodada 28, part 6: the pre-match block
+
+const low = (s) => (s == null ? null : String(s).trim().toLowerCase());
+const eq = (a, b) => a != null && b != null && low(a) === low(b);
+/** Whether one of a list's entries is in a list separated by commas (mirror of Guide.anyOf). */
+const anyOf = (list, csv) => !!list && csv != null && String(csv).split(',').some((w) => list.some((s) => eq(s, w)));
+
+/** The conditions the draft decides (mirror of Guide.DRAFT). */
+export const DRAFT = new Set(['inimigos_classe', 'inimigos_dano', 'inimigos_subclasse', 'inimigos_mecanica', 'adversario_rota',
+  'adversario_subclasse', 'adversario_mecanica', 'rota', 'estilo', 'adversario_perfil', 'inimigos_perfil']);
+
+/**
+ * Whether a condition holds in a context (mirror of Guide.holds). ctx: { enemies: [{ champion, championClass, archetype,
+ * subclasses, damage, items, mechanics, profile }], laneOpponent, goldDiff, minute, style, lane }; the enemies' profile
+ * is already read (the site has no server to ask).
+ */
+export function holds(c, ctx) {
+  if (!c || !c.type) return false;
+  const need = c.count == null ? 1 : c.count;
+  const enemies = ctx.enemies ?? [];
+  const lo = ctx.laneOpponent;
+  const count = (f) => enemies.filter(f).length >= need;
+  switch (c.type) {
+    case 'inimigos_arquetipo': return count((e) => eq(e.archetype, c.value));
+    case 'inimigos_classe': return count((e) => eq(e.championClass, c.value));
+    case 'inimigos_dano': return count((e) => eq(e.damage, c.value));
+    case 'adversario_rota': return !!lo && (eq(lo.champion, c.value) || eq(lo.championClass, c.value));
+    case 'ouro': return c.value === 'frente' ? (ctx.goldDiff ?? 0) > 0 : c.value === 'atras' && (ctx.goldDiff ?? 0) < 0;
+    case 'minuto': {
+      const m = c.number == null ? 0 : c.number;
+      return c.op === '<' ? (ctx.minute ?? 0) < m : (ctx.minute ?? 0) >= m;
+    }
+    case 'item_adversario': return c.itemId != null && enemies.some((e) => (e.items ?? []).includes(c.itemId));
+    case 'inimigos_subclasse': return count((e) => anyOf(e.subclasses, c.value));
+    case 'adversario_subclasse': return !!lo && anyOf(lo.subclasses, c.value);
+    case 'inimigos_mecanica': return count((e) => anyOf(e.mechanics, c.value));
+    case 'adversario_mecanica': return !!lo && anyOf(lo.mechanics, c.value);
+    case 'adversario_perfil': return !!lo && anyOf(lo.profile ?? [], c.value);
+    case 'inimigos_perfil': return count((e) => anyOf(e.profile ?? [], c.value));
+    case 'estilo': return eq(ctx.style, c.value);
+    case 'rota': return eq(ctx.lane, c.value);
+    default: return false;
+  }
+}
+
+/** The pre-match line a context takes: the first that holds, a line without a condition always (mirror of Guide.preMatch). */
+export function preMatch(block, ctx) {
+  for (const p of block ?? []) {
+    if (p && (!p.cond || holds(p.cond, ctx))) return p;
+  }
+  return null;
+}
+
+/** The block reduced to a match whose draft is known (mirror of Guide.reducePre); `describe` writes a condition. */
+export function reducePre(block, ctx, known = DRAFT, describe = (c) => c?.type ?? '?') {
+  const out = [];
+  for (const p of block ?? []) {
+    if (!p) continue;
+    if (!p.cond || (known.has(p.cond.type) && holds(p.cond, ctx))) {
+      out.push({ cond: null, runePage: p.runePage ?? null, spells: p.spells ?? null, note: p.note == null && p.cond ? describe(p.cond) : (p.note ?? null) });
+      break;
+    }
+    if (!known.has(p.cond.type)) out.push(p);
+  }
+  return out;
+}

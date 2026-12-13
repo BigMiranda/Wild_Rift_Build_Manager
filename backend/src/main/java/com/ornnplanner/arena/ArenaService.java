@@ -84,6 +84,27 @@ public class ArenaService {
         return plans;
     }
 
+    /** Rodada 28, part 6: a guide read for an Arena slot (set by Spring; null in a hand-made service). */
+    public interface GuideReader {
+        /** The build the guide gives against these enemies (champion names; lane opponent among them) and its plan. */
+        GuideRead read(long guideId, BuildRepository.Build base, String champion, List<String> enemies, String laneOpponent);
+    }
+
+    /** What a guide gives an Arena slot. */
+    public static class GuideRead {
+        public BuildRepository.Build build;
+        public String plan;
+        /** The branch read, in words (for the result's notes). */
+        public List<String> when = new ArrayList<>();
+    }
+
+    private GuideReader guideReader;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void setGuideReader(@org.springframework.context.annotation.Lazy GuideReader guideReader) {
+        this.guideReader = guideReader;
+    }
+
     public ArenaService(FighterBuilder combat, CombatCatalog catalog, BuildRepository builds, RuneCatalog runes,
                         JdbcTemplate jdbc, PolicyRepository policies, ComboRepository combos, AutoBrain auto,
                         com.ornnplanner.service.PlannerService planner,
@@ -277,6 +298,49 @@ public class ArenaService {
         copy.xpPerMin = ((need == null ? 0 : need) + 1) / minute;
         copy.matchEnd = minute;
         return copy;
+    }
+
+    /**
+     * Rodada 28, part 6: a slot's guide read against the scenario's other side: their champions, the lane opponent the
+     * one in the same place on its side (else the first). Ragdolls are not champions and are left out.
+     */
+    private GuideRead readGuide(Scenario sc, Slot slot, BuildRepository.Build base) {
+        List<String> enemies = new ArrayList<>();
+        int mine = 0;
+        int at = 0;
+        for (Slot s : sc.fighters) {
+            if (s == slot) {
+                mine = at;
+            }
+            if (s.team == slot.team) {
+                at++;
+            }
+        }
+        String lane = null;
+        int k = 0;
+        for (Slot s : sc.fighters) {
+            if (s.team == slot.team || s.dummy != null || s.buildId == null && s.build == null) {
+                continue;
+            }
+            FighterBuilder.Combatant e = new FighterBuilder.Combatant();
+            e.buildId = s.buildId;
+            e.build = s.build;
+            String name = combat.championName(e);
+            enemies.add(name);
+            if (k++ == mine) {
+                lane = name;
+            }
+        }
+        if (lane == null && !enemies.isEmpty()) {
+            lane = enemies.get(0);
+        }
+        FighterBuilder.Combatant me = new FighterBuilder.Combatant();
+        me.build = base;
+        try {
+            return guideReader.read(slot.guideId, base, combat.championName(me), enemies, lane);
+        } catch (RuntimeException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A guia " + slot.guideId + " não pôde ser lida: " + e.getMessage());
+        }
     }
 
     /** The champion of a combatant. */
@@ -548,10 +612,19 @@ public class ArenaService {
             }
             BuildRepository.Build found = slot.build != null ? slot.build : builds.findBuild(slot.buildId).orElseThrow(
                     () -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Build " + slot.buildId + " não existe."));
+            String guidePlan = null;
+            if (slot.guideId != null && guideReader != null) {
+                GuideRead gr = readGuide(sc, slot, found);
+                if (gr != null && gr.build != null) {
+                    found = gr.build;
+                    guidePlan = gr.plan;
+                }
+            }
+            boolean guided = found != slot.build && slot.guideId != null;
             BuildRepository.Build build = slot.matchSteps != null ? matchBuild(found, slot) : found;
             FighterBuilder.Combatant c = new FighterBuilder.Combatant();
-            c.buildId = slot.matchSteps != null ? null : slot.buildId;
-            c.build = slot.matchSteps != null ? build : slot.build;
+            c.buildId = slot.matchSteps != null || guided ? null : slot.buildId;
+            c.build = slot.matchSteps != null ? build : guided ? found : slot.build;
             c.minute = slot.minute;
             c.activations = slot.activations;
             c.excludeItems = slot.excludeItems;
@@ -586,11 +659,12 @@ public class ArenaService {
             }
             in.combos = combos.forPolicy(in.f.champion, null);   // the library's active combos, best first
             in.policy = policy(slot.brain, in);
-            if (slot.plan != null && !slot.plan.isBlank()) {
-                if (plans == null || !plans.known(slot.plan)) {
-                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Plano de jogo desconhecido: " + slot.plan + ".");
+            String askedPlan = slot.plan != null && !slot.plan.isBlank() ? slot.plan : guidePlan;
+            if (askedPlan != null) {
+                if (plans == null || !plans.known(askedPlan)) {
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Plano de jogo desconhecido: " + askedPlan + ".");
                 }
-                in.plan = plans.resolve(slot.plan, kit, f.runes.isEmpty() ? null : f.runes.get(0));
+                in.plan = plans.resolve(askedPlan, kit, f.runes.isEmpty() ? null : f.runes.get(0));
             }
             if (slot.style != null && com.ornnplanner.arena.ai.Observation.STYLES.contains(slot.style)) {
                 in.style = slot.style;

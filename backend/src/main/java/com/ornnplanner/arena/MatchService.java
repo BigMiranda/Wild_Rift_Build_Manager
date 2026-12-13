@@ -42,6 +42,8 @@ public class MatchService {
     private final Map<String, Object> macro;
 
     private final com.ornnplanner.arena.guide.GuideService guides;
+    /** Rodada 28, part 6: a guide seat's plan from its page (local only). */
+    private final org.springframework.beans.factory.ObjectProvider<com.ornnplanner.arena.style.StyleService> styles;
     private final MacroPolicyRepository macros;
 
     /**
@@ -49,7 +51,7 @@ public class MatchService {
      * builds, the lane opponent by role) and becomes the build's order, by the planner's timeline. Gold and enemy items
      * are not known at the draft: those conditions read as false (no live re-reading during the match).
      */
-    private void guides(List<MatchModel.Slot> slots, List<BuildRepository.Build> chosen, List<String> roles) {
+    private void guides(List<MatchModel.Slot> slots, List<BuildRepository.Build> chosen, List<String> roles, List<String> names) {
         for (int i = 0; i < slots.size(); i++) {
             MatchModel.Slot s = slots.get(i);
             if (s.guideId == null) {
@@ -65,14 +67,31 @@ public class MatchService {
                     }
                 }
             }
+            m.lane = LANE_OF.getOrDefault(roles.get(i), roles.get(i));
+            m.style = s.style;
             com.ornnplanner.arena.guide.GuideService.Reading r = guides.resolve(guides.get(s.guideId), m);
-            if (!r.order.isEmpty()) {
-                BuildRepository.Build b = guides.withOrderPublic(chosen.get(i), r.order);
+            if (!r.order.isEmpty() || r.runePage != null || r.spells != null) {
+                BuildRepository.Build b = r.order.isEmpty() ? chosen.get(i) : guides.withOrderPublic(chosen.get(i), r.order);
                 if (r.runePage != null) {
                     b.runePage = r.runePage;
                 }
+                if (r.spells != null) {
+                    b.spells = new ArrayList<>(r.spells);   // Rodada 28, part 6: the pre-match block's spells
+                }
                 b.name = chosen.get(i).name + " (guia)";
                 chosen.set(i, b);
+            }
+            // Rodada 28, part 6: a seat with no lane style plays its page's plan (the likeliest style with that keystone)
+            com.ornnplanner.arena.style.StyleService st = styles.getIfAvailable();
+            if (s.style == null && st != null) {
+                BuildRepository.Build b = chosen.get(i);
+                String champion = names.get(i);
+                com.ornnplanner.arena.style.StyleService.Style style = b.runePage == null ? null
+                        : st.withKeystone(champion, b.runePage.keystone, m.lane);
+                String lane = style == null ? null : st.laneStyleOf(style.plan);
+                if (lane != null) {
+                    s.style = lane;
+                }
             }
         }
     }
@@ -80,8 +99,10 @@ public class MatchService {
     public MatchService(ArenaService arena, PlannerService planner, BuildRepository builds, ChampionProfiles profiles,
                         @org.springframework.context.annotation.Lazy com.ornnplanner.arena.guide.GuideService guides,
                         MacroPolicyRepository macros,
-                        @Value("${planner.seed.macro:classpath:seed/macro_7_3h.yml}") Resource macroFile) {
+                        @Value("${planner.seed.macro:classpath:seed/macro_7_3h.yml}") Resource macroFile,
+                        org.springframework.beans.factory.ObjectProvider<com.ornnplanner.arena.style.StyleService> styles) {
         this.guides = guides;
+        this.styles = styles;
         this.macros = macros;
         this.arena = arena;
         this.planner = planner;
@@ -237,7 +258,7 @@ public class MatchService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Cada lado precisa de ao menos 1 campeão com ficha.");
         }
         List<String> roles = roles(slots, names);
-        guides(slots, chosen, roles);
+        guides(slots, chosen, roles, names);
         return new Draft(slots, chosen, roles, names, left);
     }
 
@@ -445,6 +466,7 @@ public class MatchService {
             ctx.minute = minute;
             ctx.style = slots.get(seat).style;
             ctx.lane = LANE_OF.getOrDefault(roles.get(seat), roles.get(seat));
+            ctx.profiles = guides.profileReader();
             for (int k = 0; k < seats.size(); k++) {
                 if (seats.get(k).team == me.team) {
                     continue;

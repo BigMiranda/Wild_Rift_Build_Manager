@@ -236,6 +236,35 @@ public class GuideMeasureService {
         BuildRepository.Build core() {
             return of(walks.isEmpty() ? List.of() : walks.get(0).steps);
         }
+
+        /**
+         * Rodada 28, part 6: a path's build with the pre-match line the case takes (its page and spells; null = the
+         * build's own), cached by both; the line goes in the label ("· pré-partida: ...").
+         */
+        BuildRepository.Build of(List<Guide.Node> path, Guide.PreMatch pm) {
+            BuildRepository.Build b = of(path);
+            if (pm == null) {
+                return b;
+            }
+            String label = b.name + " · pré-partida: " + (pm.cond == null ? "sempre" : Guide.describe(pm.cond));
+            return byKey.computeIfAbsent(label, k -> {
+                BuildRepository.Build x = guides.withOrderPublic(b, orderOf(b));
+                if (pm.runePage != null) {
+                    x.runePage = pm.runePage;
+                }
+                if (pm.spells != null && !pm.spells.isEmpty()) {
+                    x.spells = new ArrayList<>(pm.spells);
+                }
+                x.name = label;
+                return x;
+            });
+        }
+
+        private List<Long> orderOf(BuildRepository.Build b) {
+            List<Long> out = new ArrayList<>();
+            b.steps.forEach(st -> out.add(st.itemId));
+            return out;
+        }
     }
 
     /** The guide's matrix on the real cases (see the class). With {@code coverage}, the core is fought on every case too. */
@@ -253,7 +282,7 @@ public class GuideMeasureService {
         }
         RealCaseService.Report rep = cases.measure(k -> {
             Guide.Context ctx = ctxs.computeIfAbsent(k.key(), x -> context(k, ln));
-            return paths.of(Guide.read(g.nodes, ctx));
+            return paths.of(Guide.read(g.nodes, ctx), Guide.preMatch(g.prePartida, ctx));
         }, base, purpose, ln, budget, seed, null, null, (d, t) -> {
             if (job != null) {
                 job.done = d;
@@ -587,8 +616,79 @@ public class GuideMeasureService {
                     "media", n0(rep.note))) + src(fonte));
         }
         out.sections.add(s6);
+        out.sections.add(branches(g, m, tpl, fonte));
         out.seconds = (System.nanoTime() - t0) / 1e9;
         return out;
+    }
+
+    /**
+     * Rodada 28, part 6: each branch with the condition that sends to it, what it buys instead of the core and its note
+     * on the cases that read it; a profile condition says where the profile comes from; the pre-match lines with their
+     * reason (the recipe's measure, when the assembly put them there).
+     */
+    Section branches(GuideService.View g, Matrix m, Map<String, Object> tpl, String fonte) {
+        Section s = new Section("Os ramos e o porquê");
+        Map<Long, Model.ItemDef> items = planner.referenceData().items;
+        java.util.function.Function<List<Guide.Node>, String> names = steps -> {
+            List<String> out = new ArrayList<>();
+            for (Guide.Node n : steps) {
+                if ("runas".equals(n.decision)) {
+                    out.add("runas " + (n.runePage == null ? "?" : n.runePage.keystone));
+                } else if (n.itemId != null) {
+                    Model.ItemDef d = items.get(n.itemId);
+                    out.add(d == null ? "item " + n.itemId : d.name);
+                } else if (n.decision != null) {
+                    out.add(n.decision);
+                }
+            }
+            return out.isEmpty() ? "nada" : String.join(", ", out);
+        };
+        GuideGraph.Shape shape = GuideGraph.shape(g.nodes);
+        if (shape.branches.isEmpty()) {
+            s.sentences.add(String.valueOf(tpl.get("ramos_nenhum")));
+        }
+        boolean profile = false;
+        for (GuideGraph.Branch b : shape.branches) {
+            String when = String.join(" e ", b.when);
+            String label = "ramo: " + when;
+            // the branch's cases, with any pre-match line ("ramo: X · pré-partida: Y" counts for "ramo: X")
+            double sum = 0;
+            int cnt = 0;
+            for (Map.Entry<String, Double> e : m.byPath.entrySet()) {
+                if (e.getKey().equals(label) || e.getKey().startsWith(label + " · pré-partida")) {
+                    int k = m.casesByPath.getOrDefault(e.getKey(), 0);
+                    sum += e.getValue() * k;
+                    cnt += k;
+                }
+            }
+            Double note = cnt == 0 ? null : sum / cnt;
+            Integer n = cnt;
+            Map<String, String> v = new LinkedHashMap<>();
+            v.put("quando", when);
+            v.put("passos", names.apply(b.steps));
+            v.put("trocados", names.apply(b.replaced));
+            if (note != null && n != null && n > 0) {
+                v.put("nota", n0(note));
+                v.put("n", String.valueOf(n));
+                v.put("nucleo", m.coreNote == null ? "—" : n0(m.coreNote));
+                s.sentences.add(fill(tpl.get("ramo"), v) + src(fonte));
+            } else {
+                s.sentences.add(fill(tpl.get("ramo_sem_casos"), v));
+            }
+            profile |= b.conditions.stream().anyMatch(c -> c.type != null && c.type.endsWith("_perfil"));
+        }
+        if (profile) {
+            s.sentences.add(String.valueOf(tpl.get("ramo_perfil")));
+        }
+        for (Guide.PreMatch pm : g.prePartida == null ? List.<Guide.PreMatch>of() : g.prePartida) {
+            Map<String, String> v = new LinkedHashMap<>();
+            v.put("quando", pm.cond == null ? "sempre" : "quando " + Guide.describe(pm.cond));
+            v.put("fundamental", pm.runePage == null || pm.runePage.keystone == null ? "a página da build" : pm.runePage.keystone);
+            v.put("feiticos", pm.spells == null || pm.spells.isEmpty() ? "os da build" : String.join(" e ", pm.spells));
+            v.put("porque", pm.note == null ? "" : " " + pm.note.substring(0, 1).toUpperCase(Locale.ROOT) + pm.note.substring(1) + ".");
+            s.sentences.add(fill(tpl.get("pre_partida"), v));
+        }
+        return s;
     }
 
     /** Whether an item gives what a coverage rule asks (an effect type, or boots with a stat). */

@@ -15,7 +15,27 @@ import GuideAssemblyPanel, { ASSEMBLED_KEY } from '../components/GuideAssemblyPa
 import GuideMeasurePanel from '../components/GuideMeasurePanel.jsx';
 import ApplyToRealMatches from '../components/ApplyToRealMatches.jsx';
 
-const COND_TYPES = ['inimigos_dano', 'inimigos_classe', 'inimigos_subclasse', 'inimigos_arquetipo', 'inimigos_mecanica', 'adversario_rota', 'adversario_subclasse', 'adversario_mecanica', 'ouro', 'minuto', 'item_adversario', 'estilo', 'rota'];
+const COND_TYPES = ['inimigos_dano', 'inimigos_classe', 'inimigos_subclasse', 'inimigos_arquetipo', 'inimigos_mecanica', 'inimigos_perfil', 'adversario_rota', 'adversario_subclasse', 'adversario_mecanica', 'adversario_perfil', 'ouro', 'minuto', 'item_adversario', 'estilo', 'rota'];
+
+// Rodada 28, part 6: the threat profiles' names (the seed's labels and damage types), asked once
+let profilesPromise = null;
+function useProfiles() {
+  const [p, setP] = useState(null);
+  useEffect(() => {
+    if (PUBLIC) return;
+    profilesPromise ??= api.get('/api/perfis-ameaca/seed').then((seed) => {
+      const out = {};
+      Object.entries(seed.rotulos ?? {}).forEach(([k, v]) => { out[k] = v?.nome ?? k; });
+      const dmg = Object.values(seed.tipo_dano?.nomes ?? {});
+      dmg.forEach((v) => { out[v] = `${t('guide.profileDamage')} ${v}`; });
+      return out;
+    }).catch(() => ({}));
+    let live = true;
+    profilesPromise.then((x) => live && setP(x));
+    return () => { live = false; };
+  }, []);
+  return p ?? {};
+}
 /** Rodada 22: the mechanics a composition is read by (the counter-mechanics seed and the profile). */
 const MECHANICS = ['cura', 'escudos', 'linha_sem_fuga', 'saltos_curtos', 'projeteis', 'dano_pct_vida', 'dano_verdadeiro', 'item_feridas', 'item_corta_escudo', 'item_de_lentidao', 'anula_projetil', 'linha_de_frente', 'split'];
 const STYLES = ['padrao', 'agressivo', 'cauteloso', 'enrolar', 'fugir', 'farmar'];
@@ -60,15 +80,16 @@ function removeNode(nodes, id) {
 const samePath = (a, b) => a && b && a.length === b.length && a.every((x, i) => x === b[i]);
 
 /** A condition's fields. */
-function ConditionEditor({ node, onChange, itemsById }) {
+function ConditionEditor({ node, onChange, itemsById, noFrequency = false }) {
   const c = node.cond;
+  const profiles = useProfiles();
   const set = (p) => onChange({ ...node, cond: { ...c, ...p } });
   return (
     <span className="guide-cond">
       <select value={c.type} onChange={(e) => set({ type: e.target.value, value: e.target.value === 'inimigos_dano' ? 'magico' : e.target.value === 'ouro' ? 'frente' : '' })}>
         {COND_TYPES.map((x) => <option key={x} value={x}>{t(`guide.cond.${x}`)}</option>)}
       </select>
-      {['inimigos_dano', 'inimigos_classe', 'inimigos_subclasse', 'inimigos_arquetipo', 'inimigos_mecanica'].includes(c.type) && (
+      {['inimigos_dano', 'inimigos_classe', 'inimigos_subclasse', 'inimigos_arquetipo', 'inimigos_mecanica', 'inimigos_perfil'].includes(c.type) && (
         <input type="number" min={1} max={5} value={c.count ?? 1} style={{ width: 44 }} onChange={(e) => set({ count: Number(e.target.value) || 1 })} title={t('guide.count')} />
       )}
       {c.type === 'inimigos_dano' && (
@@ -83,6 +104,11 @@ function ConditionEditor({ node, onChange, itemsById }) {
       )}
       {['inimigos_mecanica', 'adversario_mecanica'].includes(c.type) && (
         <select value={c.value ?? ''} onChange={(e) => set({ value: e.target.value })}>{['', ...MECHANICS].map((x) => <option key={x} value={x}>{x ? t(`guide.mech.${x}`) : '—'}</option>)}</select>
+      )}
+      {['adversario_perfil', 'inimigos_perfil'].includes(c.type) && (
+        <select value={c.value ?? ''} onChange={(e) => set({ value: e.target.value })}>
+          {['', ...Object.keys(profiles), ...(c.value && !profiles[c.value] ? [c.value] : [])].map((x) => <option key={x} value={x}>{x ? profiles[x] ?? x : '—'}</option>)}
+        </select>
       )}
       {c.type === 'estilo' && <select value={c.value ?? ''} onChange={(e) => set({ value: e.target.value })}>{['', ...STYLES].map((x) => <option key={x} value={x}>{x || '—'}</option>)}</select>}
       {c.type === 'rota' && <select value={c.value ?? ''} onChange={(e) => set({ value: e.target.value })}>{['', ...LANES].map((x) => <option key={x} value={x}>{x || '—'}</option>)}</select>}
@@ -107,11 +133,50 @@ function ConditionEditor({ node, onChange, itemsById }) {
           </select>
         </span>
       )}
-      <label className="inline" title={t('guide.frequencyHelp')}>{t('guide.frequency')}
-        <input type="number" min={0} max={1} step={0.1} value={node.frequency ?? ''} placeholder="0,5" style={{ width: 52 }}
-          onChange={(e) => onChange({ ...node, frequency: e.target.value === '' ? null : Number(e.target.value) })} />
-      </label>
+      {!noFrequency && (
+        <label className="inline" title={t('guide.frequencyHelp')}>{t('guide.frequency')}
+          <input type="number" min={0} max={1} step={0.1} value={node.frequency ?? ''} placeholder="0,5" style={{ width: 52 }}
+            onChange={(e) => onChange({ ...node, frequency: e.target.value === '' ? null : Number(e.target.value) })} />
+        </label>
+      )}
     </span>
+  );
+}
+
+/**
+ * Rodada 28, part 6: the guide's pre-match block, the runes and spells per condition. Read in order: the first line
+ * whose condition holds is the match's (a line without one always holds); no line = the build's page and spells.
+ */
+function PreMatchPanel({ lines, onChange, draft, itemsById }) {
+  const set = (i, l) => onChange(lines.map((x, j) => (j === i ? l : x)));
+  const move = (i) => onChange(lines.map((x, j) => (j === i - 1 ? lines[i] : j === i ? lines[i - 1] : x)));
+  const fresh = () => ({ cond: { type: 'adversario_perfil', value: '' }, runePage: draft.runePage, spells: draft.spells });
+  return (
+    <details className="guide-pre" open={lines.length > 0}>
+      <summary><b>{t('guide.pre.title')}</b> <Help text={t('guide.pre.help')} /></summary>
+      {!lines.length && <p className="muted small">{t('guide.pre.none')}</p>}
+      <ol>
+        {lines.map((l, i) => (
+          <li key={i}>
+            <span className="row">
+              {l.cond ? <ConditionEditor node={{ cond: l.cond }} noFrequency itemsById={itemsById} onChange={(n) => set(i, { ...l, cond: n.cond })} />
+                : <span className="muted">{t('guide.pre.always')}</span>}
+              <span>→ <b>{l.runePage?.keystone ?? '—'}</b> · {(l.spells ?? []).join(' + ') || '—'}</span>
+              {!PUBLIC && (
+                <>
+                  <button className="link" onClick={() => set(i, { ...l, cond: l.cond ? null : fresh().cond })}>{l.cond ? t('guide.pre.noCond') : t('guide.pre.addCond')}</button>
+                  <button className="link" title={t('guide.pre.takeBuildHelp')} onClick={() => set(i, { ...l, runePage: draft.runePage, spells: draft.spells })}>{t('guide.pre.takeBuild')}</button>
+                  {i > 0 && <button className="link" aria-label={t('guide.pre.up')} onClick={() => move(i)}>↑</button>}
+                  <button className="link danger" aria-label={t('efx.delete')} onClick={() => onChange(lines.filter((_, j) => j !== i))}>✕</button>
+                </>
+              )}
+            </span>
+            {l.note && <small className="muted"> {l.note}</small>}
+          </li>
+        ))}
+      </ol>
+      {!PUBLIC && <button onClick={() => onChange([...lines, fresh()])}>{t('guide.pre.add')}</button>}
+    </details>
   );
 }
 
@@ -314,6 +379,8 @@ export default function Guides() {
               <button className="link" onClick={() => setOpen([])}>{t('guide.root')}{open.length === 0 ? ` · ${t('guide.openBranch')}` : ''}</button>
               <NodeList nodes={guide.nodes} path={[]} open={open} setOpen={setOpen} onTree={PUBLIC ? () => {} : setTree} tree={guide.nodes} itemsById={itemsById} />
             </div>
+            <PreMatchPanel lines={guide.pre_partida ?? []} draft={draft} itemsById={itemsById}
+              onChange={(pre) => { setGuide({ ...guide, pre_partida: pre }); setEvaluation(null); setReading(null); }} />
             {shape && (
               <details open>
                 <summary><b>{t('guide.coreAndBranches')}</b></summary>

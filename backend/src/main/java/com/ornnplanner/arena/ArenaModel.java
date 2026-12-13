@@ -47,6 +47,12 @@ public final class ArenaModel {
         public String style;
         /** Rodada 28: measure how it delivers its damage ({@code FighterStats.delivery}). */
         public boolean delivery;
+        /**
+         * Rodada 28, part 6: a guide of the build's champion: read against the other side's champions (the lane opponent
+         * is the one in the same place on its side, else the first), its order, page and spells replace the build's; with
+         * no plan asked, the page's plan (the likeliest style with that keystone). Null = the build as it is.
+         */
+        public Long guideId;
         /** Second at which a delayed status turns on (source -> s), instead of its own conditions. */
         public Map<String, Double> activations = new LinkedHashMap<>();
         /**

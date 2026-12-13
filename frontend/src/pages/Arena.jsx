@@ -1341,6 +1341,29 @@ function choiceText(c, name) {
   return t(`arena.autoBrain.${c.kind}`, { v: c.version, owner: c.owner, how });
 }
 
+/**
+ * Rodada 28, part 6: a guide of the build's champion for the slot: read against the other side's champions (its
+ * conditions, the pre-match block's page and spells); with no plan chosen, the page's plan.
+ */
+function GuideSelect({ unit, value, onChange }) {
+  const [list, setList] = useState(null);
+  useEffect(() => {
+    if (!unit || PUBLIC) return undefined;
+    let live = true;
+    api.get(`/api/guides?unit=${encodeURIComponent(unit)}`).then((l) => live && setList(l)).catch(() => live && setList([]));
+    return () => { live = false; };
+  }, [unit]);
+  if (!list?.length && value == null) return null;
+  return (
+    <label className="inline" title={t('arena.guideTitle')}>{t('arena.guide')}
+      <select value={value ?? ''} onChange={(e) => onChange(e.target.value ? Number(e.target.value) : null)}>
+        <option value="">{t('arena.guideNone')}</option>
+        {(list ?? []).map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
+      </select>
+    </label>
+  );
+}
+
 /** Rodada 28: the game plan above the brain (none = the brain alone). */
 function PlanSelect({ value, onChange }) {
   const plans = usePlans();
@@ -1419,6 +1442,7 @@ function FighterSlot({ index, slot, builds, names, fighters, planned, stats, onC
           </select>
         </label>
         {brain !== 'script' && <PlanSelect value={slot.plan ?? ''} onChange={(plan) => onChange({ plan: plan || null })} />}
+        {(build?.unitCode || slot.build?.unitCode) && <GuideSelect unit={build?.unitCode ?? slot.build?.unitCode} value={slot.guideId} onChange={(guideId) => onChange({ guideId })} />}
         {brain !== 'script' && brainOrders > 0 && (
           <button className="link" title={t('arena.toTimelineTitle')} onClick={onToTimeline}>{t('arena.toTimeline', { n: brainOrders })}</button>
         )}

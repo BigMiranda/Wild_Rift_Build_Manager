@@ -310,7 +310,8 @@ CREATE TABLE IF NOT EXISTS build_guide (
     tree        TEXT NOT NULL,                    -- the tree of conditions and decisions, as JSON
     created_at  TEXT NOT NULL,
     updated_at  TEXT NOT NULL,
-    publico     INTEGER NOT NULL DEFAULT 0        -- 1 = goes to the public version's export (v26)
+    publico     INTEGER NOT NULL DEFAULT 0,       -- 1 = goes to the public version's export (v26)
+    pre_partida TEXT                              -- v47: the pre-match block (runes and spells per condition), JSON
 );
 
 -- Builds the public version's visitors shared and the server elected (Rodada 11, part 4), imported here for the

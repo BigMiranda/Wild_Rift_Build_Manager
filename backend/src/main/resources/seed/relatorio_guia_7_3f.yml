@@ -45,3 +45,9 @@ modelos:
   ritmo_estavel: "quase não depende de ritmo"
   split: "Contra duelistas de rota lateral: nota {nota} em {n} casos (média {media})."
   split_nenhum: "Nenhum caso com duelista de rota lateral neste orçamento."
+  # Rodada 28, parte 6: os ramos e o porquê
+  ramo: "Quando {quando}: {passos} no lugar de {trocados}; nota {nota} em {n} casos (núcleo {nucleo})."
+  ramo_sem_casos: "Quando {quando}: {passos} no lugar de {trocados}; nenhum caso deste orçamento leu o ramo."
+  ramo_perfil: "O perfil vem das lutas de perfil da Rodada 28 (o estilo mais provável do adversário na rota)."
+  pre_partida: "Antes da partida, {quando}: {fundamental}, feitiços {feiticos}.{porque}"
+  ramos_nenhum: "A guia não tem ramos: todo caso lê o núcleo."

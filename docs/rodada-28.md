@@ -393,3 +393,71 @@ Início: 13/12/2026.
   - um modelo sem o seu campo fica de fora;
   - a resposta neutra fica de fora, e a de maior |Δ| vem primeiro;
   - a receita escrita volta igual pelo `read`.
+
+## Parte 6 — Guias e Arena ✅
+
+- **Duas condições novas** (`Guide.holds`):
+  - `adversario_perfil`: perfis separados por vírgula, qualquer um deles;
+  - `inimigos_perfil`: quantos inimigos têm um deles.
+  - O perfil de um inimigo é o da parte 2 na rota (rótulos e tipo de dano), as mesmas chaves que a receita usa.
+  - É lido só quando uma condição pede (`Guide.profileOf`, uma vez por inimigo), com cache de 10 min por campeão
+    em `GuideService.profileReader`.
+  - Sem leitor (a versão pública), a condição é falsa.
+  - As duas entram em `Guide.DRAFT`: o draft as decide.
+- **O bloco `pre_partida`, opcional:** linhas de runas e feitiços por condição.
+  - Lido em ordem: vale a primeira linha cuja condição vale; uma linha sem condição sempre vale.
+  - Sem linha que valha, ficam a página e os feitiços da build.
+  - Guarda-se na coluna nova `build_guide.pre_partida` (schema v47). As guias antigas não têm o bloco e abrem e leem
+    iguais.
+  - Um passo "runas" da árvore, quando o caminho tem, vem depois e prevalece.
+- **Quem usa a página do ramo:**
+  - `GuideService.resolve` (a leitura dá `preMatch` e `spells`);
+  - `Guide.reducePre` junto do `reduce`: as linhas do draft decididas; as de ouro e minuto ficam para o jogo;
+  - o espelho em JS (`guideShape.js`: `holds`, `preMatch`, `reducePre`, `DRAFT`), com paridade pela fixture
+    `frontend/test/guia-pre-partida.json` (60 casos);
+  - as duas avaliações:
+    - `GuideService.evaluate`: as linhas dividem cada caminho como uma condição sem frequência;
+    - `GuideMeasureService.matrix`: cada caso com a linha que lê; o rótulo ganha "· pré-partida: …".
+- **`GuideAssembly`:**
+  - tenta as condições de perfil dos casos (adversário e inimigos, 1 a 3);
+  - a montagem (`GuideAssemblyService`) traz a receita do grupo do campeão, pelo estilo da página da build.
+  - **Respostas de item e bota** viram candidatas (o núcleo com o item da resposta, até 3), medidas nos casos como as
+    outras. Ficam com o mesmo critério: cobertura de 10 a 90%, ganho de 3 pontos, até 4 ramos.
+  - **Respostas de página e feitiço** viram linhas de pré-partida, com `adversario_perfil` = o perfil da linha da
+    receita.
+    - Entram onde o perfil cobre de 10 a 90% dos casos: a maior Δ primeiro, uma por perfil, no espaço que os ramos
+      deixam até 4.
+    - O ganho de 3 pontos é o limiar da própria receita, que já as mediu. O porquê fica na nota da linha.
+- **O relatório da guia** ganhou a seção "Os ramos e o porquê":
+  - cada ramo com a condição, o que compra no lugar do núcleo e a nota nos casos que o leram;
+  - de onde vem o perfil, quando há condição de perfil;
+  - as linhas de pré-partida com o porquê (modelos em `relatorio_guia_7_3f.yml`).
+- **A guia na Arena:** `ArenaModel.Slot.guideId`, e o seletor "Guia" no lutador da Arena.
+  - É lida contra os campeões do outro lado (`ArenaService.GuideReader`, `GuideService.read`). O adversário de rota é
+    o do mesmo lugar no outro lado, senão o primeiro.
+  - A ordem, a página e os feitiços dela substituem os da build.
+  - Sem plano escolhido, vale o plano do estilo mais provável com aquela fundamental (`StyleService.withKeystone`).
+  - Vale para o 1 x 1 e o 5 x 5 da tela da Arena. O Laboratório usa o mesmo preparo de cenário, mas ainda não tem o
+    seletor.
+  - Na calibração, o "e se" com guia (`WhatIfService`) lê a guia reduzida contra os adversários reais, perfis
+    incluídos, e usa a linha de pré-partida.
+- **A partida simulada:**
+  - uma vaga com guia recebe a ordem, a página e os feitiços dela;
+  - sem estilo de rota, recebe o do plano da página (`planos_7_3h.yml › estilo_rota`, EST);
+  - a releitura ao vivo também lê os perfis.
+- **Conferido na cópia do banco:**
+  - Uma guia de Darius foi lida contra Garen e Jax ("contato repetitivo": a linha com Aperto dos Mortos-Vivos) e contra
+    Teemo ("explosão · sustento": sem linha).
+  - Na Arena, contra Irelia (sem perfil medido), ficou com a build "(guia …)" e o plano Troca longa da página.
+  - O relatório no orçamento rápido (32 lutas) explicou o ramo: Coração Congelado no lugar do Manto da Meia-noite
+    quando o adversário tem explosão, nota 63 em 16 casos (núcleo 58).
+  - A guia de teste foi apagada depois.
+- **Testes:**
+  - `GuidePreMatchTest`:
+    - a guia antiga lê igual;
+    - a mesma guia contra dois perfis lê ramos diferentes;
+    - o perfil é lido uma vez e só quando preciso;
+    - a primeira linha que vale e o draft que reduz;
+    - a montagem tenta os perfis;
+    - a fixture do espelho.
+  - `frontend/test/guidePreMatch.test.mjs`: a paridade em JS.
