@@ -10,6 +10,8 @@ export default defineConfig(({ mode }) => ({
     port: 5173,
     // API_TARGET points a second dev server at another backend (e.g. a copy of the database on another port).
     proxy: { '/api': process.env.API_TARGET ?? 'http://localhost:8080' },
+    // the help screen reads docs/vocabulario-de-jogo.md (Rodada 28) with a ?raw import from outside the frontend
+    fs: { allow: ['..'] },
   },
   build: mode === 'estatico'
     // the page only; tools/publicar_site.py puts it next to the generated api/ in site-publico/

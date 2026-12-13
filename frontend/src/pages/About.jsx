@@ -1,5 +1,6 @@
 import { currentLang } from '../i18n.js';
 import BaseInfo from '../components/BaseInfo.jsx';
+import Vocabulary from '../components/Vocabulary.jsx';
 
 const LINK = (
   <a href="https://github.com/changchiyou/wildrift-gold-efficiency" target="_blank" rel="noreferrer">changchiyou/wildrift-gold-efficiency</a>
@@ -10,6 +11,7 @@ export default function About({ base }) {
   const en = currentLang() === 'en';
   return (
     <div className="main" style={{ maxWidth: 820 }}>
+      <Vocabulary />
       <section className="panel">
         <h2>{en ? 'About' : 'Sobre'}</h2>
         <BaseInfo base={base} />
