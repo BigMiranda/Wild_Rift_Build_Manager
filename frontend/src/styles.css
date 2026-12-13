@@ -2190,3 +2190,7 @@ td.wi-down { background: rgba(224, 96, 96, .12); }
 .threat-hl { font-size: 0.85em; font-weight: 600; cursor: help; }
 .threat-hl-armadilha { color: var(--warn, #e0a030); }
 .threat-hl-aposta { color: var(--accent, #6ab0ff); }
+
+/* Rodada 28, parte 4: as respostas medidas */
+.responses tr.resp-entra td:last-child { color: var(--good, #4caf50); font-weight: 600; }
+.responses tr.resp-ruim td:last-child { color: var(--warn, #e0a030); font-weight: 600; }

@@ -255,13 +255,45 @@ public class ThreatProfileService {
         return out;
     }
 
+    /** A fight's spec built by hand (part 4: the response experiments reuse the part 2 lane duel). */
+    public Spec spec(String champion, StyleService.Style style, String phase, String type, String opponent, int seedIndex) {
+        Spec sp = new Spec();
+        sp.champion = champion;
+        sp.style = style;
+        sp.phase = phase;
+        sp.minute = ThreatProfileModel.num(ThreatProfileModel.map(ThreatProfileModel.map(seed.get("fases")).get(phase)).get("minuto"), 6);
+        sp.type = type;
+        sp.opponent = opponent;
+        sp.seed = seedIndex;
+        sp.key = key(sp);
+        return sp;
+    }
+
     /** One fight run and kept. */
-    @SuppressWarnings("unchecked")
     Map<String, Double> fight(Spec sp) {
         if (NOTA.equals(sp.type)) {
             return scoreBuild(sp);
         }
         long t0 = System.nanoTime();
+        Map<String, Double> m = duel(sp, null);
+        double secs = (System.nanoTime() - t0) / 1e9;
+        clock.compute(sp.type, (k, v) -> v == null ? new double[] {secs, 1} : new double[] {v[0] + secs, v[1] + 1});
+        try {
+            jdbc.update("INSERT OR REPLACE INTO perfil_luta (patch, chave, campeao, estilo, fase, tipo, oponente, semente, medidas, criado_em)"
+                    + " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", patch, sp.key, sp.champion, sp.style.key, sp.phase, sp.type,
+                    sp.opponent, sp.seed, JSON.writeValueAsString(m), Instant.now().toString());
+        } catch (IOException e) {
+            throw new IllegalStateException(e);
+        }
+        return m;
+    }
+
+    /**
+     * A fight of a spec, measured and not kept; {@code change} (null = none) edits my slot after the style's page, plan
+     * and posture are set and before the fight: the part 4 responses.
+     */
+    @SuppressWarnings("unchecked")
+    public Map<String, Double> duel(Spec sp, java.util.function.Consumer<ArenaModel.Slot> change) {
         String brain = String.valueOf(seed.getOrDefault("cerebro", "auto"));
         Map<String, Object> durations = ThreatProfileModel.map(seed.get("duracao"));
         LeagueModel.Bout b = new LeagueModel.Bout();
@@ -310,6 +342,9 @@ public class ThreatProfileService {
         me.plan = sp.style.plan;
         me.style = sp.style.posture;
         me.delivery = true;
+        if (change != null) {
+            change.accept(me);
+        }
         if ("rota".equals(sp.type) && !pair.isEmpty() && rift != null) {
             ArenaModel.Slot opp = sc.fighters.get(1);
             ArenaModel.Slot a = league.slot(String.valueOf(pair.get("meu")), 0, b, List.of(sp.opponent), b.sample * 31 + 3, brain);
@@ -366,15 +401,6 @@ public class ThreatProfileService {
         m.put("margem", ThreatProfileModel.round(hp[0] / Math.max(1, count[0]) - hp[1] / Math.max(1, count[1])));
         m.put("empate", r.winner < 0 ? 1.0 : 0.0);
         m.put("primeiro_abate", ThreatProfileModel.round(firstKill));
-        double secs = (System.nanoTime() - t0) / 1e9;
-        clock.compute(sp.type, (k, v) -> v == null ? new double[] {secs, 1} : new double[] {v[0] + secs, v[1] + 1});
-        try {
-            jdbc.update("INSERT OR REPLACE INTO perfil_luta (patch, chave, campeao, estilo, fase, tipo, oponente, semente, medidas, criado_em)"
-                    + " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", patch, sp.key, sp.champion, sp.style.key, sp.phase, sp.type,
-                    sp.opponent, sp.seed, JSON.writeValueAsString(m), Instant.now().toString());
-        } catch (IOException e) {
-            throw new IllegalStateException(e);
-        }
         return m;
     }
 
@@ -921,7 +947,7 @@ public class ThreatProfileService {
 
     /** "fisico + magico" of the expected table in the seed's words ("físico + mágico"). */
     @SuppressWarnings("unchecked")
-    private String typeName(String keys) {
+    public String typeName(String keys) {
         Map<String, Object> names = ThreatProfileModel.map(ThreatProfileModel.map(seed.get("tipo_dano")).get("nomes"));
         List<String> out = new ArrayList<>();
         for (String k : keys.split("\\s*\\+\\s*")) {
@@ -930,7 +956,7 @@ public class ThreatProfileService {
         return String.join(" + ", out);
     }
 
-    static String sha(String s) {
+    public static String sha(String s) {
         try {
             byte[] d = MessageDigest.getInstance("SHA-256").digest(s.getBytes(StandardCharsets.UTF_8));
             StringBuilder sb = new StringBuilder();

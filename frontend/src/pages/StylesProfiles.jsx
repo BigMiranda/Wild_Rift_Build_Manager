@@ -7,6 +7,7 @@ import { usePlans, planName } from '../plans.js';
 import { loadChampions } from '../components/ChampionPicker.jsx';
 import { ChampionAvatar } from '../components/ChampionAvatar.jsx';
 import Help from '../components/Help.jsx';
+import ResponsesPanel from '../components/ResponsesPanel.jsx';
 
 const pct = (v) => (v == null ? '—' : `${Math.round(100 * v)}%`);
 const POSTURES = ['padrao', 'agressivo', 'cauteloso', 'enrolar', 'fugir', 'farmar'];
@@ -264,6 +265,8 @@ export default function StylesProfiles() {
           </tbody>
         </table>
       )}
+
+      <ResponsesPanel />
     </section>
   );
 }

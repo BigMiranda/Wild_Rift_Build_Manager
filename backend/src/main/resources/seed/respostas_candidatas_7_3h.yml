@@ -1,0 +1,58 @@
+# Rodada 28, parte 4: as respostas medidas a cada perfil de ameaça (EST, escrito à mão até o usuário conferir).
+#
+# O experimento controlado: o mesmo duelo de rota (o par, a fase, o estado e as sementes da parte 2), só a resposta
+# muda. Cada par é (meu campeão no seu estilo mais provável, um adversário da mesma rota no estilo mais provável dele);
+# os perfis do adversário vêm da parte 2 (o perfil das rotas). O Δ de um par é a média, nas sementes, da resposta menos
+# a base, nos pontos da parte 3 (50 + 50 x a margem de vida) e nas outras medidas.
+#
+# O código não cita item, runa nem feitiço: as candidatas são descritas aqui pelo efeito e achadas no catálogo.
+patch: "7.3h"
+
+experimento:
+  fase: rota_fim              # a fase da parte 2 (o minuto e o tipo de luta)
+  sementes: {rapido: 2, completo: 3}
+  # os campeões de cada rota: os oponentes fixos da parte 2 (perfis_ameaca_<patch>.yml › oponentes)
+  segundos_por_luta: 0.8
+
+# As candidatas. `tipo`:
+#   essencial    troca a runa essencial; `lista`: as fundamentais com uma janela de plano (planos_<patch>.yml) e as
+#                páginas conhecidas do campeão, no máximo `maximo`
+#   secundaria   troca a runa secundária pelas `maximo` mais usadas nas páginas conhecidas do campeão
+#   feitico      troca o segundo feitiço (o primeiro fica) pelos do Rift do catálogo
+#   bota         troca a bota (ou a põe) pela bota terminada com mais do status `status`
+#   item         troca o último item que não é bota pelo item terminado com o efeito ou o status pedido, o mais
+#                parecido com os itens do campeão (soma dos status em comum, pelo ouro)
+candidatas:
+  - {chave: essencial, tipo: essencial, maximo: 4}
+  - {chave: secundaria, tipo: secundaria, maximo: 2}
+  - {chave: feitico, tipo: feitico}
+  - {chave: bota_armadura, tipo: bota, status: Armor, nome: bota de armadura, nome_en: armor boots}
+  - {chave: bota_rm, tipo: bota, status: Magic Resistance, nome: bota de RM, nome_en: MR boots}
+  - {chave: defesa_armadura, tipo: item, status: Armor, nome: 1º item de armadura, nome_en: 1st armor item}
+  - {chave: defesa_rm, tipo: item, status: Magic Resistance, nome: 1º item de RM, nome_en: 1st MR item}
+  - {chave: defesa_vida, tipo: item, status: Max Health, nome: 1º item de vida, nome_en: 1st health item}
+  - {chave: feridas, tipo: item, efeito: feridas, nome: corta-cura, nome_en: anti-heal}
+  - {chave: corta_escudo, tipo: item, efeito: corta_escudo, nome: corta-escudo, nome_en: shield cut}
+
+# A receita: por perfil do adversário (cada rótulo das rotas e o tipo de dano) e por grupo meu (classe, propósito e
+# plano), junta os pares em que o adversário tem o perfil. A resposta entra quando o Δ médio passa do `limiar` (pontos),
+# o intervalo (média ± z x erro padrão dos pares) não cruza zero e ela melhora em pelo menos `cobertura` dos pares;
+# piora pelo mesmo critério com o sinal trocado ("ruim", também é informação). Menos de `minimo_pares`: sem veredito.
+receita:
+  limiar: 3
+  z: 1.96
+  cobertura: 0.6
+  minimo_pares: 3
+
+# O caso do usuário (Rodada 28): lutadores e tanques do Barão contra adversários com estes rótulos, com a página, o
+# efeito e a bota do exemplo, juntos e um a um, contra a página e a build padrão de cada um.
+caso_usuario:
+  rota: Barão
+  classes: [Lutador, Tanque]
+  adversario_rotulos: [contato_repetitivo, sustento]
+  adversario_tipo: fisico
+  meus: [Darius, Malphite, Jax, Fiora, Sett, Garen, Ornn]
+  adversarios: [Darius, Sett, Jax, Fiora, Garen, Mordekaiser, Aatrox]
+  pagina: Aperto dos Mortos-Vivos
+  efeito: feridas
+  bota: Botas Galvanizadas de Aço   # pelo nome, como o usuário a escreveu

@@ -262,3 +262,89 @@ Início: 13/12/2026.
   - provável e fraco é armadilha, raro e forte é aposta, e a probabilidade soma 1;
   - um estilo mal medido mas perto segue viável pelo intervalo;
   - as inclinações mexem na probabilidade.
+
+## Parte 4 — Respostas medidas a cada perfil ✅
+
+- **O experimento controlado (`ResponseService`):**
+  - o duelo da fase `rota_fim` da parte 2 (minuto 8, rota do mapa inteiro), com o mesmo par, o mesmo estado e as
+    mesmas sementes;
+  - meu campeão no seu estilo mais provável naquela rota, contra cada outro campeão da mesma lista de oponentes (5 por
+    rota, 100 pares);
+  - uma vez como é e uma vez com cada resposta. `ThreatProfileService.duel` é a luta da parte 2 com um "muda o meu
+    lado" antes de começar.
+- **As candidatas** estão em `respostas_candidatas_7_3h.yml` (EST), descritas pelo efeito. O código não cita nome: elas
+  são achadas no catálogo.
+  - **Runa essencial:** as que abrem uma janela de plano e as das páginas conhecidas, até 4.
+  - **Secundária:** as 2 mais usadas.
+  - **Feitiço:** troca o 2º pelos do Rift que o campeão não leva.
+  - **Bota:** a de mais armadura, ou de mais RM.
+  - **1º item:** de armadura, de RM ou de vida.
+  - **Corta-cura (`feridas`) e corta-escudo:** o item terminado com o efeito, o mais parecido com os itens do campeão.
+  - Um item troca o primeiro item terminado que o campeão segura (sem um, o mais caro), e a bota troca a bota. O item
+    e o custo ficam nas medidas.
+- **As medidas:** o Δ de pontos (50 + 50 × a margem de vida), das vitórias, da vida que sobra e do tempo até o
+  primeiro abate. Cada uma é a média nas sementes de cada par.
+- **A nota da build** só ficou para o caso do usuário e não foi medida nesta rodada: são ~25 s por build, vezes 4
+  variantes, vezes 7 campeões. Fica pendente.
+- **A receita (`ResponseModel`, puro):**
+  - por perfil do adversário (cada rótulo das rotas e o tipo de dano, da parte 2) e por grupo meu (classe ·
+    propósito · plano);
+  - **entra** quando o Δ médio ≥ 3 pontos, o intervalo (1,96 erro padrão dos pares) não cruza zero e ela melhora em
+    ≥ 60% dos pares;
+  - **ruim** pelo mesmo critério com o sinal trocado;
+  - menos de 3 pares: sem veredito;
+  - os pares que discordam ficam listados.
+- **O arquivo gerado:** `respostas_7_3h.yml`, com a evidência (pares, Δ, intervalo, vale em, outras medidas) e a data.
+  O bloco `a_mao` é do usuário e nunca é sobrescrito; o teste reescreve o arquivo com uma linha à mão dentro.
+- **O lote rápido:** as 2 sementes levaram **814 s**.
+  - Primeiro, os perfis de 29 campeões (os oponentes e os do caso), cerca de 8 min.
+  - Depois, 4526 lutas de resposta, 0 falhas.
+  - O lote retoma pelas chaves em `resposta_luta`.
+- **A tela:** Relatórios › Estilos e perfis, embaixo. Tem o lote, a receita filtrável por veredito e perfil (os pares
+  que discordam ao passar o mouse) e o caso do usuário.
+- **O que a medida mostrou (7.3h, 13/12/2026, orçamento rápido):**
+  - 1641 combinações (perfil × grupo × resposta):
+    - 71 entram;
+    - 14 são ruins;
+    - 587 são neutras;
+    - 969 têm poucos pares. Cada grupo tem poucos campeões: 5 por rota.
+  - **Entram mais:**
+    - Incendiar (10);
+    - bota de armadura (9);
+    - bota de RM (8);
+    - Fantasma (7);
+    - corta-cura (6);
+    - Curar (6);
+    - Exaustão (5);
+    - 1º item de vida (4).
+  - **Ruins:**
+    - 1º item de RM contra adversários físicos, para tanques que seguram: −14,7 pontos;
+    - Flash no lugar do 2º feitiço para atiradores: −7,8 em 20 pares;
+    - corta-escudo para tanques.
+  - **Cuidado com o feitiço, um achado da medida e não uma regra:** Fantasma, Golpear, Incendiar e Teleporte dão o
+    mesmo Δ (+19,7) para os magos de dano contínuo contra sustento. O cérebro não usa esses feitiços no duelo de rota,
+    então o Δ é o de tirar o 2º feitiço original. A resposta "feitiço" mede a perda do que estava lá tanto quanto o
+    ganho do novo. Fica anotado para o usuário; a parte 8 não muda isso.
+- **O caso do usuário:** "Aperto dos Mortos-Vivos + corta-cura + Botas Galvanizadas de Aço", para Darius, Malphite,
+  Jax, Fiora, Sett, Garen e Ornn no Barão. Os oponentes do caso, pela parte 2, são todos "contato repetitivo", quase
+  todos com sustento e físicos.
+
+  | resposta | Δ em todos os pares (44) | Δ contra o perfil do caso (25) |
+  |---|---|---|
+  | as três juntas | +2,7 (−2,6 a 8,0) | +0,7 (−7,5 a 8,8) |
+  | só o Aperto | −1,1 (−1,9 a −0,2) | −0,5 (−1,4 a 0,4) |
+  | só o corta-cura | +2,5 (−1,9 a 6,8) | **+5,7 (−0,8 a 12,3)** |
+  | só a bota | +4,1 (−1,1 a 9,3) | +3,2 (−4,4 a 10,8) |
+
+  - **A medida não confirma a receita inteira:** as três juntas não passam do limiar, e o intervalo cruza zero.
+  - **O corta-cura é o que mais rende contra o perfil do caso:** +5,7, o dobro do que rende contra todos. Isso combina
+    com o motivo do exemplo, de que o corta-cura vale quando o adversário se sustenta. Mas o intervalo ainda toca zero.
+  - **O Aperto sozinho piora um pouco contra todos:** o intervalo fica abaixo de zero. A ideia de que "o Aperto vale
+    porque o próprio jogador troca de perto" não apareceu no minuto 8, contra estes oponentes.
+  - **A bota ajuda, sem certeza.**
+  - Com 3 sementes (orçamento completo), os intervalos estreitam. Essa é a próxima medida que vale a pena.
+- **Testes:** `ResponseModelTest`:
+  - uma resposta sem efeito dá Δ 0, fica de fora, e o arquivo sai com a receita vazia;
+  - um ganho firme entra e uma perda firme fica como ruim;
+  - uma resposta mista lista os pares que discordam, e poucos pares ficam sem veredito;
+  - a parte escrita à mão sobrevive à reescrita.
