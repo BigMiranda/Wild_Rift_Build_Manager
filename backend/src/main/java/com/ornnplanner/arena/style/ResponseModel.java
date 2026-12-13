@@ -54,6 +54,46 @@ public final class ResponseModel {
 
     public static final String POINTS = "pontos";
 
+    /**
+     * Part 5: the recipe as written in respostas_<patch>.yml (its `gerado` block): the lines that enter and the bad
+     * ones, as entries (what the "Como jogar" card reads, without measuring the pairs again).
+     */
+    @SuppressWarnings("unchecked")
+    public static List<Entry> read(String yaml) {
+        List<Entry> out = new ArrayList<>();
+        if (yaml == null) {
+            return out;
+        }
+        Object doc = new org.yaml.snakeyaml.Yaml().load(yaml);
+        Map<String, Object> gen = doc instanceof Map ? (Map<String, Object>) ((Map<String, Object>) doc).get("gerado") : null;
+        if (gen == null) {
+            return out;
+        }
+        for (String[] block : new String[][]{{"receitas", "entra"}, {"ruins", "ruim"}}) {
+            Object list = gen.get(block[0]);
+            if (!(list instanceof List)) {
+                continue;
+            }
+            for (Object o : (List<Object>) list) {
+                Map<String, Object> m = (Map<String, Object>) o;
+                Entry e = new Entry();
+                e.profile = String.valueOf(m.get("perfil"));
+                e.group = String.valueOf(m.get("grupo"));
+                e.response = String.valueOf(m.get("resposta"));
+                e.responseName = String.valueOf(m.getOrDefault("nome", e.response));
+                e.pairs = m.get("pares") instanceof Number ? ((Number) m.get("pares")).intValue() : 0;
+                e.mean = m.get("delta") instanceof Number ? ((Number) m.get("delta")).doubleValue() : 0;
+                List<Object> iv = m.get("intervalo") instanceof List ? (List<Object>) m.get("intervalo") : List.of();
+                e.low = iv.size() > 0 && iv.get(0) instanceof Number ? ((Number) iv.get(0)).doubleValue() : e.mean;
+                e.high = iv.size() > 1 && iv.get(1) instanceof Number ? ((Number) iv.get(1)).doubleValue() : e.mean;
+                e.agree = m.get("vale_em") instanceof Number ? ((Number) m.get("vale_em")).doubleValue() : 0;
+                e.verdict = block[1];
+                out.add(e);
+            }
+        }
+        return out;
+    }
+
     /** The entries of every (profile, group, response) with pairs, verdict by the seed's criteria. */
     public static List<Entry> aggregate(Map<String, Object> criteria, List<Pair> pairs) {
         double limit = ThreatProfileModel.num(criteria.get("limiar"), 3);

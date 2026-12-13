@@ -348,3 +348,48 @@ Início: 13/12/2026.
   - um ganho firme entra e uma perda firme fica como ruim;
   - uma resposta mista lista os pares que discordam, e poucos pares ficam sem veredito;
   - a parte escrita à mão sobrevive à reescrita.
+
+## Parte 5 — O cartão "Como jogar" ✅
+
+- **O que é:** um cartão por fase (Rotas, Meio de jogo, Fim de jogo).
+  - As frases são modelos do seed `como_jogar_7_3h.yml` (pt e en), preenchidos com números já medidos (`HowToPlayModel`,
+    puro).
+  - Um modelo que pede um campo sem medida não vira frase: nada de texto livre.
+  - Cada frase guarda a sua medida (fonte, lutas ou pares, média, intervalo, medido ou EST). Um clique na frase mostra
+    essa medida.
+- **As frases, na ordem:**
+  - **plano:** só na primeira fase. Vem do `planos_7_3h.yml` e é EST.
+  - **ritmo:** troca média, trocas por minuto, tempo colado. Das lutas de perfil da parte 2.
+  - **resultado:** vence e sobrevive. Das lutas de perfil da parte 2.
+  - **efetividade:** a nota do estilo, da parte 3. Duelos na rota; equipe no meio, sem repetir no fim, que é a mesma
+    medida.
+  - **ameaça:** os rótulos do adversário na fase e o tipo de dano.
+  - **respostas:** até 3 da receita da parte 4, só na rota (foi lá que a receita foi medida); a de maior |Δ| primeiro.
+    "entra" diz o ganho; "ruim" diz "evite".
+  - **sem medida:** quando a fase não teve lutas.
+- **O estilo, nesta ordem:**
+  - a chave pedida (página do campeão: um cartão por estilo viável);
+  - senão, o estilo mais provável com a fundamental da página (a build, o ramo da guia, o aliado no Draft);
+  - senão, o mais provável do campeão, marcado "(provável)".
+- **As respostas** saem do `respostas_7_3h.yml` que o lote da parte 4 escreve (`ResponseModel.read`), sem medir de novo.
+  - Medir a receita inteira de novo levava cerca de 3 min; ler o arquivo leva menos de 1 s.
+  - Com adversário, entram só as linhas do grupo do campeão contra o perfil de rota do adversário; sem adversário,
+    as do grupo contra qualquer perfil.
+- **Onde aparece** (`HowToPlayCard.jsx`, `GET /api/como-jogar`, só local):
+  - **Build › Runas e feitiços:** o estilo pela página da build.
+  - **Relatórios › Campeão:** um cartão por estilo viável, com a rota no título (Darius tem o mesmo estilo no Barão
+    e na Selva).
+  - **Guias:** "como jogar" em cada caminho, com a página do ramo (o passo "runas" da guia).
+  - **Draft e partida:** painel "Como jogar" com o aliado escolhido contra o inimigo da mesma rota.
+- **Conferido na cópia do banco:**
+  - Darius pela build (Conquistador): rota com 24 lutas, vence 62,5%, efetividade 60,6 (51 a 70,2).
+  - No Draft, Ornn (provável, Aperto dos Mortos-Vivos) contra Mordekaiser: o perfil "contato repetitivo · explosão;
+    dano físico + mágico" e duas respostas ruins (1º item de RM −6,3; Ímpeto Gradual −3,1).
+  - O ramo de uma guia de Ornn com Suserano do Gelo leu o estilo desse ramo.
+  - O primeiro cartão de um campeão leva cerca de 14 s (as lutas de perfil dele e do adversário); depois fica em cache.
+- **Testes:** `HowToPlayModelTest`:
+  - a rota soma as duas fases pelas lutas;
+  - uma fase sem lutas diz que não tem medida;
+  - um modelo sem o seu campo fica de fora;
+  - a resposta neutra fica de fora, e a de maior |Δ| vem primeiro;
+  - a receita escrita volta igual pelo `read`.

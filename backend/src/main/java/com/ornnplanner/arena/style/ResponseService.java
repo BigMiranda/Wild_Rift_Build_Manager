@@ -682,6 +682,24 @@ public class ResponseService {
     }
 
     /** Writes the generated file (keeps its hand-written part); returns its path. */
+    /** Part 5: the recipe as last written (the file writeRecipe keeps), else the seed's copy; never measured again here. */
+    public List<ResponseModel.Entry> written() {
+        try {
+            Path p = Paths.get(outPath);
+            if (!Files.exists(p)) {
+                p = Paths.get("./data/respostas_" + patch.replace('.', '_') + ".yml");
+            }
+            if (Files.exists(p)) {
+                return ResponseModel.read(new String(Files.readAllBytes(p), StandardCharsets.UTF_8));
+            }
+            try (InputStream in = getClass().getResourceAsStream("/seed/respostas_" + patch.replace('.', '_') + ".yml")) {
+                return in == null ? List.of() : ResponseModel.read(new String(in.readAllBytes(), StandardCharsets.UTF_8));
+            }
+        } catch (IOException e) {
+            return List.of();
+        }
+    }
+
     public String writeRecipe(String budget) {
         List<ResponseModel.Entry> es = recipe(budget);
         Path p = Paths.get(outPath);

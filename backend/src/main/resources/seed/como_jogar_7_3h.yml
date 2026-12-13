@@ -1,0 +1,57 @@
+# Rodada 28, parte 5: o cartão "Como jogar", por fase. Os textos são MODELOS: cada {campo} é preenchido com um número
+# medido (as lutas da parte 2, a efetividade da parte 3, a receita da parte 4) ou com um nome do seed; nada de texto
+# livre. Uma frase cujo campo não tem medida não aparece (sem_medida diz por quê). Tudo o que é EST diz que é.
+#
+# fases            as fases do cartão: `de` são as fases das lutas de perfil (perfis_ameaca_<patch>.yml) que somam nela,
+#                  `parte` a parte da efetividade (efetividade.partes do mesmo seed) que fala dela
+# modelos          pt e en de cada frase; os campos de cada uma estão no comentário
+# respostas        quantas respostas da receita entram por fase e em que fases (a receita foi medida no fim da rota)
+patch: "7.3h"
+fonte: "EST (Rodada 28, parte 5, 13/12/2026): modelos de frase; os números são medidos"
+
+fases:
+  rotas: {nome: Rotas, nome_en: Lane, de: [rota_inicio, rota_fim], parte: duelos}
+  meio: {nome: Meio de jogo, nome_en: Mid game, de: [meio], parte: equipe}
+  # a efetividade de equipe soma o meio e o fim: fica no meio, para não repetir
+  fim: {nome: Fim de jogo, nome_en: Late game, de: [fim]}
+
+modelos:
+  # {plano} {descricao}: do planos_<patch>.yml (EST)
+  plano:
+    pt: "{plano}: {descricao}"
+    en: "{plano}: {descricao}"
+  # {troca_media} s, {trocas_por_min} por minuto, {corpo} % do tempo a até o alcance do ataque
+  ritmo:
+    pt: "Como o plano jogou nas lutas medidas: trocas de ~{troca_media} s, {trocas_por_min} por minuto, {corpo}% do tempo colado no adversário."
+    en: "How the plan played in the measured fights: trades of ~{troca_media} s, {trocas_por_min} a minute, {corpo}% of the time in contact."
+  # {venceu} {sobreviveu} %, {lutas}
+  resultado:
+    pt: "Vence {venceu}% e sobrevive a {sobreviveu}% das lutas ({lutas} lutas)."
+    en: "Wins {venceu}% and survives {sobreviveu}% of the fights ({lutas} fights)."
+  # {media} {baixo} {alto} {n}: a parte da efetividade da fase
+  efetividade:
+    pt: "Efetividade do estilo aqui: {media} ({baixo} a {alto}, {n} lutas)."
+    en: "The style's effectiveness here: {media} ({baixo} to {alto}, {n} fights)."
+  # {oponente} {rotulos} {tipo}: o perfil do adversário na fase
+  ameaca:
+    pt: "{oponente} nesta fase: {rotulos}; dano {tipo}."
+    en: "{oponente} in this phase: {rotulos}; {tipo} damage."
+  # {perfil} {resposta} {delta} {baixo} {alto} {vale} {pares}: uma linha "entra" da receita
+  resposta_entra:
+    pt: "Contra {perfil}: {resposta} mede {delta} pontos ({baixo} a {alto}; ajuda em {vale}% de {pares} pares)."
+    en: "Against {perfil}: {resposta} measures {delta} points ({baixo} to {alto}; helps in {vale}% of {pares} pairs)."
+  # os mesmos campos, de uma linha "ruim"
+  resposta_ruim:
+    pt: "Evite {resposta} contra {perfil}: mede {delta} pontos ({pares} pares)."
+    en: "Avoid {resposta} against {perfil}: it measures {delta} points ({pares} pairs)."
+  sem_medida:
+    pt: "Sem lutas medidas nesta fase para este estilo: rode o lote de perfis (Relatórios › Estilos e perfis)."
+    en: "No fight measured in this phase for this style: run the profile batch (Reports › Styles and profiles)."
+  provavel:
+    pt: "Estilo provável do campeão: a build não diz qual é (sem página com a fundamental de um estilo)."
+    en: "The champion's likely style: the build does not say which (no page with a style's keystone)."
+
+respostas:
+  maximo_por_fase: 3
+  fases: [rotas]
+  orcamento: rapido

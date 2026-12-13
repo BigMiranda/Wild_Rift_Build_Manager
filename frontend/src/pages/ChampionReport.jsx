@@ -9,6 +9,8 @@ import { Ability } from '../components/ChampionPanel.jsx';
 import { StatIcon } from '../components/StatIcon.jsx';
 import MinuteInput from '../components/MinuteInput.jsx';
 import { BuildLink } from '../components/BuildPreview.jsx';
+import { ViableStyles } from '../components/HowToPlayCard.jsx';
+import { PUBLIC } from '../publicMode.js';
 
 /**
  * Relatórios › Campeão: passiva e habilidades (Rodada 8, parte 2b). The champion's passive and 4 abilities read with the
@@ -275,6 +277,7 @@ export default function ChampionReport({ compact = false }) {
             stats={stats} plan={plan} level={point.level} point={point} compact={compact} />
         ))}
       </div>
+      {!compact && !PUBLIC && champ?.nome && <ViableStyles champion={champ.nome} />}
     </section>
   );
 }

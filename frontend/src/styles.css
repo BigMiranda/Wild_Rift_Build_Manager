@@ -2304,3 +2304,17 @@ td.wi-down { background: rgba(224, 96, 96, .12); }
 .gm-bar.sim { position: relative; height: 5px; margin-top: 3px; background: transparent; }
 .gm-bar.sim span { background: repeating-linear-gradient(90deg, #e7b847 0 4px, transparent 4px 6px); }
 .gm-bar.sim small { position: absolute; right: 0; top: -3px; font-size: .62rem; color: #e7b847; }
+
+/* ---- Rodada 28, part 5: "Como jogar" (HowToPlayCard.jsx) ---- */
+.htp-card { border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; margin: 8px 0; background: var(--surface); }
+.htp-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.htp-phases { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 6px; }
+.htp-phase h5 { margin: 4px 0; color: var(--gold); }
+.htp-phase ul { margin: 0; padding-left: 16px; }
+.htp-s { margin: 3px 0; }
+.htp-s .htp-text { text-align: left; color: var(--text); padding: 0; white-space: normal; }
+.htp-s.resposta_entra .htp-text { color: var(--ok); }
+.htp-s.resposta_ruim .htp-text { color: var(--error); }
+.htp-s.sem_medida .htp-text, .htp-s.plano .htp-text { color: var(--text-2); }
+.htp-measure { display: block; font-size: .78rem; color: var(--muted); margin: 2px 0 4px; }
+.htp-est { color: var(--warn-border); font-weight: 600; }

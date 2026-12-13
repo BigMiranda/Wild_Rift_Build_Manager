@@ -31,6 +31,7 @@ import ScorePanel from '../components/ScorePanel.jsx';
 import QuickCompare from '../components/QuickCompare.jsx';
 import PassiveValueBar from '../components/PassiveValueBar.jsx';
 import ItemSetupExport from '../components/ItemSetupExport.jsx';
+import HowToPlayCard from '../components/HowToPlayCard.jsx';
 import { loadFlag, saveFlag, useBuild } from '../buildContext.jsx';
 import { navigate } from '../router.js';
 import { PUBLIC } from '../publicMode.js';
@@ -128,9 +129,13 @@ export function PrepSection() {
   const { draft, builds, runesReady, setPrepEditor } = useBuild();
   if (!runesReady) return <p className="muted">{t('compare.calculating')}</p>;
   return (
-    <PrepPanel runePage={draft.runePage} spells={draft.spells}
-      onRunes={() => setPrepEditor('runes')} onSpells={() => setPrepEditor('spells')}
-      onExport={!PUBLIC && builds.some((b) => b.id !== draft.id) ? () => setPrepEditor('export') : null} />
+    <>
+      <PrepPanel runePage={draft.runePage} spells={draft.spells}
+        onRunes={() => setPrepEditor('runes')} onSpells={() => setPrepEditor('spells')}
+        onExport={!PUBLIC && builds.some((b) => b.id !== draft.id) ? () => setPrepEditor('export') : null} />
+      {/* Rodada 28, part 5: the build's style by its keystone, else the champion's likeliest */}
+      {!PUBLIC && <section className="panel"><HowToPlayCard unitCode={draft.unitCode} keystone={draft.runePage?.keystone} /></section>}
+    </>
   );
 }
 

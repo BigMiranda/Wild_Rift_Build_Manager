@@ -3,9 +3,10 @@ import { t } from '../i18n.js';
 import EncounterPanel from './EncounterPanel.jsx';
 import LiveBuildsPanel from './LiveBuildsPanel.jsx';
 import TipsPanel from './TipsPanel.jsx';
+import { LiveHowToPlay } from './HowToPlayCard.jsx';
 
 // Rodada 20.b: the draft is a stage of its own; the match's panels are these
-const PANELS = ['encontro', 'builds', 'dicas'];
+const PANELS = ['encontro', 'builds', 'dicas', 'jogar'];
 
 /**
  * Rodada 20: the panels under the two teams, one at a time (the screen stays short on a phone): the draft (Parte 3),
@@ -27,6 +28,7 @@ export default function LivePanels(props) {
       {panel === 'encontro' && <EncounterPanel game={props.game} selected={props.selected} />}
       {panel === 'builds' && <LiveBuildsPanel game={props.game} selected={props.selected} />}
       {panel === 'dicas' && <TipsPanel game={props.game} selected={props.selected} />}
+      {panel === 'jogar' && <LiveHowToPlay game={props.game} selected={props.selected} />}
     </div>
   );
 }

@@ -10,6 +10,7 @@ import ItemIcon from '../components/ItemIcon.jsx';
 import Help from '../components/Help.jsx';
 import GuideFlow from '../components/GuideFlow.jsx';
 import GuideCore from '../components/GuideCore.jsx';
+import HowToPlayCard from '../components/HowToPlayCard.jsx';
 import GuideAssemblyPanel, { ASSEMBLED_KEY } from '../components/GuideAssemblyPanel.jsx';
 import GuideMeasurePanel from '../components/GuideMeasurePanel.jsx';
 import ApplyToRealMatches from '../components/ApplyToRealMatches.jsx';
@@ -165,6 +166,7 @@ export default function Guides() {
   const [reading, setReading] = useState(null);
   const [shape, setShape] = useState(null);
   const [paths, setPaths] = useState(null);
+  const [playOpen, setPlayOpen] = useState(null);   // Rodada 28, part 5: the branch whose "Como jogar" is open
   const [callBuild, setCallBuild] = useState('');
   const tiles = useMemo(() => buildTiles(items ?? []), [items]);
   // Rodada 22: the guide as a core and branches (the server reads the tree as the match will)
@@ -326,6 +328,8 @@ export default function Guides() {
                       <li key={i}>{p.quando.length ? p.quando.join(' · ') : t('guide.coreOnly')} <span className="muted">({Math.round(100 * p.peso)}%)</span>
                         {' '}<span className="step-row">{p.ordem.map((id) => <ItemIcon key={id} id={id} size={18} />)}</span>
                         {!PUBLIC && p.build && <button className="link" onClick={() => saveAsBuild(p.build)}>{t('guide.saveAsBuild')}</button>}
+                        {!PUBLIC && <button className="link" aria-expanded={playOpen === i} onClick={() => setPlayOpen(playOpen === i ? null : i)}>{t('htp.branch')}</button>}
+                        {playOpen === i && <HowToPlayCard unitCode={unit} keystone={(p.build?.runePage ?? draft.runePage)?.keystone} />}
                       </li>
                     ))}
                   </ul>
