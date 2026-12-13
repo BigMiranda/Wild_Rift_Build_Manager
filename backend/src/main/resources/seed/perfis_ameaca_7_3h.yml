@@ -1,0 +1,138 @@
+# Rodada 28, parte 2: o perfil de ameaça de um estilo de jogo, por fase. O perfil é o que o estilo FAZ, medido na
+# Arena (FighterStats.delivery): como o dano chega, de que tipo, quanto se sustenta, se entra e sai. Os rótulos e os
+# limiares abaixo são EST (escritos à mão, a conferir pelo usuário); os números por trás deles são medidos, com a data
+# e o patch de cada luta (tabela perfil_luta).
+#
+# Uma luta: o campeão no estilo (página, plano, postura) com os itens da sua progressão natural no minuto da fase,
+# restritos ao arquétipo do propósito do estilo, contra um oponente fixo da rota (abaixo), com o cérebro `cerebro`.
+patch: 7.3h
+fonte: EST (Rodada 28, parte 2)
+
+cerebro: auto
+# Segundos de cada luta por tipo.
+duracao: {rota: 30, dupla: 25, equipe: 25}
+# Sementes por luta, por orçamento.
+sementes: {rapido: 2, completo: 3}
+# Estimativa inicial do tempo de uma luta (s de relógio por luta, por tipo); a tela troca pela média medida.
+segundos_por_luta: {rota: 1.2, dupla: 0.5, equipe: 1.5}
+
+# As fases. `lutas`: rota (1x1 na rota do campeão, com tropas e torres; na Selva, campo aberto), dupla (2x2: na rota
+# do Dragão e do Suporte, o par da rota; fora dela, um aliado e um inimigo de `equipe`), equipe3 e equipe5.
+fases:
+  rota_inicio: {nome: Rota (início), nome_en: Lane (early), minuto: 4.5, lutas: [rota], orcamentos: [rapido, completo]}
+  rota_fim: {nome: Rota (fim), nome_en: Lane (late), minuto: 8, lutas: [rota], orcamentos: [rapido, completo]}
+  meio: {nome: Meio de jogo, nome_en: Mid game, minuto: 13, lutas: [dupla, equipe3], orcamentos: [completo]}
+  fim: {nome: Fim de jogo, nome_en: Late game, minuto: 18, lutas: [equipe5], orcamentos: [completo]}
+
+# Os oponentes fixos de cada rota, cobrindo as subclasses (um campeão não luta contra si mesmo: o seguinte entra).
+oponentes:
+  Barão: [Darius, Malphite, Teemo, Jax, Fiora]
+  Selva: [Vi, Kha'Zix, Amumu, Jax, Darius]
+  Meio: [Ahri, Zed, Ziggs, Yasuo, Orianna]
+  Dragão: [Jinx, Ezreal, Vayne, Varus, Kai'Sa]
+  Suporte: [Leona, Nami, Thresh, Lux, Soraka]
+# O par da rota na dupla: quem acompanha cada lado.
+par_da_rota:
+  Dragão: {meu: Nami, deles: Leona}
+  Suporte: {meu: Jinx, deles: Ezreal}
+# As lutas de equipe: os aliados e os inimigos, em ordem (o oponente da rota entra primeiro entre os inimigos).
+equipe:
+  aliados: [Ornn, Vi, Ahri, Jinx, Nami]
+  inimigos: [Darius, Kha'Zix, Ziggs, Ezreal, Leona]
+  distancia: 700
+
+# As medidas derivadas (de cada fase, somando as lutas; as contagens são por luta):
+#   ataques, habilidades, periodico       parte do dano a campeões por como chegou
+#   cutucada                              parte do dano de habilidades e itens causado de fora do alcance do alvo (um
+#                                         ataque básico à distância não é cutucada)
+#   explosao                              o dano do melhor intervalo de 3 s sobre o do melhor de 10 s
+#   sustentado                            parte do dano depois dos primeiros 5 s
+#   trocas_por_min, troca_media           trocas (um intervalo de 2 s sem acertar separa duas) por minuto vivo, e a duração
+#   corpo                                 parte do tempo vivo a 175 de um campeão inimigo (borda a borda)
+#   sustento                              (cura em si sem a regeneração passiva + escudo em si) / dano recebido;
+#                                         `sustento_escudo` a parte do escudo
+#   sustento_aliados                      (cura + escudo dados a aliados) / (isso + dano causado)
+#   avanco_entra, avanco_sai              avanços e piscadas por luta que aproximam / afastam do inimigo mais perto
+#   controle                              s de controle causados por luta
+#   fisico, magico, verdadeiro            parte do dano a campeões por tipo
+#
+# Os rótulos: cada um com as condições (todas valem); a força é o menor `valor / limiar` delas. Até `max_rotulos`
+# por fase, os mais fortes primeiro.
+max_rotulos: 3
+rotulos:
+  contato_repetitivo:
+    nome: contato repetitivo
+    nome_en: repeated contact
+    condicoes: {trocas_por_min: 2.0, corpo: 0.30}
+  cutucada:
+    nome: cutucada
+    nome_en: poke
+    condicoes: {cutucada: 0.35}
+  explosao:
+    nome: explosão
+    nome_en: burst
+    condicoes: {explosao: 0.50}
+  dano_ao_longo_do_tempo:
+    nome: dano ao longo do tempo
+    nome_en: damage over time
+    condicoes: {periodico: 0.20}
+  dps_sustentado:
+    nome: DPS sustentado
+    nome_en: sustained DPS
+    condicoes: {sustentado: 0.60, ataques: 0.50}
+  sustento:
+    nome: sustento
+    nome_en: sustain
+    condicoes: {sustento: 0.20}
+    # o complemento entre parênteses: escudo quando o escudo é a maior parte, senão cura
+    detalhe: {medida: sustento_escudo, acima: 0.5, sim: escudo, nao: cura, sim_en: shield, nao_en: heal}
+  sustento_aliados:
+    nome: sustento (aliados)
+    nome_en: sustain (allies)
+    condicoes: {sustento_aliados: 0.25}
+  iniciador:
+    nome: iniciador
+    nome_en: engager
+    condicoes: {avanco_entra: 0.5, controle: 1.0}
+  escapista:
+    nome: escapista
+    nome_en: escape artist
+    condicoes: {avanco_sai: 0.5}
+
+# O tipo de dano: um tipo só quando ele passa de `dominante`; senão os que passam de `presente`, juntos com " + ";
+# três presentes é "misto".
+tipo_dano:
+  dominante: 0.70
+  presente: 0.20
+  nomes: {fisico: físico, magico: mágico, verdadeiro: verdadeiro, misto: misto}
+  nomes_en: {fisico: physical, magico: magic, verdadeiro: true, misto: mixed}
+
+# "⚠ ficha incompleta": uma lacuna da ficha (kits_<patch>.yml › lacunas) que tem uma destas partes no nome afeta o
+# rótulo; a qualidade D da ficha marca todos.
+ficha_incompleta:
+  qualidades: [D]
+  palavras:
+    contato_repetitivo: [ataque, golpe, terceiro]
+    cutucada: [alcance, projetil, ricochete]
+    explosao: [executa, critico, acumul]
+    dano_ao_longo_do_tempo: [veneno, queimadura, sangr, ao_longo]
+    dps_sustentado: [ataque, velocidade, critico]
+    sustento: [cura, escudo, vampirismo, vida]
+    sustento_aliados: [cura, escudo, aliado]
+    iniciador: [salto, puxar, teleporte, avanco, tunel, temor]
+    escapista: [salto, teleporte, avanco, invisib, furtiv]
+
+# Os perfis esperados (o prompt da rodada, EST): a tabela concorda / discorda vai para docs/pendencias-usuario.md.
+# Um desacordo é investigado, não corrigido mexendo nos limiares. `rota` escolhe o estilo daquela rota (o Malphite com
+# Aperto é o do caso do usuário, Barão, parte 4); sem ela, o estilo mais provável com a página da linha.
+esperados:
+  - {campeao: Malphite, pagina: Aperto dos Mortos-Vivos, rota: Barão, fase: rotas, rotulos: [contato_repetitivo, sustento], tipo: fisico + magico}
+  - {campeao: Malphite, pagina: Cometa Arcano, fase: rotas, rotulos: [cutucada], tipo: magico}
+  - {campeao: Sett, fase: rotas, rotulos: [contato_repetitivo, sustento], tipo: fisico}
+  - {campeao: Darius, fase: rotas, rotulos: [contato_repetitivo], tipo: fisico}
+  - {campeao: Teemo, fase: rotas, rotulos: [cutucada, dano_ao_longo_do_tempo], tipo: magico}
+  - {campeao: Ziggs, fase: rotas, rotulos: [cutucada], tipo: magico}
+  - {campeao: Zed, fase: rotas, rotulos: [explosao], tipo: fisico}
+  - {campeao: Vayne, fase: rotas, rotulos: [dps_sustentado], tipo: fisico + verdadeiro}
+  - {campeao: Soraka, fase: rotas, rotulos: [sustento_aliados]}
+  - {campeao: Ornn, fase: rotas, rotulos: [iniciador], tipo: misto}

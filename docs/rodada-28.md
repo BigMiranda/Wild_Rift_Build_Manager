@@ -99,3 +99,93 @@ Início: 13/12/2026.
     dourados iguais;
   - o esquema v46 já com as tabelas `perfil_luta` e `resposta_luta` (partes 2 e 4).
 - **Testes:** suíte inteira 668 testes, 0 falhas (30 pulados); `npm run build` limpo.
+
+## Parte 2 — O perfil de ameaça por estilo e fase ✅
+
+- **A luta de um perfil (`arena/style/ThreatProfileService`):**
+  - o campeão no estilo: página, plano e postura (a postura vai à IA treinada por `ArenaModel.Slot.style`);
+  - os itens da progressão natural no minuto da fase, restritos ao arquétipo do propósito do estilo (o
+    `arquetipos` do seed de propósitos, ao contrário);
+  - um oponente fixo da rota (`perfis_ameaca_7_3h.yml › oponentes`, 5 por rota, cobrindo as subclasses);
+  - o cérebro `auto`.
+- **As fases:**
+
+  | fase | minuto | lutas | orçamento |
+  |---|---|---|---|
+  | rota (início) | 4,5 | 1x1 na rota do mapa inteiro, com tropas e torres; Selva em campo aberto; Dragão e Suporte com o par da rota (2x2) | rápido e completo |
+  | rota (fim) | 8 | as mesmas | rápido e completo |
+  | meio de jogo | 13 | 2x2 e 3x3 | completo |
+  | fim de jogo | 18 | 5x5 | completo |
+
+- **O medidor (`Arena.Delivery`, `FighterStats.delivery`, só com `Input.delivery`):** conta o dano a campeões
+  inimigos:
+  - por como chegou: ataques, habilidades, itens, ao longo do tempo, reflexo;
+  - o de habilidades e itens de fora do alcance do alvo;
+  - os melhores 3 s e os melhores 10 s;
+  - o que vem depois dos primeiros 5 s;
+  - as trocas (2 s sem acertar encerram uma), o tempo corpo a corpo e o tempo vivo;
+  - os avanços e piscadas que aproximam e que afastam;
+  - a regeneração passiva;
+  - o tipo de dano.
+
+  É descritivo: os arquivos dourados não mudaram.
+- **Os rótulos (`ThreatProfileModel`, puro):** as medidas da fase são somas das lutas, e os rótulos vêm do seed (EST).
+  - Todas as condições de um rótulo valem. A força é o menor valor sobre o limiar, e entram até 3 rótulos, os mais
+    fortes primeiro.
+  - O tipo de dano: um tipo só acima de 70%; senão os acima de 20%, juntos; três é "misto".
+  - "⚠ ficha incompleta": uma lacuna da ficha com uma das palavras do rótulo, ou a ficha de qualidade D.
+  - Os números ficam atrás de cada rótulo: na tela, ao passar o mouse, e nas medidas de cada fase.
+- **O perfil do campeão** é o do estilo mais provável. O tipo de dano das partidas reais vem das barras "Dano causado"
+  dos textos de dano (`medidas.dicas`), lido pela mesma regra.
+- **Os lotes:**
+  - em segundo plano, com orçamento rápido (fases de rota, 2 sementes) ou completo (as quatro fases, 3 sementes);
+  - a estimativa de lutas e de tempo aparece antes;
+  - cada luta fica na tabela `perfil_luta`, com patch e chave, e um lote parado retoma dali. A chave leva
+    `ThreatProfileService.RULES`, as regras de hoje; o perfil só lê as lutas da chave de hoje.
+- **Na tela:** Relatórios › Estilos e perfis.
+  - Os estilos do campeão: provável, plano, página e postura.
+  - O perfil das rotas, e as quatro fases com as medidas.
+  - Um estilo à mão.
+  - Os lotes.
+  - A tabela de esperados.
+- **Tempo** (8 linhas, os 10 campeões da tabela de esperados, que são 9 campeões e 54 estilos):
+
+  | orçamento | lutas | tempo medido | estimativa do seed |
+  |---|---|---|---|
+  | rápido | 848 | 75 s | 127 s |
+  | completo | +2332 | 404 s | 310 s |
+
+  A estimativa do seed passa a usar a média medida no processo depois do primeiro lote.
+- **O que a investigação mudou, antes de ler a tabela.** Cada mudança corrige o que a medida media; nenhuma mexe nos
+  limiares.
+  1. **A cura da regeneração passiva não é sustento.** O Ziggs saía com 61% de sustento só de regenerar vida.
+  2. **Um ataque básico à distância não é cutucada.** A Vayne saía com 80% de cutucada contra atiradores de alcance
+     menor. A cutucada passa a contar só habilidades e itens.
+  3. **A explosão é sobre os melhores 10 s, não sobre a luta inteira.** Numa luta de 30 s com uma ou duas trocas, os
+     melhores 3 s eram quase todo o dano de qualquer um.
+  4. **Na janela de cutucar, o cérebro não dá ataque básico.** Antes ele trocava normalmente quando o adversário
+     chegava; a janela de revide "encurralado" segue livre.
+  5. **A página do estilo de troca.** Com o escudo da passiva na ficha, o estilo pegava a página mais usada (Ímpeto
+     Gradual) em vez da que abre a janela de troca (Aperto).
+  6. **O perfil só lê as lutas das regras de hoje.** Antes ele misturava as lutas de uma versão anterior das regras.
+  7. **A linha do Malphite com Aperto diz a rota (Barão).** É a do caso do usuário na parte 4; sem ela, a tabela pegava
+     o estilo do Suporte.
+- **A tabela esperado × medido:** 5 de 10 concordam (Malphite com Aperto no Barão, Sett, Darius, Ziggs, Zed).
+  - A tabela inteira, com o porquê de cada linha, está em `docs/prompts/pendencias-usuario.md`, para o usuário marcar
+    concordo ou discordo.
+  - Os desacordos que contam algo:
+    - O Teemo e a Soraka são jogados pelo estilo que a Rodada 22 dá a eles ("Dano sustentado por ataques"): itens de
+      ataque, e a Soraka causando dano em vez de curar.
+    - O tipo de dano do Teemo e da Vayne difere das partidas reais. O mais provável é que seja pela fase: a rota mede os
+      minutos 4,5 e 8, e as partidas reais somam o jogo inteiro.
+    - Dois rótulos aparecem em quase todos: explosão em 9 de 10 e sustento em 8 de 10. Ficam como proposta para o
+      usuário, sem mudança.
+- **Testes:**
+  - `ThreatProfileTest`:
+    - um campeão de teste corpo a corpo que se cura ao acertar lê "contato repetitivo · sustento (cura) · físico";
+    - o mesmo campeão de teste, em troca longa e cutucando na janela, dá dois perfis diferentes, e só a cutucada tem
+      "cutucada";
+    - os rótulos são determinísticos;
+    - uma lacuna da ficha marca só o rótulo que toca;
+    - a regra do tipo de dano.
+  - A suíte inteira e `npm run build` estão no commit.

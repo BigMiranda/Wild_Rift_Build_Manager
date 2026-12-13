@@ -10,7 +10,7 @@ import { PUBLIC } from './publicMode.js';
 const LOCAL_ROUTES = {
   builds: ['lista'],
   build: ['loja', 'sequencia', 'grafico', 'status', 'comparar-itens', 'comparar-runas', 'runas', 'habilidades', 'guias'],
-  relatorios: ['analise', 'campeao', 'efetividade', 'casos-reais', 'relevancia', 'ouro', 'ranking', 'comparar-builds'],
+  relatorios: ['analise', 'campeao', 'efetividade', 'casos-reais', 'estilos', 'relevancia', 'ouro', 'ranking', 'comparar-builds'],
   simulacoes: ['arena', 'laboratorio', 'partida', 'calculadora', 'descoberta', 'atlas', 'draft'],
   // Rodada 29: the real matches on screens of their own; `#/partidas/12` is the match 12 (route.id)
   partidas: ['lista', 'partida'],

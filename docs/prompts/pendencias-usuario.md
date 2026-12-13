@@ -18,3 +18,31 @@ Mudanças de lugar ou de nome que só entram com o "sim" do usuário. Quem decid
 | desde | o que decidir | onde está a proposta | entra em |
 |---|---|---|---|
 | 12/12/2026 | Agrupar as telas: Partidas reúne tudo das partidas reais (e o Draft ao vivo); Build com 6 sub-abas, Relatórios com 5, Simulações com 3, Admin com 6; Propostas e Simular viram uma aba "E se" na partida; Atlas e Ranking atrás de "Avançado". Pode ser aprovada por item (1 a 7) | `docs/proposta-simplificar.md`, "Proposta" | `frontend/src/router.js` (`ROUTES`, `LEGACY`), `App.jsx`, as telas movidas |
+
+## Perfis de ameaça esperados (Rodada 28, parte 2)
+
+O prompt da Rodada 28 esperava estes perfis (EST). A coluna "medido" é o perfil das fases de rota (minutos 4,5 e 8,
+orçamento completo, 3 sementes, 7.3h, 13/12/2026), na tela Relatórios › Estilos e perfis. Nenhum limiar foi mexido para
+concordar. Marque na última coluna se o perfil medido descreve o campeão (concordo / discordo e por quê).
+
+| campeão (estilo) | esperado | medido | concorda? | por quê (as medidas) | você concorda? |
+|---|---|---|---|---|---|
+| Malphite (Barão) — Linha de frente que inicia · Trocar e recuar · Aperto dos Mortos-Vivos | contato repetitivo · sustento · físico + mágico | explosão · sustento (escudo) · contato repetitivo ⚠ · físico + mágico | sim | concorda; sobra "explosão" (ver abaixo). No Suporte (o estilo mais provável), o mesmo estilo dá "sustento (escudo) · iniciador · explosão · mágico": corpo a corpo 26% do tempo (< 30%), e o plano de trocar e recuar encurta o contato por desenho | |
+| Malphite — Linha de frente que inicia · Cutucar na janela · Cometa Arcano | cutucada · mágico | sustento (escudo) · iniciador · explosão · mágico | não | cutucada 9% (< 35%). O estilo só existe no Suporte, contra suportes que entram (Leona, Thresh): a janela de revide "encurralado" abre mais que a de cutucar, e a Q é a única cutucada (recarga ~8 s) | |
+| Sett — Duelista de rota lateral · Troca longa · Agilidade nos Pés | contato repetitivo · sustento · físico | sustento (cura) · explosão · contato repetitivo ⚠ · físico | sim | concorda; sobram "sustento (cura)" e "explosão" | |
+| Darius — Duelista de rota lateral · Troca longa · Conquistador | contato repetitivo · físico | contato repetitivo · sustento (cura) · explosão · físico | sim | concorda; sobram "sustento (cura)" e "explosão" | |
+| Teemo — Dano sustentado por ataques · Troca longa · Agilidade nos Pés | cutucada · dano ao longo do tempo · mágico | explosão · sustento (cura) · físico + mágico | não | cutucada 31% (< 35%), ao longo do tempo 10% (< 20%: o veneno no nível 1–2 nos minutos 4,5 e 8), tipo físico + mágico (ataques 50%). O estilo mais provável é "Dano sustentado por ataques" com Agilidade nos Pés, e a progressão dá itens de ataque; nas partidas reais o Teemo é mágico | |
+| Ziggs — Rajada · Entrar na janela · Guardião | cutucada · mágico | explosão · cutucada · sustento (cura) · mágico | sim | concorda; sobram "explosão" e "sustento (cura)" | |
+| Zed — Rajada · Entrar na janela · Guardião | explosão · físico | explosão ⚠ · físico | sim | concorda (⚠: a ficha do Zed é qualidade D) | |
+| Vayne — Dano sustentado por ataques · Troca longa · Primeiro Ataque | DPS sustentado · físico + verdadeiro | explosão · contato repetitivo · físico | não | depois dos 5 s 49% (< 60%: na rota as trocas são curtas, 7,9 por minuto); verdadeiro 14% (< 20%: a W nos níveis 1–2). Nas partidas reais, físico + verdadeiro | |
+| Soraka — Dano sustentado por ataques · Troca longa · Agilidade nos Pés | sustento (aliados) | sustento (cura) ⚠ · explosão · físico + mágico | não | cura e escudo em aliados 15% (< 25%). O cérebro joga a Soraka como dano: o propósito mais provável que a Rodada 22 dá a ela é "Dano sustentado por ataques" | |
+| Ornn — Linha de frente que inicia · Trocar e recuar · Aperto dos Mortos-Vivos | iniciador · misto | contato repetitivo · escapista · sustento (cura) · físico + mágico | não | controle 0,9 s por luta (< 1,0) e sem dano verdadeiro (o "misto" pede os três tipos): físico + mágico | |
+
+Dois rótulos aparecem em quase todos (proposta, não aplicada):
+
+- **explosão** em 9 de 10: o dano dos melhores 3 s sobre o dos melhores 10 s fica entre 0,52 e 0,97. Na rota as trocas
+  são curtas, e a medida não separa quem explode de quem não explode (Zed 0,64, Darius 0,65). Proposta: subir o limiar
+  ou medir a explosão nas fases de equipe.
+- **sustento** em 8 de 10: na rota se apanha pouco, e qualquer escudo vira uma parte grande do dano recebido (Ziggs 24%).
+  Proposta: só ler o sustento de quem recebeu pelo menos 30% da vida por luta.
+

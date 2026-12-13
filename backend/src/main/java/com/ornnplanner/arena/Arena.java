@@ -1770,7 +1770,7 @@ public class Arena {
             planWindow(u, p, turn.target);
         }
         if (u.planOpen) {
-            if (com.ornnplanner.arena.style.GamePlan.POKE.equals(p.resource)) {
+            if (com.ornnplanner.arena.style.GamePlan.POKE.equals(p.resource) && !u.planCornered) {
                 return u.policy.decide(turn.obs, a -> turn.valid(a) && pokeAllows(u, p, a) && !keptForEscape(u, p, a));
             }
             return u.policy.decide(turn.obs, turn);
@@ -1820,7 +1820,7 @@ public class Arena {
             }
             return aboveReserve(u, p, slot);
         }
-        return !ActionSpace.isCombo(a) && !ActionSpace.isRecast(a);
+        return !offensive(u, a);
     }
 
     /** Casting this ability leaves at least the plan's reserve (the cost of its reserve abilities) of the resource. */
@@ -1846,6 +1846,8 @@ public class Arena {
     static final double TRADE_GAP = 2.0;
     /** The window of the burst measure (s) and the start of the sustained one (s after its first hit). */
     static final double BURST_WINDOW = 3.0;
+    /** The window the burst is a share of: a fight's length or its number of trades does not change the share. */
+    static final double ENGAGE_WINDOW = 10.0;
     static final double SUSTAINED_AFTER = 5.0;
     /** Melee: the nearest enemy champion within this distance (edge to edge). */
     static final double MELEE_GAP = 175;
@@ -1857,6 +1859,7 @@ public class Arena {
         double total;
         final double[] byKind = new double[5];
         double poke;
+        double regen;
         double first = -1;
         double lastHit = -100;
         double tradeStart = -1;
@@ -1874,7 +1877,7 @@ public class Arena {
             total += dmg;
             byType.merge(type == null ? "fisico" : type, dmg, Double::sum);
             byKind[Math.max(0, Math.min(4, kind))] += dmg;
-            if (outOfReach && kind != DOT && kind != REFLECT) {
+            if (outOfReach && (kind == ABILITY || kind == ITEM)) {   // a ranged basic attack is no poke
                 poke += dmg;
             }
             if (kind == ATTACK || kind == ABILITY || kind == ITEM) {
@@ -1897,16 +1900,25 @@ public class Arena {
             Map<String, Double> m = new LinkedHashMap<>();
             double tt = tradeTime + (tradeStart >= 0 ? lastHit - tradeStart : 0);
             double best = 0;
+            double best10 = 0;
             double after = 0;
             int j = 0;
+            int k = 0;
             double window = 0;
+            double window10 = 0;
             for (int i = 0; i < hits.size(); i++) {
                 window += hits.get(i)[1];
+                window10 += hits.get(i)[1];
                 while (hits.get(i)[0] - hits.get(j)[0] > BURST_WINDOW - 1e-9) {
                     window -= hits.get(j)[1];
                     j++;
                 }
+                while (hits.get(i)[0] - hits.get(k)[0] > ENGAGE_WINDOW - 1e-9) {
+                    window10 -= hits.get(k)[1];
+                    k++;
+                }
                 best = Math.max(best, window);
+                best10 = Math.max(best10, window10);
                 if (hits.get(i)[0] >= first + SUSTAINED_AFTER - 1e-9) {
                     after += hits.get(i)[1];
                 }
@@ -1920,6 +1932,7 @@ public class Arena {
             m.put("reflexo", round3(byKind[REFLECT]));
             m.put("cutucada", round3(poke));
             m.put("explosao_3s", round3(best));
+            m.put("melhor_10s", round3(best10));
             m.put("apos_5s", round3(after));
             m.put("trocas", (double) trades);
             m.put("tempo_trocando", round3(tt));
@@ -1928,6 +1941,7 @@ public class Arena {
             m.put("trocas_por_min", round3(trades * 60 / alive));
             m.put("avanco_entra", (double) dashIn);
             m.put("avanco_sai", (double) dashOut);
+            m.put("regeneracao", round3(regen));
             for (String ty : List.of("fisico", "magico", "verdadeiro")) {
                 m.put(ty, round3(byType.getOrDefault(ty, 0.0)));
             }
@@ -6360,6 +6374,9 @@ public class Arena {
             if (g != null) {
                 if (selfOf(g, s)) {
                     g.r.care.healSelf += effective * sh;
+                    if (g.dl != null && e.getKey().endsWith("|Regeneração de Vida")) {
+                        g.dl.regen += effective * sh;   // Rodada 28: passive regeneration is no trading sustain
+                    }
                 } else {
                     g.r.care.healAllies += effective * sh;
                 }

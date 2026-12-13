@@ -252,7 +252,7 @@ public class StyleService {
         String best = null;
         double top = -1;
         for (Map.Entry<String, Double> e : known.entrySet()) {
-            if (window != null && !window.equals(plans.windowOf(e.getKey())) && !sheetGives) {
+            if (window != null && !window.equals(plans.windowOf(e.getKey()))) {
                 continue;
             }
             if (e.getValue() > top) {
@@ -262,6 +262,9 @@ public class StyleService {
         }
         if (best != null) {
             return best;
+        }
+        if (sheetGives && !known.isEmpty()) {
+            return top(known);   // the sheet opens the trade window: the champion's usual page plays it
         }
         if (window != null) {
             List<String> with = plans.keystonesWith(window);
