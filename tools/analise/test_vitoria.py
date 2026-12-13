@@ -72,6 +72,29 @@ class ModelsTest(unittest.TestCase):
         np.testing.assert_allclose(bias + V.xgb_shap(model, X[:5]).sum(axis=1), np.log(p / (1 - p)), atol=1e-4)
         np.testing.assert_array_equal(p, V.xgb_predict(V.xgb_fit(X, y), X[:5]))
 
+    def test_a_factor_only_in_lost_looking_matches_reads_as_a_consequence(self):
+        """Rodada 27, part 4: the allies' damage differs between wins and losses only in matches behind at 10 min."""
+        ms = synthetic(n=120, seed=5)
+        rng = np.random.default_rng(9)
+        for m in ms:
+            behind = m['graficos']['ouro']['pontos'][10] <= 0
+            for p in m['jogadores']:
+                if p['lado'] == 'a':
+                    shift = (2500 if m['resultado'] == 'vitoria' else -2500) if behind else 0
+                    p['medidas']['geral']['Dano causado']['valor'] = float(rng.normal(15000, 600)) + shift
+            # an item seen only in matches ahead at 10 min
+            if not behind:
+                me = next(p for p in m['jogadores'] if p['lado'] == 'a' and p['n'] == 1)
+                me['medidas']['equipamento'] = {'itens': [{'nome': 'Item da frente'}]}
+        out = V.train(ms, bootstraps=10)
+        dmg = next(x for x in out['importancia'] if x['chave'] == 'dano_min')
+        self.assertIn('consequência', dmg['leitura'])
+        self.assertGreater(abs(dmg['por_ouro_10']['atras']['efeito']), V.STRONG)
+        g = out['ouro_10']['grupos']
+        self.assertGreater(g['frente']['w10_medio'], g['atras']['w10_medio'])
+        item = next(x for x in out['vies_escolhas']['itens'] if x['nome'] == 'Item da frente')
+        self.assertGreater(item['vies'], 0.1)
+
     def test_few_matches_do_not_train(self):
         out = V.train(synthetic(n=5))
         self.assertIn('aviso', out)

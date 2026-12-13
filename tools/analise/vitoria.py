@@ -76,6 +76,13 @@ MINE = [
     ('sofrido_morte', 'Seu dano sofrido por morte', 'dano_sofrido', 'Dano sofrido por morte', False),
 ]
 MIN_COVERAGE = 0.7      # a metric enters the model only when this share of the matches has it
+# Rodada 27, part 4: selection bias. A factor read separately in the matches ahead and behind at 10 min (the gold
+# curve); a weight (standardized win - loss difference) at least STRONG in one group and below WEAK (or of the other
+# sign, and smaller) in the other is most likely a consequence of how the match was already going, not a cause. Groups need MIN_GROUP wins and losses.
+STRONG = 0.5
+WEAK = 0.2
+MIN_GROUP = 3
+MIN_ITEM = 3            # matches with an item (or champion) for its W at 10 min
 OUT_OF_NORMAL = 1.5     # |z| from the user's mean
 
 
@@ -431,6 +438,8 @@ def train(matches, bootstraps=200, seed=7, use_xgboost=None):
             'media_derrotas': round(float(loss.mean()), 2) if len(loss) else None,
         })
     out['importancia'].sort(key=lambda r: -(r['shap_arvores'] + r['shap_logistica']))
+    split_by_gold(out, rows, y, keys, X)
+    out['vies_escolhas'] = choice_bias(matches, rows, y)
     # where each match was out of the user's normal (the user's own numbers)
     own = [mine(m) for m in matches]
     for key, label, *_ in MINE:
@@ -445,6 +454,95 @@ def train(matches, bootstraps=200, seed=7, use_xgboost=None):
             if abs(z) >= OUT_OF_NORMAL:
                 out['fora_do_normal'].setdefault(str(m['id']), []).append(
                     {'chave': key, 'nome': label, 'valor': round(float(v), 2), 'media': round(float(vals.mean()), 2), 'z': round(float(z), 2)})
+    return out
+
+
+def effect(v, yy):
+    """Standardized difference (mean in wins - mean in losses) / pooled sd; None with too few of either."""
+    w, l = v[yy == 1], v[yy == 0]
+    if len(w) < MIN_GROUP or len(l) < MIN_GROUP:
+        return None
+    sd = np.sqrt(((len(w) - 1) * w.var(ddof=1) + (len(l) - 1) * l.var(ddof=1)) / max(1, len(w) + len(l) - 2))
+    return None if sd == 0 else float((w.mean() - l.mean()) / sd)
+
+
+def w10_model(rows, y):
+    """The team's win probability at 10 min by its gold difference then (a one-feature logistic): (w, predict)."""
+    g = np.array([r.get('ouro_10') if r.get('ouro_10') is not None else np.nan for r in rows], dtype=float)
+    have = ~np.isnan(g)
+    if have.sum() < 8 or y[have].min() == y[have].max():
+        return None, g
+    w = logistic_fit(g[have, None] / 1000.0, y[have])
+    return w, g
+
+
+def split_by_gold(out, rows, y, keys, X):
+    """Rodada 27, part 4: each factor in the matches ahead and behind at 10 min, with the mean W at 10 there."""
+    w, g = w10_model(rows, y)
+    ahead = g > 0
+    behind = g <= 0
+    groups = {'frente': ahead & ~np.isnan(g), 'atras': behind & ~np.isnan(g)}
+    w10 = logistic_predict(w, np.nan_to_num(g)[:, None] / 1000.0) if w is not None else None
+    out['ouro_10'] = {'partidas_com_curva': int((~np.isnan(g)).sum()), 'coef_mil': round(float(w[1]), 3) if w is not None else None,
+                      'grupos': {k: {'partidas': int(m.sum()), 'vitorias': int(y[m].sum()),
+                                     'w10_medio': round(float(w10[m].mean()), 3) if w10 is not None and m.sum() else None}
+                                 for k, m in groups.items()}}
+    for imp in out['importancia']:
+        j = keys.index(imp['chave'])
+        parts = {}
+        for k, m in groups.items():
+            e = effect(X[m, j], y[m])
+            parts[k] = {'efeito': round(e, 2) if e is not None else None, 'partidas': int(m.sum())}
+        imp['por_ouro_10'] = parts
+        ef = [parts['frente']['efeito'], parts['atras']['efeito']]
+        if imp['chave'] == 'ouro_10' or None in ef:
+            imp['leitura'] = 'pouco dado' if None in ef else 'separa os grupos'
+        elif abs(ef[0]) >= STRONG and (abs(ef[1]) < WEAK or np.sign(ef[1]) != np.sign(ef[0])) and abs(ef[0]) > abs(ef[1]):
+            imp['leitura'] = 'só nas que já iam bem: provável consequência'
+        elif abs(ef[1]) >= STRONG and (abs(ef[0]) < WEAK or np.sign(ef[0]) != np.sign(ef[1])) and abs(ef[1]) > abs(ef[0]):
+            imp['leitura'] = 'só nas que já iam mal: provável consequência'
+        elif abs(ef[0]) >= WEAK and abs(ef[1]) >= WEAK and np.sign(ef[0]) == np.sign(ef[1]):
+            imp['leitura'] = 'pesa nos dois grupos'
+        else:
+            imp['leitura'] = 'fraco ou misto'
+
+
+def choice_bias(matches, rows, y):
+    """Rodada 27, part 4: the thesis's bias measure on the user's matches. For each item of the user's final build (and
+    each champion played), the mean W of the team at 10 min in the matches that have it against all matches: an item
+    seen mostly in matches already ahead at 10 makes its raw win rate look better than it is. The purchase minute is not
+    read from a real match, so W at 10 min stands for "W when chosen"."""
+    w, g = w10_model(rows, y)
+    if w is None:
+        return {'aviso': 'menos de 8 partidas com a curva de ouro aos 10 min e as duas saídas'}
+    w10 = logistic_predict(w, np.nan_to_num(g)[:, None] / 1000.0)
+    have = ~np.isnan(g)
+    overall = float(w10[have].mean())
+    by = {'itens': {}, 'campeoes': {}}
+    for i, m in enumerate(matches):
+        if not have[i]:
+            continue
+        me = player(m, m['meu'])
+        if not me:
+            continue
+        if me.get('campeao'):
+            by['campeoes'].setdefault(me['campeao'], []).append(i)
+        for it in ((me['medidas'].get('equipamento') or {}).get('itens') or []):
+            if it.get('nome'):
+                by['itens'].setdefault(it['nome'], []).append(i)
+    out = {'w10_geral': round(overall, 3), 'vitoria_geral': round(float(y[have].mean()), 3), 'minimo': MIN_ITEM}
+    for kind, d in by.items():
+        lst = []
+        for name, idx in d.items():
+            idx = sorted(set(idx))
+            if len(idx) < MIN_ITEM:
+                continue
+            lst.append({'nome': name, 'partidas': len(idx), 'vitoria': round(float(y[idx].mean()), 3),
+                        'w10_medio': round(float(w10[idx].mean()), 3),
+                        'vies': round(float(w10[idx].mean() - overall), 3),
+                        'vitoria_alem_do_w10': round(float(y[idx].mean() - w10[idx].mean()), 3)})
+        lst.sort(key=lambda r: -abs(r['vies']))
+        out[kind] = lst
     return out
 
 

@@ -86,6 +86,20 @@ limite. **A medida que indica o momento:** na liga (Rodada 21), a média da matr
 menos de 1 ponto percentual de ganho em 3 rodadas seguidas de treino com o dobro de gerações — enquanto ainda perde para o
 Tático em alguma célula (classe × tipo de luta). Exigiria rodar o simulador Java como ambiente de um treinador em Python.
 
+## Limite: viés de seleção nos dados reais (Rodada 27)
+
+O que se aprende das partidas reais (fatores de vitória da Rodada 24, as escolhas do usuário) é **associação, não causa**.
+Quem escolhe um item ou um campeão já está numa partida que ia bem ou mal. A tese de referência da Rodada 27 (Jalovaara,
+Aalto, 2024) mostra o efeito: o item mais popular contra dano mágico pareceu o pior, porque era comprado em partidas já
+perdidas.
+
+A Rodada 27 deixa o limite à vista:
+- os fatores da Rodada 24 são lidos com o ouro aos 10 min ao lado, e as partidas são separadas por ele;
+- os itens e os campeões aparecem com o W médio aos 10 min das partidas em que foram escolhidos.
+
+O valor causal de uma escolha só sai das bifurcações no simulador (`docs/rodada-27.md`, parte 2). Ali o W0 é o mesmo para
+todas as opções.
+
 ## O que falta, na ordem
 
 1. Juntar dado: rodar a campanha de IAs, a liga, partidas inteiras e a Efetividade com o app local (a gravação está

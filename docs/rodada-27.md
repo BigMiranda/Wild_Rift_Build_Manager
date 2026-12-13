@@ -271,3 +271,100 @@ item mais popular contra mágico era o pior.
 **Na tela:** Relatórios › Probabilidade de vitória › "Caso da tese: Shen / Ornn". A tabela mostra o ΔW em 5 e 10 min e o
 fim sem parear, o pareado, W0, vitória, casos e sementes para ±1 pp. O melhor por tipo, pelo ΔW pareado, fica em destaque. Os resultados
 ficam em `aprendizado.vitoria_tese_<campeão>`.
+
+
+## Parte 4 — Viés de seleção nos dados reais ✅
+
+**O problema** é o mesmo da tese. Nas partidas reais, quem escolhe um item já está numa partida que ia bem ou mal, e a
+taxa de vitória da escolha mistura as duas coisas. Os fatores da Rodada 24 e qualquer leitura das partidas reais são
+**associações, não causas**. Isso agora está escrito na tela (Partidas reais › fatores de vitória) e no
+`docs/rodada-21b.md` ("Limite: viés de seleção nos dados reais").
+
+**O W aos 10 min ao lado de cada fator.** O `tools/analise/vitoria.py` ajusta, em numpy, uma logística da vitória pela
+diferença de ouro do time do usuário aos 10 min, lida da curva de ouro das 86 partidas: +0,167 por mil de ouro. Isso dá
+a cada partida o seu **W aos 10 min**.
+
+As partidas se dividem em dois grupos pela diferença de ouro aos 10 min:
+
+| grupo | partidas | vitórias | W médio aos 10 |
+|---|---|---|---|
+| à frente | 44 | 29 | 0,631 |
+| atrás | 42 | 17 | 0,434 |
+
+Cada fator é medido dentro de cada grupo: a diferença padronizada entre vitórias e derrotas. A leitura sai de um limite
+EST, forte 0,5 e fraco 0,2:
+- **"pesa nos dois grupos"**;
+- **"só nas que já iam bem / mal: provável consequência"**: forte num grupo e fraco ou de sinal oposto no outro;
+- **"fraco ou misto"**.
+
+Nas 86 partidas:
+
+| fator | à frente | atrás | leitura |
+|---|---|---|---|
+| dano sofrido por minuto | −1,71 | −1,72 | pesa nos dois grupos |
+| monstros abatidos por minuto | +1,19 | +1,60 | pesa nos dois grupos |
+| placar de visão | +0,62 | +0,79 | pesa nos dois grupos |
+| **dano a campeões por minuto** | **+1,47** | **−0,26** | **só nas que já iam bem: provável consequência** |
+| participação em lutas | +0,07 | +0,48 | fraco ou misto |
+
+O dano a campeões, que a Rodada 24 dava como fator, só separa vitória de derrota nas partidas que já estavam à frente:
+quem ganha bate mais, e não o contrário.
+
+**As escolhas** são lidas com a medida da tese: o W médio no momento da escolha. As partidas reais não têm o minuto
+da compra (`partida_detalhe_usuario` está vazia), então o W aos 10 min faz esse papel. Para cada item da build final
+do usuário e para cada campeão jogado (ao menos 3 partidas):
+- **viés** = o W médio dessas partidas menos o de todas (0,535);
+- **vitória além do W** = a taxa de vitória menos o W médio dessas partidas.
+
+| escolha | partidas | vitória | W médio aos 10 | viés | vitória além do W |
+|---|---|---|---|---|---|
+| Resplendor Vazio | 8 | 25% | 0,457 | −7,8 pp | −20,7 pp |
+| Manto da Meia-noite | 12 | 75% | 0,583 | +4,8 pp | +16,7 pp |
+| Coração Congelado | 16 | 56% | 0,577 | +4,2 pp | −1,5 pp |
+| Ornn (campeão) | 31 | 65% | 0,573 | +3,8 pp | +7,2 pp |
+| K'Sante (campeão) | 28 | 50% | 0,546 | +1,2 pp | −4,6 pp |
+
+O Coração Congelado aparece em partidas que já iam um pouco melhor, e o que sobra depois do W é zero. O Resplendor
+Vazio é o oposto: escolhido em partidas que já iam mal. Mesmo assim, perde mais do que o W explica. Com 8 partidas,
+isso é uma suspeita, não uma medida.
+
+**O viés por campeão também existe**: Ornn é jogado em partidas que aos 10 min já estavam 3,8 pp acima da média.
+
+🎯 Testes:
+- `tools/analise/test_vitoria.py` (6 testes, um novo): um fator que só aparece nas partidas já perdidas é lido como
+  consequência.
+
+### O formato para partidas enviadas pelo site (pronto, não ligado)
+
+Quando o site público aceitar partidas enviadas, cada partida segue o formato do estado da Parte 1. É o mesmo JSON que
+`amostra_partida.estados` guarda, para os dois casos serem lidos pelo mesmo código (`MatchState`):
+- `estados`: um por 5 min, com `t`, `team`, `gold`, `spent`, `level`, `kills`, `deaths`, `dead`, `respawnIn`, `stats`
+  por jogador (vida, dano de ataque, ataques por segundo, poder de habilidade, velocidade) e `towers`, `plates`,
+  `drakes`, `soul`, `baron`, `elder` por lado;
+- `compras`: por jogador, `[{ "item": nome da loja, "minuto": 7.5 }]`, com o minuto de cada compra (é o que falta às
+  partidas reais de hoje para medir o W no momento da escolha);
+- `campeoes`, `rotas`, `vencedor` (0 azul, 1 vermelho), `patch`.
+
+**Requisitos antes de aceitar:**
+- **Consentimento explícito** de quem envia, para o uso das partidas no modelo.
+- **Sem nome de jogador**: só o campeão, a rota e o lado.
+- **Volume mínimo por célula** antes de mostrar uma conclusão. Por exemplo, item × tipo de dano do adversário: ao menos
+  400 partidas por célula; a tese tinha menos de 400 em algumas e as tratou como fracas.
+
+Tudo isso fica **fora da exportação pública**, como as partidas reais da Rodada 24. A `amostra_partida` e o `aprendizado`
+já estão no `PublicExporter.DROPPED`.
+
+## O que fica para depois
+
+- **Gerar as partidas no banco do app.** O ajuste e os casos rodaram numa cópia (`WinProbReportTest`). Na tela,
+  "Gerar partidas simuladas" (600, uns 16 min) e "Ajustar e avaliar" deixam o w em uso. Até lá, a situação ao vivo
+  segue no "ouro equivalente".
+- **O Arauto** não existe na partida simulada. Entra no w quando entrar no `Match`.
+- **A `Network`** não foi testada. Os dois modelos simples empatam, e com 900 estados de ajuste uma rede não teria de
+  onde ganhar.
+- **Firmar o caso do Ornn pela vitória:** umas 500 cópias por item. E separar tipo de dano de dano em % da vida, com
+  adversários escolhidos pela mecânica.
+- **O minuto das compras nas partidas reais** (`partida_detalhe_usuario`) para medir o W no momento da escolha, como a
+  tese. Hoje o W aos 10 min faz esse papel.
+- **Runa e objetivo como decisão de bifurcação:** a partida não troca runas no meio, e o macro de objetivos é por lado.
+
