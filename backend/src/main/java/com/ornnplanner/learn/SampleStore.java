@@ -123,7 +123,7 @@ public class SampleStore {
             } else if (o instanceof Samples.Match) {
                 Samples.Match m = (Samples.Match) o;
                 matches.add(new Object[] {now, patch, json(m.blue), json(m.red), json(m.roles), json(m.builds), json(m.styles),
-                    m.winner, m.minutes, m.gold10, m.gold15, m.gold20});
+                    m.winner, m.minutes, m.gold10, m.gold15, m.gold20, json(m.states)});
             }
         }
         if (!fights.isEmpty()) {
@@ -134,7 +134,7 @@ public class SampleStore {
         }
         if (!matches.isEmpty()) {
             jdbc.batchUpdate("INSERT INTO amostra_partida (created_at, patch, blue, red, roles, builds, styles, winner, minutes, "
-                    + "gold10, gold15, gold20) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)", matches);
+                    + "gold10, gold15, gold20, estados) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)", matches);
             trim("amostra_partida");
         }
     }

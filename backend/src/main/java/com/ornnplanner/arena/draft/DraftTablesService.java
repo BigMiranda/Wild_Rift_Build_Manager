@@ -322,7 +322,7 @@ public class DraftTablesService {
     }
 
     /** The champions measured in a lane: the most played by the meta when imported, else every one of the lane. */
-    List<String> laneChampions(String lane, int top) {
+    public List<String> laneChampions(String lane, int top) {
         List<String> all = new ArrayList<>();
         for (ChampionProfiles.Profile p : profiles.all()) {
             if (p.lanes.contains(lane)) {
@@ -810,7 +810,7 @@ public class DraftTablesService {
     }
 
     /** A champion's build for the match calibration: its standard page and spells with the progression's most likely items. */
-    BuildRepository.Build progressionBuild(String champion) {
+    public BuildRepository.Build progressionBuild(String champion) {
         BuildRepository.Build b = LiveGameRepository.copy(campaign.standardBuild(unitOf(champion)));
         ProgressionService.Answer a = progression.answer(champion, List.of(), List.of(), List.of(), null, 1);
         if (!a.continuations.isEmpty()) {

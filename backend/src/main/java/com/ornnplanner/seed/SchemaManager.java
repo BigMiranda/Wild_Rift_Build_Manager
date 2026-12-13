@@ -19,7 +19,7 @@ import java.util.List;
 public class SchemaManager {
 
     private static final Logger log = LoggerFactory.getLogger(SchemaManager.class);
-    static final int VERSION = 47;
+    static final int VERSION = 48;
 
     private final JdbcTemplate jdbc;
     private final DataSource dataSource;
@@ -228,6 +228,10 @@ public class SchemaManager {
             // v47 (Rodada 28, part 6): a guide's optional pre-match block (runes and spells per condition), as JSON; the
             // guides saved before have none and read as before
             jdbc.execute("ALTER TABLE build_guide ADD COLUMN pre_partida TEXT");
+        }
+        if (version < 48 && tableExists("amostra_partida") && !columnExists("amostra_partida", "estados")) {
+            // v48 (Rodada 27, part 1): a simulated match's states every 5 minutes (the win probability's data set)
+            jdbc.execute("ALTER TABLE amostra_partida ADD COLUMN estados TEXT");
         }
         if (version < VERSION) {
             jdbc.execute("PRAGMA user_version = " + VERSION);

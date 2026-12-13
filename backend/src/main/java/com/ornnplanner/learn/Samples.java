@@ -60,6 +60,8 @@ public final class Samples {
         public Double gold10;
         public Double gold15;
         public Double gold20;
+        /** Rodada 27: the match every 5 minutes (the win probability's states). */
+        public List<com.ornnplanner.arena.rift.MatchState> states = new ArrayList<>();
     }
 
     public static boolean active() {

@@ -28,6 +28,7 @@ import LiveGame from './pages/LiveGame.jsx';
 import Campaigns from './pages/Campaigns.jsx';
 import KitsReview from './pages/KitsReview.jsx';
 import Learned from './pages/Learned.jsx';
+import WinProbability from './pages/WinProbability.jsx';
 import PatchImpact from './pages/PatchImpact.jsx';
 import RealCases from './pages/RealCases.jsx';
 import StylesProfiles from './pages/StylesProfiles.jsx';
@@ -240,6 +241,7 @@ function Shell({ meta, items, reload, error, settingsBox }) {
       {pane('relatorios/efetividade', () => main(<EffectivenessSection />))}
       {pane('relatorios/casos-reais', () => main(<RealCases />))}
       {pane('relatorios/estilos', () => main(<StylesProfiles />))}
+      {pane('relatorios/vitoria', () => <WinProbability />)}
       {pane('relatorios/relevancia', () => main(<RelevanceSection />))}
       {pane('relatorios/ouro', () => main(<EffectiveGoldSection />))}
       {pane('relatorios/ranking', () => <Ranking items={items} />)}

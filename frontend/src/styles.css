@@ -2332,3 +2332,8 @@ td.wi-down { background: rgba(224, 96, 96, .12); }
 .atlas-tags .ptags { margin-right: 6px; }
 .champ-tile .ptags { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; max-width: 100%; }
 .htp-styles td { vertical-align: top; }
+
+/* Rodada 27: Relatórios › Probabilidade de vitória */
+.wp-page { display: flex; flex-direction: column; gap: 12px; }
+.wp-grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; }
+.wp-best { font-weight: 600; color: var(--gold-bright); }

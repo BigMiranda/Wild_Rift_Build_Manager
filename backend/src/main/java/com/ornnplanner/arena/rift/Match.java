@@ -197,7 +197,12 @@ public final class Match {
     final Map<String, Object> macro;
     final World world;
     final MacroPolicy policy;
-    private final SplittableRandom rng;
+    private SplittableRandom rng;
+    /** Rodada 27: a state every this many seconds into {@code result.states} (0: none), and at these extra times. */
+    private double stateEvery = 300;
+    private double nextState = 300;
+    private final java.util.TreeSet<Double> stateTimes = new java.util.TreeSet<>();
+    private final List<MatchState> extraStates = new ArrayList<>();
     final List<Seat> seats = new ArrayList<>();
     final List<Wave> waves = new ArrayList<>();
     public final List<Tower> towers = new ArrayList<>();
@@ -686,6 +691,14 @@ public final class Match {
             if (t >= nextSecond) {
                 snapshot();
                 nextSecond += 1;
+            }
+            if (stateEvery > 0 && t >= nextState) {
+                result.states.add(state());
+                nextState += stateEvery;
+            }
+            while (!stateTimes.isEmpty() && t >= stateTimes.first()) {
+                stateTimes.pollFirst();
+                extraStates.add(state());
             }
             t += STEP;
         }
@@ -1603,6 +1616,75 @@ public final class Match {
             s.waves.add(new double[] {Math.round(at[0]), Math.round(at[1]), w.team, w.hp.size()});
         }
         result.timeline.add(s);
+    }
+
+    /** Rodada 27: a state every this many seconds (0: none); the first at that time, not at 0. */
+    public void stateEvery(double seconds) {
+        stateEvery = seconds;
+        nextState = seconds;
+    }
+
+    /** Rodada 27: also take the state at this time (seconds), into {@link #extraStates()}. */
+    public void stateAlso(double seconds) {
+        stateTimes.add(seconds);
+    }
+
+    /** The states taken at the times asked by {@link #stateAlso}, in time order. */
+    public List<MatchState> extraStates() {
+        return extraStates;
+    }
+
+    /**
+     * Rodada 27, part 2: from now on the match draws from this seed. The copies of a fork play the same match up to the
+     * decision and each draws its own seeds after it, so the state at the decision is the same for every copy.
+     */
+    public void reseed(long seed) {
+        rng = new SplittableRandom(seed);
+    }
+
+    /** Rodada 27: the match as it is now (see {@link MatchState}). Reads only; nothing in the match changes. */
+    public MatchState state() {
+        int n = seats.size();
+        MatchState s = new MatchState();
+        s.t = t;
+        s.team = new int[n];
+        s.gold = new double[n];
+        s.spent = new double[n];
+        s.level = new int[n];
+        s.kills = new int[n];
+        s.deaths = new int[n];
+        s.dead = new boolean[n];
+        s.respawnIn = new double[n];
+        s.stats = new double[n][];
+        for (int i = 0; i < n; i++) {
+            Seat x = seats.get(i);
+            s.team[i] = x.team;
+            s.gold[i] = Math.round(x.gold);
+            s.spent[i] = Math.round(world.cost(i, x.steps));
+            s.level[i] = x.level;
+            s.kills[i] = x.kills;
+            s.deaths[i] = x.deaths;
+            s.dead[i] = x.dead;
+            s.respawnIn[i] = x.dead ? Math.max(0, Math.round((x.respawnAt - t) * 10) / 10.0) : 0;
+            s.stats[i] = x.stats == null ? new double[5] : x.stats.clone();
+        }
+        for (Tower tw : towers) {
+            if (tw.lane == null) {
+                continue;
+            }
+            int by = 1 - tw.team;
+            if (tw.hp <= 0) {
+                s.towers[by]++;
+            }
+            s.plates[by] += Math.max(0, rules.plateCuts(rules.map("torres", "tipos", tw.kind)).size() - tw.plates);
+        }
+        for (int team = 0; team < 2; team++) {
+            s.drakes[team] = drakes[team];
+            s.soul[team] = buffs[team].soul != null;
+            s.baron[team] = t < baronUntil[team];
+            s.elder[team] = buffs[team].elder;
+        }
+        return s;
     }
 
     /** The match's clock in minutes (Rodada 22: the guides read again at purchases). */

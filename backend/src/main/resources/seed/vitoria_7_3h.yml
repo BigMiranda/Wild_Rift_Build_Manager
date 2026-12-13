@@ -1,0 +1,53 @@
+# Rodada 27: probabilidade de vitória w(x) e o valor de cada decisão (WPA) por bifurcação (docs/rodada-27.md).
+# Referência: Perttu Jalovaara, "Win probability estimation for strategic decision-making in esports", Aalto, 2024.
+# Os números abaixo são escolhas de método (EST), não dados do jogo.
+
+# Parte 1: as partidas simuladas que formam o conjunto de dados (amostra_partida.estados, um estado a cada 5 min).
+geracao:
+  partidas: 400            # por "gerar"; cada uma vira ~4 a 6 estados
+  por_rota: 8              # campeões por rota, pela presença na meta
+  qualidade_minima: C      # como a calibração do draft na partida inteira (20.b): A e B são só 11 campeões
+  minutos_limite: 35
+  semente: 2700
+
+modelo:
+  intervalo_minutos: 5
+  janelas: [0, 7.5, 12.5, 17.5, 22.5, 1000]   # acurácia por janela de minuto (estados aos 5, 10, 15, 20 e 25+)
+  logistica:
+    lambda: 1.0
+  boosting:
+    rodadas: 150
+    taxa: 0.1
+    faixas: 32
+    lambda: 1.0
+    hessiano_minimo: 5
+  teste: metade        # partidas de id ímpar ficam de fora do ajuste (metade das partidas)
+
+# A calibração com as partidas reais (Rodada 24: a curva de ouro minuto a minuto, o resultado).
+real:
+  minutos: [5, 10, 15, 20, 25, 30]
+  lambda: 1.0
+  bootstrap: 300
+  partidas_por_faixa: 8    # faixas do diagrama juntadas até ter ao menos tantas partidas
+  ece_ruim: 0.05           # acima disso, testa Platt (avaliado em partidas fora do ajuste)
+
+# Parte 2: bifurcação.
+bifurcacao:
+  minutos_depois: [5, 10]  # WPA curto: w(k minutos depois) - w(na decisão)
+  minutos_limite: 35
+  sementes_max: 24         # sementes depois da decisão, por cópia
+  sementes_min: 6          # antes da primeira eliminação
+  erro_padrao_alvo: 0.01   # 1 ponto percentual no ΔW
+  eliminacao_z: 2.0        # corta um candidato quando fica abaixo do melhor por mais que z erros padrão
+  drafts_por_ramo: 3       # ramos de uma guia: drafts sorteados da rota do campeão (2 opções, sem eliminação)
+
+# Parte 3: o caso da tese (o 1º item lendário pelo tipo de dano do adversário de rota).
+caso_tese:
+  campeoes: [Shen, Ornn]   # o da tese e o do projeto (Rodada 22: Coração de Aço x dano em % da Vida máxima)
+  rota: barao
+  candidatos: 4            # itens lendários mais prováveis como 1º item na progressão (19)
+  adversarios_por_tipo: 3  # adversários de rota de cada tipo de dano, os mais presentes
+  drafts_por_adversario: 2 # o resto dos times sorteado
+  fisico_acima: 0.6        # parcela de dano físico do perfil para contar como "físico"
+  magico_acima: 0.6
+  semente: 2701

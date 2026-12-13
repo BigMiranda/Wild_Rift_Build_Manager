@@ -113,6 +113,8 @@ public final class MatchModel {
         public List<Player> players = new ArrayList<>();
         public List<Second> timeline = new ArrayList<>();
         public List<Event> events = new ArrayList<>();
+        /** Rodada 27: the match every 5 minutes (the win probability's data set). */
+        public List<MatchState> states = new ArrayList<>();
         public List<Fight> fights = new ArrayList<>();
         public List<double[]> towers = new ArrayList<>();
         public Map<String, Object> world = new LinkedHashMap<>();

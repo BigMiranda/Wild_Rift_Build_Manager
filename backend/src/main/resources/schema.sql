@@ -485,7 +485,8 @@ CREATE TABLE IF NOT EXISTS amostra_partida (
     minutes     REAL,
     gold10      REAL,
     gold15      REAL,
-    gold20      REAL
+    gold20      REAL,
+    estados     TEXT                              -- Rodada 27: JSON, the match every 5 minutes (arena.rift.MatchState)
 );
 CREATE TABLE IF NOT EXISTS aprendizado (
     chave       TEXT PRIMARY KEY,                 -- calibracao | pesos | estilos | substituto

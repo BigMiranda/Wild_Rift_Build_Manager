@@ -163,6 +163,10 @@ public class MatchService {
             return out;
         }
 
+        public List<MatchModel.Slot> slots() {
+            return slots;
+        }
+
         public int fightersMade() {
             return inputs.size();
         }
@@ -267,12 +271,54 @@ public class MatchService {
      * Deterministic by the seed, whatever else runs on the same draft at the same time.
      */
     public MatchModel.Result run(Draft d, long seed, double limitMinutes, com.ornnplanner.arena.rift.MacroPolicy blue, com.ornnplanner.arena.rift.MacroPolicy red) {
+        return run(d, seed, limitMinutes, blue, red, null).result;
+    }
+
+    /**
+     * Rodada 27, part 2: a decision one copy of a fork takes. Every copy plays the same match (same draft, same seed) up
+     * to the decision, taken at the seat's first shop with {@link #atSteps} timeline steps done (and not before
+     * {@link #minSeconds}); there the copy changes only what this says and draws from {@link #after} on.
+     */
+    public static final class Fork {
+        public int seat;
+        public int atSteps;
+        public double minSeconds;
+        /** The item order from the decision on (what is bought stays); null = the build's own. */
+        public List<Long> order;
+        /** The lane style from the decision on; null = the same. */
+        public String style;
+        /** The seed after the decision. */
+        public long after;
+        /** Also take the match's state this many seconds after the decision. */
+        public List<Double> later = new ArrayList<>();
+    }
+
+    /** A copy of a fork as it was played: the match, its state at the decision (null: never reached) and later. */
+    public static final class Forked {
+        public MatchModel.Result result;
+        public com.ornnplanner.arena.rift.MatchState at;
+        public List<com.ornnplanner.arena.rift.MatchState> later = new ArrayList<>();
+        /** The decision's order applied (false: it would have undone purchases, the build stayed). */
+        public boolean applied;
+    }
+
+    /** As {@link #run(Draft, long, double, com.ornnplanner.arena.rift.MacroPolicy, com.ornnplanner.arena.rift.MacroPolicy)}, one copy of a fork (null: no fork). */
+    public Forked run(Draft d, long seed, double limitMinutes, com.ornnplanner.arena.rift.MacroPolicy blue, com.ornnplanner.arena.rift.MacroPolicy red, Fork fork) {
+        return run(d, seed, limitMinutes, blue, red, fork, fork == null);
+    }
+
+    /** As above; {@code sample}: offer the match to the data set's sink (false when the caller keeps it itself). */
+    public Forked run(Draft d, long seed, double limitMinutes, com.ornnplanner.arena.rift.MacroPolicy blue, com.ornnplanner.arena.rift.MacroPolicy red,
+                      Fork fork, boolean sample) {
         long start = System.nanoTime();
         List<MatchModel.Slot> slots = d.slots;
         List<BuildRepository.Build> chosen = d.chosen;
         List<String> roles = d.roles;
         List<String> names = d.names;
         Live world = new Live(d);
+        Forked out = new Forked();
+        world.fork = fork;
+        world.out = out;
         com.ornnplanner.arena.rift.MacroPolicy policy = blue == red ? blue : new com.ornnplanner.arena.rift.SeatMacro(blue, red);
         Match m = new Match(arena.riftMap(), arena.riftRules(), macro, world, policy, seed, roles, d.teams());
         List<String> styles = new ArrayList<>();
@@ -311,14 +357,16 @@ public class MatchService {
         r.left = d.left;
         r.runSeconds = (System.nanoTime() - start) / 1e9;
         r.fightSeconds = world.fightNanos / 1e9;
-        if (com.ornnplanner.learn.Samples.active()) {
+        if (com.ornnplanner.learn.Samples.active() && sample) {
             com.ornnplanner.learn.Samples.offer(matchSample(r, slots));
         }
-        return r;
+        out.result = r;
+        out.later = new ArrayList<>(m.extraStates());
+        return out;
     }
 
     /** Rodada 21.b: the whole match as a row of the data set (compositions, builds, styles, result, gold gap at 10/15/20). */
-    static com.ornnplanner.learn.Samples.Match matchSample(MatchModel.Result r, List<MatchModel.Slot> slots) {
+    public static com.ornnplanner.learn.Samples.Match matchSample(MatchModel.Result r, List<MatchModel.Slot> slots) {
         com.ornnplanner.learn.Samples.Match m = new com.ornnplanner.learn.Samples.Match();
         for (MatchModel.Player p : r.players) {
             (p.team == 0 ? m.blue : m.red).add(p.champion);
@@ -344,6 +392,7 @@ public class MatchService {
         m.gold10 = gap[0];
         m.gold15 = gap[1];
         m.gold20 = gap[2];
+        m.states = r.states;
         return m;
     }
 
@@ -421,6 +470,10 @@ public class MatchService {
         final Map<Long, com.ornnplanner.arena.guide.GuideService.View> guideViews = new java.util.HashMap<>();
         final double[] lastRead;
         long fightNanos;
+        /** Rodada 27: this copy's decision (null: none), whether it was taken, and what it saw. */
+        Fork fork;
+        boolean forked;
+        Forked out;
 
         final List<String> names;
 
@@ -438,7 +491,7 @@ public class MatchService {
 
         /** A guide seat's order in the fighters' cache key (another order is another fighter); empty for the others. */
         private String orderKey(int seat) {
-            if (slots.get(seat).guideId == null) {
+            if (slots.get(seat).guideId == null && !forkedSeat(seat)) {
                 return "";
             }
             StringBuilder sb = new StringBuilder();
@@ -451,8 +504,71 @@ public class MatchService {
          * with the match as it is: the minute, its gold against the lane opponent's, the items each enemy finished so
          * far, its lane and style. The purchases done stay; what is not bought yet follows the guide's new reading.
          */
+        /** Rodada 27: the seat whose order a fork changed (its fighters follow this match's order). */
+        private boolean forkedSeat(int seat) {
+            return forked && fork.seat == seat && fork.order != null;
+        }
+
+        /** Rodada 27: takes the fork's decision at its moment (see {@link Fork}); true when it was taken now. */
+        private boolean takeFork(int seat, com.ornnplanner.arena.rift.Match m) {
+            if (fork == null || forked || seat != fork.seat || m.seconds() < fork.minSeconds
+                    || m.seats().get(seat).steps < fork.atSteps) {
+                return false;
+            }
+            out.at = m.state();
+            com.ornnplanner.arena.rift.Match.Seat me = m.seats().get(seat);
+            out.applied = fork.order == null || reorder(seat, me, fork.order);
+            forked = true;
+            if (fork.style != null) {
+                me.style = fork.style;
+            }
+            m.reseed(fork.after);
+            for (double k : fork.later) {
+                m.stateAlso(m.seconds() + k);
+            }
+            return true;
+        }
+
+        /**
+         * The seat's build from now on follows this order: what is bought stays (in its order), the rest comes as asked.
+         * False when the new timeline would undo a purchase (the old build stays).
+         */
+        private boolean reorder(int seat, com.ornnplanner.arena.rift.Match.Seat me, List<Long> wanted) {
+            BuildRepository.Build current = chosen.get(seat);
+            List<Long> bought = new ArrayList<>();
+            for (int i = 0; i < me.steps && i < steps.get(seat).size(); i++) {
+                Model.TimelineStep st = steps.get(seat).get(i);
+                if (!st.implied && !bought.contains(st.itemId)) {
+                    bought.add(st.itemId);
+                }
+            }
+            List<Long> order = new ArrayList<>(bought);
+            for (Long id : wanted) {
+                if (!order.contains(id)) {
+                    order.add(id);
+                }
+            }
+            List<Long> now = new ArrayList<>();
+            current.steps.forEach(st -> now.add(st.itemId));
+            if (order.equals(now)) {
+                return true;
+            }
+            BuildRepository.Build b = guides.withOrderPublic(current, order);
+            b.name = current.name;
+            List<Model.TimelineStep> again = planner.calculate(b).steps;
+            if (again.size() < me.steps) {
+                return false;
+            }
+            chosen.set(seat, b);
+            steps.set(seat, again);
+            return true;
+        }
+
         @Override
         public void beforeShop(int seat, com.ornnplanner.arena.rift.Match m) {
+            if (takeFork(seat, m)) {
+                return;
+            }
             Long guideId = slots.get(seat).guideId;
             double minute = m.minute();
             if (guideId == null || minute < lastRead[seat] + 1) {
@@ -535,7 +651,7 @@ public class MatchService {
         private Slot slot(int seat, int done, int level, double minute) {
             Slot s = new Slot();
             s.team = slots.get(seat).team;
-            if (slots.get(seat).guideId != null || slots.get(seat).buildId <= 0) {
+            if (slots.get(seat).guideId != null || slots.get(seat).buildId <= 0 || forkedSeat(seat)) {
                 s.build = chosen.get(seat);   // the guide's order, not the saved one; or a build not saved (Rodada 14)
             } else {
                 s.buildId = slots.get(seat).buildId;
