@@ -260,6 +260,8 @@ item mais popular contra mágico era o pior.
     - O Coração de Aço vai bem justamente onde esse dano é minoria e cai onde é maioria.
     - Isso concorda com a Rodada 22, mas não prova a causa: o tipo de dano e o % da vida andam juntos nestes 6
       adversários. Separar os dois pede adversários escolhidos pela mecânica, não pelo tipo.
+    - **Revisto na Parte 3.b:** com os dois separados, o Coração de Aço não muda com nenhum dos dois, e o +7,0 contra
+      físico não se repetiu. Era ruído.
   - O item mais popular (o Manto, 29%) é o **melhor** contra mágico, o oposto da tese.
   - Essa leitura vem da vitória (no 10 min nada se separa) e está no limite de 2 erros padrão. Para firmar, seriam umas
     500 cópias por item.
@@ -271,6 +273,82 @@ item mais popular contra mágico era o pior.
 **Na tela:** Relatórios › Probabilidade de vitória › "Caso da tese: Shen / Ornn". A tabela mostra o ΔW em 5 e 10 min e o
 fim sem parear, o pareado, W0, vitória, casos e sementes para ±1 pp. O melhor por tipo, pelo ΔW pareado, fica em destaque. Os resultados
 ficam em `aprendizado.vitoria_tese_<campeão>`.
+
+### Parte 3.b — Tipo de dano e dano em % da vida, separados ✅
+
+**O problema:** na Parte 3, o tipo de dano e o dano que escala com a vida do alvo andavam juntos nos 6 adversários.
+Um efeito "contra mágico" podia ser um efeito "contra % da vida".
+
+**O experimento** (seed `caso_tese.separar_vida`, `ForkService.thesisCase`):
+- **Quatro células** em vez de dois tipos: físico ou mágico, com ou sem dano em % da vida. "Com" quer dizer ao menos
+  um termo `vida_max_alvo` ou `vida_atual_alvo` na ficha do adversário ou nos efeitos de combate dos itens da build
+  que ele joga na partida simulada (`vida_campos`).
+- Os 3 adversários mais presentes no Barão de cada célula:
+
+| | com % da vida | sem % da vida |
+|---|---|---|
+| físico | Sett, Volibear, K'Sante | Darius, Garen, Aatrox |
+| mágico | Nasus, Cho'Gath, Jax | Teemo, Kayle, Malphite |
+
+- **4 drafts por adversário** (antes 2), para firmar: cerca de 280 cópias por item e célula, 1.130 por item.
+- **A leitura 2 x 2 por item** (`ForkService.separate`), sobre as medidas pareadas (o item contra a média dos quatro na
+  mesma partida):
+  - **efeito do tipo:** mágico menos físico, na média de com / sem % da vida;
+  - **efeito do % da vida:** com menos sem, na média dos tipos, e também dentro de cada tipo;
+  - o erro padrão vem das quatro células, tomadas como independentes.
+
+**Custo:** Ornn 2.813 s e Shen 2.653 s (12,4 e 11,8 s de máquina por cópia). O W0 é igual entre os itens em todas as
+partidas, como antes.
+
+**Ornn, efeitos em pp** (em negrito, acima de 2 erros padrão):
+
+| 1º item | vida / resistências | tipo (ΔW 10) | % da vida (ΔW 10) | % da vida no físico (ΔW 10) | tipo (vitória) | % da vida (vitória) |
+|---|---|---|---|---|---|---|
+| Manto da Meia-noite | 600 / — | −0,1 ± 0,6 | −0,6 ± 0,6 | **−2,2 ± 0,9** | −1,1 ± 2,1 | −1,1 ± 2,1 |
+| Desespero Eterno | 300 / 40 + 40 | −0,7 ± 0,6 | −0,3 ± 0,6 | +0,1 ± 0,9 | −1,9 ± 2,1 | +1,4 ± 2,1 |
+| Coração de Aço | 700 / — | +0,4 ± 0,6 | −0,1 ± 0,6 | +0,3 ± 0,9 | −0,0 ± 2,2 | +1,0 ± 2,2 |
+| Duplaguarda de Amaranto | 300 / 50 + 50 | +0,4 ± 0,6 | +1,0 ± 0,6 | **+1,9 ± 0,8** | +3,0 ± 2,1 | −1,4 ± 2,1 |
+
+**Shen:**
+
+| 1º item | tipo (ΔW 10) | % da vida (ΔW 10) | % da vida no mágico (ΔW 10) | % da vida no físico (ΔW 10) | tipo (vitória) | % da vida (vitória) |
+|---|---|---|---|---|---|---|
+| Manto da Meia-noite | +0,3 ± 0,6 | −0,8 ± 0,6 | −1,5 ± 0,9 | −0,1 ± 0,9 | −1,3 ± 2,1 | **−4,6 ± 2,1** |
+| Desespero Eterno | +0,1 ± 0,5 | −0,4 ± 0,5 | +0,3 ± 0,8 | −1,0 ± 0,7 | −0,0 ± 2,1 | −0,9 ± 2,1 |
+| Anjo Guardião | −0,8 ± 0,5 | +0,6 ± 0,5 | **+1,6 ± 0,7** | −0,5 ± 0,7 | +0,9 ± 2,0 | +2,9 ± 2,0 |
+| Duplaguarda de Amaranto | −0,1 ± 0,5 | +0,4 ± 0,5 | −0,9 ± 0,7 | **+1,6 ± 0,7** | +0,1 ± 2,1 | +2,3 ± 2,1 |
+
+**O que se lê:**
+- **O tipo de dano não separa nenhum item**, nos dois campeões e nas duas medidas. O maior efeito de tipo é o do Anjo
+  Guardião no Shen, −0,8 ± 0,5 (1,6 erro padrão). A forma da conclusão da tese (um item contra físico, outro contra
+  mágico) não aparece no simulador quando o % da vida fica fixo.
+- **O % da vida muda o valor de alguns itens**, e no sentido da Rodada 22:
+  - O **Manto da Meia-noite** (600 de vida, nenhuma resistência) perde contra quem tira % da vida: −2,2 ± 0,9 no ΔW
+    do Ornn contra físicos, −4,6 ± 2,1 na vitória do Shen.
+  - A **Duplaguarda de Amaranto** (300 de vida, 50 + 50 de resistências) ganha contra quem tira % da vida dentro do
+    físico: +1,9 ± 0,8 no Ornn e +1,6 ± 0,7 no Shen. É o único efeito que aparece igual nos dois campeões.
+- **O Coração de Aço não muda** com nenhum dos dois fatores (todos os efeitos abaixo de 1 erro padrão), embora seja o
+  item com mais vida e nenhuma resistência. A hipótese da Rodada 22 ("muita vida sem resistência é exposta ao % da
+  vida") vale para o Manto e não para o Coração de Aço; a regeneração de 150% do Coração pode compensar, mas isso não
+  foi medido.
+- **A leitura do Ornn na Parte 3 não se repetiu.** Com os mesmos adversários físicos sem % da vida (Darius, Garen) e mais
+  drafts, o Coração de Aço fica em −1,6 ± 2,3 na vitória, não em +7,0. Aquele resultado estava a 2 erros padrão numa
+  tabela de 8 linhas: esperado por acaso.
+- **Cuidado com comparações múltiplas:** são 32 efeitos por campeão (4 itens x 4 efeitos x 2 medidas). A 2 erros padrão,
+  1 ou 2 passam por acaso. O que sustenta a leitura é a Duplaguarda repetir nos dois campeões e o Manto ir na mesma
+  direção nos dois. Nada aqui passa de 2,5 erros padrão.
+- **Dentro de cada célula**, o melhor 1º item muda pouco: o Anjo Guardião é o melhor do Shen nas quatro (ΔW 10 de
+  +1,9 a +3,7). No Ornn o Manto é o melhor em três células, e se destaca mais contra físicos sem % da vida (+2,2 ± 0,6).
+
+**Na tela:** o caso da tese mostra as quatro células e uma tabela nova, "Tipo de dano e dano em % da vida, separados":
+os quatro efeitos por item, em ΔW pareado e em vitória pareada, com destaque acima de 2 erros padrão. Um caso
+guardado antes (só por tipo) continua sendo mostrado como era.
+
+🎯 Testes:
+- `ThesisSplitTest` (3 testes): a célula guarda o tipo; os termos de % da vida são contados em qualquer profundidade da
+  ficha (sem confundir `cura_vida_max_alvo`); a leitura 2 x 2 separa um item que só perde com % da vida (efeito de tipo
+  zero, efeito de % da vida −4 pp, erro padrão das quatro células), e um item sem as quatro células fica de fora.
+- O relatório aceita `-Dwinprob.drafts=4` e `-Dwinprob.split=true|false`.
 
 
 ## Parte 4 — Viés de seleção nos dados reais ✅
@@ -362,8 +440,8 @@ já estão no `PublicExporter.DROPPED`.
 - **O Arauto** não existe na partida simulada. Entra no w quando entrar no `Match`.
 - **A `Network`** não foi testada. Os dois modelos simples empatam, e com 900 estados de ajuste uma rede não teria de
   onde ganhar.
-- **Firmar o caso do Ornn pela vitória:** umas 500 cópias por item. E separar tipo de dano de dano em % da vida, com
-  adversários escolhidos pela mecânica.
+- **Por que o Coração de Aço não sente o % da vida** quando o Manto sente (Parte 3.b): medir o Coração sem a
+  regeneração, numa variante só de status. E a intensidade do % da vida (hoje a célula só pergunta se há algum termo).
 - **O minuto das compras nas partidas reais** (`partida_detalhe_usuario`) para medir o W no momento da escolha, como a
   tese. Hoje o W aos 10 min faz esse papel.
 - **Runa e objetivo como decisão de bifurcação:** a partida não troca runas no meio, e o macro de objetivos é por lado.

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { CartesianGrid, ComposedChart, Line, ResponsiveContainer, Scatter, Tooltip, XAxis, YAxis } from 'recharts';
 import { api } from '../api.js';
 import { t } from '../i18n.js';
@@ -226,25 +226,31 @@ function WinForks({ s, reload, setError }) {
 function ThesisTable({ r }) {
   const minutes = Object.keys(r.tabela?.[0]?.wpa ?? {});
   const k = minutes[minutes.length - 1];
+  // a group is the damage type, or (split case) the type x health-scaling cell
+  const group = (x) => x.celula ?? x.tipo;
+  const groups = Object.keys(r.adversarios ?? {});
   const best = {};
-  for (const ty of ['fisico', 'magico']) {
-    const rows = (r.tabela ?? []).filter((x) => x.tipo === ty);
-    if (rows.length) best[ty] = rows.reduce((a, b) => ((b.pareado?.[0] ?? b.wpa?.[k]?.[0] ?? -9) > (a.pareado?.[0] ?? a.wpa?.[k]?.[0] ?? -9) ? b : a)).item;
+  for (const g of groups) {
+    const rows = (r.tabela ?? []).filter((x) => group(x) === g);
+    if (rows.length) best[g] = rows.reduce((a, b) => ((b.pareado?.[0] ?? b.wpa?.[k]?.[0] ?? -9) > (a.pareado?.[0] ?? a.wpa?.[k]?.[0] ?? -9) ? b : a)).item;
   }
   const se = (v) => (v == null || Number.isNaN(v) ? '' : `± ${(v * 100).toFixed(1).replace('.', ',')}`);
   const fmt2 = (v) => (v == null ? '—' : v.toFixed(2).replace('.', ','));
+  const groupName = (g) => (g.includes('_') ? t('wp.cell', { type: t(`wp.type.${g.split('_')[0]}`), health: t(`wp.health.${g.split('_')[1]}`) }) : t(`wp.type.${g}`));
   return (
     <div className="panel-sub">
       <h4>{r.campeao} <small className="muted">{t('wp.thesisMeta', { lane: r.rota, at: (r.casos?.[0]?.minuto_decisao ?? 0).toFixed(1).replace('.', ','), w0: pp(r.w0_diferenca_max), s: Math.round(r.segundos ?? 0), per: (r.segundos_por_copia ?? 0).toFixed(1).replace('.', ',') })}</small></h4>
-      <p className="muted small">{t('wp.thesisOpp', { f: (r.adversarios?.fisico ?? []).join(', ') || '—', m: (r.adversarios?.magico ?? []).join(', ') || '—' })}</p>
+      {r.separar_vida
+        ? <p className="muted small">{t('wp.thesisCells', { keys: (r.vida_campos ?? []).join(', ') })} {groups.map((g) => `${groupName(g)}: ${(r.adversarios[g] ?? []).join(', ') || '—'}`).join('. ')}.</p>
+        : <p className="muted small">{t('wp.thesisOpp', { f: (r.adversarios?.fisico ?? []).join(', ') || '—', m: (r.adversarios?.magico ?? []).join(', ') || '—' })}</p>}
       <table className="data">
         <thead><tr><th className="l">{t('wp.damageType')}</th><th className="l">{t('wp.item')}</th><th>{t('wp.popularity')}</th>
           {minutes.map((m) => <th key={m}>ΔW {m}</th>)}<th>{t('wp.endDelta')}</th><th title={t('wp.pairedHelp')}>{t('wp.paired', { k })}</th><th title={t('wp.pairedHelp')}>{t('wp.pairedEnd')}</th><th>W0</th><th>{t('wp.winRate')}</th><th>{t('wp.cases')}</th><th title={t('wp.seedsHelp')}>{t('wp.seeds')}</th></tr></thead>
         <tbody>
           {(r.tabela ?? []).map((x) => (
-            <tr key={`${x.tipo}|${x.item}`}>
-              <td className="l">{t(`wp.type.${x.tipo}`)}</td>
-              <td className={`l${best[x.tipo] === x.item ? ' wp-best' : ''}`}>{x.item}</td>
+            <tr key={`${group(x)}|${x.item}`}>
+              <td className="l">{groupName(group(x))}</td>
+              <td className={`l${best[group(x)] === x.item ? ' wp-best' : ''}`}>{x.item}</td>
               <td>{pct(x.popularidade, 0)}</td>
               {minutes.map((m) => <td key={m}>{pp(x.wpa?.[m]?.[0])} <small className="muted">{se(x.wpa?.[m]?.[1])}</small></td>)}
               <td>{pp(x.fim?.[0])} <small className="muted">{se(x.fim?.[1])}</small></td>
@@ -255,8 +261,44 @@ function ThesisTable({ r }) {
           ))}
         </tbody>
       </table>
-      <p className="muted small">{t('wp.agreement', { f: fmt2(r.concordancia?.fisico), m: fmt2(r.concordancia?.magico) })}</p>
+      {r.separar_vida
+        ? <p className="muted small">{t('wp.agreementCells', { list: groups.map((g) => `${groupName(g)} ${fmt2(r.concordancia?.[g])}`).join(', ') })}</p>
+        : <p className="muted small">{t('wp.agreement', { f: fmt2(r.concordancia?.fisico), m: fmt2(r.concordancia?.magico) })}</p>}
+      {r.separacao?.length > 0 && <ThesisSplit rows={r.separacao} k={k} se={se} />}
     </div>
+  );
+}
+
+/** The split case read as 2 x 2 per item: the type's effect and the health scaling's, apart (paired measures). */
+function ThesisSplit({ rows, k, se }) {
+  const cols = ['tipo', 'vida', 'vida_no_fisico', 'vida_no_magico'];
+  // a difference counts as clear past two standard errors
+  const cell = (v) => {
+    if (!v) return <td>—</td>;
+    const clear = Math.abs(v[0]) > 2 * v[1];
+    return <td className={clear ? 'wp-best' : undefined}>{pp(v[0])} <small className="muted">{se(v[1])}</small></td>;
+  };
+  return (
+    <>
+      <h4>{t('wp.split')}</h4>
+      <p className="muted small">{t('wp.splitHelp')}</p>
+      <table className="data">
+        <thead>
+          <tr><th className="l" rowSpan={2}>{t('wp.item')}</th><th rowSpan={2}>{t('wp.popularity')}</th>
+            <th colSpan={4}>{t('wp.paired', { k })}</th><th colSpan={4}>{t('wp.pairedEnd')}</th></tr>
+          <tr>{[0, 1].map((i) => cols.map((c) => <th key={`${i}${c}`} title={t(`wp.split.${c}Help`)}>{t(`wp.split.${c}`)}</th>))}</tr>
+        </thead>
+        <tbody>
+          {rows.map((x) => (
+            <tr key={x.item}>
+              <td className="l">{x.item}</td><td>{pct(x.popularidade, 0)}</td>
+              {cols.map((c) => <Fragment key={`w${c}`}>{cell(x.pareado?.[c])}</Fragment>)}
+              {cols.map((c) => <Fragment key={`e${c}`}>{cell(x.pareado_fim?.[c])}</Fragment>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </>
   );
 }
 

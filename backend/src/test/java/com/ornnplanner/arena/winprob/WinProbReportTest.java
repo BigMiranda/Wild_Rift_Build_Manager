@@ -22,7 +22,7 @@ import java.util.Map;
  * {@code -Dwinprob.report=reuse} keeps the copy made before (its generated matches), so the fit can be redone alone.
  *
  * <pre>./mvnw test -Dtest=WinProbReportTest -Dwinprob.report=data/ornn-planner.db [-Dwinprob.matches=400
- * -Dwinprob.fork=tese|custo|nada]</pre>
+ * -Dwinprob.fork=tese|custo|nada -Dwinprob.drafts=4 -Dwinprob.split=true|false]</pre>
  */
 @SpringBootTest(properties = {"server.port=0"})
 @EnabledIfSystemProperty(named = "winprob.report", matches = ".+")
@@ -122,7 +122,14 @@ class WinProbReportTest {
                     continue;
                 }
                 long t0 = System.nanoTime();
-                Map<String, Object> out = forks.thesisCase(champion);
+                Map<String, Object> over = new java.util.LinkedHashMap<>();
+                if (System.getProperty("winprob.drafts") != null) {
+                    over.put("drafts_por_adversario", Integer.parseInt(System.getProperty("winprob.drafts")));
+                }
+                if (System.getProperty("winprob.split") != null) {
+                    over.put("separar_vida", Boolean.parseBoolean(System.getProperty("winprob.split")));
+                }
+                Map<String, Object> out = forks.thesisCase(champion, over);
                 String file = "target/winprob/tese-" + champion.replaceAll("[^A-Za-z]", "") + ".json";
                 json.writeValue(Paths.get(file).toFile(), out);
                 System.out.printf("caso da tese, %s: %.0f s -> %s%n", champion, (System.nanoTime() - t0) / 1e9, file);

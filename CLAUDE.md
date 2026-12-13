@@ -286,10 +286,11 @@ Backend: Spring Boot 2.7 (web + jdbc), Java 11, package `com.ornnplanner`. **No 
   the real calibration is the reduced w (gold diff, minute) on the real matches' gold curve. Saved in `aprendizado`
   (`vitoria`, `vitoria_tese_<champion>`, `vitoria_guia_<id>`). Forks: `MatchService.Fork` (the same match up to a seat's
   N-th purchase, then another order / style and `Match.reseed`), `ForkService` (WPA at k min and the real victory per
-  option, successive elimination, the thesis case by the lane opponent's damage type, a guide's branches against its
+  option, successive elimination, the thesis case by the lane opponent's damage type (split with `separar_vida` into type x
+  damage scaling with the target's health, read 2 x 2 by `ForkService.separate`), a guide's branches against its
   core); the situation advice (`SituationService`) ranks options by predicted WPA. `tools/analise/vitoria.py` reads the
   win factors with W at 10 min beside them and the choices' selection bias. Report: `-Dwinprob.report=<db>|reuse`
-  (+ `-Dwinprob.matches=600 -Dwinprob.fork=tese -Dwinprob.champion=Shen -Dwinprob.guide=Ornn`) — `WinProbReportTest`.
+  (+ `-Dwinprob.matches=600 -Dwinprob.fork=tese -Dwinprob.champion=Shen -Dwinprob.guide=Ornn -Dwinprob.drafts=4`) — `WinProbReportTest`.
 - Rodada 28 (`docs/rodada-28.md`): styles, game plans, threat profiles and responses, `arena/style/`. A champion's game
   styles (`StyleService`: purpose x plan x rune page, `planos_7_3h.yml`, `GamePlan` windows above the brain,
   `ArenaModel.Slot.plan`); each style's threat profile by phase (`ThreatProfileService` / `ThreatProfileModel`, labels and

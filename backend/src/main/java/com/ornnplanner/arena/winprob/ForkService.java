@@ -8,6 +8,7 @@ import com.ornnplanner.arena.MatchService;
 import com.ornnplanner.arena.draft.DraftModel;
 import com.ornnplanner.arena.draft.DraftService;
 import com.ornnplanner.arena.fight.ChampionProfiles;
+import com.ornnplanner.arena.fight.CombatCatalog;
 import com.ornnplanner.arena.progressao.ProgressionService;
 import com.ornnplanner.arena.rift.MacroPolicy;
 import com.ornnplanner.arena.rift.MatchState;
@@ -56,11 +57,16 @@ public class ForkService {
     private final ChampionProfiles profiles;
     private final JdbcTemplate jdbc;
     private final com.ornnplanner.arena.guide.GuideService guides;
+    private final ArenaService arena;
+    private final CombatCatalog combat;
     private final Status status = new Status();
 
     public ForkService(WinProbabilityService wp, MatchService matches, ProgressionService progression, PlannerService planner,
-                       ChampionProfiles profiles, JdbcTemplate jdbc, @org.springframework.context.annotation.Lazy com.ornnplanner.arena.guide.GuideService guides) {
+                       ChampionProfiles profiles, JdbcTemplate jdbc, @org.springframework.context.annotation.Lazy com.ornnplanner.arena.guide.GuideService guides,
+                       ArenaService arena, CombatCatalog combat) {
         this.guides = guides;
+        this.arena = arena;
+        this.combat = combat;
         this.wp = wp;
         this.matches = matches;
         this.progression = progression;
@@ -698,6 +704,15 @@ public class ForkService {
      * drawn; a fork per draft. The table: ΔW (short and at the end), W0, the victory and the cases, per item and type.
      */
     public Map<String, Object> thesisCase(String champion) {
+        return thesisCase(champion, Map.of());
+    }
+
+    /**
+     * The thesis case with some of the seed's {@code caso_tese} keys replaced (the report's longer runs). With
+     * {@code separar_vida} the lane opponents are chosen in four cells, damage type x whether their damage scales with
+     * the target's health (the sheet's and their build's terms in {@code vida_campos}), so the two can be read apart.
+     */
+    public Map<String, Object> thesisCase(String champion, Map<String, Object> overrides) {
         if (champion == null || champion.isBlank()) {
             List<String> all = thesisChampions();
             champion = all.isEmpty() ? null : all.get(0);
@@ -705,7 +720,8 @@ public class ForkService {
         if (champion == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Sem campeão para o caso da tese.");
         }
-        Map<String, Object> c = wp.section("caso_tese");
+        Map<String, Object> c = new LinkedHashMap<>(wp.section("caso_tese"));
+        c.putAll(overrides);
         Map<String, Object> g = wp.section("geracao");
         String role = String.valueOf(c.getOrDefault("rota", "barao"));
         String lane = null;
@@ -723,9 +739,22 @@ public class ForkService {
         Map<String, List<String>> wide = wp.pools(1000, String.valueOf(g.getOrDefault("qualidade_minima", "C")));
         Map<String, DraftModel.Champ> champs = new LinkedHashMap<>();
         DraftService.champs(profiles).forEach(x -> champs.put(x.name, x));
+        boolean splitHealth = Boolean.TRUE.equals(c.get("separar_vida"));
+        List<String> healthKeys = new ArrayList<>();
+        Object hk = c.get("vida_campos");
+        if (hk instanceof List) {
+            ((List<?>) hk).forEach(x -> healthKeys.add(String.valueOf(x)));
+        }
         Map<String, List<String>> opponents = new LinkedHashMap<>();
-        opponents.put("fisico", new ArrayList<>());
-        opponents.put("magico", new ArrayList<>());
+        for (String type : List.of("fisico", "magico")) {
+            if (splitHealth) {
+                opponents.put(cell(type, true), new ArrayList<>());
+                opponents.put(cell(type, false), new ArrayList<>());
+            } else {
+                opponents.put(type, new ArrayList<>());
+            }
+        }
+        Map<String, Integer> healthTerms = new LinkedHashMap<>();
         for (String o : wide.getOrDefault(lane, List.of())) {
             DraftModel.Champ ch = champs.get(o);
             if (ch == null || o.equals(champion)) {
@@ -733,8 +762,19 @@ public class ForkService {
             }
             double total = Math.max(1e-9, ch.physical + ch.magic);
             String type = ch.physical / total >= physAbove ? "fisico" : ch.magic / total >= magicAbove ? "magico" : null;
-            if (type != null && opponents.get(type).size() < perType) {
-                opponents.get(type).add(o);
+            if (type == null) {
+                continue;
+            }
+            String key = type;
+            if (splitHealth) {
+                int h = healthTerms(o, healthKeys);
+                key = cell(type, h > 0);
+                if (opponents.get(key).size() < perType) {
+                    healthTerms.put(o, h);
+                }
+            }
+            if (opponents.get(key).size() < perType) {
+                opponents.get(key).add(o);
             }
         }
         BuildRepository.Build base = wp.buildOf(champion);
@@ -760,6 +800,11 @@ public class ForkService {
         out.put("rota", lane);
         out.put("candidatos", candidates);
         out.put("adversarios", opponents);
+        if (splitHealth) {
+            out.put("separar_vida", true);
+            out.put("vida_campos", healthKeys);
+            out.put("termos_vida", healthTerms);
+        }
         out.put("passos_antes", first[1]);
         List<Map<String, Object>> cases = new ArrayList<>();
         Map<String, Map<String, List<Copy>>> pooled = new LinkedHashMap<>();
@@ -786,7 +831,11 @@ public class ForkService {
                     secondsPerCopy += r.secondsPerCopy;
                     w0Spread = Math.max(w0Spread, r.w0Spread);
                     Map<String, Object> cs = new LinkedHashMap<>();
-                    cs.put("tipo", e.getKey());
+                    cs.put("tipo", typeOfCell(e.getKey()));
+                    if (splitHealth) {
+                        cs.put("celula", e.getKey());
+                        cs.put("vida_pct", e.getKey().endsWith("_com"));
+                    }
                     cs.put("adversario", opp);
                     cs.put("times", pick.names);
                     cs.put("w0", r.w0);
@@ -827,7 +876,11 @@ public class ForkService {
                 r.copies = o.getValue();
                 summarize(List.of(r), later);
                 Map<String, Object> m = new LinkedHashMap<>();
-                m.put("tipo", e.getKey());
+                m.put("tipo", typeOfCell(e.getKey()));
+                if (splitHealth) {
+                    m.put("celula", e.getKey());
+                    m.put("vida_pct", e.getKey().endsWith("_com"));
+                }
                 m.put("item", r.label);
                 m.put("casos", r.seeds);
                 m.put("w0", r.w0);
@@ -854,6 +907,9 @@ public class ForkService {
             }
         }
         out.put("tabela", table);
+        if (splitHealth) {
+            out.put("separacao", separate(table));
+        }
         Map<String, Object> concord = new LinkedHashMap<>();
         agree.forEach((k, v) -> concord.put(k, pearson(v)));
         out.put("concordancia", concord);
@@ -865,5 +921,122 @@ public class ForkService {
                 + "ON CONFLICT(chave) DO UPDATE SET valor = excluded.valor, atualizado = excluded.atualizado", THESIS_KEY + champion,
                 WinProbabilityService.json(out), Instant.now().toString());
         return out;
+    }
+
+    /** A cell of the split thesis case: the damage type and whether the opponent's damage scales with health. */
+    static String cell(String type, boolean health) {
+        return type + (health ? "_com" : "_sem");
+    }
+
+    /** The damage type of a cell (a plain type stays itself). */
+    static String typeOfCell(String cell) {
+        int i = cell.indexOf('_');
+        return i < 0 ? cell : cell.substring(0, i);
+    }
+
+    /**
+     * How many damage terms of an opponent scale with the target's health: the keys in its kit sheet plus those in the
+     * combat effects of its build's items (the build it plays in the simulated match).
+     */
+    @SuppressWarnings("unchecked")
+    int healthTerms(String champion, List<String> keys) {
+        Object kits = arena.kits().get("campeoes");
+        int n = countKeys(kits instanceof Map ? ((Map<String, Object>) kits).get(champion) : null, keys);
+        BuildRepository.Build b = wp.buildOf(champion);
+        if (b != null) {
+            Map<Long, Model.ItemDef> items = planner.referenceData().items;
+            for (BuildRepository.Step s : b.steps) {
+                Model.ItemDef d = s.itemId == null ? null : items.get(s.itemId);
+                if (d != null) {
+                    n += countKeys(combat.effects(d.name), keys);
+                }
+            }
+        }
+        return n;
+    }
+
+    /** How many entries of a nested map / list have one of the keys (with any value). */
+    @SuppressWarnings("unchecked")
+    static int countKeys(Object node, List<String> keys) {
+        int n = 0;
+        if (node instanceof Map) {
+            for (Map.Entry<String, Object> e : ((Map<String, Object>) node).entrySet()) {
+                n += keys.contains(e.getKey()) ? 1 : countKeys(e.getValue(), keys);
+            }
+        } else if (node instanceof List) {
+            for (Object o : (List<Object>) node) {
+                n += countKeys(o, keys);
+            }
+        }
+        return n;
+    }
+
+    /**
+     * The split thesis table read as a 2 x 2 per item, on the paired measures (each item against the mean of the
+     * options in the same experiment): the type's effect (magic minus physical, averaged over with / without health
+     * scaling), the health scaling's effect (with minus without, averaged over the types) and the latter within each
+     * type. [mean, standard error]; an item missing a cell is left out.
+     */
+    @SuppressWarnings("unchecked")
+    static List<Map<String, Object>> separate(List<Map<String, Object>> table) {
+        Map<String, Map<String, Map<String, Object>>> byItem = new LinkedHashMap<>();
+        for (Map<String, Object> row : table) {
+            Object cell = row.get("celula");
+            if (cell != null) {
+                byItem.computeIfAbsent(String.valueOf(row.get("item")), k -> new LinkedHashMap<>()).put(String.valueOf(cell), row);
+            }
+        }
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (Map.Entry<String, Map<String, Map<String, Object>>> e : byItem.entrySet()) {
+            Map<String, Map<String, Object>> cells = e.getValue();
+            Map<String, Object> fc = cells.get(cell("fisico", true));
+            Map<String, Object> fs = cells.get(cell("fisico", false));
+            Map<String, Object> mc = cells.get(cell("magico", true));
+            Map<String, Object> ms = cells.get(cell("magico", false));
+            if (fc == null || fs == null || mc == null || ms == null) {
+                continue;
+            }
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("item", e.getKey());
+            if (fc.get("popularidade") != null) {
+                m.put("popularidade", fc.get("popularidade"));
+            }
+            for (String measure : List.of("pareado", "pareado_fim")) {
+                double[][] v = {pick(fc, measure), pick(fs, measure), pick(mc, measure), pick(ms, measure)};
+                if (v[0] == null || v[1] == null || v[2] == null || v[3] == null) {
+                    continue;
+                }
+                Map<String, Object> eff = new LinkedHashMap<>();
+                eff.put("tipo", combine(new double[] {-0.5, -0.5, 0.5, 0.5}, v));
+                eff.put("vida", combine(new double[] {0.5, -0.5, 0.5, -0.5}, v));
+                eff.put("vida_no_fisico", combine(new double[] {1, -1, 0, 0}, v));
+                eff.put("vida_no_magico", combine(new double[] {0, 0, 1, -1}, v));
+                m.put(measure, eff);
+            }
+            out.add(m);
+        }
+        return out;
+    }
+
+    private static double[] pick(Map<String, Object> row, String measure) {
+        Object o = row.get(measure);
+        double[] v = null;
+        if (o instanceof double[]) {
+            v = (double[]) o;
+        } else if (o instanceof List && ((List<?>) o).size() >= 2) {
+            v = new double[] {((Number) ((List<?>) o).get(0)).doubleValue(), ((Number) ((List<?>) o).get(1)).doubleValue()};
+        }
+        return v == null || v.length < 2 || Double.isNaN(v[0]) || Double.isNaN(v[1]) ? null : v;
+    }
+
+    /** A linear combination of independent [mean, se] cells. */
+    static double[] combine(double[] w, double[][] cells) {
+        double m = 0;
+        double var = 0;
+        for (int i = 0; i < w.length; i++) {
+            m += w[i] * cells[i][0];
+            var += w[i] * w[i] * cells[i][1] * cells[i][1];
+        }
+        return new double[] {m, Math.sqrt(var)};
     }
 }

@@ -51,3 +51,7 @@ caso_tese:
   fisico_acima: 0.6        # parcela de dano físico do perfil para contar como "físico"
   magico_acima: 0.6
   semente: 2701
+  # Separar o tipo de dano do dano que escala com a vida do alvo (Rodada 22: Coração de Aço x % da Vida máxima):
+  # os adversários vêm de 4 células, físico / mágico x com / sem esses termos na ficha ou nos itens da build deles.
+  separar_vida: true
+  vida_campos: [vida_max_alvo, vida_atual_alvo]
