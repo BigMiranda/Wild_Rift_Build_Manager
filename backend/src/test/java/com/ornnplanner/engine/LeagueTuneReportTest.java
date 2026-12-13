@@ -182,6 +182,9 @@ class LeagueTuneReportTest {
                             case "every": s.selectionEvery = Integer.parseInt(x); break;
                             case "marg": s.selectionMargin = Double.parseDouble(x); break;
                             case "pac": s.patience = Integer.parseInt(x); break;
+                            case "volta": s.rewindAfter = Integer.parseInt(x); break;
+                            case "voltas": s.rewinds = Integer.parseInt(x); break;
+                            case "vpasso": s.rewindStep = Double.parseDouble(x); break;
                             case "seed": seed = Long.parseLong(x); break;
                             case "fit": s.fitness = x; break;
                             case "w": s.weightsTrained = x; break;
@@ -255,12 +258,16 @@ class LeagueTuneReportTest {
                 for (LeagueTrainer.Point p : r.curve) {
                     if (p.selectionSuccess != null) {
                         selCurve.append(selCurve.length() == 0 ? "" : " ").append("g").append(p.generation).append(":").append(p.selectionSuccess);
+                        if (p.rewoundTo != null) {
+                            selCurve.append(" **↩").append(p.rewoundTo).append("**");
+                        }
                     }
                 }
                 line("## %s · %s", cls, name);
                 line("");
-                line("`%s` — %d gerações feitas%s, escolhida a %d; seleção: %d lutas, êxitos início %d → escolhida %d. "
+                line("`%s` — %d gerações feitas%s%s, escolhida a %d; seleção: %d lutas, êxitos início %d → escolhida %d. "
                                 + "Treino %.0f s (sem o diagnóstico), validação %.0f s.", v, r.generations, r.stoppedEarly ? " (parou cedo)" : "",
+                        r.rewoundAt.isEmpty() ? "" : ", voltou à escolhida nas gerações " + r.rewoundAt,
                         r.bestGeneration, r.selectionFights, r.startSelectionSuccess, r.bestSelectionSuccess, train, r.validationSeconds);
                 line("");
                 line("Seleção por geração: %s%s", selCurve, r.noGain ? " — **sem melhora**: " + r.acceptance.reason : "");
@@ -278,16 +285,19 @@ class LeagueTuneReportTest {
                 summary.add(new String[] {cls, name, String.format(Locale.ROOT, "%.1f", r.matrix.mean),
                         String.format(Locale.ROOT, "%.1f", r.matrix.tacticalMean), String.format(Locale.ROOT, "%+.1f", r.matrix.mean - r.matrix.tacticalMean),
                         String.format(Locale.ROOT, "%+.1f", chosen.before - r.matrix.tacticalMean),
+                        r.acceptance == null || r.acceptance.meanZ == null ? "-"
+                                : String.format(Locale.ROOT, "%+d / %d = %.1f", r.acceptance.pairedGain, r.acceptance.discordant, r.acceptance.meanZ),
+                        r.noGain ? "sem melhora" : r.acceptance != null && r.acceptance.accepted ? "aceita" : "recusada",
                         String.format(Locale.ROOT, "%d/%d", r.bestGeneration, r.generations), String.format(Locale.ROOT, "%.0f", train),
                         String.format(Locale.ROOT, "%.0f", total)});
             }
         }
         line("## Resumo");
         line("");
-        line("| classe | variante | banco | Tático | diferença | diferença no banco antes | escolhida / feitas | treino s | total s (com diagnóstico) |");
-        line("|---|---|---|---|---|---|---|---|---|");
+        line("| classe | variante | banco | Tático | diferença | diferença no banco antes | lutas ganhas − perdidas / diferentes = erros-padrão | aceite | escolhida / feitas | treino s | total s (com diagnóstico) |");
+        line("|---|---|---|---|---|---|---|---|---|---|---|");
         for (String[] s : summary) {
-            line("| %s | %s | %s | %s | %s | %s | %s | %s | %s |", (Object[]) s);
+            line("| %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s |", (Object[]) s);
         }
     }
 }

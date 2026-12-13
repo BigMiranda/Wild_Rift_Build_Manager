@@ -74,6 +74,8 @@ public class LeagueTrainer {
         public double acceptWorstCell = 15;
         /** A cell refuses only past this many standard errors of the paired difference too (0 = the limit alone). */
         public double acceptCellZ = 0;
+        /** The mean must beat the reference by this many standard errors of the paired difference too (0 = any gain). */
+        public double acceptMeanZ = 0;
         public Map<String, Map<String, Budget>> budgets = new LinkedHashMap<>();
         public int selectionFights = 24;
         /** exito (the bank's success first, the reward breaks ties) | recompensa (the style reward alone). */
@@ -110,6 +112,15 @@ public class LeagueTrainer {
          * style reward's tie-break does not count: it moves at every generation.
          */
         public int patience = 0;
+        /**
+         * Going back (13/12/2026; 200 generations showed the runs drifting below their best and the selection then
+         * picking a late lucky check): once a generation was chosen, after {@link #rewindAfter} checks without a better
+         * one, with the current one below it, the run goes back to the chosen weights with the step times {@link #rewindStep}; after
+         * {@link #rewinds} times it stops instead. 0 = never.
+         */
+        public int rewindAfter = 0;
+        public int rewinds = 0;
+        public double rewindStep = 0.5;
         /**
          * What a training fight is worth: recompensa (the style's reward, as before) | exito (the bank's success first,
          * the reward only breaks ties: what the selection and the acceptance measure).
@@ -178,6 +189,8 @@ public class LeagueTrainer {
         public Double selectionTactical;
         /** Successes on the selection fights (when measured). */
         public Integer selectionSuccess;
+        /** After this generation the run went back to the weights of this one (null = it went on). */
+        public Integer rewoundTo;
     }
 
     public static class Result {
@@ -193,8 +206,10 @@ public class LeagueTrainer {
         public List<String> opponents = new ArrayList<>();
         public List<Point> curve = new ArrayList<>();
         public boolean cancelled;
-        /** Stopped by {@link Settings#patience}. */
+        /** Stopped by {@link Settings#patience}, or after the last of {@link Settings#rewinds}. */
         public boolean stoppedEarly;
+        /** The generations where the run went back to the chosen weights. */
+        public List<Integer> rewoundAt = new ArrayList<>();
         /**
          * No generation beat the start on the selection fights by the margin: the start stays, nothing is validated or
          * saved ({@link #matrix} null, {@link #acceptance} refused with the reason).
@@ -229,6 +244,8 @@ public class LeagueTrainer {
     private final LeagueService league;
     private final PolicyRepository policies;
     private final Settings settings = new Settings();
+    /** A fingerprint of the training seed as read (13/12/2026): a campaign repeats a failed owner only when it changed. */
+    private final String recipe;
 
     @SuppressWarnings("unchecked")
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(LeagueTrainer.class);
@@ -245,6 +262,7 @@ public class LeagueTrainer {
         } catch (IOException e) {
             throw new IllegalStateException("Cannot read seed file " + file, e);
         }
+        recipe = LeagueService.sha(String.valueOf(root)).substring(0, 16);
         Settings s = settings;
         s.baseSeed = num(root.get("semente_base"), 7301).longValue();
         Map<String, Object> pool = map(root.get("pool"));
@@ -274,6 +292,7 @@ public class LeagueTrainer {
         s.acceptMeanAbove = num(acc.get("media_acima"), 0).doubleValue();
         s.acceptWorstCell = num(acc.get("pior_celula"), 15).doubleValue();
         s.acceptCellZ = num(acc.get("z_celula"), 0).doubleValue();
+        s.acceptMeanZ = num(acc.get("z_media"), 0).doubleValue();
         map(root.get("orcamentos")).forEach((name, v) -> {
             Map<String, Budget> byKind = new LinkedHashMap<>();
             map(v).forEach((kind, b) -> {
@@ -301,6 +320,14 @@ public class LeagueTrainer {
         s.selectionSeeds = num(sel.get("sementes"), 1).intValue();
         s.selectionMargin = num(sel.get("margem"), 0).doubleValue();
         s.patience = num(sel.get("paciencia"), 0).intValue();
+        s.rewindAfter = num(sel.get("volta"), 0).intValue();
+        s.rewinds = num(sel.get("voltas"), 0).intValue();
+        s.rewindStep = num(sel.get("passo_na_volta"), 0.5).doubleValue();
+        if ((s.selectionMargin > 0 || s.patience > 0 || s.rewindAfter > 0) && !"exito".equals(s.selectionMetric)) {
+            // both count successes: with another metric no generation would ever pass the margin (every run "sem melhora")
+            // and the patience would stop every run at its first checks
+            throw new IllegalStateException("treino_liga: selecao.margem, selecao.paciencia e selecao.volta contam êxitos e pedem selecao.metrica: exito");
+        }
         s.fitness = String.valueOf(es.getOrDefault("objetivo", "recompensa"));
         s.weightsTrained = String.valueOf(es.getOrDefault("pesos", "todos"));
         s.features = num(es.get("atributos"), 0.3).doubleValue();
@@ -332,6 +359,17 @@ public class LeagueTrainer {
 
     private static Number num(Object o, Number def) {
         return o instanceof Number ? (Number) o : def;
+    }
+
+    /**
+     * What decides an owner's training besides the game data its imprint covers: the training seed, the bank it is
+     * validated on (its seed and champions) and the network's shape. The same owner, imprint and recipe train to the
+     * same result in the same patch (the seed is the owner's and the patch's), and in another patch only to another
+     * draw of the same chance: a campaign has nothing to gain from running a failed one again.
+     */
+    public String recipe(String owner) {
+        return LeagueService.sha(recipe + "|" + league.bankKey(league.players(owner)) + "|" + Observation.SCHEMA_VERSION
+                + "|" + ActionSpace.SIZE).substring(0, 16);
     }
 
     public Settings settings() {
@@ -530,6 +568,9 @@ public class LeagueTrainer {
         Selection[] bestSel = {startSel};
         int[] topSuccess = {startSel.successes};
         int[] stale = {0};
+        int[] sinceBest = {0};
+        Trainer.Rewind[] back = {null};
+        boolean[] exhausted = {false};
         boolean[] checkpoint = {false};
         out.selectionFights = selection.size();
         out.startSelectionSuccess = startSel.successes;
@@ -618,6 +659,24 @@ public class LeagueTrainer {
                         bestSel[0] = sel;
                         best[0] = g.center;
                         bestGen[0] = g.index;
+                        sinceBest[0] = 0;
+                    } else {
+                        sinceBest[0]++;
+                    }
+                    // only once a generation was chosen: before that a dip is the run exploring (the Mago went back to
+                    // the start at 20 and lost the gain the 200-generation run found at 24 to 40)
+                    if (s.rewindAfter > 0 && bestGen[0] > 0 && sinceBest[0] >= s.rewindAfter
+                            && sel.successes < bestSel[0].successes && g.index < cfg.generations) {
+                        if (out.rewoundAt.size() < s.rewinds) {
+                            back[0] = new Trainer.Rewind(best[0], s.rewindStep);
+                            out.rewoundAt.add(g.index);
+                            p.rewoundTo = bestGen[0];
+                            sinceBest[0] = 0;
+                            l.message(String.format(Locale.ROOT, "geração %d abaixo da escolhida (%d êxitos, a %d tem %d): voltando à %d, passo x%.2f",
+                                    g.index, sel.successes, bestGen[0], bestSel[0].successes, bestGen[0], s.rewindStep));
+                        } else {
+                            exhausted[0] = true;
+                        }
                     }
                     if (sel.successes > topSuccess[0]) {
                         topSuccess[0] = sel.successes;
@@ -644,7 +703,21 @@ public class LeagueTrainer {
             }
 
             @Override
+            public Trainer.Rewind rewind() {
+                Trainer.Rewind r = back[0];
+                back[0] = null;
+                return r;
+            }
+
+            @Override
             public boolean stop() {
+                if (exhausted[0]) {
+                    if (!out.stoppedEarly) {
+                        out.stoppedEarly = true;
+                        l.message("voltou à escolhida " + out.rewoundAt.size() + " vezes e piorou de novo: parando na geração " + done[0]);
+                    }
+                    return true;
+                }
                 boolean stop = s.patience > 0 && stale[0] >= s.patience;
                 if (stop && !out.stoppedEarly) {
                     out.stoppedEarly = true;
@@ -703,7 +776,8 @@ public class LeagueTrainer {
         }
         out.matrix = ms.get(0);
         out.incumbentMatrix = q.incumbent != null ? ms.get(1) : null;
-        out.acceptance = LeagueModel.accept(out.matrix, out.incumbentMatrix, s.acceptMeanAbove, s.acceptWorstCell, s.acceptCellZ);
+        out.acceptance = LeagueModel.accept(out.matrix, out.incumbentMatrix, s.acceptMeanAbove, s.acceptWorstCell, s.acceptCellZ,
+                s.acceptMeanZ);
         out.acceptance.against = q.incumbent == null ? "tatico" : q.incumbentLabel != null ? q.incumbentLabel : "atual";
         if (!q.save) {
             return out;

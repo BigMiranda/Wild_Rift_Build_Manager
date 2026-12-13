@@ -69,18 +69,26 @@ recompensas:
 # z_celula (12/12/2026): uma célula só recusa se piorar mais que pior_celula E a diferença pareada passar de z_celula
 # erros-padrão (raiz das lutas em que só uma das duas teve êxito). Com 18 lutas por célula, a regra sem o teste recusava
 # por sorte de 84% a 99% das IAs exatamente tão boas quanto a referência; com z 3, menos de 1%.
-aceite: {media_acima: 0.0, pior_celula: 15, z_celula: 3}
+# z_media (13/12/2026): a média também tem de passar o ruído: lutas ganhas menos perdidas contra a referência, no banco
+# inteiro, acima de z_media erros-padrão (raiz das lutas em que só uma das duas teve êxito). Com "qualquer ganho", uma
+# versão tão boa quanto o Tático passava em metade das vezes que chegava ao banco e o Automático a usava no lugar dele à
+# toa. Medido no relatório curto (docs/rodada-21/reavaliacao-treino.md, rodada 7): +15 de 39 (2,4) passa; +2 de 46 (0,3)
+# e +9 de 87 (0,96) não.
+aceite: {media_acima: 0.0, pior_celula: 15, z_celula: 3, z_media: 1.0}
 
 # orçamentos (Parte 4): rápido e completo. classe = do zero (ou da atual); campeao = ajuste fino a partir da classe.
 # 12/12/2026: menos gerações e mais lutas por geração (era rápido classe 20 x 16 x 8, campeão 8 x 12 x 8; completo
 # classe 80 x 32 x 12, campeão 30 x 24 x 12). A paciência da seleção para antes quando nada melhora.
+# 13/12/2026: 20 gerações paravam antes do ganho (com 200, o banco já subia entre a 20 e a 40); com a volta à escolhida
+# (selecao.volta) a rede não se perde depois do pico, e o teto sobe para 100 (classe, ~7 a 10 min). Os campeões (ajuste
+# fino) não foram medidos com esta receita: 40 é o teto, a paciência e as voltas param antes.
 orcamentos:
   rapido:
-    classe: {geracoes: 12, populacao: 16, episodios: 24}
-    campeao: {geracoes: 8, populacao: 16, episodios: 24}
+    classe: {geracoes: 60, populacao: 16, episodios: 24}
+    campeao: {geracoes: 24, populacao: 16, episodios: 24}
   completo:
-    classe: {geracoes: 20, populacao: 16, episodios: 24}
-    campeao: {geracoes: 12, populacao: 16, episodios: 24}
+    classe: {geracoes: 100, populacao: 16, episodios: 24}
+    campeao: {geracoes: 40, populacao: 16, episodios: 24}
 # a escolha da melhor geração: a cada 2 gerações, a rede mede-se num conjunto fixo de lutas de seleção do mesmo
 # sorteio (outra semente). metrica: exito = o êxito do banco (vitória limpa; na fuga, chegar vivo) primeiro e a
 # recompensa do estilo só desempata (o que o aceite mede); recompensa = só a recompensa (a 1ª versão: escolhia
@@ -91,7 +99,14 @@ orcamentos:
 # paciencia = para depois de tantas medidas seguidas sem mais êxitos que todas as anteriores (6 medidas = 12 gerações:
 # no Tanque o ganho só começou na geração 12; o Assassino, que só piorava, para na 12). Sem geração escolhida, nada é validado nem salvo
 # ("sem melhora"). lutas só vale para a forma pool (a de antes: o sorteio do fim do currículo).
-selecao: {lutas: 48, a_cada: 2, metrica: exito, forma: banco, sementes: 1, margem: 1.0, paciencia: 6}
+# 13/12/2026 (docs/rodada-21/reavaliacao-treino.md, rodadas 8 e 9): 3 sementes = 432 lutas medidas a cada 4 gerações (com
+# 144 a seleção preferia a geração 8 do Controlador, +3,0 no banco, à 20, +6,9; e no Atirador um pico de sorte na 194);
+# volta = depois de uma geração escolhida, tantas medidas sem outra melhor e a atual abaixo dela: o treino volta aos
+# pesos da escolhida com o passo x passo_na_volta; voltas = quantas vezes, depois disso para. Antes de haver uma
+# escolhida não volta (o Mago voltou ao início na 20 e perdeu o ganho da 24 a 40). paciencia 8 = 32 gerações sem
+# mais êxitos que antes.
+selecao: {lutas: 48, a_cada: 4, metrica: exito, forma: banco, sementes: 3, margem: 1.0, paciencia: 8, volta: 5, voltas: 2,
+          passo_na_volta: 0.5}
 # a estratégia evolutiva (12/12/2026; antes ruído 0.1, passo 0.1, aptidão media, objetivo recompensa, pesos todos):
 #   passo: o passo do Adam. 0.1 move cada peso 0.1 já na 1ª geração e derrubava a rede do Tático (71 -> 42,5 no banco do
 #     Lutador em 4 gerações); 0.01 não chega a mudar nenhuma ação em 20 gerações (a ação do Tático tem bônus 0.5);

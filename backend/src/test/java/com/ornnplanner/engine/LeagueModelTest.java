@@ -131,6 +131,42 @@ class LeagueModelTest {
     }
 
     @Test
+    void aMeanWithinItsNoiseIsRefused() {
+        LeagueModel.BankSettings s = settings();
+        List<Bout> bank = LeagueModel.bank(s, adversaries(), List.of("Eu"));
+        boolean[] tactical = new boolean[bank.size()];
+        for (int i = 0; i < tactical.length; i++) {
+            tactical[i] = i % 2 == 0;
+        }
+        // +6 won and -4 lost, spread over the bank: +2 of 10 discordant fights, 0.6 standard errors
+        boolean[] luck = flip(tactical, 6, 4);
+        // +12 won and -2 lost: +10 of 14, 2.7 standard errors
+        boolean[] real = flip(tactical, 12, 2);
+        LeagueModel.Matrix l = LeagueModel.matrix(bank, luck, tactical);
+        LeagueModel.Matrix r = LeagueModel.matrix(bank, real, tactical);
+        assertTrue(LeagueModel.accept(l, null, 0, 15, 3).accepted);   // any gain, as before
+        LeagueModel.Acceptance a = LeagueModel.accept(l, null, 0, 15, 3, 1);
+        assertFalse(a.accepted);
+        assertEquals(2, a.pairedGain);
+        assertEquals(10, a.discordant);
+        assertTrue(a.reason.contains("erros-padrão"), a.reason);
+        LeagueModel.Acceptance b = LeagueModel.accept(r, null, 0, 15, 3, 1);
+        assertTrue(b.accepted, b.reason);
+        assertEquals(10.0 / Math.sqrt(14), b.meanZ, 1e-9);
+    }
+
+    /** The tactical rules' wins with {@code won} lost fights won and {@code lost} won fights lost, far apart. */
+    private static boolean[] flip(boolean[] tactical, int won, int lost) {
+        boolean[] out = tactical.clone();
+        int step = tactical.length / (won + lost + 1);
+        for (int k = 0, i = 0; k < won + lost; k++, i += step) {
+            int j = i + (k < won ? (tactical[i] ? 1 : 0) : (tactical[i] ? 0 : 1));
+            out[j] = !tactical[j];
+        }
+        return out;
+    }
+
+    @Test
     void ranksInEachFightWeighEveryFightTheSame() {
         // candidate 0 wins the big fight by a lot, 1 and 2 win the two small ones: the mean picks 0, the ranks pick 1/2
         double[][] f = {{1000, 0, 0}, {0, 10, 10}, {0, 9, 9}};

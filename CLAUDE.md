@@ -206,7 +206,7 @@ Backend: Spring Boot 2.7 (web + jdbc), Java 11, package `com.ornnplanner`. **No 
   trains only the style links and output biases (`estrategia` in `treino_liga_7_3f.yml`: Adam step 0.05, ranks per fight,
   the bank's success as fitness, the tactical rules as opponents), picks a generation only by a margin on a bank-shaped
   selection set, stops on patience, and a run with no gain saves nothing ("sem melhora"); the bank asks the chaser
-  `padrao` (`estilo_perseguidor`) and a cell refuses only past 3 standard errors (`aceite.z_celula`). A patch alone does not send an AI to training: its imprint (`Imprint`, `ImprintService`,
+  `padrao` (`estilo_perseguidor`) and a cell refuses only past 3 standard errors (`aceite.z_celula`); the mean must pass 1 standard error of the paired bank difference (`aceite.z_media`); since round 9 of `docs/rodada-21/reavaliacao-treino.md` a run goes back to its chosen generation with half the step when it drifts below it (`selecao.volta`, `Trainer.Listener.rewind`), on a 432-fight selection, up to 100 generations, and a campaign does not send again an owner whose last attempt found nothing with the same imprint and recipe (`AiCampaignService.failedAgain`). A patch alone does not send an AI to training: its imprint (`Imprint`, `ImprintService`,
   `ai_validation.impressao`: sheet, champion combat numbers, the items / runes / spells of its league) does (`docs/rodada-21.md`,
   "Depois: só o que mudou"). `ia_padrao_7_3f.yml` (`BrainDefaults`): the brain of each process (auto for players,
   tactical_stand for the effectiveness ragdolls). Objectives in the planner: `engine/ObjectiveRules` (the fights' rule;

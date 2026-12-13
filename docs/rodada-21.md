@@ -550,3 +550,29 @@ que ela consegue expressar. Já era assim com 4,8 mil pesos (a rede piorava) e c
 Mais orçamento nesta abordagem não deve mudar o quadro. Treinar as 7 classes hoje custaria ~10 min aqui (~1,2 h no
 notebook, uma semente) e não mudaria quem joga: o Automático continuaria no Tático em quase todas.
 
+### Revisão para os próximos treinos (13/12/2026)
+
+Os commits do treino e os que vieram depois (Rodadas 28 e 29) foram relidos procurando o que faria uma campanha treinar
+mal ou à toa. O treinador em si está correto (empates dividem a posição, os pesos congelados não andam, a seleção é
+separada do banco). Três coisas mudaram:
+
+| o quê | antes | agora |
+|---|---|---|
+| Campanha repetindo quem não achou nada | quem terminava "sem melhora" (ou recusada) não salvava IA e `needs` o mandava de novo a **toda** campanha, com a mesma semente no mesmo patch: o mesmo resultado, de novo | a linha guarda a impressão (sem o nome do patch) e a receita (o seed do treino, o banco do dono, a forma da rede e a IA de classe de onde parte); o dono só volta à fila se uma delas mudar, ou com "forçar" |
+| Aceite pela média | qualquer ganho (`media_acima: 0`): uma versão tão boa quanto o Tático passava em cerca de metade das vezes que chegava ao banco e o Automático a jogava no lugar dele | `aceite.z_media: 1`: as lutas ganhas menos as perdidas, no banco inteiro, acima de 1 erro-padrão do pareado; o motivo mostra "+15 lutas, 2,4 erros-padrão" |
+| `margem` / `paciencia` sem `metrica: exito` | contavam êxitos que a outra métrica não marca: todo treino seria "sem melhora" ou pararia nas primeiras medidas | o seed é recusado na partida, com o motivo |
+
+Medido no relatório curto, 4 classes x 2 sementes (`reavaliacao-treino.md`, rodada 7): só o Controlador s2 (+3,0; +15 de
+39 lutas diferentes, 2,4 erros-padrão) passa. O Assassino s1 (+0,4; 0,3) e o Mago s1 (+1,8; 0,96), que o aceite antigo
+deixava entrar, ficam de fora.
+
+**O que isso garante e o que não garante.** Daqui em diante uma campanha não gasta tempo repetindo treinos que já não
+acharam nada, e uma IA só entra em uso se o banco mostrar ganho além do ruído. Isso não faz as IAs ficarem melhores: a
+conclusão acima continua valendo (a receita quase não acha ganho sobre o Tático).
+
+**Depois: um treino mais guiado (13/12/2026).** Com 200 gerações (`reavaliacao-treino.md`, rodada 8) o ganho aparece
+(Controlador +8,1, Mago +6,3), mas a rede se perde depois do pico e a seleção de 144 lutas escolhe mal. A receita agora
+volta aos pesos da geração escolhida quando o treino piora (`selecao.volta`, com metade do passo, duas vezes e para),
+mede a seleção em 432 lutas a cada 4 gerações e vai até 100 gerações na classe. Nos mesmos três treinos (rodada 9):
+Controlador +6,9, Mago +6,5, Atirador +4,4, os três aceitos com 3 a 4 erros-padrão, em 7 a 10 min cada. Medido numa
+semente por classe; as outras classes e os campeões ainda não.

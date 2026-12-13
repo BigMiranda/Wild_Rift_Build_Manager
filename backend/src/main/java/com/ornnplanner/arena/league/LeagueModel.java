@@ -194,6 +194,14 @@ public final class LeagueModel {
         public String worstCellKey;
         /** What it was compared with: the version in use, or the tactical rules (no version yet). */
         public String against;
+        /**
+         * The whole bank paired (13/12/2026): fights won minus fights lost against the reference, the fights where only
+         * one of the two succeeds, and the gain in standard errors (gain / sqrt(discordant)). Null without both matrices'
+         * fights in the same order.
+         */
+        public Integer pairedGain;
+        public Integer discordant;
+        public Double meanZ;
     }
 
     /**
@@ -202,7 +210,12 @@ public final class LeagueModel {
      * fights (each cell's tactical number).
      */
     public static Acceptance accept(Matrix newer, Matrix incumbent, double meanAbove, double worstCellPoints) {
-        return accept(newer, incumbent, meanAbove, worstCellPoints, 0);
+        return accept(newer, incumbent, meanAbove, worstCellPoints, 0, 0);
+    }
+
+    /** {@link #accept(Matrix, Matrix, double, double, double, double)} with no margin on the mean beyond its noise. */
+    public static Acceptance accept(Matrix newer, Matrix incumbent, double meanAbove, double worstCellPoints, double cellZ) {
+        return accept(newer, incumbent, meanAbove, worstCellPoints, cellZ, 0);
     }
 
     /**
@@ -211,8 +224,14 @@ public final class LeagueModel {
      * of the two succeeds). With 18 fights a cell, a version exactly as good as the reference was refused by chance in 84
      * to 99% of the trainings (the worst of 28 noisy cells is almost always below -15). Needs both matrices' fights in the
      * same order ({@link Matrix#wins}); without them, the limit alone, as before.
+     * <p>
+     * With {@code meanZ > 0} (13/12/2026) the mean must also beat the reference beyond its noise: the fights won minus
+     * the fights lost, over the whole bank, above {@code meanZ} standard errors of that paired difference. A version only
+     * as good as the reference got past "any gain" about half the times it reached the bank, and the automatic brain
+     * then played it in place of the tactical rules for nothing.
      */
-    public static Acceptance accept(Matrix newer, Matrix incumbent, double meanAbove, double worstCellPoints, double cellZ) {
+    public static Acceptance accept(Matrix newer, Matrix incumbent, double meanAbove, double worstCellPoints, double cellZ,
+                                    double meanZ) {
         Acceptance a = new Acceptance();
         a.against = incumbent == null ? "tatico" : "atual";
         double base = incumbent == null ? newer.tacticalMean : incumbent.mean;
@@ -233,7 +252,21 @@ public final class LeagueModel {
         boolean meanOk = a.meanGain > meanAbove + 1e-9;
         boolean cellsOk = a.worstCell >= -worstCellPoints - 1e-9;
         boolean[] ref = incumbent == null ? newer.tacticalWins : incumbent.wins;
-        if (cellZ > 0 && newer.wins != null && ref != null && ref.length == newer.wins.length) {
+        boolean pairs = newer.wins != null && ref != null && ref.length == newer.wins.length;
+        boolean noiseOk = true;
+        if (pairs) {
+            int gain = 0;
+            int discordant = 0;
+            for (int i = 0; i < newer.wins.length; i++) {
+                gain += (newer.wins[i] ? 1 : 0) - (ref[i] ? 1 : 0);
+                discordant += newer.wins[i] != ref[i] ? 1 : 0;
+            }
+            a.pairedGain = gain;
+            a.discordant = discordant;
+            a.meanZ = gain / Math.sqrt(Math.max(1, discordant));
+            noiseOk = meanZ <= 0 || gain > meanZ * Math.sqrt(Math.max(1, discordant)) + 1e-9;
+        }
+        if (cellZ > 0 && pairs) {
             Map<String, int[]> paired = new LinkedHashMap<>();   // gain, discordant
             for (int i = 0; i < newer.wins.length; i++) {
                 int[] v = paired.computeIfAbsent(newer.cellOf[i], k -> new int[2]);
@@ -255,10 +288,13 @@ public final class LeagueModel {
                 }
             }
         }
-        a.accepted = meanOk && cellsOk;
+        a.accepted = meanOk && noiseOk && cellsOk;
+        String who = "tatico".equals(a.against) ? "Tático" : "atual";
         a.reason = a.accepted ? String.format(Locale.ROOT, "média %+.1f pontos, pior célula %+.1f (%s)", a.meanGain, a.worstCell, a.worstCellKey)
-                : !meanOk ? String.format(Locale.ROOT, "média %+.1f pontos, não acima de %+.1f do %s", a.meanGain, meanAbove,
-                "tatico".equals(a.against) ? "Tático" : "atual")
+                + (a.meanZ == null ? "" : String.format(Locale.ROOT, "; %+d lutas, %.1f erros-padrão", a.pairedGain, a.meanZ))
+                : !meanOk ? String.format(Locale.ROOT, "média %+.1f pontos, não acima de %+.1f do %s", a.meanGain, meanAbove, who)
+                : !noiseOk ? String.format(Locale.ROOT, "média %+.1f pontos (%+d lutas em %d diferentes): %.1f erros-padrão, não acima de %.1f do %s",
+                a.meanGain, a.pairedGain, a.discordant, a.meanZ, meanZ, who)
                 : String.format(Locale.ROOT, "a célula %s piora %.1f pontos (limite %.1f%s)", a.worstCellKey, -a.worstCell, worstCellPoints,
                 cellZ > 0 ? String.format(Locale.ROOT, ", além de %.1f erros-padrão", cellZ) : "");
         return a;

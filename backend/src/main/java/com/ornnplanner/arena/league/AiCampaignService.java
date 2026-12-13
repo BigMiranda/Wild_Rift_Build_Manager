@@ -218,6 +218,14 @@ public class AiCampaignService {
      * without that catalog, it is valid only in the current patch.
      */
     public String needs(String owner) {
+        return needs(owner, rows());
+    }
+
+    /** {@link #needs(String)} with the queue's rows already read. */
+    String needs(String owner, List<Row> rows) {
+        if (failedAgain(owner, rows)) {
+            return null;
+        }
         PolicyRepository.Record now = latestLeague(owner, true);
         if (now == null) {
             PolicyRepository.Record any = latestLeague(owner, false);
@@ -243,6 +251,61 @@ public class AiCampaignService {
             return now.gamePatch != null && !now.gamePatch.equals(patch)
                     ? "patch mudou (" + now.gamePatch + " -> " + patch + "; impressão não lida)" : legacySheet(owner, now);
         }
+    }
+
+    /**
+     * Whether the owner's last finished attempt found nothing (sem_melhora, or validated and refused) with the same
+     * game data and the same recipe as now (13/12/2026): running it again repeats it (the same seed in the same patch)
+     * or draws the same chance again, and an owner without a saved AI was sent to every campaign, for nothing.
+     */
+    boolean failedAgain(String owner, List<Row> rows) {
+        Row last = null;
+        for (Row r : rows) {
+            if (r.owner.equalsIgnoreCase(owner) && List.of("aceita", "recusada", "sem_melhora").contains(r.status)
+                    && (last == null || r.id > last.id)) {
+                last = r;
+            }
+        }
+        if (last == null || "aceita".equals(last.status) || last.result == null) {
+            return false;
+        }
+        Object then = last.result.get("imprintKey");
+        Object recipe = last.result.get("recipe");
+        if (then == null || recipe == null || imprints == null) {
+            return false;   // a row from before: judged as before
+        }
+        try {
+            return recipe.equals(recipe(owner)) && then.equals(imprintKey(imprints.current(owner)));
+        } catch (RuntimeException e) {
+            log.warn("Treino das IAs: impressão de {} não lida", owner, e);
+            return false;
+        }
+    }
+
+    /**
+     * The training's recipe ({@link LeagueTrainer#recipe}) and where it starts: the class AI in use (a class's own, or
+     * a champion's class AI it is fine-tuned from), so a new class AI sends its failed owners to training again.
+     */
+    String recipe(String owner) {
+        PolicyRepository.Record from = owner.startsWith(AutoBrain.CLASS_PREFIX) ? hierarchy.inUse(owner) : hierarchy.classOf(owner);
+        return trainer.recipe(owner) + "|" + (from == null ? "zero" : from.id);
+    }
+
+    /** An imprint's fingerprint without its patch: what the fights read, not the patch's name. */
+    static String imprintKey(Imprint m) {
+        if (m == null) {
+            return null;
+        }
+        com.fasterxml.jackson.databind.JsonNode tree = JSON.valueToTree(m);
+        dropPatch(tree);
+        return LeagueService.sha(tree.toString()).substring(0, 16);
+    }
+
+    private static void dropPatch(com.fasterxml.jackson.databind.JsonNode n) {
+        if (n instanceof com.fasterxml.jackson.databind.node.ObjectNode) {
+            ((com.fasterxml.jackson.databind.node.ObjectNode) n).remove("patch");
+        }
+        n.forEach(AiCampaignService::dropPatch);
     }
 
     /** What a patch change would send to training ({@link ImprintService#compare}). */
@@ -279,7 +342,8 @@ public class AiCampaignService {
         }
         String campaign = r.name == null || r.name.isBlank() ? "Treinar IAs " + java.time.LocalDate.now() : r.name.trim();
         Set<String> queued = new LinkedHashSet<>();
-        for (Row x : rows()) {
+        List<Row> all = rows();
+        for (Row x : all) {
             if ("pendente".equals(x.status) || "rodando".equals(x.status) || "pausado".equals(x.status)) {
                 queued.add(x.owner.toLowerCase());
             }
@@ -291,7 +355,7 @@ public class AiCampaignService {
             if (queued.contains(owner.toLowerCase())) {
                 continue;
             }
-            String why = needs(owner);
+            String why = needs(owner, all);
             if (why == null && !r.force) {
                 continue;
             }
@@ -439,6 +503,13 @@ public class AiCampaignService {
                     return interrupt != null;
                 }
             };
+            String imprintKey = null;
+            try {
+                imprintKey = imprints == null ? null : imprintKey(imprints.current(row.owner));
+            } catch (RuntimeException e) {
+                log.warn("Treino das IAs: impressão de {} não lida", row.owner, e);
+            }
+            String recipe = recipe(row.owner);
             long seed = LeagueModel.mix(1, row.owner, row.patch);
             LeagueTrainer.Result r = ofClass
                     ? hierarchy.trainClass(row.owner.substring(AutoBrain.CLASS_PREFIX.length()), budget, seed, threads, l)
@@ -463,6 +534,8 @@ public class AiCampaignService {
                 m.put("threads", threads);
                 m.put("sharedWithBuilds", sharing);
                 m.put("budget", budget);
+                m.put("imprintKey", imprintKey);
+                m.put("recipe", recipe);
                 row.result = m;
             } else {
                 row.status = r.acceptance.accepted ? "aceita" : "recusada";
@@ -478,6 +551,9 @@ public class AiCampaignService {
                 m.put("incumbentMean", r.incumbentMatrix == null ? null : r.incumbentMatrix.mean);
                 m.put("worstCell", r.acceptance.worstCell);
                 m.put("worstCellKey", r.acceptance.worstCellKey);
+                m.put("pairedGain", r.acceptance.pairedGain);
+                m.put("discordant", r.acceptance.discordant);
+                m.put("meanZ", r.acceptance.meanZ);
                 m.put("generations", r.generations);
                 m.put("bestGeneration", r.bestGeneration);
                 m.put("stoppedEarly", r.stoppedEarly);
@@ -486,6 +562,8 @@ public class AiCampaignService {
                 m.put("threads", threads);
                 m.put("sharedWithBuilds", sharing);
                 m.put("budget", budget);
+                m.put("imprintKey", imprintKey);
+                m.put("recipe", recipe);
                 row.result = m;
             }
         } catch (RuntimeException e) {
@@ -608,7 +686,7 @@ public class AiCampaignService {
                 LeagueService.Saved cv = cls == null ? null : league.latest(cls.id, c);
                 a.classMean = cv == null ? null : cv.mean;
                 a.inUse = !Boolean.FALSE.equals(hierarchy.championOverClass(own, cls, c));
-                a.stale = needs(c);
+                a.stale = needs(c, rows);
                 a.trainedPatch = own.gamePatch != null && !own.gamePatch.equals(policies.gamePatch()) ? own.gamePatch : null;
             }
             if (last != null && ("pendente".equals(last.status) || "pausado".equals(last.status))) {

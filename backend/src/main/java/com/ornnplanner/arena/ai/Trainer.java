@@ -79,6 +79,26 @@ public final class Trainer {
         default boolean stop() {
             return false;
         }
+
+        /**
+         * After a generation: weights to go back to (null = go on). The strategy's moments start again from there and
+         * the step is multiplied by {@link Rewind#stepFactor} (13/12/2026: the league goes back to its best weights when
+         * the run drifts away from them).
+         */
+        default Rewind rewind() {
+            return null;
+        }
+    }
+
+    /** Where to go back to, and the step from then on (as a factor of the current one). */
+    public static final class Rewind {
+        public final Network to;
+        public final double stepFactor;
+
+        public Rewind(Network to, double stepFactor) {
+            this.to = to;
+            this.stepFactor = stepFactor;
+        }
     }
 
     private final Config cfg;
@@ -95,6 +115,8 @@ public final class Trainer {
         double[] v = new double[n];
         int[] layers = start.layers();
         Network center = start;
+        double step = cfg.learningRate;
+        int t = 0;   // Adam's step count: the generation's number unless the run went back
         ExecutorService pool = Executors.newFixedThreadPool(Math.max(1, cfg.threads));
         try {
             for (int gen = 1; gen <= cfg.generations && !listener.cancelled() && !listener.stop(); gen++) {
@@ -139,6 +161,7 @@ public final class Trainer {
                 // Adam (ascent), then decay
                 double b1 = 0.9;
                 double b2 = 0.999;
+                t++;
                 for (int i = 0; i < n; i++) {
                     if (cfg.trainable != null && !cfg.trainable[i]) {
                         continue;   // frozen: no step, no decay
@@ -146,9 +169,9 @@ public final class Trainer {
                     double g = grad[i] / (2 * pairs * cfg.sigma);
                     m[i] = b1 * m[i] + (1 - b1) * g;
                     v[i] = b2 * v[i] + (1 - b2) * g * g;
-                    double mh = m[i] / (1 - Math.pow(b1, gen));
-                    double vh = v[i] / (1 - Math.pow(b2, gen));
-                    theta[i] += cfg.learningRate * mh / (Math.sqrt(vh) + 1e-8) - cfg.weightDecay * cfg.learningRate * theta[i];
+                    double mh = m[i] / (1 - Math.pow(b1, t));
+                    double vh = v[i] / (1 - Math.pow(b2, t));
+                    theta[i] += step * mh / (Math.sqrt(vh) + 1e-8) - cfg.weightDecay * step * theta[i];
                 }
                 center = start.withWeights(theta);
                 Generation g = new Generation();
@@ -157,6 +180,15 @@ public final class Trainer {
                 g.best = Arrays.stream(fitness).max().orElse(0);
                 g.center = center;
                 listener.generation(g);
+                Rewind back = listener.rewind();
+                if (back != null) {
+                    theta = back.to.weights();
+                    Arrays.fill(m, 0);
+                    Arrays.fill(v, 0);
+                    t = 0;
+                    step *= back.stepFactor;
+                    center = back.to;
+                }
             }
         } finally {
             pool.shutdownNow();
