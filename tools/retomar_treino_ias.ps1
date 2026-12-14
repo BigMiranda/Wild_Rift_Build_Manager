@@ -52,7 +52,7 @@ if (-not (Test-Backend)) {
     Write-Log "subindo o backend na porta $Porta"
     $out = Join-Path $logs 'backend-treino.log'
     Start-Process -FilePath 'cmd.exe' -WorkingDirectory $backend -WindowStyle Hidden `
-        -ArgumentList '/c', "set SERVER_PORT=$Porta&& mvnw.cmd spring-boot:run > `"$out`" 2>&1"
+        -ArgumentList '/c', "set SERVER_PORT=$Porta&& .\mvnw.cmd spring-boot:run > `"$out`" 2>&1"
     $deadline = (Get-Date).AddMinutes($EsperaMinutos)
     while (-not (Test-Backend)) {
         if ((Get-Date) -gt $deadline) {
