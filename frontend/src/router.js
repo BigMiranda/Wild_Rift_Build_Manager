@@ -13,7 +13,7 @@ const LOCAL_ROUTES = {
   relatorios: ['analise', 'campeao', 'efetividade', 'casos-reais', 'estilos', 'vitoria', 'relevancia', 'ouro', 'ranking', 'comparar-builds'],
   simulacoes: ['arena', 'laboratorio', 'partida', 'calculadora', 'descoberta', 'atlas', 'draft'],
   // Rodada 29: the real matches on screens of their own; `#/partidas/12` is the match 12 (route.id)
-  partidas: ['lista', 'partida'],
+  partidas: ['lista', 'partida', 'relatorios'],
   admin: ['catalogo', 'fichas', 'efetividade', 'campanhas', 'aprendizado', 'patches', 'sobre'],
 };
 

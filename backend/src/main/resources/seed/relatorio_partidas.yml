@@ -1,0 +1,25 @@
+# Relatórios das partidas reais (Partidas › Relatórios): o que as partidas do usuário dizem, juntas, sobre quem pesou
+# contra quem e sobre as builds contra as composições. Tudo sai das dicas da tela Dados (quem causou quanto a quem,
+# antes e depois da mitigação). É associação, não causa: poucas partidas e nada fixo além do que se lê.
+
+# A composição inimiga pelo dano que ela causou de fato a campeões (as dicas de "Dano causado" do time inimigo).
+# EST: os cortes são escolhas, não medidas.
+composicao:
+  fisica_min: 0.60     # parte física do dano inimigo a partir da qual a composição é "física"
+  magica_min: 0.45     # parte mágica a partir da qual é "mágica" (a parte verdadeira conta para nenhuma das duas)
+  # o resto é "mista"
+
+# A resposta à composição: só quem comprou ao menos este ouro em armadura + resistência mágica (pelos preços dos
+# status) entra na comparação "a defesa acompanhou o dano inimigo?". EST.
+resistencia_min_ouro: 600
+
+# Mínimo de partidas para uma linha aparecer.
+minimo:
+  par: 2               # um par atacante -> alvo
+  arquetipo: 3         # um arquétipo de build numa composição
+  item: 4              # um item numa composição
+
+# Quantos pares e itens o relatório devolve (os mais fortes primeiro).
+limite:
+  pares: 300
+  itens: 120

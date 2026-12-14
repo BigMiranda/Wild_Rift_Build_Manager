@@ -38,6 +38,7 @@ import Effectiveness from './pages/Effectiveness.jsx';
 import Community from './pages/Community.jsx';
 import RealMatches, { lastMatch } from './pages/RealMatches.jsx';
 import RealMatch from './pages/RealMatch.jsx';
+import RealMatchReports from './pages/RealMatchReports.jsx';
 import { PUBLIC } from './publicMode.js';
 import { unzoom } from './zoom.js';
 import { decodeBuild } from './shareLink.js';
@@ -262,6 +263,7 @@ function Shell({ meta, items, reload, error, settingsBox }) {
 
       {pane('partidas/lista', () => <RealMatches />)}
       {pane('partidas/partida', () => <RealMatch id={route.id} />)}
+      {pane('partidas/relatorios', () => <RealMatchReports />)}
 
       {pane('admin/catalogo', () => <Admin meta={meta} items={items} onChanged={reload} />)}
       {pane('admin/fichas', () => <KitsReview />)}

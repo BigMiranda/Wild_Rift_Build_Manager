@@ -667,6 +667,45 @@ public class RealCalibrationService {
         return p.path != null ? p.path : estimatedOrder(r, p);
     }
 
+    /**
+     * The match's own purchase order: the items in the order of their slots on the end screen (the game fills them in
+     * the order they were bought), except the boots, which always sit in the last slot whenever they were bought: they
+     * go where the progression model's order puts them among the others.
+     */
+    List<Long> matchOrder(Ready r, Player p) {
+        List<Long> estimated = estimatedOrder(r, p);
+        return slotOrder(p.items, estimated, id -> {
+            ProgressionModel.Item it = progression.model().item(id);
+            return it != null && it.boots;
+        });
+    }
+
+    /** {@link #matchOrder}'s rule, pure: the read order with each boots item moved to its place in the estimate. */
+    static List<Long> slotOrder(List<Long> read, List<Long> estimated, java.util.function.Predicate<Long> boots) {
+        List<Long> out = new ArrayList<>();
+        for (Long id : read) {
+            if (!boots.test(id)) {
+                out.add(id);
+            }
+        }
+        for (Long id : read) {
+            if (boots.test(id)) {
+                // how many of the other items the estimate buys before these boots
+                int before = 0;
+                for (Long e : estimated) {
+                    if (e.equals(id)) {
+                        break;
+                    }
+                    if (!boots.test(e)) {
+                        before++;
+                    }
+                }
+                out.add(Math.min(before, out.size()), id);
+            }
+        }
+        return out;
+    }
+
     /** The progression model's order alone, whatever the user gave (the suggestion of the path editor). */
     List<Long> estimatedOrder(Ready r, Player p) {
         return orders.computeIfAbsent(r.id + "|" + p.key + "|" + p.items, k -> {

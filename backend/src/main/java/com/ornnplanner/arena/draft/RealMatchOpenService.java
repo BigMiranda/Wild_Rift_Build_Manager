@@ -61,7 +61,8 @@ public class RealMatchOpenService {
 
     /**
      * A player's build as the planner reads it, not saved: its origin in the note ("da partida X, jogador Y"), which
-     * path it follows (usuario | estimativa) in {@code caminho}.
+     * path it follows in {@code caminho}: usuario (the user's, with its minutes) or partida (the slots' order, boots by the
+     * progression).
      */
     @SuppressWarnings("unchecked")
     public Map<String, Object> build(long matchId, String key) {
@@ -75,7 +76,7 @@ public class RealMatchOpenService {
         BuildRepository.Build b = of(r, p, path);
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("build", b);
-        out.put("caminho", path != null ? "usuario" : "estimativa");
+        out.put("caminho", path != null ? "usuario" : "partida");
         out.put("campeao", p.champion);
         return out;
     }
@@ -93,7 +94,8 @@ public class RealMatchOpenService {
         String date = r.date == null ? "" : " (" + r.date.replace('T', ' ') + ")";
         b.name = p.champion + " · partida " + r.id + " · " + p.key;
         b.note = "Da partida " + r.id + date + ", jogador " + p.key + " (" + p.champion + "). Caminho: "
-                + (path != null ? "dado pelo usuário" : "estimado (progressão, EST)") + ".";
+                + (path != null ? "dado pelo usuário" : p.path != null ? "a ordem dada pelo usuário"
+                : "a ordem dos espaços da partida (as botas onde a progressão as compra, EST)") + ".";
         b.runePage = p.page;
         b.spells = new ArrayList<>(p.spells);
         b.matchEnd = r.minute;
@@ -135,7 +137,8 @@ public class RealMatchOpenService {
                 b.championSetup = cs;
             }
         } else {
-            for (Long id : calibration.progressionOrder(r, p)) {
+            // the match's order (its slots), not the progression's: what the player really bought first comes first
+            for (Long id : p.path != null ? p.path : calibration.matchOrder(r, p)) {
                 b.steps.add(new BuildRepository.Step(id, true));
             }
         }

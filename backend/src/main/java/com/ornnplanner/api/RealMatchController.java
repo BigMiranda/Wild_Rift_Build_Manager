@@ -39,11 +39,14 @@ public class RealMatchController {
     private final ProposalService proposals;
     private final ApplicationService applications;
     private final com.ornnplanner.arena.draft.RealItemValueService itemValues;
+    private final com.ornnplanner.arena.draft.RealMatchReportService reports;
 
     public RealMatchController(RealMatchScreenService screen, UserPathService paths, RealMatchOpenService open, WhatIfService whatIf,
                                ProposalService proposals, ApplicationService applications,
-                               com.ornnplanner.arena.draft.RealItemValueService itemValues) {
+                               com.ornnplanner.arena.draft.RealItemValueService itemValues,
+                               com.ornnplanner.arena.draft.RealMatchReportService reports) {
         this.itemValues = itemValues;
+        this.reports = reports;
         this.screen = screen;
         this.paths = paths;
         this.open = open;
@@ -54,6 +57,15 @@ public class RealMatchController {
 
     private static ResponseStatusException bad(Exception e) {
         return new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
+    }
+
+    /**
+     * Partidas › Relatórios: the matches read together (who weighed against whom, builds against compositions); the
+     * confirmed ones, or all with {@code todas=true}.
+     */
+    @GetMapping("/relatorios")
+    public Map<String, Object> reports(@org.springframework.web.bind.annotation.RequestParam(defaultValue = "false") boolean todas) {
+        return reports.report(todas);
     }
 
     /** The match screen's item detail: one player's final items, their end stats and what they did in the match (EST). */

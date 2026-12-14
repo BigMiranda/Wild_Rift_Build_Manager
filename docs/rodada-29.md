@@ -475,3 +475,100 @@ O pedido do usuário depois da rodada:
 - Nenhum erro no console.
 - **Os casos são sobretudo feitiços:** a maioria é Curar lido com dúvida (9 casos). O limite dos feitiços (0,5) parece
   apertado para o ícone do Curar; fica para o usuário dizer se vale relaxar.
+
+## Depois: relatórios das partidas, dano potencial e a ordem da partida no planejador (14/12/2026)
+
+O pedido do usuário:
+- uma aba de relatórios que avalie as builds contra as composições, no geral, e diga quais campeões parecem ter pesado
+  mais contra quais;
+- na aba Dano da partida, um gráfico de dano potencial pelo "Dano pré-mitigação sofrido" de cada campeão;
+- a build aberta no planejador a partir da partida perdia a ordem de compra da partida.
+
+**A ordem de compra no planejador** (`RealCalibrationService.matchOrder`, regra pura `slotOrder`):
+- **Antes:** sem caminho do usuário, "Abrir no planejador" usava a ordem da progressão (Rodada 19), que reordena os
+  itens pelo que é mais provável comprar primeiro.
+- **Agora:** a ordem dos espaços da tela de fim de jogo, porque o jogo preenche os espaços na ordem das compras.
+- **As botas são a exceção.** O jogo as põe sempre no 6º espaço, então o lugar delas não diz quando foram compradas.
+  Elas entram onde a progressão as compra entre os outros itens (EST).
+- O caminho do usuário, quando existe e bate com os itens lidos, continua valendo, com os minutos dele.
+- A nota da build diz qual ordem veio, e o assento da partida simulada também (`caminho: partida`).
+- **A calibração não mudou:** ela continua com a ordem da progressão, para não mexer no veredito do conjunto de teste
+  sem uma rodada própria.
+
+**O dano potencial** (aba Dano, `potentialDamage` em `pages/RealMatch.jsx`):
+- A dica "Dano pré-mitigação sofrido" de cada vítima diz quem a acertou, por tipo, antes de armadura, resistências e
+  reduções. A soma das linhas bate com o valor da célula.
+- **O gráfico:** para cada jogador, o dano que ele mirou nos campeões inimigos (as dicas das vítimas, empilhado por
+  tipo), ao lado do dano que passou (a dica "Dano causado" dele). Ao passar o mouse aparece quanto passou.
+- **A matriz "quem bateu em quem"** alterna entre depois da mitigação (como antes) e antes da mitigação.
+- Uma vítima sem a dica lida conta zero. O texto diz em quantos jogadores a dica foi lida.
+
+**Partidas › Relatórios** (`pages/RealMatchReports.jsx`, `GET /api/partidas-reais/relatorios`,
+`RealMatchReportService` + `RealMatchReportModel` puro, seed `relatorio_partidas.yml`):
+- Lê as partidas confirmadas (ou todas, com a caixa marcada) toda vez que a tela abre; nada é guardado.
+- Os itens são os da calibração, com as correções do usuário e o "build mudou?". O dano vem das dicas da tela Dados.
+- **Quem pesou contra quem:**
+  - para cada atacante e vítima de times opostos, a parte do atacante no dano que a vítima sofreu de campeões, depois
+    e antes da mitigação;
+  - a parte igual é 1 / 5. **Impacto** = parte − parte igual, média ± erro padrão sobre as partidas;
+  - também os abates do atacante sobre a vítima e as vitórias do time do atacante;
+  - **o erro padrão nunca fica abaixo do espalhamento de uma partida / √n.** Sem esse piso, dois jogos que concordam
+    por acaso davam erro quase zero e vinham primeiro;
+  - três listas: quem mais pesou contra você (pelo campeão do atacante, qualquer que fosse o seu), contra quem você
+    mais pesou (pelo campeão da vítima) e todos os pares com ao menos 2 partidas, com filtro por campeão. Cada linha
+    leva às partidas.
+- **Builds contra composições:**
+  - a composição inimiga pelo dano que ela causou de fato a campeões: física a partir de 60% físico, mágica a partir de
+    45% mágico, mista no resto (EST, no seed);
+  - **"passou"** = o dano sofrido depois da mitigação / antes. Menor quer dizer que a build segurou mais;
+  - **"passou vs classe"** = o mesmo menos a média da classe do jogador contra a mesma composição. Isso tira a parte que
+    é só da classe (um tanque segura mais que um mago com qualquer build);
+  - **arquétipos:** o arquétipo da build pelo ouro dos status dos itens finais (`BuildArchetypes.ofItems`), em cada
+    composição;
+  - **"A defesa acompanhou o dano inimigo?":** entre quem comprou ao menos 600 de ouro em armadura + RM, a correlação
+    entre a parte de armadura e a parte física do inimigo. Os jogadores são divididos pela distância mediana entre as
+    duas;
+  - **itens:** cada item com ao menos 4 jogadores numa composição, os mais longe da classe primeiro.
+
+**O que as 69 partidas confirmadas dizem** (cópia do banco de 13/12):
+- **Contra você** pesaram mais Mordekaiser (+25,0 ± 5,9 pp em 6 partidas), Yone (+23,0 ± 8,4 em 3) e Garen
+  (+20,7 ± 8,4 em 3). A Fiora tem a maior média (+29 em 4), mas com erro de 15.
+- **Você pesou mais** contra Fiora (+27,7 ± 7,1 em 4) e Poppy (+17,5 ± 5,1 em 8).
+- **As builds respondem à composição:** a correlação entre a parte de armadura e a parte física do inimigo é 0,32, em
+  322 jogadores.
+- **Quem acompanhou segurou mais:** passou 3,7 ± 0,7 pp menos que a classe, contra +0,4 ± 0,7 de quem não acompanhou.
+  **Mas não venceu mais:** 51% contra 55%, dentro do erro.
+- **Arquétipos:** a build de tanque segura mais que a média da classe (−3,4 ± 0,7 pp). O mago explosivo segura menos
+  (+4,0 ± 1,2).
+- **Cuidado:** muitas linhas são comparadas de uma vez, então cerca de 1 em 20 passa de 2 erros por acaso. Quem compra
+  um item também difere de outros jeitos (classe, rota, como a partida foi).
+
+**A retomada do treino das IAs** (`tools/retomar_treino_ias.ps1`, agendado por `tools/agendar_retomada_treino.ps1`):
+- **Quando roda:** o Agendador de Tarefas do Windows o chama ao entrar no Windows e todo dia às 6h.
+- **Fora da janela** (antes das 6h ou a partir das 21h), não faz nada.
+- **Na janela:**
+  - se o backend não responde na 8080, sobe o do checkout, escondido;
+  - depois pede "Retomar" à fila (`POST /api/ai-campaign/start`).
+- **Log:** `backend/data/logs/retomar-treino.log`.
+- **Porta ocupada:** se algo ocupa a 8080 e a API não responde, o script não mexe. Fica para o usuário.
+
+**Testes:**
+- `MatchOrderTest`: os espaços mantêm a ordem; as botas vão onde a estimativa as compra.
+- `RealMatchOpenTest`: o caminho `partida`.
+- `RealMatchReportModelTest`:
+  - o atacante que faz a maior parte do dano sofrido vem primeiro;
+  - a composição sai do dano inimigo por tipo;
+  - os arquétipos são lidos por composição.
+
+**A conferência:**
+- `./mvnw test`: 722 testes, 0 falhas, 31 pulados.
+  - A primeira passada deu 14 erros no perfil público: o serviço novo pedia a calibração, que não existe lá.
+  - Ele agora fica fora do perfil público, como a calibração, e as três classes passam.
+- `npm run build` limpo; `npm test` 31/31.
+- **Telas na cópia do banco:**
+  - Partidas › Relatórios: as três listas de pares, os arquétipos, a resposta à composição e os itens; 1 s para ler as
+    69 partidas;
+  - a aba Dano da partida 67: o gráfico de dano potencial, a dica ao passar o mouse e a matriz antes e depois da
+    mitigação;
+  - "Abrir no planejador" do Shen da partida 67: Coração de Aço, Resplendor Vazio e Armadura de Espinhos na ordem dos
+    espaços, e as botas onde a progressão as compra.

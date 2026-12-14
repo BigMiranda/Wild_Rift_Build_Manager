@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { api } from '../api.js';
 import { t } from '../i18n.js';
 import { navigate } from '../router.js';
@@ -15,6 +15,82 @@ import { GameBoard, GameItems, GameStats, ItemDetail } from '../components/Match
 
 /** The views of the Dados screen, in the game's order (the medidas' keys that are not a view are left out). */
 const DAMAGE_TYPES = ['fisico', 'magico', 'verdadeiro'];
+const DAMAGE_COLORS = { fisico: '#f08c3c', magico: '#a07af0', verdadeiro: '#e6e9ee' };
+const PRE_TIP = 'Dano pré-mitigação sofrido';
+
+/**
+ * The potential damage of each player: what it aimed at the enemy champions before their armor, resistances and
+ * reductions, read from each victim's "Dano pré-mitigação sofrido" tooltip (who hit it, by type), next to what got
+ * through (its "Dano causado" tooltip). Victims whose tooltip was not read count as nothing.
+ */
+export function potentialDamage(players) {
+  const out = Object.fromEntries(players.map((p) => [p.jogador, { fisico: 0, magico: 0, verdadeiro: 0, total: 0, to: {}, real: 0 }]));
+  let read = 0;
+  for (const v of players) {
+    const lines = v.medidas?.dicas?.dano_sofrido?.[PRE_TIP]?.linhas ?? [];
+    if (lines.length) read += 1;
+    for (const l of lines) {
+      const a = out[l.jogador];
+      if (!a) continue;
+      for (const k of DAMAGE_TYPES) a[k] += Number(l.dano?.[k] ?? 0);
+      a.total += Number(l.valor ?? 0);
+      a.to[v.jogador] = Number(l.valor ?? 0);
+    }
+  }
+  for (const p of players) {
+    for (const l of p.medidas?.dicas?.geral?.['Dano causado']?.linhas ?? []) out[p.jogador].real += Number(l.valor ?? 0);
+  }
+  return { by: out, read };
+}
+
+/** Dano potencial: the stacked bars of the damage before mitigation by type, beside the damage that got through. */
+function PotentialChart({ m, players }) {
+  const { by, read } = potentialDamage(players);
+  if (!read) return <p className="muted small">{t('rm.noPotential')}</p>;
+  const data = players.map((p) => {
+    const x = by[p.jogador];
+    return {
+      name: p.campeao ?? p.jogador,
+      key: p.jogador,
+      fisico: x.fisico,
+      magico: x.magico,
+      verdadeiro: x.verdadeiro,
+      real: x.real,
+      passou: x.total > 0 && x.real > 0 ? x.real / x.total : null,
+    };
+  });
+  const tip = ({ active, payload }) => {
+    if (!active || !payload?.length) return null;
+    const d = payload[0].payload;
+    const total = DAMAGE_TYPES.reduce((s, k) => s + d[k], 0);
+    return (
+      <div className="chart-tip small">
+        <strong>{d.name}{d.key === m.meu ? ` (${t('rm.open.me')})` : ''}</strong>
+        <div>{t('rm.potential.total')}: {num(total)}</div>
+        {DAMAGE_TYPES.map((k) => <div key={k}>· {t(`real.sb.dmg.${k}`)}: {num(d[k])}</div>)}
+        <div>{t('rm.potential.real')}: {num(d.real)}</div>
+        <div>{t('rm.potential.through')}: {d.passou == null ? '—' : `${Math.round(100 * d.passou)}%`}</div>
+      </div>
+    );
+  };
+  return (
+    <>
+      <p className="muted small">{t('rm.potentialHelp', { n: read, total: players.length })}</p>
+      <ResponsiveContainer width="100%" height={280}>
+        <BarChart data={data} margin={{ top: 8, right: 16, bottom: 30, left: 8 }}>
+          <CartesianGrid stroke="var(--grid)" vertical={false} />
+          <XAxis dataKey="name" tick={{ fontSize: 11 }} interval={0} angle={-30} textAnchor="end" />
+          <YAxis tick={{ fontSize: 11 }} tickFormatter={short} />
+          <Tooltip content={tip} cursor={{ fill: "rgba(255, 255, 255, 0.06)" }} />
+          <Legend verticalAlign="top" height={24} wrapperStyle={{ fontSize: 12 }} />
+          {DAMAGE_TYPES.map((k) => <Bar key={k} dataKey={k} stackId="pot" fill={DAMAGE_COLORS[k]} name={`${t('rm.potential.short')} · ${t(`real.sb.dmg.${k}`)}`} />)}
+          <Bar dataKey="real" fill="#5aa0e6" name={t('rm.potential.real')} />
+        </BarChart>
+      </ResponsiveContainer>
+    </>
+  );
+}
+
 // placar / dados / itens copy the game's end screens; equipamento is where the reading is corrected
 export const TABS = ['placar', 'dados', 'itens', 'graficos', 'dano', 'analises', 'propostas', 'simular', 'anotacoes', 'equipamento'];
 
@@ -65,14 +141,18 @@ function Damage({ m }) {
     for (const l of lines(p)) for (const k of DAMAGE_TYPES) out[k] += Number(l.dano?.[k] ?? 0);
     return out;
   };
+  const [source, setSource] = useState('real');
   const anyTips = players.some((p) => lines(p).length);
   if (!anyTips) return <p className="muted">{t('rm.noTips')}</p>;
+  const pot = potentialDamage(players).by;
+  // who hit whom: after mitigation (the attacker's dealt tooltip) or before (the victim's pre-mitigation tooltip)
+  const rowOf = (k) => (source === 'pre' ? pot[k]?.to ?? {} : Object.fromEntries(lines(byKey[k] ?? {}).map((l) => [l.jogador, l.valor])));
   const matrix = (from, to) => (
     <table className="data rm-matrix">
       <thead><tr><th className="l">{t('rm.hitBy')}</th>{to.map((k) => <th key={k}><ChampionAvatar name={byKey[k]?.campeao} size={18} /></th>)}</tr></thead>
       <tbody>
         {from.map((k) => {
-          const row = Object.fromEntries(lines(byKey[k] ?? {}).map((l) => [l.jogador, l.valor]));
+          const row = rowOf(k);
           const max = Math.max(1, ...to.map((x) => Number(row[x] ?? 0)));
           return (
             <tr key={k} className={k === m.meu ? 'rm-me' : ''}>
@@ -106,8 +186,14 @@ function Damage({ m }) {
           );
         })}
       </div>
+      <h4>{t('rm.potential')}</h4>
+      <PotentialChart m={m} players={players} />
       <h4>{t('rm.whoHitWhom')}</h4>
-      <p className="muted small">{t('rm.whoHitWhomHelp')}</p>
+      <div className="row small">
+        <label><input type="radio" checked={source === 'real'} onChange={() => setSource('real')} /> {t('rm.matrix.real')}</label>
+        <label><input type="radio" checked={source === 'pre'} onChange={() => setSource('pre')} /> {t('rm.matrix.pre')}</label>
+      </div>
+      <p className="muted small">{t(source === 'pre' ? 'rm.whoHitWhomPreHelp' : 'rm.whoHitWhomHelp')}</p>
       <div className="rm-matrices">{matrix(allies, enemies)}{matrix(enemies, allies)}</div>
     </div>
   );
