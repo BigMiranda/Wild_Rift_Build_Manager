@@ -294,7 +294,7 @@ public class ImportedMatchController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Marque que entende os riscos antes de coletar.");
         }
         int limit = body.get("limite") instanceof Number ? ((Number) body.get("limite")).intValue() : 5;
-        return matches.collect(limit, Boolean.TRUE.equals(body.get("historico")));
+        return matches.collect(limit, Boolean.TRUE.equals(body.get("historico")), body.get("conta") == null ? null : String.valueOf(body.get("conta")));
     }
 
     @GetMapping("/coletor/{id}")
@@ -324,7 +324,14 @@ public class ImportedMatchController {
     public Map<String, Object> writeConfig(@RequestBody Map<String, Object> body) {
         try {
             Integer ret = body.get("retencao_dias") instanceof Number ? ((Number) body.get("retencao_dias")).intValue() : null;
-            return matches.writeConfig((String) body.get("link_perfil"), ret, (String) body.get("serial"));
+            Map<String, String> accounts = null;
+            if (body.get("contas") instanceof Map) {
+                accounts = new java.util.LinkedHashMap<>();
+                for (Map.Entry<?, ?> e : ((Map<?, ?>) body.get("contas")).entrySet()) {
+                    accounts.put(String.valueOf(e.getKey()), e.getValue() == null ? null : String.valueOf(e.getValue()));
+                }
+            }
+            return matches.writeConfig((String) body.get("link_perfil"), ret, (String) body.get("serial"), accounts);
         } catch (Exception e) {
             throw bad(e);
         }

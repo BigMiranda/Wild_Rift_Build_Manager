@@ -103,7 +103,7 @@ export default function RealMatches() {
                 <tr key={m.id} className="clickable" onClick={() => openMatch(m.id)}>
                   <td>{when(m.data_hora) ?? m.coletado_em?.slice(0, 16).replace('T', ' ')}</td>
                   <td><span className={`real-list-result ${m.resultado ?? ''}`}>{m.resultado ? t(`end.${m.resultado === 'vitoria' ? 'win' : 'loss'}`) : '—'}</span></td>
-                  <td>{m.meu_campeao ? <><ChampionAvatar name={m.meu_campeao} size={20} /> {m.meu_campeao}</> : '—'}</td>
+                  <td>{m.meu_campeao ? <><ChampionAvatar name={m.meu_campeao} size={20} /> {m.meu_campeao}</> : '—'}{m.conta && <small className="tag" title={t('end.account')}> {m.conta}</small>}</td>
                   <td>{m.tipo ?? '—'}</td>
                   <td>{m.patch ?? '—'}</td>
                   <td>{m.duracao != null ? t('rm.minutes', { n: m.duracao }) : '—'}</td>

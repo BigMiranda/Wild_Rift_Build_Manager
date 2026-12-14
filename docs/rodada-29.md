@@ -572,3 +572,91 @@ O pedido do usuário:
     mitigação;
   - "Abrir no planejador" do Shen da partida 67: Coração de Aço, Resplendor Vazio e Armadura de Espinhos na ordem dos
     espaços, e as botas onde a progressão as compra.
+
+## Depois: impacto dos itens, o treino à vista e a smurf (14/12/2026)
+
+**Impacto dos itens** (Partidas › Relatórios, no topo). Duas abas.
+
+**Pelo histórico** (`RealItemImpactModel.history`, nada guardado):
+- **A comparação:** cada item contra os jogadores **da mesma classe que não o compraram**. Por classe, a média de quem
+  tem o item menos a de quem não tem, pesada por quem tem. Um item que toda a classe compra não tem com quem comparar
+  e fica de fora (as botas de quase todos, por exemplo).
+- **O erro padrão** sai da dispersão da medida em todos os jogadores, não só no grupo: duas leituras que concordam por
+  acaso não parecem certas.
+- **As quatro medidas:**
+  - dano causado: a parte do time no dano a campeões, em pontos;
+  - dano por ouro: em %;
+  - dano que passa: a parte do dano mirado que passou da mitigação, contra a classe na mesma composição. Menos é melhor;
+  - vitória: em pontos.
+- **As situações:**
+  - o tipo de dano do inimigo (os cortes da tabela de composições);
+  - quanto ouro de armadura + RM o time inimigo comprou, em terços (5.375 e 9.375 nas 69 partidas);
+  - qual resistência ele comprou: a parte de armadura ≥ 60% é "armadura", ≤ 40% é "RM";
+  - a duração, em terços (19 e 23 min);
+  - o lugar do item na ordem dos espaços (1º-2º ou 3º+; as botas não têm).
+- **O tipo do item** (dano físico, dano mágico, defesa, outros) é o grupo de status com mais ouro nas linhas fixas dele,
+  nunca o nome.
+- **Mínimos** (`relatorio_partidas.yml › impacto_itens`): 5 portadores para o item, 3 para uma situação.
+
+**Por simulação** (`RealItemSimService`, tabela `partida_item_simulado`, schema v49):
+- **Como luta:** cada partida confirmada é lutada como a calibração luta (a variante B, as builds reais). Depois é lutada
+  de novo sem cada item de cada jogador.
+- **O que guarda, por item:** a diferença com o item menos sem ele, no dano causado e no dano sofrido do jogador (em %
+  do valor com o item) e na vantagem do time (pontos de vida restante).
+- **O job** retoma de onde parou e guarda cada partida ao terminá-la; "Parar após a partida atual" termina a partida
+  antes de parar. Uma partida já lutada com as mesmas regras (`RULES`, sementes) não é lutada de novo; "Refazer todas"
+  apaga as lutas.
+- **As situações** são as mesmas do histórico.
+- **Custo:** 2 sementes e 3 threads (`impacto_itens.simulacao`). Na cópia do banco, com o treino das IAs dividindo o
+  processador, uma partida levou 105 s: as 69 dão umas 2 h.
+- A tabela é privada: está em `RealMatchScreenService.TABLES` e em `PublicExporter.DROPPED`.
+
+**O que o histórico mostra (69 partidas, 687 jogadores, 141 itens).** Na parte do time no dano a campeões:
+- **No topo:**
+  - Tormento de Liandry: +8,4 ± 1,2 pontos (36 portadores). Vale em quase todas as situações, inclusive contra muita
+    defesa inimiga (+9,3 ± 1,7).
+  - Cetro de Cristal de Rylai: +6,3 ± 1,8.
+  - Tocha de Chamas Negras: +6,0 ± 1,3; +10,2 ± 2,4 contra muita defesa.
+- **No fim:** os itens de suporte, como esperado (Eco Harmônico −6,3 ± 1,4, Turíbulo Ardente −6,2 ± 1,4).
+- **Na situação:** o Terminus só se destaca contra muita defesa (+10,7 ± 2,5). A Flechatroz de Yun Tal, contra dano
+  físico (+11,2 ± 3,3, 6 portadores).
+- **Mudou de sinal:** o Último Sussurro, +5,8 ± 2,6 contra dano misto e −7,9 ± 3,6 contra resistência equilibrada,
+  com 4 portadores (pode ser acaso).
+- **Defesa (dano que passa):** Cimitarra Mercurial −9,5 ± 3,6, Rookern Lamúrico −8,6 ± 2,5 e Presságio de Randuin
+  −7,4 ± 2,4 deixam passar menos que a classe.
+- **É associação.** Com tantas células, cerca de 1 em 20 passa de 2 erros por acaso.
+
+**O treino à vista:**
+- **No app** (`components/TrainingBadge.jsx`): enquanto a fila de treino roda, um selo na barra de cima mostra quem
+  treina e a geração. O menu dele tem "Pausar agora", "Parar após o atual" e "Abrir campanhas". Ele não aparece no
+  modo público nem no site estático.
+- **Na bandeja do Windows** (`tools/bandeja_treino.ps1`): verde treinando, cinza parado, vermelho sem backend, e um aviso
+  quando o treino começa. O menu tem pausar, parar após o atual, retomar e "Encerrar o treino e desligar o backend".
+  - Esse último pausa, espera o atual voltar para a fila e fecha só o processo do app que escuta na porta (o java com
+    `backend\target\classes` na linha de comando).
+  - `retomar_treino_ias.ps1` abre o ícone sempre que retoma; só uma cópia roda por vez.
+- **Sem pausa automática às 21h:** o treino que começou antes continua (decisão do usuário).
+
+**A smurf no coletor:**
+- **A configuração** ganha `contas` (nome: link do perfil). O app escreve a da smurf pelo campo "Link do perfil da
+  smurf" e guarda as que já estão no arquivo.
+- **No coletor:** `coletor.py coletar --conta smurf` abre esse perfil. A conta vai para o índice e o manifesto, e o
+  `--historico` limita a lista pelas partidas da mesma conta.
+- **No app:**
+  - `partida_importada.conta` (nula = a principal);
+  - a escolha da conta ao coletar;
+  - a etiqueta na lista de partidas;
+  - o filtro de conta nos relatórios, que só aparece com mais de uma conta.
+- **O elo não é lido.** Nem a linha do histórico nem o placar o mostram: o placar traz a nota (S, A, MVP) e a
+  pontuação de desempenho, não o elo. Para guardar o elo seria preciso uma print do perfil a cada coleta e um leitor
+  para ela, a fazer com prints de exemplo.
+
+**Testes:**
+- `RealItemImpactModelTest`:
+  - o item contra a mesma classe sem ele, e o espelho;
+  - as situações de resistência e de ordem de compra;
+  - nenhuma leitura sem com quem comparar;
+  - os terços;
+  - a simulação nas mesmas situações;
+  - a diferença relativa.
+- `test_coletor.AccountsTest`: as contas da configuração e a lista limitada pela própria conta.

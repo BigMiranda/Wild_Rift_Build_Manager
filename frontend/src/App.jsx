@@ -8,6 +8,7 @@ import { DrawerProvider, useDrawer } from './components/Drawer.jsx';
 import { ItemReaderContext } from './components/BuildDock.jsx';
 import BuildHeader, { ItemReaderLive } from './components/BuildHeader.jsx';
 import TaskBell from './components/TaskBell.jsx';
+import TrainingBadge from './components/TrainingBadge.jsx';
 import {
   BuildFields, BuildLabSection, BuildMessage, ChartSection, CompareItemsSection, EffectiveGoldSection, EffectivenessSection,
   ItemEffectsSection, PassivesSection, PrepEditors, PrepSection, RelevanceSection, SequenceBar, ShopSection, SkillsSection,
@@ -208,6 +209,7 @@ function Shell({ meta, items, reload, error, settingsBox }) {
             </button>
           ))}
         </nav>
+        <TrainingBadge />
         <TaskBell />
         {settingsBox}
       </header>

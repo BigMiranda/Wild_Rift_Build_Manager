@@ -1323,6 +1323,11 @@ td .arch-tag { display: inline; margin-left: 4px; }
 
 .task-bell { position: relative; margin-left: auto; }
 .task-bell .busy { border-color: var(--gold); }
+.training-badge { position: relative; margin-left: auto; }
+.training-badge + .task-bell { margin-left: 8px; }
+.training-pill { display: inline-flex; align-items: center; gap: 6px; border-color: #3c8f5a; white-space: nowrap; max-width: 340px; overflow: hidden; text-overflow: ellipsis; }
+.training-dot { width: 8px; height: 8px; border-radius: 50%; background: #4cc47a; box-shadow: 0 0 6px #4cc47a; animation: training-pulse 1.6s ease-in-out infinite; }
+@keyframes training-pulse { 50% { opacity: .35; } }
 .task-count { display: inline-block; margin-left: 4px; background: var(--gold); color: var(--accent-ink); border-radius: 9px; padding: 0 6px; font-size: 11px; font-weight: 700; }
 .task-list {
   position: absolute; right: 0; top: calc(100% + 6px); width: 320px; z-index: 30; padding: 8px;
@@ -2337,3 +2342,7 @@ td.wi-down { background: rgba(224, 96, 96, .12); }
 .wp-page { display: flex; flex-direction: column; gap: 12px; }
 .wp-grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; }
 .wp-best { font-weight: 600; color: var(--gold-bright); }
+.ii-table td, .ii-table th { white-space: nowrap; }
+.ii-table th.ii-group { border-left: 1px solid var(--border); }
+.ii-cell.good { color: #70c080; font-weight: 600; }
+.ii-cell.bad { color: #e07070; font-weight: 600; }

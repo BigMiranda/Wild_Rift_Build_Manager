@@ -5,6 +5,7 @@
 # - Se o backend não responde na porta, sobe o backend do checkout (mvnw spring-boot:run), escondido, com o log em
 #   backend/data/logs/backend-treino.log, e espera ele responder.
 # - Então pede "Retomar" à fila (POST /api/ai-campaign/start: as linhas pausadas voltam para a fila e o trabalho segue).
+# - Depois abre o ícone da bandeja (tools/bandeja_treino.ps1): mostra o treino rodando e deixa pausar ou encerrar.
 # Cada passo vai para backend/data/logs/retomar-treino.log.
 param(
     [int]$Inicio = 6,
@@ -71,3 +72,7 @@ try {
     Write-Log "o pedido de retomar falhou: $($_.Exception.Message)"
     exit 1
 }
+
+# the tray icon: shows the training and stops it (one copy only; it exits by itself when one is open)
+Start-Process -FilePath 'powershell.exe' -WindowStyle Hidden `
+    -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-STA', '-WindowStyle', 'Hidden', '-File', "`"$(Join-Path $PSScriptRoot 'bandeja_treino.ps1')`"", '-Porta', $Porta

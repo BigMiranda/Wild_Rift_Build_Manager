@@ -42,10 +42,18 @@ public final class RealMatchReportModel {
         public Map<String, Double> preFrom = new LinkedHashMap<>();
         /** Its kills of each enemy ("Abates de Campeões"). */
         public Map<String, Double> killsOf = new LinkedHashMap<>();
+        /** Its total gold (Dados), null when not read. */
+        public Double gold;
+        /** Each item's place in the purchase order among the non-boots (1 = first); boots are 0. */
+        public Map<String, Integer> position = new LinkedHashMap<>();
+        /** Each item's kind by the gold of its stats: dano_fisico, dano_magico, defesa or outros. */
+        public Map<String, String> kind = new LinkedHashMap<>();
     }
 
     public static class Match {
         public long id;
+        /** The match's length in minutes (NaN when not known). */
+        public double minutes = Double.NaN;
         public List<Player> players = new ArrayList<>();
     }
 
@@ -59,6 +67,9 @@ public final class RealMatchReportModel {
         public int minItem = 4;
         public int pairLimit = 300;
         public int itemLimit = 120;
+        /** Item impact: the fewest holders for an item's overall reading and for one situation's cell. */
+        public int minImpact = 5;
+        public int minImpactCell = 3;
     }
 
     public static final List<String> COMPS = List.of("fisica", "mista", "magica");
@@ -95,11 +106,11 @@ public final class RealMatchReportModel {
         return new double[]{p, Math.sqrt(p * (1 - p) / n)};
     }
 
-    private static double sum(Map<String, Double> m) {
+    static double sum(Map<String, Double> m) {
         return m.values().stream().mapToDouble(Double::doubleValue).sum();
     }
 
-    private static double[] round(double[] x, int digits) {
+    static double[] round(double[] x, int digits) {
         double f = Math.pow(10, digits);
         return new double[]{Math.round(x[0] * f) / f, Math.round(x[1] * f) / f};
     }

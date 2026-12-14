@@ -19,7 +19,7 @@ import java.util.List;
 public class SchemaManager {
 
     private static final Logger log = LoggerFactory.getLogger(SchemaManager.class);
-    static final int VERSION = 48;
+    static final int VERSION = 49;
 
     private final JdbcTemplate jdbc;
     private final DataSource dataSource;
@@ -232,6 +232,13 @@ public class SchemaManager {
         if (version < 48 && tableExists("amostra_partida") && !columnExists("amostra_partida", "estados")) {
             // v48 (Rodada 27, part 1): a simulated match's states every 5 minutes (the win probability's data set)
             jdbc.execute("ALTER TABLE amostra_partida ADD COLUMN estados TEXT");
+        }
+        // v49 (Rodada 29, after: the items' impact by simulation): partida_item_simulado (each real match fought without
+        // each item of each player) is a new table, created by schema.sql; partida_importada.conta is the user's account
+        // the match was collected from (null = the main one).
+        // (by the column alone, not the version: a database opened by a build of v49 without it still gets it)
+        if (tableExists("partida_importada") && !columnExists("partida_importada", "conta")) {
+            jdbc.execute("ALTER TABLE partida_importada ADD COLUMN conta TEXT");
         }
         if (version < VERSION) {
             jdbc.execute("PRAGMA user_version = " + VERSION);

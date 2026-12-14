@@ -536,7 +536,8 @@ CREATE TABLE IF NOT EXISTS partida_importada (
     sugestoes   TEXT,                             -- JSON: the reader's suggestion per player (tools/leitor/partida.py)
     patch       TEXT,                             -- by the date (calendario_patches.yml) or the user's
     patch_manual INTEGER,                         -- 1 = the user set the patch
-    live_game_id INTEGER                          -- the followed match (live_game) it is the same as
+    live_game_id INTEGER,                         -- the followed match (live_game) it is the same as
+    conta       TEXT                              -- the user's account it was collected from (null = the main one)
 );
 CREATE INDEX IF NOT EXISTS partida_importada_data_hora ON partida_importada (data_hora);
 CREATE TABLE IF NOT EXISTS partida_importada_jogador (
@@ -713,3 +714,14 @@ CREATE TABLE IF NOT EXISTS resposta_luta (
     criado_em  TEXT NOT NULL
 );
 CREATE UNIQUE INDEX IF NOT EXISTS resposta_luta_chave ON resposta_luta (patch, chave);
+
+-- Rodada 29, after (Partidas › Relatórios, the items' impact by simulation, RealItemSimService): one real match fought
+-- with its real builds and once without each item of each player; per item the paired difference of the player's damage
+-- dealt and taken and of its side's advantage. regras says how it was fought (another value is fought again). The
+-- user's own; never exported.
+CREATE TABLE IF NOT EXISTS partida_item_simulado (
+    partida_id  INTEGER PRIMARY KEY,
+    regras      TEXT NOT NULL,
+    resultado   TEXT NOT NULL,                    -- JSON: {itens: [{jogador, item, dano, sofrido, vantagem}], segundos} or {fora}
+    criado_em   TEXT NOT NULL
+);

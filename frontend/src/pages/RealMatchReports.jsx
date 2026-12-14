@@ -3,6 +3,7 @@ import { api } from '../api.js';
 import { t } from '../i18n.js';
 import { ChampionAvatar } from '../components/ChampionAvatar.jsx';
 import { openMatch } from './RealMatches.jsx';
+import ItemImpactReport from '../components/ItemImpactReport.jsx';
 
 const COMPS = ['fisica', 'mista', 'magica'];
 const pct = (x, d = 0) => (x == null || Number.isNaN(x) ? '—' : `${(100 * x).toFixed(d)}%`);
@@ -84,6 +85,7 @@ function Cell({ c }) {
  */
 export default function RealMatchReports() {
   const [all, setAll] = useState(false);
+  const [account, setAccount] = useState('');
   const [r, setR] = useState(null);
   const [error, setError] = useState(null);
   const [filter, setFilter] = useState('');
@@ -91,8 +93,9 @@ export default function RealMatchReports() {
   useEffect(() => {
     setR(null);
     setError(null);
-    api.get(`/api/partidas-reais/relatorios?todas=${all}`).then(setR).catch((e) => setError(e.message));
-  }, [all]);
+    const acc = account ? `&conta=${encodeURIComponent(account)}` : '';
+    api.get(`/api/partidas-reais/relatorios?todas=${all}${acc}`).then(setR).catch((e) => setError(e.message));
+  }, [all, account]);
   const pairs = useMemo(() => {
     const f = filter.trim().toLowerCase();
     return (r?.pares ?? []).filter((x) => !f || x.atacante.toLowerCase().includes(f) || x.alvo.toLowerCase().includes(f));
@@ -104,12 +107,21 @@ export default function RealMatchReports() {
         <h3>{t('rr.title')}</h3>
         <p className="muted small">{t('rr.help')}</p>
         <label className="small"><input type="checkbox" checked={all} onChange={(e) => setAll(e.target.checked)} /> {t('rr.includeUnchecked')}</label>
+        {(r?.contas?.length ?? 0) > 1 && (
+          <label className="small" style={{ marginLeft: 12 }}>{t('end.account')}{' '}
+            <select value={account} onChange={(e) => setAccount(e.target.value)}>
+              <option value="">{t('rr.allAccounts')}</option>
+              {r.contas.map((a) => <option key={a} value={a}>{a === 'principal' ? t('end.mainAccount') : a}</option>)}
+            </select>
+          </label>
+        )}
         {error && <div className="error">{error}</div>}
         {!r && !error && <p className="muted">{t('end.reading')}</p>}
         {r && <p className="small">{t('rr.count', { n: r.partidas })}</p>}
       </section>
       {r && (
         <>
+          <ItemImpactReport data={r.impacto_itens} />
           <section className="panel">
             <h3>{t('rr.whoWeighed')}</h3>
             <p className="muted small">{t('rr.whoWeighedHelp')}</p>

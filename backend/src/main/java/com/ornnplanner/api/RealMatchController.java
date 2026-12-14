@@ -40,13 +40,16 @@ public class RealMatchController {
     private final ApplicationService applications;
     private final com.ornnplanner.arena.draft.RealItemValueService itemValues;
     private final com.ornnplanner.arena.draft.RealMatchReportService reports;
+    private final com.ornnplanner.arena.draft.RealItemSimService itemSims;
 
     public RealMatchController(RealMatchScreenService screen, UserPathService paths, RealMatchOpenService open, WhatIfService whatIf,
                                ProposalService proposals, ApplicationService applications,
                                com.ornnplanner.arena.draft.RealItemValueService itemValues,
-                               com.ornnplanner.arena.draft.RealMatchReportService reports) {
+                               com.ornnplanner.arena.draft.RealMatchReportService reports,
+                               com.ornnplanner.arena.draft.RealItemSimService itemSims) {
         this.itemValues = itemValues;
         this.reports = reports;
+        this.itemSims = itemSims;
         this.screen = screen;
         this.paths = paths;
         this.open = open;
@@ -64,8 +67,28 @@ public class RealMatchController {
      * confirmed ones, or all with {@code todas=true}.
      */
     @GetMapping("/relatorios")
-    public Map<String, Object> reports(@org.springframework.web.bind.annotation.RequestParam(defaultValue = "false") boolean todas) {
-        return reports.report(todas);
+    public Map<String, Object> reports(@org.springframework.web.bind.annotation.RequestParam(defaultValue = "false") boolean todas,
+                                       @org.springframework.web.bind.annotation.RequestParam(required = false) String conta) {
+        return reports.report(todas, conta);
+    }
+
+    /** The items' impact by simulation: the job's state and what is done so far, read in the history's situations. */
+    @GetMapping("/relatorios/itens-simulados")
+    public Map<String, Object> itemSims() {
+        return itemSims.report();
+    }
+
+    /** Starts or resumes the simulation of the items (refazer = forget every match's result first). */
+    @PostMapping("/relatorios/itens-simulados")
+    public com.ornnplanner.arena.draft.RealItemSimService.State startItemSims(
+            @org.springframework.web.bind.annotation.RequestParam(defaultValue = "false") boolean refazer) {
+        return itemSims.start(refazer);
+    }
+
+    /** Stops the simulation of the items after the match on the way. */
+    @PostMapping("/relatorios/itens-simulados/parar")
+    public com.ornnplanner.arena.draft.RealItemSimService.State stopItemSims() {
+        return itemSims.stop();
     }
 
     /** The match screen's item detail: one player's final items, their end stats and what they did in the match (EST). */

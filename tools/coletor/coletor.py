@@ -82,6 +82,32 @@ def load_config():
     return yaml.safe_load(open(path, encoding='utf-8')) or {}
 
 
+MAIN_ACCOUNT = 'principal'
+
+
+def accounts(cfg):
+    """The user's accounts in the configuration: 'principal' (link_perfil) and each one under `contas` (name: link,
+    or name: {link_perfil: link})."""
+    out = {}
+    if (cfg.get('link_perfil') or '').strip():
+        out[MAIN_ACCOUNT] = cfg['link_perfil'].strip()
+    for name, v in (cfg.get('contas') or {}).items():
+        link = v.get('link_perfil') if isinstance(v, dict) else v
+        if link and str(link).strip():
+            out[str(name)] = str(link).strip()
+    return out
+
+
+def profile_link(cfg, account=None):
+    """The profile link of an account (the main one by default)."""
+    known = accounts(cfg)
+    name = account or MAIN_ACCOUNT
+    if name not in known:
+        raise Stop('a conta "%s" não está na configuração (%s); as que estão: %s'
+                   % (name, config_path(), ', '.join(sorted(known)) or 'nenhuma'))
+    return known[name]
+
+
 LAST_SHOT = [None]
 
 
@@ -387,8 +413,14 @@ class Index:
             update_manifest(os.path.join(self.out, item['pasta']), {'tipo': kind})
         return item is not None
 
-    def add(self, folder, key, date=None, kind=None):
-        self.items.append({'pasta': folder, 'data_hora': date, 'tipo': kind, 'chave': np.round(key).astype(int).tolist()})
+    def of_account(self, account=None):
+        """The entries of one account (those from before accounts are the main one's)."""
+        name = account or MAIN_ACCOUNT
+        return [i for i in self.items if (i.get('conta') or MAIN_ACCOUNT) == name]
+
+    def add(self, folder, key, date=None, kind=None, account=None):
+        self.items.append({'pasta': folder, 'data_hora': date, 'tipo': kind, 'conta': account or MAIN_ACCOUNT,
+                           'chave': np.round(key).astype(int).tolist()})
         self.keys.append(key)
         self.save()
 
@@ -755,9 +787,12 @@ def check():
     except Exception as e:
         out['erro_adb'] = str(e)
     try:
-        out['config'] = bool((load_config().get('link_perfil') or '').strip())
+        cfg = load_config()
+        out['config'] = bool((cfg.get('link_perfil') or '').strip())
+        out['contas'] = sorted(accounts(cfg), key=lambda n: (n != MAIN_ACCOUNT, n))
     except Exception:
         out['config'] = False
+        out['contas'] = []
     out['config_caminho'] = config_path()
     out['referencias'] = os.path.exists(os.path.join(REFS, 'botao.png'))
     for key, msg in (('adb', 'o adb do Android SDK'), ('aparelho', 'um celular ligado e autorizado (depuração USB)'),
@@ -856,9 +891,10 @@ def decide(index, date, key, kind, history, before=None, mine=()):
     return 'de novo' if again else 'novo'
 
 
-def past_oldest(index, dates):
-    """Whether every date read on the screen is older than the oldest match collected (an empty index never is)."""
-    known = [i.get('data_hora') for i in index.items if i.get('data_hora')]
+def past_oldest(index, dates, account=None):
+    """Whether every date read on the screen is older than the oldest match collected of this account (an empty index
+    never is: another account's matches do not bound this one's list)."""
+    known = [i.get('data_hora') for i in index.of_account(account) if i.get('data_hora')]
     return bool(known) and bool(dates) and max(dates) < min(known)
 
 
@@ -877,7 +913,11 @@ def collect(args):
         champion = linha.champion_refs(args.campeao)
         if not champion:
             raise Stop('sem retrato de %s: rode "linha.py retrato %s <print-da-lista> <linha>" (veja o LEIA-ME)' % (args.campeao, args.campeao))
-    p.open_link(cfg['link_perfil'])
+    account = args.conta or MAIN_ACCOUNT
+    link = profile_link(cfg, account)
+    if account != MAIN_ACCOUNT:
+        print('conta: %s' % account)
+    p.open_link(link)
     open_list(p, screens)
     to_top(p, screens)
     button = Image.open(os.path.join(REFS, 'botao.png'))
@@ -902,7 +942,7 @@ def collect(args):
         # found again (or gave up climbing): from here the list only goes down. Keeping `last` made every screen below
         # it climb again, up and down forever (04/12/2026)
         climbs, last = 0, None
-        if bounded and past_oldest(index, dates):
+        if bounded and past_oldest(index, dates, account):
             print('passou da partida mais antiga já coletada: fim (--ate-o-fim desce a lista inteira)')
             break
         for y in rows:
@@ -954,11 +994,11 @@ def collect(args):
         m.collect(tips='nenhuma' if args.sem_dicas else 'todas' if args.todas_as_dicas else 'uteis',
                   progress=args.com_progresso)
         json.dump({'coletado_em': datetime.datetime.now().isoformat(timespec='seconds'),
-                   'data_hora': date, 'tipo': kind, 'campeao': args.campeao,
+                   'data_hora': date, 'tipo': kind, 'conta': account, 'campeao': args.campeao,
                    'segundos': round(time.time() - started), 'resolucao': list(p.last.size),
                    'arquivos': m.files}, open(os.path.join(folder, 'manifesto.json'), 'w', encoding='utf-8'),
                   ensure_ascii=False, indent=1)
-        index.add(os.path.basename(folder), key, date, kind)
+        index.add(os.path.basename(folder), key, date, kind, account)
         mine.add(os.path.basename(folder))
         done += 1
         print('partida %d coletada em %s (%d s)' % (done, folder, time.time() - started))
@@ -980,6 +1020,7 @@ def main():
                    help='não para na primeira já coletada; desce a lista até a mais antiga já coletada')
     c.add_argument('--ate-o-fim', action='store_true', help='com --historico: desce a lista inteira, também abaixo da mais antiga coletada')
     c.add_argument('--dia', help='só as partidas deste dia (AAAA-MM-DD, pela data lida da linha); desce a lista como --historico')
+    c.add_argument('--conta', help='outra conta sua (o nome em "contas" da configuração); sem ela, a principal (link_perfil)')
     c.add_argument('--campeao', help='só as partidas jogadas com este campeão (pelo retrato da linha: referencias/campeoes/)')
     c.add_argument('--sem-dicas', action='store_true', help='não toca nas barrinhas da aba Dados (bem mais rápido)')
     c.add_argument('--todas-as-dicas', action='store_true', help='toca em todas as barrinhas, não só nas úteis')

@@ -255,6 +255,9 @@ public class ImportedMatchService {
             withId[values.length] = id;
             jdbc.update("UPDATE partida_importada SET " + cols + " WHERE id = ?", withId);
         }
+        // the account it was collected from (the main one when the manifest says nothing: sent screenshots, old folders)
+        Object account = man.get("conta");
+        jdbc.update("UPDATE partida_importada SET conta = ? WHERE id = ?", account == null || "principal".equals(account) ? null : String.valueOf(account), id);
         jdbc.update("DELETE FROM partida_importada_jogador WHERE partida_id = ?", id);
         Map<String, Object> views = (Map<String, Object>) d.getOrDefault("dados", Map.of());
         for (String side : List.of("a", "i")) {
@@ -436,7 +439,7 @@ public class ImportedMatchService {
     /** The imported matches, newest first (by the match's date, else when collected), by champion, result, type and patch. */
     public List<Map<String, Object>> imported(String champion, String result, String kind, String patch) {
         StringBuilder sql = new StringBuilder("SELECT p.id, p.pasta, p.coletado_em, p.data_hora, p.tipo, p.resultado, p.meu_lado, p.meu_indice, "
-                + "p.estado, p.patch, p.live_game_id, "
+                + "p.estado, p.patch, p.live_game_id, p.conta, "
                 + "(SELECT group_concat(coalesce(campeao, '?'), ', ') FROM partida_importada_jogador j WHERE j.partida_id = p.id AND j.lado = 'a') aliados, "
                 + "(SELECT group_concat(coalesce(campeao, '?'), ', ') FROM partida_importada_jogador j WHERE j.partida_id = p.id AND j.lado = 'i') inimigos, "
                 + "(SELECT j.campeao FROM partida_importada_jogador j WHERE j.partida_id = p.id AND j.lado = p.meu_lado AND j.n = p.meu_indice) meu_campeao, "
@@ -1016,6 +1019,11 @@ public class ImportedMatchService {
 
     /** Collects the new matches (the phone, over adb) and reads them; the log as it goes. */
     public Job collect(int limit, boolean history) {
+        return collect(limit, history, null);
+    }
+
+    /** {@link #collect(int, boolean)} for one of the user's accounts (null or "principal" = the main one). */
+    public Job collect(int limit, boolean history, String account) {
         Job j = new Job();
         j.id = ids.incrementAndGet();
         jobs.put(j.id, j);
@@ -1025,6 +1033,10 @@ public class ImportedMatchService {
                         "--limite", String.valueOf(Math.max(1, limit))));
                 if (history) {
                     cmd.add("--historico");
+                }
+                if (account != null && !account.isBlank() && !"principal".equals(account)) {
+                    cmd.add("--conta");
+                    cmd.add(account.trim());
                 }
                 run(cmd, j);
                 run(List.of(python, "-u", root.resolve("tools/leitor/ler_print.py").toString(), "ler-tudo"), j);
@@ -1084,6 +1096,11 @@ public class ImportedMatchService {
 
     // ------------------------------------------------------------------ the user's config (outside the project)
 
+    /** An account name as a YAML key (quoted unless plain letters, digits, "-" and "_"). */
+    static String yamlKey(String name) {
+        return name.matches("[\\p{L}0-9_-]+") ? name : "'" + name.replace("'", "''") + "'";
+    }
+
     /** %APPDATA%/wrbm-coletor/config.yml (or ~/.config): the profile link and the retention. */
     Path config() {
         String env = System.getenv("COLETOR_CONFIG");
@@ -1110,6 +1127,27 @@ public class ImportedMatchService {
     }
 
     public Map<String, Object> writeConfig(String link, Integer retention, String serial) throws IOException {
+        return writeConfig(link, retention, serial, null);
+    }
+
+    /**
+     * The config written again: the main profile link, the retention, the phone's serial and the user's other accounts
+     * (name -> profile link: "coletar --conta <nome>"). {@code accounts} null keeps the accounts already in the file.
+     */
+    @SuppressWarnings("unchecked")
+    public Map<String, Object> writeConfig(String link, Integer retention, String serial, Map<String, String> accounts) throws IOException {
+        if (accounts == null) {
+            Object old = readConfig().get("contas");
+            accounts = new LinkedHashMap<>();
+            if (old instanceof Map) {
+                for (Map.Entry<String, Object> e : ((Map<String, Object>) old).entrySet()) {
+                    Object v = e.getValue() instanceof Map ? ((Map<String, Object>) e.getValue()).get("link_perfil") : e.getValue();
+                    if (v != null) {
+                        accounts.put(e.getKey(), String.valueOf(v));
+                    }
+                }
+            }
+        }
         Path c = config();
         Files.createDirectories(c.getParent());
         StringBuilder sb = new StringBuilder("# Fora do projeto: o perfil que o coletor abre (escrito pelo app, Draft e partida › Fim da partida).\n");
@@ -1121,6 +1159,18 @@ public class ImportedMatchService {
         }
         if (serial != null && !serial.isBlank()) {
             sb.append("serial: ").append(serial.trim()).append('\n');
+        }
+        List<Map.Entry<String, String>> other = new ArrayList<>();
+        accounts.forEach((name, url) -> {
+            if (name != null && !name.isBlank() && url != null && !url.isBlank() && !"principal".equals(name.trim())) {
+                other.add(Map.entry(name.trim(), url.trim()));
+            }
+        });
+        if (!other.isEmpty()) {
+            sb.append("# Outras contas suas (coletor.py coletar --conta <nome>)\ncontas:\n");
+            for (Map.Entry<String, String> e : other) {
+                sb.append("  ").append(yamlKey(e.getKey())).append(": ").append(e.getValue()).append('\n');
+            }
         }
         Files.writeString(c, sb.toString(), StandardCharsets.UTF_8);
         return readConfig();

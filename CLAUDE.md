@@ -264,7 +264,7 @@ Backend: Spring Boot 2.7 (web + jdbc), Java 11, package `com.ornnplanner`. **No 
   The damage bars split by type from the tooltips (`medidas.dicas`); boots always in the 6th item slot (their place says
   nothing about when they were bought).
   The AI training queue resumes by itself when the PC is on outside 21h-6h: `tools/retomar_treino_ias.ps1` (starts the
-  :8080 backend from the checkout if it is not up, then `POST /api/ai-campaign/start`), scheduled by
+  :8080 backend from the checkout if it is not up, then `POST /api/ai-campaign/start`, then opens the tray icon), scheduled by
   `tools/agendar_retomada_treino.ps1` (at logon and daily at 06:00; `-Remover` deletes it).
   AIs trained on another computer come back by `tools/importar_ias_treinadas.py` (policies, validations, finished queue
   rows, history; ids remapped; `docs/treino-em-outro-computador.md`; `python -m unittest tools/test_importar_ias_treinadas.py`).
@@ -330,6 +330,13 @@ Backend: Spring Boot 2.7 (web + jdbc), Java 11, package `com.ornnplanner`. **No 
   physical part). The Dano tab's potential damage = the victims' "Dano pré-mitigação sofrido" tooltips. "Abrir no
   planejador" keeps the match's slot order (`RealCalibrationService.matchOrder`: boots where the progression buys them);
   the calibration still uses the progression's order.
+  The items' impact (same screen, `components/ItemImpactReport.jsx`): from the history (`RealItemImpactModel.history`:
+  each item against the same class without it, overall and per situation: enemy damage type, enemy resistance gold and
+  kind, length, place in the order) and from simulations (`RealItemSimService`, table `partida_item_simulado`, schema v49:
+  each confirmed match fought without each item of each player, a resumable job). The header's `TrainingBadge` shows the
+  AI training queue running (pause / stop after the current one); `tools/bandeja_treino.ps1` is the same in the Windows
+  tray (and stops the backend). The collector takes the user's other accounts (`contas` in its config,
+  `coletar --conta smurf`; `partida_importada.conta`, null = the main one); the elo is not read.
 - `arena/impact/` — Impacto do patch (Admin › Patches › Impacto, `api/PatchImpactController` `/api/impacto-patch`, seed
   `impacto_patch_7_3h.yml`, table `impacto_patch`, local only): `PatchSeeds` (a patch's file of each versioned seed, else
   the newest older one), `SeedDiff` (changed leaves by champion / item / rune / spell / system, `fonte*` and `marcador`

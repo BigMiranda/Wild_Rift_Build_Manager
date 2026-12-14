@@ -23,3 +23,17 @@ minimo:
 limite:
   pares: 300
   itens: 120
+
+# Impacto dos itens (Partidas › Relatórios): cada item contra os jogadores da mesma classe que não o compraram, no geral
+# e em cada situação. Abaixo do mínimo de portadores o item (ou a situação) não aparece. A resistência inimiga é a
+# parte de armadura do ouro de armadura + resistência mágica do time inimigo (EST).
+impacto_itens:
+  minimo_item: 5
+  minimo_situacao: 3
+  armadura_min: 0.60
+  magica_max: 0.40
+  # A simulação: cada partida confirmada lutada como a calibração luta (a variante dela, as builds reais) e de novo
+  # sem cada item de cada jogador. Sementes por luta e threads do job (o treino das IAs divide o processador).
+  simulacao:
+    sementes: 2
+    threads: 3

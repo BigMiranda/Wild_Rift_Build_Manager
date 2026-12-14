@@ -127,6 +127,27 @@ duas vezes, ou enviada e coletada) é um registro só.
 
     python tools/coletor/linha.py ler <print-da-lista.png>     # data, hora e tipo de cada linha
 
+## Outra conta sua (smurf)
+
+As partidas de outra conta sua entram pelo mesmo coletor. Na configuração, cada conta a mais tem um nome e o link do
+perfil dela (o app escreve a `smurf` pelo campo "Link do perfil da smurf"):
+
+```yaml
+link_perfil: https://wildrift.go.link/?...   # a conta principal
+contas:
+  smurf: https://wildrift.go.link/?...
+```
+
+    python tools/coletor/coletor.py coletar --conta smurf
+    python tools/coletor/coletor.py coletar --conta smurf --historico --limite 20
+
+A conta vai para o índice e o `manifesto.json` (as partidas de antes são da principal). O `--historico` para na
+partida mais antiga já coletada **da mesma conta**. No app, a partida guarda a conta (`partida_importada.conta`), a lista
+mostra a etiqueta e os relatórios filtram por conta.
+
+**O elo não é lido:** nem a linha do histórico nem o placar o mostram (o placar traz a nota S/A/MVP e a pontuação de
+desempenho). Para guardá-lo seria preciso tirar uma print do perfil em cada coleta e ensinar um leitor para ela.
+
 ## Só as partidas de um campeão
 
     python tools/coletor/coletor.py coletar --historico --campeao Ornn

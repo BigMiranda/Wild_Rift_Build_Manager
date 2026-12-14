@@ -56,7 +56,8 @@ public class RealMatchScreenService {
             new Table("partida_detalhe_usuario", "partida_id", "detalhes", false, "caminho"),
             new Table("partida_simulacao", "partida_id", "simulacoes_salvas", false, "pedido", "parcial", "resultado"),
             new Table("partida_proposta", "partida_id", "propostas_salvas", false, "pedido", "parcial", "resultado"),
-            new Table("aplicacao_partida_jogo", "partida_id", "aplicacoes", false, "resultado"));
+            new Table("aplicacao_partida_jogo", "partida_id", "aplicacoes", false, "resultado"),
+            new Table("partida_item_simulado", "partida_id", "itens_simulados", true, "resultado"));
 
     private final JdbcTemplate jdbc;
     private final ImportedMatchService matches;

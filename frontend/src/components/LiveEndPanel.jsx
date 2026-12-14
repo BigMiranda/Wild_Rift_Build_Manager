@@ -105,6 +105,7 @@ export default function LiveEndPanel({ onOpenGame, startOpen = false }) {
   const [limit, setLimit] = useState(5);
   // also the older matches not collected yet: goes down the whole list, skipping the collected ones
   const [history, setHistory] = useState(true);
+  const [account, setAccount] = useState('principal');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const timer = useRef(null);
@@ -173,7 +174,7 @@ export default function LiveEndPanel({ onOpenGame, startOpen = false }) {
       const c = await api.get('/api/partidas-importadas/coletor/verificar');
       setCheck(c);
       if (!c.ok) return;
-      follow(await api.post('/api/partidas-importadas/coletor', { entendoOsRiscos: true, limite: Number(limit) || 5, historico: history }));
+      follow(await api.post('/api/partidas-importadas/coletor', { entendoOsRiscos: true, limite: Number(limit) || 5, historico: history, conta: account }));
     } catch (e) {
       setError(e.message);
     }
@@ -201,8 +202,14 @@ export default function LiveEndPanel({ onOpenGame, startOpen = false }) {
     }
   };
   const unimported = folders.filter((f) => f.lida && !f.importada && !f.repetida).length;
+  // the user's other accounts (name -> profile link); the screen edits the smurf's, the file may hold more
+  const linkOf = (c, name) => {
+    const v = c?.contas?.[name];
+    return ((v && typeof v === 'object' ? v.link_perfil : v) ?? '').trim();
+  };
+  const accounts = ['principal', ...Object.keys(config?.contas ?? {}).filter((n) => linkOf(config, n))];
   const configDirty = !!config && !!savedConfig && ((config.link_perfil ?? '').trim() !== (savedConfig.link_perfil ?? '').trim()
-    || (config.retencao_dias ?? null) !== (savedConfig.retencao_dias ?? null));
+    || (config.retencao_dias ?? null) !== (savedConfig.retencao_dias ?? null) || linkOf(config, 'smurf') !== linkOf(savedConfig, 'smurf'));
   const saveConfig = async () => {
     const c = await api.put('/api/partidas-importadas/config', config);
     setConfig(c);
@@ -225,6 +232,13 @@ export default function LiveEndPanel({ onOpenGame, startOpen = false }) {
           <label className="field small" title={t('end.historyHelp')}>
             <input type="checkbox" checked={history} onChange={(e) => setHistory(e.target.checked)} /> {t('end.history')}
           </label>
+          {accounts.length > 1 && (
+            <label className="field small">{t('end.account')}
+              <select value={account} onChange={(e) => setAccount(e.target.value)}>
+                {accounts.map((a) => <option key={a} value={a}>{a === 'principal' ? t('end.mainAccount') : a}</option>)}
+              </select>
+            </label>
+          )}
           <button disabled={collecting} onClick={() => setWarning(true)}>📱 {t('end.collect')}</button>
           <button disabled={collecting || unimported === 0} onClick={() => importAll(false)} title={t('real.importAllHelp')}>{t('real.importAll', { n: unimported })}</button>
           <button disabled={collecting || imported.length === 0} onClick={() => importAll(true)} title={t('real.rereadHelp')}>{t('real.reread')}</button>
@@ -236,6 +250,9 @@ export default function LiveEndPanel({ onOpenGame, startOpen = false }) {
           <div className="row small">
             <label className="field">{t('end.link')}
               <input value={config.link_perfil ?? ''} onChange={(e) => setConfig({ ...config, link_perfil: e.target.value })} style={{ width: 360 }} />
+            </label>
+            <label className="field" title={t('end.smurfHelp')}>{t('end.smurfLink')}
+              <input value={linkOf(config, 'smurf')} onChange={(e) => setConfig({ ...config, contas: { ...(config.contas ?? {}), smurf: e.target.value } })} style={{ width: 280 }} />
             </label>
             <label className="field">{t('end.retention')}
               <input type="number" min={1} value={config.retencao_dias ?? 60} onChange={(e) => setConfig({ ...config, retencao_dias: Number(e.target.value) })} style={{ width: 70 }} />

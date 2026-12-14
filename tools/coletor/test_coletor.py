@@ -53,6 +53,38 @@ class IndexTest(unittest.TestCase):
         self.assertEqual('Ranqueadas Lendárias', json.load(open(os.path.join(self.dir, 'a', 'manifesto.json'), encoding='utf-8'))['tipo'])
 
 
+class AccountsTest(unittest.TestCase):
+    """The user's other accounts (a smurf): their links in the configuration, and the index bounds each account's list
+    by its own matches."""
+
+    def setUp(self):
+        self.dir = tempfile.mkdtemp()
+
+    def tearDown(self):
+        shutil.rmtree(self.dir, ignore_errors=True)
+
+    def test_the_accounts_come_from_the_configuration(self):
+        cfg = {'link_perfil': 'https://a', 'contas': {'smurf': 'https://b', 'outra': {'link_perfil': 'https://c'}, 'vazia': ''}}
+        self.assertEqual({'principal': 'https://a', 'smurf': 'https://b', 'outra': 'https://c'}, coletor.accounts(cfg))
+        self.assertEqual('https://a', coletor.profile_link(cfg))
+        self.assertEqual('https://b', coletor.profile_link(cfg, 'smurf'))
+        with self.assertRaises(coletor.Stop):
+            coletor.profile_link(cfg, 'vazia')
+
+    def test_another_accounts_matches_do_not_bound_the_list(self):
+        ix = coletor.Index(self.dir)
+        ix.add('2026-12-01_100000', np.zeros(4, dtype=np.float32), '2026-11-10T20:00', 'Ranqueadas')
+        ix.add('2026-12-02_100000', np.ones(4, dtype=np.float32), '2026-12-01T21:00', 'Ranqueadas', 'smurf')
+        again = coletor.Index(self.dir)
+        self.assertEqual(['principal', 'smurf'], [i['conta'] for i in again.items])
+        # the smurf's oldest is 01/12: a screen of 20/11 is past it, but not past the main account's (10/11)
+        self.assertTrue(coletor.past_oldest(again, ['2026-11-20T10:00'], 'smurf'))
+        self.assertFalse(coletor.past_oldest(again, ['2026-11-20T10:00']))
+        # entries from before accounts are the main one's
+        again.items.append({'pasta': 'velha', 'data_hora': '2026-11-01T10:00', 'tipo': None})
+        self.assertEqual(2, len(again.of_account('principal')))
+
+
 class RecollectTest(unittest.TestCase):
     """coletar --recoletar: a match whose every folder was collected before the cutoff is collected again (a new
     folder; the old one stays), once; the others are skipped as always."""
