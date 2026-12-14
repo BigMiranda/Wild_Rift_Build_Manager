@@ -184,6 +184,47 @@ class LeagueTrainingTest {
         assertEquals(before, jdbc.queryForObject("SELECT COUNT(*) FROM arena_policy", Integer.class));
     }
 
+    /** 13/12/2026: with no gain, the AI in use is still measured on the current bank when its matrix was from another. */
+    @Test
+    void noGainStillMeasuresTheAiInUseOnTheCurrentBank() {
+        String cls = "Mago";
+        String owner = AutoBrain.CLASS_PREFIX + cls;
+        jdbc.update("DELETE FROM arena_policy WHERE champion = ?", owner);
+        PolicyRepository.Record incumbent = schema3(owner, 11);
+        PolicyRepository.Record full = policies.find(incumbent.id).orElseThrow();
+        league.save(incumbent.id, owner, "*", "outro-banco", new LeagueModel.Matrix(), 0);
+        LeagueTrainer.Request q = new LeagueTrainer.Request();
+        q.owner = owner;
+        q.players = league.ofClass(cls);
+        q.budget = new LeagueTrainer.Budget(2, 4, 2);
+        q.seed = 5;
+        q.threads = THREADS;
+        q.validation = smallBank(owner);
+        q.settings = trainer.copySettings();
+        q.settings.selectionMargin = 1000;   // never passed
+        q.settings.selectionShape = "pool";
+        q.settings.selectionFights = 4;
+        q.incumbent = in -> {
+            Arena.Input c = in.copy();
+            c.policy = full.policy(c.priority);
+            c.combos = List.of();
+            return c;
+        };
+        q.incumbentId = incumbent.id;
+        q.incumbentLabel = owner;
+        LeagueTrainer.Result r = trainer.train(q, new LeagueTrainer.Listener() { });
+        assertTrue(r.noGain);
+        assertEquals(null, r.policy);
+        assertNotNull(r.incumbentMatrix);
+        String key = league.bankKey(league.players(owner));
+        assertEquals(key, league.latest(incumbent.id, "*").bank);
+        // on the same bank again: not measured twice
+        int saved = jdbc.queryForObject("SELECT COUNT(*) FROM ai_validation WHERE policy_id = ?", Integer.class, incumbent.id);
+        LeagueTrainer.Result again = trainer.train(q, new LeagueTrainer.Listener() { });
+        assertEquals(null, again.incumbentMatrix);
+        assertEquals(saved, jdbc.queryForObject("SELECT COUNT(*) FROM ai_validation WHERE policy_id = ?", Integer.class, incumbent.id));
+    }
+
     /** A league network with zero weights decides every step on the tactical rules: the same fights, the same results. */
     @Test
     void zeroLeagueNetworkPlaysExactlyLikeTheTacticalRules() {

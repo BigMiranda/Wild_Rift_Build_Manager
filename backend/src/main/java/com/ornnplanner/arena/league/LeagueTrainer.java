@@ -744,6 +744,9 @@ public class LeagueTrainer {
                     "sem melhora: nenhuma geração passou a de partida (%s) na seleção por mais de %.1f erros-padrão (%d lutas, %d êxitos na partida, %d gerações)",
                     q.startLabel != null ? q.startLabel : "o Tático", s.selectionMargin, out.selectionFights, out.startSelectionSuccess, out.generations);
             l.message(out.acceptance.reason);
+            if (q.save && q.incumbent != null && q.incumbentId != null) {
+                out.incumbentMatrix = refreshIncumbent(q, cfg.threads, l);
+            }
             return out;
         }
 
@@ -813,6 +816,41 @@ public class LeagueTrainer {
             }
         }
         return out;
+    }
+
+    /**
+     * 13/12/2026: a run with no gain validates nothing new, but the AI in use is measured again when its latest matrix is
+     * from another bank (a meta change, or an AI trained where the meta was missing): the automatic brain reads the
+     * latest one. Null when it was already on this bank (or the run was cancelled).
+     */
+    private Matrix refreshIncumbent(Request q, int threads, Listener l) {
+        String champion = q.owner.startsWith(AutoBrain.CLASS_PREFIX) ? "*" : q.owner;
+        List<String> vPlayers = q.validationPlayers != null ? q.validationPlayers : league.players(q.owner);
+        String key = league.bankKey(vPlayers);
+        LeagueService.Saved old = league.latest(q.incumbentId, champion);
+        if (old != null && key.equals(old.bank)) {
+            return null;
+        }
+        l.message("medindo a IA em uso no banco atual (a medida dela era de outro banco)");
+        List<Bout> bank = q.validation != null ? q.validation : league.bank(vPlayers);
+        long t = System.nanoTime();
+        List<Matrix> ms = league.validateMany(List.of(q.incumbent), bank, threads, new LeagueService.Progress() {
+            @Override
+            public void done(int fights, int total) {
+                l.validation(fights, total);
+            }
+
+            @Override
+            public boolean cancelled() {
+                return l.cancelled();
+            }
+        });
+        if (l.cancelled()) {
+            return null;
+        }
+        league.save(q.incumbentId, q.incumbentLabel == null ? q.owner : q.incumbentLabel, champion, key, ms.get(0),
+                (System.nanoTime() - t) / 1e9);
+        return ms.get(0);
     }
 
     /** The imprint saved with a trained AI (null when it cannot be read: the AI is then judged as an old one). */
