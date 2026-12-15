@@ -39,6 +39,8 @@ temporada:
   # O rótulo lendário pode ter duas linhas ("COMANDANTE / LENDÁRIO III"), e os números dela descem junto: os números
   # são as duas últimas linhas de texto claro da faixa.
   coluna_x: [170, 520]
+  # O emblema de cada fila (o elo é reconhecido por ele, 14/12/2026): o da Lendária desce com o rótulo de duas linhas.
+  emblema_lido: {x: 357, raio: 90, ranqueada_y: 353, lendaria_abaixo_do_rotulo: 140}
   temporada_y: [130, 180]
   ranqueada: {rotulo_y: [178, 222], numeros_y: [470, 570]}
   lendaria: {rotulo_y: [600, 700], numeros_y: [880, 1060]}

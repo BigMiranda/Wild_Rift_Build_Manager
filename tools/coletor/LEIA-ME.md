@@ -161,11 +161,15 @@ elo de cada conta em Partidas › Lista, com a etiqueta do elo em cada partida r
 primeiro registro **depois** da partida (o elo com que ela deixou a conta).
 
 `tools/coletor/elo.py` lê a tela: os números com modelos dos dígitos daquela fonte (`glifos-elo.json`, treinados das
-prints de `capturas/casos-leitor/elo/` com o `gabarito.json` delas: `elo.py treinar`); o nome do elo e a temporada por
-um catálogo das imagens dos rótulos (`rotulos-elo.json`), como os tipos de partida; a divisão (I a V) pela forma das
-letras, então "Mestre I" e "Mestre IV" são o mesmo rótulo "Mestre". Um rótulo nunca visto vira `elo-N`, com a imagem em
-`referencias/`, até ser nomeado (no app, ou `elo.py nomear elo-3 "Grão-Mestre"`). Os dígitos 7, 8 e 9 têm uma amostra
-cada: se um número sair errado, acrescente a print ao gabarito e treine de novo.
+prints de `capturas/casos-leitor/elo/` com o `gabarito.json` delas: `elo.py treinar`); o elo pelo **emblema** da fila e a
+temporada pelo rótulo, num catálogo das imagens (`rotulos-elo.json`), como os tipos de partida; a divisão (I a V) pela
+forma das letras, então "Mestre I" e "Mestre IV" são o mesmo emblema "Mestre". Um emblema nunca visto vira `elo-N`, com
+a imagem em `referencias/`, até ser nomeado (no app, ou `elo.py nomear elo-3 "Grão-Mestre"`). Os dígitos 7, 8 e 9 têm
+duas amostras cada: se um número sair errado, acrescente a print ao gabarito, treine de novo e `elo.py reler` lê de novo
+as prints já tiradas (o app pega as leituras novas).
+
+A tela aparece aos poucos e o fundo é a skin da conta (neve, a luz da tocha): o texto do rótulo do elo não ficava igual
+de uma print para outra, o emblema fica (a mesma fila a até 0,12; filas diferentes a 0,43 ou mais).
 
 ## Da mais antiga para a mais nova
 

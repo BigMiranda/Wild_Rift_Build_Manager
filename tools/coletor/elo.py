@@ -3,13 +3,15 @@ profile opens it), with the ranked queue and the legendary ranked queue one abov
 tier, its division, the marks (ranked) or points (legendary), the matches and the win rate of the season.
 
 The numbers are read with digit models of that screen's font (glifos-elo.json, like the history row's date); the tier
-and the season labels with a catalog of their images (rotulos-elo.json, like the match types): a label not seen before
-becomes "elo-N" / "temporada-N", with its image in referencias/, until the user names it (elo.py nomear or the app).
+by its emblem and the season by its label, in a catalog of their images (rotulos-elo.json, like the match types): one
+not seen before becomes "elo-N" / "temporada-N", with its image in referencias/, until the user names it (elo.py nomear
+or the app).
 The division (I to V) is read from the glyphs' shapes, so "Mestre I" and "Mestre IV" are the same label "Mestre".
 
   python tools/coletor/elo.py ler <print>                        # the reading, as JSON
   python tools/coletor/elo.py treinar <gabarito.json>            # the digit models from screens with known values
   python tools/coletor/elo.py rotulos                            # the catalog
+  python tools/coletor/elo.py reler                              # reads every saved capture again
   python tools/coletor/elo.py nomear elo-3 "Grão-Mestre"         # names a label seen for the first time
 """
 import argparse
@@ -53,6 +55,24 @@ def light_mask(a):
     return ((r + g + b) / 3 > 150) & (np.abs(r - b) < 45) & (np.abs(r - g) < 40)
 
 
+def gold_loose(a):
+    r, g, b = a[:, :, 0], a[:, :, 1], a[:, :, 2]
+    return (r > 110) & (g > 80) & (r - b > 25)
+
+
+def light_loose(a):
+    r, g, b = a[:, :, 0], a[:, :, 1], a[:, :, 2]
+    return ((r + g + b) / 3 > 110) & (np.abs(r - b) < 50) & (np.abs(r - g) < 45)
+
+
+def text_score(a, kind):
+    """How much a pixel is text: the gold's warmth times its brightness, or the light text's brightness."""
+    r, g, b = a[:, :, 0].astype(np.float32), a[:, :, 1].astype(np.float32), a[:, :, 2].astype(np.float32)
+    if kind == 'ouro':
+        return np.clip(r - b, 0, None) * r / 255
+    return (r + g + b) / 3
+
+
 def bands(mask, y0, least=8):
     """The text lines of a mask (rows with ink, in runs at least `least` rows tall): [(y0, y1)] in the mask's frame
     plus y0."""
@@ -84,9 +104,12 @@ class Screen:
 
     def lines(self, kind, ys, label=False):
         """The text lines in the rows ys. A label (label=True) is its first line and, when the name wraps, the next
-        one just below it and as tall; the emblem under the label is not text."""
-        m = (gold_mask if kind == 'ouro' else light_mask)(self.col[ys[0]:ys[1]])
-        found = bands(m, ys[0])
+        one just below it and as tall; the emblem under the label is not text. Each line's mask is cut at a share of
+        its own brightest text: the screen fades in, and a screenshot taken earlier or later has dimmer letters
+        (14/12/2026: fixed thresholds thinned them and the label no longer matched)."""
+        win = self.col[ys[0]:ys[1]]
+        loose = (gold_loose if kind == 'ouro' else light_loose)(win)
+        found = bands(loose, ys[0])
         if label and found:
             first = found[0]
             h = first[1] - first[0]
@@ -97,13 +120,25 @@ class Screen:
                 else:
                     break
             found = keep
-        return [(m[b0 - ys[0]:b1 - ys[0]]) for b0, b1 in found]
+        self.last_bands = found
+        out = []
+        for b0, b1 in found:
+            part = win[b0 - ys[0]:b1 - ys[0]]
+            score = text_score(part, kind)
+            inside = score[loose[b0 - ys[0]:b1 - ys[0]]]
+            share = 0.55 if kind == 'ouro' else 0.75   # the light text's blur closes the gaps between words
+            cut = share * float(np.percentile(inside, 95)) if inside.size else 1e9
+            out.append(loose[b0 - ys[0]:b1 - ys[0]] & (score >= cut))
+        return out
 
 
 # ---------- glyphs: digits, words, the division ----------
 
 def line_glyphs(mask):
-    gs = [g for g in glyphs(mask) if (g[3] - g[2]) >= 3 or (g[1] - g[0]) >= 3]
+    # the text is centred in the column: what touches its edges is the splash behind (a trunk on the left, the
+    # torch's platform on the right of the smurf's skin, 14/12/2026)
+    w = mask.shape[1]
+    gs = [g for g in glyphs(mask) if ((g[3] - g[2]) >= 3 or (g[1] - g[0]) >= 3) and g[0] > 1 and g[1] < w - 1]
     if not gs:
         return [], 0, 0
     # specks of the splash behind the text (a light dot after "III"): short and narrow against the line's letters
@@ -114,11 +149,14 @@ def line_glyphs(mask):
 
 
 def words(gs, h, gap=0.45):
+    """Runs of glyphs split by gaps of `gap` x the glyphs' median height (the line's height counts the parentheses
+    of "partida(s)": "65 partida" were 11 px apart, under 0.45 x 25, 14/12/2026)."""
     if not gs:
         return []
+    mid = float(np.median([g[3] - g[2] for g in gs]))
     out = [[gs[0]]]
     for a, b in zip(gs, gs[1:]):
-        (out.append([b]) if b[0] - a[1] >= max(3, gap * h) else out[-1].append(b))
+        (out.append([b]) if b[0] - a[1] >= max(3, gap * mid) else out[-1].append(b))
     return out
 
 
@@ -188,6 +226,25 @@ def matches_line(mask, models):
     return (int(first) if first else None), (int(last) if last and int(last) <= 100 else None)
 
 
+# ---------- the tier: its emblem ----------
+
+def emblem_shape(s, q, label_bottom):
+    """The queue's emblem under its label, as a 16 x 16 colour signature (a disc, normalized by its brightness): the
+    same tier stayed within 0.12 across captures and accounts' backgrounds, different tiers were 0.43 or more apart
+    (14/12/2026). The label's text was not this stable (the splash's snow and light leak into it)."""
+    E = s.t['temporada']['emblema_lido']
+    cx, r = E['x'], E['raio']
+    cy = E['ranqueada_y'] if q == 'ranqueada' else label_bottom + E['lendaria_abaixo_do_rotulo']
+    a = s.a[max(0, cy - r):cy + r, cx - r:cx + r].astype(np.float32)
+    if a.shape[0] != 2 * r:
+        return None
+    yy, xx = np.mgrid[-r:r, -r:r]
+    a = a * ((yy ** 2 + xx ** 2) < (0.9 * r) ** 2)[:, :, None]
+    v = np.asarray(Image.fromarray(a.astype(np.uint8)).resize((16, 16), Image.BILINEAR), dtype=np.float32)
+    v = v - v.mean(axis=(0, 1))
+    return v / (v.std() + 1e-6)
+
+
 # ---------- the labels' catalog ----------
 
 def label_shape(lines):
@@ -217,9 +274,10 @@ class Labels:
         self.path = path
         self.items = json.load(open(path, encoding='utf-8')) if os.path.exists(path) else []
 
-    def name(self, kind, shapes, learn=True, img=None):
-        if not shapes:
-            return None
+    LIMIT = {'elo': 0.25, 'temporada': 0.12}
+
+    def distance(self, kind, shapes):
+        """The nearest sample of the catalog: (distance, name), or None."""
         best = None
         for t in self.items:
             if t['tipo'] != kind or len(t['linhas']) != len(shapes):
@@ -227,7 +285,14 @@ class Labels:
             d = float(np.mean([np.mean(np.abs(s - np.array(r, dtype=np.float32))) for s, r in zip(shapes, t['linhas'])]))
             if best is None or d < best[0]:
                 best = (d, t['nome'])
-        if best is not None and best[0] < 0.09:
+        return best
+
+    def name(self, kind, shapes, learn=True, img=None):
+        """kind 'elo': shapes = [the emblem's signature]; 'temporada': the label's lines."""
+        if not shapes or any(x is None for x in shapes):
+            return None
+        best = self.distance(kind, shapes)
+        if best is not None and best[0] < self.LIMIT[kind]:
             return best[1]
         if not learn:
             return None
@@ -241,6 +306,7 @@ class Labels:
         return name
 
     def add(self, kind, name, shapes):
+        """One more sample (a name can have several: the same emblem seen in other captures)."""
         self.items.append({'tipo': kind, 'nome': name, 'linhas': [np.round(s, 2).tolist() for s in shapes]})
         self.save()
 
@@ -296,15 +362,26 @@ def read(img, screens=None, labels=None, models=None, learn=True):
     for q in QUEUES:
         Q = T[q]
         tier = s.lines('ouro', Q['rotulo_y'], label=True)
-        shapes, division = label_shape(tier)
+        _, division = label_shape(tier)
+        bottom = s.last_bands[-1][1] if tier else Q['rotulo_y'][1]
+        emblem = emblem_shape(s, q, bottom)
         nums = s.lines('claro', Q['numeros_y'])
-        row = {'elo': labels.name('elo', shapes, learn, crop_lines(s, Q['rotulo_y'])) if shapes else None,
+        row = {'elo': labels.name('elo', [emblem], learn, crop_tier(s, q, bottom)) if tier and emblem is not None else None,
                'divisao': division, 'pontos': None, 'partidas': None, 'vitorias_pct': None}
         if len(nums) >= 2:
             row['pontos'] = number_lines(nums[-2], models)
             row['partidas'], row['vitorias_pct'] = matches_line(nums[-1], models)
         out[q] = row
     return out
+
+
+def crop_tier(s, q, label_bottom):
+    """The label and the emblem, for the user to name a tier seen for the first time."""
+    x0, x1 = s.t['temporada']['coluna_x']
+    top = s.t['temporada'][q]['rotulo_y'][0]
+    E = s.t['temporada']['emblema_lido']
+    bottom = (E['ranqueada_y'] if q == 'ranqueada' else label_bottom + E['lendaria_abaixo_do_rotulo']) + E['raio']
+    return Image.fromarray(s.a[top:bottom, x0:x1].astype(np.uint8))
 
 
 def crop_lines(s, ys):
@@ -337,16 +414,18 @@ def train(truth_path):
         if want.get('temporada'):
             season = s.lines('ouro', T['temporada_y'], label=True)
             shapes = label_shape(season[:1])[0]
-            if labels.name('temporada', shapes, learn=False) is None:
+            if shapes and labels.name('temporada', shapes, learn=False) != want['temporada']:
                 labels.add('temporada', want['temporada'], shapes)
         for q in QUEUES:
             w = want.get(q)
             if not w:
                 continue
             Q = T[q]
-            shapes, _ = label_shape(s.lines('ouro', Q['rotulo_y'], label=True))
-            if w.get('elo') and labels.name('elo', shapes, learn=False) is None:
-                labels.add('elo', w['elo'], shapes)
+            tier = s.lines('ouro', Q['rotulo_y'], label=True)
+            bottom = s.last_bands[-1][1] if tier else Q['rotulo_y'][1]
+            emblem = emblem_shape(s, q, bottom)
+            if w.get('elo') and emblem is not None and labels.name('elo', [emblem], learn=False) != w['elo']:
+                labels.add('elo', w['elo'], [emblem])
             nums = s.lines('claro', Q['numeros_y'])
             if len(nums) < 2:
                 print('%s %s: sem as linhas dos números' % (name, q))
@@ -398,6 +477,25 @@ def rename_readings(old, new):
     json.dump(items, open(path, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 
 
+def reread():
+    """Reads again every capture of capturas/coletadas/elo/elo.json from its screenshot (after the models or the
+    catalog improved); the app takes the new readings at its next import."""
+    folder = os.path.join(ROOT, 'capturas', 'coletadas', 'elo')
+    path = os.path.join(folder, 'elo.json')
+    if not os.path.exists(path):
+        return
+    items = json.load(open(path, encoding='utf-8'))
+    labels, models, t = Labels(), load_models(), screen_map()
+    for it in items:
+        f = os.path.join(folder, it.get('arquivo') or '')
+        if not os.path.isfile(f):
+            continue
+        it['leitura'] = read(Image.open(f), t, labels, models, learn=True)
+        r = it['leitura']
+        print(it['coletado_em'], it['conta'], r.get('temporada'), [label_text(r.get(q)) for q in QUEUES])
+    json.dump(items, open(path, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+
+
 def main():
     ap = argparse.ArgumentParser(description='O elo da conta: a tela "Estatísticas da temporada" do perfil.')
     sub = ap.add_subparsers(dest='cmd', required=True)
@@ -406,6 +504,7 @@ def main():
     t = sub.add_parser('treinar')
     t.add_argument('gabarito')
     sub.add_parser('rotulos')
+    sub.add_parser('reler', help='lê de novo todas as prints de capturas/coletadas/elo')
     n = sub.add_parser('nomear')
     n.add_argument('rotulo')
     n.add_argument('nome')
@@ -416,6 +515,8 @@ def main():
         print(json.dumps(read(Image.open(a.print_), learn=False), ensure_ascii=False))
     elif a.cmd == 'treinar':
         train(a.gabarito)
+    elif a.cmd == 'reler':
+        reread()
     elif a.cmd == 'rotulos':
         for t in Labels().items:
             print(t['tipo'], t['nome'], len(t['linhas']))

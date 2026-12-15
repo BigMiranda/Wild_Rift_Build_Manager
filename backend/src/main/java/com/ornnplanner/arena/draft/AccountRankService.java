@@ -48,7 +48,7 @@ public class AccountRankService {
         return root.resolve("capturas").resolve("coletadas").resolve("elo").resolve("elo.json");
     }
 
-    /** Brings the collector's captures into the table (the ones already there stay). Returns how many rows came in. */
+    /** Brings the collector's captures into the table (a capture read again takes its new reading). Returns the rows that changed. */
     @SuppressWarnings("unchecked")
     public synchronized int importCaptures() throws IOException {
         Path f = file();
@@ -67,8 +67,14 @@ public class AccountRankService {
                 if (row == null) {
                     continue;
                 }
-                n += jdbc.update("INSERT OR IGNORE INTO elo_conta (conta, coletado_em, fila, temporada, elo, divisao, pontos, partidas, vitorias_pct, arquivo)"
-                                + " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                // a capture read again (elo.py reler) takes its new reading; an unchanged one changes nothing
+                n += jdbc.update("INSERT INTO elo_conta (conta, coletado_em, fila, temporada, elo, divisao, pontos, partidas, vitorias_pct, arquivo)"
+                                + " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (conta, coletado_em, fila) DO UPDATE SET"
+                                + " temporada = excluded.temporada, elo = excluded.elo, divisao = excluded.divisao, pontos = excluded.pontos,"
+                                + " partidas = excluded.partidas, vitorias_pct = excluded.vitorias_pct, arquivo = excluded.arquivo"
+                                + " WHERE elo_conta.temporada IS NOT excluded.temporada OR elo_conta.elo IS NOT excluded.elo"
+                                + " OR elo_conta.divisao IS NOT excluded.divisao OR elo_conta.pontos IS NOT excluded.pontos"
+                                + " OR elo_conta.partidas IS NOT excluded.partidas OR elo_conta.vitorias_pct IS NOT excluded.vitorias_pct",
                         String.valueOf(it.getOrDefault("conta", "principal")), String.valueOf(it.get("coletado_em")), q,
                         reading.get("temporada"), row.get("elo"), row.get("divisao"), row.get("pontos"), row.get("partidas"),
                         row.get("vitorias_pct"), it.get("arquivo"));

@@ -42,16 +42,20 @@ class AccountRankServiceTest {
 
     @Test
     void capturesComeInOnceAndTheLatestIsCurrent() throws Exception {
+        // (the second import after a reread: elo.py reler)
         AccountRankService s = service();
         assertEquals(5, s.importCaptures());
         assertEquals(0, s.importCaptures(), "the captures already in the table stay as they are");
+        Path f = root.resolve("capturas/coletadas/elo/elo.json");
+        Files.writeString(f, Files.readString(f).replace("\"elo-1\"", "\"Comandante Lendário\""));
+        assertEquals(1, s.importCaptures(), "a capture read again takes its new reading");
         @SuppressWarnings("unchecked")
         Map<String, Map<String, Object>> accounts = (Map<String, Map<String, Object>>) s.history().get("contas");
         @SuppressWarnings("unchecked")
         Map<String, Map<String, Object>> smurf = (Map<String, Map<String, Object>>) accounts.get("smurf").get("atual");
         assertEquals("Mestre I", smurf.get("ranqueada").get("rotulo"));
-        assertEquals(true, smurf.get("lendaria").get("sem_nome"));
-        assertEquals(List.of("elo-1"), s.history().get("sem_nome"));
+        assertEquals("Comandante Lendário III", smurf.get("lendaria").get("rotulo"));
+        assertEquals(List.of(), s.history().get("sem_nome"));
     }
 
     @Test

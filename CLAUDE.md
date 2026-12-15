@@ -338,7 +338,7 @@ Backend: Spring Boot 2.7 (web + jdbc), Java 11, package `com.ornnplanner`. **No 
   tray (and stops the backend). The collector takes the user's other accounts (`contas` in its config,
   `coletar --conta smurf`; `partida_importada.conta`, null = the main one). The elo: at the start of each collection
   the collector captures the profile's season screen (`coletor.py elo`, read by `tools/coletor/elo.py`: digit models
-  `glifos-elo.json`, a catalog of tier labels `rotulos-elo.json` named by the user, the division from the glyphs) into
+  `glifos-elo.json`, a catalog of the queues' emblems `rotulos-elo.json` named by the user, the division from the glyphs) into
   `capturas/coletadas/elo/elo.json`; `AccountRankService` keeps it in table `elo_conta` (schema v50, dropped by the
   export) and a match's elo is its account's in its queue at the first capture after it (Partidas › Lista).
   `coletar --da-mais-antiga` collects from the bottom of the history up (the app's "Da mais antiga").

@@ -674,11 +674,17 @@ O pedido do usuário:
 - **Os números:** os dígitos de duas fontes (as marcas em branco forte, as partidas em cinza) num só conjunto de
   amostras, lidas pela amostra mais próxima (a média das duas fontes trocava 1 por 7). O ícone das marcas lia como "8"
   (15 → 815): o número é a última palavra da linha.
-- **O elo e a divisão:** catálogo das imagens do rótulo sem a divisão (como os tipos de partida); a divisão sai da forma
-  dos glifos (I estreito, V largo em cima e estreito embaixo). Pontinhos do fundo depois do "III" e o topo do emblema
-  abaixo de "LENDA" saem antes.
+- **O elo e a divisão:** o elo pelo emblema da fila, num catálogo de imagens (como os tipos de partida): o rótulo em
+  texto não ficava igual entre prints (a tela aparece aos poucos e a neve e a luz da tocha da skin entram na máscara;
+  0,17 entre duas prints da mesma conta, contra 0,09 de limite), o emblema fica (mesmo elo a até 0,12, elos diferentes a
+  0,43 ou mais). A divisão sai da forma dos glifos (I estreito, V largo em cima e estreito embaixo); o corte do texto é
+  relativo ao brilho da própria linha, e o que encosta nas bordas da coluna (um tronco, a base da tocha) sai antes.
+- **A conta aberta no celular:** o perfil dela tem a aba Reputação a mais e, na lista, dois botões por linha (detalhes e
+  replay, este onde fica o de detalhes nas outras contas): o coletor toca antes em GERAL (o perfil abre na aba em que
+  foi deixado) e acha a lista e o botão de detalhes nos dois lugares (x 2480 ou 2348).
 - **Medido:** principal Desafiante (95 marcas, 255 partidas, 52%) e Lenda (4315 pontos, 351, 53%); smurf Mestre II (15,
-  65, 73%) e Comandante Lendário III (1018, 3, 33%), lidos de prints novas tiradas pelo próprio coletor, nas duas contas.
+  65, 73%) e Comandante Lendário III (1018, 3, 33%): as 4 prints tiradas pelo coletor fora do treino lidas por inteiro
+  (elo, divisão, números e temporada).
 - **No app:** `AccountRankService`, tabela `elo_conta` (schema v50, fora da exportação), importada no fim de cada coleta
   (também quando a coleta das partidas para no meio) e ao abrir a lista; Partidas › Lista mostra o elo de cada conta,
   o histórico dos registros e a etiqueta do elo em cada partida ranqueada (o primeiro registro depois dela). Um rótulo
