@@ -47,6 +47,9 @@ lista:
   # A lista visível (y) e a coluna do botão de detalhes de cada partida.
   y_visivel: [216, 1120]
   botao_x: 2480
+  # Na lista da conta aberta no celular há dois botões por linha (detalhes e replay): o de detalhes fica aqui, e o
+  # replay fica onde o de detalhes fica nas outras contas (14/12/2026).
+  botao_x_conta_aberta: 2348
   botao_raio: 44
   primeiro_botao_y: 326
   # A região de cada linha que identifica a partida (KDA, ouro, itens, data), relativa ao centro do botão.

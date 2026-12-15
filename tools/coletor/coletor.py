@@ -306,10 +306,20 @@ def on_screen(phone, name, tries=4):
         part = crop(img, phone.t['conferir'][name], phone.sx, phone.sy)
         if differs(gray(part, ref.size), gray(ref)) < 22:
             return img
-        # the list of the account logged in on the phone has one more tab (Reputação), so its PARTIDAS tab sits
-        # elsewhere (14/12/2026): the matches' details buttons say it is the list
-        if name == 'lista' and find_buttons(phone.t, img, Image.open(os.path.join(REFS, 'botao.png')), phone.sx, phone.sy):
-            return img
+        # The list of the account logged in on the phone (14/12/2026) has one more tab (Reputação), so its PARTIDAS
+        # tab sits elsewhere, and two buttons per row (details, then the replay where the details button is on another
+        # account's list): the details buttons say it is the list, and where they are is where the collector taps.
+        if name == 'lista':
+            button = Image.open(os.path.join(REFS, 'botao.png'))
+            L = phone.t['lista']
+            for x in (L['botao_x'], L.get('botao_x_conta_aberta')):
+                if x is None:
+                    continue
+                if find_buttons(dict(phone.t, lista=dict(L, botao_x=x)), img, button, phone.sx, phone.sy):
+                    if x != L['botao_x']:
+                        print('a lista da conta aberta no celular: o botão de detalhes fica em x %d' % x)
+                        L['botao_x'] = x
+                    return img
         time.sleep(1.0 * phone.slow)
     raise Stop('a tela esperada (%s) não apareceu' % name)
 
