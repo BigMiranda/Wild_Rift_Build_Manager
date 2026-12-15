@@ -134,7 +134,7 @@ class PublicExportTest {
         try (java.sql.Connection c = java.sql.DriverManager.getConnection("jdbc:sqlite:" + exported);
              java.sql.Statement st = c.createStatement()) {
             for (String t : List.of("partida_importada", "partida_importada_jogador", "partida_anotacao", "partida_detalhe_usuario",
-                    "partida_simulacao", "partida_proposta", "aplicacao_partida", "aplicacao_partida_jogo")) {
+                    "partida_simulacao", "partida_proposta", "aplicacao_partida", "aplicacao_partida_jogo", "elo_conta")) {
                 assertTrue(com.ornnplanner.publico.PublicExporter.DROPPED.contains(t), t);
                 try (java.sql.ResultSet rs = st.executeQuery("SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = '" + t + "'")) {
                     rs.next();

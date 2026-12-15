@@ -290,3 +290,39 @@ class StaleTooltipTest(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+ELO_CASES = os.path.join(coletor.ROOT, 'capturas', 'casos-leitor', 'elo')
+
+
+@unittest.skipUnless(os.path.exists(os.path.join(ELO_CASES, 'gabarito.json')), 'sem as prints da tela da temporada')
+class EloTest(unittest.TestCase):
+    """The profile's season screen (tools/coletor/elo.py): both queues of both accounts, the legendary label on two
+    lines in one of them; the screen check against the seasons' hall and the profile."""
+
+    def test_both_accounts_read_as_the_screen_says(self):
+        import elo
+        truth = json.load(open(os.path.join(ELO_CASES, 'gabarito.json'), encoding='utf-8'))
+        for name, want in truth.items():
+            got = elo.read(Image.open(os.path.join(ELO_CASES, name)), learn=False)
+            self.assertEqual(want['temporada'], got['temporada'], name)
+            for q in elo.QUEUES:
+                for k in ('elo', 'divisao', 'pontos', 'partidas', 'vitorias_pct'):
+                    self.assertEqual(want[q][k], got[q][k], '%s %s %s' % (name, q, k))
+
+    def test_only_the_season_screen_passes_the_check(self):
+        import elo
+        self.assertTrue(elo.is_season_screen(Image.open(os.path.join(ELO_CASES, 'principal.png'))))
+        self.assertTrue(elo.is_season_screen(Image.open(os.path.join(ELO_CASES, 'smurf.png'))))
+        self.assertFalse(elo.is_season_screen(Image.open(os.path.join(ELO_CASES, 'principal-hall.png'))))
+
+    def test_the_division_is_read_from_the_glyphs(self):
+        import elo
+        h = 20
+        mask = np.zeros((h, 60), dtype=bool)
+        mask[:, 2:5] = True                 # I
+        for y in range(h):                  # V: wide at the top, one column at the bottom
+            half = int((h - 1 - y) * 0.45)
+            mask[y, 20 - half] = mask[y, 20 + half] = True
+        self.assertEqual(4, elo.roman(mask, [(2, 5, 0, h), (11, 30, 0, h)], h))
+        self.assertEqual(2, elo.roman(mask, [(2, 5, 0, h), (2, 5, 0, h)], h))

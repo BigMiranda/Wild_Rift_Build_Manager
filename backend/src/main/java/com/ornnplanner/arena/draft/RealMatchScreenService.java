@@ -78,6 +78,14 @@ public class RealMatchScreenService {
         this.paths = paths;
     }
 
+    private AccountRankService ranks;
+
+    /** The account's elo beside each match of the list (optional: the list reads without it). */
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void setRanks(AccountRankService ranks) {
+        this.ranks = ranks;
+    }
+
     // ------------------------------------------------------------------ the list
 
     /**
@@ -99,11 +107,21 @@ public class RealMatchScreenService {
                 durations.put(((Number) m.get("id")).longValue(), d);
             }
         }
-        for (Map<String, Object> m : matches.imported(null, null, null, null)) {
+        List<Map<String, Object>> all = matches.imported(null, null, null, null);
+        Map<Long, Map<String, Object>> elo = Map.of();
+        if (ranks != null) {
+            try {
+                elo = ranks.forMatches(all);
+            } catch (RuntimeException e) {
+                elo = Map.of();   // no elo_conta yet
+            }
+        }
+        for (Map<String, Object> m : all) {
             Map<String, Object> x = new LinkedHashMap<>(m);
             long id = ((Number) m.get("id")).longValue();
             x.put("campeoes", champs.getOrDefault(id, Map.of()));
             x.put("duracao", durations.get(id));
+            x.put("elo", elo.get(id));
             x.put("detalhes", count("partida_detalhe_usuario", id));
             x.put("simulacoes", count("partida_simulacao", id));
             x.put("propostas", count("partida_proposta", id));

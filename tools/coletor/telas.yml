@@ -21,9 +21,25 @@ esperas:
   categoria: 1.2
   rolar: 1.2
   voltar: 3
+  temporada: 3       # do toque no emblema do perfil até a tela da temporada (ou o hall das temporadas)
 
 perfil:
   aba_partidas: [436, 1208]
+
+# O elo (tools/coletor/elo.py, 14/12/2026): no perfil (aba Geral), os emblemas das duas filas ficam embaixo à direita,
+# no mesmo lugar em qualquer conta; o da direita abre "Estatísticas da temporada". Na conta aberta no celular a tela
+# vem direto; na outra, vem antes o hall das temporadas (aba "Histórico de temporada"): o coletor toca sempre na aba.
+temporada:
+  emblema: [2355, 973]
+  aba_estatisticas: [715, 1207]
+  voltar: [232, 57]
+  # A coluna da esquerda: a temporada, depois a Ranqueada (rótulo, emblema, marcas, partidas) e a Ranqueada Lendária.
+  # O rótulo lendário pode ter duas linhas ("COMANDANTE / LENDÁRIO III"), e os números dela descem junto: os números
+  # são as duas últimas linhas de texto claro da faixa.
+  coluna_x: [170, 520]
+  temporada_y: [130, 180]
+  ranqueada: {rotulo_y: [178, 222], numeros_y: [470, 570]}
+  lendaria: {rotulo_y: [600, 700], numeros_y: [880, 1060]}
 
 lista:
   # A lista visível (y) e a coluna do botão de detalhes de cada partida.
@@ -44,6 +60,8 @@ lista:
   # A mesma rolagem para cima: quando a lista volta de uma partida um pouco abaixo de onde estava.
   subir: {de: [1400, 540], ate: [1400, 1000], ms: 1500}
   topo: {de: [1400, 400], ate: [1400, 1100], ms: 400}
+  # Ao fim da lista (coletar --da-mais-antiga): a mesma rolagem rápida, para baixo.
+  fundo: {de: [1400, 1100], ate: [1400, 400], ms: 400}
 
 partida:
   estatisticas: [264, 1146]
@@ -140,3 +158,6 @@ conferir:
   lista: [340, 1180, 540, 1240]
   partida: [220, 1100, 310, 1190]
   estatisticas: [296, 22, 584, 66]
+  # O título "ESTATÍSTICAS DA TEMPORADA": comparado pela máscara do texto (titulo-temporada.png, elo.py referencia),
+  # porque o fundo é a skin escolhida pela conta.
+  temporada: [260, 30, 900, 92]

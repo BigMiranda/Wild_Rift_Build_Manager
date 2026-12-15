@@ -2346,3 +2346,9 @@ td.wi-down { background: rgba(224, 96, 96, .12); }
 .ii-table th.ii-group { border-left: 1px solid var(--border); }
 .ii-cell.good { color: #70c080; font-weight: 600; }
 .ii-cell.bad { color: #e07070; font-weight: 600; }
+
+/* the elo per account (Partidas › Lista) */
+.rank-accounts { gap: 24px; align-items: flex-start; flex-wrap: wrap; }
+.rank-account { min-width: 280px; }
+.rank-queue { margin-top: 4px; }
+.rank-tag { margin-left: 4px; }

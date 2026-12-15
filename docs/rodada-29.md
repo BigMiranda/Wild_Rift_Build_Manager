@@ -660,3 +660,30 @@ O pedido do usuário:
   - a simulação nas mesmas situações;
   - a diferença relativa.
 - `test_coletor.AccountsTest`: as contas da configuração e a lista limitada pela própria conta.
+
+## Depois: o elo e a coleta da mais antiga (14/12/2026)
+
+- **Onde está o elo:** nem a linha do histórico nem o placar o mostram. No perfil, os emblemas das duas filas ficam
+  embaixo à direita, no mesmo lugar em qualquer conta; o da direita abre "Estatísticas da temporada", com as duas filas
+  na coluna da esquerda. Na conta aberta no celular a tela vem direto; na outra, vem antes o hall das temporadas, então
+  o coletor toca sempre na aba (indicação do usuário).
+- **A leitura** (`tools/coletor/elo.py`): o rótulo dourado da Ranqueada fica numa linha fixa; o da Lendária pode quebrar
+  em duas ("COMANDANTE / LENDÁRIO III") e empurra os números dela 37 px para baixo, por isso os números são as duas
+  últimas linhas de texto claro da faixa. O fundo é a skin da conta: a coluna lida vai de x 170 a 520 (a tocha do fundo
+  da smurf fica logo depois) e a conferência da tela compara a máscara do texto do título, não a imagem.
+- **Os números:** os dígitos de duas fontes (as marcas em branco forte, as partidas em cinza) num só conjunto de
+  amostras, lidas pela amostra mais próxima (a média das duas fontes trocava 1 por 7). O ícone das marcas lia como "8"
+  (15 → 815): o número é a última palavra da linha.
+- **O elo e a divisão:** catálogo das imagens do rótulo sem a divisão (como os tipos de partida); a divisão sai da forma
+  dos glifos (I estreito, V largo em cima e estreito embaixo). Pontinhos do fundo depois do "III" e o topo do emblema
+  abaixo de "LENDA" saem antes.
+- **Medido:** principal Desafiante (95 marcas, 255 partidas, 52%) e Lenda (4315 pontos, 351, 53%); smurf Mestre II (15,
+  65, 73%) e Comandante Lendário III (1018, 3, 33%), lidos de prints novas tiradas pelo próprio coletor, nas duas contas.
+- **No app:** `AccountRankService`, tabela `elo_conta` (schema v50, fora da exportação), importada no fim de cada coleta
+  (também quando a coleta das partidas para no meio) e ao abrir a lista; Partidas › Lista mostra o elo de cada conta,
+  o histórico dos registros e a etiqueta do elo em cada partida ranqueada (o primeiro registro depois dela). Um rótulo
+  novo pede o nome ali mesmo.
+- **Da mais antiga:** `coletar --da-mais-antiga` desce ao fim do histórico e coleta subindo (as mais antigas são as
+  primeiras que o histórico perde); no app, "Da mais antiga".
+- **Testes:** `AccountRankServiceTest` (importa uma vez, o registro atual, o elo da partida pela conta e pela fila);
+  `test_coletor.EloTest` (as duas contas como a tela diz, a conferência contra o hall e o perfil, a divisão pelos glifos).

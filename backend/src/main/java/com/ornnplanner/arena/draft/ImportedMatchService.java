@@ -72,9 +72,12 @@ public class ImportedMatchService {
         return t;
     });
 
-    public ImportedMatchService(JdbcTemplate jdbc, LiveGameRepository games, WinFactorsService winFactors,
+    private final AccountRankService ranks;
+
+    public ImportedMatchService(JdbcTemplate jdbc, LiveGameRepository games, WinFactorsService winFactors, AccountRankService ranks,
                                 @Value("${planner.project-root:..}") String root, @Value("${planner.python:python}") String python) {
         this.jdbc = jdbc;
+        this.ranks = ranks;
         this.games = games;
         this.winFactors = winFactors;
         this.root = Path.of(root).toAbsolutePath().normalize();
@@ -1024,6 +1027,14 @@ public class ImportedMatchService {
 
     /** {@link #collect(int, boolean)} for one of the user's accounts (null or "principal" = the main one). */
     public Job collect(int limit, boolean history, String account) {
+        return collect(limit, history, account, false);
+    }
+
+    /**
+     * {@link #collect(int, boolean, String)}; oldest = from the bottom of the history up (coletor.py --da-mais-antiga).
+     * The collector captures the account's elo first; it comes into elo_conta at the end, with the matches.
+     */
+    public Job collect(int limit, boolean history, String account, boolean oldest) {
         Job j = new Job();
         j.id = ids.incrementAndGet();
         jobs.put(j.id, j);
@@ -1034,11 +1045,22 @@ public class ImportedMatchService {
                 if (history) {
                     cmd.add("--historico");
                 }
+                if (oldest) {
+                    cmd.add("--da-mais-antiga");
+                }
                 if (account != null && !account.isBlank() && !"principal".equals(account)) {
                     cmd.add("--conta");
                     cmd.add(account.trim());
                 }
-                run(cmd, j);
+                try {
+                    run(cmd, j);
+                } finally {
+                    try {
+                        ranks.importCaptures();   // the elo captured even when the matches' collection stops midway
+                    } catch (Exception e) {
+                        j.log.add("elo: não importei (" + e.getMessage() + ")");
+                    }
+                }
                 run(List.of(python, "-u", root.resolve("tools/leitor/ler_print.py").toString(), "ler-tudo"), j);
                 importPending(j);   // Rodada 24: the new matches go in "a conferir" / "a confirmar"
                 j.state = "pronto";

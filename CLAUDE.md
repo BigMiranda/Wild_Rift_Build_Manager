@@ -336,7 +336,12 @@ Backend: Spring Boot 2.7 (web + jdbc), Java 11, package `com.ornnplanner`. **No 
   each confirmed match fought without each item of each player, a resumable job). The header's `TrainingBadge` shows the
   AI training queue running (pause / stop after the current one); `tools/bandeja_treino.ps1` is the same in the Windows
   tray (and stops the backend). The collector takes the user's other accounts (`contas` in its config,
-  `coletar --conta smurf`; `partida_importada.conta`, null = the main one); the elo is not read.
+  `coletar --conta smurf`; `partida_importada.conta`, null = the main one). The elo: at the start of each collection
+  the collector captures the profile's season screen (`coletor.py elo`, read by `tools/coletor/elo.py`: digit models
+  `glifos-elo.json`, a catalog of tier labels `rotulos-elo.json` named by the user, the division from the glyphs) into
+  `capturas/coletadas/elo/elo.json`; `AccountRankService` keeps it in table `elo_conta` (schema v50, dropped by the
+  export) and a match's elo is its account's in its queue at the first capture after it (Partidas › Lista).
+  `coletar --da-mais-antiga` collects from the bottom of the history up (the app's "Da mais antiga").
 - `arena/impact/` — Impacto do patch (Admin › Patches › Impacto, `api/PatchImpactController` `/api/impacto-patch`, seed
   `impacto_patch_7_3h.yml`, table `impacto_patch`, local only): `PatchSeeds` (a patch's file of each versioned seed, else
   the newest older one), `SeedDiff` (changed leaves by champion / item / rune / spell / system, `fonte*` and `marcador`

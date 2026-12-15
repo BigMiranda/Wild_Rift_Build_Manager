@@ -33,6 +33,71 @@ const COLUMNS = [
  * Rodada 29, part 1: the real matches (Partidas › Lista), filtered by my champion or any player's, result, type,
  * patch, date and state, ordered by any column; a row opens the match screen.
  */
+/** The elo of each account (the collector captures the profile's season screen at the start of each collection). */
+function AccountRanks() {
+  const [data, setData] = useState(null);
+  const [names, setNames] = useState({});
+  const [error, setError] = useState(null);
+  const load = () => api.get('/api/partidas-reais/elo').then(setData).catch((e) => setError(e.message));
+  useEffect(() => { load(); }, []);
+  if (!data && !error) return null;
+  const accounts = Object.entries(data?.contas ?? {}).sort(([a], [b]) => (a !== 'principal') - (b !== 'principal') || a.localeCompare(b));
+  const name = async (label) => {
+    try {
+      await api.post('/api/partidas-reais/elo/nomear', { de: label, para: names[label] });
+      load();
+    } catch (e) { setError(e.message); }
+  };
+  const queue = (r, q) => r && (
+    <div className="rank-queue">
+      <b>{t(`elo.${q}`)}</b> {r.rotulo ?? '—'}
+      <span className="muted"> · {r.pontos ?? '—'} {t(q === 'ranqueada' ? 'elo.marks' : 'elo.points')} · {t('elo.games', { n: r.partidas ?? '—', pct: r.vitorias_pct ?? '—' })}</span>
+    </div>
+  );
+  return (
+    <section className="panel">
+      <h3>{t('elo.title')}</h3>
+      {error && <div className="error">{error}</div>}
+      {!accounts.length && <p className="muted small">{t('elo.none')}</p>}
+      <div className="row rank-accounts">
+        {accounts.map(([acc, a]) => {
+          const now = a.atual ?? {};
+          const when = (now.ranqueada ?? now.lendaria)?.coletado_em;
+          const past = (a.historico ?? []).filter((r) => r.fila === 'ranqueada');
+          return (
+            <div key={acc} className="rank-account">
+              <div><b>{acc === 'principal' ? t('end.mainAccount') : acc}</b> <small className="muted">{(now.ranqueada ?? now.lendaria)?.temporada} · {t('elo.at', { quando: when?.slice(0, 16).replace('T', ' ') })}</small></div>
+              {queue(now.ranqueada, 'ranqueada')}
+              {queue(now.lendaria, 'lendaria')}
+              {past.length > 1 && (
+                <details className="small"><summary>{t('elo.history', { n: past.length })}</summary>
+                  <table className="data"><tbody>
+                    {(a.historico ?? []).map((r) => (
+                      <tr key={r.id}><td>{r.coletado_em?.slice(0, 16).replace('T', ' ')}</td><td>{t(`elo.${r.fila}`)}</td><td>{r.rotulo}</td><td>{r.pontos}</td><td>{t('elo.games', { n: r.partidas ?? '—', pct: r.vitorias_pct ?? '—' })}</td></tr>
+                    ))}
+                  </tbody></table>
+                </details>
+              )}
+            </div>
+          );
+        })}
+      </div>
+      {(data?.sem_nome ?? []).length > 0 && (
+        <div className="small">
+          <p>{t('elo.unnamed')}</p>
+          {data.sem_nome.map((label) => (
+            <div key={label} className="row">
+              <img src={`/api/partidas-reais/elo/rotulo/${label}`} alt={label} style={{ maxHeight: 40 }} />
+              <input placeholder={t('elo.namePlaceholder')} value={names[label] ?? ''} onChange={(e) => setNames({ ...names, [label]: e.target.value })} />
+              <button type="button" disabled={!(names[label] ?? '').trim()} onClick={() => name(label)}>{t('elo.name')}</button>
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
 export default function RealMatches() {
   const [rows, setRows] = useState(null);
   const [error, setError] = useState(null);
@@ -70,6 +135,7 @@ export default function RealMatches() {
 
   return (
     <div className="main real-matches">
+      <AccountRanks />
       {rows && <ReadingReview rows={rows} onChanged={load} />}
       <section className="panel">
         <h3>{t('rm.listTitle')} <small className="muted">{rows ? t('rm.listCount', { n: sorted.length, total: all.length }) : ''}</small></h3>
@@ -103,7 +169,7 @@ export default function RealMatches() {
                 <tr key={m.id} className="clickable" onClick={() => openMatch(m.id)}>
                   <td>{when(m.data_hora) ?? m.coletado_em?.slice(0, 16).replace('T', ' ')}</td>
                   <td><span className={`real-list-result ${m.resultado ?? ''}`}>{m.resultado ? t(`end.${m.resultado === 'vitoria' ? 'win' : 'loss'}`) : '—'}</span></td>
-                  <td>{m.meu_campeao ? <><ChampionAvatar name={m.meu_campeao} size={20} /> {m.meu_campeao}</> : '—'}{m.conta && <small className="tag" title={t('end.account')}> {m.conta}</small>}</td>
+                  <td>{m.meu_campeao ? <><ChampionAvatar name={m.meu_campeao} size={20} /> {m.meu_campeao}</> : '—'}{m.conta && <small className="tag" title={t('end.account')}> {m.conta}</small>}{m.elo?.rotulo && <small className="tag rank-tag" title={t('elo.matchHelp', { quando: m.elo.coletado_em?.slice(0, 16).replace('T', ' ') })}> {m.elo.rotulo}</small>}</td>
                   <td>{m.tipo ?? '—'}</td>
                   <td>{m.patch ?? '—'}</td>
                   <td>{m.duracao != null ? t('rm.minutes', { n: m.duracao }) : '—'}</td>

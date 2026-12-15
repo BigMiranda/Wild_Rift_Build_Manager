@@ -725,3 +725,22 @@ CREATE TABLE IF NOT EXISTS partida_item_simulado (
     resultado   TEXT NOT NULL,                    -- JSON: {itens: [{jogador, item, dano, sofrido, vantagem}], segundos} or {fora}
     criado_em   TEXT NOT NULL
 );
+
+-- v50 (Rodada 29, after: the elo): the user's elo per account, from the profile's season screen the collector captures
+-- at the start of each collection (tools/coletor/elo.py): one row per account, capture and queue (ranqueada /
+-- lendaria). elo is the tier's name ("elo-N" until the user names a label seen for the first time); pontos are the
+-- marks (ranked) or the points (legendary). The user's own; never exported.
+CREATE TABLE IF NOT EXISTS elo_conta (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    conta        TEXT NOT NULL,
+    coletado_em  TEXT NOT NULL,
+    fila         TEXT NOT NULL,
+    temporada    TEXT,
+    elo          TEXT,
+    divisao      INTEGER,
+    pontos       INTEGER,
+    partidas     INTEGER,
+    vitorias_pct INTEGER,
+    arquivo      TEXT,
+    UNIQUE (conta, coletado_em, fila)
+);

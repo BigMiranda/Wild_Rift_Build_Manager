@@ -145,8 +145,34 @@ A conta vai para o índice e o `manifesto.json` (as partidas de antes são da pr
 partida mais antiga já coletada **da mesma conta**. No app, a partida guarda a conta (`partida_importada.conta`), a lista
 mostra a etiqueta e os relatórios filtram por conta.
 
-**O elo não é lido:** nem a linha do histórico nem o placar o mostram (o placar traz a nota S/A/MVP e a pontuação de
-desempenho). Para guardá-lo seria preciso tirar uma print do perfil em cada coleta e ensinar um leitor para ela.
+## O elo (14/12/2026)
+
+A linha do histórico e o placar não mostram o elo; o perfil mostra. No começo de cada coleta, o coletor toca no emblema
+de baixo à direita do perfil (no mesmo lugar em qualquer conta), vai à aba "Estatísticas da temporada" (na conta que
+não está aberta no celular, vem antes o hall das temporadas) e tira a print. Ela traz as duas filas: Ranqueada (elo,
+divisão, marcas, partidas e taxa de vitória da temporada) e Ranqueada Lendária (elo, divisão, pontos, partidas, taxa).
+
+    python tools/coletor/coletor.py elo                 # só o elo da principal
+    python tools/coletor/coletor.py elo --todas         # de todas as contas da configuração
+    python tools/coletor/coletor.py coletar --sem-elo   # as partidas sem abrir a tela da temporada
+
+As prints e as leituras ficam em `capturas/coletadas/elo/` (`elo.json`); o app as importa (tabela `elo_conta`) e mostra o
+elo de cada conta em Partidas › Lista, com a etiqueta do elo em cada partida ranqueada: o da conta naquela fila no
+primeiro registro **depois** da partida (o elo com que ela deixou a conta).
+
+`tools/coletor/elo.py` lê a tela: os números com modelos dos dígitos daquela fonte (`glifos-elo.json`, treinados das
+prints de `capturas/casos-leitor/elo/` com o `gabarito.json` delas: `elo.py treinar`); o nome do elo e a temporada por
+um catálogo das imagens dos rótulos (`rotulos-elo.json`), como os tipos de partida; a divisão (I a V) pela forma das
+letras, então "Mestre I" e "Mestre IV" são o mesmo rótulo "Mestre". Um rótulo nunca visto vira `elo-N`, com a imagem em
+`referencias/`, até ser nomeado (no app, ou `elo.py nomear elo-3 "Grão-Mestre"`). Os dígitos 7, 8 e 9 têm uma amostra
+cada: se um número sair errado, acrescente a print ao gabarito e treine de novo.
+
+## Da mais antiga para a mais nova
+
+    python tools/coletor/coletor.py coletar --conta smurf --da-mais-antiga --limite 200
+
+Desce ao fim do histórico e coleta subindo: as partidas mais antigas são as primeiras que o histórico do jogo perde. As
+já coletadas são puladas; para no topo da lista (ou no limite). No app, "Da mais antiga" no painel da coleta.
 
 ## Só as partidas de um campeão
 

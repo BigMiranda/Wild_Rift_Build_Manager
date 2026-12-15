@@ -105,6 +105,7 @@ export default function LiveEndPanel({ onOpenGame, startOpen = false }) {
   const [limit, setLimit] = useState(5);
   // also the older matches not collected yet: goes down the whole list, skipping the collected ones
   const [history, setHistory] = useState(true);
+  const [oldest, setOldest] = useState(false);
   const [account, setAccount] = useState('principal');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
@@ -174,7 +175,7 @@ export default function LiveEndPanel({ onOpenGame, startOpen = false }) {
       const c = await api.get('/api/partidas-importadas/coletor/verificar');
       setCheck(c);
       if (!c.ok) return;
-      follow(await api.post('/api/partidas-importadas/coletor', { entendoOsRiscos: true, limite: Number(limit) || 5, historico: history, conta: account }));
+      follow(await api.post('/api/partidas-importadas/coletor', { entendoOsRiscos: true, limite: Number(limit) || 5, historico: history, conta: account, maisAntigas: oldest }));
     } catch (e) {
       setError(e.message);
     }
@@ -231,6 +232,9 @@ export default function LiveEndPanel({ onOpenGame, startOpen = false }) {
           </label>
           <label className="field small" title={t('end.historyHelp')}>
             <input type="checkbox" checked={history} onChange={(e) => setHistory(e.target.checked)} /> {t('end.history')}
+          </label>
+          <label className="field small" title={t('end.oldestHelp')}>
+            <input type="checkbox" checked={oldest} onChange={(e) => setOldest(e.target.checked)} /> {t('end.oldest')}
           </label>
           {accounts.length > 1 && (
             <label className="field small">{t('end.account')}

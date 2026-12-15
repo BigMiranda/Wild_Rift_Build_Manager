@@ -39,6 +39,7 @@ import numpy as np
 import yaml
 from PIL import Image
 
+import elo
 import linha
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -857,11 +858,12 @@ def compact():
 
 # ---------- the run ----------
 
-def to_top(p, screens, most=30):
-    """Flings the list up until it stops moving: the game keeps the list where it was left, even at the bottom."""
+def to_top(p, screens, most=30, edge='topo'):
+    """Flings the list up until it stops moving: the game keeps the list where it was left, even at the bottom.
+    edge='fundo': down to the oldest match."""
     before = gray(p.shot(), (200, 92))
     for _ in range(most):
-        p.swipe(screens['lista']['topo'], 'rolar')
+        p.swipe(screens['lista'][edge], 'rolar')
         now = gray(p.shot(), (200, 92))
         if differs(now, before) < 3:
             return
@@ -898,6 +900,66 @@ def past_oldest(index, dates, account=None):
     return bool(known) and bool(dates) and max(dates) < min(known)
 
 
+# ---------- the account's elo (the season's screen of the profile) ----------
+
+ELO = os.path.join(OUT, 'elo')
+
+
+def season_rank(p, screens, account, link):
+    """From the profile just opened: the queue emblem, the "Estatísticas da temporada" tab (the account not logged in
+    on the phone opens the seasons' hall first), the screenshot, its reading; appended to capturas/coletadas/elo/
+    elo.json. Never fatal: a screen it does not recognize is saved as elo-erro.png and the collection goes on. Leaves
+    the profile open again."""
+    T = screens['temporada']
+    try:
+        p.tap(T['emblema'], 'temporada')
+        img = None
+        for _ in range(3):
+            p.tap(T['aba_estatisticas'], 'aba')
+            shot = p.shot()
+            if elo.is_season_screen(shot, screens):
+                img = shot
+                break
+            time.sleep(1.0 * p.slow)
+        os.makedirs(ELO, exist_ok=True)
+        if img is None:
+            keep(p.last, os.path.join(ELO, 'elo-erro' + EXT))
+            print('elo: a tela da temporada não apareceu (a última tela vista: %s)' % os.path.join(ELO, 'elo-erro' + EXT))
+            return None
+        now = datetime.datetime.now()
+        name = '%s-%s%s' % (now.strftime('%Y-%m-%d_%H%M%S'), account, EXT)
+        keep(img, os.path.join(ELO, name))
+        reading = elo.read(img, screens)
+        path = os.path.join(ELO, 'elo.json')
+        items = json.load(open(path, encoding='utf-8')) if os.path.exists(path) else []
+        items.append({'coletado_em': now.isoformat(timespec='seconds'), 'conta': account, 'arquivo': name, 'leitura': reading})
+        json.dump(items, open(path, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+        r, l = reading.get('ranqueada') or {}, reading.get('lendaria') or {}
+        print('elo (%s, %s): Ranqueada %s, %s marca(s), %s partida(s) %s%%; Lendária %s, %s ponto(s), %s partida(s) %s%%'
+              % (account, reading.get('temporada'), elo.label_text(r), r.get('pontos'), r.get('partidas'), r.get('vitorias_pct'),
+                 elo.label_text(l), l.get('pontos'), l.get('partidas'), l.get('vitorias_pct')))
+        return reading
+    except Stop:
+        raise
+    except Exception as e:   # the elo never stops the matches' collection
+        print('elo: não li (%s)' % e)
+        return None
+    finally:
+        p.open_link(link)
+
+
+def rank_only(args):
+    screens = yaml.safe_load(open(os.path.join(HERE, 'telas.yml'), encoding='utf-8'))
+    cfg = load_config()
+    p = Phone(screens, cfg.get('serial'), args.devagar)
+    p.in_game(force=True)
+    names = sorted(accounts(cfg), key=lambda n: (n != MAIN_ACCOUNT, n)) if args.todas else [args.conta or MAIN_ACCOUNT]
+    for account in names:
+        link = profile_link(cfg, account)
+        p.open_link(link)
+        season_rank(p, screens, account, link)
+
+
 def collect(args):
     screens = yaml.safe_load(open(os.path.join(HERE, 'telas.yml'), encoding='utf-8'))
     cfg = load_config()
@@ -917,13 +979,19 @@ def collect(args):
     link = profile_link(cfg, account)
     if account != MAIN_ACCOUNT:
         print('conta: %s' % account)
+    oldest_first = args.da_mais_antiga
+    if oldest_first and args.dia:
+        raise Stop('--da-mais-antiga e --dia não andam juntos')
     p.open_link(link)
+    if not args.sem_elo:
+        season_rank(p, screens, account, link)
     open_list(p, screens)
-    to_top(p, screens)
+    # --da-mais-antiga: from the bottom of the list up (the oldest matches are the first the history loses)
+    to_top(p, screens, edge='fundo' if oldest_first else 'topo')
     button = Image.open(os.path.join(REFS, 'botao.png'))
-    history = args.historico or bool(args.dia) or bool(args.recoletar)
+    history = args.historico or bool(args.dia) or bool(args.recoletar) or oldest_first
     # --historico fills the gaps between collected matches: below the oldest one collected it stops
-    bounded = args.historico and not args.dia and not args.recoletar and not args.ate_o_fim
+    bounded = args.historico and not args.dia and not args.recoletar and not args.ate_o_fim and not oldest_first
 
     done, seen_bottom, climbs = 0, 0, 0
     last = None   # the date of the match just collected: the list comes back where it was left
@@ -934,7 +1002,7 @@ def collect(args):
         stop_here = False
         rows = find_buttons(screens, img, button, p.sx, p.sy)
         dates = [d for d in (read_row(screens, img, y, p.sx, p.sy, types)[0] for y in rows) if d]
-        if last and dates and max(dates) < last and climbs < 6:
+        if last and dates and max(dates) < last and climbs < 6 and not oldest_first:
             # back lower than where the match was (every row older than it): up a little, never the whole list
             p.swipe(screens['lista']['subir'], 'rolar')
             climbs += 1
@@ -945,7 +1013,7 @@ def collect(args):
         if bounded and past_oldest(index, dates, account):
             print('passou da partida mais antiga já coletada: fim (--ate-o-fim desce a lista inteira)')
             break
-        for y in rows:
+        for y in (reversed(rows) if oldest_first else rows):
             part, key = match_key(screens, img, y, p.sx, p.sy)
             if key is None:
                 continue
@@ -975,11 +1043,11 @@ def collect(args):
             break
         if new_here is None:
             before = gray(img, (200, 92))
-            p.swipe(screens['lista']['rolar'], 'rolar')
+            p.swipe(screens['lista']['subir' if oldest_first else 'rolar'], 'rolar')
             if differs(gray(p.shot(), (200, 92)), before) < 3:
                 seen_bottom += 1
                 if seen_bottom >= 2:
-                    print('fim da lista')
+                    print('topo da lista: fim' if oldest_first else 'fim da lista')
                     break
             continue
         y, key, date, kind, again = new_here
@@ -1003,7 +1071,7 @@ def collect(args):
         done += 1
         print('partida %d coletada em %s (%d s)' % (done, folder, time.time() - started))
         # Back on the list, the game shows it where it was left (01/12/2026): go on from there, the dates say where.
-        last = date
+        last = None if oldest_first else date
     print('%d partida(s) coletada(s)' % done)
 
 
@@ -1020,6 +1088,10 @@ def main():
                    help='não para na primeira já coletada; desce a lista até a mais antiga já coletada')
     c.add_argument('--ate-o-fim', action='store_true', help='com --historico: desce a lista inteira, também abaixo da mais antiga coletada')
     c.add_argument('--dia', help='só as partidas deste dia (AAAA-MM-DD, pela data lida da linha); desce a lista como --historico')
+    c.add_argument('--da-mais-antiga', action='store_true',
+                   help='desce ao fim da lista e coleta subindo, da partida mais antiga para a mais nova (as mais antigas '
+                        'são as primeiras que o histórico perde)')
+    c.add_argument('--sem-elo', action='store_true', help='não abre a tela da temporada (o elo da conta) antes das partidas')
     c.add_argument('--conta', help='outra conta sua (o nome em "contas" da configuração); sem ela, a principal (link_perfil)')
     c.add_argument('--campeao', help='só as partidas jogadas com este campeão (pelo retrato da linha: referencias/campeoes/)')
     c.add_argument('--sem-dicas', action='store_true', help='não toca nas barrinhas da aba Dados (bem mais rápido)')
@@ -1039,6 +1111,10 @@ def main():
     md.add_argument('--devagar', type=float, default=1.0)
     v = sub.add_parser('referencias-visoes', help='recorta o rótulo do menu de cada visão dos prints de uma partida coletada')
     v.add_argument('pasta')
+    e = sub.add_parser('elo', help='só o elo da conta: a tela "Estatísticas da temporada" do perfil')
+    e.add_argument('--conta', help='outra conta sua; sem ela, a principal')
+    e.add_argument('--todas', action='store_true', help='todas as contas da configuração')
+    e.add_argument('--devagar', type=float, default=1.0)
     sub.add_parser('compactar', help='converte para WebP as prints PNG de coletas antigas')
     sub.add_parser('verificar', help='o que o botão do app confere antes de coletar (uma linha JSON)')
     lp = sub.add_parser('limpar', help='apaga as prints das partidas coletadas há mais de N dias (padrão: retencao_dias ou 60)')
@@ -1063,11 +1139,13 @@ def main():
             titles(a)
         elif a.cmd == 'medir':
             measure(a)
+        elif a.cmd == 'elo':
+            rank_only(a)
         else:
             collect(a)
     except Stop as e:
         print('parou:', e)
-        if a.cmd == 'coletar' and LAST_SHOT[0] is not None:
+        if a.cmd in ('coletar', 'elo') and LAST_SHOT[0] is not None:
             os.makedirs(OUT, exist_ok=True)
             LAST_SHOT[0].save(os.path.join(OUT, 'ultimo-erro.png'))
             print('a última tela vista está em', os.path.join(OUT, 'ultimo-erro.png'))

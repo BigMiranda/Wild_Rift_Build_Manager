@@ -58,6 +58,45 @@ public class RealMatchController {
         this.applications = applications;
     }
 
+    private com.ornnplanner.arena.draft.AccountRankService ranks;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    void setRanks(com.ornnplanner.arena.draft.AccountRankService ranks) {
+        this.ranks = ranks;
+    }
+
+    /** The elo of each account: every capture (the collector's, at the start of each collection) and the latest. */
+    @GetMapping("/elo")
+    public Map<String, Object> rank() {
+        try {
+            ranks.importCaptures();
+        } catch (Exception e) {
+            throw bad(e);
+        }
+        return ranks.history();
+    }
+
+    /** Names a tier or season label read for the first time ("elo-3" → "Grão-Mestre"). */
+    @PostMapping("/elo/nomear")
+    public Map<String, Object> rankName(@RequestBody Map<String, String> body) {
+        try {
+            return ranks.rename(body.get("de"), body.get("para"));
+        } catch (Exception e) {
+            throw bad(e);
+        }
+    }
+
+    /** The image of a label still to name. */
+    @GetMapping("/elo/rotulo/{nome}")
+    public org.springframework.http.ResponseEntity<byte[]> rankLabel(@PathVariable String nome) throws java.io.IOException {
+        java.nio.file.Path p = ranks.labelImage(nome);
+        if (p == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
+        return org.springframework.http.ResponseEntity.ok().contentType(org.springframework.http.MediaType.IMAGE_PNG)
+                .body(java.nio.file.Files.readAllBytes(p));
+    }
+
     private static ResponseStatusException bad(Exception e) {
         return new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
     }

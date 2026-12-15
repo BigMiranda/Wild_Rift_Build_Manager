@@ -19,7 +19,7 @@ import java.util.List;
 public class SchemaManager {
 
     private static final Logger log = LoggerFactory.getLogger(SchemaManager.class);
-    static final int VERSION = 49;
+    static final int VERSION = 50;
 
     private final JdbcTemplate jdbc;
     private final DataSource dataSource;
@@ -240,6 +240,8 @@ public class SchemaManager {
         if (tableExists("partida_importada") && !columnExists("partida_importada", "conta")) {
             jdbc.execute("ALTER TABLE partida_importada ADD COLUMN conta TEXT");
         }
+        // v50 (Rodada 29, after: the elo): elo_conta (the user's elo per account and capture) is a new table, created
+        // by schema.sql.
         if (version < VERSION) {
             jdbc.execute("PRAGMA user_version = " + VERSION);
         }

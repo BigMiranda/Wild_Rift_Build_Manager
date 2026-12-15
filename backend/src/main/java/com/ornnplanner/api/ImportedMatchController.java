@@ -294,7 +294,8 @@ public class ImportedMatchController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Marque que entende os riscos antes de coletar.");
         }
         int limit = body.get("limite") instanceof Number ? ((Number) body.get("limite")).intValue() : 5;
-        return matches.collect(limit, Boolean.TRUE.equals(body.get("historico")), body.get("conta") == null ? null : String.valueOf(body.get("conta")));
+        return matches.collect(limit, Boolean.TRUE.equals(body.get("historico")), body.get("conta") == null ? null : String.valueOf(body.get("conta")),
+                Boolean.TRUE.equals(body.get("maisAntigas")));
     }
 
     @GetMapping("/coletor/{id}")
