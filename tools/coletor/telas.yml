@@ -30,6 +30,8 @@ perfil:
 # no mesmo lugar em qualquer conta; o da direita abre "Estatísticas da temporada". Na conta aberta no celular a tela
 # vem direto; na outra, vem antes o hall das temporadas (aba "Histórico de temporada"): o coletor toca sempre na aba.
 temporada:
+  # O perfil abre na aba em que foi deixado: o coletor toca antes em GERAL (x 112 na conta aberta, 134 na outra).
+  aba_geral: [122, 1207]
   emblema: [2355, 973]
   aba_estatisticas: [715, 1207]
   voltar: [232, 57]

@@ -306,6 +306,10 @@ def on_screen(phone, name, tries=4):
         part = crop(img, phone.t['conferir'][name], phone.sx, phone.sy)
         if differs(gray(part, ref.size), gray(ref)) < 22:
             return img
+        # the list of the account logged in on the phone has one more tab (Reputação), so its PARTIDAS tab sits
+        # elsewhere (14/12/2026): the matches' details buttons say it is the list
+        if name == 'lista' and find_buttons(phone.t, img, Image.open(os.path.join(REFS, 'botao.png')), phone.sx, phone.sy):
+            return img
         time.sleep(1.0 * phone.slow)
     raise Stop('a tela esperada (%s) não apareceu' % name)
 
@@ -912,6 +916,8 @@ def season_rank(p, screens, account, link):
     the profile open again."""
     T = screens['temporada']
     try:
+        # the profile opens on the tab it was left on (Campeão e Rota, 14/12/2026): the emblems are on Geral
+        p.tap(T['aba_geral'], 'aba')
         p.tap(T['emblema'], 'temporada')
         img = None
         for _ in range(3):
