@@ -3,6 +3,8 @@ import { api } from '../api.js';
 import { t } from '../i18n.js';
 import ItemIcon from './ItemIcon.jsx';
 import { useTask } from '../tasks.js';
+import { MEASURES, explainItemHist, explainItemSim, tone } from '../reportText.js';
+import { ExplainCell, useExplain } from './ReportExplain.jsx';
 
 /** The situations, in the backend's order (RealItemImpactModel.DIMENSIONS). */
 const DIMS = [
@@ -14,41 +16,8 @@ const DIMS = [
 ];
 const KINDS = ['dano_fisico', 'dano_magico', 'defesa', 'outros'];
 
-/**
- * How each measure is shown: the value of an effect [mean, se] and its error, and whether a higher value is better.
- * History: dano (pp of the team's damage to champions), dano_ouro (% of damage per gold, the effect is a log ratio),
- * passa (pp of the damage aimed at the player that got through: lower is better), vitoria (pp). Simulation: dano and
- * sofrido (% of the player's own value with the item), vantagem (pp of the side's remaining health).
- */
-const METRICS = {
-  hist: {
-    dano: { show: (v) => [100 * v[0], 100 * v[1]], unit: 'pp', up: true },
-    dano_ouro: { show: (v) => [100 * (Math.exp(v[0]) - 1), 100 * v[1] * Math.exp(v[0])], unit: '%', up: true },
-    passa: { show: (v) => [100 * v[0], 100 * v[1]], unit: 'pp', up: false },
-    vitoria: { show: (v) => [100 * v[0], 100 * v[1]], unit: 'pp', up: true },
-  },
-  sim: {
-    dano: { show: (v) => [v[0], v[1]], unit: '%', up: true },
-    sofrido: { show: (v) => [v[0], v[1]], unit: '%', up: false },
-    vantagem: { show: (v) => [100 * v[0], 100 * v[1]], unit: 'pp', up: true },
-  },
-};
-
-const fmt = ([m, se]) => `${m > 0 ? '+' : ''}${m.toFixed(1)} ± ${se.toFixed(1)}`;
-/** Past two standard errors: good or bad by the measure's direction; null when within the noise. */
-const verdict = (c, spec) => {
-  if (!c?.efeito) return null;
-  const [m, se] = c.efeito;
-  if (!(se > 0) || Math.abs(m) <= 2 * se) return null;
-  return (m > 0) === spec.up ? 'good' : 'bad';
-};
-
-/** Holders' own value, as the history reads it (the comparison's other side is the class without the item). */
-function holders(metric, c) {
-  if (c?.portadores == null) return '';
-  if (metric === 'dano_ouro') return t('ii.holdersPerGold', { v: Math.round(1000 * Math.exp(c.portadores)) });
-  return t('ii.holders', { v: (100 * c.portadores).toFixed(0) });
-}
+/** Good or bad past two standard errors (by the measure's direction); null within the noise. */
+const verdict = (c, spec) => (c?.efeito ? tone(c.efeito[0], c.efeito[1], spec.up) : null);
 
 /** The situations where the item did best and worst (by the effect over its error, the strongest first). */
 function extremes(metrics, spec) {
@@ -69,7 +38,8 @@ const situation = (x) => (x ? `${t(`ii.dim.${x.dim}`)}: ${t(`ii.val.${x.dim}.${x
 
 /** One table of items x situations for one measure. */
 function ImpactTable({ data, source, metric, cuts }) {
-  const spec = METRICS[source][metric];
+  const spec = MEASURES[source][metric];
+  const explain = useExplain();
   const [kind, setKind] = useState('');
   const [search, setSearch] = useState('');
   const [onlyStrong, setOnlyStrong] = useState(false);
@@ -84,11 +54,15 @@ function ImpactTable({ data, source, metric, cuts }) {
     return out.sort((a, b) => sign * (b.metricas[metric].geral.efeito[0] - a.metricas[metric].geral.efeito[0]));
   }, [data, metric, kind, search, onlyStrong, spec]);
 
-  const cell = (c, key) => {
+  const cell = (item, c, key, dim, val) => {
     if (!c) return <td key={key} className="muted">·</td>;
     const v = verdict(c, spec);
-    const title = `${t('rr.n')} ${c.n}${source === 'hist' ? ` · ${holders(metric, c)}` : ''}`;
-    return <td key={key} className={`ii-cell${v ? ` ${v}` : ' muted'}`} title={title}>{fmt(spec.show(c.efeito))}</td>;
+    const open = () => explain((source === 'hist' ? explainItemHist : explainItemSim)({ item, metric, dim, val, cell: c }));
+    return (
+      <ExplainCell key={key} className={`ii-cell${v ? ` ${v}` : ' muted'}`} title={t('ii.cellTitle', { n: c.n })} onExplain={open}>
+        {spec.effect(c.efeito[0])}
+      </ExplainCell>
+    );
   };
 
   return (
@@ -127,8 +101,8 @@ function ImpactTable({ data, source, metric, cuts }) {
                 <tr key={x.item}>
                   <td className="l nowrap"><ItemIcon id={x.id} size={20} /> {x.item} <small className="muted">{t(`ii.kind.${x.tipo}`)}</small></td>
                   <td>{m.geral.n}</td>
-                  {cell(m.geral, 'g')}
-                  {DIMS.flatMap(([d, vs]) => vs.map((v) => cell(m[d]?.[v], `${d}${v}`)))}
+                  {cell(x.item, m.geral, 'g')}
+                  {DIMS.flatMap(([d, vs]) => vs.map((v) => cell(x.item, m[d]?.[v], `${d}${v}`, d, v)))}
                   <td className="l small">{best && verdict(best.c, spec) === 'good' ? situation(best) : <span className="muted">{situation(best)}</span>}</td>
                   <td className="l small">{worst && verdict(worst.c, spec) === 'bad' ? situation(worst) : <span className="muted">{situation(worst)}</span>}</td>
                 </tr>
@@ -151,12 +125,13 @@ function cutsOf(dim, cuts) {
 }
 
 /** The simulation's job and its table: fought on the backend, match by match, resumable. */
-function Simulated() {
+function Simulated({ account }) {
   const [r, setR] = useState(null);
   const [error, setError] = useState(null);
   const [metric, setMetric] = useState('vantagem');
-  const reload = () => api.get('/api/partidas-reais/relatorios/itens-simulados').then(setR).catch((e) => setError(e.message));
-  useEffect(() => { reload(); }, []);
+  const acc = account ? `?conta=${encodeURIComponent(account)}` : '';
+  const reload = () => api.get(`/api/partidas-reais/relatorios/itens-simulados${acc}`).then(setR).catch((e) => setError(e.message));
+  useEffect(() => { reload(); }, [account]);
   const running = !!r?.estado?.running;
   useEffect(() => {
     if (!running) return undefined;
@@ -200,6 +175,7 @@ function Simulated() {
         )}
       </div>
       {r.estado?.error && <div className="error">{r.estado.error}</div>}
+      {account && <p className="muted small">{t('ii.simAccount')}</p>}
       {r.itens?.length > 0 && (
         <>
           <MetricPicker source="sim" metric={metric} setMetric={setMetric} />
@@ -212,12 +188,14 @@ function Simulated() {
 
 function MetricPicker({ source, metric, setMetric }) {
   return (
+    <>
     <div className="row small" role="radiogroup" style={{ gap: 12, flexWrap: 'wrap', margin: '8px 0' }}>
-      {Object.keys(METRICS[source]).map((m) => (
+      {Object.keys(MEASURES[source]).map((m) => (
         <label key={m}><input type="radio" checked={metric === m} onChange={() => setMetric(m)} /> {t(`ii.metric.${source}.${m}`)}</label>
       ))}
-      <span className="muted">{t(`ii.metricHelp.${source}.${metric}`)}</span>
     </div>
+    <p className="small">{t(`ii.metricHelp.${source}.${metric}`)}</p>
+    </>
   );
 }
 
@@ -225,8 +203,10 @@ function MetricPicker({ source, metric, setMetric }) {
  * Partidas › Relatórios, the items' impact: first from the match history (each item against the same class without
  * it, overall and in each situation), then from the simulations (each real match fought without the item).
  */
-export default function ItemImpactReport({ data }) {
-  const [metric, setMetric] = useState('dano');
+export default function ItemImpactReport({ data, account, focus }) {
+  const first = (focus ?? []).find((m) => MEASURES.hist[m]) ?? 'dano';
+  const [metric, setMetric] = useState(first);
+  useEffect(() => { setMetric(first); }, [first]);
   const [tab, setTab] = useState('hist');
   return (
     <section className="panel">
@@ -245,10 +225,10 @@ export default function ItemImpactReport({ data }) {
       ) : (
         <>
           <p className="muted small">{t('ii.simHelp')}</p>
-          <Simulated />
+          <Simulated account={account} />
         </>
       )}
-      <p className="muted small">{t('ii.legend')}</p>
+      <p className="muted small">{t('rr.clickHint')} {t('ii.legend')}</p>
     </section>
   );
 }

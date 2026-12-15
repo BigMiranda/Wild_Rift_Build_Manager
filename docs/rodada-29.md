@@ -693,3 +693,80 @@ O pedido do usuário:
   primeiras que o histórico perde); no app, "Da mais antiga".
 - **Testes:** `AccountRankServiceTest` (importa uma vez, o registro atual, o elo da partida pela conta e pela fila);
   `test_coletor.EloTest` (as duas contas como a tela diz, a conferência contra o hall e o perfil, a divisão pelos glifos).
+
+## Depois: os relatórios por escrito, por conta e os duelos de rota (15/12/2026)
+
+O pedido: a tabela estava difícil de ler ("+7,6 ± 2,8", "parte menos a parte igual", "dano inimigo" sem dizer de
+quem, sem dizer se maior é melhor). Ela deveria dizer, por escrito, o que cada célula significa e o que fazer com ela,
+mostrar quando um item, build ou campeão vai bem contra um campeão, build ou tipo de inimigo na rota (até para montar
+um guia) e separar a principal da smurf.
+
+**Cada célula vira texto** (`frontend/src/reportText.js`, puro, testado por `npm test`; textos em `i18n-r29.js`):
+- **Ao clicar** numa célula (impacto dos itens, pelo histórico ou por simulação; duelos de rota; quem pesou contra
+  quem; arquétipos), a gaveta lateral abre com:
+  - o que foi comparado com o quê;
+  - o que aconteceu, com os valores dos dois lados ("34% do dano do time; na mesma classe sem o item, cerca de 22%");
+  - quão certo é (a diferença sobre o erro padrão: abaixo de 1 é ruído, de 1 a 2 é fraco, de 2 a 3 é indício, 3 ou
+    mais é forte; poucas partidas são avisadas);
+  - o que fazer (a favor, contra, ou nada a concluir);
+  - o cuidado (associação, não causa).
+- **As células** mostram só o efeito na unidade da medida ("+7.6 pp"), sem o ±. Os nomes das colunas dizem de quem é o
+  dano e se maior ou menor é melhor (↑ / ↓), e a ajuda da medida diz o que cada célula mede.
+- **A tabela "Itens contra composições" saiu:** as colunas "Dano do time inimigo" do impacto dos itens leem a mesma
+  coisa, com a mesma comparação.
+
+**Por conta:**
+- **Abas** Principal / Smurf / As duas juntas, a principal primeiro. A simulação dos itens corre sobre todas as
+  partidas e mostra as da conta escolhida.
+- **O foco de cada conta** (`relatorio_partidas.yml › contas`, pela leitura do usuário): na principal (elo alto) dá para
+  confiar num aliado para carregar, então pesam vencer, segurar o dano pelo time e as trocas de rota. Na smurf o rival
+  não acompanha e os aliados ficam para trás, então pesam ganhar a rota (abates, ouro, trocas) e carregar o dano. O
+  foco ordena as conclusões e escolhe a medida que o impacto dos itens mostra primeiro.
+- **Conclusões:** as leituras que passam de 2 erros, ao menos 3 duelos ou portadores, uma por assunto (um duelo e o seu
+  espelho contam uma vez). São duas listas: "sobre você" (os seus duelos e quem mais pesou contra você) e "sobre todos os
+  jogadores destas partidas" (itens e duelos de rota).
+
+**Duelos de rota** (`RealLaneReportModel`, puro):
+- **Quem enfrenta quem:** a rota de cada jogador estimada como a tela da partida faz (a meta de cada campeão,
+  `RealMatchScreenService.lanes`). Para o usuário, vale o adversário informado na anotação, e os dois ficam pareados.
+- **Quatro medidas, do lado de quem está à esquerda:**
+  - a parte do dano que os dois trocaram (50% é igual);
+  - abates no rival menos mortes para ele;
+  - ouro no fim menos o do rival;
+  - vitórias.
+- **Os agrupamentos:** campeão, classe, build (arquétipo) ou item, contra campeão, classe ou build. Só os seus duelos ou
+  os de todos os jogadores.
+- **A comparação:** o duelo é simétrico, então campeão, classe e build se leem contra o duelo igual. Um item se lê
+  contra a mesma classe sem ele, contra o mesmo tipo de rival, pesada por classe como no histórico. O erro nunca fica
+  abaixo da dispersão da medida em todos os duelos / √n.
+- **Mínimo:** 2 duelos entre todos os jogadores, 1 nos seus (`rota.minimo`), e até 300 linhas por tipo de confronto.
+
+**Leituras descartadas:**
+- **Ouro:** um total abaixo de 500 ou acima de 60.000 é leitura errada. Uma partida trazia −43.799.233 de ouro contra
+  o rival.
+- **Abates:** uma dica marcada pelo leitor como não conferida, ou um número de abates acima de 30, conta como não lida.
+  Uma de 957 dizia 18.888 abates e, nas 15 partidas da smurf, distorcia o saldo de abates de várias linhas.
+
+**O que se lê (91 partidas da principal, 910 duelos, 91 seus; 15 da smurf, 150 duelos):**
+- **Principal, sobre você:**
+  - com uma build Tanque contra um Assassino, 36% das trocas de rota em 15 duelos (forte);
+  - com Mobilização Blindada contra um Lutador, 69% de vitórias em 16 duelos (indício).
+- **Principal, todos os jogadores:**
+  - Tormento de Liandry: +7,6 pp da parte do dano do time (forte);
+  - Armadura de Espinhos e Bastião da Montanha: cerca de −7 pp do dano que passa pela defesa (forte).
+- **Smurf, sobre você:** com Máscara Abissal contra um Lutador, 71% das trocas em 4 duelos (indício). O resto da smurf
+  ainda tem poucas partidas.
+
+**Testes:**
+- `RealLaneReportModelTest`:
+  - o campeão contra o duelo igual, e o espelho;
+  - o item contra a mesma classe sem ele;
+  - os duelos do usuário;
+  - o mínimo;
+  - a dica de abates não lida.
+- `frontend/test/reportText.test.mjs`:
+  - a certeza e a direção;
+  - as frases do item, do duelo e do par;
+  - as conclusões pelo foco;
+  - o mínimo de 3;
+  - o espelho contado uma vez.

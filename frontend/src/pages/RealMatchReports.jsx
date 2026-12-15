@@ -4,14 +4,17 @@ import { t } from '../i18n.js';
 import { ChampionAvatar } from '../components/ChampionAvatar.jsx';
 import { openMatch } from './RealMatches.jsx';
 import ItemImpactReport from '../components/ItemImpactReport.jsx';
+import LaneDuels from '../components/LaneDuels.jsx';
+import { ExplainCell, useExplain } from '../components/ReportExplain.jsx';
+import { explainArchetype, explainFinding, explainPair, findingText, findings } from '../reportText.js';
 
 const COMPS = ['fisica', 'mista', 'magica'];
 const pct = (x, d = 0) => (x == null || Number.isNaN(x) ? '—' : `${(100 * x).toFixed(d)}%`);
 /** A mean and its standard error in percentage points: "+12 ± 4". */
-const pp = (v, sign = true) => {
+const pp = (v, sign = true, error = false) => {
   if (!v || v[0] == null || Number.isNaN(v[0])) return '—';
   const m = 100 * v[0];
-  return `${sign && m > 0 ? '+' : ''}${m.toFixed(1)} ± ${(100 * v[1]).toFixed(1)}`;
+  return `${sign && m > 0 ? '+' : ''}${m.toFixed(1)} pp${error ? ` ± ${(100 * v[1]).toFixed(1)}` : ''}`;
 };
 /** Past two standard errors (and more than one value): the highlight. */
 const strong = (v) => v && v[1] > 0 && Math.abs(v[0]) > 2 * v[1];
@@ -34,6 +37,7 @@ function MatchLinks({ ids }) {
 
 /** The pairs attacker -> victim: their part of the victim's damage taken against the even part. */
 function PairTable({ rows, limit }) {
+  const explain = useExplain();
   if (!rows?.length) return <p className="muted small">{t('rr.noPairs')}</p>;
   return (
     <div className="table-wrap"><table className="data">
@@ -53,7 +57,9 @@ function PairTable({ rows, limit }) {
             <td>{r.n}</td>
             <td>{pct(r.parte_real[0])}</td>
             <td className="muted">{pct(r.esperado)}</td>
-            <td className={strong(r.impacto) ? 'wp-best' : ''}>{pp(r.impacto)}</td>
+            <ExplainCell className={strong(r.impacto) ? 'wp-best' : ''} title={t('rr.clickHint')} onExplain={() => explain(explainPair(r))}>
+              {pp(r.impacto, true, false)}
+            </ExplainCell>
             <td>{r.parte_pre ? pct(r.parte_pre[0]) : '—'}</td>
             <td>{r.abates[0].toFixed(1)}</td>
             <td>{pct(r.vitoria[0])}</td>
@@ -65,16 +71,57 @@ function PairTable({ rows, limit }) {
   );
 }
 
-function Cell({ c }) {
+/** n, victories and "damage through vs class" of a build in a composition; the last one opens its explanation. */
+function Cell({ c, name, comp }) {
+  const explain = useExplain();
   if (!c) return <td colSpan={3} className="muted">—</td>;
+  const v = c.passa_vs_classe;
+  // lower is better: past two errors below the class is good
+  const cls = strong(v) ? (v[0] < 0 ? 'ii-cell good' : 'ii-cell bad') : '';
   return (
     <>
       <td>{c.n}</td>
       <td>{pct(c.vitoria[0])}</td>
-      <td className={strong(c.passa_vs_classe) ? 'wp-best' : ''} title={`${t('rr.through')}: ${c.passa ? pct(c.passa[0]) : '—'}`}>
-        {c.passa_vs_classe ? pp(c.passa_vs_classe) : '—'}
-      </td>
+      {v ? (
+        <ExplainCell className={cls} title={t('rr.clickHint')} onExplain={() => explain(explainArchetype({ name, comp, c }))}>{pp(v)}</ExplainCell>
+      ) : <td>—</td>}
     </>
+  );
+}
+
+/** The account's strongest readings in one sentence each; a click opens the full explanation. */
+function FindingList({ list }) {
+  const explain = useExplain();
+  if (list.length === 0) return <p className="muted small">{t('rr.noFindings')}</p>;
+  return (
+    <ul className="rt-findings">
+      {list.map((f, i) => {
+        const { text, good } = findingText(f);
+        return (
+          <li key={i}>
+            <button type="button" className="link rt-finding" onClick={() => explain(explainFinding(f))}>
+              <span className={`ii-cell ${good ? 'good' : 'bad'}`}>{good ? '▲' : '▼'}</span> {text}
+            </button>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function Findings({ r }) {
+  const focus = r.ajustes?.foco ?? [];
+  const mine = useMemo(() => findings(r, { focus, scope: 'voce', limit: 6 }), [r]);
+  const all = useMemo(() => findings(r, { focus, scope: 'todos', limit: 8 }), [r]);
+  return (
+    <section className="panel">
+      <h3>{t('rr.findings')}</h3>
+      <p className="muted small">{t('rr.findingsHelp')}</p>
+      <h4>{t('rr.findingsYou')}</h4>
+      <FindingList list={mine} />
+      <h4>{t('rr.findingsAll')}</h4>
+      <FindingList list={all} />
+    </section>
   );
 }
 
@@ -85,7 +132,7 @@ function Cell({ c }) {
  */
 export default function RealMatchReports() {
   const [all, setAll] = useState(false);
-  const [account, setAccount] = useState('');
+  const [account, setAccount] = useState('principal');
   const [r, setR] = useState(null);
   const [error, setError] = useState(null);
   const [filter, setFilter] = useState('');
@@ -96,6 +143,18 @@ export default function RealMatchReports() {
     const acc = account ? `&conta=${encodeURIComponent(account)}` : '';
     api.get(`/api/partidas-reais/relatorios?todas=${all}${acc}`).then(setR).catch((e) => setError(e.message));
   }, [all, account]);
+  const [accounts, setAccounts] = useState([]);
+  const focusKey = `rr.focus.${account || 'juntas'}`;
+  useEffect(() => { if (r?.contas) setAccounts(r.contas); }, [r]);
+  const accountName = (a) => {
+    const k = `rr.acc.${a || 'juntas'}`;
+    return t(k) === k ? a : t(k);
+  };
+  const itemIds = useMemo(() => {
+    const out = {};
+    (r?.impacto_itens?.itens ?? []).forEach((x) => { out[x.item] = x.id; });
+    return out;
+  }, [r]);
   const pairs = useMemo(() => {
     const f = filter.trim().toLowerCase();
     return (r?.pares ?? []).filter((x) => !f || x.atacante.toLowerCase().includes(f) || x.alvo.toLowerCase().includes(f));
@@ -107,21 +166,25 @@ export default function RealMatchReports() {
         <h3>{t('rr.title')}</h3>
         <p className="muted small">{t('rr.help')}</p>
         <label className="small"><input type="checkbox" checked={all} onChange={(e) => setAll(e.target.checked)} /> {t('rr.includeUnchecked')}</label>
-        {(r?.contas?.length ?? 0) > 1 && (
-          <label className="small" style={{ marginLeft: 12 }}>{t('end.account')}{' '}
-            <select value={account} onChange={(e) => setAccount(e.target.value)}>
-              <option value="">{t('rr.allAccounts')}</option>
-              {r.contas.map((a) => <option key={a} value={a}>{a === 'principal' ? t('end.mainAccount') : a}</option>)}
-            </select>
-          </label>
+        {(accounts.length > 1) && (
+          <div className="row" style={{ gap: 6, margin: '6px 0' }}>
+            {[...accounts, ''].map((a) => (
+              <button key={a || 'juntas'} type="button" className={account === a ? 'primary' : ''} onClick={() => setAccount(a)}>
+                {accountName(a)}
+              </button>
+            ))}
+          </div>
         )}
+        {t(focusKey) !== focusKey && <p className="small">{t(focusKey)}</p>}
         {error && <div className="error">{error}</div>}
         {!r && !error && <p className="muted">{t('end.reading')}</p>}
         {r && <p className="small">{t('rr.count', { n: r.partidas })}</p>}
       </section>
       {r && (
         <>
-          <ItemImpactReport data={r.impacto_itens} />
+          <Findings r={r} />
+          <ItemImpactReport data={r.impacto_itens} account={account} focus={r.ajustes?.foco} />
+          <LaneDuels data={r.rota} itemIds={itemIds} />
           <section className="panel">
             <h3>{t('rr.whoWeighed')}</h3>
             <p className="muted small">{t('rr.whoWeighedHelp')}</p>
@@ -155,8 +218,8 @@ export default function RealMatchReports() {
                   {r.arquetipos.map((a) => (
                     <tr key={a.arquetipo}>
                       <td className="l">{a.arquetipo}</td>
-                      <Cell c={a.todas} />
-                      {COMPS.map((c) => <Cell key={c} c={a.composicoes?.[c]} />)}
+                      <Cell c={a.todas} name={a.arquetipo} />
+                      {COMPS.map((c) => <Cell key={c} c={a.composicoes?.[c]} name={a.arquetipo} comp={c} />)}
                     </tr>
                   ))}
                 </tbody>
@@ -170,32 +233,12 @@ export default function RealMatchReports() {
                   <thead><tr><th className="l" /><th>{t('rr.n')}</th><th>{t('rr.win')}</th><th title={t('rr.vsClassHelp')}>{t('rr.vsClass')}</th></tr></thead>
                   <tbody>
                     {['acompanhou', 'nao_acompanhou'].map((k) => (
-                      <tr key={k}><td className="l">{t(`rr.${k}`)}</td><Cell c={r.resposta[k]} /></tr>
+                      <tr key={k}><td className="l">{t(`rr.${k}`)}</td><Cell c={r.resposta[k]} name={t(`rt.arch.name.${k}`)} /></tr>
                     ))}
                   </tbody>
                 </table>
                 <p className="muted small">{t('rr.responseHelp', { d: pct(r.resposta.distancia_mediana) })}</p>
               </>
-            )}
-            <h4>{t('rr.items')}</h4>
-            <p className="muted small">{t('rr.itemsHelp', { n: r.ajustes.minimo_item })}</p>
-            {(r.itens ?? []).length === 0 ? <p className="muted small">{t('rr.none')}</p> : (
-              <table className="data">
-                <thead><tr><th className="l">{t('rr.item')}</th><th className="l">{t('rr.comp')}</th><th>{t('rr.n')}</th><th>{t('rr.win')}</th>
-                  <th>{t('rr.through')}</th><th title={t('rr.vsClassHelp')}>{t('rr.vsClass')}</th></tr></thead>
-                <tbody>
-                  {r.itens.slice(0, 60).map((x) => (
-                    <tr key={`${x.item}|${x.composicao}`}>
-                      <td className="l">{x.item}</td>
-                      <td className="l">{t(`rr.comp.${x.composicao}`)}</td>
-                      <td>{x.n}</td>
-                      <td>{pct(x.vitoria[0])}</td>
-                      <td>{x.passa ? pct(x.passa[0]) : '—'}</td>
-                      <td className={strong(x.passa_vs_classe) ? 'wp-best' : ''}>{pp(x.passa_vs_classe)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
             )}
             <p className="muted small">{t('rr.caution')}</p>
           </section>

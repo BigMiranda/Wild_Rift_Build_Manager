@@ -31,6 +31,11 @@ import java.util.Map;
 public class RealMatchReportService {
 
     private static final ObjectMapper JSON = new ObjectMapper();
+    /** A player's end gold outside these bounds is a misread (no Wild Rift match ends there). */
+    static final double MIN_GOLD = 500;
+    static final double MAX_GOLD = 60000;
+    /** Kills of one enemy past this in one match are a misread. */
+    static final double MAX_KILLS = 30;
 
     private final JdbcTemplate jdbc;
     private final RealCalibrationService calibration;
@@ -40,6 +45,8 @@ public class RealMatchReportService {
     private final RealMatchReportModel.Settings settings = new RealMatchReportModel.Settings();
     private double armorHeavy = 0.6;
     private double mrHeavy = 0.4;
+    /** Per account, the measures that matter most there (relatorio_partidas.yml › contas). */
+    private final Map<String, List<String>> focus = new LinkedHashMap<>();
 
     @SuppressWarnings("unchecked")
     public RealMatchReportService(JdbcTemplate jdbc, RealCalibrationService calibration, PlannerService planner, BuildArchetypes archetypes,
@@ -67,6 +74,18 @@ public class RealMatchReportService {
             settings.minImpactCell = (int) num(impact.get("minimo_situacao"), settings.minImpactCell);
             armorHeavy = num(impact.get("armadura_min"), armorHeavy);
             mrHeavy = num(impact.get("magica_max"), mrHeavy);
+            Map<String, Object> lane = (Map<String, Object>) root.getOrDefault("rota", Map.of());
+            settings.minDuel = (int) num(lane.get("minimo"), settings.minDuel);
+            settings.duelLimit = (int) num(lane.get("limite"), settings.duelLimit);
+            Map<String, Object> accounts = (Map<String, Object>) root.getOrDefault("contas", Map.of());
+            accounts.forEach((k, v) -> {
+                Object focus = v instanceof Map ? ((Map<String, Object>) v).get("foco") : null;
+                if (focus instanceof List) {
+                    List<String> f = new ArrayList<>();
+                    ((List<Object>) focus).forEach(x -> f.add(String.valueOf(x)));
+                    this.focus.put(k, f);
+                }
+            });
         } catch (IOException e) {
             throw new IllegalStateException("Cannot read seed file " + file, e);
         }
@@ -122,6 +141,8 @@ public class RealMatchReportService {
         s.put("minimo_item", settings.minItem);
         s.put("minimo_impacto", settings.minImpact);
         s.put("minimo_situacao", settings.minImpactCell);
+        s.put("minimo_rota", settings.minDuel);
+        s.put("foco", focus.getOrDefault(account == null || account.isBlank() ? "juntas" : account.trim(), focus.getOrDefault("juntas", List.of())));
         out.put("ajustes", s);
         Map<String, Integer> comps = new LinkedHashMap<>();
         RealMatchReportModel.COMPS.forEach(c -> comps.put(c, 0));
@@ -141,6 +162,7 @@ public class RealMatchReportService {
         out.put("itens", RealMatchReportModel.items(matches, settings));
         out.put("resposta", RealMatchReportModel.response(matches, settings));
         out.put("impacto_itens", withIds(RealItemImpactModel.history(matches, settings, cuts())));
+        out.put("rota", RealLaneReportModel.report(matches, settings.minDuel, settings.duelLimit));
         return out;
     }
 
@@ -149,7 +171,7 @@ public class RealMatchReportService {
         return matches(all, null);
     }
 
-    List<RealMatchReportModel.Match> matches(boolean all, String account) {
+    public List<RealMatchReportModel.Match> matches(boolean all, String account) {
         Map<String, Model.ItemDef> byName = new LinkedHashMap<>();
         planner.itemViews().forEach(i -> byName.put(i.name, i));
         Map<String, Double> prices = planner.referenceData().statPrices;
@@ -220,6 +242,10 @@ public class RealMatchReportService {
             if (p.gold == null) {
                 p.gold = cellValue(measures, "geral", "Total de ouro");
             }
+            if (p.gold != null && (p.gold < MIN_GOLD || p.gold > MAX_GOLD)) {
+                // a misread total (the reader's digits), not a match's gold
+                p.gold = null;
+            }
             List<Model.ItemDef> defs = new ArrayList<>();
             int place = 0;
             for (String name : p.items) {
@@ -241,10 +267,62 @@ public class RealMatchReportService {
             lines(general.get("Dano causado"), p.dealtTo, p.dealtTypes);
             lines(general.get("Total de dano sofrido"), p.takenFrom, null);
             lines(((Map<String, Object>) tips.getOrDefault("dano_sofrido", Map.of())).get("Dano pré-mitigação sofrido"), p.preFrom, null);
-            lines(((Map<String, Object>) tips.getOrDefault("dano_causado", Map.of())).get("Abates de Campeões"), p.killsOf, null);
+            Object kills = ((Map<String, Object>) tips.getOrDefault("dano_causado", Map.of())).get("Abates de Campeões");
+            lines(kills, p.killsOf, null);
+            // the reader flags a tooltip whose rows do not add up to the Dados cell; a kill count past MAX_KILLS is a misread
+            p.killsRead = kills instanceof Map && !Boolean.FALSE.equals(((Map<String, Object>) kills).get("confere"))
+                    && p.killsOf.values().stream().allMatch(v -> v <= MAX_KILLS);
+            if (!p.killsRead) {
+                p.killsOf.clear();
+            }
             m.players.add(p);
         }
+        lanes(m, id);
         return m;
+    }
+
+    /**
+     * Each player's lane and lane opponent, as the match screen estimates them (the meta's presence of each champion in
+     * each lane); the user's lane opponent told in the form wins over the estimate, and the two are paired both ways.
+     */
+    @SuppressWarnings("unchecked")
+    private void lanes(RealMatchReportModel.Match m, long id) {
+        List<Map<String, Object>> rows = new ArrayList<>();
+        for (RealMatchReportModel.Player p : m.players) {
+            Map<String, Object> row = new LinkedHashMap<>();
+            row.put("lado", p.key.substring(0, 1));
+            row.put("n", p.key.substring(1));
+            row.put("campeao", p.champion);
+            rows.add(row);
+        }
+        Map<String, String> lanes;
+        try {
+            lanes = RealMatchScreenService.lanes(rows, league);
+        } catch (RuntimeException e) {
+            return;
+        }
+        Map<String, RealMatchReportModel.Player> byKey = new LinkedHashMap<>();
+        for (RealMatchReportModel.Player p : m.players) {
+            byKey.put(p.key, p);
+            p.lane = lanes.get(p.key);
+            p.laneOpponent = RealMatchScreenService.opponentOf(p.key, lanes);
+        }
+        List<String> forms = jdbc.queryForList("SELECT dados FROM partida_anotacao WHERE partida_id = ?", String.class, id);
+        Map<String, Object> form = forms.isEmpty() ? Map.of() : parse(forms.get(0));
+        Object told = form.get("oponente_rota");
+        RealMatchReportModel.Player me = m.players.stream().filter(p -> p.me).findFirst().orElse(null);
+        if (me != null && told instanceof Map && byKey.get(String.valueOf(((Map<String, Object>) told).get("jogador"))) != null) {
+            RealMatchReportModel.Player opp = byKey.get(String.valueOf(((Map<String, Object>) told).get("jogador")));
+            if (opp.team != me.team) {
+                for (RealMatchReportModel.Player p : m.players) {
+                    if (p != me && p != opp && (me.key.equals(p.laneOpponent) || opp.key.equals(p.laneOpponent))) {
+                        p.laneOpponent = null;
+                    }
+                }
+                me.laneOpponent = opp.key;
+                opp.laneOpponent = me.key;
+            }
+        }
     }
 
     /** A cell of the Dados screen (view -> column -> valor), null when not read. */

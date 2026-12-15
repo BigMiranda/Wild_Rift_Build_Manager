@@ -247,6 +247,11 @@ public class RealItemSimService {
 
     /** The job's state and the simulated items read in the history's situations (what is done so far). */
     public Map<String, Object> report() {
+        return report(null);
+    }
+
+    /** {@link #report()} over one of the user's accounts (null = every account). */
+    public Map<String, Object> report(String account) {
         List<RealItemImpactModel.SimItem> sims = new ArrayList<>();
         int fought = 0;
         int out = 0;
@@ -287,7 +292,7 @@ public class RealItemSimService {
         result.put("sementes", seeds);
         result.put("segundos_por_partida", fought == 0 ? null : Math.round(seconds / fought * 10) / 10.0);
         if (!sims.isEmpty()) {
-            result.putAll(reports.withIds(RealItemImpactModel.simulated(reports.matches(false), sims, reports.settings(), reports.cuts())));
+            result.putAll(reports.withIds(RealItemImpactModel.simulated(reports.matches(false, account), sims, reports.settings(), reports.cuts())));
         }
         return result;
     }

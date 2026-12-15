@@ -42,12 +42,17 @@ public final class RealMatchReportModel {
         public Map<String, Double> preFrom = new LinkedHashMap<>();
         /** Its kills of each enemy ("Abates de Campeões"). */
         public Map<String, Double> killsOf = new LinkedHashMap<>();
+        /** Whether its kills tooltip was read and is plausible (an enemy missing from it then means no kill). */
+        public boolean killsRead = true;
         /** Its total gold (Dados), null when not read. */
         public Double gold;
         /** Each item's place in the purchase order among the non-boots (1 = first); boots are 0. */
         public Map<String, Integer> position = new LinkedHashMap<>();
         /** Each item's kind by the gold of its stats: dano_fisico, dano_magico, defesa or outros. */
         public Map<String, String> kind = new LinkedHashMap<>();
+        /** Its lane (estimated by the meta, as the match screen's) and its lane opponent's key (the user's form wins for the user). */
+        public String lane;
+        public String laneOpponent;
     }
 
     public static class Match {
@@ -70,6 +75,9 @@ public final class RealMatchReportModel {
         /** Item impact: the fewest holders for an item's overall reading and for one situation's cell. */
         public int minImpact = 5;
         public int minImpactCell = 3;
+        /** Lane duels: the fewest duels for a matchup row, and the most rows per kind of matchup. */
+        public int minDuel = 2;
+        public int duelLimit = 300;
     }
 
     public static final List<String> COMPS = List.of("fisica", "mista", "magica");

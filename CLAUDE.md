@@ -342,6 +342,11 @@ Backend: Spring Boot 2.7 (web + jdbc), Java 11, package `com.ornnplanner`. **No 
   `capturas/coletadas/elo/elo.json`; `AccountRankService` keeps it in table `elo_conta` (schema v50, dropped by the
   export) and a match's elo is its account's in its queue at the first capture after it (Partidas › Lista).
   `coletar --da-mais-antiga` collects from the bottom of the history up (the app's "Da mais antiga").
+  The reports in words (`docs/rodada-29.md`, "Depois: os relatórios por escrito"): every cell opens its explanation in
+  the drawer (`frontend/src/reportText.js`, pure, `npm test`; texts `i18n-r29.js`), account tabs (the focus measures per
+  account in `relatorio_partidas.yml › contas` order the conclusions), and the lane duels (`RealLaneReportModel`: each
+  player against its lane opponent, estimated by `RealMatchScreenService.lanes` or the user's form; champion / class /
+  archetype / item against champion / class / archetype).
 - `arena/impact/` — Impacto do patch (Admin › Patches › Impacto, `api/PatchImpactController` `/api/impacto-patch`, seed
   `impacto_patch_7_3h.yml`, table `impacto_patch`, local only): `PatchSeeds` (a patch's file of each versioned seed, else
   the newest older one), `SeedDiff` (changed leaves by champion / item / rune / spell / system, `fonte*` and `marcador`

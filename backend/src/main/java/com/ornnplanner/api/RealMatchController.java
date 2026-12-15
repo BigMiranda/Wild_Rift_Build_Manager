@@ -113,8 +113,8 @@ public class RealMatchController {
 
     /** The items' impact by simulation: the job's state and what is done so far, read in the history's situations. */
     @GetMapping("/relatorios/itens-simulados")
-    public Map<String, Object> itemSims() {
-        return itemSims.report();
+    public Map<String, Object> itemSims(@org.springframework.web.bind.annotation.RequestParam(required = false) String conta) {
+        return itemSims.report(conta);
     }
 
     /** Starts or resumes the simulation of the items (refazer = forget every match's result first). */

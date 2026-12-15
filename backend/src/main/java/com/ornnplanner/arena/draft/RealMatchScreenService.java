@@ -275,6 +275,11 @@ public class RealMatchScreenService {
      * presence of each champion in each lane, as the calibration's lane fights (Rodada 25, part 5).
      */
     Map<String, String> lanes(List<Map<String, Object>> players) {
+        return lanes(players, league);
+    }
+
+    /** {@link #lanes(List)} over any rows with "lado", "n" and "campeao" (Partidas › Relatórios reads them too). */
+    static Map<String, String> lanes(List<Map<String, Object>> players, LeagueService league) {
         Map<String, String> out = new LinkedHashMap<>();
         for (String side : List.of("a", "i")) {
             List<String> keys = new ArrayList<>();

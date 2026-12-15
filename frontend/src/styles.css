@@ -2352,3 +2352,11 @@ td.wi-down { background: rgba(224, 96, 96, .12); }
 .rank-account { min-width: 280px; }
 .rank-queue { margin-top: 4px; }
 .rank-tag { margin-left: 4px; }
+
+/* Partidas › Relatórios in words: clickable cells, the explanation in the drawer, the conclusions */
+.rt-click { cursor: pointer; }
+.rt-click:hover, .rt-click:focus { text-decoration: underline dotted; outline: none; }
+.rt-explain p { margin: 0 0 10px; line-height: 1.45; }
+.rt-findings { margin: 4px 0; padding-left: 4px; list-style: none; }
+.rt-findings li { margin: 4px 0; }
+.rt-findings .rt-finding { display: inline; text-align: left; color: inherit; white-space: normal; }
