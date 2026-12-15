@@ -45,6 +45,13 @@ rota:
   minimo: 2
   limite: 300
 
+# As builds como foram jogadas (Partidas › Relatórios › Builds): o núcleo (os dois primeiros itens fora a bota, na ordem
+# dos espaços da tela final), a bota, o 3º e o 4º itens, as runas e os feitiços, por campeão e núcleo ou só por núcleo.
+# Mínimo de jogadores para uma build de todos aparecer (nas suas, 1) e quantas linhas de cada agrupamento.
+builds:
+  minimo: 2
+  limite: 200
+
 # O que pesa mais em cada conta, pela leitura do usuário (15/12/2026), para ordenar as conclusões e escolher a medida
 # que a tela mostra primeiro. Na principal (elo alto) os dois lados jogam bem e dá para confiar num aliado para
 # carregar: pesa vencer e segurar dano pelo time. Na smurf o rival de rota não acompanha e os aliados tendem a ficar

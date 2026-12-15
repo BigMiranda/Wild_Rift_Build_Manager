@@ -346,7 +346,12 @@ Backend: Spring Boot 2.7 (web + jdbc), Java 11, package `com.ornnplanner`. **No 
   the drawer (`frontend/src/reportText.js`, pure, `npm test`; texts `i18n-r29.js`), account tabs (the focus measures per
   account in `relatorio_partidas.yml › contas` order the conclusions), and the lane duels (`RealLaneReportModel`: each
   player against its lane opponent, estimated by `RealMatchScreenService.lanes` or the user's form; champion / class /
-  archetype / item against champion / class / archetype).
+  archetype / item against champion / class / archetype). Then ("a sorte por extenso..."): every "how sure" is worked out
+  (`reportText.js › luck`: chance of luck alone, 95% range, cases still needed), every explanation lists its matches and
+  explains each class / archetype it names (`RealBuildReportModel.glossary`), items show by picture and open their sheet
+  (`GET .../relatorios/item`, `RealItemValueService.across`; the drawer has a stack with "← voltar"), and the builds as
+  played (`RealBuildReportModel`, `components/BuildsReport.jsx`: core = first two non-boots items, boots, 3rd/4th, runes,
+  spells, with each match's whole build).
 - `arena/impact/` — Impacto do patch (Admin › Patches › Impacto, `api/PatchImpactController` `/api/impacto-patch`, seed
   `impacto_patch_7_3h.yml`, table `impacto_patch`, local only): `PatchSeeds` (a patch's file of each versioned seed, else
   the newest older one), `SeedDiff` (changed leaves by champion / item / rune / spell / system, `fonte*` and `marcador`

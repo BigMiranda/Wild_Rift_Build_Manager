@@ -22,6 +22,50 @@ export function certaintyText(c) {
   return c.few ? `${s} ${t('rt.few')}` : s;
 }
 
+/** The standard normal's cumulative probability (Abramowitz-Stegun 7.1.26, error below 1.5e-7). */
+export function normalCdf(z) {
+  const x = Math.abs(z) / Math.SQRT2;
+  const k = 1 / (1 + 0.3275911 * x);
+  const erf = 1 - k * (0.254829592 + k * (-0.284496736 + k * (1.421413741 + k * (-1.453152027 + k * 1.061405429)))) * Math.exp(-x * x);
+  return z >= 0 ? (1 + erf) / 2 : (1 - erf) / 2;
+}
+
+/**
+ * How much of a difference may be luck, worked out: the chance that luck alone gives one at least this far from
+ * nothing (two-sided), the 95% range of the real difference, and how many more cases would make it a sign (2
+ * standard errors) or strong (3), if it stays the same (the error shrinks with the square root of the cases).
+ */
+export function luck(effect, se, n) {
+  if (effect == null || !(se > 0)) return null;
+  const z = Math.abs(effect) / se;
+  const p = 2 * (1 - normalCdf(z));
+  const more = (target) => (n > 0 && z > 0 ? Math.max(1, Math.ceil(n * (target / z) ** 2 - n)) : null);
+  return {
+    z, p, low: effect - 1.96 * se, high: effect + 1.96 * se,
+    toSign: z < 2 ? more(2) : null, toStrong: z >= 2 && z < 3 ? more(3) : null,
+    verdict: p < 0.01 ? 'muito' : p < 0.05 ? 'pouco' : p < 0.2 ? 'talvez' : 'sorte',
+  };
+}
+
+const chance = (p) => (p < 0.001 ? t('rt.luck.under') : `${(100 * p).toFixed(p < 0.1 ? 1 : 0).replace('.', ',')}%`);
+
+/** The evaluation of `luck` in words; `fmt` writes a difference in the cell's unit. */
+export function luckText(effect, se, n, fmt) {
+  const l = luck(effect, se, n);
+  if (!l) return t('rt.luck.none');
+  const parts = [
+    t(`rt.luck.head.${certainty(effect, se, n).level}`),
+    t('rt.luck.chance', { p: chance(l.p), k: Math.max(1, Math.round(1 / Math.max(l.p, 1e-4))).toLocaleString('pt-BR') }),
+    t(`rt.luck.v.${l.verdict}`),
+    t('rt.luck.range', { lo: fmt(l.low), hi: fmt(l.high) }),
+  ];
+  if (l.low < 0 && l.high > 0) parts.push(t('rt.luck.cross'));
+  if (l.toSign) parts.push(t('rt.luck.need2', { k: l.toSign, n }));
+  if (l.toStrong) parts.push(t('rt.luck.need3', { k: l.toStrong, n }));
+  if (n != null && n < 5) parts.push(t('rt.luck.few', { n }));
+  return parts.join(' ');
+}
+
 /** Good or bad by the measure's direction, past two standard errors; null within the noise. */
 export function tone(effect, se, up) {
   if (effect == null || !(se > 0) || Math.abs(effect) <= 2 * se) return null;
@@ -76,9 +120,8 @@ function where(dim, val) {
 function verdictLines(e, se, n, up, advice, [source, metric]) {
   const c = certainty(e, se, n);
   const v = tone(e, se, up);
-  const note = t('rt.seNote', { e: MEASURES[source][metric].effect(e), se: size(source, metric, se) });
   return [
-    { label: t('rt.howSure'), text: `${certaintyText(c)} ${note}` },
+    { label: t('rt.howSure'), text: luckText(e, se, n, MEASURES[source][metric].effect) },
     { label: t('rt.whatToDo'), text: v ? advice(v) : t(c.level === 'ruido' || c.level === 'sem_erro' ? 'rt.do.noise' : 'rt.do.weak') },
   ];
 }
@@ -100,6 +143,7 @@ export function explainItemHist({ item, metric, dim, val, cell }) {
   };
   return {
     title: `${item}${dim ? ` · ${t(`rt.dimShort.${dim}`)}: ${t(`ii.val.${dim}.${val}`)}` : ''}`,
+    items: [item], matches: cell.partidas ?? [],
     lines: [
       { label: t('rt.compared'), text: t('rt.ih.compared', vars) },
       { label: t('rt.result'), text: t(`rt.ih.${metric}`, vars) },
@@ -116,6 +160,7 @@ export function explainItemSim({ item, metric, dim, val, cell }) {
   const vars = { item, n: cell.n, where: where(dim, val), d: size('sim', metric, e), more: t(e > 0 ? 'rt.more' : 'rt.less') };
   return {
     title: `${item}${dim ? ` · ${t(`rt.dimShort.${dim}`)}: ${t(`ii.val.${dim}.${val}`)}` : ''} · ${t('rt.simTitle')}`,
+    items: [item],
     lines: [
       { label: t('rt.compared'), text: t('rt.is.compared', vars) },
       { label: t('rt.result'), text: t(`rt.is.${metric}`, vars) },
@@ -138,6 +183,7 @@ export function explainPair(r) {
   const kind = r.alvo === '*' ? 'vs' : r.atacante === '*' ? 'by' : 'pair';
   return {
     title: `${atk} → ${vic}`,
+    matches: r.partidas ?? [],
     lines: [
       { label: t('rt.result'), text: t('rt.pair.result', vars) },
       { label: t('rt.alsoRead'), text: t('rt.pair.also', vars) },
@@ -155,6 +201,7 @@ export function explainArchetype({ name, comp, c }) {
   };
   return {
     title: `${name}${comp ? ` · ${t(`rr.comp.${comp}`)}` : ''}`,
+    terms: [{ kind: 'arquetipo', name }],
     lines: [
       { label: t('rt.result'), text: t('rt.arch.result', vars) },
       ...verdictLines(e, se, c.n, false, (v) => t(`rt.arch.do.${v}`, vars), ['hist', 'passa']),
@@ -194,7 +241,11 @@ export function explainDuel({ mine, theirs, row, metric, who }) {
     lines.push({ label: t('rt.howSure'), text: t('rt.duel.noBase') });
   }
   lines.push({ label: t('rt.careful'), text: t('rt.duel.careful') });
-  return { title: `${row.meu} × ${row.deles}`, lines };
+  const terms = [];
+  for (const [kind, name] of [[mine, row.meu], [theirs, row.deles]]) {
+    if (kind === 'classe' || kind === 'arquetipo') terms.push({ kind, name });
+  }
+  return { title: `${row.meu} × ${row.deles}`, lines, terms, items: mine === 'item' ? [row.meu] : [], matches: row.partidas ?? [] };
 }
 
 /**
@@ -291,4 +342,40 @@ export function explainFinding(f) {
   if (f.source === 'hist') return explainItemHist({ item: f.item, metric: f.metric, dim: f.dim, val: f.val, cell: f.cell });
   if (f.source === 'rota') return explainDuel({ mine: f.mine, theirs: f.theirs, row: f.row, metric: f.metric, who: f.who });
   return explainPair(f.row);
+}
+
+/**
+ * A build of the builds section ({campeao, nucleo, bota, n, vitoria, rota, jogos}) in words: who played it and how they
+ * did, how much of the wins and of the lane trades may be luck (against 50%, the error of a coin over n matches for
+ * the wins), the matches to check and the items' sheets. `who` = "voce" for the user's own.
+ */
+export function explainBuild(row, who) {
+  const core = (row.nucleo ?? []).filter(Boolean);
+  const champ = row.campeao ?? t('rt.build.anyChamp');
+  const vars = {
+    champ, n: row.n, core: core.join(' → ') || '—', boots: row.bota || t('rt.build.noBoots'), win: pct(row.vitoria[0]),
+  };
+  const lines = [{ label: t('rt.result'), text: t(`rt.build.result.${who === 'voce' ? 'voce' : 'todos'}`, vars) }];
+  const lane = row.rota ?? {};
+  if (lane.troca || lane.abates || lane.ouro) {
+    lines.push({
+      label: t('rt.alsoRead'),
+      text: t('rt.build.lane', {
+        k: Math.max(lane.troca?.[2] ?? 0, lane.abates?.[2] ?? 0, lane.ouro?.[2] ?? 0),
+        troca: lane.troca ? pct(lane.troca[0]) : '—', abates: lane.abates ? sign(lane.abates[0]) : '—', ouro: lane.ouro ? sign(lane.ouro[0], 0) : '—',
+      }),
+    });
+  }
+  const pp = (e) => `${sign(100 * e)} pp`;
+  lines.push({ label: t('rt.build.winSure'), text: luckText(row.vitoria[0] - 0.5, 0.5 / Math.sqrt(row.n), row.n, pp) });
+  if (lane.troca && lane.troca[1] > 0) {
+    lines.push({ label: t('rt.build.tradeSure'), text: luckText(lane.troca[0] - 0.5, lane.troca[1], lane.troca[2], pp) });
+  }
+  lines.push({ label: t('rt.careful'), text: t('rt.build.careful') });
+  return {
+    title: t('rt.build.title', vars),
+    lines,
+    items: [...core, ...(row.bota ? [row.bota] : [])],
+    matches: [...new Set((row.jogos ?? []).map((g) => g.partida))],
+  };
 }

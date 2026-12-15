@@ -770,3 +770,50 @@ um guia) e separar a principal da smurf.
   - as conclusões pelo foco;
   - o mínimo de 3;
   - o espelho contado uma vez.
+
+### Depois: a sorte por extenso, as partidas, as classes, os itens por imagem e as builds (15/12/2026)
+
+O usuário pediu, sobre os relatórios por escrito:
+- que "Até 2 erros, a diferença pode ser só sorte" virasse uma avaliação feita para cada número;
+- o link das partidas por trás de cada leitura ("contra um Controlador"), para conferir inteiras;
+- o que é cada classe e cada build citada, com os campeões e as builds destas partidas que caem nela;
+- os itens pela imagem, com a ficha do item e o valor médio dele nas partidas, para estimar a eficiência das passivas;
+- as builds completas na aba (ao menos os 4 primeiros itens, os 2 primeiros e a bota em destaque), as runas e os feitiços.
+
+**A sorte, calculada** (`reportText.js › luck` / `luckText`, no "Quão certo" de toda explicação):
+- a chance de só a sorte dar um resultado tão longe do normal (bilateral, pela normal: "em 4,6% das vezes, cerca de 1 em
+  22") e o veredito por ela (abaixo de 1%: muito improvável; 5%: improvável, confirme; 20%: pode ser sorte; acima: não
+  dá para concluir);
+- o intervalo de 95% da diferença real, avisando quando ele passa pelo zero;
+- quantos casos a mais tornariam um indício (2 erros) ou forte (3), se a diferença se mantiver (o erro cai com √n);
+- o aviso de poucos casos (menos de 5).
+
+**As partidas e as palavras:**
+- cada explicação lista as suas partidas (data, o seu campeão, vitória ou derrota) e o clique abre a partida com
+  "← voltar" para os relatórios. As células do histórico dos itens passaram a guardar as partidas dos portadores (até 20,
+  as mais novas primeiro); `partidas_info` dá a linha de cada partida;
+- cada classe e build citada abre "O que é": a regra (a classe é a do catálogo do campeão; a build, o arquétipo pelo
+  ouro dos status, na ordem de `classificacao_7_3d.yml`), os campeões destas partidas nela e, para a build, os itens
+  e os núcleos mais comuns (`RealBuildReportModel.glossary`). Nos duelos de rota, o nome da classe ou build é um link
+  para isso.
+
+**Os itens por imagem e a ficha:**
+- nas conclusões, no impacto dos itens, nos duelos e nas explicações o item aparece pela imagem; o clique abre a ficha
+  sobre a explicação (a gaveta ganhou uma pilha com "← voltar");
+- a ficha (`GET /api/partidas-reais/relatorios/item?nome=&conta=&todas=`, `RealItemValueService.across`): a descrição da
+  loja e, em cada jogador destas partidas que terminou com o item, a mesma leitura da tela da partida, em média: o ouro
+  dos status no fim (com os status que as passivas dão) contra o preço. O que falta para o preço é o quanto a passiva
+  precisa valer; ao lado, o que os status fizeram (EST) e quem teve o item contra a mesma classe sem ele. Os portadores
+  vêm do último relatório da conta, guardados em memória.
+
+**As builds como foram jogadas** (`RealBuildReportModel`, puro; seed `relatorio_partidas.yml › builds`):
+- o núcleo são os dois primeiros itens fora a bota, na ordem dos espaços da tela final; a bota fica à parte. Por
+  campeão + núcleo + bota, ou só por núcleo + bota;
+- cada linha: os 3º e 4º itens mais comuns, a página de runas e os feitiços mais usados, as partidas, as vitórias e,
+  contra o rival de rota, trocas, abates e ouro;
+- as suas (mínimo 1) ou de todos (mínimo 2, até 200 linhas). O clique abre o que a linha diz (vitórias contra 50%, com o
+  erro de uma moeda em n partidas; trocas contra 50%) e a build completa de cada partida (itens na ordem, runas,
+  feitiços, o duelo de rota, o link). Os jogadores passaram a levar runas e feitiços (`Player.runes` / `spells`).
+
+**Testes:** `RealBuildReportModelTest` (núcleo, bota, ordem, runas e feitiços, o mínimo, o glossário);
+`reportText.test.mjs` (a sorte, as partidas e as palavras de cada explicação, a linha de build).

@@ -2360,3 +2360,24 @@ td.wi-down { background: rgba(224, 96, 96, .12); }
 .rt-findings { margin: 4px 0; padding-left: 4px; list-style: none; }
 .rt-findings li { margin: 4px 0; }
 .rt-findings .rt-finding { display: inline; text-align: left; color: inherit; white-space: normal; }
+
+/* Partidas › Relatórios: items by picture, match links, terms, builds */
+.rt-item { background: none; border: 0; padding: 0 2px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; vertical-align: middle; }
+.rt-item:hover .item-icon, .rt-item:focus-visible .item-icon { outline: 2px solid var(--accent, #c8aa6e); outline-offset: 1px; }
+.rt-item-count { color: var(--muted, #888); }
+.rt-icons { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 4px 0; }
+.rt-matches { margin-top: 10px; }
+.rt-matches ul { margin: 4px 0; padding-left: 18px; }
+.rt-term { margin: 8px 0; border-left: 3px solid var(--border, #444); padding-left: 8px; }
+.rt-term summary { cursor: pointer; font-weight: 600; }
+.rt-term h5 { margin: 8px 0 2px; }
+.rt-champs { display: flex; flex-wrap: wrap; gap: 4px 10px; }
+.rt-cores { list-style: none; padding: 0; margin: 2px 0; }
+.rt-cores li { display: flex; align-items: center; gap: 4px; margin: 2px 0; }
+.rt-findings li { display: flex; align-items: center; gap: 4px; }
+.rb-table td { vertical-align: middle; }
+.rb-runes, .rb-spells, .rb-champs { display: inline-flex; align-items: center; gap: 2px; }
+.rb-games ul { list-style: none; padding: 0; }
+.rb-games li { border-left: 3px solid var(--border, #444); padding: 4px 8px; margin: 6px 0; }
+.rb-games li.rb-win { border-left-color: #3fa86b; }
+.rb-games li.rb-loss { border-left-color: #c0504d; }

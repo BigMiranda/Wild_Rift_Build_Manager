@@ -111,6 +111,21 @@ public class RealMatchController {
         return reports.report(todas, conta);
     }
 
+    /**
+     * One item over the report's matches (its sheet in Partidas › Relatórios): each holder's stats gold, efficiency and
+     * damage estimates as the match screen reads them, and their means.
+     */
+    @GetMapping("/relatorios/item")
+    public Map<String, Object> reportItem(@org.springframework.web.bind.annotation.RequestParam String nome,
+                                          @org.springframework.web.bind.annotation.RequestParam(defaultValue = "false") boolean todas,
+                                          @org.springframework.web.bind.annotation.RequestParam(required = false) String conta) {
+        try {
+            return itemValues.across(nome, reports.holders(nome, todas, conta));
+        } catch (Exception e) {
+            throw bad(e);
+        }
+    }
+
     /** The items' impact by simulation: the job's state and what is done so far, read in the history's situations. */
     @GetMapping("/relatorios/itens-simulados")
     public Map<String, Object> itemSims(@org.springframework.web.bind.annotation.RequestParam(required = false) String conta) {

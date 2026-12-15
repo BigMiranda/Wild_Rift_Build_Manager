@@ -77,6 +77,9 @@ public class RealMatchReportService {
             Map<String, Object> lane = (Map<String, Object>) root.getOrDefault("rota", Map.of());
             settings.minDuel = (int) num(lane.get("minimo"), settings.minDuel);
             settings.duelLimit = (int) num(lane.get("limite"), settings.duelLimit);
+            Map<String, Object> builds = (Map<String, Object>) root.getOrDefault("builds", Map.of());
+            settings.minBuild = (int) num(builds.get("minimo"), settings.minBuild);
+            settings.buildLimit = (int) num(builds.get("limite"), settings.buildLimit);
             Map<String, Object> accounts = (Map<String, Object>) root.getOrDefault("contas", Map.of());
             accounts.forEach((k, v) -> {
                 Object focus = v instanceof Map ? ((Map<String, Object>) v).get("foco") : null;
@@ -126,6 +129,7 @@ public class RealMatchReportService {
     /** The report over one of the user's accounts ("principal" or another's name; null = every account). */
     public Map<String, Object> report(boolean all, String account) {
         List<RealMatchReportModel.Match> matches = matches(all, account);
+        keepHolders(all, account, matches);
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("partidas", matches.size());
         out.put("todas", all);
@@ -142,6 +146,7 @@ public class RealMatchReportService {
         s.put("minimo_impacto", settings.minImpact);
         s.put("minimo_situacao", settings.minImpactCell);
         s.put("minimo_rota", settings.minDuel);
+        s.put("minimo_build", settings.minBuild);
         s.put("foco", focus.getOrDefault(account == null || account.isBlank() ? "juntas" : account.trim(), focus.getOrDefault("juntas", List.of())));
         out.put("ajustes", s);
         Map<String, Integer> comps = new LinkedHashMap<>();
@@ -163,7 +168,59 @@ public class RealMatchReportService {
         out.put("resposta", RealMatchReportModel.response(matches, settings));
         out.put("impacto_itens", withIds(RealItemImpactModel.history(matches, settings, cuts())));
         out.put("rota", RealLaneReportModel.report(matches, settings.minDuel, settings.duelLimit));
+        out.put("builds", RealBuildReportModel.report(matches, settings.minBuild, settings.buildLimit));
+        out.put("partidas_info", info(matches));
         return out;
+    }
+
+    /** Each match of the report in a line for its links: date and time, queue, result, the user's champion. */
+    Map<String, Object> info(List<RealMatchReportModel.Match> matches) {
+        Map<String, Object> out = new LinkedHashMap<>();
+        for (RealMatchReportModel.Match m : matches) {
+            Map<String, Object> x = new LinkedHashMap<>();
+            List<Map<String, Object>> rows = jdbc.queryForList("SELECT data_hora, tipo, conta FROM partida_importada WHERE id = ?", m.id);
+            if (!rows.isEmpty()) {
+                x.put("data_hora", rows.get(0).get("data_hora"));
+                x.put("tipo", rows.get(0).get("tipo"));
+                x.put("conta", rows.get(0).get("conta"));
+            }
+            m.players.stream().filter(p -> p.me).findFirst().ifPresent(p -> {
+                x.put("campeao", p.champion);
+                x.put("venceu", p.won);
+            });
+            x.put("minutos", Double.isNaN(m.minutes) ? null : Math.round(m.minutes * 10) / 10.0);
+            out.put(String.valueOf(m.id), x);
+        }
+        return out;
+    }
+
+    /** Per report (all|account), each item's holders as [match id, player key]: the item sheet reads them. */
+    private final Map<String, Map<String, List<Object[]>>> holders = new java.util.concurrent.ConcurrentHashMap<>();
+
+    private static String holdersKey(boolean all, String account) {
+        return all + "|" + (account == null || account.isBlank() ? "" : account.trim());
+    }
+
+    private void keepHolders(boolean all, String account, List<RealMatchReportModel.Match> matches) {
+        Map<String, List<Object[]>> by = new LinkedHashMap<>();
+        for (RealMatchReportModel.Match m : matches) {
+            for (RealMatchReportModel.Player p : m.players) {
+                for (String it : new java.util.LinkedHashSet<>(p.items)) {
+                    by.computeIfAbsent(it, k -> new ArrayList<>()).add(new Object[]{m.id, p.key});
+                }
+            }
+        }
+        holders.put(holdersKey(all, account), by);
+    }
+
+    /** The holders of an item in a report's matches (the last report's, else read again). */
+    public List<Object[]> holders(String item, boolean all, String account) {
+        Map<String, List<Object[]>> by = holders.get(holdersKey(all, account));
+        if (by == null) {
+            keepHolders(all, account, matches(all, account));
+            by = holders.get(holdersKey(all, account));
+        }
+        return by.getOrDefault(item, List.of());
     }
 
     /** The matches with a result, read for the report (a match without its ten champions is left out). */
@@ -222,6 +279,14 @@ public class RealMatchReportService {
                 p.cls = c.cls;
                 p.items.addAll(c.itemNames);
                 p.gold = c.gold;
+                if (c.page != null) {
+                    p.runes.add(c.page.keystone);
+                    p.runes.addAll(c.page.primaryRunes);
+                    p.runes.add(c.page.secondaryRune);
+                    p.runeTree = c.page.primary;
+                    p.secondaryTree = c.page.secondary;
+                }
+                p.spells.addAll(c.spells);
             } else {
                 p.champion = row.get("campeao") == null ? null : String.valueOf(row.get("campeao")).trim();
                 if (p.champion == null || p.champion.isEmpty()) {
@@ -236,6 +301,15 @@ public class RealMatchReportService {
                 for (Object o : (List<Object>) gear.getOrDefault("itens", List.of())) {
                     if (o instanceof Map && ((Map<String, Object>) o).get("nome") != null) {
                         p.items.add(String.valueOf(((Map<String, Object>) o).get("nome")));
+                    }
+                }
+                for (Object o : (List<Object>) gear.getOrDefault("runas", List.of())) {
+                    Object name = o instanceof Map ? ((Map<String, Object>) o).get("nome") : null;
+                    p.runes.add(name == null ? null : String.valueOf(name));
+                }
+                for (Object o : (List<Object>) gear.getOrDefault("feiticos", List.of())) {
+                    if (o instanceof Map && ((Map<String, Object>) o).get("nome") != null) {
+                        p.spells.add(String.valueOf(((Map<String, Object>) o).get("nome")));
                     }
                 }
             }

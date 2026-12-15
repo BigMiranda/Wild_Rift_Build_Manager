@@ -53,6 +53,12 @@ public final class RealMatchReportModel {
         /** Its lane (estimated by the meta, as the match screen's) and its lane opponent's key (the user's form wins for the user). */
         public String lane;
         public String laneOpponent;
+        /** Its rune page as read: the keystone, the primary tree's runes, the secondary rune (nulls = not read). */
+        public List<String> runes = new ArrayList<>();
+        public String runeTree;
+        public String secondaryTree;
+        /** Its two summoner spells as read. */
+        public List<String> spells = new ArrayList<>();
     }
 
     public static class Match {
@@ -78,6 +84,9 @@ public final class RealMatchReportModel {
         /** Lane duels: the fewest duels for a matchup row, and the most rows per kind of matchup. */
         public int minDuel = 2;
         public int duelLimit = 300;
+        /** Builds: the fewest players for a build row of every player's, and the most rows per grouping. */
+        public int minBuild = 2;
+        public int buildLimit = 200;
     }
 
     public static final List<String> COMPS = List.of("fisica", "mista", "magica");

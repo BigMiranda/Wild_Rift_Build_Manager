@@ -1,10 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { api } from '../api.js';
 import { t } from '../i18n.js';
-import ItemIcon from './ItemIcon.jsx';
 import { useTask } from '../tasks.js';
 import { MEASURES, explainItemHist, explainItemSim, tone } from '../reportText.js';
-import { ExplainCell, useExplain } from './ReportExplain.jsx';
+import { ExplainCell, ItemChip, useExplain } from './ReportExplain.jsx';
 
 /** The situations, in the backend's order (RealItemImpactModel.DIMENSIONS). */
 const DIMS = [
@@ -99,7 +98,7 @@ function ImpactTable({ data, source, metric, cuts }) {
               const [best, worst] = extremes(m, spec);
               return (
                 <tr key={x.item}>
-                  <td className="l nowrap"><ItemIcon id={x.id} size={20} /> {x.item} <small className="muted">{t(`ii.kind.${x.tipo}`)}</small></td>
+                  <td className="l nowrap"><ItemChip name={x.item} size={30} /> <small>{x.item}</small> <small className="muted">{t(`ii.kind.${x.tipo}`)}</small></td>
                   <td>{m.geral.n}</td>
                   {cell(x.item, m.geral, 'g')}
                   {DIMS.flatMap(([d, vs]) => vs.map((v) => cell(x.item, m[d]?.[v], `${d}${v}`, d, v)))}

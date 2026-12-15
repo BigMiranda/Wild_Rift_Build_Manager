@@ -5,7 +5,8 @@ import { ChampionAvatar } from '../components/ChampionAvatar.jsx';
 import { openMatch } from './RealMatches.jsx';
 import ItemImpactReport from '../components/ItemImpactReport.jsx';
 import LaneDuels from '../components/LaneDuels.jsx';
-import { ExplainCell, useExplain } from '../components/ReportExplain.jsx';
+import BuildsReport from '../components/BuildsReport.jsx';
+import { ExplainCell, ItemChip, ReportContext, useExplain } from '../components/ReportExplain.jsx';
 import { explainArchetype, explainFinding, explainPair, findingText, findings } from '../reportText.js';
 
 const COMPS = ['fisica', 'mista', 'magica'];
@@ -97,8 +98,10 @@ function FindingList({ list }) {
     <ul className="rt-findings">
       {list.map((f, i) => {
         const { text, good } = findingText(f);
+        const item = f.source === 'hist' ? f.item : f.source === 'rota' && f.mine === 'item' ? f.row.meu : null;
         return (
           <li key={i}>
+            {item && <ItemChip name={item} size={26} />}
             <button type="button" className="link rt-finding" onClick={() => explain(explainFinding(f))}>
               <span className={`ii-cell ${good ? 'good' : 'bad'}`}>{good ? '▲' : '▼'}</span> {text}
             </button>
@@ -155,12 +158,14 @@ export default function RealMatchReports() {
     (r?.impacto_itens?.itens ?? []).forEach((x) => { out[x.item] = x.id; });
     return out;
   }, [r]);
+  const ctx = useMemo(() => ({ report: r, account, all }), [r, account, all]);
   const pairs = useMemo(() => {
     const f = filter.trim().toLowerCase();
     return (r?.pares ?? []).filter((x) => !f || x.atacante.toLowerCase().includes(f) || x.alvo.toLowerCase().includes(f));
   }, [r, filter]);
 
   return (
+    <ReportContext.Provider value={ctx}>
     <div className="main real-reports">
       <section className="panel">
         <h3>{t('rr.title')}</h3>
@@ -183,6 +188,7 @@ export default function RealMatchReports() {
       {r && (
         <>
           <Findings r={r} />
+          <BuildsReport data={r.builds} />
           <ItemImpactReport data={r.impacto_itens} account={account} focus={r.ajustes?.foco} />
           <LaneDuels data={r.rota} itemIds={itemIds} />
           <section className="panel">
@@ -245,5 +251,6 @@ export default function RealMatchReports() {
         </>
       )}
     </div>
+    </ReportContext.Provider>
   );
 }

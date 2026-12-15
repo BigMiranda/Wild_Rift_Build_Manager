@@ -201,15 +201,21 @@ public final class RealItemImpactModel {
         if (n < min) {
             return null;
         }
+        java.util.Set<Long> ids = new LinkedHashSet<>();
         for (Row r : holders) {
             if (r.raw.containsKey(metric) && o.containsKey(r.p.cls)) {
                 raw.add(r.raw.get(metric));
+                ids.add(r.m.id);
             }
         }
         Map<String, Object> c = new LinkedHashMap<>();
         c.put("n", n);
         c.put("efeito", RealMatchReportModel.round(new double[]{effect / n, Math.sqrt(var) / n}, 4));
         c.put("portadores", Math.round(RealMatchReportModel.meanSe(raw)[0] * 10000) / 10000.0);
+        // the holders' matches (the newest first), to check them whole
+        List<Long> list = new ArrayList<>(ids);
+        java.util.Collections.reverse(list);
+        c.put("partidas", list.size() > 20 ? new ArrayList<>(list.subList(0, 20)) : list);
         return c;
     }
 

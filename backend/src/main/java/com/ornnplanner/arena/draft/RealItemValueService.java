@@ -171,7 +171,83 @@ public class RealItemValueService {
         if (key == null || key.length() != 2) {
             throw new IllegalArgumentException("Jogador desconhecido: " + key);
         }
-        RealCalibrationService.Ready r = calibration.match(matchId);
+        return items(calibration.match(matchId), matchId, key);
+    }
+
+    /**
+     * One item over many players of many matches (Partidas › Relatórios, the item's sheet): for each holder ([match id,
+     * player key]) the same reading as the match screen's, and their means. The stats' gold against the price says how
+     * much of the item the passive must be worth; the damage estimates say what the stats did in those matches.
+     */
+    public Map<String, Object> across(String name, List<Object[]> holders) throws Exception {
+        Map<Long, RealCalibrationService.Ready> ready = new LinkedHashMap<>();
+        Map<String, List<Double>> means = new LinkedHashMap<>();
+        Map<String, List<Double>> est = new java.util.TreeMap<>();
+        List<Map<String, Object>> games = new ArrayList<>();
+        Object id = null;
+        Object cost = null;
+        for (Object[] h : holders) {
+            long match = ((Number) h[0]).longValue();
+            String key = String.valueOf(h[1]);
+            RealCalibrationService.Ready r = ready.get(match);
+            if (r == null) {
+                try {
+                    r = calibration.match(match);
+                } catch (RuntimeException e) {
+                    continue;
+                }
+                ready.put(match, r);
+            }
+            Map<String, Object> one;
+            try {
+                one = items(r, match, key);
+            } catch (RuntimeException e) {
+                continue;
+            }
+            @SuppressWarnings("unchecked")
+            List<Map<String, Object>> rows = (List<Map<String, Object>>) one.get("itens");
+            Map<String, Object> row = rows.stream().filter(x -> name.equals(x.get("nome"))).findFirst().orElse(null);
+            if (row == null) {
+                continue;
+            }
+            id = row.get("id");
+            cost = row.get("custo");
+            for (String k : List.of("ouro_status", "eficiencia_ouro", "dano_estimado", "dano_por_mil")) {
+                if (row.get(k) instanceof Number) {
+                    means.computeIfAbsent(k, x -> new ArrayList<>()).add(((Number) row.get(k)).doubleValue());
+                }
+            }
+            @SuppressWarnings("unchecked")
+            List<Estimate> es = (List<Estimate>) row.get("estimativas");
+            for (Estimate e : es) {
+                est.computeIfAbsent(e.kind, x -> new ArrayList<>()).add(e.value);
+            }
+            Map<String, Object> g = new LinkedHashMap<>();
+            g.put("partida", match);
+            g.put("jogador", key);
+            g.put("campeao", one.get("campeao"));
+            g.put("nivel", one.get("nivel"));
+            g.put("eficiencia_ouro", row.get("eficiencia_ouro"));
+            g.put("dano_estimado", row.get("dano_estimado"));
+            games.add(g);
+        }
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("item", name);
+        out.put("id", id);
+        out.put("custo", cost);
+        out.put("n", games.size());
+        means.forEach((k, v) -> out.put(k, RealMatchReportModel.round(RealMatchReportModel.meanSe(v), 1)));
+        Map<String, Object> e = new LinkedHashMap<>();
+        est.forEach((k, v) -> {
+            double[] ms = RealMatchReportModel.meanSe(v);
+            e.put(k, new double[]{Math.round(ms[0]), Math.round(ms[1]), v.size()});
+        });
+        out.put("estimativas", e);
+        out.put("jogos", games);
+        return out;
+    }
+
+    private Map<String, Object> items(RealCalibrationService.Ready r, long matchId, String key) throws Exception {
         RealCalibrationService.Player p = r.players.stream().filter(x -> x.key.equals(key)).findFirst().orElse(null);
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("partida", matchId);

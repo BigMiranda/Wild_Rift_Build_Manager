@@ -1,9 +1,8 @@
 import { useMemo, useState } from 'react';
 import { t } from '../i18n.js';
 import { ChampionAvatar } from './ChampionAvatar.jsx';
-import ItemIcon from './ItemIcon.jsx';
 import { MEASURES, explainDuel, tone } from '../reportText.js';
-import { ExplainCell, useExplain } from './ReportExplain.jsx';
+import { ExplainCell, ItemChip, TermLink, useExplain } from './ReportExplain.jsx';
 import { openMatch } from '../pages/RealMatches.jsx';
 
 const MINE = ['campeao', 'classe', 'arquetipo', 'item'];
@@ -12,8 +11,8 @@ const COLS = ['troca', 'abates', 'ouro', 'vitoria'];
 
 function Side({ kind, name, ids }) {
   if (kind === 'campeao') return <span className="nowrap"><ChampionAvatar name={name} size={18} /> {name}</span>;
-  if (kind === 'item') return <span className="nowrap"><ItemIcon id={ids?.[name]} size={18} /> {name}</span>;
-  return <span>{name}</span>;
+  if (kind === 'item') return <span className="nowrap"><ItemChip name={name} size={28} /> <small>{name}</small></span>;
+  return <TermLink kind={kind} name={name} />;
 }
 
 /**
