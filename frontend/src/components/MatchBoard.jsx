@@ -93,7 +93,7 @@ export function GameHeader({ m, title, subtitle, kills }) {
 }
 
 /** Placar: the game's scoreboard, two columns of five, each with K / D / A, gold, spells, keystone and the six items. */
-export function GameBoard({ m, cat, onItem, onPlayer }) {
+export function GameBoard({ m, cat, onItem, onPlayer, onFix }) {
   const { players, kills } = useBoard(m, cat);
   const opp = m.adversario_rota?.jogador;
   const row = (k) => {
@@ -108,8 +108,11 @@ export function GameBoard({ m, cat, onItem, onPlayer }) {
           <small>{k === m.meu ? t('calib.you') : k === opp ? t('rm.opponent') : m.rotas?.[k] ?? ''}</small>
         </div>
         <div className="gm-card-mid">
-          <div className="gm-kda" title={t('gm.kdaHelp')}>
-            <span>{kk ?? '?'}</span> / <span>{deaths ?? '?'}</span> / <span>{assists ?? '?'}</span>
+          <div className="gm-kda">
+            <button type="button" className={`gm-kda-fix${p.kda.fixed ? ' fixed' : ''}`} title={p.kda.fixed ? t('fix.kdaFixed') : t('gm.kdaHelp')}
+              onClick={() => onFix?.({ k, tipo: 'kda', lido: p.kda })}>
+              <span>{kk ?? '?'}</span> / <span>{deaths ?? '?'}</span> / <span>{assists ?? '?'}</span>
+            </button>
             <span className="gm-gold">{n0(p.gold)}</span>
           </div>
           <div className="gm-gear">
@@ -153,7 +156,7 @@ function Tip({ tip }) {
 }
 
 /** Dados: the game's statistics screen, one view at a time (its dropdown and its dots), five columns of bars per player. */
-export function GameStats({ m, cat }) {
+export function GameStats({ m, cat, onFix }) {
   const { players, kills } = useBoard(m, cat);
   const [view, setView] = useState('geral');
   const sim = useMemo(() => Object.fromEntries((m.calibracao?.luta?.jogadores ?? []).map((p) => [p.jogador, p.parcelas ?? {}])), [m]);
@@ -182,7 +185,9 @@ export function GameStats({ m, cat }) {
               const v = cell?.valor ?? cell?.pct;
               const tip = p.x?.dicas?.[view]?.[c];
               return (
-                <div key={c} className={`gm-stat-cell${tip ? ' has-tip' : ''}`} tabIndex={tip ? 0 : undefined}>
+                <div key={c} className={`gm-stat-cell${tip ? ' has-tip' : ''}${cell?.corrigido ? ' fixed' : ''}`} tabIndex={tip ? 0 : undefined}>
+                  <button type="button" className="gm-cell-fix link" title={cell?.corrigido ? t('fix.cellFixed') : t('fix.cellHelp')}
+                    onClick={() => onFix?.({ k, tipo: 'celula', visao: view, coluna: c, lido: { valor: cell?.valor ?? null, pct: cell?.pct ?? null } })}>✎</button>
                   <span className="gm-stat-value">
                     {cell?.valor != null ? dec(cell.valor) : ''}{cell?.pct != null ? <small className={cell.valor != null ? '' : 'alone'}> {dec(cell.pct)}%</small> : ''}
                     {cell == null ? '—' : ''}
@@ -234,7 +239,32 @@ export function GameStats({ m, cat }) {
   );
 }
 
-/** What the app estimates one item did in the match, as one short line (the game's own line is not read). */
+/**
+ * The game's own numbers of one item or rune (the Item / Rune tabs, tools/leitor/estatisticas.py), each with what it
+ * is when the catalog says (estatisticas_partida.yml); "?" for a number the reader could not read.
+ */
+export function countedText(nums, labels) {
+  if (!nums?.length) return t('fix.noCounts');
+  return nums.map((v, i) => {
+    const l = labels?.[i];
+    const val = v == null ? '?' : l?.unidade === 'segundos' ? `${Math.floor(v / 60)}:${String(Math.round(v % 60)).padStart(2, '0')}`
+      : `${Number(v).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}${l?.unidade === '%' ? '%' : ''}`;
+    return l?.rotulo ? `${l.rotulo}: ${val}` : val;
+  }).join(' · ');
+}
+
+/** The catalog of what each number of the Item / Rune tabs is ({itens: {name: [{rotulo, tipo, unidade}]}, runas}). */
+let labelsPromise = null;
+export function useCountedLabels() {
+  const [labels, setLabels] = useState(null);
+  useEffect(() => {
+    labelsPromise ??= api.get('/api/partidas-reais/estatisticas/rotulos').catch(() => ({}));
+    labelsPromise.then(setLabels);
+  }, []);
+  return labels;
+}
+
+/** What the app estimates one item did in the match, as one short line (beside the game's own numbers). */
 function estimateLine(row) {
   const est = row?.estimativas ?? [];
   if (!est.length) return null;
@@ -261,11 +291,30 @@ export function useItemValues(matchId, k) {
 }
 
 /** ITEM: the game's item screen: the ten players on the sides, the chosen one's items in the middle with what they did. */
-export function GameItems({ m, cat, onItem }) {
+export function GameItems({ m, cat, onItem, onFix }) {
   const { players, kills } = useBoard(m, cat);
   const [k, setK] = useState(m.meu ?? 'a1');
   const { data, error } = useItemValues(m.partida?.id, k);
+  const labels = useCountedLabels();
   const p = players[k];
+  const counted = p?.x?.estatisticas ?? {};
+  // the game's own numbers of a row (Item / Rune tab) by its name, with the row index the reader gave it
+  const gameRow = (tab, name) => {
+    const rows = counted[tab] ?? [];
+    const i = rows.findIndex((r) => r.nome === name);
+    return i < 0 ? null : { ...rows[i], linha: i };
+  };
+  const counts = (tab, name) => {
+    const r = gameRow(tab, name);
+    if (!r) return null;
+    return (
+      <span className={`gm-game-counts${r.corrigido ? ' fixed' : ''}`} title={t('fix.countsHelp')}>
+        {countedText(r.numeros, labels?.[tab]?.[name])}
+        <button type="button" className="link" onClick={(e) => { e.stopPropagation(); onFix?.({ k, tipo: 'numeros', aba: tab, linha: r.linha, nome: name, lido: r.numeros }); }}
+          title={t('fix.numbersHelp')}>✎</button>
+      </span>
+    );
+  };
   const side = (keys) => keys.map((x) => players[x] && (
     <button key={x} type="button" className={`gm-item-player ${x[0] === 'a' ? 'ally' : 'enemy'}${x === k ? ' on' : ''}`} onClick={() => setK(x)}>
       <Portrait p={players[x]} size={40} />
@@ -299,11 +348,23 @@ export function GameItems({ m, cat, onItem }) {
                 </span>
                 <span className="gm-item-passive">{passive?.name ?? ''}</span>
                 <span className="gm-item-did" title={t('gm.didHelp')}>
-                  {row ? estimateLine(row) ?? t('gm.noEstimate') : error ? '' : data ? t('gm.noEstimate') : '…'}
+                  {counts('itens', name)}
+                  <small className="muted">{t('gm.estShort')} {row ? estimateLine(row) ?? t('gm.noEstimate') : error ? '' : data ? t('gm.noEstimate') : '…'}</small>
                 </span>
               </button>
             );
           })}
+          {(counted.runas ?? []).length > 0 && (
+            <div className="gm-rune-counts">
+              <h5>{t('fix.runesCounted')}</h5>
+              {counted.runas.map((r, i) => (
+                <div key={i} className="gm-rune-count">
+                  <span>{r.nome ?? `#${i + 1}`}</span>
+                  {counts('runas', r.nome)}
+                </div>
+              ))}
+            </div>
+          )}
           {data?.fora && <p className="muted small">{t('gm.valuesOut', { why: data.fora })}</p>}
           {error && <p className="muted small">{error}</p>}
         </div>

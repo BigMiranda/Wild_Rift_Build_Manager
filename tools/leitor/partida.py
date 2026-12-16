@@ -13,7 +13,8 @@
   - each player's loadout (part 3), by the icons against the seed's: the items of the side columns of the Item tab
     (`30-item-*`, every player's end items in one screen), the keystone and four runes of the Rune tab's side columns
     (`20-runa-*`) and the two summoner spells of the scoreboard. A stack count drawn over an item (552, 700) only
-    raises its distance a little; an empty slot is far from every item.
+    raises its distance a little; an empty slot is far from every item. The numbers the same two tabs show in their
+    middle panel (what each item and rune did) are estatisticas.py's, kept beside the loadout.
 
   python tools/leitor/partida.py lote <pasta> [<pasta> ...]     # one JSON line per folder: result, user, suggestions
   python tools/leitor/partida.py ensinar <pasta> '{"a1": "Ornn", ...}'   # the confirmed champions become references
@@ -34,6 +35,21 @@ from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import dicas  # noqa: E402
+import estatisticas  # noqa: E402
+
+STATS_MODELS = estatisticas.load_models()
+STATS_IMPRINT = estatisticas.imprint()
+
+
+def counted(folder, gear):
+    """The Item and Rune tabs' numbers of a folder: the kept ones when read with the same imprint and the same loadout
+    (the names come from it), else read now."""
+    path = os.path.join(folder, 'dados.json')
+    if os.path.exists(path):
+        d = json.load(open(path, encoding='utf-8'))
+        if d.get('estatisticas_leitor') == STATS_IMPRINT and d.get('equipamento') == gear and 'estatisticas' in d:
+            return d['estatisticas']
+    return estatisticas.read_folder(folder, gear, STATS_MODELS)
 
 ROOT = os.path.dirname(os.path.dirname(HERE))
 LIBRARY = os.path.join(ROOT, 'capturas', 'retratos')
@@ -319,13 +335,17 @@ def loadout(folder, libs):
     return out
 
 
-def write_loadout(folder, gear):
-    """Keeps the loadout in the folder's dados.json (`equipamento`), where the app reads each player's numbers."""
+def write_loadout(folder, gear, stats=None):
+    """Keeps the loadout in the folder's dados.json (`equipamento`), where the app reads each player's numbers, and
+    what the Item and Rune tabs counted for each of them (`estatisticas`, estatisticas.py)."""
     path = os.path.join(folder, 'dados.json')
     if not os.path.exists(path):
         return
     d = json.load(open(path, encoding='utf-8'))
     d['equipamento'] = gear
+    if stats is not None:
+        d['estatisticas'] = stats
+        d['estatisticas_leitor'] = STATS_IMPRINT
     json.dump(d, open(path, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 
 
@@ -345,7 +365,12 @@ def folder_summary(folder, refs, icon_lib, libs=None):
         out['sugestoes'][key] = suggest(img, refs, icon_lib)
     if libs is not None:
         out['equipamento'] = loadout(folder, libs)
-        write_loadout(folder, out['equipamento'])
+        try:
+            stats = counted(folder, out['equipamento'])
+        except Exception as e:  # the numbers never stop the import
+            stats = None
+            out['aviso'] = 'os números das abas Item e Runa não foram lidos: %s' % e
+        write_loadout(folder, out['equipamento'], stats)
     return out
 
 

@@ -115,6 +115,12 @@ public class RealMatchController {
      * One item over the report's matches (its sheet in Partidas › Relatórios): each holder's stats gold, efficiency and
      * damage estimates as the match screen reads them, and their means.
      */
+    /** What each number of the game's Item and Rune tabs is (seed estatisticas_partida.yml). */
+    @GetMapping("/estatisticas/rotulos")
+    public Map<String, Map<String, List<com.ornnplanner.arena.draft.CountedStats.Label>>> countedLabels() {
+        return com.ornnplanner.arena.draft.CountedStats.load().all();
+    }
+
     @GetMapping("/relatorios/item")
     public Map<String, Object> reportItem(@org.springframework.web.bind.annotation.RequestParam String nome,
                                           @org.springframework.web.bind.annotation.RequestParam(defaultValue = "false") boolean todas,

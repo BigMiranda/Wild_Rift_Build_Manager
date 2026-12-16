@@ -113,6 +113,8 @@ export function groupCases(cases) {
  * team's kills. Null where the numbers are missing.
  */
 export function kdaOf(x, teamKills) {
+  // the user's correction (a report with the right K / D / A, backend ReadingReports) wins over the derived numbers
+  if (x?.kda) return { kills: x.kda.abates ?? null, deaths: x.kda.mortes ?? null, assists: x.kda.assistencias ?? null, fixed: true };
   const v = (view, col) => {
     const c = x?.[view]?.[col];
     return c?.valor != null ? Number(c.valor) : null;
@@ -125,4 +127,40 @@ export function kdaOf(x, teamKills) {
   const kp = x?.geral?.['Participação em confrontos de equipe']?.pct ?? x?.equipe?.['Participação em confrontos de equipe']?.pct;
   const assists = kp != null && kills != null && teamKills > 0 ? Math.max(0, Math.round((Number(kp) * teamKills) / 100 - kills)) : null;
   return { kills, deaths, assists };
+}
+
+// more deaths than this in one match is a misreading (the most seen in the collected matches is 16)
+export const MAX_DEATHS = 25;
+
+/**
+ * The numbers of one match worth a look, from the screen's players ({k: {x, kda}}, MatchBoard's useBoard): a K / D / A
+ * that cannot be (deaths missing or past MAX_DEATHS) and a Dados cell left empty (no value, or no percentage in a column
+ * of percentages only) while at least five players' cells of the same column have it (Jhin's damage, 15/12/2026). What
+ * the user corrected is left alone.
+ */
+export function numberCases(players) {
+  const out = [];
+  const keys = KEYS.filter((k) => players?.[k]);
+  for (const k of keys) {
+    const p = players[k];
+    if (!p.kda?.fixed && (p.kda?.deaths == null || p.kda.deaths > MAX_DEATHS)) {
+      out.push({ k, tipo: 'kda', reason: p.kda?.deaths == null ? 'falta' : 'impossivel', lido: p.kda });
+    }
+  }
+  const views = new Set(keys.flatMap((k) => Object.keys(players[k].x ?? {})));
+  for (const view of views) {
+    if (['dicas', 'equipamento', 'estatisticas', 'kda'].includes(view)) continue;
+    const cols = new Set(keys.flatMap((k) => Object.keys(players[k].x?.[view] ?? {})));
+    for (const col of cols) {
+      const cells = keys.filter((k) => players[k].x?.[view]).map((k) => [k, players[k].x[view][col]]);
+      // a column of values: a cell without one; a column the game shows as percentages only: a cell without one
+      const field = cells.filter(([, c]) => c?.valor != null).length >= 5 ? 'valor'
+        : cells.filter(([, c]) => c?.pct != null).length >= 5 ? 'pct' : null;
+      if (!field) continue;
+      for (const [k, c] of cells) {
+        if (c?.[field] == null && !c?.corrigido) out.push({ k, tipo: 'celula', visao: view, coluna: col, reason: 'vazia', lido: { valor: c?.valor ?? null, pct: c?.pct ?? null } });
+      }
+    }
+  }
+  return out;
 }

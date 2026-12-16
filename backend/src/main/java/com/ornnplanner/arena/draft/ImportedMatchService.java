@@ -263,6 +263,7 @@ public class ImportedMatchService {
         jdbc.update("UPDATE partida_importada SET conta = ? WHERE id = ?", account == null || "principal".equals(account) ? null : String.valueOf(account), id);
         jdbc.update("DELETE FROM partida_importada_jogador WHERE partida_id = ?", id);
         Map<String, Object> views = (Map<String, Object>) d.getOrDefault("dados", Map.of());
+        List<Map<String, Object>> reports = reports(id);
         for (String side : List.of("a", "i")) {
             for (int n = 1; n <= 5; n++) {
                 String key = side + n;
@@ -290,9 +291,15 @@ public class ImportedMatchService {
                 if (gear != null) {
                     measures.put("equipamento", gear);
                 }
+                // what the Item and Rune tabs counted for each item and rune (tools/leitor/estatisticas.py)
+                Object counted = d.get("estatisticas") instanceof Map ? ((Map<String, Object>) d.get("estatisticas")).get(key) : null;
+                if (counted != null) {
+                    measures.put("estatisticas", counted);
+                }
                 String champ = s.campeoes.get(key);
                 jdbc.update("INSERT INTO partida_importada_jogador (partida_id, lado, n, campeao, medidas, confirmado) VALUES (?, ?, ?, ?, ?, ?)", id, side, n,
-                        champ == null || champ.isBlank() ? null : champ.trim(), JSON.writeValueAsString(measures), confirmed.contains(key) ? 1 : null);
+                        champ == null || champ.isBlank() ? null : champ.trim(), JSON.writeValueAsString(ReadingReports.apply(measures, key, reports)),
+                        confirmed.contains(key) ? 1 : null);
             }
         }
         if (s.confirmar) {
@@ -575,6 +582,7 @@ public class ImportedMatchService {
      * momentos:      [{quem: "a1", tipo: habilidade|item|runa|feitico, nome, alvos: ["i2"], impediu, fase: rota|objetivo|luta, nota}]
      * builds:        {i3: {caso: vendeu_tudo|trocou|alternava, itens: [...], entrava, no_lugar_de, nota}}
      * correcoes:     {a2: {itens: [...6 names], runas: [keystone, 4 runes], feiticos: [2]}}   (what the reader misread)
+     * denuncias:     [{jogador, tipo: kda|celula|numeros, ..., lido, certo, nota, em, prints}]  (ReadingReports)
      * </pre>
      */
     @SuppressWarnings("unchecked")
@@ -606,7 +614,112 @@ public class ImportedMatchService {
         }
         jdbc.update("INSERT INTO partida_anotacao (partida_id, dados, updated_at) VALUES (?, ?, ?) "
                 + "ON CONFLICT(partida_id) DO UPDATE SET dados = excluded.dados, updated_at = excluded.updated_at", id, JSON.writeValueAsString(form), Instant.now().toString());
+        if (parts.containsKey("denuncias")) {
+            applyReports(id);
+            writeReportIndex();
+        }
         return annotation(id);
+    }
+
+    // ------------------------------------------------------------------ the reader's misreadings, reported by the user
+
+    /** The match's reports (the form's `denuncias`), oldest first. */
+    @SuppressWarnings("unchecked")
+    List<Map<String, Object>> reports(long id) {
+        Map<String, Object> form = annotation(id);
+        Object list = form == null ? null : form.get("denuncias");
+        List<Map<String, Object>> out = new ArrayList<>();
+        if (list instanceof List) {
+            for (Object o : (List<Object>) list) {
+                if (o instanceof Map) {
+                    out.add((Map<String, Object>) o);
+                }
+            }
+        }
+        return out;
+    }
+
+    /** The players' numbers again with the match's reports applied (the read values kept beside the right ones). */
+    @SuppressWarnings("unchecked")
+    void applyReports(long id) throws IOException {
+        List<Map<String, Object>> reports = reports(id);
+        for (Map<String, Object> p : jdbc.queryForList("SELECT lado, n, medidas FROM partida_importada_jogador WHERE partida_id = ?", id)) {
+            String key = p.get("lado") + String.valueOf(p.get("n"));
+            Map<String, Object> measures = p.get("medidas") == null ? new LinkedHashMap<>()
+                    : JSON.readValue(String.valueOf(p.get("medidas")), new TypeReference<Map<String, Object>>() { });
+            jdbc.update("UPDATE partida_importada_jogador SET medidas = ? WHERE partida_id = ? AND lado = ? AND n = ?",
+                    JSON.writeValueAsString(ReadingReports.apply(measures, key, reports)), id, p.get("lado"), p.get("n"));
+        }
+    }
+
+    /** Where the reported screenshots are kept: apart from the collected folders, which lose theirs after 60 days. */
+    Path reportsDir() {
+        return root.resolve("capturas").resolve("casos-leitor").resolve("denuncias");
+    }
+
+    /**
+     * Reports one misreading: the report goes to the match's form and the screenshots that show its place are copied
+     * to capturas/casos-leitor/denuncias/&lt;folder&gt;/ (kept after the collector deletes the match's). With a right
+     * value it is applied at once. Returns the form.
+     */
+    @SuppressWarnings("unchecked")
+    public Map<String, Object> report(long id, Map<String, Object> body) throws IOException {
+        String why = ReadingReports.invalid(body);
+        if (why != null) {
+            throw new IllegalArgumentException(why);
+        }
+        String folderKey = jdbc.queryForObject("SELECT pasta FROM partida_importada WHERE id = ?", String.class, id);
+        Map<String, Object> r = new LinkedHashMap<>();
+        for (String k : List.of("jogador", "tipo", "visao", "coluna", "aba", "linha", "nome", "lido", "certo", "nota")) {
+            if (body.get(k) != null && !"".equals(body.get(k))) {
+                r.put(k, body.get(k));
+            }
+        }
+        r.put("em", Instant.now().toString());
+        List<String> copied = new ArrayList<>();
+        Path from = root.resolve(folderKey).normalize();
+        if (from.startsWith(root.resolve("capturas")) && Files.isDirectory(from)) {
+            List<String> files = new ArrayList<>();
+            try (var st = Files.list(from)) {
+                st.filter(Files::isRegularFile).forEach(f -> files.add(f.getFileName().toString()));
+            }
+            java.util.Collections.sort(files);
+            Path to = reportsDir().resolve(from.getFileName().toString());
+            for (String f : ReadingReports.screensFor(r, files)) {
+                Files.createDirectories(to);
+                if (!Files.exists(to.resolve(f))) {
+                    Files.copy(from.resolve(f), to.resolve(f));
+                }
+                copied.add(f);
+            }
+            if (Files.exists(from.resolve("dados.json")) && !copied.isEmpty()) {
+                Files.copy(from.resolve("dados.json"), to.resolve("dados.json"), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            }
+        }
+        r.put("prints", copied);
+        List<Map<String, Object>> list = reports(id);
+        list.add(r);
+        return saveAnnotation(id, Map.of("denuncias", list));
+    }
+
+    /**
+     * capturas/casos-leitor/denuncias/denuncias.json: every report of every match, with its folder, for the reader's next
+     * round (a gabarito of what it got wrong; the prints beside it).
+     */
+    void writeReportIndex() throws IOException {
+        List<Map<String, Object>> all = new ArrayList<>();
+        for (Map<String, Object> row : jdbc.queryForList("SELECT a.partida_id, p.pasta FROM partida_anotacao a JOIN partida_importada p ON p.id = a.partida_id ORDER BY a.partida_id")) {
+            long id = ((Number) row.get("partida_id")).longValue();
+            for (Map<String, Object> r : reports(id)) {
+                Map<String, Object> x = new LinkedHashMap<>();
+                x.put("partida", id);
+                x.put("pasta", String.valueOf(row.get("pasta")).replaceAll(".*/", ""));
+                x.putAll(r);
+                all.add(x);
+            }
+        }
+        Files.createDirectories(reportsDir());
+        Files.writeString(reportsDir().resolve("denuncias.json"), JSON.writerWithDefaultPrettyPrinter().writeValueAsString(all), StandardCharsets.UTF_8);
     }
 
     /** The followed match an imported one is the same as (null unlinks it). */
@@ -889,7 +1002,10 @@ public class ImportedMatchService {
         if (rows.isEmpty()) {
             return;
         }
-        j.log.add("relendo " + rows.size() + " partidas já importadas: o equipamento e as sugestões...");
+        // the Dados screens read by an older reader first (ler_print.py VERSION), then the loadout and the Item and Rune
+        // tabs' numbers (partida.py lote: only folders whose numbers were read by older models)
+        run(List.of(python, "-u", root.resolve("tools/leitor/ler_print.py").toString(), "ler-tudo"), j);
+        j.log.add("relendo " + rows.size() + " partidas já importadas: o equipamento, os números das abas Item e Runa e as sugestões...");
         List<String> cmd = new ArrayList<>(List.of(python, "-u", root.resolve("tools/leitor/partida.py").toString(), "lote"));
         for (Map<String, Object> r : rows) {
             cmd.add(String.valueOf(r.get("pasta")));

@@ -90,7 +90,9 @@ execução ela é coletada de novo, numa pasta nova.
 Uma pasta por partida em `capturas/coletadas/<AAAA-MM-DD_HHMMSS>/` (a hora da coleta) com um `manifesto.json` que diz
 o que cada arquivo mostra. As prints são **backup temporário**: ficam em WebP (qualidade 90, lê igual ao PNG e ocupa
 um décimo) e são apagadas depois de `retencao_dias` (60 por padrão, na configuração), ficando o manifesto. O que fica
-de verdade são os dados que o leitor da Rodada 23 tira delas (`dados.json` e o banco local).
+de verdade são os dados que o leitor da Rodada 23 tira delas (`dados.json` e o banco local). A limpeza não toca em
+`capturas/casos-leitor/`: lá ficam as prints dos gabaritos dos leitores e as das leituras que você denunciou na tela da
+partida (`casos-leitor/denuncias/<pasta>/`, com o índice `denuncias.json`), para ensinar o leitor depois.
 
 | arquivo | tela |
 |---|---|

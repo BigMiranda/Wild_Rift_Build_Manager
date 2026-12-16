@@ -352,6 +352,13 @@ Backend: Spring Boot 2.7 (web + jdbc), Java 11, package `com.ornnplanner`. **No 
   (`GET .../relatorios/item`, `RealItemValueService.across`; the drawer has a stack with "← voltar"), and the builds as
   played (`RealBuildReportModel`, `components/BuildsReport.jsx`: core = first two non-boots items, boots, 3rd/4th, runes,
   spells, with each match's whole build).
+  The game's own numbers of the Item and Rune tabs ("Causou 2.719 de Dano Físico"): `tools/leitor/estatisticas.py` (own
+  glyph models `glifos-estatisticas.json`, an item named by its own panel icon; `python -m unittest
+  tools/leitor/test_estatisticas.py`), kept in `medidas.estatisticas`, labelled by seed `estatisticas_partida.yml`
+  (`CountedStats`), shown on the match's Itens tab and the item sheet ("o que o jogo contou"). Misreadings are corrected
+  and reported from the match screen (`ReadingReports`, `components/ReadingFix.jsx`, the form's `denuncias`, applied
+  over the read numbers with the read value kept); their screenshots are copied to `capturas/casos-leitor/denuncias/`
+  (kept past the 60-day retention) for the reader's next round.
 - `arena/impact/` — Impacto do patch (Admin › Patches › Impacto, `api/PatchImpactController` `/api/impacto-patch`, seed
   `impacto_patch_7_3h.yml`, table `impacto_patch`, local only): `PatchSeeds` (a patch's file of each versioned seed, else
   the newest older one), `SeedDiff` (changed leaves by champion / item / rune / spell / system, `fonte*` and `marcador`

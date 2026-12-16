@@ -11,7 +11,9 @@ import { MatchPaths } from '../components/PathEditor.jsx';
 import OpenIn from '../components/OpenIn.jsx';
 import ProposalsPanel from '../components/ProposalsPanel.jsx';
 import WhatIfPanel from '../components/WhatIfPanel.jsx';
-import { GameBoard, GameItems, GameStats, ItemDetail } from '../components/MatchBoard.jsx';
+import { GameBoard, GameItems, GameStats, ItemDetail, useBoard } from '../components/MatchBoard.jsx';
+import ReadingFix from '../components/ReadingFix.jsx';
+import { numberCases } from '../readingCheck.js';
 
 /** The views of the Dados screen, in the game's order (the medidas' keys that are not a view are left out). */
 const DAMAGE_TYPES = ['fisico', 'magico', 'verdadeiro'];
@@ -261,6 +263,25 @@ function Analyses({ m }) {
  * Rodada 29, part 1: a real match on its own screen (`#/partidas/12`): the header (result, type, date, patch, length,
  * kills, reading state, the followed match) and the tabs. "Abrir em outra janela" opens the same address alone.
  */
+/** The numbers of the match that look misread (an impossible K / D / A, an empty Dados cell), a click from their fix. */
+function NumberCases({ m, cat, onFix }) {
+  const { players } = useBoard(m, cat);
+  const cases = numberCases(players);
+  const reported = (m.anotacao?.denuncias ?? []).length;
+  if (!cases.length && !reported) return null;
+  return (
+    <div className="gm-number-cases">
+      {cases.length > 0 && <strong>{t('fix.cases', { n: cases.length })}</strong>}
+      {cases.map((c, i) => (
+        <button key={i} type="button" className="link" onClick={() => onFix(c)}>
+          {players[c.k]?.champ ?? c.k}: {c.tipo === 'kda' ? t(`fix.case.kda.${c.reason}`) : t('fix.case.celula', { col: c.coluna, view: t(`rm.view.${c.visao}`) })}
+        </button>
+      ))}
+      {reported > 0 && <small className="muted">{t('fix.reported', { n: reported })}</small>}
+    </div>
+  );
+}
+
 export default function RealMatch({ id: routeId }) {
   const id = routeId ?? lastMatch();
   const [m, setM] = useState(null);
@@ -272,6 +293,8 @@ export default function RealMatch({ id: routeId }) {
   const [whatIfSeed, setWhatIfSeed] = useState(null);
   // the item whose detail is open: {k, name}
   const [item, setItem] = useState(null);
+  // the misreading being corrected / reported (ReadingFix): {k, tipo, ...}
+  const [fix, setFix] = useState(null);
   useEffect(() => {
     if (!id) return;
     try {
@@ -322,9 +345,10 @@ export default function RealMatch({ id: routeId }) {
         {TABS.map((k) => <button key={k} type="button" className={tab === k ? 'active' : ''} onClick={() => setTab(k)}>{t(`rm.tab.${k}`)}</button>)}
       </nav>
       <section className="panel">
-        {tab === 'placar' && <GameBoard m={m} cat={cat} onItem={(k, name) => setItem({ k, name })} onPlayer={() => setTab('itens')} />}
-        {tab === 'dados' && <GameStats m={m} cat={cat} />}
-        {tab === 'itens' && <GameItems m={m} cat={cat} onItem={(k, name) => setItem({ k, name })} />}
+        {['placar', 'dados', 'itens'].includes(tab) && <NumberCases m={m} cat={cat} onFix={setFix} />}
+        {tab === 'placar' && <GameBoard m={m} cat={cat} onItem={(k, name) => setItem({ k, name })} onPlayer={() => setTab('itens')} onFix={setFix} />}
+        {tab === 'dados' && <GameStats m={m} cat={cat} onFix={setFix} />}
+        {tab === 'itens' && <GameItems m={m} cat={cat} onItem={(k, name) => setItem({ k, name })} onFix={setFix} />}
         {tab === 'graficos' && <Charts m={m} />}
         {tab === 'dano' && <Damage m={m} />}
         {tab === 'equipamento' && <><RealMatchEditor id={id} embedded onSaved={reload} /><MatchPaths m={m} cat={cat} onSaved={reload} /></>}
@@ -334,6 +358,7 @@ export default function RealMatch({ id: routeId }) {
         {tab === 'simular' && <WhatIfPanel m={m} cat={cat} seed={whatIfSeed} onUsePath={reload} />}
       </section>
       {item && <ItemDetail m={m} k={item.k} name={item.name} cat={cat} onClose={() => setItem(null)} />}
+      {fix && <ReadingFix m={m} spot={fix} champ={champs[fix.k]} onClose={() => setFix(null)} onSaved={() => { setFix(null); reload(); }} />}
     </div>
   );
 }

@@ -254,4 +254,44 @@ class ImportedMatchServiceTest {
         assertEquals("confirmado", g.get("fonte"));
         assertEquals("Seraphine", ((List<Map<String, Object>>) (List<?>) g.get("opcoes")).get(0).get("campeao"));
     }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void aReportedCellIsCorrectedItsPrintKeptAndItSurvivesASecondSave() throws Exception {
+        Path folder = root.resolve("capturas/coletadas/2026-12-15_135116");
+        Files.createDirectories(folder);
+        Files.writeString(folder.resolve("manifesto.json"), "{\"coletado_em\": \"2026-12-15T13:51:16\", \"arquivos\": []}", StandardCharsets.UTF_8);
+        Files.writeString(folder.resolve("dados.json"), "{\"dados\": {\"dano_causado\": {\"a4\": [{\"coluna\": \"Dano causado\", \"valor\": null, \"pct\": 13}]}},"
+                + " \"graficos\": {}, \"estatisticas\": {\"a4\": {\"itens\": [{\"nome\": \"Coração de Aço\", \"numeros\": [1]}]}}}", StandardCharsets.UTF_8);
+        Files.write(folder.resolve("10-dados-2-dano_causado.webp"), new byte[] {1, 2, 3});
+        Files.write(folder.resolve("30-item-a4.webp"), new byte[] {4});
+        ImportedMatchService.Save s = new ImportedMatchService.Save();
+        s.pasta = "capturas/coletadas/2026-12-15_135116";
+        s.confirmar = false;
+        long id = matches.save(s);
+        Map<String, Object> body = new java.util.LinkedHashMap<>(Map.of("jogador", "a4", "tipo", "celula", "visao", "dano_causado", "coluna", "Dano causado",
+                "certo", Map.of("valor", 26923, "pct", 13), "nota", "a barra estava vazia"));
+        matches.report(id, body);
+        java.util.function.Supplier<Map<String, Object>> a4 = () -> {
+            try {
+                Map<String, Object> p = ((List<Map<String, Object>>) matches.match(id).get("jogadores")).stream()
+                        .filter(x -> "a".equals(x.get("lado")) && ((Number) x.get("n")).intValue() == 4).findFirst().orElseThrow();
+                return new com.fasterxml.jackson.databind.ObjectMapper().readValue(String.valueOf(p.get("medidas")), Map.class);
+            } catch (Exception e) {
+                throw new IllegalStateException(e);
+            }
+        };
+        Map<String, Object> cell = (Map<String, Object>) ((Map<String, Object>) a4.get().get("dano_causado")).get("Dano causado");
+        assertEquals(26923, cell.get("valor"));
+        assertEquals(List.of(1), ((List<Map<String, Object>>) ((Map<String, Object>) a4.get().get("estatisticas")).get("itens")).get(0).get("numeros"));
+        Path kept = root.resolve("capturas/casos-leitor/denuncias/2026-12-15_135116");
+        assertTrue(Files.exists(kept.resolve("10-dados-2-dano_causado.webp")));
+        assertTrue(!Files.exists(kept.resolve("30-item-a4.webp")));
+        String index = Files.readString(root.resolve("capturas/casos-leitor/denuncias/denuncias.json"), StandardCharsets.UTF_8);
+        assertTrue(index.contains("2026-12-15_135116") && index.contains("a barra estava vazia"));
+        matches.save(s);   // a reread keeps the correction
+        assertEquals(26923, ((Map<String, Object>) ((Map<String, Object>) a4.get().get("dano_causado")).get("Dano causado")).get("valor"));
+        matches.saveAnnotation(id, java.util.Collections.singletonMap("denuncias", List.of()));
+        assertEquals(null, ((Map<String, Object>) ((Map<String, Object>) a4.get().get("dano_causado")).get("Dano causado")).get("valor"));
+    }
 }

@@ -23,7 +23,8 @@ import java.util.Map;
  * real match, its stats at the end of the match (the planner's snapshot with the items read, the player's level by its
  * share of the match's XP), their gold value, and an estimate of what it did in that match from the real numbers the
  * reader took (the damage taken and dealt to champions by type, from the Dados tooltips). Every estimate is EST and
- * says its formula: the game's own ITEM screen line ("Causou 1.020 de Dano Físico") is not read.
+ * says its formula. The game's own ITEM screen line ("Causou 1.020 de Dano Físico") is read apart
+ * (tools/leitor/estatisticas.py, kept in the player's `medidas.estatisticas`) and shown beside it, never mixed in.
  */
 @Service
 @Profile("!" + PublicMode.PROFILE)
@@ -184,6 +185,8 @@ public class RealItemValueService {
         Map<String, List<Double>> means = new LinkedHashMap<>();
         Map<String, List<Double>> est = new java.util.TreeMap<>();
         List<Map<String, Object>> games = new ArrayList<>();
+        List<Object[]> counted = new ArrayList<>();
+        List<Double> estimatedSame = new ArrayList<>();
         Object id = null;
         Object cost = null;
         for (Object[] h : holders) {
@@ -229,6 +232,14 @@ public class RealItemValueService {
             g.put("nivel", one.get("nivel"));
             g.put("eficiencia_ouro", row.get("eficiencia_ouro"));
             g.put("dano_estimado", row.get("dano_estimado"));
+            List<Object> nums = countedOf(match, key, name);
+            if (nums != null) {
+                g.put("contou", nums);
+                counted.add(new Object[] {nums, r.minute});
+                if (row.get("dano_estimado") instanceof Number) {
+                    estimatedSame.add(((Number) row.get("dano_estimado")).doubleValue());
+                }
+            }
             games.add(g);
         }
         Map<String, Object> out = new LinkedHashMap<>();
@@ -243,8 +254,36 @@ public class RealItemValueService {
             e.put(k, new double[]{Math.round(ms[0]), Math.round(ms[1]), v.size()});
         });
         out.put("estimativas", e);
+        // the game's own numbers (the Item tab, tools/leitor/estatisticas.py) beside the estimates, on the matches that have them
+        out.put("contou", CountedStats.means(CountedStats.load().of("itens", name), counted, cost instanceof Number ? ((Number) cost).intValue() : null));
+        out.put("contou_rotulos", CountedStats.load().of("itens", name));
+        if (!estimatedSame.isEmpty()) {
+            out.put("estimado_mesmas", RealMatchReportModel.round(RealMatchReportModel.meanSe(estimatedSame), 1));
+        }
         out.put("jogos", games);
         return out;
+    }
+
+    /** The numbers the game's Item tab showed for one item of one player (the reader's, with the user's corrections). */
+    @SuppressWarnings("unchecked")
+    List<Object> countedOf(long matchId, String key, String name) throws Exception {
+        List<String> rows = jdbc.queryForList("SELECT medidas FROM partida_importada_jogador WHERE partida_id = ? AND lado = ? AND n = ?",
+                String.class, matchId, key.substring(0, 1), Integer.parseInt(key.substring(1)));
+        if (rows.isEmpty() || rows.get(0) == null) {
+            return null;
+        }
+        Map<String, Object> m = JSON.readValue(rows.get(0), new TypeReference<Map<String, Object>>() { });
+        Object st = m.get("estatisticas");
+        Object items = st instanceof Map ? ((Map<String, Object>) st).get("itens") : null;
+        if (!(items instanceof List)) {
+            return null;
+        }
+        for (Object o : (List<Object>) items) {
+            if (o instanceof Map && name.equals(((Map<String, Object>) o).get("nome")) && ((Map<String, Object>) o).get("numeros") instanceof List) {
+                return (List<Object>) ((Map<String, Object>) o).get("numeros");
+            }
+        }
+        return null;
     }
 
     private Map<String, Object> items(RealCalibrationService.Ready r, long matchId, String key) throws Exception {

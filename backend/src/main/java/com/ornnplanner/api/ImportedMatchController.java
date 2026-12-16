@@ -198,6 +198,16 @@ public class ImportedMatchController {
         }
     }
 
+    /** A misreading reported by the user (a K / D / A, a Dados cell, an item's or rune's numbers), with its prints kept. */
+    @PostMapping("/{id}/denuncia")
+    public Map<String, Object> report(@PathVariable long id, @RequestBody Map<String, Object> body) {
+        try {
+            return matches.report(id, body);
+        } catch (Exception e) {
+            throw bad(e);
+        }
+    }
+
     /** Rodada 24 (review): the unconfirmed players in groups of the same portrait, across every match. */
     @GetMapping("/retratos/grupos")
     public Map<String, Object> portraitGroups() {

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { groupCases, kdaOf, matchCases } from '../src/readingCheck.js';
+import { groupCases, kdaOf, matchCases, numberCases } from '../src/readingCheck.js';
 
 const player = (k, campeao, extra = {}) => ({ lado: k[0], n: Number(k[1]), campeao, confirmado: 0, medidas: '{}', ...extra });
 const ten = (over = {}) => ['a1', 'a2', 'a3', 'a4', 'a5', 'i1', 'i2', 'i3', 'i4', 'i5'].map((k, i) => over[k] ?? player(k, `C${i}`));
@@ -46,4 +46,27 @@ test('K / D / A come from the Dados numbers (a real scoreboard: 1 / 5 / 3)', () 
     geral: { 'Participação em confrontos de equipe': { pct: 18 } },
   };
   assert.deepEqual(kdaOf(x, 22), { kills: 1, deaths: 5, assists: 3 });
+});
+
+test('a corrected K / D / A wins over the derived one', () => {
+  const x = { kda: { abates: 16, mortes: 5, assistencias: 12, corrigido: true }, dano_causado: { 'Abates de Campeões': { valor: 1 } } };
+  assert.deepEqual(kdaOf(x, 30), { kills: 16, deaths: 5, assists: 12, fixed: true });
+});
+
+test('an impossible K / D / A and an empty cell among filled ones are number cases', () => {
+  const cell = (valor, pct) => ({ valor, pct });
+  const players = {};
+  ['a1', 'a2', 'a3', 'a4', 'a5', 'i1'].forEach((k, i) => {
+    players[k] = { x: { dano_causado: { 'Dano causado': cell(1000 * (i + 1), 10), 'Participação': cell(null, 50) } }, kda: { kills: 1, deaths: 2, assists: 3 } };
+  });
+  players.a4.x.dano_causado['Dano causado'] = cell(null, 13);
+  players.a2.kda = { kills: 16, deaths: 5999, assists: 12 };
+  players.a3.kda = { kills: 16, deaths: 5, assists: 12, fixed: true };
+  players.i1.x.dano_causado['Participação'] = cell(null, null);   // empty in a column of percentages
+  const cases = numberCases(players);
+  assert.deepEqual(cases.map((c) => [c.k, c.tipo, c.coluna ?? '', c.reason]),
+    [['a2', 'kda', '', 'impossivel'], ['a4', 'celula', 'Dano causado', 'vazia'], ['i1', 'celula', 'Participação', 'vazia']]);
+  assert.equal(cases[1].coluna, 'Dano causado');
+  players.a4.x.dano_causado['Dano causado'] = { valor: 26923, pct: 13, corrigido: true };
+  assert.equal(numberCases(players).length, 2);
 });

@@ -2381,3 +2381,28 @@ td.wi-down { background: rgba(224, 96, 96, .12); }
 .rb-games li { border-left: 3px solid var(--border, #444); padding: 4px 8px; margin: 6px 0; }
 .rb-games li.rb-win { border-left-color: #3fa86b; }
 .rb-games li.rb-loss { border-left-color: #c0504d; }
+
+/* the reading's corrections and reports (ReadingFix.jsx) and the game's own numbers of the Item / Rune tabs */
+.gm-kda-fix { background: none; border: 0; color: inherit; font: inherit; padding: 0; cursor: pointer; }
+.gm-kda-fix:hover { text-decoration: underline dotted; }
+.gm-kda-fix.fixed, .gm-stat-cell.fixed .gm-stat-value, .gm-game-counts.fixed { color: var(--good, #4caf7a); }
+.gm-stat-cell { position: relative; }
+.gm-cell-fix { position: absolute; right: 2px; top: 0; font-size: 11px; opacity: 0; padding: 0 2px; }
+.gm-stat-cell:hover .gm-cell-fix, .gm-cell-fix:focus, .gm-stat-cell.fixed .gm-cell-fix { opacity: .8; }
+.gm-game-counts { display: block; font-weight: 600; }
+.gm-game-counts .link { margin-left: 6px; font-size: 11px; }
+.gm-rune-counts { margin-top: 10px; border-top: 1px solid var(--border, #334); padding-top: 6px; }
+.gm-rune-counts h5 { margin: 0 0 4px; }
+.gm-rune-count { display: grid; grid-template-columns: 180px 1fr; gap: 8px; font-size: 13px; padding: 2px 0; }
+.gm-number-cases { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; margin-bottom: 8px; font-size: 13px; }
+.reading-fix .fix-fields { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+.reading-fix .fix-field { display: flex; flex-direction: column; font-size: 12px; gap: 2px; }
+.reading-fix .fix-field input { width: 110px; }
+.reading-fix .fix-field.wide { width: 100%; }
+.reading-fix .fix-field.wide input { width: 100%; }
+.reading-fix .fix-prints { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.reading-fix .fix-prints img { width: 100%; border-radius: 6px; border: 1px solid var(--border, #334); }
+.reading-fix .fix-earlier { padding-left: 18px; }
+.rt-counted { border-collapse: collapse; margin: 4px 0; }
+.rt-counted th, .rt-counted td { padding: 2px 8px; text-align: right; }
+.rt-counted td:first-child { text-align: left; }

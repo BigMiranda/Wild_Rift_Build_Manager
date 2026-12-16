@@ -817,3 +817,67 @@ O usuário pediu, sobre os relatórios por escrito:
 
 **Testes:** `RealBuildReportModelTest` (núcleo, bota, ordem, runas e feitiços, o mínimo, o glossário);
 `reportText.test.mjs` (a sorte, as partidas e as palavras de cada explicação, a linha de build).
+
+## Depois: os números das abas Item e Runa, e as denúncias da leitura (15/12/2026)
+
+Pedido: o jogo conta, na aba Item e na aba Runa do fim da partida, o que cada item e runa fez ("Causou 2.719 de Dano
+Físico.", "Dano causado: 2.470"). Esses números nunca eram lidos, só os ícones das colunas dos lados. Eles vão para a
+ficha do item como "o que o jogo contou", ao lado das estimativas. E, da partida #106: o dano do Jhin sumia em Dados, o
+KDA "16 / 5999 / 12" não tinha como ser corrigido, e as leituras erradas deviam poder ser denunciadas antes de as prints
+serem apagadas.
+
+**O leitor de Dados** (`ler_print.py`, versão 4): um "%" quebrado em até 7 pedaços (antes 5) volta a ser um só, sem
+passar da largura de um "%" (o "10%" não perde mais o 0); "9.51 1" passa de novo pelos separadores e é 9.511 (o
+5999 de mortes vinha de 9,511). Em 140 pastas, 726 de 46.200 células mudaram, e as conferidas foram todas para o
+certo. `ler-tudo` relê as pastas lidas por versões antigas. O "Reler" da importação agora roda o `ler-tudo` antes.
+
+**O leitor novo** (`tools/leitor/estatisticas.py`): o painel do meio das duas abas, só os números, na ordem de leitura.
+- glifos por componentes conexos, com acento e os dois pontos juntados ao glifo; linhas pela linha de base (as frases à
+  direita quebram e uma passa por cima da outra); a altura da maiúscula por linha;
+- modelos próprios da fonte (`glifos-estatisticas.json`, com "x" para uma letra colada ao número), treinados em duas
+  passagens a partir de `casos/gabarito-estatisticas.json` (20 telas). O teste (`gabarito-estatisticas-teste.json`)
+  acerta 33 de 33 e o treino 134 de 136; as prints dos gabaritos ficam em `capturas/casos-leitor/estatisticas/`;
+- formatos do jogo: "2.719", "10%", "0,8", "8/8" (dois números), "06:24" (384 segundos);
+- um número que outra linha cobre fica sem leitura (`None`), nunca chutado; uma linha de pontinhos bem menor que o
+  texto da linha é ignorada; o "O" maiúsculo de "O Escudo absorveu" (0,93 da maiúscula de largura, um zero 0,65-0,79)
+  não é zero, e um "ponto" alto é letra (o "s" de "33s", o "l" de "Bloqueou"): sem leitura caiu de 199 para 149 (versão 3);
+- o nome de cada item vem do **próprio ícone** do painel (os 70% de cima: o preço fica embaixo). Pela posição da
+  coluna lateral, um item que ela não teve certeza sumia e os nomes de baixo subiam uma linha. O ícone do painel
+  concordou com a coluna lateral em 1.317 de 1.317 linhas. As runas seguem a coluna lateral (sempre cinco lugares);
+- em todas as pastas: 19.830 números, 0,75% sem leitura; ~7 s por pasta. `partida.py lote` grava `estatisticas` no
+  `dados.json` com a impressão do leitor (versão + modelos) e não relê o que tem a mesma impressão; o `ler_print.py` não
+  apaga mais o que o `partida.py` acrescentou. `ImportedMatchService.save` guarda em `medidas.estatisticas` de cada
+  jogador. `python -m unittest tools/leitor/test_estatisticas.py`.
+
+**O catálogo** (`seed/estatisticas_partida.yml`, `CountedStats`, `GET /api/partidas-reais/estatisticas/rotulos`): por
+item e runa, o que é o n-ésimo número (a frase curta, o tipo: dano, cura, escudo, mitigado, anticura, ouro, status,
+vezes, tempo, recarga, outro; e a unidade: quantia, "%" ou segundos). Transcrito das prints, uma de cada item e runa:
+52 runas e 126 itens, conferidos contra a leitura de todas as pastas (nenhum item lido com mais números que o
+catálogo); `CountedStatsTest` exige que cada nome seja um ícone do seed, o que o leitor dá.
+Quando uma frase cobre o número de baixo, os números lidos são os de cima: a ficha lê a lista como o começo da do
+catálogo e descarta a leitura com números a mais (de outra linha).
+
+**Na tela da partida:** a aba Itens mostra em cada item o que o jogo contou (com o rótulo do catálogo), a estimativa do
+app ao lado, e as runas com os números delas. **Na ficha do item** (relatórios): "O que o jogo contou", a média por
+partida, por minuto e por 1000 de ouro do item, com o erro padrão e quantas partidas, a estimativa do app nas mesmas
+partidas e os números de cada portador.
+
+**Corrigir e denunciar** (`ReadingReports`, `components/ReadingFix.jsx`, `POST /api/partidas-importadas/{id}/denuncia`):
+- o clique no K / D / A do placar, no ✎ de uma célula de Dados ou nos números de um item ou runa abre a janela com o
+  que foi lido, os campos do valor certo, uma nota e a print do jogo daquele lugar;
+- "Corrigir e denunciar" aplica na hora o valor certo sobre o lido (o lido fica ao lado como `lido`, a célula marcada
+  `corrigido`); vale em toda tela e relatório, também depois de reler a partida. "Só denunciar" marca o lugar sem
+  valor. "desfazer" tira a denúncia e o número lido volta;
+- as prints daquele lugar (o placar e Dados para o KDA, a visão da célula com as dicas dela, a aba do item ou runa) e o
+  `dados.json` são copiados para `capturas/casos-leitor/denuncias/<pasta>/`, que a limpeza dos 60 dias não apaga, e
+  `capturas/casos-leitor/denuncias/denuncias.json` lista todas (pasta, jogador, lugar, lido, certo, nota): o gabarito
+  da próxima rodada do leitor;
+- as denúncias ficam na anotação da partida (`denuncias`, nunca exportada: `partida_anotacao` já está fora);
+- `kdaOf` usa o K / D / A corrigido; `numberCases` aponta, no alto do placar, de Dados e de Itens, os números que
+  parecem mal lidos: mortes não lidas ou acima de 25, e uma célula vazia (sem valor, ou sem % numa coluna só de %)
+  enquanto pelo menos cinco da coluna têm. Na partida #106: as mortes do Ornn (5999, eram 5: 57.066 de dano sofrido
+  / 9.511 por morte = 6 = mortes + 1) e doze células vazias, o dano do Jhin entre elas.
+
+**Testes:** `ReadingReportsTest` (aplicar, reaplicar, desfazer; as prints de cada lugar), `CountedStatsTest` (o
+catálogo, as médias), `ImportedMatchServiceTest` (a denúncia de uma célula, a print guardada, o índice, a correção
+depois de reler), `readingCheck.test.mjs` (o KDA corrigido, os casos), `test_estatisticas.py`.

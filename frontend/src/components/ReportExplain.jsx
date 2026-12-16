@@ -6,6 +6,7 @@ import { navigateFrom } from '../router.js';
 import { describeStats } from '../shopModel.js';
 import { MEASURES, certainty, explainItemHist } from '../reportText.js';
 import { ChampionAvatar } from './ChampionAvatar.jsx';
+import { countedText } from './MatchBoard.jsx';
 import { useDrawer } from './Drawer.jsx';
 import ItemIcon from './ItemIcon.jsx';
 import { loadCatalogs, when } from './RealMatchEditor.jsx';
@@ -199,6 +200,14 @@ const sheetCache = new Map();
  * against its price (what the passive must be worth for the item to pay), what the stats did (EST), the holders
  * against the same class without it (the history) and who held it, each with its match.
  */
+/** A mean ± its standard error, as the game would write it ("%" kept, seconds as minutes:seconds). */
+function countedMean(ms, unit) {
+  if (!ms) return '—';
+  const f = (v) => (unit === 'segundos' ? `${Math.floor(v / 60)}:${String(Math.round(v % 60)).padStart(2, '0')}`
+    : `${Number(v).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}${unit === '%' ? '%' : ''}`);
+  return `${f(ms[0])} ± ${f(ms[1])}`;
+}
+
 export function ItemSheet({ name }) {
   const cat = useCatalogs();
   const { report, account, all } = useReport();
@@ -251,6 +260,25 @@ export function ItemSheet({ name }) {
               <p>{gold < cost ? t('rt.item.passiveNeed', { gap: n0(cost - gold) }) : t('rt.item.passiveFree')}</p>
             </>
           )}
+          <h5 title={t('ic.countedHelp')}>{t('ic.counted')}</h5>
+          {(data.contou ?? []).length ? (
+            <>
+              <table className="small rt-counted">
+                <thead><tr><th /><th>{t('ic.perMatch')}</th><th>{t('ic.perMin')}</th><th>{t('ic.perGold')}</th></tr></thead>
+                <tbody>
+                  {data.contou.map((c) => (
+                    <tr key={c.i}>
+                      <td>{c.rotulo ?? `#${c.i + 1}`} <small className="muted">({t('ic.counts', { n: c.n })})</small></td>
+                      <td>{countedMean(c.media, c.unidade)}</td>
+                      <td>{c.por_minuto ? countedMean(c.por_minuto) : '—'}</td>
+                      <td>{c.por_mil_ouro ? countedMean(c.por_mil_ouro) : '—'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              {data.estimado_mesmas && <p className="muted small">{t('ic.countedVsEst', { v: `${n0(data.estimado_mesmas[0])} ± ${n0(data.estimado_mesmas[1])}` })}</p>}
+            </>
+          ) : <p className="muted small">{t('ic.noCounted')}</p>}
           {Object.keys(data.estimativas ?? {}).length > 0 && (
             <>
               <h5>{t('rt.item.est')}</h5>
@@ -287,6 +315,7 @@ export function ItemSheet({ name }) {
             {data.jogos.slice(0, 12).map((g) => (
               <li key={`${g.partida}|${g.jogador}`}>
                 <ChampionAvatar name={g.campeao} size={18} /> {t('rt.item.holderLine', { champ: g.campeao, eff: g.eficiencia_ouro ?? '—', dmg: n0(g.dano_estimado) })}
+                {g.contou && <small className="muted"> · {t('ic.counted').toLowerCase()}: {countedText(g.contou, data.contou_rotulos)}</small>}
               </li>
             ))}
           </ul>

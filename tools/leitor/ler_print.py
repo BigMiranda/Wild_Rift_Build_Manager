@@ -34,7 +34,7 @@ CHART_GLYPHS = os.path.join(HERE, 'glifos-grafico.json')
 # The three labels above the zero line (2756 x 1268): the top one is 3 steps, the next 2, the last 1.
 AXIS_LABELS = ((400, 3), (486, 2), (572, 1))
 AXIS_X = (262, 378)
-VERSION = 3   # 2: the tooltips (dicas.py); 3: the broken "%" and the gold "1"; ler-tudo reads again older readings
+VERSION = 4   # 2: the tooltips (dicas.py); 3: the broken "%" and the gold "1"; 4: the "%" in up to 7 pieces, "9.51 1"; ler-tudo reads again older readings
 SIZE = (8, 14)
 
 
@@ -161,16 +161,20 @@ class Reader:
         return ' '.join(out), float(min(confs))
 
     def broken_percent(self, mask, word, top, h):
-        """How many glyphs at the end of a word are one "%" broken by the threshold into 3 or 4 pieces up to 2 px apart,
+        """How many glyphs at the end of a word are one "%" broken by the threshold into 3 to 7 pieces up to 4 px apart,
         one of them a ring shorter than the line (read as ",77" + "1" or "9.k,": 20% -> 20,771, 03/12/2026), and the
-        "%"'s confidence; (0, 0) if none."""
+        "%"'s confidence; (0, 0) if none. The pieces together are at most as wide as a "%" (1.3 x the line): the most
+        pieces that fit, so a "%" in 5 pieces is not cut at 4 (13% -> 13,1,3) nor a "%" in 3 swallows the digit
+        before it (10% -> 1%, both 15/12/2026)."""
         if '%' not in self.chars:
             return 0, 0.0
-        for n in (4, 3):
+        for n in (7, 6, 5, 4, 3):
             if len(word) <= n:
                 continue
             tail = word[-n:]
-            if any(b[0] - a[1] > 2 for a, b in zip(tail, tail[1:])) or all(b[3] - b[2] >= 0.6 * h for b in tail):
+            if tail[-1][1] - tail[0][0] > 1.3 * h:
+                continue
+            if any(b[0] - a[1] > 4 for a, b in zip(tail, tail[1:])) or all(b[3] - b[2] >= 0.6 * h for b in tail):
                 continue
             box = (tail[0][0], tail[-1][1], min(b[2] for b in tail), max(b[3] for b in tail))
             c, conf = self.char(features(mask, box, top, h))
@@ -242,8 +246,9 @@ def read_view(reader, img, sc, view):
                 parts = text.split(' ')
                 if len(parts) == 2 and not any(q.endswith('%') for q in parts):
                     # a cell holds a number and its share, or one number: two words without a share are one number
-                    # whose narrow "1" left a wide gap ("1 1" was 11, 02/12/2026)
-                    parts = [parts[0] + parts[1]]
+                    # whose narrow "1" left a wide gap ("1 1" was 11, 02/12/2026); the separator is decided again on
+                    # the whole number ("9.51 1" was 9,511, 15/12/2026)
+                    parts = [separators(parts[0] + parts[1])]
                     text = parts[0]
                 elif len(parts) > 2 and parts[-1].endswith('%') and all(q == '1' for q in parts[1:-1]):
                     # the same wide gap after a "1" inside the share ("1 1%" was 11%, 03/12/2026)
@@ -351,7 +356,14 @@ def read_folder(folder, reader=None):
     low = [(v, k, c['coluna']) for v, rows in out['dados'].items() for k, cells in rows.items() for c in cells if c['confianca'] < 0.2 and c['texto']]
     if low:
         out['avisos'].append('%d células com confiança baixa' % len(low))
-    json.dump(out, open(os.path.join(folder, 'dados.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    # what partida.py added from the other screens (the loadout, the Item and Rune tabs' numbers) stays
+    path = os.path.join(folder, 'dados.json')
+    if os.path.exists(path):
+        old = json.load(open(path, encoding='utf-8'))
+        for key in ('equipamento', 'estatisticas', 'estatisticas_leitor'):
+            if key in old:
+                out[key] = old[key]
+    json.dump(out, open(path, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     return out
 
 
