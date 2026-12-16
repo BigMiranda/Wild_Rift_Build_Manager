@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Bar, BarChart, CartesianGrid, LabelList, Legend, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { api } from '../api.js';
 import { t } from '../i18n.js';
 import { navigate } from '../router.js';
@@ -23,10 +23,10 @@ const PRE_TIP = 'Dano pré-mitigação sofrido';
 /**
  * The potential damage of each player: what it aimed at the enemy champions before their armor, resistances and
  * reductions, read from each victim's "Dano pré-mitigação sofrido" tooltip (who hit it, by type), next to what got
- * through (its "Dano causado" tooltip). Victims whose tooltip was not read count as nothing.
+ * through (its "Dano causado" tooltip), both by type. Victims whose tooltip was not read count as nothing.
  */
 export function potentialDamage(players) {
-  const out = Object.fromEntries(players.map((p) => [p.jogador, { fisico: 0, magico: 0, verdadeiro: 0, total: 0, to: {}, real: 0 }]));
+  const out = Object.fromEntries(players.map((p) => [p.jogador, { fisico: 0, magico: 0, verdadeiro: 0, total: 0, to: {}, real: 0, dealt: { fisico: 0, magico: 0, verdadeiro: 0 } }]));
   let read = 0;
   for (const v of players) {
     const lines = v.medidas?.dicas?.dano_sofrido?.[PRE_TIP]?.linhas ?? [];
@@ -40,12 +40,39 @@ export function potentialDamage(players) {
     }
   }
   for (const p of players) {
-    for (const l of p.medidas?.dicas?.geral?.['Dano causado']?.linhas ?? []) out[p.jogador].real += Number(l.valor ?? 0);
+    for (const l of p.medidas?.dicas?.geral?.['Dano causado']?.linhas ?? []) {
+      const a = out[p.jogador];
+      a.real += Number(l.valor ?? 0);
+      // a line without its split (bar not measured) counts as its whole value of no type: kept apart below
+      if (l.dano) for (const k of DAMAGE_TYPES) a.dealt[k] += Number(l.dano[k] ?? 0);
+    }
   }
   return { by: out, read };
 }
 
-/** Dano potencial: the stacked bars of the damage before mitigation by type, beside the damage that got through. */
+/** Under each bar of a pair, which one it is (the bars' colors are the damage types, so the name tells them apart). */
+const pairLabel = (long, brief) => function PairLabel({ x, y, width, height }) {
+  if (x == null || width == null) return null;
+  return (
+    <text x={x + width / 2} y={y + (height ?? 0) + 12} textAnchor="middle" fontSize={10} fill="var(--muted, #9aa)">
+      {width >= 46 ? long : brief}
+    </text>
+  );
+};
+
+/** The champion's name under its pair of bars, below the bars' own names. */
+function ChampionTick({ x, y, payload }) {
+  return (
+    <text x={x} y={y + 18} textAnchor="end" fontSize={11} fill="var(--muted, #9aa)" transform={`rotate(-30, ${x}, ${y + 18})`}>
+      {payload.value}
+    </text>
+  );
+}
+
+/**
+ * Dano potencial: each player's pair of stacked bars, before mitigation and after (what got through), both split by
+ * damage type in the same colors; the name under each bar says which one it is.
+ */
 function PotentialChart({ m, players }) {
   const { by, read } = potentialDamage(players);
   if (!read) return <p className="muted small">{t('rm.noPotential')}</p>;
@@ -57,6 +84,9 @@ function PotentialChart({ m, players }) {
       fisico: x.fisico,
       magico: x.magico,
       verdadeiro: x.verdadeiro,
+      ...Object.fromEntries(DAMAGE_TYPES.map((k) => [`c_${k}`, x.dealt[k]])),
+      // what got through but was read with no split by type
+      c_sem: Math.max(0, x.real - DAMAGE_TYPES.reduce((s, k) => s + x.dealt[k], 0)),
       real: x.real,
       passou: x.total > 0 && x.real > 0 ? x.real / x.total : null,
     };
@@ -71,6 +101,7 @@ function PotentialChart({ m, players }) {
         <div>{t('rm.potential.total')}: {num(total)}</div>
         {DAMAGE_TYPES.map((k) => <div key={k}>· {t(`real.sb.dmg.${k}`)}: {num(d[k])}</div>)}
         <div>{t('rm.potential.real')}: {num(d.real)}</div>
+        {DAMAGE_TYPES.map((k) => <div key={k}>· {t(`real.sb.dmg.${k}`)}: {num(d[`c_${k}`])}</div>)}
         <div>{t('rm.potential.through')}: {d.passou == null ? '—' : `${Math.round(100 * d.passou)}%`}</div>
       </div>
     );
@@ -79,14 +110,24 @@ function PotentialChart({ m, players }) {
     <>
       <p className="muted small">{t('rm.potentialHelp', { n: read, total: players.length })}</p>
       <ResponsiveContainer width="100%" height={280}>
-        <BarChart data={data} margin={{ top: 8, right: 16, bottom: 30, left: 8 }}>
+        <BarChart data={data} margin={{ top: 8, right: 16, bottom: 44, left: 8 }}>
           <CartesianGrid stroke="var(--grid)" vertical={false} />
-          <XAxis dataKey="name" tick={{ fontSize: 11 }} interval={0} angle={-30} textAnchor="end" />
+          <XAxis dataKey="name" tick={ChampionTick} interval={0} height={56} />
           <YAxis tick={{ fontSize: 11 }} tickFormatter={short} />
           <Tooltip content={tip} cursor={{ fill: "rgba(255, 255, 255, 0.06)" }} />
-          <Legend verticalAlign="top" height={24} wrapperStyle={{ fontSize: 12 }} />
-          {DAMAGE_TYPES.map((k) => <Bar key={k} dataKey={k} stackId="pot" fill={DAMAGE_COLORS[k]} name={`${t('rm.potential.short')} · ${t(`real.sb.dmg.${k}`)}`} />)}
-          <Bar dataKey="real" fill="#5aa0e6" name={t('rm.potential.real')} />
+          <Legend verticalAlign="top" height={24} wrapperStyle={{ fontSize: 12 }}
+            payload={DAMAGE_TYPES.map((k) => ({ value: t(`real.sb.dmg.${k}`), type: 'square', id: k, color: DAMAGE_COLORS[k] }))} />
+          {DAMAGE_TYPES.map((k, i) => (
+            <Bar key={k} dataKey={k} stackId="pot" fill={DAMAGE_COLORS[k]} name={`${t('rm.potential.short')} · ${t(`real.sb.dmg.${k}`)}`}>
+              {i === 0 && <LabelList content={pairLabel(t('rm.potential.bar'), t('rm.potential.barShort'))} />}
+            </Bar>
+          ))}
+          {DAMAGE_TYPES.map((k, i) => (
+            <Bar key={`c_${k}`} dataKey={`c_${k}`} stackId="real" fill={DAMAGE_COLORS[k]} name={`${t('rm.potential.dealt')} · ${t(`real.sb.dmg.${k}`)}`}>
+              {i === 0 && <LabelList content={pairLabel(t('rm.potential.dealt'), t('rm.potential.dealtShort'))} />}
+            </Bar>
+          ))}
+          <Bar dataKey="c_sem" stackId="real" fill="#5aa0e6" name={t('rm.potential.real')} />
         </BarChart>
       </ResponsiveContainer>
     </>
