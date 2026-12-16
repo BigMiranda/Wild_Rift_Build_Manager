@@ -3,6 +3,7 @@ import { api } from '../api.js';
 import { t } from '../i18n.js';
 import { groupCases, iconBox, matchCases } from '../readingCheck.js';
 import { ChampionAvatar } from './ChampionAvatar.jsx';
+import MarkedShot from './MarkedShot.jsx';
 import { ChampionEditor, GearIcon, SlotEditor, loadCatalogs, slotsFor, when } from './RealMatchEditor.jsx';
 
 const parse = (s) => {
@@ -13,37 +14,12 @@ const parse = (s) => {
     return {};
   }
 };
-const ZOOM = 120;   // the enlarged crop's height, px
-
-/**
- * The game's screen the reader read for one icon, with the icon's box outlined on it, and that box enlarged beside the
- * reading: what exactly is being classified.
- */
+/** The game's screen the reader read for one icon, the icon's box outlined on it and enlarged beside the reading. */
 function IconShot({ m, c }) {
   const at = iconBox(c.kind, c.k, Math.max(0, c.slot));
   if (!at) return null;
-  const src = `/api/partidas-importadas/${m.id}/print/${at.print}.webp`;
-  const { x, y, w, h } = at.box;
-  // a margin around the box, so the icon's edge shows
-  const pad = 0.6;
-  const z = { x: x - w * pad, y: y - h * pad, w: w * (1 + 2 * pad), h: h * (1 + 2 * pad) };
-  const zw = (ZOOM * z.w * 2756) / (z.h * 1268);
-  const pct = (v) => `${(v * 100).toFixed(3)}%`;
-  return (
-    <div className="review-shot">
-      <div className="review-print-wrap">
-        <img className="review-print" src={src} alt="" loading="lazy" />
-        <span className="review-box" style={{ left: pct(x), top: pct(y), width: pct(w), height: pct(h) }} />
-      </div>
-      <div className="review-zoom-row">
-        <span className="review-zoom" style={{ width: zw, height: ZOOM, backgroundImage: `url(${src})`,
-          backgroundSize: `${zw / z.w}px ${ZOOM / z.h}px`, backgroundPosition: `${(-z.x * zw) / z.w}px ${(-z.y * ZOOM) / z.h}px` }}>
-          <span className="review-box" style={{ left: pct(pad / (1 + 2 * pad)), top: pct(pad / (1 + 2 * pad)), width: pct(1 / (1 + 2 * pad)), height: pct(1 / (1 + 2 * pad)) }} />
-        </span>
-        <small className="muted">{t('review.region', { slot: c.slot + 1, kind: t(`review.kind.${c.kind}`), read: c.read ?? '—' })}</small>
-      </div>
-    </div>
-  );
+  const caption = t('review.region', { slot: c.slot + 1, kind: t(`review.kind.${c.kind}`), read: c.read ?? '—' });
+  return <MarkedShot src={`/api/partidas-importadas/${m.id}/print/${at.print}.webp`} boxes={[{ box: at.box, caption }]} />;
 }
 
 /** The fix of one case: the champion's options, or the slot's correction beside the game's own screen of that player. */

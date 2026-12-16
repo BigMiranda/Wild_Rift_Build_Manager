@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { groupCases, iconBox, kdaOf, matchCases, numberCases } from '../src/readingCheck.js';
+import { cellBox, DADOS_LAYOUTS, DADOS_ROWS, DADOS_TITLES, groupCases, iconBox, kdaOf, matchCases, numberCases, spotShots } from '../src/readingCheck.js';
+import { readFileSync } from 'node:fs';
 
 const player = (k, campeao, extra = {}) => ({ lado: k[0], n: Number(k[1]), campeao, confirmado: 0, medidas: '{}', ...extra });
 const ten = (over = {}) => ['a1', 'a2', 'a3', 'a4', 'a5', 'i1', 'i2', 'i3', 'i4', 'i5'].map((k, i) => over[k] ?? player(k, `C${i}`));
@@ -81,4 +82,35 @@ test('an icon case points at the screen and the box the reader looked at', () =>
   assert.equal(iconBox('runas', 'a1', 0).print, '20-runa-a1');
   assert.equal(iconBox('runas', 'a1', 5), null);
   assert.equal(iconBox('itens', 'x1', 0), null);
+});
+
+test('the Dados cells mirror tools/coletor/telas.yml', () => {
+  const yml = readFileSync(new URL('../../tools/coletor/telas.yml', import.meta.url), 'utf8');
+  const list = (re) => JSON.parse(yml.match(re)[1]);
+  assert.deepEqual(list(/cinco:\s*\n\s*aliadas: (\[[^\]]*\])/), DADOS_LAYOUTS.cinco.a);
+  assert.deepEqual(list(/cinco:\s*\n\s*aliadas: \[[^\]]*\]\s*\n\s*inimigas: (\[[^\]]*\])/), DADOS_LAYOUTS.cinco.i);
+  assert.deepEqual(list(/tres:\s*\n\s*aliadas: (\[[^\]]*\])/), DADOS_LAYOUTS.tres.a);
+  assert.deepEqual(list(/tres:\s*\n\s*aliadas: \[[^\]]*\]\s*\n\s*inimigas: (\[[^\]]*\])/), DADOS_LAYOUTS.tres.i);
+  assert.deepEqual(list(/\n\s*linhas: (\[[^\]]*\])/), DADOS_ROWS);
+  for (const [view, titles] of Object.entries(DADOS_TITLES)) {
+    const block = yml.slice(yml.indexOf(`      ${view}:`));
+    assert.deepEqual(JSON.parse(block.match(/titulos: (\[[^\]]*\])/)[1]), titles, view);
+  }
+});
+
+test('a place to correct points at its screens and the boxes read there', () => {
+  // ler_print.cell_box('geral', 'a', row 2, col 2): x 860-62 .. 1048-66, y 662-36 .. 662-12
+  const b = cellBox('geral', 'a3', 'Total de cura e Escudo');
+  assert.ok(Math.abs(b.x * 2756 - 798) < 1e-6 && Math.abs(b.w * 2756 - 184) < 1e-6 && Math.abs(b.y * 1268 - 626) < 1e-6);
+  // the last column: as wide as the step minus 6
+  assert.ok(Math.abs(cellBox('visao', 'i1', 2).w * 2756 - 308) < 1e-6);
+  assert.equal(cellBox('geral', 'a1', 'nao existe'), null);
+  const cell = spotShots({ k: 'a3', tipo: 'celula', visao: 'geral', coluna: 'Total de cura e Escudo' });
+  assert.equal(cell[0].print, '10-dados-0-geral');
+  assert.equal(cell[0].boxes.length, 1);
+  const kda = spotShots({ k: 'i2', tipo: 'kda' });
+  assert.deepEqual(kda.map((s) => [s.print, s.boxes.length]), [['01-placar', 0], ['10-dados-2-dano_causado', 1], ['10-dados-3-dano_sofrido', 2]]);
+  const rune = spotShots({ k: 'a1', tipo: 'numeros', aba: 'runas', linha: 4, nome: 'Inabalável' });
+  assert.equal(rune[0].print, '20-runa-a1');
+  assert.ok(Math.abs(rune[0].boxes[0].box.y * 1268 - (959 - 86)) < 1e-6);
 });

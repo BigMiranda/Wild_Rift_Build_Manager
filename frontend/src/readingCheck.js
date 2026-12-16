@@ -40,7 +40,6 @@ export function iconBox(kind, k, slot) {
   const side = k?.[0];
   const n = Number(k?.slice(1)) - 1;
   if (!(side in ITEM_X) || !(n >= 0 && n < 5) || !(slot >= 0 && slot < (SLOTS[kind] ?? 0))) return null;
-  const frac = (x0, y0, x1, y1) => ({ x: x0 / SCREEN.w, y: y0 / SCREEN.h, w: (x1 - x0) / SCREEN.w, h: (y1 - y0) / SCREEN.h });
   if (kind === 'itens') {
     const x = ITEM_X[side] + 51 * slot;
     return { print: `30-item-${k}`, box: frac(x, SIDE_ROWS[n] - 20, x + 41, SIDE_ROWS[n] + 21) };
@@ -51,6 +50,66 @@ export function iconBox(kind, k, slot) {
   }
   const [x, y, r] = [SPELL_X[side], SPELL_Y[n] + 66 * slot, 20];
   return { print: '01-placar', box: frac(x - r, y - r, x + r, y + r) };
+}
+
+/**
+ * The Dados tab's views and their cells (mirror of tools/coletor/telas.yml › estatisticas.dados, read by
+ * tools/leitor/ler_print.py › cell_box; test/readingCheck.test.mjs checks it against the yml): the views in the menu's
+ * order (the screens are `10-dados-<i>-<view>`), each view's columns, the columns' x per side and the rows' y.
+ */
+export const DADOS_VIEWS = ['geral', 'equipe', 'dano_causado', 'dano_sofrido', 'ouro', 'visao', 'exp'];
+export const DADOS_TITLES = {
+  geral: ['Dano causado', 'Total de dano sofrido', 'Total de cura e Escudo', 'Participação em confrontos de equipe', 'Total de ouro'],
+  equipe: ['Participação em confrontos de equipe', 'Total de cura e Escudo', 'Duração do Controle de Grupo', 'Participação no controle de Dragões', 'Roubos de Dragão'],
+  dano_causado: ['Dano', 'Multiplicador de conversão de dano', 'Abates de Campeões', 'Abates solo', 'Dano a estruturas'],
+  dano_sofrido: ['Total de dano sofrido', 'Dano pré-mitigação sofrido', 'Dano sofrido por morte', 'Taxa de mitigação de dano', 'Mortes de alto valor'],
+  ouro: ['Total de ouro', 'Abates de Campeões', 'Abates de tropas', 'Abates de monstros', 'Torres destruídas'],
+  visao: ['Placar de Visão', 'Sentinelas posicionadas', 'Sentinelas destruídas'],
+  exp: ['EXP total', 'Abates de Campeões', 'Abates de tropas', 'Abates de monstros', 'Assistências'],
+};
+export const DADOS_LAYOUTS = {
+  cinco: { a: [480, 670, 860, 1048, 1236], i: [1648, 1838, 2028, 2216, 2404] },
+  tres: { a: [480, 794, 1110], i: [1648, 1962, 2276] },
+};
+export const DADOS_ROWS = [346, 504, 662, 820, 980];
+// the Item and Rune tabs' middle panel (mirror of tools/leitor/estatisticas.py › LAYOUT): each row's centre, its half
+// height, and from the row's icon to the right end of its numbers
+const PANEL = {
+  itens: { rows: [245, 395, 539, 684, 827, 971], half: 72, x: [790, 1885] },
+  runas: { rows: [257, 428, 613, 786, 959], half: 86, x: [860, 1900] },
+};
+const frac = (x0, y0, x1, y1) => ({ x: x0 / SCREEN.w, y: y0 / SCREEN.h, w: (x1 - x0) / SCREEN.w, h: (y1 - y0) / SCREEN.h });
+
+/** The box the reader read one Dados cell from (the number and its %, above the bar), or null. */
+export function cellBox(view, k, column) {
+  const titles = DADOS_TITLES[view];
+  const col = typeof column === 'number' ? column : titles?.indexOf(column);
+  const xs = DADOS_LAYOUTS[titles?.length === 3 ? 'tres' : 'cinco'][k?.[0]];
+  const row = Number(k?.slice(1)) - 1;
+  if (!xs || !(col >= 0 && col < xs.length) || !(row >= 0 && row < 5)) return null;
+  const x0 = xs[col] - 62;
+  const x1 = col + 1 < xs.length ? xs[col + 1] - 66 : x0 + (xs[1] - xs[0]) - 6;
+  return frac(x0, DADOS_ROWS[row] - 36, x1, DADOS_ROWS[row] - 12);
+}
+
+/**
+ * The game's screens of a place being corrected (ReadingFix), each with the boxes the reader read there:
+ * [{print, boxes: [{box, label}]}]. A K / D / A is not read from the scoreboard (shown as it is) but from the Dados
+ * cells of kills, damage taken and damage taken per death; a Dados cell is its own box; the Item / Rune tab's numbers are
+ * the row of the middle panel (the reader's rows with an icon, in order).
+ */
+export function spotShots(spot) {
+  const dados = (view) => `10-dados-${DADOS_VIEWS.indexOf(view)}-${view}`;
+  const cells = (view, cols) => ({ print: dados(view), boxes: cols.map((c) => ({ box: cellBox(view, spot.k, c), label: c })).filter((b) => b.box) });
+  if (spot.tipo === 'kda') {
+    return [{ print: '01-placar', boxes: [] }, cells('dano_causado', ['Abates de Campeões']),
+      cells('dano_sofrido', ['Total de dano sofrido', 'Dano sofrido por morte'])];
+  }
+  if (spot.tipo === 'celula') return [cells(spot.visao, [spot.coluna])];
+  const p = PANEL[spot.aba === 'runas' ? 'runas' : 'itens'];
+  const y = p.rows[Number(spot.linha)];
+  const print = `${spot.aba === 'runas' ? '20-runa' : '30-item'}-${spot.k}`;
+  return [{ print, boxes: y == null ? [] : [{ box: frac(p.x[0], y - p.half, p.x[1], y + p.half), label: spot.nome ?? null }] }];
 }
 
 /** The shop's exclusive groups a player's items break: [{group, items}]. */

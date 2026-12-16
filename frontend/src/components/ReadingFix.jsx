@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api.js';
 import { t } from '../i18n.js';
-import { VIEWS } from './MatchBoard.jsx';
+import MarkedShot from './MarkedShot.jsx';
+import { spotShots } from '../readingCheck.js';
 
 /**
  * A misreading of the match screen, corrected and reported (backend ReadingReports): a player's K / D / A, a Dados
@@ -13,13 +14,6 @@ import { VIEWS } from './MatchBoard.jsx';
 
 const num = (v) => (v === '' || v == null ? null : Number(String(v).replace(/\./g, '').replace(',', '.')));
 const show = (v) => (v == null ? '' : String(v));
-
-/** The game's screens a place is seen on (names the backend serves for a match). */
-export function screensOf(spot) {
-  if (spot.tipo === 'kda') return ['01-placar', '10-dados-2-dano_causado', '10-dados-3-dano_sofrido'];
-  if (spot.tipo === 'celula') return [`10-dados-${VIEWS.indexOf(spot.visao)}-${spot.visao}`];
-  return [`${spot.aba === 'runas' ? '20-runa' : '30-item'}-${spot.k}`];
-}
 
 /** Whether two reports are about the same place. */
 export const samePlace = (a, b) => a.jogador === b.jogador && a.tipo === b.tipo
@@ -118,10 +112,9 @@ export default function ReadingFix({ m, spot, champ, onClose, onSaved }) {
           </ul>
         )}
         <div className="fix-prints">
-          {screensOf(spot).map((s) => (
-            <a key={s} href={`/api/partidas-importadas/${id}/print/${s}.webp`} target="_blank" rel="noreferrer">
-              <img src={`/api/partidas-importadas/${id}/print/${s}.webp`} alt={s} loading="lazy" onError={(e) => { e.currentTarget.parentElement.style.display = 'none'; }} />
-            </a>
+          {spotShots(spot).map((s) => (
+            <MarkedShot key={s.print} src={`/api/partidas-importadas/${id}/print/${s.print}.webp`} boxes={s.boxes} link
+              onMissing={(e) => { e.currentTarget.closest('.review-shot').style.display = 'none'; }} />
           ))}
         </div>
       </div>
