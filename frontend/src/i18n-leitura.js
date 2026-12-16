@@ -29,7 +29,6 @@ export const PTL = {
   'fix.cellHelp': 'Corrigir ou denunciar esta célula',
   'fix.countsHelp': 'O que o jogo contou deste item na partida, lido da aba Item ou Runa',
   'fix.numbersHelp': 'Corrigir ou denunciar estes números',
-  'fix.runesCounted': 'Runas: o que o jogo contou',
   'fix.noCounts': 'o jogo não mostra número',
   'fix.unreadCounts': 'o leitor não leu os números',
   'fix.cases': '{n} números parecem mal lidos:',
@@ -46,6 +45,11 @@ export const PTL = {
   'ic.counts': '{n} partidas com o número',
   'ic.noCounted': 'Nenhuma partida com os números do jogo para este item ainda.',
   'ic.countedVsEst': 'O app estima pelos status do item, nas mesmas partidas: ≈ {v} de dano (evitado e causado pelos status). O jogo conta acima o que a passiva fez: são partes diferentes do item.',
+  'rm.tab.runas': 'Runas',
+  'gm.runeSub': 'Runa',
+  'gm.noRunes': 'Nenhuma runa lida deste jogador.',
+  'gm.runeNotRead': 'a aba Runa não foi lida para esta runa',
+  'gm.runeNote': 'A tela RUNA do jogo: cada runa com o que o jogo contou dela na partida, lido da print da aba Runa. "?" é um número que o leitor não conseguiu ler; o ✎ corrige ou denuncia. Passe o mouse numa runa para o texto inteiro.',
 };
 
 export const ENL = {
@@ -75,7 +79,6 @@ export const ENL = {
   'fix.cellHelp': 'Correct or report this cell',
   'fix.countsHelp': 'What the game counted for this item in the match, read from the Item or Rune tab',
   'fix.numbersHelp': 'Correct or report these numbers',
-  'fix.runesCounted': 'Runes: what the game counted',
   'fix.noCounts': 'the game shows no number',
   'fix.unreadCounts': 'the reader did not read the numbers',
   'fix.cases': '{n} numbers look misread:',
@@ -92,4 +95,9 @@ export const ENL = {
   'ic.counts': '{n} matches with the number',
   'ic.noCounted': 'No match with the game\'s numbers for this item yet.',
   'ic.countedVsEst': 'The app estimates from the item\'s stats, on the same matches: ≈ {v} damage (avoided and dealt by the stats). The game counts above what the passive did: different parts of the item.',
+  'rm.tab.runas': 'Runes',
+  'gm.runeSub': 'Rune',
+  'gm.noRunes': 'No runes read for this player.',
+  'gm.runeNotRead': 'the Rune tab was not read for this rune',
+  'gm.runeNote': 'The game\'s RUNE screen: each rune with what the game counted for it in the match, read from the Rune tab\'s screenshot. "?" is a number the reader could not read; the ✎ corrects or reports it. Hover a rune for its whole text.',
 };

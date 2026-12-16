@@ -355,7 +355,7 @@ Backend: Spring Boot 2.7 (web + jdbc), Java 11, package `com.ornnplanner`. **No 
   The game's own numbers of the Item and Rune tabs ("Causou 2.719 de Dano Físico"): `tools/leitor/estatisticas.py` (own
   glyph models `glifos-estatisticas.json`, an item named by its own panel icon; `python -m unittest
   tools/leitor/test_estatisticas.py`), kept in `medidas.estatisticas`, labelled by seed `estatisticas_partida.yml`
-  (`CountedStats`), shown on the match's Itens tab and the item sheet ("o que o jogo contou"). Misreadings are corrected
+  (`CountedStats`), shown on the match's Itens and Runas tabs (`GameRunes`, the game's rune page) and the item sheet ("o que o jogo contou"). Misreadings are corrected
   and reported from the match screen (`ReadingReports`, `components/ReadingFix.jsx`, the form's `denuncias`, applied
   over the read numbers with the read value kept); their screenshots are copied to `capturas/casos-leitor/denuncias/`
   (kept past the 60-day retention) for the reader's next round.

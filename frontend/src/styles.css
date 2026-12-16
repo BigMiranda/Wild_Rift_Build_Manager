@@ -2395,9 +2395,25 @@ td.wi-down { background: rgba(224, 96, 96, .12); }
 .gm-stat-cell:hover .gm-cell-fix, .gm-cell-fix:focus, .gm-stat-cell.fixed .gm-cell-fix { opacity: .8; }
 .gm-game-counts { display: block; font-weight: 600; }
 .gm-game-counts .link { margin-left: 6px; font-size: 11px; }
-.gm-rune-counts { margin-top: 10px; border-top: 1px solid var(--border, #334); padding-top: 6px; }
-.gm-rune-counts h5 { margin: 0 0 4px; }
-.gm-rune-count { display: grid; grid-template-columns: 180px 1fr; gap: 8px; font-size: 13px; padding: 2px 0; }
+/* RUNA: the game's rune screen (GameRunes) */
+.gm-runes-screen { grid-template-columns: 240px 1fr 240px; }
+.gm-mini.runes { align-items: center; gap: 3px; }
+.gm-mini.runes .gm-small:first-child { box-shadow: 0 0 0 1px #8c7bd6; }
+.gm-rune-list { display: flex; flex-direction: column; background: rgba(8, 16, 32, .45); border-radius: 6px; padding: 4px 10px; }
+.gm-rune-row { display: grid; grid-template-columns: 76px minmax(0, 1fr) minmax(220px, 300px); gap: 14px; align-items: center; padding: 12px 6px; border-bottom: 1px solid rgba(120, 140, 170, .25); }
+.gm-rune-row:last-child { border-bottom: 0; }
+.gm-rune-icon { display: flex; justify-content: center; }
+.gm-rune-icon img { width: 58px; height: 58px; border-radius: 50%; border: 2px solid #6f8a5a; background: #0c1424; box-shadow: 0 0 10px rgba(0, 0, 0, .6); }
+.gm-rune-row.keystone .gm-rune-icon img { width: 70px; height: 70px; border: 0; border-radius: 0; background: none; box-shadow: none; filter: drop-shadow(0 0 6px rgba(140, 120, 230, .55)); }
+.gm-rune-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.gm-rune-text strong { color: #f1f4f8; letter-spacing: .6px; font-size: 1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gm-rune-text small { color: #a8b5c6; }
+.gm-rune-nums { position: relative; display: flex; flex-direction: column; gap: 3px; padding-right: 18px; }
+.gm-rune-line { display: flex; justify-content: space-between; gap: 12px; color: #e3e9f1; font-weight: 600; font-size: .88rem; }
+.gm-rune-line b { color: #fff; font-variant-numeric: tabular-nums; }
+.gm-rune-line.unread b { color: #e0a54a; }
+.gm-rune-nums.fixed .gm-rune-line b { color: var(--good, #4caf7a); }
+.gm-rune-fix { position: absolute; right: 0; top: 0; font-size: 11px; }
 .gm-number-cases { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; margin-bottom: 8px; font-size: 13px; }
 .reading-fix .fix-fields { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
 .reading-fix .fix-field { display: flex; flex-direction: column; font-size: 12px; gap: 2px; }
@@ -2410,3 +2426,8 @@ td.wi-down { background: rgba(224, 96, 96, .12); }
 .rt-counted { border-collapse: collapse; margin: 4px 0; }
 .rt-counted th, .rt-counted td { padding: 2px 8px; text-align: right; }
 .rt-counted td:first-child { text-align: left; }
+@media (max-width: 1100px) {
+  .gm-runes-screen { grid-template-columns: 1fr; }
+  .gm-rune-row { grid-template-columns: 64px minmax(0, 1fr); }
+  .gm-rune-nums { grid-column: 1 / -1; }
+}

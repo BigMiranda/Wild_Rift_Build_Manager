@@ -11,7 +11,7 @@ import { MatchPaths } from '../components/PathEditor.jsx';
 import OpenIn from '../components/OpenIn.jsx';
 import ProposalsPanel from '../components/ProposalsPanel.jsx';
 import WhatIfPanel from '../components/WhatIfPanel.jsx';
-import { GameBoard, GameItems, GameStats, ItemDetail, useBoard } from '../components/MatchBoard.jsx';
+import { GameBoard, GameItems, GameRunes, GameStats, ItemDetail, useBoard } from '../components/MatchBoard.jsx';
 import ReadingFix from '../components/ReadingFix.jsx';
 import { numberCases } from '../readingCheck.js';
 
@@ -135,7 +135,7 @@ function PotentialChart({ m, players }) {
 }
 
 // placar / dados / itens copy the game's end screens; equipamento is where the reading is corrected
-export const TABS = ['placar', 'dados', 'itens', 'graficos', 'dano', 'analises', 'propostas', 'simular', 'anotacoes', 'equipamento'];
+export const TABS = ['placar', 'dados', 'itens', 'runas', 'graficos', 'dano', 'analises', 'propostas', 'simular', 'anotacoes', 'equipamento'];
 
 const num = (v) => (v == null ? '—' : Number(v).toLocaleString('pt-BR', { maximumFractionDigits: 1 }));
 const short = (v) => (v == null ? '—' : Math.abs(v) >= 1000 ? `${(v / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}k` : num(v));
@@ -386,10 +386,11 @@ export default function RealMatch({ id: routeId }) {
         {TABS.map((k) => <button key={k} type="button" className={tab === k ? 'active' : ''} onClick={() => setTab(k)}>{t(`rm.tab.${k}`)}</button>)}
       </nav>
       <section className="panel">
-        {['placar', 'dados', 'itens'].includes(tab) && <NumberCases m={m} cat={cat} onFix={setFix} />}
+        {['placar', 'dados', 'itens', 'runas'].includes(tab) && <NumberCases m={m} cat={cat} onFix={setFix} />}
         {tab === 'placar' && <GameBoard m={m} cat={cat} onItem={(k, name) => setItem({ k, name })} onPlayer={() => setTab('itens')} onFix={setFix} />}
         {tab === 'dados' && <GameStats m={m} cat={cat} onFix={setFix} />}
         {tab === 'itens' && <GameItems m={m} cat={cat} onItem={(k, name) => setItem({ k, name })} onFix={setFix} />}
+        {tab === 'runas' && <GameRunes m={m} cat={cat} onFix={setFix} />}
         {tab === 'graficos' && <Charts m={m} />}
         {tab === 'dano' && <Damage m={m} />}
         {tab === 'equipamento' && <><RealMatchEditor id={id} embedded onSaved={reload} /><MatchPaths m={m} cat={cat} onSaved={reload} /></>}

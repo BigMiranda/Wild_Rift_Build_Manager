@@ -248,10 +248,16 @@ export function countedText(nums, labels) {
   if (!nums?.length) return t(labels?.length ? 'fix.unreadCounts' : 'fix.noCounts');
   return nums.map((v, i) => {
     const l = labels?.[i];
-    const val = v == null ? '?' : l?.unidade === 'segundos' ? `${Math.floor(v / 60)}:${String(Math.round(v % 60)).padStart(2, '0')}`
-      : `${Number(v).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}${l?.unidade === '%' ? '%' : ''}`;
+    const val = countedValue(v, l);
     return l?.rotulo ? `${l.rotulo}: ${val}` : val;
   }).join(' · ');
+}
+
+/** One of the game's numbers as the game writes it: mm:ss for a time, "%" when the catalog says so, "?" unread. */
+export function countedValue(v, label) {
+  if (v == null) return '?';
+  if (label?.unidade === 'segundos') return `${String(Math.floor(v / 60)).padStart(2, '0')}:${String(Math.round(v % 60)).padStart(2, '0')}`;
+  return `${Number(v).toLocaleString('pt-BR', { maximumFractionDigits: 1, minimumFractionDigits: Number.isInteger(Number(v)) ? 0 : 1 })}${label?.unidade === '%' ? '%' : ''}`;
 }
 
 /** The catalog of what each number of the Item / Rune tabs is ({itens: {name: [{rotulo, tipo, unidade}]}, runas}). */
@@ -358,23 +364,86 @@ export function GameItems({ m, cat, onItem, onFix }) {
               </button>
             );
           })}
-          {(counted.runas ?? []).length > 0 && (
-            <div className="gm-rune-counts">
-              <h5>{t('fix.runesCounted')}</h5>
-              {counted.runas.map((r, i) => (
-                <div key={i} className="gm-rune-count">
-                  <span>{r.nome ?? `#${i + 1}`}</span>
-                  {counts('runas', r.nome)}
-                </div>
-              ))}
-            </div>
-          )}
           {data?.fora && <p className="muted small">{t('gm.valuesOut', { why: data.fora })}</p>}
           {error && <p className="muted small">{error}</p>}
         </div>
         <div className="gm-item-side">{side(KEYS.slice(5))}</div>
       </div>
       <p className="gm-note">{t('gm.itemNote')}</p>
+    </div>
+  );
+}
+
+/**
+ * RUNA: the game's rune screen. The ten players on the sides with their five runes, the chosen one's runes in the
+ * middle: the round icon, the name, the rune's short line, and what the game counted for it (Rune tab,
+ * tools/leitor/estatisticas.py), each sentence of the catalog with its number, "?" for one the reader did not read.
+ */
+export function GameRunes({ m, cat, onFix }) {
+  const { players, kills } = useBoard(m, cat);
+  const [k, setK] = useState(m.meu ?? 'a1');
+  const labels = useCountedLabels();
+  const p = players[k];
+  const counted = p?.x?.estatisticas?.runas ?? [];
+  // the loadout's runes (keystone first), then any the Rune tab has that the loadout does not
+  const names = [...(p?.runes ?? []).filter(Boolean)];
+  for (const r of counted) if (r.nome && !names.includes(r.nome)) names.push(r.nome);
+  const side = (keys) => keys.map((x) => players[x] && (
+    <button key={x} type="button" className={`gm-item-player ${x[0] === 'a' ? 'ally' : 'enemy'}${x === k ? ' on' : ''}`} onClick={() => setK(x)}>
+      <Portrait p={players[x]} size={44} />
+      <span className="gm-item-player-body">
+        <span className="gm-champ">{players[x].champ ?? '?'}</span>
+        <span className="gm-mini runes">{players[x].runes.filter(Boolean).map((n, i) => <SmallIcon key={i} kind="runa" name={n} size={i === 0 ? 24 : 20} />)}</span>
+      </span>
+    </button>
+  ));
+  const numbers = (name) => {
+    const r = counted.find((x) => x.nome === name);
+    const lab = labels?.runas?.[name] ?? [];
+    const nums = r?.numeros ?? [];
+    const fix = r ? () => onFix?.({ k, tipo: 'numeros', aba: 'runas', linha: counted.indexOf(r), nome: name, lido: nums }) : null;
+    // every sentence the game writes for this rune; numbers past the catalog's sentences go without a label
+    const lines = Array.from({ length: Math.max(lab.length, nums.length) }, (_, j) => ({ label: lab[j], v: nums[j] }));
+    return (
+      <span className={`gm-rune-nums${r?.corrigido ? ' fixed' : ''}`} title={t('fix.countsHelp')}>
+        {!r && <small className="muted">{t('gm.runeNotRead')}</small>}
+        {r && !lines.length && <small className="muted">{t('fix.noCounts')}</small>}
+        {r && lines.map((l, j) => (
+          <span key={j} className={`gm-rune-line${l.v == null ? ' unread' : ''}`}>
+            <span>{l.label?.rotulo ? `${l.label.rotulo}:` : ''}</span>
+            <b>{countedValue(l.v, l.label)}</b>
+          </span>
+        ))}
+        {fix && <button type="button" className="link gm-rune-fix" title={t('fix.numbersHelp')} onClick={fix}>✎</button>}
+      </span>
+    );
+  };
+  return (
+    <div className="gm-screen">
+      <GameHeader m={m} title={t('gm.stats')} subtitle={t('gm.runeSub')} kills={kills} />
+      <div className="gm-items-screen gm-runes-screen">
+        <div className="gm-item-side">{side(KEYS.slice(0, 5))}</div>
+        <div className="gm-rune-list">
+          {!names.length && <p className="muted">{t('gm.noRunes')}</p>}
+          {names.map((name, i) => {
+            const rune = findRune(name);
+            const src = runeIcon(rune);
+            const keystone = i === 0 && p?.runes?.[0] === name;
+            return (
+              <div key={name} className={`gm-rune-row${keystone ? ' keystone' : ''}`} title={rune?.text ?? ''}>
+                <span className="gm-rune-icon">{src ? <img src={src} alt="" /> : <span className="gm-small empty" />}</span>
+                <span className="gm-rune-text">
+                  <strong>{name.toUpperCase()}</strong>
+                  <small>{rune?.tags ?? ''}</small>
+                </span>
+                {numbers(name)}
+              </div>
+            );
+          })}
+        </div>
+        <div className="gm-item-side">{side(KEYS.slice(5))}</div>
+      </div>
+      <p className="gm-note">{t('gm.runeNote')}</p>
     </div>
   );
 }
