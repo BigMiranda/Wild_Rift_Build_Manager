@@ -273,7 +273,7 @@ function RuneOptions({ page, set, matchEnd }) {
  * effects (on unless `defaultOn` is false), stacks / activations per minute in periods and gold earned. `state` holds
  * options, conditional, rates and gold by effect name.
  */
-export function EffectOptions({ entries, state, set, matchEnd, icon, title, details = false }) {
+export function EffectOptions({ entries, state, set, matchEnd, icon, title, details = false, rateHint }) {
   if (!entries.length) return null;
   const page = state;
   return (
@@ -345,6 +345,7 @@ export function EffectOptions({ entries, state, set, matchEnd, icon, title, deta
                 </button>
                 <RateEstimate rune={r} periods={periods} matchEnd={matchEnd}
                   onUse={(v) => setPeriods([{ start: 0, perMinute: v }])} />
+                {rateHint?.(r, (v) => setPeriods([{ start: 0, perMinute: v }]))}
               </div>
             )}
             {r.extraGold && (

@@ -311,6 +311,14 @@ export function GameItems({ m, cat, onItem, onFix }) {
     const i = rows.findIndex((r) => r.nome === name);
     return i < 0 ? null : { ...rows[i], linha: i };
   };
+  // the number the game draws over the item's icon (tools/leitor/acumulos.py: Coração de Aço's health gained...):
+  // undefined = none drawn, null = drawn but unread
+  const iconCount = (name) => {
+    const r = gameRow('itens', name);
+    if (r && 'icone' in r) return r.icone;
+    const e = (p?.x?.equipamento?.itens ?? []).find((i) => i?.nome === name && 'acumulos' in i);
+    return e ? e.acumulos : undefined;
+  };
   const counts = (tab, name) => {
     const r = gameRow(tab, name);
     if (!r) return null;
@@ -346,10 +354,13 @@ export function GameItems({ m, cat, onItem, onFix }) {
             const it = cat?.byName?.[name];
             const row = data?.itens?.find((r) => r.nome === name);
             const passive = it?.passives?.[0];
+            const ic = iconCount(name);
+            const icLabel = labels?.icones?.[name]?.[0];
             return (
               <button key={name} type="button" className="gm-item-row" onClick={() => onItem(k, name)}>
                 <span className="gm-item-icon">
                   {it ? <ItemIcon id={it.id} size={46} /> : <span className="gm-slot unknown">?</span>}
+                  {ic !== undefined && <i className="gm-stack" title={t('gm.iconCountHelp')}>{ic == null ? '?' : ic}</i>}
                   <b>{it?.cost ?? ''}</b>
                 </span>
                 <span className="gm-item-text">
@@ -358,6 +369,11 @@ export function GameItems({ m, cat, onItem, onFix }) {
                 </span>
                 <span className="gm-item-passive">{passive?.name ?? ''}</span>
                 <span className="gm-item-did" title={t('gm.didHelp')}>
+                  {ic !== undefined && (
+                    <span className="gm-icon-count" title={t('gm.iconCountHelp')}>
+                      {icLabel?.rotulo ?? t('gm.iconCount')}: <b>{countedValue(ic, icLabel)}</b>
+                    </span>
+                  )}
                   {counts('itens', name)}
                   <small className="muted">{t('gm.estShort')} {row ? estimateLine(row) ?? t('gm.noEstimate') : error ? '' : data ? t('gm.noEstimate') : '…'}</small>
                 </span>
@@ -524,6 +540,7 @@ export function ItemDetail({ m, k, name, cat, onClose }) {
                     <small className="muted"> {t('gm.ofTotal', { total: statValue(s, data.total?.[s] ?? 0) })}</small></li>
                 ))}
               </ul>
+              {row.acumulos != null && <p className="small muted">{t('gm.stacksIn', { n: n0(row.acumulos) })}</p>}
               <p className="small">{t('gm.goldValue', { gold: n0(row.ouro_status), pct: row.eficiencia_ouro ?? '—' })}</p>
               {(row.estimativas ?? []).length ? (
                 <ul className="gm-est">

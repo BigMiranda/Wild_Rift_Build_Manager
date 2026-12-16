@@ -121,6 +121,15 @@ public class RealMatchController {
         return com.ornnplanner.arena.draft.CountedStats.load().all();
     }
 
+    /**
+     * The stacking effects' rates over the real matches that read their stacks over the item's icon (Coração de Aço's
+     * strikes per minute): the planner's hint beside its rate input.
+     */
+    @GetMapping("/acumulos/taxas")
+    public Map<String, Map<String, Object>> stackRates() {
+        return open.stackRatesOfMatches();
+    }
+
     @GetMapping("/relatorios/item")
     public Map<String, Object> reportItem(@org.springframework.web.bind.annotation.RequestParam String nome,
                                           @org.springframework.web.bind.annotation.RequestParam(defaultValue = "false") boolean todas,

@@ -40,10 +40,13 @@ public class RealMatchOpenService {
     private final LeagueService league;
     private final PlannerService planner;
     private final com.ornnplanner.arena.MatchService matchService;
+    private final com.ornnplanner.seed.ItemEffectCatalog itemEffects;
 
     public RealMatchOpenService(JdbcTemplate jdbc, RealCalibrationService calibration, RealMatchScreenService screen, UserPathService paths,
-                                LeagueService league, PlannerService planner, com.ornnplanner.arena.MatchService matchService) {
+                                LeagueService league, PlannerService planner, com.ornnplanner.arena.MatchService matchService,
+                                com.ornnplanner.seed.ItemEffectCatalog itemEffects) {
         this.matchService = matchService;
+        this.itemEffects = itemEffects;
         this.jdbc = jdbc;
         this.calibration = calibration;
         this.screen = screen;
@@ -142,7 +145,115 @@ public class RealMatchOpenService {
                 b.steps.add(new BuildRepository.Step(id, true));
             }
         }
+        stackRates(b, p);
         return b;
+    }
+
+    /**
+     * The build's rate of each stacking effect whose stacks the match read over the item's icon (Coração de Aço's
+     * health gained): the stacks per minute held that reach the read amount at the match's end. The rate is EST: a
+     * stack's worth is taken at the health halfway through its growth.
+     */
+    void stackRates(BuildRepository.Build b, RealCalibrationService.Player p) {
+        for (RealCalibrationService.Stacked st : p.stacked) {
+            Double rate = stackRate(b, st);
+            if (rate == null) {
+                continue;
+            }
+            BuildRepository.ItemSetup setup = b.itemSetup == null ? new BuildRepository.ItemSetup()
+                    : JSON.convertValue(b.itemSetup, BuildRepository.ItemSetup.class);
+            BuildRepository.RatePeriod period = new BuildRepository.RatePeriod();
+            period.perMinute = Math.round(rate * 100) / 100.0;
+            setup.rates.put(st.effectKey, new ArrayList<>(List.of(period)));
+            b.itemSetup = setup;
+        }
+    }
+
+    /** Stacks per minute held that give `st.amount` of its stat by the build's match end; null = not an effect with a rate. */
+    Double stackRate(BuildRepository.Build b, RealCalibrationService.Stacked st) {
+        if (st.effectKey == null || b.matchEnd == null) {
+            return null;
+        }
+        String effect = st.effectKey.substring(st.effectKey.indexOf('|') + 1);
+        com.ornnplanner.seed.EffectSpec.Effect f = itemEffects.effects(st.item).stream()
+                .filter(e -> effect.equals(e.name) && e.rate != null).findFirst().orElse(null);
+        if (f == null) {
+            return null;
+        }
+        BuildRepository.Build plain = JSON.convertValue(b, BuildRepository.Build.class);
+        if (plain.itemSetup != null && plain.itemSetup.rates != null) {
+            plain.itemSetup.rates.remove(st.effectKey);
+        }
+        com.ornnplanner.engine.Model.TimelineResult t = planner.calculate(plain);
+        Double bought = null;
+        for (com.ornnplanner.engine.Model.TimelineStep step : t.steps) {
+            if (step.itemId == st.itemId && !step.sold && !step.ignored) {
+                bought = step.minute;
+                break;
+            }
+        }
+        if (bought == null || t.series.isEmpty()) {
+            return null;
+        }
+        Double end = t.series.get(t.series.size() - 1).total.get(st.stat);
+        double held = Math.max(1, b.matchEnd - bought);
+        double perStack = stackWorth(f.rawLines(), st.stat, (end == null ? 0 : end) + st.amount / 2);
+        return perStack <= 0 ? null : st.amount / perStack / held;
+    }
+
+    /** What one stack of an effect gives of a stat: its flat lines plus its ratio lines on that stat at this total. */
+    static double stackWorth(List<Map<String, Object>> lines, String stat, double total) {
+        double v = 0;
+        for (Map<String, Object> l : lines) {
+            if (!stat.equals(CountedStats.statCode(String.valueOf(l.get("tipo"))))) {
+                continue;
+            }
+            if (l.get("ratio") instanceof Number) {
+                if (stat.equals(CountedStats.statCode(String.valueOf(l.get("ref"))))) {
+                    v += ((Number) l.get("ratio")).doubleValue() * total;
+                }
+            } else if (l.get("valor") instanceof Number) {
+                v += ((Number) l.get("valor")).doubleValue();
+            }
+        }
+        return v;
+    }
+
+    /**
+     * Each stacking effect's rate over the real matches whose items show their stacks (the planner's hint): {"item|effect":
+     * {media, n}} in stacks per minute held.
+     */
+    public Map<String, Map<String, Object>> stackRatesOfMatches() {
+        Map<String, List<Double>> by = new LinkedHashMap<>();
+        for (RealCalibrationService.Ready r : calibration.matches()) {
+            for (RealCalibrationService.Player p : r.players) {
+                if (p.stacked.isEmpty()) {
+                    continue;
+                }
+                BuildRepository.Build b;
+                try {
+                    b = of(r, p, null);
+                } catch (RuntimeException e) {
+                    continue;
+                }
+                for (RealCalibrationService.Stacked st : p.stacked) {
+                    List<BuildRepository.RatePeriod> rate = b.itemSetup == null ? null : b.itemSetup.rates.get(st.effectKey);
+                    if (rate != null && !rate.isEmpty()) {
+                        by.computeIfAbsent(st.effectKey, k -> new ArrayList<>()).add(rate.get(0).perMinute);
+                    }
+                }
+            }
+        }
+        Map<String, Map<String, Object>> out = new LinkedHashMap<>();
+        by.forEach((k, v) -> {
+            double[] ms = RealMatchReportModel.meanSe(v);
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("media", Math.round(ms[0] * 100) / 100.0);
+            m.put("erro", Math.round(ms[1] * 100) / 100.0);
+            m.put("n", v.size());
+            out.put(k, m);
+        });
+        return out;
     }
 
     private long folder() {

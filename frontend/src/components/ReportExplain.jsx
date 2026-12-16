@@ -230,6 +230,8 @@ export function ItemSheet({ name }) {
   const { flat } = describeStats(it ?? { stats: [] });
   const hist = (report?.impacto_itens?.itens ?? []).find((x) => x.item === name);
   const gold = data?.ouro_status?.[0];
+  // the number over the item's icon (health gained...) first, then the Item tab's numbers
+  const countedRows = [...(data?.icone ? [{ ...data.icone, i: 'icone', rotulo: data.icone.rotulo ?? t('gm.iconCount') }] : []), ...(data?.contou ?? [])];
   const cost = data?.custo ?? it?.cost;
   return (
     <div className="rt-explain rt-sheet">
@@ -261,14 +263,14 @@ export function ItemSheet({ name }) {
             </>
           )}
           <h5 title={t('ic.countedHelp')}>{t('ic.counted')}</h5>
-          {(data.contou ?? []).length ? (
+          {countedRows.length ? (
             <>
               <table className="small rt-counted">
                 <thead><tr><th /><th>{t('ic.perMatch')}</th><th>{t('ic.perMin')}</th><th>{t('ic.perGold')}</th></tr></thead>
                 <tbody>
-                  {data.contou.map((c) => (
+                  {countedRows.map((c) => (
                     <tr key={c.i}>
-                      <td>{c.rotulo ?? `#${c.i + 1}`} <small className="muted">({t('ic.counts', { n: c.n })})</small></td>
+                      <td title={c.i === 'icone' ? t('gm.iconCountHelp') : undefined}>{c.rotulo ?? `#${c.i + 1}`} <small className="muted">({t('ic.counts', { n: c.n })})</small></td>
                       <td>{countedMean(c.media, c.unidade)}</td>
                       <td>{c.por_minuto ? countedMean(c.por_minuto) : '—'}</td>
                       <td>{c.por_mil_ouro ? countedMean(c.por_mil_ouro) : '—'}</td>
@@ -315,6 +317,7 @@ export function ItemSheet({ name }) {
             {data.jogos.slice(0, 12).map((g) => (
               <li key={`${g.partida}|${g.jogador}`}>
                 <ChampionAvatar name={g.campeao} size={18} /> {t('rt.item.holderLine', { champ: g.campeao, eff: g.eficiencia_ouro ?? '—', dmg: n0(g.dano_estimado) })}
+                {g.icone != null && <small className="muted"> · {data.icone?.rotulo ?? t('gm.iconCount')}: {n0(g.icone)}</small>}
                 {g.contou && <small className="muted"> · {t('ic.counted').toLowerCase()}: {countedText(g.contou, data.contou_rotulos)}</small>}
               </li>
             ))}

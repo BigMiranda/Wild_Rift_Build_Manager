@@ -14,6 +14,8 @@ import java.util.Map;
  * order the reader gives them (tools/leitor/estatisticas.py: "8/8" is two numbers, "06:24" is seconds), the sentence's
  * label, its kind (dano, cura, escudo, reducao, ouro, vezes, tempo, outro) and its unit (null = an amount, "%",
  * "segundos"). An item or rune not in it still shows its numbers, unlabelled. And the pure means of the item sheet.
+ * Section {@code icones}: the number drawn over an item's icon in the side columns (tools/leitor/acumulos.py), with the
+ * stat it is (`status`) and the modeled effect it replaces (`efeito`) when the real-match fights give it on top.
  */
 public final class CountedStats {
 
@@ -21,6 +23,10 @@ public final class CountedStats {
         public String rotulo;
         public String tipo;
         public String unidade;
+        /** Only in {@code icones}: the stat the icon's number is an amount of (null = shown only). */
+        public String status;
+        /** Only in {@code icones}: the item's modeled effect those stacks are (switched off where the read stat goes). */
+        public String efeito;
     }
 
     private final Map<String, Map<String, List<Label>>> byTab;
@@ -40,18 +46,21 @@ public final class CountedStats {
         Map<String, Map<String, List<Label>>> out = new LinkedHashMap<>();
         try (InputStream in = CountedStats.class.getResourceAsStream("/seed/estatisticas_partida.yml")) {
             Map<String, Object> y = in == null ? Map.of() : new Yaml().load(in);
-            for (String tab : List.of("itens", "runas")) {
+            for (String tab : List.of("itens", "runas", "icones")) {
                 Map<String, List<Label>> names = new LinkedHashMap<>();
                 Object section = y.get(tab);
                 if (section instanceof Map) {
                     for (Map.Entry<String, Object> e : ((Map<String, Object>) section).entrySet()) {
                         List<Label> labels = new ArrayList<>();
-                        for (Object o : e.getValue() instanceof List ? (List<Object>) e.getValue() : List.of()) {
+                        Object v = e.getValue() instanceof Map ? List.of(e.getValue()) : e.getValue();
+                        for (Object o : v instanceof List ? (List<Object>) v : List.of()) {
                             Map<String, Object> m = o instanceof Map ? (Map<String, Object>) o : Map.of("rotulo", String.valueOf(o));
                             Label l = new Label();
                             l.rotulo = m.get("rotulo") == null ? null : String.valueOf(m.get("rotulo"));
                             l.tipo = m.get("tipo") == null ? "outro" : String.valueOf(m.get("tipo"));
                             l.unidade = m.get("unidade") == null ? null : String.valueOf(m.get("unidade"));
+                            l.status = m.get("status") == null ? null : String.valueOf(m.get("status"));
+                            l.efeito = m.get("efeito") == null ? null : String.valueOf(m.get("efeito"));
                             labels.add(l);
                         }
                         names.put(e.getKey(), labels);
@@ -66,7 +75,35 @@ public final class CountedStats {
         return loaded;
     }
 
-    /** The whole catalog, for the screens ({itens: {name: [label]}, runas: {...}}). */
+    private static Map<String, String> statCodes;
+
+    /** A stat's code from its shop name ("Vida Máxima" -> "Max Health", seed precos_status.yml); unknown names stay. */
+    @SuppressWarnings("unchecked")
+    public static synchronized String statCode(String shopName) {
+        if (statCodes == null) {
+            Map<String, String> m = new LinkedHashMap<>();
+            try (InputStream in = CountedStats.class.getResourceAsStream("/seed/precos_status.yml")) {
+                Map<String, Object> raw = in == null ? Map.of() : new Yaml().load(in);
+                raw.forEach((k, v) -> {
+                    if (v instanceof Map && ((Map<String, Object>) v).get("loja") != null) {
+                        m.put(String.valueOf(((Map<String, Object>) v).get("loja")), k);
+                    }
+                });
+            } catch (IOException e) {
+                throw new IllegalStateException("precos_status.yml", e);
+            }
+            statCodes = m;
+        }
+        return statCodes.getOrDefault(shopName, shopName);
+    }
+
+    /** The label of the number over an item's icon (null = not catalogued: shown with the generic one). */
+    public Label icon(String item) {
+        List<Label> l = of("icones", item);
+        return l.isEmpty() ? null : l.get(0);
+    }
+
+    /** The whole catalog, for the screens ({itens: {name: [label]}, runas: {...}, icones: {name: [label]}}). */
     public Map<String, Map<String, List<Label>>> all() {
         return byTab;
     }

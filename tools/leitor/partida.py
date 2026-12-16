@@ -13,8 +13,10 @@
   - each player's loadout (part 3), by the icons against the seed's: the items of the side columns of the Item tab
     (`30-item-*`, every player's end items in one screen), the keystone and four runes of the Rune tab's side columns
     (`20-runa-*`) and the two summoner spells of the scoreboard. A stack count drawn over an item (552, 700) only
-    raises its distance a little; an empty slot is far from every item. The numbers the same two tabs show in their
-    middle panel (what each item and rune did) are estatisticas.py's, kept beside the loadout.
+    raises its distance a little; an empty slot is far from every item. That count is read too (acumulos.py: the
+    health Coração de Aço gave, a Mejai's stacks...) as the item's `acumulos`. The numbers the same two tabs show in their
+    middle panel (what each item and rune did) are estatisticas.py's, kept beside the loadout, each counted item with
+    its icon's count as `icone`.
 
   python tools/leitor/partida.py lote <pasta> [<pasta> ...]     # one JSON line per folder: result, user, suggestions
   python tools/leitor/partida.py ensinar <pasta> '{"a1": "Ornn", ...}'   # the confirmed champions become references
@@ -34,11 +36,19 @@ from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import acumulos  # noqa: E402
 import dicas  # noqa: E402
 import estatisticas  # noqa: E402
 
 STATS_MODELS = estatisticas.load_models()
 STATS_IMPRINT = estatisticas.imprint()
+STACK_MODELS = acumulos.load_models()
+
+
+def bare(gear):
+    """The loadout without the numbers over the icons (what the Item and Rune tabs' reading depends on)."""
+    return {k: {kind: [{n: v for n, v in i.items() if n != 'acumulos'} if isinstance(i, dict) else i for i in rows]
+                for kind, rows in (g or {}).items()} for k, g in (gear or {}).items()}
 
 
 def counted(folder, gear):
@@ -47,9 +57,24 @@ def counted(folder, gear):
     path = os.path.join(folder, 'dados.json')
     if os.path.exists(path):
         d = json.load(open(path, encoding='utf-8'))
-        if d.get('estatisticas_leitor') == STATS_IMPRINT and d.get('equipamento') == gear and 'estatisticas' in d:
-            return d['estatisticas']
-    return estatisticas.read_folder(folder, gear, STATS_MODELS)
+        if d.get('estatisticas_leitor') == STATS_IMPRINT and bare(d.get('equipamento')) == bare(gear) and 'estatisticas' in d:
+            return with_icons(d['estatisticas'], gear)
+    return with_icons(estatisticas.read_folder(folder, gear, STATS_MODELS), gear)
+
+
+def with_icons(stats, gear):
+    """Each counted item gets the number over its icon in the side column (`icone`, acumulos.py), when one was read:
+    the first item of the same name in the player's loadout that has one."""
+    for k, st in (stats or {}).items():
+        side = [i for i in (gear or {}).get(k, {}).get('itens', []) if isinstance(i, dict) and 'acumulos' in i]
+        for it in st.get('itens', []) if isinstance(st, dict) else []:
+            it.pop('icone', None)
+            for i in side:
+                if i.get('nome') == it.get('nome'):
+                    it['icone'] = i['acumulos']
+                    side.remove(i)
+                    break
+    return stats
 
 ROOT = os.path.dirname(os.path.dirname(HERE))
 LIBRARY = os.path.join(ROOT, 'capturas', 'retratos')
@@ -260,9 +285,11 @@ def nearest(lib, queries):
 
 
 def read_items(img, libs):
-    """{player: [{nome, distancia}]} from the Item tab's side columns (slots in order; empty slots left out)."""
+    """{player: [{nome, distancia, acumulos}]} from the Item tab's side columns (slots in order; empty slots left out;
+    `acumulos` only where a number is drawn over the icon, None when it is there but unread)."""
     sx, sy = img.size[0] / 2756, img.size[1] / 1268
     a = np.asarray(img, dtype=np.float32)
+    at_size = a if img.size == (2756, 1268) else acumulos.screen_array(img)
     out = {}
     for side in 'ai':
         for n, y in enumerate(SIDE_ROWS):
@@ -275,7 +302,12 @@ def read_items(img, libs):
                 qs = [vec(img.crop((box[0] + i, box[1] + i, box[2] - i, box[3] - i))) for i in (2, 4, 6)]
                 name, d, second = nearest(libs['itens'], qs)
                 if d <= ITEM_CUT or (d <= ITEM_FAR and second - d >= ITEM_GAP):
-                    row.append({'nome': name, 'distancia': round(d, 3)})
+                    item = {'nome': name, 'distancia': round(d, 3)}
+                    # the number drawn over the icon (health gained, stacks...): None = there but unread
+                    n_over = acumulos.read_slot(at_size, *acumulos.slot_origin('%s%d' % (side, n + 1), k), STACK_MODELS)
+                    if n_over is not False:
+                        item['acumulos'] = n_over
+                    row.append(item)
             out['%s%d' % (side, n + 1)] = row
     return out
 

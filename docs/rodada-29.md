@@ -886,3 +886,49 @@ que o jogo conta é da passiva: a ficha diz que são partes diferentes do item, 
 **Testes:** `ReadingReportsTest` (aplicar, reaplicar, desfazer; as prints de cada lugar), `CountedStatsTest` (o
 catálogo, as médias), `ImportedMatchServiceTest` (a denúncia de uma célula, a print guardada, o índice, a correção
 depois de reler), `readingCheck.test.mjs` (o KDA corrigido, os casos), `test_estatisticas.py`.
+
+## Depois: os acúmulos sobre os ícones da aba Item (16/12/2026)
+
+O Coração de Aço só valia acúmulos no planejador, com a taxa de golpes informada na build; nas lutas das partidas
+reais (calibração, impacto dos itens, "e se", "abrir em…") a build em memória não tinha taxa, então o item entrava
+com os 700 de Vida da loja. O número certo estava nas prints: a aba Item desenha sobre o ícone, nas colunas dos lados,
+a Vida que o item deu (973 no Ornn da partida 10). O "Dano Físico" que o jogo conta não serve para isso: 15% de 2.719
+dá 408, e o ícone mostra 973 (a Vida parece sair do dano antes da Armadura do alvo).
+
+- `tools/leitor/acumulos.py`: os dígitos são brancos com contorno escuro, do mesmo tamanho, alinhados à direita num
+  lugar fixo do ícone, um a cada 11 px (tela de 2756 x 1268); um número de quatro dígitos passa do ícone para a
+  esquerda. Lê casa por casa a partir da direita, cada casa contra as casas de telas conferidas (um dígito ou vazia;
+  `glifos-acumulos.json`), até a primeira vazia. Uma casa com branco longe de todo modelo deixa o número sem leitura
+  (`null`), nunca chutado; um zero sozinho ou à esquerda também (o jogo não desenha 0: um dígito se perdeu no desenho).
+- O gabarito (`tools/leitor/casos/gabarito-acumulos.json`): 158 telas, 316 números, anotados agrupando os dígitos por
+  forma e conferindo cada leitura numa folha; as telas copiadas para `capturas/casos-leitor/acumulos/`. Uma casa sem
+  número no gabarito vira modelo de casa vazia, então um número esquecido ensina o leitor a perdê-lo: depois de reler,
+  todo item do catálogo `icones` que ficou sem número foi conferido na print (achou quatro esquecidos). Lido com
+  modelos das outras partidas (cada partida fora do treino, as cópias da mesma partida juntas): 316 de 316.
+- Relidas as 123 partidas: o Coração de Aço tem número em 77 dos 78 jogadores que o têm (o outro não mostra número),
+  de 34 a 1.764 de Vida; o Ornn da partida 10, 973.
+- Itens com número: Coração de Aço (Vida, 34 a 1.764), Lágrima da Deusa e Tiara Sussurrante (Mana), A Coletora, Ladrão
+  de Almas de Mejai, Bastão das Eras (acúmulos) e Armadilha de Yordle (ouro). A seed `estatisticas_partida.yml ›
+  icones` diz o que cada um é; só o Coração de Aço tem `status: Vida Máxima` e `efeito: Consumo Colossal`.
+- `partida.py`: cada item lido ganha `acumulos` (em `medidas.equipamento`) e o item de mesmo nome das contas da aba
+  Item ganha `icone` (em `medidas.estatisticas`); os números das abas não são relidos por isso.
+- Lutas das partidas reais (`RealCalibrationService.stackedItems`): um item sintético com a Vida lida, na parte da
+  partida até a luta (0 no começo, tudo no fim, EST), e o efeito modelado desligado para não contar duas vezes. Sem o
+  item (o impacto dos itens tira um de cada vez), sem os acúmulos.
+- "Abrir no planejador" (`RealMatchOpenService.stackRates`): a build recebe a taxa de golpes que chega à Vida lida no
+  fim da partida, desde a compra do item (o valor de um golpe, 21 + 0,525% da Vida, tomado na metade do crescimento,
+  EST). O planejador mostra ao lado da taxa a média das suas partidas reais (`/api/partidas-reais/acumulos/taxas`), com
+  "usar".
+- Telas: na aba Itens, o número sobre o ícone e a linha "Vida ganha: 973"; o detalhe do item na partida soma a Vida
+  lida ao item e ao total (`RealItemValueService`: na partida 10, o Coração do Ornn vale 1.673 de Vida, 258% do custo
+  em ouro, e a Vida dele segurou ≈ 13.444 do dano sofrido, eram 6.781 com os 700 da loja); na ficha do item dos
+  relatórios, a média por partida, por minuto e por 1000 de ouro, e o número de cada partida.
+- Conferido: a build da partida 10 aberta no planejador vem com 0,95 golpe por minuto e dá +1.065 de Vida no fim
+  (lidos 973); ao lado, "Nas suas partidas reais: 0,92 ± 0,06 (75 jogadores)". A linha antiga "Vida ganha" da taxa
+  conta só os 21 fixos por golpe desde 0:00 (sem a parte em % da Vida nem o minuto da compra): fica abaixo do que o
+  planejador soma.
+
+**Testes:** `test_acumulos.py` (a geometria, o número indo ao item contado, a leitura do gabarito com modelos das
+outras partidas ≥ 95%), `StackedIconsTest` (o catálogo, só o número lido de um item com status entra, a parte da
+partida, o efeito desligado, o valor de um golpe), `RealMatchOpenTest` (a Vida lida vira a taxa do planejador e o
+planejador chega a ela).

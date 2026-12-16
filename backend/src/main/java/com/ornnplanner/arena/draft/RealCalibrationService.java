@@ -6,6 +6,7 @@ import com.ornnplanner.arena.ArenaModel;
 import com.ornnplanner.arena.ArenaService;
 import com.ornnplanner.arena.league.LeagueService;
 import com.ornnplanner.arena.progressao.ProgressionModel;
+import com.ornnplanner.engine.Model;
 import com.ornnplanner.arena.progressao.ProgressionService;
 import com.ornnplanner.learn.Samples;
 import com.ornnplanner.publico.PublicMode;
@@ -160,7 +161,25 @@ public class RealCalibrationService {
         public List<Double> pathMinutes;
         /** usuario | estimativa: which path the fights before the end used. */
         public String pathSource = "estimativa";
+        /**
+         * What the numbers over its icons say it gathered (tools/leitor/acumulos.py, seed estatisticas_partida.yml ›
+         * icones with a `status`): Coração de Aço's health...; the fights give it on top of the item.
+         */
+        public List<Stacked> stacked = new ArrayList<>();
     }
+
+    /** A stat an item gathered in the match, read over its icon (the whole amount at the match's end). */
+    public static class Stacked {
+        public long itemId;
+        public String item;
+        public String stat;
+        public double amount;
+        /** The item's modeled effect these stacks are ("item|effect" in the build's item setup), switched off in the fight. */
+        public String effectKey;
+    }
+
+    /** The ids of the synthetic items that hold the stacks read (one per real item, below the Atlas' range). */
+    static final long STACKED_ID = -6_000_000L;
 
     /** A real match ready to fight, or why it is left out. */
     public static class Ready {
@@ -332,6 +351,9 @@ public class RealCalibrationService {
                     p.itemNames.add(n);
                 }
             }
+            if (told == null || told.get("caso") == null) {
+                p.stacked = stacked(gear, itemIds);
+            }
             userPath(r.id, p, itemIds);
             List<String> runeNames = new ArrayList<>();
             for (Object o : (List<Object>) gear.getOrDefault("runas", List.of())) {
@@ -359,6 +381,60 @@ public class RealCalibrationService {
             r.players.get(i).xpFactor = e == null || mean <= 0 ? 1 : Math.max(0.6, Math.min(1.5, e / mean));
         }
         return r;
+    }
+
+    /**
+     * The stats the items of a loadout gathered, by the numbers read over their icons (`acumulos` of each item) and the
+     * seed's catalog of what each number is; an unread number (null) or an item the catalog gives no stat counts nothing.
+     */
+    @SuppressWarnings("unchecked")
+    static List<Stacked> stacked(Map<String, Object> gear, Map<String, Long> itemIds) {
+        List<Stacked> out = new ArrayList<>();
+        CountedStats cat = CountedStats.load();
+        for (Object o : (List<Object>) gear.getOrDefault("itens", List.of())) {
+            if (!(o instanceof Map)) {
+                continue;
+            }
+            Map<String, Object> it = (Map<String, Object>) o;
+            String name = it.get("nome") == null ? null : String.valueOf(it.get("nome"));
+            CountedStats.Label label = name == null ? null : cat.icon(name);
+            Long id = name == null ? null : itemIds.get(name);
+            if (label == null || label.status == null || id == null || !(it.get("acumulos") instanceof Number)) {
+                continue;
+            }
+            Stacked st = new Stacked();
+            st.itemId = id;
+            st.item = name;
+            st.stat = CountedStats.statCode(label.status);
+            st.amount = ((Number) it.get("acumulos")).doubleValue();
+            st.effectKey = label.efeito == null ? null : name + "|" + label.efeito;
+            out.add(st);
+        }
+        return out;
+    }
+
+    /**
+     * The synthetic items of the stacks a player holds in a fight at this share of the match (the amount grows from 0 at
+     * the start to the read one at the end, EST), and the build's item setup with those stacks' modeled effects off.
+     */
+    static List<Model.ItemDef> stackedItems(Player p, List<Long> held, double share, BuildRepository.Build b) {
+        List<Model.ItemDef> out = new ArrayList<>();
+        for (Stacked st : p.stacked) {
+            if (!held.contains(st.itemId)) {
+                continue;
+            }
+            Model.ItemDef d = new Model.ItemDef();
+            d.id = STACKED_ID - st.itemId;
+            d.name = "Acúmulos lidos: " + st.item;
+            d.group = d.name;
+            d.section = "aprimorado";
+            d.stats.add(Model.StatLine.flat(st.stat, st.amount * Math.max(0, Math.min(1, share))));
+            out.add(d);
+            if (st.effectKey != null && b.itemSetup != null && b.itemSetup.rates != null) {
+                b.itemSetup.rates.remove(st.effectKey);
+            }
+        }
+        return out;
     }
 
     /**
@@ -477,6 +553,10 @@ public class RealCalibrationService {
                 items.remove(withoutItem);
             }
             s.holdItems = items;
+            List<Model.ItemDef> stacks = stackedItems(p, items, end ? 1 : minute / r.minute, b);
+            if (!stacks.isEmpty()) {
+                s.extraItems = stacks;
+            }
             boolean isFront = p.cls != null && FRONT.contains(p.cls);
             int k = isFront ? front[p.team]++ : back[p.team]++;
             double depth = DISTANCE / 2 + (isFront ? 0 : 160) + 50 * (k / 3);

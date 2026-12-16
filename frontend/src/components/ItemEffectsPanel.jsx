@@ -1,6 +1,21 @@
-import { asset } from '../api.js';
+import { useEffect, useState } from 'react';
+import { api, asset } from '../api.js';
 import { t } from '../i18n.js';
 import { EffectOptions } from './RuneEditor.jsx';
+
+/**
+ * The stacking effects' rates measured on the user's real matches (the stacks read over the item's icon, e.g. the
+ * health Coração de Aço gave): {"item|effect": {media, erro, n}}; empty where there are none (or the public version).
+ */
+let realRatesPromise = null;
+function useRealRates() {
+  const [rates, setRates] = useState({});
+  useEffect(() => {
+    realRatesPromise ??= api.get('/api/partidas-reais/acumulos/taxas').catch(() => ({}));
+    realRatesPromise.then((r) => setRates(r ?? {}));
+  }, []);
+  return rates;
+}
 
 export const emptyItemSetup = () => ({ options: {}, conditional: {}, rates: {} });
 
@@ -13,6 +28,7 @@ export const itemEffectKey = (item, effect) => `${item}|${effect}`;
  * allies...) and stack rate. Effects without a choice are listed as always on.
  */
 export default function ItemEffectsPanel({ steps, itemsById, setup, matchEnd, onChange, onExport }) {
+  const realRates = useRealRates();
   const seen = new Set();
   const items = [];
   for (const s of steps) {
@@ -56,7 +72,17 @@ export default function ItemEffectsPanel({ steps, itemsById, setup, matchEnd, on
         </ul>
       )}
       <EffectOptions entries={entries} state={state} set={(patch) => onChange({ ...state, ...patch })} matchEnd={matchEnd}
-        icon={(r) => r.iconSrc} details />
+        icon={(r) => r.iconSrc} details
+        rateHint={(r, use) => {
+          const real = realRates[r.name];
+          if (!real?.n) return null;
+          return (
+            <small className="muted rate-real" title={t('itemFx.realRateHelp')}>
+              {t('itemFx.realRate', { v: real.media.toLocaleString('pt-BR'), e: real.erro.toLocaleString('pt-BR'), n: real.n, unit: r.rate.name.toLowerCase() })}{' '}
+              <button type="button" className="link" onClick={() => use(real.media)}>{t('itemFx.realRateUse')}</button>
+            </small>
+          );
+        }} />
     </details>
   );
 }

@@ -180,12 +180,14 @@ public class RealItemValueService {
      * player key]) the same reading as the match screen's, and their means. The stats' gold against the price says how
      * much of the item the passive must be worth; the damage estimates say what the stats did in those matches.
      */
+    @SuppressWarnings("unchecked")
     public Map<String, Object> across(String name, List<Object[]> holders) throws Exception {
         Map<Long, RealCalibrationService.Ready> ready = new LinkedHashMap<>();
         Map<String, List<Double>> means = new LinkedHashMap<>();
         Map<String, List<Double>> est = new java.util.TreeMap<>();
         List<Map<String, Object>> games = new ArrayList<>();
         List<Object[]> counted = new ArrayList<>();
+        List<Object[]> icons = new ArrayList<>();
         List<Double> estimatedSame = new ArrayList<>();
         Object id = null;
         Object cost = null;
@@ -232,7 +234,12 @@ public class RealItemValueService {
             g.put("nivel", one.get("nivel"));
             g.put("eficiencia_ouro", row.get("eficiencia_ouro"));
             g.put("dano_estimado", row.get("dano_estimado"));
-            List<Object> nums = countedOf(match, key, name);
+            Map<String, Object> entry = countedEntry(match, key, name);
+            List<Object> nums = entry != null && entry.get("numeros") instanceof List ? (List<Object>) entry.get("numeros") : null;
+            if (entry != null && entry.get("icone") instanceof Number) {
+                g.put("icone", entry.get("icone"));
+                icons.add(new Object[] {List.of(entry.get("icone")), r.minute});
+            }
             if (nums != null) {
                 g.put("contou", nums);
                 counted.add(new Object[] {nums, r.minute});
@@ -257,6 +264,13 @@ public class RealItemValueService {
         // the game's own numbers (the Item tab, tools/leitor/estatisticas.py) beside the estimates, on the matches that have them
         out.put("contou", CountedStats.means(CountedStats.load().of("itens", name), counted, cost instanceof Number ? ((Number) cost).intValue() : null));
         out.put("contou_rotulos", CountedStats.load().of("itens", name));
+        // the number over the item's icon (tools/leitor/acumulos.py: Coração de Aço's health gained...)
+        CountedStats.Label iconLabel = CountedStats.load().icon(name);
+        List<Map<String, Object>> iconMeans = CountedStats.means(iconLabel == null ? List.of() : List.of(iconLabel), icons,
+                cost instanceof Number ? ((Number) cost).intValue() : null);
+        if (!iconMeans.isEmpty()) {
+            out.put("icone", iconMeans.get(0));
+        }
         if (!estimatedSame.isEmpty()) {
             out.put("estimado_mesmas", RealMatchReportModel.round(RealMatchReportModel.meanSe(estimatedSame), 1));
         }
@@ -264,9 +278,9 @@ public class RealItemValueService {
         return out;
     }
 
-    /** The numbers the game's Item tab showed for one item of one player (the reader's, with the user's corrections). */
+    /** The Item tab's entry of one item of one player: {nome, numeros, icone (the number over its icon)}; null = none. */
     @SuppressWarnings("unchecked")
-    List<Object> countedOf(long matchId, String key, String name) throws Exception {
+    Map<String, Object> countedEntry(long matchId, String key, String name) throws Exception {
         List<String> rows = jdbc.queryForList("SELECT medidas FROM partida_importada_jogador WHERE partida_id = ? AND lado = ? AND n = ?",
                 String.class, matchId, key.substring(0, 1), Integer.parseInt(key.substring(1)));
         if (rows.isEmpty() || rows.get(0) == null) {
@@ -279,8 +293,8 @@ public class RealItemValueService {
             return null;
         }
         for (Object o : (List<Object>) items) {
-            if (o instanceof Map && name.equals(((Map<String, Object>) o).get("nome")) && ((Map<String, Object>) o).get("numeros") instanceof List) {
-                return (List<Object>) ((Map<String, Object>) o).get("numeros");
+            if (o instanceof Map && name.equals(((Map<String, Object>) o).get("nome"))) {
+                return (Map<String, Object>) o;
             }
         }
         return null;
@@ -317,10 +331,17 @@ public class RealItemValueService {
         Model.MinutePoint end = planner.snapshot(b, p.items, level, r.minute);
         Map<String, Double> prices = planner.priceTable().asMap();
 
+        // the stacks read over an item's icon (Coração de Aço's health): on top of the item and of the total, as in the fights
+        Map<String, Double> total = new LinkedHashMap<>(end.total);
+        for (RealCalibrationService.Stacked st : p.stacked) {
+            if (p.items.contains(st.itemId)) {
+                total.merge(st.stat, st.amount, Double::sum);
+            }
+        }
         out.put("campeao", p.champion);
         out.put("minuto", r.minute);
         out.put("nivel", level);
-        out.put("total", end.total);
+        out.put("total", total);
         out.put("dano", damage);
         List<Map<String, Object>> items = new ArrayList<>();
         for (int i = 0; i < p.items.size(); i++) {
@@ -332,14 +353,24 @@ public class RealItemValueService {
                 c.flat.forEach((k, v) -> stats.merge(k, v, Double::sum));
                 c.passives.forEach((k, v) -> stats.merge(k, v, Double::sum));
             }
+            Double stacks = null;
+            for (RealCalibrationService.Stacked st : p.stacked) {
+                if (st.itemId == id && c != null) {
+                    stats.merge(st.stat, st.amount, Double::sum);
+                    stacks = st.amount;
+                }
+            }
             double gold = 0;
             for (Map.Entry<String, Double> e : stats.entrySet()) {
                 gold += e.getValue() * prices.getOrDefault(e.getKey(), 0.0);
             }
-            List<Estimate> est = estimate(stats, end.total, damage);
+            List<Estimate> est = estimate(stats, total, damage);
             Map<String, Object> row = new LinkedHashMap<>();
             row.put("id", id);
             row.put("nome", p.itemNames.get(i));
+            if (stacks != null) {
+                row.put("acumulos", stacks);
+            }
             row.put("custo", def == null ? null : def.cost);
             row.put("status", stats);
             row.put("ouro_status", Math.round(gold));

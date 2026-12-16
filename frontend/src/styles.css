@@ -2277,6 +2277,8 @@ td.wi-down { background: rgba(224, 96, 96, .12); }
 .gm-item-row:hover { background: rgba(80, 110, 160, .18); }
 .gm-item-icon { position: relative; display: inline-flex; flex-direction: column; align-items: center; border: 1px solid #a48a3c; padding: 2px; border-radius: 3px; background: #0c1424; }
 .gm-item-icon b { font-size: .68rem; color: #f1f4f8; }
+.gm-item-icon .gm-stack { position: absolute; right: 4px; top: 30px; font-style: normal; font-weight: 700; font-size: .8rem; color: #f1f4f8; text-shadow: 0 0 2px #000, 0 0 3px #000; }
+.gm-icon-count { display: block; font-weight: 600; color: #e8d9a8; }
 .gm-item-text { display: flex; flex-direction: column; min-width: 0; }
 .gm-item-text strong { color: #f2d27a; letter-spacing: .5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gm-item-text small { color: #b4c1d2; }

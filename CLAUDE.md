@@ -359,6 +359,14 @@ Backend: Spring Boot 2.7 (web + jdbc), Java 11, package `com.ornnplanner`. **No 
   and reported from the match screen (`ReadingReports`, `components/ReadingFix.jsx`, the form's `denuncias`, applied
   over the read numbers with the read value kept); their screenshots are copied to `capturas/casos-leitor/denuncias/`
   (kept past the 60-day retention) for the reader's next round.
+  The number the game draws over an item's icon in the Item tab's side columns (Coração de Aço's health gained, a
+  Mejai's stacks...): `tools/leitor/acumulos.py` (cells of fixed pitch read from the right, models `glifos-acumulos.json`
+  from `casos/gabarito-acumulos.json`, screens in `capturas/casos-leitor/acumulos/`; `python -m unittest
+  tools/leitor/test_acumulos.py`), kept as each item's `acumulos` in `medidas.equipamento` and as `icone` in
+  `medidas.estatisticas`; seed `estatisticas_partida.yml › icones` says what it is and, with `status` / `efeito`, the
+  stat the real-match fights hold on top (`RealCalibrationService.stackedItems`, the share of the match up to the fight;
+  the modeled effect off; the match's item detail, `RealItemValueService`, adds it too) and the rate "abrir no planejador" gives the build (`RealMatchOpenService.stackRates`; the
+  planner's hint `/api/partidas-reais/acumulos/taxas`).
 - `arena/impact/` — Impacto do patch (Admin › Patches › Impacto, `api/PatchImpactController` `/api/impacto-patch`, seed
   `impacto_patch_7_3h.yml`, table `impacto_patch`, local only): `PatchSeeds` (a patch's file of each versioned seed, else
   the newest older one), `SeedDiff` (changed leaves by champion / item / rune / spell / system, `fonte*` and `marcador`

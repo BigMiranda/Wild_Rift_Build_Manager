@@ -454,3 +454,20 @@ itens:
     - {rotulo: Dano Mágico adicional, tipo: dano}
   Ímpeto Cósmico:
     - {rotulo: Velocidade de Movimento adicional por, tipo: tempo, unidade: segundos}
+
+# O número que o jogo desenha sobre o ícone do item nas colunas dos lados da aba Item (tools/leitor/acumulos.py, no
+# `icone` do item lido). Por item:
+#   rotulo:  o que o número é (pt-BR)
+#   status:  o número é esse tanto de um atributo ganho pelos acúmulos (o nome do status, como na loja): as lutas das
+#            partidas reais o dão por cima dos itens, na parte da partida até a luta (0 no começo, tudo no fim)
+#   efeito:  o efeito de efeitos_itens_<patch>.yml que esses acúmulos modelam (fica desligado onde o status lido entra,
+#            para não contar duas vezes)
+# Um item fora da lista mostra o número com o rótulo genérico. Transcrito das prints coletadas até 16/12/2026.
+icones:
+  Coração de Aço: {rotulo: Vida ganha, status: Vida Máxima, efeito: Consumo Colossal}
+  Lágrima da Deusa: {rotulo: Mana ganha}
+  Tiara Sussurrante: {rotulo: Mana ganha}
+  Armadilha de Yordle: {rotulo: Ouro recebido}
+  Ladrão de Almas de Mejai: {rotulo: Acúmulos}
+  Bastão das Eras: {rotulo: Acúmulos}
+  A Coletora: {rotulo: Acúmulos}
