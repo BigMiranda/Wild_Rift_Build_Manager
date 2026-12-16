@@ -23,6 +23,36 @@ export function itemSlots(list, nameOf, boots) {
   return out;
 }
 
+/**
+ * Where the reader looked for one icon (mirror of tools/leitor/partida.py, on its 2756 x 1268 screen): the screen it
+ * read (`print`: the file's name start; items and runes from the side columns, the same on every player's tab, so the
+ * player's own tab is shown; spells from the scoreboard) and the icon's box as fractions of the screen {x, y, w, h}.
+ * `slot` is the game's slot (items: the boots in the 6th, as `itemSlots` puts them). Null for an unknown kind or slot.
+ */
+const SCREEN = { w: 2756, h: 1268 };
+const SIDE_ROWS = [280, 455, 630, 805, 980];
+const ITEM_X = { a: 365, i: 2280 };
+const RUNE_X = { a: [390, 450, 504, 558, 614], i: [2299, 2357, 2411, 2465, 2520] };
+const RUNE_R = [30, 25, 25, 25, 25];
+const SPELL_X = { a: 754, i: 1882 };
+const SPELL_Y = [270, 440, 610, 780, 950];
+export function iconBox(kind, k, slot) {
+  const side = k?.[0];
+  const n = Number(k?.slice(1)) - 1;
+  if (!(side in ITEM_X) || !(n >= 0 && n < 5) || !(slot >= 0 && slot < (SLOTS[kind] ?? 0))) return null;
+  const frac = (x0, y0, x1, y1) => ({ x: x0 / SCREEN.w, y: y0 / SCREEN.h, w: (x1 - x0) / SCREEN.w, h: (y1 - y0) / SCREEN.h });
+  if (kind === 'itens') {
+    const x = ITEM_X[side] + 51 * slot;
+    return { print: `30-item-${k}`, box: frac(x, SIDE_ROWS[n] - 20, x + 41, SIDE_ROWS[n] + 21) };
+  }
+  if (kind === 'runas') {
+    const [x, y, r] = [RUNE_X[side][slot], SIDE_ROWS[n], RUNE_R[slot]];
+    return { print: `20-runa-${k}`, box: frac(x - r, y - r, x + r, y + r) };
+  }
+  const [x, y, r] = [SPELL_X[side], SPELL_Y[n] + 66 * slot, 20];
+  return { print: '01-placar', box: frac(x - r, y - r, x + r, y + r) };
+}
+
 /** The shop's exclusive groups a player's items break: [{group, items}]. */
 export function exclusiveClashes(names, groups) {
   const by = {};

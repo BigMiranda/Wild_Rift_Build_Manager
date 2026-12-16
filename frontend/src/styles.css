@@ -2299,7 +2299,11 @@ td.wi-down { background: rgba(224, 96, 96, .12); }
 .review-face small { font-size: .65rem; color: var(--muted, #888); }
 .review-fix { margin-top: 10px; border-top: 1px solid var(--border, #ccd); padding-top: 8px; }
 .review-gear { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 12px; align-items: start; }
-.review-print { width: 100%; border-radius: 6px; }
+.review-print { width: 100%; border-radius: 6px; display: block; }
+.review-print-wrap { position: relative; }
+.review-box { position: absolute; box-sizing: border-box; border: 2px solid #e7b847; border-radius: 4px; box-shadow: 0 0 0 2px rgba(0, 0, 0, .6), 0 0 10px #e7b847; pointer-events: none; }
+.review-zoom-row { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+.review-zoom { position: relative; flex: none; background-repeat: no-repeat; border-radius: 6px; border: 1px solid var(--border, #ccd); image-rendering: auto; }
 @media (max-width: 1100px) {
   .gm-board { grid-template-columns: 1fr; }
   .gm-items-screen { grid-template-columns: 1fr; }

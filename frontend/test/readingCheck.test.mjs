@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { groupCases, kdaOf, matchCases, numberCases } from '../src/readingCheck.js';
+import { groupCases, iconBox, kdaOf, matchCases, numberCases } from '../src/readingCheck.js';
 
 const player = (k, campeao, extra = {}) => ({ lado: k[0], n: Number(k[1]), campeao, confirmado: 0, medidas: '{}', ...extra });
 const ten = (over = {}) => ['a1', 'a2', 'a3', 'a4', 'a5', 'i1', 'i2', 'i3', 'i4', 'i5'].map((k, i) => over[k] ?? player(k, `C${i}`));
@@ -69,4 +69,16 @@ test('an impossible K / D / A and an empty cell among filled ones are number cas
   assert.equal(cases[1].coluna, 'Dano causado');
   players.a4.x.dano_causado['Dano causado'] = { valor: 26923, pct: 13, corrigido: true };
   assert.equal(numberCases(players).length, 2);
+});
+
+test('an icon case points at the screen and the box the reader looked at', () => {
+  const spell = iconBox('feiticos', 'a5', 1);
+  assert.equal(spell.print, '01-placar');
+  assert.ok(Math.abs(spell.box.x * 2756 - 734) < 1e-6 && Math.abs(spell.box.y * 1268 - 996) < 1e-6);
+  const boots = iconBox('itens', 'i2', 5);
+  assert.equal(boots.print, '30-item-i2');
+  assert.ok(Math.abs(boots.box.x * 2756 - (2280 + 255)) < 1e-6 && Math.abs(boots.box.w * 2756 - 41) < 1e-6);
+  assert.equal(iconBox('runas', 'a1', 0).print, '20-runa-a1');
+  assert.equal(iconBox('runas', 'a1', 5), null);
+  assert.equal(iconBox('itens', 'x1', 0), null);
 });
