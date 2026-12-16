@@ -841,6 +841,9 @@ certo. `ler-tudo` relê as pastas lidas por versões antigas. O "Reler" da impor
 - um número que outra linha cobre fica sem leitura (`None`), nunca chutado; uma linha de pontinhos bem menor que o
   texto da linha é ignorada; o "O" maiúsculo de "O Escudo absorveu" (0,93 da maiúscula de largura, um zero 0,65-0,79)
   não é zero, e um "ponto" alto é letra (o "s" de "33s", o "l" de "Bloqueou"): sem leitura caiu de 199 para 149 (versão 3);
+  na aba Item um "decimal" com ponto ("8.7" de 8.754, "5.1" de 5.106: um dígito perdido ou dois colados) é um número
+  cortado e fica sem leitura, e o pedaço ao lado dele ("4") é descartado; a aba Runa escreve "15.0" e não entra na regra
+  (versão 4; 38 casos em todas as pastas, todos danos);
 - o nome de cada item vem do **próprio ícone** do painel (os 70% de cima: o preço fica embaixo). Pela posição da
   coluna lateral, um item que ela não teve certeza sumia e os nomes de baixo subiam uma linha. O ícone do painel
   concordou com a coluna lateral em 1.317 de 1.317 linhas. As runas seguem a coluna lateral (sempre cinco lugares);
@@ -860,11 +863,13 @@ catálogo e descarta a leitura com números a mais (de outra linha).
 **Na tela da partida:** a aba Itens mostra em cada item o que o jogo contou (com o rótulo do catálogo), a estimativa do
 app ao lado, e as runas com os números delas. **Na ficha do item** (relatórios): "O que o jogo contou", a média por
 partida, por minuto e por 1000 de ouro do item, com o erro padrão e quantas partidas, a estimativa do app nas mesmas
-partidas e os números de cada portador.
+partidas e os números de cada portador. A estimativa do app vem dos status do item (dano evitado e causado por eles) e o
+que o jogo conta é da passiva: a ficha diz que são partes diferentes do item, não uma conferência uma da outra.
 
 **Corrigir e denunciar** (`ReadingReports`, `components/ReadingFix.jsx`, `POST /api/partidas-importadas/{id}/denuncia`):
 - o clique no K / D / A do placar, no ✎ de uma célula de Dados ou nos números de um item ou runa abre a janela com o
-  que foi lido, os campos do valor certo, uma nota e a print do jogo daquele lugar;
+  que foi lido, os campos do valor certo, uma nota e a print do jogo daquele lugar; um item com números no catálogo e
+  nenhum lido diz "o leitor não leu os números" (não "o jogo não mostra número");
 - "Corrigir e denunciar" aplica na hora o valor certo sobre o lido (o lido fica ao lado como `lido`, a célula marcada
   `corrigido`); vale em toda tela e relatório, também depois de reler a partida. "Só denunciar" marca o lugar sem
   valor. "desfazer" tira a denúncia e o número lido volta;

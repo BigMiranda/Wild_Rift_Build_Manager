@@ -31,6 +31,7 @@ export const PTL = {
   'fix.numbersHelp': 'Corrigir ou denunciar estes números',
   'fix.runesCounted': 'Runas: o que o jogo contou',
   'fix.noCounts': 'o jogo não mostra número',
+  'fix.unreadCounts': 'o leitor não leu os números',
   'fix.cases': '{n} números parecem mal lidos:',
   'fix.case.kda.falta': 'mortes não lidas',
   'fix.case.kda.impossivel': 'mortes impossíveis',
@@ -44,7 +45,7 @@ export const PTL = {
   'ic.perGold': 'por 1000 de ouro',
   'ic.counts': '{n} partidas com o número',
   'ic.noCounted': 'Nenhuma partida com os números do jogo para este item ainda.',
-  'ic.countedVsEst': 'Estimado pelo app no mesmo conjunto: {v}',
+  'ic.countedVsEst': 'O app estima pelos status do item, nas mesmas partidas: ≈ {v} de dano (evitado e causado pelos status). O jogo conta acima o que a passiva fez: são partes diferentes do item.',
 };
 
 export const ENL = {
@@ -76,6 +77,7 @@ export const ENL = {
   'fix.numbersHelp': 'Correct or report these numbers',
   'fix.runesCounted': 'Runes: what the game counted',
   'fix.noCounts': 'the game shows no number',
+  'fix.unreadCounts': 'the reader did not read the numbers',
   'fix.cases': '{n} numbers look misread:',
   'fix.case.kda.falta': 'deaths not read',
   'fix.case.kda.impossivel': 'impossible deaths',
@@ -89,5 +91,5 @@ export const ENL = {
   'ic.perGold': 'per 1000 gold',
   'ic.counts': '{n} matches with the number',
   'ic.noCounted': 'No match with the game\'s numbers for this item yet.',
-  'ic.countedVsEst': 'Estimated by the app on the same set: {v}',
+  'ic.countedVsEst': 'The app estimates from the item\'s stats, on the same matches: ≈ {v} damage (avoided and dealt by the stats). The game counts above what the passive did: different parts of the item.',
 };

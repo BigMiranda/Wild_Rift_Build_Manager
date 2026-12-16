@@ -244,7 +244,8 @@ export function GameStats({ m, cat, onFix }) {
  * is when the catalog says (estatisticas_partida.yml); "?" for a number the reader could not read.
  */
 export function countedText(nums, labels) {
-  if (!nums?.length) return t('fix.noCounts');
+  // no number: the game writes none for this item, or (the catalog has some) the reader could not read them
+  if (!nums?.length) return t(labels?.length ? 'fix.unreadCounts' : 'fix.noCounts');
   return nums.map((v, i) => {
     const l = labels?.[i];
     const val = v == null ? '?' : l?.unidade === 'segundos' ? `${Math.floor(v / 60)}:${String(Math.round(v % 60)).padStart(2, '0')}`
@@ -307,11 +308,14 @@ export function GameItems({ m, cat, onItem, onFix }) {
   const counts = (tab, name) => {
     const r = gameRow(tab, name);
     if (!r) return null;
+    const fix = () => onFix?.({ k, tipo: 'numeros', aba: tab, linha: r.linha, nome: name, lido: r.numeros });
     return (
       <span className={`gm-game-counts${r.corrigido ? ' fixed' : ''}`} title={t('fix.countsHelp')}>
         {countedText(r.numeros, labels?.[tab]?.[name])}
-        <button type="button" className="link" onClick={(e) => { e.stopPropagation(); onFix?.({ k, tipo: 'numeros', aba: tab, linha: r.linha, nome: name, lido: r.numeros }); }}
-          title={t('fix.numbersHelp')}>✎</button>
+        {/* a span: the item row around it is already a button */}
+        <span role="button" tabIndex={0} className="link" title={t('fix.numbersHelp')}
+          onClick={(e) => { e.stopPropagation(); fix(); }}
+          onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); fix(); } }}>✎</span>
       </span>
     );
   };

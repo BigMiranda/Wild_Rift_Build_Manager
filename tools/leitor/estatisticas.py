@@ -34,7 +34,8 @@ MODELS = os.path.join(HERE, 'glifos-estatisticas.json')
 TRUTH = os.path.join(HERE, 'casos', 'gabarito-estatisticas.json')
 KEYS = ['a1', 'a2', 'a3', 'a4', 'a5', 'i1', 'i2', 'i3', 'i4', 'i5']
 SIZE = (10, 16)
-VERSION = 3   # 2: an item's name from its own icon in the panel; 3: a capital O is no 0, a tall dot is a letter
+VERSION = 4   # 2: an item's name from its own icon in the panel; 3: a capital O is no 0, a tall dot is a letter;
+#             4: an Item tab "decimal" is a number cut short
 
 # the middle panel (2756 x 1268): the Item tab's six rows (icon centres) and the box of their sentences; the Rune tab's
 # five rows and the box of its numbers (right-aligned beside the labels). `linha` is the fewest glyphs that make a line
@@ -316,12 +317,22 @@ def read_panel(img, kind, models):
         lines = lines_of(gs, LAYOUT[kind]['linha'])
         rs = runs(gs, kind)
         top = max((r[1] for r in rs), default=0)
+        cut = None   # (baseline, right edge) of an Item number cut short: the run right after it is its rest
         for b, cap, w, line in rs:
             if cap < 0.6 * top:
                 continue   # a line of specks far smaller than the row's text (a "0" of 9 px under "15.0", 15/12/2026)
+            if cut and cut[0] == b and w[0].x0 - cut[1] <= 1.5 * cap:
+                cut = None
+                continue   # the "4" of "8.754" read "8.7" + "4"
+            cut = None
             text = read_run(lab, b, cap, w, line, models) if models else ''
             # only the Item tab's sentences run into each other (a rune's numbers are one per line, apart)
             if kind == 'item' and text and text != '?' and text[0].isdigit() and overlapped(b, cap, w, lines):
+                text = '?'
+            if kind == 'item' and '.' in text and any(isinstance(v, float) for v in value(text)):
+                # the Item tab writes amounts only, the thousands with "." ("8.754"): a "decimal" with a point is one
+                # cut short (a digit lost or two glued, 15/12/2026). The Rune tab does write "15.0".
+                cut = (b, w[-1].x1)
                 text = '?'
             if text == '?':
                 nums.append(None)
