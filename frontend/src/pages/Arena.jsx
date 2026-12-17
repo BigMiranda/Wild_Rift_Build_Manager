@@ -20,6 +20,9 @@ import ItemIcon from '../components/ItemIcon.jsx';
 import { pointAt } from '../components/MomentPanels.jsx';
 import { mmss } from '../format.js';
 import { PUBLIC } from '../publicMode.js';
+import BuildSourcePicker from '../components/BuildSourcePicker.jsx';
+import { useBuild } from '../buildContext.jsx';
+import { navigateFrom } from '../router.js';
 
 /**
  * Orchestrated matchup: a scenario (champions from saved builds at a minute, where they start, and a timeline of
@@ -1383,22 +1386,32 @@ function FighterSlot({ index, slot, builds, names, fighters, planned, stats, onC
   const enemies = fighters.map((f, i) => ({ f, i })).filter(({ f }) => f.team !== slot.team);
   const mine = policies.filter((p) => champKey(p.champion) === champKey(names[index]) || p.id === choice?.policyId);
   const brain = slot.brain ?? 'script';
+  const [sourcing, setSourcing] = useState(false);
+  const { openDraft } = useBuild();
   if (slot.dummy) return <DummySlot index={index} slot={slot} onChange={onChange} onRemove={onRemove} />;
   const build = builds.find((b) => b.id === slot.buildId);
+  const toPlanner = () => { if (openDraft({ ...slot.build })) navigateFrom('/build/grafico', null, t('arena.backToArena')); };
   return (
     <div className="arena-slot" style={{ borderLeftColor: TEAM[slot.team] }}>
       <div className="row">
         <strong className="arena-idx">{index + 1}</strong>
         {slot.build ? (
-          // a build that is not saved (Admin › Fichas opens one: the champion with no items); never stored
-          <span className="arena-inline-build" title={t('arena.inlineBuildTitle')}>
+          // a build that is not saved (Admin › Fichas, "abrir em…" or "Build de…"); never stored with the scenario
+          <span className="arena-inline-build" title={slot.build.note || t('arena.inlineBuildTitle')}>
             {slot.build.name ?? slot.build.unitCode} <span className="muted small">{slot.build.steps?.length ? t('arena.inlineBuildItems') : t('arena.inlineBuild')}</span>
+            {!PUBLIC && <button className="link" title={t('arena.inlineToPlannerTitle')} onClick={toPlanner}>{t('arena.inlineToPlanner')}</button>}
+            <button className="link" title={t('arena.inlineClearTitle')} onClick={() => onChange({ build: null, buildId: null })}>{t('arena.inlineClear')}</button>
           </span>
         ) : (
           <select value={slot.buildId ?? ''} onChange={(e) => onChange({ buildId: e.target.value ? Number(e.target.value) : null, build: null })} aria-label={t('report.build')}>
             <option value="">{t('report.pickBuild')}</option>
             {builds.map((b) => <option key={b.id} value={b.id}>{b.name} · {b.unitCode}</option>)}
           </select>
+        )}
+        {!PUBLIC && <button title={t('bsrc.buttonTitle')} onClick={() => setSourcing(true)}>{t('bsrc.button')}</button>}
+        {sourcing && (
+          <BuildSourcePicker champion={names[index]} onClose={() => setSourcing(false)}
+            onPick={(b) => { onChange({ build: b, buildId: null, guideId: null }); setSourcing(false); }} />
         )}
         {names[index] && <ProfileTags champion={names[index]} compact />}
         {build && <BuildLink id={build.id} name={build.name} minute={slot.minute ?? undefined}>{t('preview.short')}</BuildLink>}

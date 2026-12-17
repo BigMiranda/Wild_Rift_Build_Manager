@@ -932,3 +932,32 @@ dá 408, e o ícone mostra 973 (a Vida parece sair do dano antes da Armadura do 
 outras partidas ≥ 95%), `StackedIconsTest` (o catálogo, só o número lido de um item com status entra, a parte da
 partida, o efeito desligado, o valor de um golpe), `RealMatchOpenTest` (a Vida lida vira a taxa do planejador e o
 planejador chega a ela).
+
+### Depois: a Arena sem build salva ("Build de…")
+
+Pedido do usuário (16/12/2026): simular uma luta na Arena sem precisar ter uma build salva, puxando uma build de uma
+partida salva, do meta chinês ou das recomendadas pela IA.
+
+- Cada lutador da Arena tem o botão **"Build de…"** (`components/BuildSourcePicker.jsx`): escolhe-se qualquer campeão e
+  uma build de uma das três fontes, que entra no lutador como build não salva (`Slot.build`, que o motor da Arena já
+  aceitava: Admin › Fichas e "abrir em…" já a usavam).
+  - **Partidas reais**: as 40 mais novas em que o campeão aparece confirmado, com o resultado do lado dele ("você" quando
+    é o usuário); a build é a mesma do "abrir em…" (`RealMatchOpenService.build`: itens, runas, feitiços, ouro e XP da
+    partida, os acúmulos lidos).
+  - **Descoberta (a IA do app)**: o kit padrão, os 5 primeiros ranqueados e os nichos da Descoberta terminada mais nova
+    do campeão, com a ordem de compra, a página de runas, o ouro e a XP que ela mediu, e a nota.
+  - **Progressão natural** (Rodada 19): as 3 builds completas mais prováveis.
+  - Runas e feitiços que a fonte não dá vêm da build base do campeão (`LeagueService.base`).
+- No lutador, a build não salva mostra "abrir no planejador" (vira o rascunho, que "Salvar" guarda) e "trocar". Ela não é
+  salva com o cenário (como antes).
+- Backend: `arena/BuildSourceService`, `GET /api/arena/fontes-build?campeao=` (as opções) e
+  `GET /api/arena/fontes-build/build?campeao=&fonte=partida|descoberta|progressao&...` (a build). Só local (fora do
+  perfil público, como as partidas reais).
+- **Meta chinês: fica para depois.** O importador (`tools/importar_meta.py`) traz só presença, banimento e vitória por
+  campeão, rota e elo; não há builds. Antes é preciso ver se a mesma fonte publica as builds mais usadas.
+- Conferido na tela (worktree, 8091, cópia do banco): Ornn da partida 107 (azul) contra o Darius da Descoberta padrão
+  (vermelho); a luta rodou com a IA de cada um, vitória do vermelho em 35,5 s; no Darius, as partidas 107 e 108 aparecem
+  como derrota (o lado dele).
+
+**Testes:** `BuildSourceTest` (a partida listada com o resultado do lado do jogador e aberta sem salvar; os kits da
+Descoberta viram builds com a ordem, as runas, o ouro e a nota; uma luta roda com eles; as builds da progressão).

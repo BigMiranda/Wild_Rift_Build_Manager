@@ -314,7 +314,9 @@ Backend: Spring Boot 2.7 (web + jdbc), Java 11, package `com.ornnplanner`. **No 
   fails when a stored field does not reach the screen's API). Part 2: the user's path per player (`UserPathService`, table
   `partida_detalhe_usuario`: it must end in the build read, corrections of the reading are apart, marked "corrigido");
   the calibration uses it. Part 3: "abrir em…" (`RealMatchOpenService`: Arena duel / 5 x 5, simulated match with inline
-  builds `MatchModel.Slot.build`, planner draft). Part 4: "e se" (`WhatIfService`, table `partida_simulacao`): variants for
+  builds `MatchModel.Slot.build`, planner draft); the Arena's "Build de…" per fighter (`arena/BuildSourceService`,
+  `/api/arena/fontes-build`, `components/BuildSourcePicker.jsx`) gives any champion an unsaved build from a real match,
+  the newest Discovery's kits or the natural progression. Part 4: "e se" (`WhatIfService`, table `partida_simulacao`): variants for
   up to 10 players, modes time / duelo / partida, paired Δ by seed against the real builds' simulation (shared cache
   `WhatIfService.base`), a job that resumes. Part 5: proposals (`ProposalService`, table `partida_proposta`): one item,
   boots, the last two, their order, keystone and secondary rune from the progression / Discovery kits, read by the purpose
