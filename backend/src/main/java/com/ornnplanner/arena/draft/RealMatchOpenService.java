@@ -371,8 +371,9 @@ public class RealMatchOpenService {
             seat.put("build", built.get("build"));
             seat.put("caminho", built.get("caminho"));
             seat.put("label", p.champion + " · " + p.key + " (partida " + matchId + ")");
-            // the simulated match plays only champions with a sheet of quality A or B (the others stay out)
-            seat.put("joga", matchService.playable(p.champion));
+            // the simulated match plays every champion with a sheet; C or D (estimated geometry) with a warning
+            seat.put("joga", matchService.hasSheet(p.champion));
+            seat.put("ficha", matchService.quality(p.champion));
             seats.add(seat);
         }
         Map<String, Object> out = new LinkedHashMap<>();

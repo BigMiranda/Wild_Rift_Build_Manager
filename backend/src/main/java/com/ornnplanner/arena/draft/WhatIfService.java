@@ -449,7 +449,7 @@ public class WhatIfService {
         return out;
     }
 
-    /** The simulated match with the ten builds (only champions with sheets A or B play). */
+    /** The simulated match with the ten builds (every champion with a sheet plays; C or D with a warning). */
     Map<String, Double> match(RealCalibrationService.Ready r, int seed) {
         Map<String, String> roles = open.roles(r.id);
         MatchModel.Request req = new MatchModel.Request();

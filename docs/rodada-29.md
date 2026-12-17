@@ -144,7 +144,7 @@ O cabeçalho da partida ganhou a barra "Abrir em…" (`components/OpenIn.jsx`). 
 - O que mudou por baixo:
   - `MatchModel.Slot.build`: um assento aceita uma build avulsa, como as da campanha (Rodada 14).
   - A tela `Match.jsx` recebe os assentos pelo evento `ornn-match-load` ou pelo seu `localStorage`, num grupo "Da partida real N".
-- **Limite importante:** a partida simulada só joga campeões com ficha A ou B (hoje 11 campeões). Nas 74 partidas atuais, só 16 têm ao menos um campeão jogável de cada lado.
+- **Limite importante** (retirado em 17/12/2026, veja "Depois: a partida simulada com as fichas C e D"): a partida simulada só joga campeões com ficha A ou B (hoje 11 campeões). Nas 74 partidas atuais, só 16 têm ao menos um campeão jogável de cada lado.
   - Quando um lado não tem nenhum, o botão avisa antes de abrir e lista quem fica fora, sugerindo a Arena 5 × 5.
   - Nos assentos, quem não joga aparece marcado.
 
@@ -961,3 +961,26 @@ partida salva, do meta chinês ou das recomendadas pela IA.
 
 **Testes:** `BuildSourceTest` (a partida listada com o resultado do lado do jogador e aberta sem salvar; os kits da
 Descoberta viram builds com a ordem, as runas, o ouro e a nota; uma luta roda com eles; as builds da progressão).
+
+## Depois: a partida simulada com as fichas C e D (17/12/2026)
+
+Pedido do usuário: a partida simulada de uma partida real recusava quase todos os jogadores ("sem ficha de qualidade A ou
+B, fica fora até a Etapa 7"). Só 11 dos 144 campeões têm ficha A ou B; 115 têm C e 18 têm D. Decisão: liberar as fichas
+C e D com um aviso.
+
+- **Quem joga** (`MatchService.draft`, que serve a aba Partida, o "abrir em… partida", o modo partida do "e se" e o
+  treino da macro): todo campeão com ficha. Só fica fora quem não tem ficha.
+- **O aviso:** cada assento de ficha C ou D vai em `MatchModel.Result.estimated` ("ficha de qualidade C, com alcances e
+  áreas estimados"; a D acrescenta "e mecânicas faltando"), mostrado com ⚠ abaixo do botão. Nos seletores, a build e o
+  jogador da partida real levam "⚠ ficha C". `/api/match/meta` manda `estimated` (campeão → qualidade) e o texto da
+  tela diz quantos jogam assim. `GET /api/partidas-reais/{id}/simulada` manda a `ficha` de cada assento.
+- **A Descoberta não muda:** a campanha continua montando partidas só com fichas A ou B (`MatchService.playable`).
+- **Conferido na tela** (cópia de teste sobre o banco relido): a partida 10 abre com os dez jogadores (Ornn A, nove C
+  marcados); 25 min de limite, o lado azul venceu aos 14:57, 21 x 11 em abates, 11 s de máquina e 44 lutas.
+- **Cuidado ao ler:** as fichas C têm o dano e as recargas do texto do jogo, mas a geometria é estimada; a D deixa
+  mecânicas inteiras de fora (torres do Heimerdinger, formas do Nidalee e do Shyvana, as Adagas da Katarina...). Um
+  job do "e se" no modo partida começado antes desta mudança e retomado depois mistura as duas regras: rode de novo.
+
+**Testes:** `RealMatchOpenTest` (os dez jogam, um aviso por assento de ficha C ou D), mais `MatchTest`,
+`MatchDraftTest`, `MatchForkTest`, `MacroTrainingTest`, `WhatIfTest`, `ProposalTest`, `ApplicationTest`,
+`UserPathTest` e `PublicProfileTest`.

@@ -115,11 +115,25 @@ public class MatchService {
         }
     }
 
-    /** A kit good enough for a whole match: quality A or B. */
+    /** A kit good enough for a whole match: quality A or B (the Discovery's matches use only these). */
     public boolean playable(String champion) {
+        String q = quality(champion);
+        return "A".equals(q) || "B".equals(q);
+    }
+
+    /** The quality of a champion's kit sheet (A to D), null when it has none. */
+    public String quality(String champion) {
         Object kit = ((Map<?, ?>) arena.kits().get("campeoes")).get(champion);
         Object q = kit instanceof Map ? ((Map<?, ?>) kit).get("qualidade") : null;
-        return "A".equals(q) || "B".equals(q);
+        return q == null ? null : String.valueOf(q);
+    }
+
+    /**
+     * Whether a champion may play a match asked for by the user (the Partida screen, "abrir em…", the what-if's match
+     * mode, the macro's training): any sheet; one of quality C or D plays with a warning (its geometry is estimated).
+     */
+    public boolean hasSheet(String champion) {
+        return quality(champion) != null;
     }
 
     /**
@@ -134,6 +148,8 @@ public class MatchService {
         final List<String> roles;
         final List<String> names;
         final List<String> left;
+        /** The seats whose sheet is of quality C or D: they play, with a warning. */
+        final List<String> estimated = new ArrayList<>();
         final List<List<Model.TimelineStep>> steps = new ArrayList<>();
         final Model.ReferenceData ref = planner.referenceData();
         final Map<String, Arena.Input> inputs = new java.util.concurrent.ConcurrentHashMap<>();
@@ -229,12 +245,13 @@ public class MatchService {
         return id == null ? "Roteiro" : macros.find(id).map(r -> "Macro treinada v" + r.version).orElse("?");
     }
 
-    /** The seats of a request with a sheet good enough, their builds (after the guides) and roles. */
+    /** The seats of a request with a kit sheet (C or D with a warning), their builds (after the guides) and roles. */
     public Draft draft(MatchModel.Request req) {
         List<MatchModel.Slot> slots = new ArrayList<>();
         List<String> left = new ArrayList<>();
         List<BuildRepository.Build> chosen = new ArrayList<>();
         List<String> names = new ArrayList<>();
+        List<String> warned = new ArrayList<>();
         for (MatchModel.Slot s : req.slots) {
             BuildRepository.Build b;
             com.ornnplanner.arena.fight.FighterBuilder.Combatant c = new com.ornnplanner.arena.fight.FighterBuilder.Combatant();
@@ -250,9 +267,15 @@ public class MatchService {
                 c.buildId = s.buildId;
             }
             String champion = arena.championOf(c);
-            if (!playable(champion)) {
-                left.add(champion + " (" + b.name + "): sem ficha de qualidade A ou B, fica fora até a Etapa 7");
+            // a real match's build is already named after its champion
+            String who = b.name != null && b.name.startsWith(champion) ? b.name : champion + " (" + b.name + ")";
+            if (!hasSheet(champion)) {
+                left.add(who + ": sem ficha, fica fora");
                 continue;
+            }
+            if (!playable(champion)) {
+                warned.add(who + ": ficha de qualidade " + quality(champion)
+                        + ", com alcances e áreas estimados" + ("D".equals(quality(champion)) ? " e mecânicas faltando" : ""));
             }
             slots.add(s);
             chosen.add(b);
@@ -263,7 +286,9 @@ public class MatchService {
         }
         List<String> roles = roles(slots, names);
         guides(slots, chosen, roles, names);
-        return new Draft(slots, chosen, roles, names, left);
+        Draft d = new Draft(slots, chosen, roles, names, left);
+        d.estimated.addAll(warned);
+        return d;
     }
 
     /**
@@ -355,6 +380,7 @@ public class MatchService {
         m.towers.forEach(t -> r.towers.add(new double[] {t.team, t.x, t.y}));
         r.world = arena.riftMap().drawing();
         r.left = d.left;
+        r.estimated = d.estimated;
         r.runSeconds = (System.nanoTime() - start) / 1e9;
         r.fightSeconds = world.fightNanos / 1e9;
         if (com.ornnplanner.learn.Samples.active() && sample) {
@@ -798,12 +824,18 @@ public class MatchService {
     public Map<String, Object> meta() {
         Map<String, Object> m = new LinkedHashMap<>();
         List<String> ok = new ArrayList<>();
+        Map<String, String> estimated = new java.util.TreeMap<>();
         ((Map<?, ?>) arena.kits().get("campeoes")).keySet().forEach(k -> {
-            if (playable(String.valueOf(k))) {
-                ok.add(String.valueOf(k));
+            String name = String.valueOf(k);
+            if (playable(name)) {
+                ok.add(name);
+            } else if (hasSheet(name)) {
+                estimated.put(name, quality(name));
             }
         });
+        // A or B: the sheet serves a whole match; C or D play too, with a warning
         m.put("champions", ok);
+        m.put("estimated", estimated);
         m.put("roles", ROLES);
         // what a trained macro must match to be current (the screen warns about the others)
         m.put("macroSchema", com.ornnplanner.arena.rift.MacroObservation.SCHEMA);

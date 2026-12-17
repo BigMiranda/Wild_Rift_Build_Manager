@@ -119,6 +119,8 @@ public final class MatchModel {
         public List<double[]> towers = new ArrayList<>();
         public Map<String, Object> world = new LinkedHashMap<>();
         public List<String> left = new ArrayList<>();
+        /** The seats that played with a sheet of quality C or D (estimated geometry), for the screen's warning. */
+        public List<String> estimated = new ArrayList<>();
         /** The macro of each side, for the screen: "Roteiro" or "Macro treinada v3". */
         public List<String> macros = new ArrayList<>();
         /** What the run cost, for the report: seconds of the machine, and how many of them in fights. */

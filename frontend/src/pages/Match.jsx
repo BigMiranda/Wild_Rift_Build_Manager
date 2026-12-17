@@ -215,7 +215,9 @@ export default function Match() {
     return () => clearInterval(timer.current);
   }, [playing, result]);
 
-  const usable = useMemo(() => builds.filter((b) => !meta || meta.champions.includes(b.unitName ?? b.champion)), [builds, meta]);
+  // A or B serve a whole match; C or D play too, marked
+  const sheetOf = (b) => meta?.estimated?.[b.unitName ?? b.champion];
+  const usable = useMemo(() => builds.filter((b) => !meta || meta.champions.includes(b.unitName ?? b.champion) || meta.estimated?.[b.unitName ?? b.champion]), [builds, meta]);
   const options = usable.length ? usable : builds;
 
   const run = async () => {
@@ -263,6 +265,7 @@ export default function Match() {
         <h2>{t('match.title')}</h2>
         <p className="muted" style={{ marginTop: 0 }}>{t('match.help')}</p>
         {meta && <p className="muted">{t('match.only', { list: meta.champions.join(', ') })}</p>}
+        {meta?.estimated && Object.keys(meta.estimated).length > 0 && <p className="muted">{t('match.estimatedSheets', { n: Object.keys(meta.estimated).length })}</p>}
         <div className="arena-sides">
           {[0, 1].map((team) => (
             <div key={team} className={`arena-side team-${team}`}>
@@ -275,10 +278,10 @@ export default function Match() {
                     <option value="">—</option>
                     {inline && (
                       <optgroup label={t('match.fromReal', { id: inline.origin })}>
-                        {inline.seats.map((s) => <option key={s.jogador} value={`inline:${s.jogador}`}>{s.label}{s.caminho === 'usuario' ? '' : ' · EST'}{s.joga === false ? ` · ${t('match.noSheet')}` : ''}</option>)}
+                        {inline.seats.map((s) => <option key={s.jogador} value={`inline:${s.jogador}`}>{s.label}{s.caminho === 'usuario' ? '' : ' · EST'}{s.joga === false ? ` · ${t('match.noSheet')}` : (s.ficha && s.ficha !== 'A' && s.ficha !== 'B' ? ` · ${t('match.estimatedTag', { q: s.ficha })}` : '')}</option>)}
                       </optgroup>
                     )}
-                    {options.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
+                    {options.map((b) => <option key={b.id} value={b.id}>{b.name}{sheetOf(b) ? ` · ${t('match.estimatedTag', { q: sheetOf(b) })}` : ''}</option>)}
                   </select>
                 );
               })}
@@ -300,6 +303,7 @@ export default function Match() {
         </div>
         {error && <p className="error">{error}</p>}
         {result?.left?.map((l) => <p key={l} className="warn">{l}</p>)}
+        {result?.estimated?.map((l) => <p key={l} className="warn">⚠ {l}</p>)}
       </section>
       <MacroPanel picks={picks} builds={builds} meta={meta} macros={macros} reload={reloadMacros} />
       {result && now && (

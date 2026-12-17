@@ -369,6 +369,9 @@ Backend: Spring Boot 2.7 (web + jdbc), Java 11, package `com.ornnplanner`. **No 
   stat the real-match fights hold on top (`RealCalibrationService.stackedItems`, the share of the match up to the fight;
   the modeled effect off; the match's item detail, `RealItemValueService`, adds it too) and the rate "abrir no planejador" gives the build (`RealMatchOpenService.stackRates`; the
   planner's hint `/api/partidas-reais/acumulos/taxas`).
+  The simulated match plays every champion with a sheet (`MatchService.hasSheet`); sheets C or D play with a warning
+  (`MatchModel.Result.estimated`, `/api/match/meta` › `estimated`), while the Discovery's matches keep only A or B
+  (`MatchService.playable`).
 - `arena/impact/` — Impacto do patch (Admin › Patches › Impacto, `api/PatchImpactController` `/api/impacto-patch`, seed
   `impacto_patch_7_3h.yml`, table `impacto_patch`, local only): `PatchSeeds` (a patch's file of each versioned seed, else
   the newest older one), `SeedDiff` (changed leaves by champion / item / rune / spell / system, `fonte*` and `marcador`

@@ -592,7 +592,7 @@ As fichas dos campeões descrevem hitboxes por zonas (`forma: zonas`) e as mecâ
 
 ## Partida inteira
 
-A aba **Partida** simula 5 contra 5 desde o minuto 0. A macro por função, as ondas em lote e o ouro e a XP do mapa rodam em passo de 0,25 s; cada luta roda na Arena no passo fino e pode ser aberta lá. As compras seguem a build e as regras da loja. Só jogam campeões com ficha de qualidade A ou B. Ao fim, a tabela compara ouro e XP por minuto com os da build.
+A aba **Partida** simula 5 contra 5 desde o minuto 0. A macro por função, as ondas em lote e o ouro e a XP do mapa rodam em passo de 0,25 s; cada luta roda na Arena no passo fino e pode ser aberta lá. As compras seguem a build e as regras da loja. Jogam todos os campeões com ficha; os de ficha C ou D (alcances e áreas estimados, e na D mecânicas faltando) jogam com um aviso ⚠ na tela, e a Descoberta continua usando só os de ficha A ou B. Ao fim, a tabela compara ouro e XP por minuto com os da build.
 
 ## Calculadora de builds
 
