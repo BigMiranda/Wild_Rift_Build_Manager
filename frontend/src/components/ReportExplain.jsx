@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useState } from 'rea
 import { api } from '../api.js';
 import { statLabel, t } from '../i18n.js';
 import { statValue } from '../format.js';
-import { navigateFrom } from '../router.js';
+import RouteLink from './RouteLink.jsx';
 import { describeStats } from '../shopModel.js';
 import { MEASURES, certainty, explainItemHist } from '../reportText.js';
 import { ChampionAvatar } from './ChampionAvatar.jsx';
@@ -61,13 +61,12 @@ export function MatchLinks({ ids, max = 12, compact = false }) {
   const { close } = useDrawer();
   const [shown, setShown] = useState(max);
   if (!ids?.length) return null;
-  const go = (id) => {
-    close();
-    navigateFrom(`/partidas/${id}`, undefined, t('rr.title'));
-  };
+  const link = (id, cls, children) => (
+    <RouteLink to={`/partidas/${id}`} back={t('rr.title')} onGo={close} className={cls}>{children}</RouteLink>
+  );
   if (compact) {
     const x = report?.partidas_info?.[ids[0]] ?? {};
-    return <button type="button" className="link small" onClick={() => go(ids[0])}>#{ids[0]} · {when(x.data_hora) ?? '—'}</button>;
+    return link(ids[0], 'link small', <>#{ids[0]} · {when(x.data_hora) ?? '—'}</>);
   }
   return (
     <div className="rt-matches">
@@ -77,11 +76,11 @@ export function MatchLinks({ ids, max = 12, compact = false }) {
           const x = report?.partidas_info?.[id] ?? {};
           return (
             <li key={id}>
-              <button type="button" className="link" onClick={() => go(id)}>
+              {link(id, 'link', <>
                 #{id} · {t('rt.matchLabel', {
                   when: when(x.data_hora) ?? '—', champ: x.campeao ?? '—', res: x.venceu == null ? '—' : t(x.venceu ? 'rt.win' : 'rt.loss'),
                 })}
-              </button>
+              </>)}
             </li>
           );
         })}

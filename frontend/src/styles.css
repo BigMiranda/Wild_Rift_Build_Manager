@@ -85,6 +85,9 @@ button.primary {
   font-weight: 700; text-transform: uppercase; letter-spacing: .05em;
 }
 button.link { background: none; border: none; padding: 0 2px; color: var(--gold-bright); }
+/* a route as a real link (Ctrl / middle click opens a new tab): looks like button.link */
+a.link { padding: 0 2px; color: var(--gold-bright); text-decoration: none; cursor: pointer; }
+a.link:hover { text-decoration: underline; }
 button.icon { padding: 2px 7px; }
 button.danger { color: var(--error); }
 

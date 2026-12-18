@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { api } from '../api.js';
 import { t } from '../i18n.js';
 import { ChampionAvatar } from '../components/ChampionAvatar.jsx';
-import { openMatch } from './RealMatches.jsx';
+import RouteLink from '../components/RouteLink.jsx';
 import ItemImpactReport from '../components/ItemImpactReport.jsx';
 import LaneDuels from '../components/LaneDuels.jsx';
 import BuildsReport from '../components/BuildsReport.jsx';
@@ -30,7 +30,7 @@ function MatchLinks({ ids }) {
   const shown = ids.slice(0, 6);
   return (
     <span className="small">
-      {shown.map((id) => <button key={id} type="button" className="link" onClick={() => openMatch(id)}>#{id}</button>)}
+      {shown.map((id) => <RouteLink key={id} to={`/partidas/${id}`}>#{id}</RouteLink>)}
       {ids.length > shown.length && <span className="muted"> +{ids.length - shown.length}</span>}
     </span>
   );

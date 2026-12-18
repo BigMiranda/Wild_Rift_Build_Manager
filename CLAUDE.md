@@ -322,7 +322,7 @@ Backend: Spring Boot 2.7 (web + jdbc), Java 11, package `com.ornnplanner`. **No 
   boots, the last two, their order, keystone and secondary rune from the progression / Discovery kits, read by the purpose
   (out of it only as science). Part 6: a build or guide applied to the user's real matches (`ApplicationService`, tables
   `aplicacao_partida` / `aplicacao_partida_jogo`, `components/ApplyToRealMatches.jsx` in Builds, Build and Guias). Part 7:
-  `navigateFrom` + `components/BackBar.jsx` ("← voltar" after a cross-screen link); the regrouping proposal waits for the
+  `navigateFrom` + `components/BackBar.jsx` ("← voltar" after a cross-screen link; match links are `components/RouteLink.jsx`, real `<a>`s, and each path keeps its scroll, `router.js › followScroll`); the regrouping proposal waits for the
   user (`docs/proposta-simplificar.md`).
   After the round (`docs/rodada-29.md`, "Depois: relatórios..."): Partidas › Relatórios (`pages/RealMatchReports.jsx`,
   `GET /api/partidas-reais/relatorios`, `RealMatchReportService` + pure `RealMatchReportModel`, seed

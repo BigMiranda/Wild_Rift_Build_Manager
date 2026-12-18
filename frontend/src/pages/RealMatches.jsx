@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { api } from '../api.js';
 import { t } from '../i18n.js';
-import { navigate } from '../router.js';
+import { navigate, openInNewTab, wantsNewTab } from '../router.js';
+import RouteLink from '../components/RouteLink.jsx';
 import { ChampionAvatar } from '../components/ChampionAvatar.jsx';
 import { KEYS, when } from '../components/RealMatchEditor.jsx';
 import ReadingReview from '../components/ReadingReview.jsx';
@@ -166,8 +167,9 @@ export default function RealMatches() {
             <thead><tr>{COLUMNS.map((c) => head(c.key))}<th>{t('rm.col.times')}</th><th /></tr></thead>
             <tbody>
               {sorted.map((m) => (
-                <tr key={m.id} className="clickable" onClick={() => openMatch(m.id)}>
-                  <td>{when(m.data_hora) ?? m.coletado_em?.slice(0, 16).replace('T', ' ')}</td>
+                <tr key={m.id} className="clickable" onClick={(e) => (wantsNewTab(e) ? openInNewTab(`/partidas/${m.id}`) : openMatch(m.id))}
+                  onAuxClick={(e) => { if (e.button === 1) openInNewTab(`/partidas/${m.id}`); }}>
+                  <td><RouteLink to={`/partidas/${m.id}`}>{when(m.data_hora) ?? m.coletado_em?.slice(0, 16).replace('T', ' ')}</RouteLink></td>
                   <td><span className={`real-list-result ${m.resultado ?? ''}`}>{m.resultado ? t(`end.${m.resultado === 'vitoria' ? 'win' : 'loss'}`) : '—'}</span></td>
                   <td>{m.meu_campeao ? <><ChampionAvatar name={m.meu_campeao} size={20} /> {m.meu_campeao}</> : '—'}{m.conta && <small className="tag" title={t('end.account')}> {m.conta}</small>}{m.elo?.rotulo && <small className="tag rank-tag" title={t('elo.matchHelp', { quando: m.elo.coletado_em?.slice(0, 16).replace('T', ' ') })}> {m.elo.rotulo}</small>}</td>
                   <td>{m.tipo ?? '—'}</td>

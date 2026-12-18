@@ -3,7 +3,7 @@ import { t } from '../i18n.js';
 import { ChampionAvatar } from './ChampionAvatar.jsx';
 import { MEASURES, explainDuel, tone } from '../reportText.js';
 import { ExplainCell, ItemChip, TermLink, useExplain } from './ReportExplain.jsx';
-import { openMatch } from '../pages/RealMatches.jsx';
+import RouteLink from './RouteLink.jsx';
 
 const MINE = ['campeao', 'classe', 'arquetipo', 'item'];
 const THEIRS = ['campeao', 'classe', 'arquetipo'];
@@ -96,7 +96,7 @@ export default function LaneDuels({ data, itemIds }) {
                   );
                 })}
                 <td className="l small">
-                  {r.partidas.slice(0, 5).map((id) => <button key={id} type="button" className="link" onClick={() => openMatch(id)}>#{id}</button>)}
+                  {r.partidas.slice(0, 5).map((id) => <RouteLink key={id} to={`/partidas/${id}`}>#{id}</RouteLink>)}
                   {r.partidas.length > 5 && <span className="muted"> +{r.partidas.length - 5}</span>}
                 </td>
               </tr>

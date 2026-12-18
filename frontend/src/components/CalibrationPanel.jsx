@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { api } from '../api.js';
 import { t } from '../i18n.js';
 import { useTask } from '../tasks.js';
-import { navigateFrom } from '../router.js';
+import RouteLink from './RouteLink.jsx';
 
 const pct = (v) => (v == null ? '—' : `${Math.round(100 * v)}%`);
 const pts = (v) => (v == null ? '—' : `${v > 0 ? '+' : ''}${Number(v).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}`);
@@ -239,7 +239,7 @@ export default function CalibrationPanel() {
               <summary>{t('calib.left', { n: r.fora.length })}</summary>
               <ul>{r.fora.map((f) => (
                 <li key={f.id}>{String(f.data_hora).replace('T', ' ')}: {f.motivo}{' '}
-                  <button type="button" className="link" onClick={() => navigateFrom(`/partidas/${f.id}`, null, t('back.calibration'))}>{t('back.openMatch')}</button>
+                  <RouteLink to={`/partidas/${f.id}`} back={t('back.calibration')}>{t('back.openMatch')}</RouteLink>
                 </li>
               ))}</ul>
             </details>
@@ -254,7 +254,7 @@ export default function CalibrationPanel() {
                       {String(f.data_hora).replace('T', ' ')}</button>{' '}
                     {t(f.venceu ? 'end.win' : 'end.loss')} · {t('calib.fightGave', { adv: pts(100 * f.vantagem) })}{' '}
                     <span className={f.acertou ? 'good' : 'bad'}>{f.acertou ? '✓' : '✗'}</span>{' '}
-                    <button type="button" className="link" onClick={() => navigateFrom(`/partidas/${f.id}`, null, t('back.calibration'))}>{t('back.openMatch')}</button>
+                    <RouteLink to={`/partidas/${f.id}`} back={t('back.calibration')}>{t('back.openMatch')}</RouteLink>
                     {open === f.id && (
                       <>
                         <table className="data small calib-players">

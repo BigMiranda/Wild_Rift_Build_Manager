@@ -984,3 +984,20 @@ C e D com um aviso.
 **Testes:** `RealMatchOpenTest` (os dez jogam, um aviso por assento de ficha C ou D), mais `MatchTest`,
 `MatchDraftTest`, `MatchForkTest`, `MacroTrainingTest`, `WhatIfTest`, `ProposalTest`, `ApplicationTest`,
 `UserPathTest` e `PublicProfileTest`.
+
+## Depois: links de partida que abrem em outra aba, e a volta para onde parou (18/12/2026)
+
+- **Links de verdade:** os links para uma partida (a data na Lista, os `#id` dos relatórios e da gaveta de
+  explicação, os duelos de rota, a calibração e a aplicação da build) agora são `<a href="#/partidas/<id>">`
+  (`components/RouteLink.jsx`). Ctrl+clique, clique do meio ou "abrir em nova aba" abrem a partida em outra aba e
+  deixam esta onde está. O clique simples continua indo para a partida aqui, com o "← voltar" de antes. A linha da
+  Lista não pode ser um link: com Ctrl ou com o botão do meio, ela abre a partida numa aba nova
+  (`router.js › openInNewTab`).
+- **A volta para onde parou:** cada tela guarda a sua rolagem por caminho (`router.js › followScroll`, na
+  sessionStorage da aba). Voltar para ela, pelo botão do navegador, pelo "← voltar" ou pela aba, rola de novo até
+  onde estava. Uma tela que ainda não foi vista abre no topo. Trocar só os parâmetros (outra build, o minuto) não
+  mexe na rolagem. Se você rolar enquanto a página ainda carrega, a sua rolagem vale.
+- **Conferido na tela:** Lista rolada até 1500 px → partida 79 (abre no topo) → voltar: 1500 px de novo. Relatórios →
+  explicação → `#1`: a gaveta fecha, o "← voltar" aparece e leva de volta à mesma altura. No painel do app, a aba
+  nova cai na mesma aba, porque o painel junta as abas. O pedido de aba nova sai certo (`_blank`); no Chrome ele
+  ainda não foi conferido.
