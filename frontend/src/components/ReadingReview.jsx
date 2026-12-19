@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { api } from '../api.js';
 import { t } from '../i18n.js';
-import { groupCases, iconBox, matchCases } from '../readingCheck.js';
+import { groupCases, iconBox, KEYS, matchCases } from '../readingCheck.js';
 import { ChampionAvatar } from './ChampionAvatar.jsx';
 import MarkedShot from './MarkedShot.jsx';
 import { ChampionEditor, GearIcon, SlotEditor, loadCatalogs, slotsFor, when } from './RealMatchEditor.jsx';
@@ -74,36 +74,40 @@ function CaseFix({ c, m, cat, onDone, onClose }) {
 }
 
 /**
- * The general confirmation of the real matches' readings (Partidas › Lista): no match asks for its own; one button
- * confirms every match waiting, as read and with the fixes made. Before it, only the cases that do not fit are shown,
- * side by side with the others read the same way (the unsure portraits of one champion together, the doubtful icons of
- * one item together), each a click away from its fix against the game's own screen of that player.
+ * The check of the real matches' readings (Partidas › Lista). A match whose ten champions the reader recognized is
+ * already confirmed (backend ImportedMatchService.recognized); the panel shows only with a match waiting, and opens on
+ * its champions not recognized: naming the last one confirms the match. The doubtful icons of those matches are one
+ * click away, side by side by what was read. The button confirms the waiting matches that have the ten names.
  */
 export default function ReadingReview({ rows, onChanged }) {
-  const pending = useMemo(() => (rows ?? []).filter((r) => (r.estado ?? 'confirmada') !== 'confirmada').map((r) => r.id), [rows]);
+  const waiting = useMemo(() => (rows ?? []).filter((r) => (r.estado ?? 'confirmada') !== 'confirmada'), [rows]);
+  const pending = useMemo(() => waiting.map((r) => r.id), [waiting]);
+  const ready = useMemo(() => waiting.filter((r) => KEYS.every((k) => r.campeoes?.[k])).map((r) => r.id), [waiting]);
   const [matches, setMatches] = useState({});
   const [cat, setCat] = useState(null);
   const [open, setOpen] = useState(null);   // a case
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(null);
   const [error, setError] = useState(null);
-  const [show, setShow] = useState(false);
+  const [icons, setIcons] = useState(false);   // also the icons read with doubt
   useEffect(() => { loadCatalogs().then(setCat).catch(() => {}); }, []);
   const loadOne = (id) => api.get(`/api/partidas-importadas/${id}`).then((m) => setMatches((x) => ({ ...x, [id]: m })));
   useEffect(() => {
-    if (!show) return;
     pending.forEach((id) => { if (!matches[id]) loadOne(id).catch((e) => setError(e.message)); });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [show, pending.join(',')]);
+  }, [pending.join(',')]);
   const cases = useMemo(() => pending.flatMap((id) => (matches[id] ? matchCases(matches[id], cat) : [])), [pending, matches, cat]);
-  const groups = useMemo(() => groupCases(cases), [cases]);
+  const champions = useMemo(() => cases.filter((c) => c.kind === 'campeao'), [cases]);
+  const doubts = cases.length - champions.length;
+  const groups = useMemo(() => [...groupCases(champions), ...(icons ? groupCases(cases.filter((c) => c.kind !== 'campeao')) : [])],
+    [cases, champions, icons]);
   if (!pending.length && !done) return null;
 
   const confirmAll = async () => {
     setBusy(true);
     setError(null);
     try {
-      const r = await api.post('/api/partidas-importadas/confirmar-todas', { ids: pending });
+      const r = await api.post('/api/partidas-importadas/confirmar-todas', { ids: ready });
       setDone(r);
       setOpen(null);
       onChanged?.();
@@ -130,16 +134,16 @@ export default function ReadingReview({ rows, onChanged }) {
     <section className="panel reading-review">
       <div className="row">
         <h4>{t('review.title')}</h4>
-        <small className="muted">{t('review.count', { n: pending.length })}{show && loaded === pending.length ? ` · ${t('review.cases', { n: cases.length })}` : ''}</small>
-        {pending.length > 0 && <button type="button" className="primary" disabled={busy} onClick={confirmAll} title={t('review.confirmHelp')}>{t('review.confirm', { n: pending.length })}</button>}
-        {pending.length > 0 && <button type="button" className="link" onClick={() => setShow(!show)}>{show ? t('review.hide') : t('review.show')}</button>}
+        <small className="muted">{t('review.count', { n: pending.length })}{loaded === pending.length && champions.length ? ` · ${t('review.cases', { n: champions.length })}` : ''}</small>
+        {ready.length > 0 && <button type="button" className="primary" disabled={busy} onClick={confirmAll} title={t('review.confirmHelp')}>{t('review.confirm', { n: ready.length })}</button>}
+        {doubts > 0 && <button type="button" className="link" onClick={() => setIcons(!icons)}>{icons ? t('review.hide') : t('review.show', { n: doubts })}</button>}
       </div>
       <p className="muted small">{t('review.help')}</p>
       {done && <p className="good small">{t('review.done', { n: done.confirmadas?.length ?? 0 })}{Object.keys(done.faltando ?? {}).length ? ` ${t('review.missing', { n: Object.keys(done.faltando).length })}` : ''}</p>}
       {error && <div className="error">{error}</div>}
-      {show && loaded < pending.length && <p className="muted small">{t('review.loading', { n: loaded, total: pending.length })}</p>}
-      {show && loaded === pending.length && !groups.length && <p className="good small">{t('review.none')}</p>}
-      {show && (
+      {loaded < pending.length && <p className="muted small">{t('review.loading', { n: loaded, total: pending.length })}</p>}
+      {pending.length > 0 && loaded === pending.length && !champions.length && <p className="good small">{t('review.none')}</p>}
+      {groups.length > 0 && (
         <div className="review-groups">
           {groups.map((g) => (
             <div key={g.key} className={`review-group ${g.kind}`}>
@@ -154,7 +158,7 @@ export default function ReadingReview({ rows, onChanged }) {
           ))}
         </div>
       )}
-      {show && open && matches[open.partida] && (
+      {open && matches[open.partida] && (
         <CaseFix c={open} m={matches[open.partida]} cat={cat} onClose={() => setOpen(null)}
           onDone={() => { const id = open.partida; setOpen(null); loadOne(id).then(() => onChanged?.()).catch((e) => setError(e.message)); }} />
       )}

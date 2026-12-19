@@ -241,8 +241,9 @@ Backend: Spring Boot 2.7 (web + jdbc), Java 11, package `com.ornnplanner`. **No 
 - Rodada 24 (`docs/rodada-24.md`): real matches. Part 1: `tools/leitor/partida.py` reads the scoreboard (result by the
   title's color, the user by the yellow bar) and crops the ten Dados portraits, suggesting champions from the user's
   confirmed portraits (`capturas/retratos/`, taught on each confirmation) or the seed's default icons; the batch import
-  (`ImportedMatchService.importPending`, also at the end of a collection) saves every read folder "a conferir" /
-  "a confirmar" (schema v38: `estado`, `sugestoes`, `patch` from `seed/calendario_patches.yml` (`PatchCalendar`) or the
+  (`ImportedMatchService.importPending`, also at the end of a collection) saves every read folder
+  with the champions the reader recognized already confirmed (`recognized`): ten make it "confirmada", only an unknown portrait
+  or a repeated champion waits for the user ("a confirmar" / "a conferir"; `components/ReadingReview.jsx`) (schema v38: `estado`, `sugestoes`, `patch` from `seed/calendario_patches.yml` (`PatchCalendar`) or the
   user's, `live_game_id`); saving again updates in place. The user's form is table `partida_anotacao` (JSON, never
   exported); `LiveGameModel.Game.real` marks a followed match real. Screen: `components/RealMatchEditor.jsx` inside
   `LiveEndPanel` ("Partidas reais"). `python -m unittest tools/leitor/test_partida.py`.

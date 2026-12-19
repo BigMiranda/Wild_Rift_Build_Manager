@@ -1030,3 +1030,24 @@ teste (`ClassificationTest.theUsersExamplesGetTheArchetypeTheySaid`).
   acertar) e uma do Nasus para lutador. Híbrido caiu de 27 para 19.
 - **O que não se refaz sozinho:** as Descobertas e os runs do Atlas já salvos guardam o arquétipo do dia em que rodaram.
   O treino das IAs não puxa builds para ADCaster (`treino_liga_7_3f.yml › arquetipos` não mudou).
+
+## Depois: os campeões reconhecidos já entram confirmados (19/12/2026)
+
+O usuário: "o verificador de campeões não está falhando mais. Pode deixar para confirmar apenas os que ele não reconhecer."
+
+- **O que mudou:** ao importar, todo campeão que o leitor reconhece pelo retrato já entra confirmado. Com os dez
+  reconhecidos, a partida entra "confirmada" e já conta nos relatórios, na calibração e nas simulações. Só espera o
+  usuário a partida com um retrato não reconhecido ou com o mesmo campeão duas vezes; nela, só esses jogadores faltam.
+- **Na Lista,** a Conferência das leituras só aparece quando há partida esperando, e já abre nos retratos sem nome: clicar
+  no retrato e dizer o campeão confirma a partida. Os ícones lidos com dúvida dessas partidas ficam a um clique.
+- **Reconhecido** é o leitor ter dado um nome, dentro dos cortes que ele já usava (`partida.py › suggest`;
+  `ImportedMatchService.recognized`, com o espelho em `readingCheck.js › championSure`).
+- **Medido antes de mudar,** nos 1.410 jogadores confirmados das 141 partidas, sem os retratos da própria partida:
+  nenhum nome errado. Com todas as outras partidas como referência, 1.408 reconhecidos e 2 sem nome. Só com as
+  anteriores, como na vida real, 1.339 reconhecidos (71 deles pelo ícone padrão) e 71 sem nome, quase todos no
+  começo: de 12/12 em diante, 1 em 610. Um retrato certo fica a no máximo 0,16 do confirmado; um errado, a pelo menos 0,43.
+- **Os retratos reconhecidos também viram referência.** Corrigir um campeão na tela da partida troca a referência dele.
+- **Reler as importadas** confirma quem passou a ser reconhecido e não mexe em quem já estava confirmado. Um campeão
+  preenchido diferente do lido continua esperando.
+- **Conferido** com o leitor de verdade, numa cópia: as três últimas partidas importadas de novo, com os retratos da Karma
+  esquecidos. Duas entraram confirmadas; a terceira, com 9 de 10, pediu só a Karma.

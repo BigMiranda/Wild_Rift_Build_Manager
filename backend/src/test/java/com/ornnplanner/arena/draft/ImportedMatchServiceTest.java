@@ -39,6 +39,93 @@ class ImportedMatchServiceTest {
     @Autowired
     LiveGameRepository games;
 
+    @Autowired
+    org.springframework.jdbc.core.JdbcTemplate jdbc;
+
+    @Autowired
+    WinFactorsService winFactors;
+
+    @Autowired
+    AccountRankService ranks;
+
+    static final com.fasterxml.jackson.databind.ObjectMapper JSON = new com.fasterxml.jackson.databind.ObjectMapper();
+
+    /** The service with the reader's answer given ({folder: its suggestions}), so no Python runs. */
+    ImportedMatchService reading(Map<String, Map<String, Object>> suggestions) {
+        return new ImportedMatchService(jdbc, games, winFactors, ranks, root.toString(), "python") {
+            @Override
+            String run(List<String> cmd, Job job, boolean echo) throws IOException {
+                StringBuilder out = new StringBuilder();
+                for (String folder : suggestions.keySet()) {
+                    if (cmd.contains("lote") && cmd.contains(folder)) {
+                        out.append(JSON.writeValueAsString(Map.of("pasta", folder, "resultado", "vitoria", "meu", "a1",
+                                "sugestoes", suggestions.get(folder)))).append('\n');
+                    }
+                }
+                return out.toString();
+            }
+        };
+    }
+
+    /** Ten champions named by the reader, with `other` on top (a blank name = a portrait it did not recognize). */
+    static Map<String, Object> named(Map<String, String> other) {
+        Map<String, Object> out = new java.util.LinkedHashMap<>();
+        for (String k : ImportedMatchService.KEYS) {
+            String champion = other.getOrDefault(k, "Campeão " + k);
+            Map<String, Object> s = new java.util.HashMap<>();
+            s.put("campeao", champion.isEmpty() ? null : champion);
+            s.put("opcoes", List.of());
+            out.put(k, s);
+        }
+        return out;
+    }
+
+    /** Only the portraits the reader does not recognize (or a champion named twice) wait for the user. */
+    @Test
+    void theRecognizedChampionsGoInConfirmedAndOnlyTheOthersWait() throws Exception {
+        String base = "capturas/coletadas/2026-12-18_20000";
+        Map<String, Map<String, Object>> read = new java.util.LinkedHashMap<>();
+        read.put(base + 0, named(Map.of()));
+        read.put(base + 1, named(Map.of("i3", "")));
+        read.put(base + 2, named(Map.of("a2", "Ornn", "i5", "Ornn")));
+        for (String f : read.keySet()) {
+            Path folder = root.resolve(f);
+            Files.createDirectories(folder);
+            String date = "\"data_hora\": \"2026-12-18T2" + f.charAt(f.length() - 1) + ":00\"";
+            Files.writeString(folder.resolve("manifesto.json"), "{" + date + ", \"arquivos\": []}", StandardCharsets.UTF_8);
+            Files.writeString(folder.resolve("dados.json"), "{" + date + ", \"dados\": {}, \"graficos\": {}}", StandardCharsets.UTF_8);
+        }
+        ImportedMatchService service = reading(read);
+        ImportedMatchService.Job job = new ImportedMatchService.Job();
+        service.importPending(job);
+        java.util.function.Function<Integer, Long> id = i -> jdbc.queryForObject("SELECT id FROM partida_importada WHERE pasta = ?", Long.class, base + i);
+        assertEquals("confirmada", matches.match(id.apply(0)).get("estado"));
+        assertEquals("a_confirmar", matches.match(id.apply(1)).get("estado"));
+        assertEquals("a_conferir", matches.match(id.apply(2)).get("estado"));
+        assertEquals(10, matches.confirmedOf(id.apply(0)).size());
+        assertEquals(9, matches.confirmedOf(id.apply(1)).size());
+        assertTrue(!matches.confirmedOf(id.apply(2)).containsKey("a2") && !matches.confirmedOf(id.apply(2)).containsKey("i5"));
+        assertTrue(job.log.stream().anyMatch(l -> l.contains("2 com campeão para você confirmar")), String.valueOf(job.log));
+        // naming the unknown one is all the match asked for
+        matches.confirmPlayers("Ornn", List.of(Map.of("partida", id.apply(1), "jogador", "i3")));
+        assertEquals("confirmada", matches.match(id.apply(1)).get("estado"));
+
+        // read again, with the portrait known by now: what the user fixed stays, what was waiting goes in
+        read.put(base + 1, named(Map.of("i3", "Garen")));
+        read.put(base + 2, named(Map.of("a2", "Ornn", "i5", "Ornn")));
+        jdbc.update("UPDATE partida_importada_jogador SET campeao = 'Campeão i5' WHERE partida_id = ? AND lado = 'i' AND n = 5", id.apply(2));
+        service.rereadImported(new ImportedMatchService.Job());
+        assertEquals("Ornn", matches.confirmedOf(id.apply(1)).get("i3"));
+        assertEquals("Ornn", matches.confirmedOf(id.apply(2)).get("a2"));
+        assertTrue(!matches.confirmedOf(id.apply(2)).containsKey("i5"));   // filled with another champion than the read one
+        // the other tests count the matches of this database
+        for (String f : read.keySet()) {
+            jdbc.update("DELETE FROM partida_importada_jogador WHERE partida_id IN (SELECT id FROM partida_importada WHERE pasta = ?)", f);
+            jdbc.update("DELETE FROM partida_importada WHERE pasta = ?", f);
+            Files.delete(root.resolve(f).resolve("manifesto.json"));
+        }
+    }
+
     @Test
     void aFollowedMatchMarkedRealIsListedUntilTheImportedOneOfTheSameTimeIsLinked() throws Exception {
         LiveGameModel.Game g = new LiveGameModel.Game();

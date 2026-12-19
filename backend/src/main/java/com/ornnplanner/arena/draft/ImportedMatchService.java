@@ -203,7 +203,7 @@ public class ImportedMatchService {
         public boolean confirmar = true;
         /** Rodada 24: the reader's suggestions (tools/leitor/partida.py), kept for the confirmation screen. */
         public Object sugestoes;
-        /** Rodada 24 (review): with `confirmar` false, the players whose champion the user already confirmed. */
+        /** Rodada 24 (review): with `confirmar` false, the players whose champion is confirmed (by the user or recognized). */
         public java.util.Set<String> confirmados;
     }
 
@@ -309,6 +309,24 @@ public class ImportedMatchService {
         return id;
     }
 
+    /**
+     * The players whose champion needs no confirmation: the reader recognized the portrait (it only names a champion
+     * under its cuts, tools/leitor/partida.py: measured on 1410 confirmed players, no name it gave was wrong), the
+     * match has that same champion filled, and no other player of the match has it.
+     */
+    static java.util.Set<String> recognized(Map<String, Object> suggestions, Map<String, String> champions) {
+        java.util.Set<String> out = new java.util.HashSet<>();
+        for (String k : KEYS) {
+            String champion = champions.get(k);
+            Object named = suggestions.get(k) instanceof Map ? ((Map<?, ?>) suggestions.get(k)).get("campeao") : null;
+            if (filled(champion) && champion.equals(named)
+                    && KEYS.stream().filter(o -> champion.equals(champions.get(o))).count() == 1) {
+                out.add(k);
+            }
+        }
+        return out;
+    }
+
     static boolean filled(String champion) {
         return champion != null && !champion.isBlank();
     }
@@ -324,6 +342,13 @@ public class ImportedMatchService {
      */
     void teach(String folderKey, Map<String, String> champions) {
         teach(Map.of(folderKey, champions));
+    }
+
+    /** The recognized portraits become references too (a skin's light changes little by little), off this thread. */
+    private void learn(Map<String, Map<String, String>> lessons) {
+        if (!lessons.isEmpty()) {
+            teacher.submit(() -> teach(lessons));
+        }
     }
 
     /** As {@link #teach(String, Map)} for several folders in one run of the reader ({folder: {a1: champion}}). */
@@ -776,7 +801,6 @@ public class ImportedMatchService {
         return new ArrayList<>(touched);
     }
 
-    /** Every filled champion of a match confirmed as it is (the reader's suggestions accepted). */
     /**
      * The general confirmation (the match screen asks for none of its own): each match of {@code ids} (null = every one
      * not confirmed) with all ten champions filled is confirmed; the others are listed with the players still missing.
@@ -802,6 +826,7 @@ public class ImportedMatchService {
         return out;
     }
 
+    /** Every filled champion of a match confirmed as it is (the reader's suggestions accepted). */
     public String confirmMatch(long id) {
         jdbc.update("UPDATE partida_importada_jogador SET confirmado = 1 WHERE partida_id = ? AND campeao IS NOT NULL AND trim(campeao) <> ''", id);
         String state = refreshState(id);
@@ -973,7 +998,7 @@ public class ImportedMatchService {
     /**
      * As {@link #importAll()}; `again` also reads the imported folders again (the loadout, the suggestions with the
      * portraits confirmed since), keeping what the user saved: the confirmed matches stay as they are, and the others
-     * keep their filled champions and take the new suggestions only where blank.
+     * keep their filled champions, take the new suggestions only where blank and confirm the players now recognized.
      */
     public Job importAll(boolean again) {
         Job j = new Job();
@@ -1018,6 +1043,7 @@ public class ImportedMatchService {
             }
         }
         int n = 0;
+        Map<String, Map<String, String>> lessons = new LinkedHashMap<>();
         for (Map<String, Object> r : rows) {
             Map<String, Object> read = byFolder.get(String.valueOf(r.get("pasta")));
             if (read == null || read.get("erro") != null) {
@@ -1050,16 +1076,22 @@ public class ImportedMatchService {
             if (s.resultado == null) {
                 s.resultado = (String) read.get("resultado");
             }
+            boolean news = s.confirmados.addAll(recognized(sug, s.campeoes));
             save(s);
+            if (news) {
+                lessons.put(s.pasta, confirmedOf(id));
+            }
             n++;
         }
+        learn(lessons);
         j.log.add(n + " partidas relidas");
     }
 
     /**
      * The read folders not imported (the same match twice: its last folder) go in with what the reader gives: the
      * numbers, the curves, the date, the type, the result and the user from the scoreboard, and each champion the
-     * portraits suggest. Ten suggested: "a conferir"; otherwise "a confirmar".
+     * portraits suggest, already confirmed ({@link #recognized}). Ten recognized: "confirmada"; the user only names the
+     * portraits the reader did not know.
      */
     @SuppressWarnings("unchecked")
     int importPending(Job j) throws IOException, InterruptedException {
@@ -1078,6 +1110,8 @@ public class ImportedMatchService {
         cmd.addAll(pick.values());
         String out = run(cmd, j, false);
         int n = 0;
+        int waiting = 0;
+        Map<String, Map<String, String>> lessons = new LinkedHashMap<>();
         for (String line : out.split("\n")) {
             if (!line.trim().startsWith("{")) {
                 continue;
@@ -1099,21 +1133,24 @@ public class ImportedMatchService {
                 s.meuIndice = null;
             }
             Map<String, Object> sug = (Map<String, Object>) r.getOrDefault("sugestoes", Map.of());
-            int suggested = 0;
             for (String k : KEYS) {
                 Object c = sug.get(k) instanceof Map ? ((Map<String, Object>) sug.get(k)).get("campeao") : null;
                 if (c != null) {
                     s.campeoes.put(k, String.valueOf(c));
-                    suggested++;
                 }
             }
             s.sugestoes = sug;
-            save(s);
+            s.confirmados = recognized(sug, s.campeoes);
+            long id = save(s);
+            lessons.put(s.pasta, confirmedOf(id));
             n++;
+            waiting += s.confirmados.size() < KEYS.size() ? 1 : 0;
             j.log.add("importada: " + s.pasta.substring(s.pasta.lastIndexOf('/') + 1) + " · " + (s.resultado == null ? "resultado ?" : s.resultado)
-                    + " · " + suggested + " de 10 campeões sugeridos");
+                    + " · " + (s.confirmados.size() == KEYS.size() ? "os 10 campeões reconhecidos"
+                    : s.confirmados.size() + " de 10 campeões reconhecidos, o resto espera você"));
         }
-        j.log.add(n + " partidas importadas");
+        learn(lessons);
+        j.log.add(n + " partidas importadas" + (waiting > 0 ? ", " + waiting + " com campeão para você confirmar" : ""));
         if (n > 0 && Files.exists(root.resolve("tools/analise/vitoria.py"))) {
             j.log.add("retreinando o que pesa na vitória...");
             try {
@@ -1178,7 +1215,7 @@ public class ImportedMatchService {
                     }
                 }
                 run(List.of(python, "-u", root.resolve("tools/leitor/ler_print.py").toString(), "ler-tudo"), j);
-                importPending(j);   // Rodada 24: the new matches go in "a conferir" / "a confirmar"
+                importPending(j);   // the new matches go in confirmed; only an unknown portrait waits for the user
                 j.state = "pronto";
             } catch (Exception e) {
                 if (!"parado".equals(j.state)) {   // stopped by the user: the killed process is not an error

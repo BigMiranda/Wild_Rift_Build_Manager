@@ -11,11 +11,11 @@ test('a match read with sure suggestions has no case to look at', () => {
   assert.deepEqual(matchCases({ id: 1, jogadores: ten(), sugestoes: sure }, null), []);
 });
 
-test('a missing, a repeated and an unsure champion are cases; a confirmed one is not', () => {
+test('a missing, a repeated and an unrecognized champion are cases; a confirmed one is not', () => {
   const m = {
     id: 2,
     jogadores: ten({ a1: player('a1', null), a2: player('a2', 'C9'), a3: player('a3', 'C2', { confirmado: 1 }) }),
-    sugestoes: { ...sure, a3: { campeao: 'X', distancia: 0.9, fonte: 'referencia' }, a4: { campeao: 'C3', distancia: 0.4, fonte: 'referencia' } },
+    sugestoes: { ...sure, a3: { campeao: 'X', distancia: 0.9, fonte: 'referencia' }, a4: { campeao: null, distancia: null, fonte: null } },
   };
   const cases = matchCases(m, null).filter((c) => c.kind === 'campeao');
   assert.deepEqual(cases.map((c) => `${c.k}:${c.reason}`).sort(), ['a1:falta', 'a2:repetido', 'a4:incerto', 'i5:repetido']);

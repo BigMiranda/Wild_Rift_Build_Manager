@@ -8,8 +8,6 @@ export const KEYS = ['a1', 'a2', 'a3', 'a4', 'a5', 'i1', 'i2', 'i3', 'i4', 'i5']
 export const SLOTS = { itens: 6, runas: 5, feiticos: 2 };
 // the reader's distance past which an icon is worth a look (it was accepted only for being ahead of the second one)
 export const DOUBT = { itens: 0.55, runas: 0.5, feiticos: 0.5 };
-// a champion suggestion is taken as it is when it comes from a confirmed portrait this close, or from the seed's icon this close
-export const CHAMPION_OK = { confirmado: 0.3, referencia: 0.15 };
 
 /** The six item slots as the game shows them: the boots always in the last one, the other items in the first five. */
 export const BOOT_SLOT = 5;
@@ -130,11 +128,12 @@ const parse = (s) => {
   }
 };
 
-/** Whether a champion suggestion is sure enough to be confirmed with the rest. */
+/**
+ * Whether the reader recognized the portrait: it names a champion only under its own cuts (tools/leitor/partida.py ›
+ * suggest), and what it names needs no confirmation (mirror of ImportedMatchService.recognized).
+ */
 export function championSure(sug) {
-  if (!sug?.campeao) return false;
-  const limit = CHAMPION_OK[sug.fonte];
-  return limit != null && Number(sug.distancia) <= limit;
+  return !!sug?.campeao;
 }
 
 /**
