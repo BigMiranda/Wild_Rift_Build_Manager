@@ -1,5 +1,6 @@
 package com.ornnplanner.arena.fight;
 
+import com.ornnplanner.engine.LevelCurve;
 import com.ornnplanner.engine.Stats;
 
 import java.util.ArrayList;
@@ -101,8 +102,9 @@ public final class AbilityParser {
             "atordo|arremess\\S* ao ar|enraiz|imobiliz|puxa|suprim|encant|provoc|amedront|temor",
             Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
 
-    private static final String NUM = "\\d+(?:\\.\\d{3})*(?:,\\d+)?";
-    private static final Pattern FORMULA = Pattern.compile(
+    /** A number; with "~" before it, one already at the champion's level ({@link LevelText}). */
+    private static final String NUM = "~?\\d+(?:\\.\\d{3})*(?:,\\d+)?";
+    static final Pattern FORMULA = Pattern.compile(
             "(" + NUM + ")(%?)([^()\\d{}]{0,60}?)\\(([^()]*\\{[^()]*)\\)(\\s*(\\d+)x)?");
     private static final Pattern PLAIN = Pattern.compile("(" + NUM + ")(%?) de (Dano (?:Físico|Mágico|Verdadeiro))");
     private static final Pattern EQUAL = Pattern.compile("(Dano (?:Físico|Mágico|Verdadeiro)) (?:igual|equivalente) a (" + NUM + ")(?!\\s*%| ?mais \\d+%)");
@@ -114,9 +116,14 @@ public final class AbilityParser {
     private static final Pattern NOT_CHAMPIONS = Pattern.compile(
             "^\\s*(?:adicional\\s+)?(?:a|às|aos|contra) (?:tropas|monstros|estruturas)");
 
-    /** The 4 abilities (1, 2, 3, R) of a champion entry of the seed file. */
-    @SuppressWarnings("unchecked")
+    /** The 4 abilities (1, 2, 3, R) of a champion entry of the seed file, as the game's text shows them (level 1). */
     public static List<Ability> abilities(Map<String, Object> champion) {
+        return abilities(champion, 0);
+    }
+
+    /** The same with the numbers that grow with the champion's level at that level (0: the text as it is). */
+    @SuppressWarnings("unchecked")
+    public static List<Ability> abilities(Map<String, Object> champion, int level) {
         List<Ability> out = new ArrayList<>();
         List<Map<String, Object>> list = (List<Map<String, Object>>) champion.getOrDefault("habilidades", List.of());
         String[] slots = {"1", "2", "3", "R"};
@@ -128,7 +135,8 @@ public final class AbilityParser {
             Map<String, Object> table = (Map<String, Object>) a.getOrDefault("niveis", Map.of());
             ab.cooldown = cooldown(a, table);
             String text = String.valueOf(a.getOrDefault("texto", ""));
-            ab.damage = damage(text, table);
+            ab.damage = damage(level > 0 ? LevelText.at(text, (List<Map<String, Object>>) a.get("por_nivel"), level) : text, table,
+                    (List<Map<String, Object>>) a.get("por_posto"), level);
             ab.immobilizes = IMMOBILIZE.matcher(text).find();
             ab.brittle = text.contains("Frág");
             out.add(ab);
@@ -152,8 +160,8 @@ public final class AbilityParser {
         return new double[] {r == null ? 10 : parseNum(String.valueOf(r))};
     }
 
-    /** First damage of the text, or null. */
-    static Damage damage(String text, Map<String, Object> table) {
+    /** First damage of the text, or null; {@code ranks} are the ability's {@code por_posto} ({@link #seedRanks}). */
+    static Damage damage(String text, Map<String, Object> table, List<Map<String, Object>> ranks, int level) {
         List<Object[]> rows = rows(table);
         Matcher m = FORMULA.matcher(text);
         int firstFormula = Integer.MAX_VALUE;
@@ -166,13 +174,19 @@ public final class AbilityParser {
             }
             List<Term> terms = new ArrayList<>();
             boolean ok = true;
+            int at = m.start(4);
             for (String raw : m.group(4).split(" \\+ ")) {
                 Term t = term(raw.trim(), rows);
                 if (t == null) {
                     ok = false;
                     break;
                 }
+                double[] own = seedRanks(ranks, text, at, level);
+                if (own != null) {
+                    t.byRank = t.stat == null ? own : java.util.Arrays.stream(own).map(v -> v / 100).toArray();
+                }
                 terms.add(t);
+                at += raw.length() + 3;
             }
             if (!ok) {
                 continue;
@@ -197,7 +211,7 @@ public final class AbilityParser {
                 Term t = new Term();
                 if (p == TARGET_PCT) {
                     d.type = typeOf(q.group(2));
-                    double[] pct = byRank(rows, parseNum(q.group(1)), true, "Vida");
+                    double[] pct = byRank(rows, q.group(1), true, "Vida");
                     t.byRank = new double[pct.length];
                     for (int i = 0; i < pct.length; i++) {
                         t.byRank[i] = pct[i] / 100;
@@ -209,7 +223,7 @@ public final class AbilityParser {
                         continue;
                     }
                     d.type = typeOf(plain ? q.group(3) : q.group(1));
-                    t.byRank = byRank(rows, parseNum(plain ? q.group(1) : q.group(2)), false, null);
+                    t.byRank = byRank(rows, plain ? q.group(1) : q.group(2), false, null);
                 }
                 d.terms.add(t);
                 d.source = q.group();
@@ -219,6 +233,27 @@ public final class AbilityParser {
             }
         }
         return found;
+    }
+
+    /**
+     * What the seed's {@code por_posto} says of the number at a place of the text: a value per rank, plus what the number
+     * still gains with the champion's level ({@code mais_nv15}, one for every rank or one each). Null when it says nothing, the values are not
+     * known or they go by another ability's rank ({@code posto_de}), which the caller does not have.
+     */
+    static double[] seedRanks(List<Map<String, Object>> ranks, String text, int at, int level) {
+        if (ranks != null) {
+            for (Map<String, Object> e : ranks) {
+                if (e.get("valores") != null && e.get("posto_de") == null && text.startsWith(String.valueOf(e.get("trecho")), at)) {
+                    double[] out = ((List<?>) e.get("valores")).stream().mapToDouble(v -> ((Number) v).doubleValue()).toArray();
+                    Object more = e.get("mais_nv15");
+                    for (int i = 0; more != null && i < out.length; i++) {
+                        out[i] += LevelCurve.at(0, more instanceof List ? ((List<?>) more).get(i) : more, null, level);
+                    }
+                    return out;
+                }
+            }
+        }
+        return null;
     }
 
     private static String typeNear(String text, int start, int end, String between) {
@@ -250,15 +285,15 @@ public final class AbilityParser {
     private static final Pattern TARGET_RATIO = Pattern.compile(
             "^(" + NUM + ")%\\s*(?:d[aoe]\\s+)?\\{Vida\\}\\s*máxima do alvo$");
 
-    private static Term term(String raw, List<Object[]> rows) {
+    static Term term(String raw, List<Object[]> rows) {
         Term t = new Term();
         if (raw.matches(NUM)) {
-            t.byRank = byRank(rows, parseNum(raw), false, null);
+            t.byRank = byRank(rows, raw, false, null);
             return t;
         }
         Matcher target = TARGET_RATIO.matcher(raw);
         if (target.find()) {
-            double[] pct = byRank(rows, parseNum(target.group(1)), true, "Vida");
+            double[] pct = byRank(rows, target.group(1), true, "Vida");
             t.byRank = new double[pct.length];
             for (int i = 0; i < pct.length; i++) {
                 t.byRank[i] = pct[i] / 100;
@@ -270,7 +305,7 @@ public final class AbilityParser {
         if (!m.find() || !MARKER_STAT.containsKey(m.group(3)) || raw.contains("{nível}")) {
             return null;
         }
-        double[] pct = byRank(rows, parseNum(m.group(1)), true, m.group(3));
+        double[] pct = byRank(rows, m.group(1), true, m.group(3));
         t.byRank = new double[pct.length];
         for (int i = 0; i < pct.length; i++) {
             t.byRank[i] = pct[i] / 100;
@@ -282,7 +317,7 @@ public final class AbilityParser {
     }
 
     @SuppressWarnings("unchecked")
-    private static List<Object[]> rows(Map<String, Object> table) {
+    static List<Object[]> rows(Map<String, Object> table) {
         List<Object[]> rows = new ArrayList<>();
         table.forEach((label, v) -> rows.add(new Object[] {label, v instanceof List ? v : List.of(v)}));
         return rows;
@@ -290,7 +325,11 @@ public final class AbilityParser {
 
     /** Values of a rank-1 number at every rank, from the first table row starting with it (else the number itself). */
     @SuppressWarnings("unchecked")
-    private static double[] byRank(List<Object[]> rows, double value, boolean pct, String labelHint) {
+    private static double[] byRank(List<Object[]> rows, String number, boolean pct, String labelHint) {
+        double value = parseNum(number);
+        if (number.charAt(0) == LevelText.MARK) {
+            return new double[] {value};   // by level, not by rank
+        }
         Object[] chosen = null;
         for (Object[] row : rows) {
             List<Object> vals = (List<Object>) row[1];
@@ -314,7 +353,7 @@ public final class AbilityParser {
 
     /** "1.200" -> 1200, "4,5" -> 4.5, also table values like "4.5" / "75%". */
     static double parseNum(String s) {
-        String t = s.trim().replace("%", "");
+        String t = s.trim().replace("%", "").replace("~", "");
         if (t.matches("\\d+(\\.\\d{3})+(,\\d+)?")) {
             return Double.parseDouble(t.replace(".", "").replace(',', '.'));
         }

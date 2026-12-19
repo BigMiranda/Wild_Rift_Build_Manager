@@ -1,480 +1,413 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '../api.js';
 import { PUBLIC } from '../publicMode.js';
 import { t } from '../i18n.js';
 import { n1 } from '../format.js';
 import { useBuild } from '../buildContext.jsx';
-import { buildTiles } from '../shopModel.js';
-import ShopBrowser from '../components/ShopBrowser.jsx';
+import { loadChampions } from '../championList.js';
+import { wayText } from '../guideWords.js';
+import {
+  addWay, choicesOf, choicesTo, countPaths, findNode, follow, goldOf, insertAt, listOf, moveStep, newCondition, newStep,
+  placeOf, removeFork, removeStep, removeWay, subjectOf, updateNode, varyStep, withIds,
+} from '../guideTree.js';
 import ItemIcon from '../components/ItemIcon.jsx';
-import Help from '../components/Help.jsx';
-import GuideFlow from '../components/GuideFlow.jsx';
-import GuideCore from '../components/GuideCore.jsx';
+import { ChampionAvatar } from '../components/ChampionAvatar.jsx';
+import { useDrawer } from '../components/Drawer.jsx';
 import HowToPlayCard from '../components/HowToPlayCard.jsx';
 import GuideAssemblyPanel, { ASSEMBLED_KEY } from '../components/GuideAssemblyPanel.jsx';
 import GuideMeasurePanel from '../components/GuideMeasurePanel.jsx';
 import ApplyToRealMatches from '../components/ApplyToRealMatches.jsx';
+import GuideCanvas from '../components/guide/GuideCanvas.jsx';
+import Icon from '../components/guide/GuideIcons.jsx';
+import MatchReader from '../components/guide/MatchReader.jsx';
+import {
+  ConditionPicker, Frequency, InsertMenu, ItemPicker, NoteField, PreMatchEditor, Row, SubjectList,
+} from '../components/guide/GuideMenus.jsx';
+import { useGuideDoc } from '../components/guide/useGuideDoc.js';
+import './guides.css';
 
-const COND_TYPES = ['inimigos_dano', 'inimigos_classe', 'inimigos_subclasse', 'inimigos_arquetipo', 'inimigos_mecanica', 'inimigos_perfil', 'adversario_rota', 'adversario_subclasse', 'adversario_mecanica', 'adversario_perfil', 'ouro', 'minuto', 'item_adversario', 'estilo', 'rota'];
-
-// Rodada 28, part 6: the threat profiles' names (the seed's labels and damage types), asked once
-let profilesPromise = null;
-function useProfiles() {
-  const [p, setP] = useState(null);
-  useEffect(() => {
-    if (PUBLIC) return;
-    profilesPromise ??= api.get('/api/perfis-ameaca/seed').then((seed) => {
-      const out = {};
-      Object.entries(seed.rotulos ?? {}).forEach(([k, v]) => { out[k] = v?.nome ?? k; });
-      const dmg = Object.values(seed.tipo_dano?.nomes ?? {});
-      dmg.forEach((v) => { out[v] = `${t('guide.profileDamage')} ${v}`; });
-      return out;
-    }).catch(() => ({}));
-    let live = true;
-    profilesPromise.then((x) => live && setP(x));
-    return () => { live = false; };
-  }, []);
-  return p ?? {};
-}
-/** Rodada 22: the mechanics a composition is read by (the counter-mechanics seed and the profile). */
-const MECHANICS = ['cura', 'escudos', 'linha_sem_fuga', 'saltos_curtos', 'projeteis', 'dano_pct_vida', 'dano_verdadeiro', 'item_feridas', 'item_corta_escudo', 'item_de_lentidao', 'anula_projetil', 'linha_de_frente', 'split'];
-const STYLES = ['padrao', 'agressivo', 'cauteloso', 'enrolar', 'fugir', 'farmar'];
-const LANES = ['Barão', 'Selva', 'Meio', 'Dragão', 'Suporte'];
-const CLASSES = ['Tanque', 'Lutador', 'Assassino', 'Atirador', 'Mago', 'Controlador'];
-const ARCHETYPES = ['tanque', 'lutador', 'critico', 'ao_acertar', 'letalidade', 'adcaster', 'mago_continuo', 'mago_explosivo', 'suporte', 'hibrido'];
-
-let seq = 0;
-const newId = () => `n${Date.now().toString(36)}${(seq++).toString(36)}`;
-const newCondition = () => ({ id: newId(), kind: 'condicao', cond: { type: 'inimigos_dano', value: 'magico', count: 2, op: '>=' }, then: [], otherwise: [] });
-const newDecision = (itemId, decision = 'item') => ({ id: newId(), kind: 'decisao', decision, itemId });
-
-/** A path to a list of nodes: [] = the root; [nodeId, 'then' | 'otherwise', ...] = a branch. */
-function listAt(nodes, path) {
-  let list = nodes;
-  for (let i = 0; i < path.length; i += 2) {
-    const n = list.find((x) => x.id === path[i]);
-    if (!n) return null;
-    list = n[path[i + 1]];
-  }
-  return list;
-}
-
-/** A copy of the tree with the list at `path` changed by `fn`. */
-function editAt(nodes, path, fn) {
-  if (path.length === 0) return fn(nodes);
-  return nodes.map((n) => (n.id === path[0] ? { ...n, [path[1]]: editAt(n[path[1]], path.slice(2), fn) } : n));
-}
-
-function mapNode(nodes, id, fn) {
-  return nodes.map((n) => {
-    if (n.id === id) return fn(n);
-    if (n.kind === 'condicao') return { ...n, then: mapNode(n.then, id, fn), otherwise: mapNode(n.otherwise, id, fn) };
-    return n;
-  });
-}
-
-function removeNode(nodes, id) {
-  return nodes.filter((n) => n.id !== id).map((n) => (n.kind === 'condicao' ? { ...n, then: removeNode(n.then, id), otherwise: removeNode(n.otherwise, id) } : n));
-}
-
-const samePath = (a, b) => a && b && a.length === b.length && a.every((x, i) => x === b[i]);
-
-/** A condition's fields. */
-function ConditionEditor({ node, onChange, itemsById, noFrequency = false }) {
-  const c = node.cond;
-  const profiles = useProfiles();
-  const set = (p) => onChange({ ...node, cond: { ...c, ...p } });
-  return (
-    <span className="guide-cond">
-      <select value={c.type} onChange={(e) => set({ type: e.target.value, value: e.target.value === 'inimigos_dano' ? 'magico' : e.target.value === 'ouro' ? 'frente' : '' })}>
-        {COND_TYPES.map((x) => <option key={x} value={x}>{t(`guide.cond.${x}`)}</option>)}
-      </select>
-      {['inimigos_dano', 'inimigos_classe', 'inimigos_subclasse', 'inimigos_arquetipo', 'inimigos_mecanica', 'inimigos_perfil'].includes(c.type) && (
-        <input type="number" min={1} max={5} value={c.count ?? 1} style={{ width: 44 }} onChange={(e) => set({ count: Number(e.target.value) || 1 })} title={t('guide.count')} />
-      )}
-      {c.type === 'inimigos_dano' && (
-        <select value={c.value} onChange={(e) => set({ value: e.target.value })}>
-          <option value="magico">{t('guide.magic')}</option><option value="fisico">{t('guide.physical')}</option><option value="misto">{t('guide.mixed')}</option>
-        </select>
-      )}
-      {c.type === 'inimigos_classe' && <select value={c.value ?? ''} onChange={(e) => set({ value: e.target.value })}>{['', ...CLASSES].map((x) => <option key={x} value={x}>{x || '—'}</option>)}</select>}
-      {c.type === 'inimigos_arquetipo' && <select value={c.value ?? ''} onChange={(e) => set({ value: e.target.value })}>{['', ...ARCHETYPES].map((x) => <option key={x} value={x}>{x || '—'}</option>)}</select>}
-      {['inimigos_subclasse', 'adversario_subclasse'].includes(c.type) && (
-        <input value={c.value ?? ''} placeholder={t('guide.subclassHint')} onChange={(e) => set({ value: e.target.value })} style={{ width: 200 }} />
-      )}
-      {['inimigos_mecanica', 'adversario_mecanica'].includes(c.type) && (
-        <select value={c.value ?? ''} onChange={(e) => set({ value: e.target.value })}>{['', ...MECHANICS].map((x) => <option key={x} value={x}>{x ? t(`guide.mech.${x}`) : '—'}</option>)}</select>
-      )}
-      {['adversario_perfil', 'inimigos_perfil'].includes(c.type) && (
-        <select value={c.value ?? ''} onChange={(e) => set({ value: e.target.value })}>
-          {['', ...Object.keys(profiles), ...(c.value && !profiles[c.value] ? [c.value] : [])].map((x) => <option key={x} value={x}>{x ? profiles[x] ?? x : '—'}</option>)}
-        </select>
-      )}
-      {c.type === 'estilo' && <select value={c.value ?? ''} onChange={(e) => set({ value: e.target.value })}>{['', ...STYLES].map((x) => <option key={x} value={x}>{x || '—'}</option>)}</select>}
-      {c.type === 'rota' && <select value={c.value ?? ''} onChange={(e) => set({ value: e.target.value })}>{['', ...LANES].map((x) => <option key={x} value={x}>{x || '—'}</option>)}</select>}
-      {c.type === 'adversario_rota' && <input value={c.value ?? ''} placeholder={t('guide.laneHint')} onChange={(e) => set({ value: e.target.value })} style={{ width: 140 }} />}
-      {c.type === 'ouro' && (
-        <select value={c.value} onChange={(e) => set({ value: e.target.value })}>
-          <option value="frente">{t('guide.ahead')}</option><option value="atras">{t('guide.behind')}</option>
-        </select>
-      )}
-      {c.type === 'minuto' && (
-        <>
-          <select value={c.op ?? '>='} onChange={(e) => set({ op: e.target.value })}><option value=">=">{t('guide.from')}</option><option value="<">{t('guide.before')}</option></select>
-          <input type="number" min={0} value={c.number ?? 10} style={{ width: 52 }} onChange={(e) => set({ number: Number(e.target.value) })} /> min
-        </>
-      )}
-      {c.type === 'item_adversario' && (
-        <span>
-          {c.itemId && <ItemIcon id={c.itemId} size={18} />}
-          <select value={c.itemId ?? ''} onChange={(e) => set({ itemId: e.target.value ? Number(e.target.value) : null })} aria-label={t('guide.pickEnemyItem')}>
-            <option value="">{t('guide.pickEnemyItem')}</option>
-            {[...itemsById.values()].filter((i) => i.section === 'aprimorado' && !(i.tabs ?? []).includes('Botas')).sort((a, b) => a.name.localeCompare(b.name)).map((i) => <option key={i.id} value={i.id}>{i.name}</option>)}
-          </select>
-        </span>
-      )}
-      {!noFrequency && (
-        <label className="inline" title={t('guide.frequencyHelp')}>{t('guide.frequency')}
-          <input type="number" min={0} max={1} step={0.1} value={node.frequency ?? ''} placeholder="0,5" style={{ width: 52 }}
-            onChange={(e) => onChange({ ...node, frequency: e.target.value === '' ? null : Number(e.target.value) })} />
-        </label>
-      )}
-    </span>
-  );
-}
+const pathsText = (n) => (n === 1 ? t('g.path1') : t('g.paths', { n }));
+/** What a decision of an item is: boots, a component or a whole item. */
+const kindOf = (it) => ((it?.tabs ?? []).includes('Botas') ? 'bota' : it?.section && it.section !== 'aprimorado' ? 'componente' : 'item');
 
 /**
- * Rodada 28, part 6: the guide's pre-match block, the runes and spells per condition. Read in order: the first line
- * whose condition holds is the match's (a line without one always holds); no line = the build's page and spells.
+ * Build › Guias: a champion's guides as documents. The home lists them; an open guide is a page with its title, the tree
+ * (components/guide/GuideCanvas) edited in place, and the path followed at the foot. Everything saves by itself.
  */
-function PreMatchPanel({ lines, onChange, draft, itemsById }) {
-  const set = (i, l) => onChange(lines.map((x, j) => (j === i ? l : x)));
-  const move = (i) => onChange(lines.map((x, j) => (j === i - 1 ? lines[i] : j === i ? lines[i - 1] : x)));
-  const fresh = () => ({ cond: { type: 'adversario_perfil', value: '' }, runePage: draft.runePage, spells: draft.spells });
-  return (
-    <details className="guide-pre" open={lines.length > 0}>
-      <summary><b>{t('guide.pre.title')}</b> <Help text={t('guide.pre.help')} /></summary>
-      {!lines.length && <p className="muted small">{t('guide.pre.none')}</p>}
-      <ol>
-        {lines.map((l, i) => (
-          <li key={i}>
-            <span className="row">
-              {l.cond ? <ConditionEditor node={{ cond: l.cond }} noFrequency itemsById={itemsById} onChange={(n) => set(i, { ...l, cond: n.cond })} />
-                : <span className="muted">{t('guide.pre.always')}</span>}
-              <span>→ <b>{l.runePage?.keystone ?? '—'}</b> · {(l.spells ?? []).join(' + ') || '—'}</span>
-              {!PUBLIC && (
-                <>
-                  <button className="link" onClick={() => set(i, { ...l, cond: l.cond ? null : fresh().cond })}>{l.cond ? t('guide.pre.noCond') : t('guide.pre.addCond')}</button>
-                  <button className="link" title={t('guide.pre.takeBuildHelp')} onClick={() => set(i, { ...l, runePage: draft.runePage, spells: draft.spells })}>{t('guide.pre.takeBuild')}</button>
-                  {i > 0 && <button className="link" aria-label={t('guide.pre.up')} onClick={() => move(i)}>↑</button>}
-                  <button className="link danger" aria-label={t('efx.delete')} onClick={() => onChange(lines.filter((_, j) => j !== i))}>✕</button>
-                </>
-              )}
-            </span>
-            {l.note && <small className="muted"> {l.note}</small>}
-          </li>
-        ))}
-      </ol>
-      {!PUBLIC && <button onClick={() => onChange([...lines, fresh()])}>{t('guide.pre.add')}</button>}
-    </details>
-  );
-}
-
-/** The tree as an indented clickable list. */
-function NodeList({ nodes, path, open, setOpen, onTree, tree, itemsById, depth = 0 }) {
-  return (
-    <ul className="guide-list" style={{ marginLeft: depth ? 16 : 0 }}>
-      {nodes.map((n) => (
-        <li key={n.id}>
-          {n.kind === 'condicao' ? (
-            <>
-              <div className="guide-row">
-                <b>{t('guide.if')}</b>
-                <ConditionEditor node={n} itemsById={itemsById} onChange={(x) => onTree(mapNode(tree, n.id, () => x))} />
-                <button className="icon" onClick={() => onTree(removeNode(tree, n.id))} aria-label={t('efx.remove')}>✕</button>
-              </div>
-              {['then', 'otherwise'].map((side) => {
-                const p = [...path, n.id, side];
-                return (
-                  <div key={side} className={`guide-branch${samePath(open, p) ? ' open' : ''}`}>
-                    <button className="link" onClick={() => setOpen(p)}>{side === 'then' ? t('guide.then') : t('guide.else')}{samePath(open, p) ? ` · ${t('guide.openBranch')}` : ''}</button>
-                    <NodeList nodes={n[side]} path={p} open={open} setOpen={setOpen} onTree={onTree} tree={tree} itemsById={itemsById} depth={depth + 1} />
-                  </div>
-                );
-              })}
-            </>
-          ) : (
-            <div className="guide-row">
-              {n.decision === 'build' ? <span>↪ {t('guide.dec.build')}: <b>{n.buildName ?? `build ${n.buildId}`}</b></span> : n.decision === 'runas' ? <span>{t('guide.runes')}: <b>{n.runePage?.keystone ?? '—'}</b></span> : (
-                <span><ItemIcon id={n.itemId} size={22} /> {itemsById.get(n.itemId)?.name ?? n.itemId} <small className="muted">{t(`guide.dec.${n.decision ?? 'item'}`)}</small></span>
-              )}
-              <button className="icon" onClick={() => onTree(removeNode(tree, n.id))} aria-label={t('efx.remove')}>✕</button>
-            </div>
-          )}
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-/** Build › Guias: the champion's guides, an editor of conditions and decisions, the shop in "Guia" mode, evaluation and suggestions. */
 export default function Guides() {
   const { draft, items, itemsById, builds } = useBuild();
   const unit = draft?.unitCode;
-  const [list, setList] = useState([]);
-  const [guide, setGuide] = useState(null);
-  const [open, setOpen] = useState([]);
+  const [list, setList] = useState(null);
   const [msg, setMsg] = useState(null);
-  const [evaluation, setEvaluation] = useState(null);
-  const [busy, setBusy] = useState(false);
-  const [match, setMatch] = useState({ enemies: [], laneOpponent: '', goldDiff: 0, minute: 0 });
-  const [reading, setReading] = useState(null);
-  const [shape, setShape] = useState(null);
-  const [paths, setPaths] = useState(null);
-  const [playOpen, setPlayOpen] = useState(null);   // Rodada 28, part 5: the branch whose "Como jogar" is open
-  const [callBuild, setCallBuild] = useState('');
-  const tiles = useMemo(() => buildTiles(items ?? []), [items]);
-  // Rodada 22: the guide as a core and branches (the server reads the tree as the match will)
-  useEffect(() => {
-    setShape(null);
-    setPaths(null);
-    if (!guide?.nodes?.length) return undefined;
-    const timer = setTimeout(() => api.post('/api/guides/forma', { guide }).then(setShape).catch(() => setShape(null)), 300);
-    return () => clearTimeout(timer);
-  }, [guide]);
+  const [champion, setChampion] = useState(null);
+  const unitNow = useRef(unit);
+  unitNow.current = unit;
+  const reload = useCallback(() => {
+    const u = unitNow.current;
+    if (!u) return;
+    api.get(`/api/guides?unit=${encodeURIComponent(u)}`).then((l) => { if (unitNow.current === u) setList(l); }).catch((e) => setMsg(e.message));
+  }, []);
+  const guide = useGuideDoc(reload);
 
-  const reload = () => unit && api.get(`/api/guides?unit=${encodeURIComponent(unit)}`).then(setList).catch((e) => setMsg(e.message));
-  useEffect(() => { reload(); setGuide(null); setEvaluation(null); setReading(null); }, [unit]);
-  // Rodada 22, part 4: a guide assembled in the Discovery or the calculator waits here to be opened
   useEffect(() => {
+    setList(null);
+    setMsg(null);
+    guide.open(null);
+    reload();
+    loadChampions().then((l) => setChampion(l.find((c) => c.code === unit)?.nome ?? unit)).catch(() => setChampion(unit));
+    // Rodada 22, part 4: a guide assembled in the Discovery or the calculator waits here to be opened
     const raw = localStorage.getItem(ASSEMBLED_KEY);
     if (!raw || !unit) return;
     try {
       const g = JSON.parse(raw);
       if (g.unitCode === unit) {
-        setGuide({ ...g, id: null, nodes: withIds(g.nodes) });
         localStorage.removeItem(ASSEMBLED_KEY);
+        guide.open({ ...g, id: null, nodes: withIds(g.nodes) }, { save: true });
       }
     } catch {
       localStorage.removeItem(ASSEMBLED_KEY);
     }
-  }, [unit]);
-  if (!draft) return null;
+  }, [unit]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const setTree = (nodes) => { setGuide((g) => ({ ...g, nodes })); setEvaluation(null); setReading(null); };
-  const addHere = (node) => {
-    const target = listAt(guide.nodes, open) ? open : [];
-    setTree(editAt(guide.nodes, target, (l) => [...l, node]));
-  };
-  /** The shop in "Guia" mode: a click puts the item in the open branch; with an "enemy item" condition open... */
-  const pickItem = (id) => {
-    const it = itemsById.get(id);
-    addHere(newDecision(id, (it?.tabs ?? []).includes('Botas') ? 'bota' : it?.section && it.section !== 'aprimorado' ? 'componente' : 'item'));
-  };
-  const save = async () => {
-    try {
-      const body = { ...guide, unitCode: unit };
-      setGuide(guide.id ? await api.put(`/api/guides/${guide.id}`, body) : await api.post('/api/guides', body));
-      setMsg(t('efx.saved'));
-      reload();
-    } catch (e) {
-      setMsg(e.message);
-    }
-  };
-  const remove = async () => {
-    if (!guide?.id || !window.confirm(t('guide.deleteConfirm', { name: guide.name }))) return;
-    await api.del(`/api/guides/${guide.id}`);
-    setGuide(null);
-    reload();
-  };
+  if (!draft) return null;
+  const itemName = (id) => itemsById.get(id)?.name ?? `item ${id}`;
   const suggest = async () => {
-    setBusy(true);
+    setMsg(null);
     try {
       const g = await api.post('/api/guides/suggest', { unitCode: unit, latest: true });
-      setGuide({ ...g, nodes: withIds(g.nodes) });
-      setOpen([]);
-    } catch (e) {
-      setMsg(e.message);
-    } finally {
-      setBusy(false);
-    }
-  };
-  const evaluate = async () => {
-    setBusy(true);
-    try {
-      setEvaluation(await api.post('/api/guides/evaluate', { guide, ...(draft.id ? { buildId: draft.id } : {}) }));
-    } catch (e) {
-      setMsg(e.message);
-    } finally {
-      setBusy(false);
-    }
-  };
-  const read = async () => {
-    try {
-      setReading(await api.post('/api/guides/resolve', {
-        guide, match: { buildId: draft.id, enemies: match.enemies.map(Number), laneOpponent: match.laneOpponent ? Number(match.laneOpponent) : null, goldDiff: Number(match.goldDiff) || 0, minute: Number(match.minute) || 0 },
-      }));
-    } catch (e) {
-      setMsg(e.message);
-    }
-  };
-  const addRunes = () => addHere({ id: newId(), kind: 'decisao', decision: 'runas', runePage: draft.runePage });
-  const ownBuilds = builds.filter((b) => b.unitCode === unit && b.id !== draft.id);
-  const addCalledBuild = () => {
-    const b = ownBuilds.find((x) => String(x.id) === String(callBuild));
-    if (b) addHere({ id: newId(), kind: 'decisao', decision: 'build', buildId: b.id, buildName: b.name });
-  };
-  const buildName = (id) => builds.find((b) => b.id === id)?.name ?? `build ${id}`;
-  const linear = async () => {
-    try {
-      setPaths(await api.post('/api/guides/caminhos', { guide, build: draft }));
-    } catch (e) {
-      setMsg(e.message);
-    }
-  };
-  const saveAsBuild = async (b) => {
-    try {
-      await api.post('/api/builds', { ...b, id: null, folderId: draft.folderId });
-      setMsg(t('guide.savedAsBuild', { name: b.name }));
+      guide.open({ ...g, id: null, nodes: withIds(g.nodes) }, { save: true });
     } catch (e) {
       setMsg(e.message);
     }
   };
 
   return (
-    <div className="guides">
-      <section className="panel">
-        <h3>{t('sub.build.guias')} · {unit} <Help text={t('guide.help')} /></h3>
-        <div className="row">
-          {list.map((g) => <button key={g.id} className={guide?.id === g.id ? 'active' : ''} onClick={() => { setGuide(g); setOpen([]); setEvaluation(null); }}>{g.name}</button>)}
-          {!PUBLIC && <button onClick={() => { setGuide({ name: t('guide.new'), unitCode: unit, nodes: [] }); setOpen([]); }}>{t('guide.newBtn')}</button>}
-          {!PUBLIC && <button disabled={busy} onClick={suggest} title={t('guide.suggestHelp')}>{t('guide.suggest')}</button>}
-        </div>
-        {PUBLIC && list.length === 0 && <p className="muted small">{t('pub.noGuides')}</p>}
-        {!PUBLIC && (
-          <details>
-            <summary>{t('assemble.title')}</summary>
-            <p className="small muted">{t('assemble.discHelp')}</p>
-            <GuideAssemblyPanel label="guias" request={{ build: draft, fonte: 'descoberta' }}
-              itemName={(id) => itemsById.get(id)?.name ?? `item ${id}`}
-              onUse={(g) => { setGuide({ ...g, id: null, nodes: withIds(g.nodes) }); setOpen([]); }} />
-          </details>
-        )}
-        {msg && <p className="small muted">{msg}</p>}
-      </section>
-      {guide && (
-        <div className="guide-layout">
-          <section className="panel">
-            {PUBLIC ? <h4>{guide.name}</h4> : (
-              <div className="row">
-                <label className="inline">{t('efx.name')}<input value={guide.name ?? ''} onChange={(e) => setGuide({ ...guide, name: e.target.value })} /></label>
-                <label className="check" title={t('export.guideHelp')}>
-                  <input type="checkbox" checked={!!guide.publico} onChange={(e) => setGuide({ ...guide, publico: e.target.checked })} />{t('export.guide')}
-                </label>
-                <button className="primary" onClick={save}>{t('efx.save')}</button>
-                {guide.id && <button className="danger" onClick={remove}>{t('efx.delete')}</button>}
-              </div>
-            )}
-            <div className={`guide-branch${open.length === 0 ? ' open' : ''}`}>
-              <button className="link" onClick={() => setOpen([])}>{t('guide.root')}{open.length === 0 ? ` · ${t('guide.openBranch')}` : ''}</button>
-              <NodeList nodes={guide.nodes} path={[]} open={open} setOpen={setOpen} onTree={PUBLIC ? () => {} : setTree} tree={guide.nodes} itemsById={itemsById} />
-            </div>
-            <PreMatchPanel lines={guide.pre_partida ?? []} draft={draft} itemsById={itemsById}
-              onChange={(pre) => { setGuide({ ...guide, pre_partida: pre }); setEvaluation(null); setReading(null); }} />
-            {shape && (
-              <details open>
-                <summary><b>{t('guide.coreAndBranches')}</b></summary>
-                <GuideCore shape={shape} itemName={(id) => itemsById.get(id)?.name ?? `item ${id}`} buildName={buildName} />
-                <div className="row">
-                  <button onClick={linear}>{t('guide.linear')}</button>
-                  <small className="muted">{t('guide.linearHelp')}</small>
-                </div>
-                {paths && (
-                  <ul className="small">
-                    {paths.map((p, i) => (
-                      <li key={i}>{p.quando.length ? p.quando.join(' · ') : t('guide.coreOnly')} <span className="muted">({Math.round(100 * p.peso)}%)</span>
-                        {' '}<span className="step-row">{p.ordem.map((id) => <ItemIcon key={id} id={id} size={18} />)}</span>
-                        {!PUBLIC && p.build && <button className="link" onClick={() => saveAsBuild(p.build)}>{t('guide.saveAsBuild')}</button>}
-                        {!PUBLIC && <button className="link" aria-expanded={playOpen === i} onClick={() => setPlayOpen(playOpen === i ? null : i)}>{t('htp.branch')}</button>}
-                        {playOpen === i && <HowToPlayCard unitCode={unit} keystone={(p.build?.runePage ?? draft.runePage)?.keystone} />}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </details>
-            )}
-            {guide.nodes.length > 0 && (
-              <details>
-                <summary><b>{t('guide.flow')}</b></summary>
-                <GuideFlow nodes={guide.nodes} itemName={(id) => itemsById.get(id)?.name ?? `item ${id}`} />
-              </details>
-            )}
+    <div className="gdoc">
+      {guide.doc
+        ? <GuidePage key={guide.doc.ref.key} {...{ guide, champion, unit, draft, items, itemsById, builds, list, itemName }} />
+        : (
+          <div className="gd-home">
+            <header className="gd-title">
+              <ChampionAvatar name={champion} size={44} />
+              <div><h2>{t('g.home')}<span> {champion}</span></h2><p>{t('g.homeHelp')}</p></div>
+            </header>
+            {msg && <p className="gd-error">{msg}</p>}
+            {list?.length === 0 && <p className="gm-none">{PUBLIC ? t('pub.noGuides') : t('g.empty')}</p>}
+            <ul className="gd-cards">
+              {(list ?? []).map((g) => {
+                const nodes = withIds(g.nodes);
+                const core = follow(nodes, {}).steps.filter((n) => n.itemId != null);
+                return (
+                  <li key={g.id}>
+                    <button type="button" onClick={() => guide.open({ ...g, nodes })}>
+                      <b>{g.name || t('g.untitled')}</b>
+                      <span className="gd-icons">{core.slice(0, 7).map((n, i) => <ItemIcon key={i} id={n.itemId} size={28} />)}</span>
+                      <small>{pathsText(countPaths(nodes))}{g.publico ? ` · ${t('g.public')}` : ''}</small>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
             {!PUBLIC && (
-            <>
-            <div className="row">
-              <button onClick={() => addHere(newCondition())}>{t('guide.addCondition')}</button>
-              <button onClick={addRunes}>{t('guide.addRunes')}</button>
-              {ownBuilds.length > 0 && (
-                <span>
-                  <select value={callBuild} onChange={(e) => setCallBuild(e.target.value)} aria-label={t('guide.callBuild')}>
-                    <option value="">{t('guide.callBuild')}</option>
-                    {ownBuilds.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
-                  </select>
-                  <button disabled={!callBuild} onClick={addCalledBuild}>{t('guide.addCalled')}</button>
-                </span>
-              )}
-              <small className="muted">{t('guide.shopHint')}</small>
-            </div>
-            <h4>{t('gm.title')} <Help text={t('gm.help')} /></h4>
-            <GuideMeasurePanel guide={guide} draft={draft} guides={list} builds={builds.filter((b) => b.unitCode === unit)} />
-            {guide.id && <ApplyToRealMatches guide={guide.id} />}
-            <h4>{t('guide.evaluate')} <Help text={t('guide.evaluateHelp')} /></h4>
-            <button disabled={busy || !guide.nodes.length} onClick={evaluate}>{busy ? t('compare.calculating') : t('guide.evaluate')}</button>
-            {evaluation && (
               <>
-                <p><b>{t('score.total')}: {n1(evaluation.score)}</b></p>
-                <ul className="small">
-                  {evaluation.paths.map((p, i) => (
-                    <li key={i}>{p.choices.join(' · ') || t('guide.noCondition')} — {t('guide.weight')} {n1(p.weight * 100)}% · {n1(p.score)}
-                      {' '}<span className="step-row">{p.order.map((id) => <ItemIcon key={id} id={id} size={18} />)}</span></li>
-                  ))}
-                </ul>
+                <div className="gd-new">
+                  <Row icon={<Icon name="plus" />} label={t('g.new')} onClick={() => guide.open({ id: null, unitCode: unit, name: '', nodes: [] })} />
+                  <Row icon={<Icon name="fork" />} label={t('g.suggest')} help={t('g.suggestHelp')} onClick={suggest} />
+                </div>
+                <details className="gd-more">
+                  <summary>{t('g.assemble')}</summary>
+                  <p className="gm-none">{t('assemble.discHelp')}</p>
+                  <GuideAssemblyPanel label="guias" request={{ build: draft, fonte: 'descoberta' }} itemName={itemName}
+                    onUse={(g) => guide.open({ ...g, id: null, nodes: withIds(g.nodes) }, { save: true })} />
+                </details>
               </>
             )}
-            <h4>{t('guide.read')} <Help text={t('guide.readHelp')} /></h4>
-            <div className="row">
-              <select multiple size={4} value={match.enemies} onChange={(e) => setMatch({ ...match, enemies: [...e.target.selectedOptions].map((o) => o.value) })} aria-label={t('guide.enemies')}>
-                {builds.filter((b) => b.unitCode !== 'RAGDOLL').map((b) => <option key={b.id} value={b.id}>{b.name} · {b.unitCode}</option>)}
-              </select>
-              <label className="field">{t('guide.lane')}
-                <select value={match.laneOpponent} onChange={(e) => setMatch({ ...match, laneOpponent: e.target.value })}>
-                  <option value="">—</option>
-                  {match.enemies.map((id) => <option key={id} value={id}>{builds.find((b) => String(b.id) === String(id))?.name}</option>)}
-                </select>
-              </label>
-              <label className="inline">{t('guide.gold')}<input type="number" value={match.goldDiff} style={{ width: 70 }} onChange={(e) => setMatch({ ...match, goldDiff: e.target.value })} /></label>
-              <button disabled={!draft.id} onClick={read} title={draft.id ? '' : t('guide.needSaved')}>{t('guide.read')}</button>
-            </div>
-            {reading && (
-              <p className="small">{t('guide.readOrder')}: <span className="step-row">{reading.order.map((id, i) => <ItemIcon key={`${id}-${i}`} id={id} size={22} />)}</span>
-                {reading.runePage && ` · ${t('guide.runes')}: ${reading.runePage.keystone}`}</p>
-            )}
-            </>
-            )}
-          </section>
-          {!PUBLIC && (
-            <section className="panel guide-shop">
-              <h4>{t('guide.shopMode')} <Help text={t('guide.shopModeHelp')} /></h4>
-              <ShopBrowser tiles={tiles} iconSize={44} tileProps={(x) => ({ type: 'button', title: x.name, onClick: () => pickItem(x.preferredId) })} />
-            </section>
-          )}
-        </div>
-      )}
+          </div>
+        )}
     </div>
   );
 }
 
-/** Ids for the nodes a suggestion brought (the server's have none). */
-function withIds(nodes) {
-  return (nodes ?? []).map((n) => ({ ...n, id: n.id ?? newId(), then: withIds(n.then), otherwise: withIds(n.otherwise) }));
+/** An open guide. */
+function GuidePage({ guide, champion, unit, draft, items, itemsById, builds, list, itemName }) {
+  const { doc, change, undo, redo, status, error } = guide;
+  const { nodes } = doc;
+  const pre = doc.pre_partida;
+  const drawer = useDrawer();
+  const [choice, setChoice] = useState({});
+  const [collapsed, setCollapsed] = useState(() => new Set());
+  const [menu, setMenu] = useState(null);      // what the canvas opened: { kind, key, box } and where in it ({ view, subject })
+  const [matching, setMatching] = useState(false);
+  const [options, setOptions] = useState(false);
+  const [sure, setSure] = useState(false);
+  const [msg, setMsg] = useState(null);
+  const page = useRef(null);
+  const title = useRef(null);
+  const editable = !PUBLIC;
+  const close = useCallback(() => setMenu(null), []);
+  const setNodes = (next) => change({ nodes: next });
+  const buildName = (id) => builds.find((b) => b.id === id)?.name ?? `build ${id}`;
+  const ownBuilds = useMemo(() => builds.filter((b) => b.unitCode === unit), [builds, unit]);
+
+  useEffect(() => { if (editable && !doc.name && !doc.id) title.current?.focus(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // Ctrl+Z / Ctrl+Y, while the page is the one on screen and no text is being written
+  useEffect(() => {
+    const onKey = (e) => {
+      if (!(e.ctrlKey || e.metaKey) || !page.current?.offsetParent || /^(input|textarea|select)$/i.test(e.target.tagName)) return;
+      const k = e.key.toLowerCase();
+      const go = k === 'y' || (k === 'z' && e.shiftKey) ? redo : k === 'z' ? undo : null;
+      if (go) { e.preventDefault(); setMenu(null); go(); }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [undo, redo]);
+
+  // ---------------------------------------------------------------- the edits
+  /** A new way is followed at once and opens the "+" of its empty list. */
+  const showWay = (next, forkId, wayId) => {
+    setNodes(next);
+    setChoice((c) => ({ ...c, ...choicesTo(next, forkId, wayId) }));
+    const empty = (findNode(next, wayId)?.then ?? []).length === 0;
+    setMenu(empty ? { kind: 'add', key: `add:${wayId}:then:end`, box: { addr: { id: wayId, side: 'then' }, index: 0 } } : null);
+  };
+  /** A purchase put at the end of a list leaves the menu open on the next one: a build is written item after item. */
+  const put = (addr, index, node) => {
+    const last = index === (listOf(nodes, addr) ?? []).length;
+    setNodes(insertAt(nodes, addr, index, node));
+    setMenu(last ? { kind: 'add', key: `add:${addr?.id ?? 'root'}:${addr?.side ?? ''}:end`, box: { addr, index: index + 1 } } : null);
+  };
+  const updateStep = (id, patch) => setNodes(updateNode(nodes, id, (n) => ({ ...n, ...patch })));
+
+  // ---------------------------------------------------------------- the menus
+  const go = (patch) => setMenu((m) => ({ ...m, ...patch }));
+  const back = (patch) => <button type="button" className="gm-link" onClick={() => go(patch)}><Icon name="back" /> {t('g.back')}</button>;
+  const menuOf = () => {
+    if (!menu) return null;
+    const { box, view } = menu;
+    if (menu.kind === 'pre') {
+      return { title: t('g.pre.title'), body: <PreMatchEditor lines={pre} draft={draft} items={items} itemName={itemName} readOnly={!editable} onChange={(p) => change({ pre_partida: p })} /> };
+    }
+    if (menu.kind === 'add') {
+      const index = Math.min(box.index, (listOf(nodes, box.addr) ?? []).length);
+      if (view === 'cond') {
+        return {
+          title: t(`g.subj.${menu.subject}.ask`),
+          body: <>{back({ view: null })}<ConditionPicker subject={menu.subject} cond={null} items={items} onChange={(cond) => { const n = newCondition(cond); showWay(insertAt(nodes, box.addr, index, n), n.id, n.id); }} /></>,
+        };
+      }
+      return {
+        title: null,
+        body: (
+          <InsertMenu key={index} items={items} draft={draft} builds={ownBuilds} onSubject={(subject) => go({ view: 'cond', subject })}
+            onItem={(it) => put(box.addr, index, newStep(it.id, kindOf(it)))}
+            onStep={(s) => {
+              const n = { ...newStep(undefined, s.decision), ...s };
+              setNodes(insertAt(nodes, box.addr, index, n));
+              setMenu(s.decision === 'estilo' ? { kind: 'step', key: `step:${n.id}`, box: { key: n.id } } : null);
+            }} />
+        ),
+      };
+    }
+    if (menu.kind === 'step') {
+      const n = findNode(nodes, box.key);
+      const at = n && placeOf(nodes, n.id);
+      if (!at) return null;
+      const size = listOf(nodes, at.addr).length;
+      if (view === 'swap') return { title: t('g.replace'), body: <>{back({ view: null })}<ItemPicker items={items} onPick={(it) => { updateStep(n.id, { itemId: it.id, decision: kindOf(it) }); setMenu(null); }} /></> };
+      if (view === 'vary') return { title: t('g.vary'), body: <>{back({ view: null })}<SubjectList onPick={(subject) => go({ view: 'cond', subject })} /></> };
+      if (view === 'cond') {
+        return {
+          title: t(`g.subj.${menu.subject}.ask`),
+          body: <>{back({ view: 'vary' })}<ConditionPicker subject={menu.subject} cond={null} items={items} onChange={(cond) => { const out = varyStep(nodes, n.id, cond, menu.rest); showWay(out.nodes, out.id, out.id); }} /></>,
+        };
+      }
+      const tip = n.decision === 'estilo';
+      const bought = n.itemId != null;
+      return {
+        title: tip ? t('g.addTip') : bought ? itemName(n.itemId) : n.decision === 'runas' ? n.runePage?.keystone : n.buildName ?? buildName(n.buildId),
+        body: (
+          <>
+            <NoteField key={n.id} value={n.note} placeholder={t(tip ? 'g.tipPh' : 'g.notePh')} label={t(tip ? 'g.addTip' : 'g.note')} onChange={(note) => change((d) => ({ nodes: updateNode(d.nodes, n.id, (x) => ({ ...x, note: note.trim() ? note : null })) }))} />
+            {bought && <Row icon={<Icon name="swap" />} label={t('g.replace')} onClick={() => go({ view: 'swap' })} />}
+            <Row icon={<Icon name="fork" />} label={t('g.varyStep')} help={t('g.varyStepHelp')} onClick={() => go({ view: 'vary', rest: false })} />
+            {at.index < size - 1 && <Row icon={<Icon name="forkRest" />} label={t('g.varyRest')} help={t('g.varyRestHelp')} onClick={() => go({ view: 'vary', rest: true })} />}
+            {at.index > 0 && <Row icon={<Icon name="up" />} label={t('g.up')} onClick={() => setNodes(moveStep(nodes, n.id, -1))} />}
+            {at.index < size - 1 && <Row icon={<Icon name="down" />} label={t('g.down')} onClick={() => setNodes(moveStep(nodes, n.id, 1))} />}
+            <Row icon={<Icon name="trash" />} label={t('g.remove')} danger onClick={() => { setNodes(removeStep(nodes, n.id)); setMenu(null); }} />
+          </>
+        ),
+      };
+    }
+    if (menu.kind === 'head') {
+      const fork = findNode(nodes, box.key);
+      if (!fork) return null;
+      const subject = subjectOf(fork.cond);
+      if (view === 'cond') {
+        return {
+          title: t('g.moreWays'),
+          body: <>{back({ view: null })}<ConditionPicker subject={subject} cond={null} items={items} onChange={(cond) => { const out = addWay(nodes, fork.id, cond); showWay(out.nodes, fork.id, out.id); }} /></>,
+        };
+      }
+      return {
+        title: t(`g.subj.${subject}`),
+        body: (
+          <>
+            <Row icon={<Icon name="plus" />} label={t('g.moreWays')} onClick={() => go({ view: 'cond' })} />
+            <Row icon={<Icon name="trash" />} label={t('g.removeFork')} help={t('g.removeForkHelp')} danger onClick={() => { setNodes(removeFork(nodes, fork.id)); setMenu(null); }} />
+          </>
+        ),
+      };
+    }
+    const n = findNode(nodes, box.node?.id);
+    if (!n) return null;
+    const subject = subjectOf(n.cond);
+    return {
+      title: wayText(n.cond, itemName),
+      body: (
+        <>
+          <ConditionPicker key={n.id} subject={subject} cond={n.cond} items={items} onChange={(cond) => updateStep(n.id, { cond })} />
+          <section><h6>{t('g.note')}</h6>
+            <NoteField key={n.id} value={n.note} placeholder={t('g.notePh')} label={t('g.note')} onChange={(note) => change((d) => ({ nodes: updateNode(d.nodes, n.id, (x) => ({ ...x, note: note.trim() ? note : null })) }))} />
+          </section>
+          <Frequency value={n.frequency} onChange={(frequency) => updateStep(n.id, { frequency })} />
+          <Row icon={<Icon name="trash" />} label={t('g.removeWay')} danger onClick={() => { setNodes(removeWay(nodes, n.id)); setMenu(null); }} />
+        </>
+      ),
+    };
+  };
+  const open = menuOf();
+
+  // ---------------------------------------------------------------- the path followed, as a build
+  const path = follow(nodes, choice);
+  const buys = path.steps.filter((n) => n.itemId != null || n.decision === 'build');
+  const gold = goldOf(buys.filter((n) => n.itemId != null).map((n) => n.itemId), itemsById);
+  const runes = path.steps.filter((n) => n.decision === 'runas').at(-1)?.runePage ?? pre[0]?.runePage ?? draft.runePage;
+  const saveBuild = async () => {
+    setMsg(null);
+    try {
+      // the server turns each path into a build (a called build's items included); the one followed has the same order
+      const all = await api.post('/api/guides/caminhos', { guide: { ...doc, nodes }, build: draft });
+      const bought = (order) => buys.every((n) => n.itemId == null || order.includes(n.itemId));
+      const same = all.find((p) => p.build && JSON.stringify(p.ordem) === JSON.stringify([...new Set(buys.map((n) => n.itemId))])) ?? all.find((p) => p.build && bought(p.ordem));
+      if (!same) return;
+      const name = [doc.name || t('g.untitled'), ...path.when.map((c) => wayText(c, itemName))].join(' · ');
+      const start = pre.find((p) => !p.cond);
+      // an open build with no gold yet: the pace the Discovery plans with
+      const pace = { goldPerMin: Number(draft.goldPerMin) || 700, xpPerMin: Number(draft.xpPerMin) || 700 };
+      await api.post('/api/builds', { ...same.build, ...pace, id: null, name, folderId: draft.folderId, runePage: runes, spells: start?.spells ?? draft.spells });
+      setMsg(t('g.path.saved', { name }));
+    } catch (e) {
+      setMsg(e.message);
+    }
+  };
+
+  return (
+    <div className="gd-page" ref={page}>
+      <nav className="gd-bar">
+        <button type="button" className="gm-link" onClick={() => guide.open(null)}><Icon name="back" /> {t('g.home')} · {champion}</button>
+        <span className="gd-space" />
+        {editable && (
+          <>
+            <span className={`gd-status ${status}`} role="status">{status === 'erro' ? t('g.saveError', { msg: error }) : t(status === 'salvando' ? 'g.saving' : status === 'rascunho' ? 'g.draft' : 'g.saved')}</span>
+            {status === 'erro' && <button type="button" className="gm-link" onClick={guide.flush}>{t('g.retry')}</button>}
+            <button type="button" className="gd-tool" disabled={!undo} onClick={() => { close(); undo(); }} aria-label={t('g.undo')} title={`${t('g.undo')} (Ctrl+Z)`}><Icon name="undo" /></button>
+            <button type="button" className="gd-tool" disabled={!redo} onClick={() => { close(); redo(); }} aria-label={t('g.redo')} title={`${t('g.redo')} (Ctrl+Y)`}><Icon name="redo" /></button>
+            <span className="gd-options" onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) { setOptions(false); setSure(false); } }}>
+              <button type="button" className="gd-tool" aria-expanded={options} onClick={() => { setOptions(!options); setSure(false); }} aria-label={t('g.more')} title={t('g.more')}><Icon name="dots" /></button>
+              {options && (
+                <div className="gd-menu">
+                  <button type="button" className="gm-row" role="switch" aria-checked={!!doc.publico} onClick={() => change({ publico: !doc.publico }, { quiet: true })}>
+                    <span className={`gd-switch${doc.publico ? ' on' : ''}`} aria-hidden="true" /><span className="gm-label">{t('g.public')}<small>{t('g.publicHelp')}</small></span>
+                  </button>
+                  <Row icon={<Icon name="copy" />} label={t('g.duplicate')} onClick={() => guide.open({ ...doc, id: null, publico: false, name: t('g.copyOf', { name: doc.name || t('g.untitled') }), nodes: withIds(nodes, true) }, { save: true })} />
+                  {/* a press on the button keeps the focus, so the menu stays for the second one */}
+                  <Row icon={<Icon name="trash" />} danger label={sure ? t('g.deleteSure') : t('g.delete')} onClick={() => (sure ? guide.remove().catch((e) => setMsg(e.message)) : setSure(true))} />
+                </div>
+              )}
+            </span>
+          </>
+        )}
+      </nav>
+      <header className="gd-title">
+        <ChampionAvatar name={champion} size={44} />
+        <div>
+          {editable
+            ? <input ref={title} className="gd-name" value={doc.name ?? ''} placeholder={t('g.untitled')} aria-label={t('efx.name')} onChange={(e) => change({ name: e.target.value }, { quiet: true })} />
+            : <h2>{doc.name}</h2>}
+          <p>{champion} · {pathsText(countPaths(nodes))}</p>
+        </div>
+        {editable && <button type="button" className={`gd-matchbtn${matching ? ' on' : ''}`} aria-expanded={matching} onClick={() => setMatching(!matching)}><Icon name="search" size={14} /> {t('g.match')}</button>}
+      </header>
+      {matching && <MatchReader guide={doc} onAnswers={(a) => setChoice((c) => ({ ...c, ...choicesOf(nodes, a) }))} />}
+      {editable && nodes.length === 0 && <p className="gm-none gd-hint">{t('g.hintEmpty')}</p>}
+
+      <GuideCanvas nodes={nodes} choice={choice} setChoice={setChoice} collapsed={collapsed} setCollapsed={setCollapsed} pre={pre} editable={editable}
+        itemName={itemName} buildName={buildName} onOpen={setMenu} onClose={close} menu={open ? { key: menu.key, ...open } : null} />
+
+      <footer className="gd-path">
+        <div>
+          <small>{t('g.path')}: {path.when.length ? path.when.map((c) => wayText(c, itemName)).join(' · ') : t('g.path.core')}</small>
+          <div className="gd-icons">
+            {buys.length === 0 && <span className="gm-none">{t('g.path.empty')}</span>}
+            {buys.map((n, i) => (n.itemId != null
+              ? <span key={n.id} title={itemName(n.itemId)}><ItemIcon id={n.itemId} size={32} /><i>{i + 1}</i></span>
+              : <span key={n.id} className="gd-called">{n.buildName ?? buildName(n.buildId)}</span>))}
+          </div>
+        </div>
+        {buys.length > 0 && (
+          <div className="gd-path-side">
+            <small>{t('g.path.gold', { n: gold.toLocaleString() })}</small>
+            <div>
+              {!PUBLIC && <button type="button" onClick={() => drawer.open({ title: t('g.path.play'), render: () => <HowToPlayCard unitCode={unit} keystone={runes?.keystone} /> })}>{t('g.path.play')}</button>}
+              {!PUBLIC && <button type="button" onClick={saveBuild}>{t('g.path.save')}</button>}
+            </div>
+          </div>
+        )}
+      </footer>
+      {msg && <p className="gm-none">{msg}</p>}
+      {editable && nodes.length > 0 && <Tools {...{ guide: doc, draft, list, ownBuilds }} />}
+    </div>
+  );
+}
+
+/** The measures of the guide in the simulations, folded: they are read after the tree, not while writing it. */
+function Tools({ guide, draft, list, ownBuilds }) {
+  const [shown, setShown] = useState(false);
+  const [evaluation, setEvaluation] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(null);
+  useEffect(() => setEvaluation(null), [guide.nodes]);
+  const evaluate = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      setEvaluation(await api.post('/api/guides/evaluate', { guide, ...(draft.id ? { buildId: draft.id } : { build: draft }) }));
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <details className="gd-more" onToggle={(e) => setShown(e.currentTarget.open)}>
+      <summary>{t('g.tools')}</summary>
+      {shown && (
+        <>
+          <p className="gm-none">{t('g.toolsHelp')}</p>
+          <GuideMeasurePanel guide={guide} draft={draft} guides={list ?? []} builds={ownBuilds} />
+          {guide.id && <ApplyToRealMatches guide={guide.id} />}
+          <button type="button" disabled={busy} onClick={evaluate} title={t('guide.evaluateHelp')}>{busy ? t('compare.calculating') : t('guide.evaluate')}</button>
+          {error && <p className="gd-error">{error}</p>}
+          {evaluation && (
+            <ul className="gd-eval">
+              <li><b>{t('score.total')}: {n1(evaluation.score)}</b></li>
+              {evaluation.paths.map((p, i) => (
+                <li key={i}>{n1(p.score)} <span>{p.choices.join(' · ') || t('guide.noCondition')} ({n1(p.weight * 100)}%)</span></li>
+              ))}
+            </ul>
+          )}
+        </>
+      )}
+    </details>
+  );
 }

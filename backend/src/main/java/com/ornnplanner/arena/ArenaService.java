@@ -87,7 +87,8 @@ public class ArenaService {
     /** Rodada 28, part 6: a guide read for an Arena slot (set by Spring; null in a hand-made service). */
     public interface GuideReader {
         /** The build the guide gives against these enemies (champion names; lane opponent among them) and its plan. */
-        GuideRead read(long guideId, BuildRepository.Build base, String champion, List<String> enemies, String laneOpponent);
+        GuideRead read(long guideId, BuildRepository.Build base, String champion, List<String> enemies, String laneOpponent,
+                       List<String> allies);
     }
 
     /** What a guide gives an Arena slot. */
@@ -306,6 +307,7 @@ public class ArenaService {
      */
     private GuideRead readGuide(Scenario sc, Slot slot, BuildRepository.Build base) {
         List<String> enemies = new ArrayList<>();
+        List<String> allies = new ArrayList<>();
         int mine = 0;
         int at = 0;
         for (Slot s : sc.fighters) {
@@ -319,13 +321,17 @@ public class ArenaService {
         String lane = null;
         int k = 0;
         for (Slot s : sc.fighters) {
-            if (s.team == slot.team || s.dummy != null || s.buildId == null && s.build == null) {
+            if (s == slot || s.dummy != null || s.buildId == null && s.build == null) {
                 continue;
             }
             FighterBuilder.Combatant e = new FighterBuilder.Combatant();
             e.buildId = s.buildId;
             e.build = s.build;
             String name = combat.championName(e);
+            if (s.team == slot.team) {
+                allies.add(name);
+                continue;
+            }
             enemies.add(name);
             if (k++ == mine) {
                 lane = name;
@@ -337,7 +343,7 @@ public class ArenaService {
         FighterBuilder.Combatant me = new FighterBuilder.Combatant();
         me.build = base;
         try {
-            return guideReader.read(slot.guideId, base, combat.championName(me), enemies, lane);
+            return guideReader.read(slot.guideId, base, combat.championName(me), enemies, lane, allies);
         } catch (RuntimeException e) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A guia " + slot.guideId + " não pôde ser lida: " + e.getMessage());
         }

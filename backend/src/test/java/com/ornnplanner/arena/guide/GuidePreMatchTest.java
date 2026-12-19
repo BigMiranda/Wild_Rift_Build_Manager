@@ -154,23 +154,77 @@ class GuidePreMatchTest {
         assertTrue(keys.contains("adversario_perfil|contato_repetitivo|null"), keys.toString());
         assertTrue(keys.contains("inimigos_perfil|sustento|2"), keys.toString());
         assertFalse(keys.contains("inimigos_perfil|sustento|3"), keys.toString());
+        assertTrue(keys.stream().noneMatch(k -> k.startsWith("aliados_")));   // my team not told
+        // the guide tree: a branch can follow my own team
+        ctx.allies = new ArrayList<>();
+        for (int i = 0; i < 2; i++) {
+            Guide.Enemy a = enemy("T" + i);
+            a.championClass = "Tanque";
+            a.damage = "fisico";
+            ctx.allies.add(a);
+        }
+        List<String> mine = new ArrayList<>();
+        GuideAssembly.conditionsOf(ctx).forEach(c -> mine.add(c.type + "|" + c.value + "|" + c.count));
+        assertTrue(mine.containsAll(List.of("aliados_classe|Tanque|1", "aliados_classe|Tanque|2", "aliados_dano|fisico|2")), mine.toString());
         // a context without profiles (the public version) offers none
         Guide.Context bare = new Guide.Context();
         bare.laneOpponent = enemy("A", (String[]) null);
         assertTrue(GuideAssembly.conditionsOf(bare).stream().noneMatch(c -> c.type.endsWith("_perfil")));
     }
 
+    /** The guide tree: my team and my purpose pick a branch; untold, the draft leaves theirs open. */
+    @Test
+    void myTeamAndMyPurposePickABranch() {
+        Guide.Node team = new Guide.Node();
+        team.kind = "condicao";
+        team.cond = cond("aliados_classe", "Atirador", 1);
+        team.then.add(GuideGraphTest.item(1));
+        team.otherwise.add(GuideGraphTest.item(2));
+        Guide.Node why = new Guide.Node();
+        why.kind = "condicao";
+        why.cond = cond("proposito", "controle_e_protecao", null);
+        why.then.add(GuideGraphTest.item(3));
+        why.otherwise.add(GuideGraphTest.item(4));
+        List<Guide.Node> tree = List.of(team, why);
+        assertEquals("controle_e_protecao", Guide.mainPurpose(tree));
+        assertNull(Guide.mainPurpose(List.of(team)));
+        Guide.Context ctx = new Guide.Context();
+        // nothing told: read as "não", and the draft keeps both open
+        assertEquals(List.of(2L, 4L), ids(Guide.read(tree, ctx)));
+        team.id = "t";
+        why.id = "w";
+        assertTrue(Guide.answers(tree, ctx, Guide.known(ctx)).isEmpty());
+        assertEquals(2, Guide.reduce(tree, ctx, Guide.known(ctx)).stream().filter(n -> "condicao".equals(n.kind)).count());
+        Guide.Enemy carry = enemy("Jinx");
+        carry.championClass = "Atirador";
+        ctx.allies = new ArrayList<>(List.of(carry));
+        ctx.purpose = "controle_e_protecao";
+        assertEquals(List.of(1L, 3L), ids(Guide.read(tree, ctx)));
+        assertEquals(List.of(1L, 3L), ids(Guide.reduce(tree, ctx, Guide.known(ctx))));
+        assertEquals(Map.of("t", true, "w", true), Guide.answers(tree, ctx, Guide.known(ctx)));
+        assertEquals("aliados Atirador", Guide.describe(team.cond));
+        assertEquals("propósito controle e protecao", Guide.describe(why.cond));
+    }
+
+    private static List<Long> ids(List<Guide.Node> nodes) {
+        List<Long> out = new ArrayList<>();
+        nodes.forEach(n -> out.add(n.itemId));
+        return out;
+    }
+
     // ------------------------------------------------------------------ the JS mirror's fixture
 
     private static final String[] PROFILES = {"contato_repetitivo", "cutucada", "explosao", "sustento", "iniciador", "físico", "mágico"};
     private static final String[] TYPES = {"adversario_perfil", "inimigos_perfil", "inimigos_dano", "adversario_mecanica",
-            "estilo", "rota", "ouro", "minuto"};
+            "estilo", "rota", "ouro", "minuto", "aliados_classe", "aliados_dano", "aliados_mecanica", "aliados_subclasse", "proposito"};
 
     static Guide.Enemy randomEnemy(Random r, int i) {
         Guide.Enemy e = new Guide.Enemy();
         e.champion = "C" + i;
         e.damage = r.nextBoolean() ? "fisico" : "magico";
         e.mechanics = new ArrayList<>(r.nextBoolean() ? List.of("cura") : List.of("projeteis"));
+        e.championClass = r.nextBoolean() ? "Tanque" : "Atirador";
+        e.subclasses = new ArrayList<>(List.of(r.nextBoolean() ? "Vanguarda" : "Assassino"));
         e.profile = new ArrayList<>();
         for (String p : PROFILES) {
             if (r.nextInt(3) == 0) {
@@ -191,6 +245,16 @@ class GuidePreMatchTest {
                 return cond(t, r.nextBoolean() ? "fisico" : "magico", 1 + r.nextInt(4));
             case "adversario_mecanica":
                 return cond(t, r.nextBoolean() ? "cura" : "projeteis", null);
+            case "aliados_classe":
+                return cond(t, r.nextBoolean() ? "Tanque" : "Atirador", 1 + r.nextInt(3));
+            case "aliados_subclasse":
+                return cond(t, r.nextBoolean() ? "Vanguarda" : "Assassino,Especialista", 1 + r.nextInt(3));
+            case "aliados_dano":
+                return cond(t, r.nextBoolean() ? "fisico" : "magico", 1 + r.nextInt(4));
+            case "aliados_mecanica":
+                return cond(t, r.nextBoolean() ? "cura" : "projeteis", 1 + r.nextInt(3));
+            case "proposito":
+                return cond(t, r.nextBoolean() ? "controle_e_protecao" : "anti_carregador", null);
             case "estilo":
                 return cond(t, r.nextBoolean() ? "padrao" : "agressivo", null);
             case "rota":
@@ -221,6 +285,13 @@ class GuidePreMatchTest {
                 ctx.enemies.add(randomEnemy(r, i));
             }
             ctx.laneOpponent = ctx.enemies.get(r.nextInt(5));
+            if (r.nextInt(4) > 0) {   // a match that does not tell my team: those conditions read false
+                ctx.allies = new ArrayList<>();
+                for (int i = 5; i < 9; i++) {
+                    ctx.allies.add(randomEnemy(r, i));
+                }
+            }
+            ctx.purpose = r.nextInt(3) == 0 ? null : r.nextBoolean() ? "controle_e_protecao" : "anti_carregador";
             ctx.style = r.nextBoolean() ? "padrao" : "agressivo";
             ctx.lane = r.nextBoolean() ? "Barão" : "Meio";
             ctx.goldDiff = r.nextInt(3) - 1;
@@ -230,6 +301,8 @@ class GuidePreMatchTest {
             Map<String, Object> cx = new LinkedHashMap<>();
             cx.put("enemies", ctx.enemies);
             cx.put("laneOpponent", ctx.enemies.indexOf(ctx.laneOpponent));
+            cx.put("allies", ctx.allies);
+            cx.put("purpose", ctx.purpose);
             cx.put("style", ctx.style);
             cx.put("lane", ctx.lane);
             cx.put("goldDiff", ctx.goldDiff);

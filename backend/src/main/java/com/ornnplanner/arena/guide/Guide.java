@@ -48,7 +48,9 @@ public final class Guide {
      * linha_de_frente, split...; count), estilo (value: the requested play style), rota (value: my lane),
      * adversario_mecanica (value: a mechanic of the lane opponent); Rodada 28, part 6: adversario_perfil (value: threat
      * profile keys separated by commas, any of them: the lane opponent's lane profile, its labels and damage type) and
-     * inimigos_perfil (the same; count: enemies with one of them).
+     * inimigos_perfil (the same; count: enemies with one of them); the guide tree: aliados_classe, aliados_subclasse,
+     * aliados_dano, aliados_mecanica (as the enemies' ones, over my team without me; count) and proposito (value: what I
+     * set out to do, a purpose of the seed or the user's own words).
      */
     public static class Condition {
         public String type;
@@ -82,6 +84,10 @@ public final class Guide {
     public static class Context {
         public List<Enemy> enemies = new ArrayList<>();
         public Enemy laneOpponent;
+        /** The guide tree: my team without me (null = not known: those conditions read false). */
+        public List<Enemy> allies;
+        /** The guide tree: my purpose in the match (null = not told: {@link #mainPurpose} of the guide). */
+        public String purpose;
         /** Gold minus the lane opponent's (0 = even). */
         public double goldDiff;
         public double minute;
@@ -150,6 +156,16 @@ public final class Guide {
                 return ctx.laneOpponent != null && anyOf(profileOf(ctx.laneOpponent, ctx), c.value);
             case "inimigos_perfil":
                 return ctx.enemies.stream().filter(e -> anyOf(profileOf(e, ctx), c.value)).count() >= need;
+            case "aliados_classe":
+                return allies(ctx).filter(e -> eq(e.championClass, c.value)).count() >= need;
+            case "aliados_subclasse":
+                return allies(ctx).filter(e -> anyOf(e.subclasses, c.value)).count() >= need;
+            case "aliados_dano":
+                return allies(ctx).filter(e -> eq(e.damage, c.value)).count() >= need;
+            case "aliados_mecanica":
+                return allies(ctx).filter(e -> anyOf(e.mechanics, c.value)).count() >= need;
+            case "proposito":
+                return eq(ctx.purpose, c.value);
             case "estilo":
                 return eq(ctx.style, c.value);
             case "rota":
@@ -157,6 +173,40 @@ public final class Guide {
             default:
                 return false;
         }
+    }
+
+    private static java.util.stream.Stream<Enemy> allies(Context ctx) {
+        return ctx.allies == null ? java.util.stream.Stream.empty() : ctx.allies.stream();
+    }
+
+    /** The guide's main purpose: the first one its tree asks for (what is read when the match tells none), or null. */
+    public static String mainPurpose(List<Node> nodes) {
+        for (Node n : nodes == null ? List.<Node>of() : nodes) {
+            if (!"condicao".equals(n.kind)) {
+                continue;
+            }
+            if (n.cond != null && "proposito".equals(n.cond.type) && n.cond.value != null) {
+                return n.cond.value;
+            }
+            String deeper = mainPurpose(n.then);
+            deeper = deeper == null ? mainPurpose(n.otherwise) : deeper;
+            if (deeper != null) {
+                return deeper;
+            }
+        }
+        return null;
+    }
+
+    /** The draft's conditions a context can decide: without my team or my purpose told, theirs stay as branches. */
+    public static java.util.Set<String> known(Context ctx) {
+        java.util.Set<String> out = new java.util.HashSet<>(DRAFT);
+        if (ctx.allies == null) {
+            out.removeIf(x -> x.startsWith("aliados_"));
+        }
+        if (ctx.purpose == null) {
+            out.remove("proposito");
+        }
+        return out;
     }
 
     /** Whether one of a champion's subclasses is in a list separated by commas. */
@@ -191,6 +241,25 @@ public final class Guide {
                 traceInto(yes ? n.then : n.otherwise, ctx, out);
             }
         }
+    }
+
+    /**
+     * The guide tree: what each condition of the guide (by node id) answers in a context; a type outside {@code known}
+     * is left out (the match does not tell it yet). Every condition is answered, not only the ones on the way.
+     */
+    public static java.util.Map<String, Boolean> answers(List<Node> nodes, Context ctx, java.util.Set<String> known) {
+        java.util.Map<String, Boolean> out = new java.util.LinkedHashMap<>();
+        for (Node n : nodes == null ? List.<Node>of() : nodes) {
+            if (!"condicao".equals(n.kind)) {
+                continue;
+            }
+            if (n.id != null && n.cond != null && known.contains(n.cond.type)) {
+                out.put(n.id, holds(n.cond, ctx));
+            }
+            out.putAll(answers(n.then, ctx, known));
+            out.putAll(answers(n.otherwise, ctx, known));
+        }
+        return out;
     }
 
     /** The decisions a context takes through the guide, in order. */
@@ -295,6 +364,16 @@ public final class Guide {
                 return "adversário de rota com perfil " + profileWords(c.value);
             case "inimigos_perfil":
                 return n + "inimigos com perfil " + profileWords(c.value);
+            case "aliados_classe":
+                return n + "aliados " + c.value;
+            case "aliados_subclasse":
+                return n + "aliados " + String.join(" ou ", c.value == null ? new String[0] : c.value.split(","));
+            case "aliados_dano":
+                return n + "aliados com dano " + ("magico".equals(c.value) ? "mágico" : "físico") + " alto";
+            case "aliados_mecanica":
+                return n + "aliados com " + String.join(" ou ", c.value == null ? new String[0] : c.value.split(","));
+            case "proposito":
+                return "propósito " + (c.value == null ? "?" : c.value.replace('_', ' '));
             case "estilo":
                 return "estilo " + c.value;
             case "rota":
@@ -364,10 +443,27 @@ public final class Guide {
 
     // ------------------------------------------------------------------ Rodada 22: the guide as a branched build
 
+    /** What a condition is about: the ways of one decision on the tree screen are conditions of the same subject (guideTree.js, SUBJECTS). */
+    static String subject(Condition c) {
+        String type = c == null || c.type == null ? "" : c.type;
+        if (type.startsWith("inimigos_") || "item_adversario".equals(type)) {
+            return "inimigos";
+        }
+        if (type.startsWith("adversario_")) {
+            return "adversario";
+        }
+        if (type.startsWith("aliados_")) {
+            return "aliados";
+        }
+        return "ouro".equals(type) || "minuto".equals(type) ? "momento" : type;
+    }
+
     /**
-     * The reconnection, detected on save: a condition whose two branches end with the same decisions has that common end
-     * moved after it, where both sides meet again (the branch "rejoins the core"). The reading never changes: a branch is
-     * followed by what comes after the condition, so [if X: A, C else B, C] reads as [if X: A else B], C. Recursive.
+     * The reconnection of an assembled guide: where every way of a decision starts with the same step, it goes before the
+     * decision, and where they end alike, after it, where the sides meet again (the branch "rejoins the core"). A decision
+     * of several ways (conditions of one subject linked by their "otherwise") moves as a whole, so it stays one decision.
+     * The reading never changes: a branch is followed by what comes after the condition, so [if X: A, C else B, C] reads
+     * as [if X: A else B], C. Recursive.
      */
     public static List<Node> normalize(List<Node> nodes) {
         List<Node> out = new ArrayList<>();
@@ -376,30 +472,42 @@ public final class Guide {
                 out.add(n);
                 continue;
             }
-            n.then = normalize(n.then);
-            n.otherwise = normalize(n.otherwise);
-            // the common start goes before the condition (both sides buy it first)
-            while (!n.then.isEmpty() && !n.otherwise.isEmpty() && !"condicao".equals(n.then.get(0).kind)
-                    && !"condicao".equals(n.otherwise.get(0).kind) && sameStep(n.then.get(0), n.otherwise.get(0))) {
-                out.add(n.then.get(0));
-                n.then = new ArrayList<>(n.then.subList(1, n.then.size()));
-                n.otherwise = new ArrayList<>(n.otherwise.subList(1, n.otherwise.size()));
+            List<Node> links = new ArrayList<>(List.of(n));
+            for (Node l = n; l.otherwise.size() == 1 && "condicao".equals(l.otherwise.get(0).kind)
+                    && subject(l.otherwise.get(0).cond).equals(subject(n.cond)); ) {
+                l = l.otherwise.get(0);
+                links.add(l);
+            }
+            Node last = links.get(links.size() - 1);
+            List<List<Node>> ways = new ArrayList<>();
+            links.forEach(l -> ways.add(l.then = normalize(l.then)));
+            ways.add(last.otherwise = normalize(last.otherwise));
+            while (alike(ways, false)) {
+                out.add(ways.get(0).get(0));
+                ways.forEach(w -> w.remove(0));
             }
             List<Node> common = new ArrayList<>();
-            while (!n.then.isEmpty() && !n.otherwise.isEmpty()) {
-                Node a = n.then.get(n.then.size() - 1);
-                Node b = n.otherwise.get(n.otherwise.size() - 1);
-                if ("condicao".equals(a.kind) || "condicao".equals(b.kind) || !sameStep(a, b)) {
-                    break;
-                }
-                common.add(0, a);
-                n.then = new ArrayList<>(n.then.subList(0, n.then.size() - 1));
-                n.otherwise = new ArrayList<>(n.otherwise.subList(0, n.otherwise.size() - 1));
+            while (alike(ways, true)) {
+                common.add(0, ways.get(0).get(ways.get(0).size() - 1));
+                ways.forEach(w -> w.remove(w.size() - 1));
             }
             out.add(n);
             out.addAll(common);
         }
         return out;
+    }
+
+    /** Whether every way starts (or ends) with the same step. */
+    private static boolean alike(List<List<Node>> ways, boolean end) {
+        Node first = null;
+        for (List<Node> w : ways) {
+            Node x = w.isEmpty() ? null : w.get(end ? w.size() - 1 : 0);
+            if (x == null || "condicao".equals(x.kind) || (first != null && !sameStep(first, x))) {
+                return false;
+            }
+            first = first == null ? x : first;
+        }
+        return true;
     }
 
     /**
@@ -408,7 +516,8 @@ public final class Guide {
      */
     public static final java.util.Set<String> DRAFT = java.util.Set.of("inimigos_classe", "inimigos_dano", "inimigos_subclasse",
             "inimigos_mecanica", "adversario_rota", "adversario_subclasse", "adversario_mecanica", "rota", "estilo",
-            "adversario_perfil", "inimigos_perfil");
+            "adversario_perfil", "inimigos_perfil", "aliados_classe", "aliados_subclasse", "aliados_dano", "aliados_mecanica",
+            "proposito");
 
     /**
      * Rodada 22, part 4: a guide reduced to the branches of a match: every condition of {@code known} types is decided by

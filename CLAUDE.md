@@ -220,7 +220,7 @@ Backend: Spring Boot 2.7 (web + jdbc), Java 11, package `com.ornnplanner`. **No 
   purpose's victory measures (`Arena.measured` gives each fight's rows; measures `segura`, `estruturas`); fights cached by
   patch in table `caso_real_luta` (`CACHE_RULES`). `nota_builds` duels are on against the lane by presence. Guides as
   branched builds: `GuideGraph` (core and branches from the same tree JSON; `Guide.normalize` hoists common starts and
-  ends on save), conditions `inimigos_mecanica` / `adversario_mecanica` / `estilo` / `rota`, the "build" step (a called
+  ends of an assembled guide; a save keeps the tree as drawn), conditions `inimigos_mecanica` / `adversario_mecanica` / `estilo` / `rota`, the "build" step (a called
   build), the simulated match re-reads a guide at each purchase (`Match.World.beforeShop`), `Guide.reduce` to a draft;
   `GuideAssembly` + `GuideAssemblyService` (Discovery / calculator -> a guide from real cases), `GuideMeasureService`
   (a guide's note, report and comparison), `UserCaseService` (the user's case of the screenshot). Frontend mirror
@@ -373,6 +373,21 @@ Backend: Spring Boot 2.7 (web + jdbc), Java 11, package `com.ornnplanner`. **No 
   The simulated match plays every champion with a sheet (`MatchService.hasSheet`); sheets C or D play with a warning
   (`MatchModel.Result.estimated`, `/api/match/meta` › `estimated`), while the Discovery's matches keep only A or B
   (`MatchService.playable`).
+- The guide screen (Build › Guias, `pages/Guides.jsx`, `guides.css`): a guide is a document with its tree edited in place
+  (`components/guide/`: `GuideCanvas`, `GuideMenus`, `MatchReader`, `useGuideDoc` = autosave and undo). `guideTree.js` is pure
+  (edits, the path followed, the layout; `npm test`): a decision of several ways is a chain of conditions of one subject linked by
+  `otherwise` (`SUBJECTS`, mirrored by `Guide.subject`). Conditions on the own team (`aliados_*`) and on the own purpose
+  (`proposito`); `POST /api/guides/respostas` answers each condition with a match's champions. Texts: `i18n-guia.js`, `guideWords.js`.
+- Values by champion level (`docs/fichas/revisao.md`, 19/12): the game's text only writes the level-1 number, so the seed
+  says how each grows: `por_nivel` beside a `texto` of `campeoes_<patch>.yml` (`trecho`, `nv15`, `degraus`, `nv1`, `fonte`,
+  `conferir`) and `key_nv15` / `key_degraus` beside any value of the champion effects and the kit sheets. One rule,
+  `engine/LevelCurve`; the text at a level is `arena/fight/LevelText` = `abilityMath.js › levelText` (parity fixture
+  `frontend/test/texto-por-nivel.json`, written by `-Dlevel.text.write=true`). `LevelTextTest` fails on a `{nível}` without a
+  range or a `conferir`, and on a passive summed on top of the stat the panel already shows (`ChampionCatalog.passiveStats`).
+  Without `nv15` the screen marks the number as "(nível 1)"; what is left to read in the game is
+  `docs/fichas/conferir-no-celular.md`. A number of a formula that the rank table does not have goes by `por_posto` (`valores` per
+  rank, `fixo`, `mais_nv15`, `posto_de` = the rank of the R counts, `conferir`): `AbilityParser.seedRanks` = `abilityMath.js › seedRank`, fixture `texto-por-posto.json`, and
+  `RankTextTest` fails on one that says nothing. `campo_por_acumulos` in a sheet is Mordekaiser's field.
 - `arena/impact/` — Impacto do patch (Admin › Patches › Impacto, `api/PatchImpactController` `/api/impacto-patch`, seed
   `impacto_patch_7_3h.yml`, table `impacto_patch`, local only): `PatchSeeds` (a patch's file of each versioned seed, else
   the newest older one), `SeedDiff` (changed leaves by champion / item / rune / spell / system, `fonte*` and `marcador`

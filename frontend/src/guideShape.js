@@ -77,11 +77,13 @@ const anyOf = (list, csv) => !!list && csv != null && String(csv).split(',').som
 
 /** The conditions the draft decides (mirror of Guide.DRAFT). */
 export const DRAFT = new Set(['inimigos_classe', 'inimigos_dano', 'inimigos_subclasse', 'inimigos_mecanica', 'adversario_rota',
-  'adversario_subclasse', 'adversario_mecanica', 'rota', 'estilo', 'adversario_perfil', 'inimigos_perfil']);
+  'adversario_subclasse', 'adversario_mecanica', 'rota', 'estilo', 'adversario_perfil', 'inimigos_perfil', 'aliados_classe',
+  'aliados_subclasse', 'aliados_dano', 'aliados_mecanica', 'proposito']);
 
 /**
  * Whether a condition holds in a context (mirror of Guide.holds). ctx: { enemies: [{ champion, championClass, archetype,
- * subclasses, damage, items, mechanics, profile }], laneOpponent, goldDiff, minute, style, lane }; the enemies' profile
+ * subclasses, damage, items, mechanics, profile }], laneOpponent, allies (my team without me), purpose, goldDiff, minute,
+ * style, lane }; the enemies' profile
  * is already read (the site has no server to ask).
  */
 export function holds(c, ctx) {
@@ -90,6 +92,7 @@ export function holds(c, ctx) {
   const enemies = ctx.enemies ?? [];
   const lo = ctx.laneOpponent;
   const count = (f) => enemies.filter(f).length >= need;
+  const mine = (f) => (ctx.allies ?? []).filter(f).length >= need;
   switch (c.type) {
     case 'inimigos_arquetipo': return count((e) => eq(e.archetype, c.value));
     case 'inimigos_classe': return count((e) => eq(e.championClass, c.value));
@@ -107,6 +110,11 @@ export function holds(c, ctx) {
     case 'adversario_mecanica': return !!lo && anyOf(lo.mechanics, c.value);
     case 'adversario_perfil': return !!lo && anyOf(lo.profile ?? [], c.value);
     case 'inimigos_perfil': return count((e) => anyOf(e.profile ?? [], c.value));
+    case 'aliados_classe': return mine((e) => eq(e.championClass, c.value));
+    case 'aliados_subclasse': return mine((e) => anyOf(e.subclasses, c.value));
+    case 'aliados_dano': return mine((e) => eq(e.damage, c.value));
+    case 'aliados_mecanica': return mine((e) => anyOf(e.mechanics, c.value));
+    case 'proposito': return eq(ctx.purpose, c.value);
     case 'estilo': return eq(ctx.style, c.value);
     case 'rota': return eq(ctx.lane, c.value);
     default: return false;

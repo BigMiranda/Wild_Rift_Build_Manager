@@ -43,7 +43,24 @@ function label(key) {
   return STATUS_STAT[key] ? statLabel(STATUS_STAT[key]) : key;
 }
 
-/** Text with stat markers as icons and the recomputed values highlighted (tooltip: formula and the game's value). */
+/** What a recomputed value says on hover: its formula and the game's number, or how it grows with the level. */
+function valueTitle(p) {
+  const out = [];
+  if (p.formula) out.push(p.formula, t('champ.gameValue', { v: fmtNum(p.original) }));
+  if (p.level) {
+    out.push(t('champ.valueByLevel', { a: fmtLevel(p.level.first), b: fmtLevel(p.level.last) })
+      + (p.level.steps ? `${t('champ.valueSteps', { levels: p.level.steps.slice(1).join(', ') })}` : ''));
+  }
+  if (p.byRank) out.push(t('champ.byRankOnly', { v: fmtLevel(p.original) }));
+  if (p.rankOf) out.push(t('champ.rankOfOther', { slot: p.rankOf.slot, n: p.rankOf.rank }));
+  if (p.unknown) out.push(t('champ.onlyLevel1'));
+  if (p.unknownRank) out.push(t('champ.onlyRank1'));
+  return out.join('\n');
+}
+/** Up to two decimals: "0,35" keeps its digits. */
+const fmtLevel = (v) => String(Number(v.toFixed(2))).replace('.', ',');
+
+/** Text with stat markers as icons and the recomputed values highlighted ({@link valueTitle} on hover). */
 function Text({ parts }) {
   const markers = (s, k) => String(s).split(/(\{[^}]+\})/).map((p, i) => {
     const m = p.match(/^\{(.+)\}$/);
@@ -56,20 +73,23 @@ function Text({ parts }) {
     <p className="champ-text">
       {parts.map((p, i) => (typeof p === 'string' ? markers(p, i) : (
         <span key={i}>
-          <span className="champ-val" title={`${p.formula}\n${t('champ.gameValue', { v: fmtNum(p.original) })}`}>{fmtNum(p.value)}</span>
+          <span className={`champ-val${p.unknown || p.unknownRank ? ' unknown' : ''}`} title={valueTitle(p)}>{p.formula ? fmtNum(p.value) : fmtLevel(p.value)}</span>
           {markers(p.rest, `r${i}`)}
+          {p.unknown && <small className="champ-unknown">{' '}{t('champ.onlyLevel1Short')}</small>}
+          {p.unknownRank && <small className="champ-unknown">{' '}{t('champ.onlyRank1Short')}</small>}
         </span>
       )))}
     </p>
   );
 }
 
-export function Ability({ a, tag, stats, planRank, level }) {
+/** `ultRank`: the ultimate's rank, for the numbers of another ability that go by it (Yunara's Arco da Ruína). */
+export function Ability({ a, tag, stats, planRank, ultRank, level }) {
   const [picked, setPicked] = useState(null);
   const rows = Object.entries(a.niveis ?? {});
   const maxRank = Math.max(1, ...rows.map(([, v]) => (Array.isArray(v) ? v.length : 1)));
   const rank = picked ?? Math.max(1, Math.min(maxRank, planRank ?? 1));
-  const parts = useMemo(() => computeText(a.texto, a.niveis, rank, stats), [a, rank, stats]);
+  const parts = useMemo(() => computeText(a.texto, a.niveis, rank, stats, a.por_nivel, level, a.por_posto, ultRank == null ? undefined : { R: ultRank }), [a, rank, stats, level, ultRank]);
   // The cooldown at the rank shown with the moment's haste and % cooldown reductions (Rodada 17).
   const cdRow = a.niveis?.['Tempo de Recarga'];
   const baseCd = Array.isArray(cdRow) ? Number(cdRow[Math.min(cdRow.length, rank) - 1]) : a.recarga;
@@ -327,7 +347,7 @@ export default function ChampionPanel({ code, setup, onChange, matchEnd, point, 
                 <h4>{t('champ.altForm')}{champ.forma_alternativa.nome ? `: ${champ.forma_alternativa.nome}` : ''}</h4>
               )}
               <Ability a={x.a} tag={x.tag} stats={stats} level={atLevel}
-                planRank={ranks ? (x.tag === 'P' ? 1 : rankOf(plan, x.tag, atLevel)) : null} />
+                planRank={ranks ? (x.tag === 'P' ? 1 : rankOf(plan, x.tag, atLevel)) : null} ultRank={ranks ? rankOf(plan, 'R', atLevel) : undefined} />
             </div>
           ))}
         </div>

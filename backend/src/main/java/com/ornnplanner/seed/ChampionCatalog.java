@@ -3,6 +3,7 @@ package com.ornnplanner.seed;
 import com.ornnplanner.engine.Model.ItemDef;
 import com.ornnplanner.engine.Model.PassiveText;
 import com.ornnplanner.engine.Model.StatGrowth;
+import com.ornnplanner.engine.Model.StatLine;
 import com.ornnplanner.engine.Model.UnitProfile;
 import com.ornnplanner.engine.Stats;
 import com.ornnplanner.engine.TimelineEngine;
@@ -182,10 +183,15 @@ public class ChampionCatalog {
             u.code = code;
             u.name = (String) c.get("nome");
             u.livingForge = false;
+            Map<String, double[]> fromPassive = passiveStats(code);
             STATUS.forEach((key, stat) -> {
                 if (l1.get(key) != null && l15.get(key) != null) {
                     double a = num(l1.get(key));
                     double b = num(l15.get(key));
+                    double[] own = fromPassive.get(stat);
+                    if (own != null && Math.abs(own[0] - a) < 0.01 && Math.abs(own[1] - b) < 0.01) {
+                        return;   // the panel only showed what the passive gives
+                    }
                     u.stats.put(stat, new StatGrowth(a, (b - a) / 14));
                 }
             });
@@ -195,6 +201,25 @@ public class ChampionCatalog {
             units.put(code, u);
         });
         return units;
+    }
+
+    /**
+     * What the passive always gives by itself, by stat: its values at levels 1 and 15 (lines with a flat value, no
+     * condition, no option and no stacks). The panel measured them too (Mordekaiser's 3% to 12% of penetration).
+     */
+    private Map<String, double[]> passiveStats(String code) {
+        Map<String, double[]> out = new LinkedHashMap<>();
+        for (Effect f : effects(code)) {
+            if (!"P".equals(f.ability) || f.rate != null || f.option != null) {
+                continue;
+            }
+            for (StatLine l : spec.lines(f, level -> 1, 0, List.of(), f.name)) {
+                if (!l.conditional && l.levelValues != null) {
+                    out.put(l.type, new double[] {l.levelValues.get(0), l.levelValues.get(TimelineEngine.MAX_LEVEL - 1)});
+                }
+            }
+        }
+        return out;
     }
 
     /**

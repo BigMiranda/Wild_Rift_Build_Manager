@@ -58,6 +58,9 @@ public class GuideService implements com.ornnplanner.arena.ArenaService.GuideRea
         /** Rodada 22: the requested play style and my lane (null = unknown). */
         public String style;
         public String lane;
+        /** The guide tree: my team's builds without mine (null = unknown) and my purpose (null = the guide's main one). */
+        public List<Long> allies;
+        public String purpose;
     }
 
     /** What a reading gives: the decisions on the way and the build they make. */
@@ -142,8 +145,9 @@ public class GuideService implements com.ornnplanner.arena.ArenaService.GuideRea
         g.id = v.id;
         g.unitCode = v.unitCode;
         g.name = v.name == null || v.name.isBlank() ? "Guia" : v.name.trim();
-        // Rodada 22: the reconnection is detected on save (the branches' common end goes after the condition)
-        g.tree = write(Guide.normalize(v.nodes));
+        // as the user drew it: the tree screen saves at every change, and moving a common step out of two ways would
+        // break a decision of several ways in two (an assembled guide arrives normalized, GuideAssembly)
+        g.tree = write(v.nodes == null ? List.of() : v.nodes);
         g.publico = v.publico;
         g.prePartida = v.prePartida == null || v.prePartida.isEmpty() ? null : write(v.prePartida);
         return view(repo.saveGuide(g));
@@ -265,6 +269,13 @@ public class GuideService implements com.ornnplanner.arena.ArenaService.GuideRea
                 ctx.laneOpponent = e;
             }
         }
+        if (m.allies != null) {
+            ctx.allies = new ArrayList<>();
+            for (long id : m.allies) {
+                ctx.allies.add(enemy(find(id)));
+            }
+        }
+        ctx.purpose = m.purpose;
         ctx.goldDiff = m.goldDiff;
         ctx.minute = m.minute == null ? 0 : m.minute;
         ctx.style = m.style;
@@ -316,6 +327,9 @@ public class GuideService implements com.ornnplanner.arena.ArenaService.GuideRea
         r.context = ctx;
         if (ctx.profiles == null) {
             ctx.profiles = profileReader();
+        }
+        if (ctx.purpose == null) {
+            ctx.purpose = Guide.mainPurpose(g.nodes);
         }
         // Rodada 28, part 6: the pre-match line first (a "runas" decision of the tree, when the path has one, comes after)
         Guide.PreMatch pm = Guide.preMatch(g.prePartida, ctx);
@@ -394,6 +408,9 @@ public class GuideService implements com.ornnplanner.arena.ArenaService.GuideRea
         public String estilo;
         public double minuto;
         public double ouro;
+        /** The guide tree: my team without me (null = not known yet) and my purpose (null = not told). */
+        public List<String> aliados;
+        public String proposito;
     }
 
     public Guide.Context context(DraftContext d) {
@@ -408,6 +425,11 @@ public class GuideService implements com.ornnplanner.arena.ArenaService.GuideRea
         if (ctx.laneOpponent == null && d.adversario != null) {
             ctx.laneOpponent = enemyOfChampion(d.adversario);
         }
+        if (d.aliados != null) {
+            ctx.allies = new ArrayList<>();
+            d.aliados.forEach(c -> ctx.allies.add(enemyOfChampion(c)));
+        }
+        ctx.purpose = d.proposito;
         ctx.lane = d.rota;
         ctx.style = d.estilo;
         ctx.minute = d.minuto;
@@ -424,9 +446,34 @@ public class GuideService implements com.ornnplanner.arena.ArenaService.GuideRea
         v.name = g.name;
         v.publico = g.publico;
         Guide.Context ctx = context(d);
-        v.nodes = Guide.reduce(g.nodes, ctx, Guide.DRAFT);
-        v.prePartida = Guide.reducePre(g.prePartida, ctx, Guide.DRAFT);
+        v.nodes = Guide.reduce(g.nodes, ctx, Guide.known(ctx));
+        v.prePartida = Guide.reducePre(g.prePartida, ctx, Guide.known(ctx));
         return v;
+    }
+
+    /** The guide tree: what each condition answers in a match (node id -> yes / no; what the draft does not tell is out). */
+    public Map<String, Boolean> answers(View g, DraftContext d) {
+        Guide.Context ctx = context(d);
+        java.util.Set<String> known = Guide.known(ctx);
+        if (d.ouro != 0) {
+            known.add("ouro");
+        }
+        if (d.minuto > 0) {
+            known.add("minuto");
+        }
+        if (d.estilo == null) {
+            known.remove("estilo");
+        }
+        if (d.rota == null) {
+            known.remove("rota");
+        }
+        if (ctx.laneOpponent == null) {
+            known.removeIf(x -> x.startsWith("adversario_"));
+        }
+        if (ctx.enemies.isEmpty()) {
+            known.removeIf(x -> x.startsWith("inimigos_"));
+        }
+        return Guide.answers(g.nodes, ctx, known);
     }
 
     /** Rodada 22: the guide as a core and its branches (only the piece that changes), and the graph. */
@@ -484,11 +531,12 @@ public class GuideService implements com.ornnplanner.arena.ArenaService.GuideRea
      */
     @Override
     public com.ornnplanner.arena.ArenaService.GuideRead read(long guideId, BuildRepository.Build base, String champion,
-                                                             List<String> enemies, String laneOpponent) {
+                                                             List<String> enemies, String laneOpponent, List<String> allies) {
         View g = get(guideId);
         DraftContext d = new DraftContext();
         d.inimigos = new ArrayList<>(enemies);
         d.adversario = laneOpponent;
+        d.aliados = allies;
         Guide.Context ctx = context(d);
         Reading r = resolve(g, base, ctx);
         com.ornnplanner.arena.ArenaService.GuideRead out = new com.ornnplanner.arena.ArenaService.GuideRead();
@@ -653,12 +701,18 @@ public class GuideService implements com.ornnplanner.arena.ArenaService.GuideRea
             return v;
         }
         DiscoveryModel.Result res = null;
+        String older = null;
         List<com.ornnplanner.arena.discovery.CampaignService.Threat> threats = new ArrayList<>();
         List<com.ornnplanner.arena.discovery.CampaignService.LaneStyles> lanes = new ArrayList<>();
         if (s.discoveryJobId != null) {
             res = discovery.job(s.discoveryJobId).result;
         } else if (s.latest && s.unitCode != null) {
             DiscoveryRepository.DiscoveryRow row = repo.latestDone(s.unitCode, patch());
+            if (row == null) {
+                // a new patch starts with no discovery: the newest one is still a starting point, and its name says so
+                row = repo.latestDoneAnyPatch(s.unitCode);
+                older = row == null ? null : row.patch;
+            }
             if (row != null && row.result != null) {
                 try {
                     Map<String, Object> m = JSON.readValue(row.result, new TypeReference<Map<String, Object>>() { });
@@ -679,7 +733,7 @@ public class GuideService implements com.ornnplanner.arena.ArenaService.GuideRea
         if (res == null || res.standard == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Rode a Descoberta (ou a calculadora com a árvore) deste campeão antes.");
         }
-        v.name = "Sugerida pela Descoberta";
+        v.name = "Sugerida pela Descoberta" + (older == null ? "" : " do " + older);
         java.util.Set<String> magic = new java.util.HashSet<>();
         java.util.Set<String> physical = new java.util.HashSet<>();
         effect.presets().forEach((key, t) -> {
@@ -711,6 +765,7 @@ public class GuideService implements com.ornnplanner.arena.ArenaService.GuideRea
             chain = c.otherwise;
         }
         chain.add(m);
+        v.nodes = Guide.normalize(v.nodes);
         return v;
     }
 

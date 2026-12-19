@@ -1,0 +1,397 @@
+[ {
+  "onde" : "Ambessa · R",
+  "texto" : "Passivo: recebe 10% de Penetração de Armadura. As habilidades ativas dela a curam em 12,5% do dano causado. Causar dano a tropas a cura em 25% da cura original, e causar dano a monstros a cura em 40% da cura original.\nOs ataques fortalecidos de Passo do Cão-dragão concedem o mesmo efeito de cura.\nAtivo: captura o Campeão inimigo mais distante em uma linha reta e teleporta-se até ele, Suprimindo o alvo por 1s. Durante esse período, ela recebe 10% de redução de dano e fica Implacável. Em seguida, Ambessa arremessa o adversário contra o chão, causando Dano Físico igual a 200 mais 10% da Vida perdida dele (10% + 0,05% do {DdA} adicional + 0,05%{PdH}) e Atordoando-o por 0,4s.\nSe Execução Pública não atingir um Campeão inimigo, 35% do Tempo de Recarga da habilidade será restituído.",
+  "niveis" : {
+    "Tempo de Recarga" : [ 80, 70, 60 ],
+    "Pen. de Armadura" : [ "10%", "20%", "30%" ],
+    "Redução de Dano" : [ "10%", "20%", "30%" ],
+    "Dano base" : [ 200, 300, 400 ],
+    "Vampirismo de Habilidade" : [ "12.5%", "15%", "17.5%" ]
+  },
+  "por_nivel" : null,
+  "por_posto" : [ {
+    "trecho" : "10% + 0,05%",
+    "valores" : [ 10, 17.5, 25 ],
+    "fonte" : "USU"
+  } ]
+}, {
+  "onde" : "Bardo · 2",
+  "texto" : "Cria um santuário de Vida que cresce e fica mais forte, chegando à eficiência máxima após 5s. Ele concede 22,5% de Velocidade de Movimento (22,5% + 0,05%{PdH}) por 1,5s e restaura pelo menos 50 de Vida (50 + 30%{PdH}) ao primeiro Campeão aliado que entra nele. O santuário restaura 100 de Vida (100 + 60%{PdH}) depois de existir por 5s.\nCarga: essa habilidade tem 2 cargas.\nBardo pode ter até 3 santuários ativos ao mesmo tempo. Se um Campeão inimigo entrar num santuário, o santuário será esmagado.",
+  "niveis" : {
+    "Tempo de Recarga" : [ 15, 14.5, 14, 13.5 ],
+    "VdM" : [ "22.5%", "25%", "27.5%", "30%" ],
+    "Cura" : [ 50, 80, 110, 140 ]
+  },
+  "por_nivel" : null,
+  "por_posto" : [ {
+    "trecho" : "100 + 60%{PdH}",
+    "valores" : [ 100, 150, 200, 250 ],
+    "fonte" : "USU"
+  } ]
+}, {
+  "onde" : "Cho'Gath · 3",
+  "texto" : "Os próximos 3 Ataques de Cho'Gath lançam espinhos que:\n– Causam 20 de Dano Mágico (20 + 30%{PdH}) mais Dano Mágico igual a (2,3% + 0,6% × os acúmulos de Banquete) × a Vida máxima do alvo.\n– Causam 30% de Lentidão, efeito esse que decai ao longo de 1,5s.\nA largura dos Espinhos Vorpais aumenta conforme o tamanho do Cho'Gath.\nO dano base contra tropas e monstros tem um limite de 100 (100 + 30%{PdH}).",
+  "niveis" : {
+    "Tempo de Recarga" : [ 7, 6, 5, 4 ],
+    "Dano base" : [ 20, 45, 70, 95 ],
+    "Dano com base na Vida máxima" : [ "2.3%", "2.7%", "3.1%", "3.5%" ],
+    "Redução de Velocidade" : [ "30%", "35%", "40%", "45%" ]
+  },
+  "por_nivel" : null,
+  "por_posto" : [ {
+    "trecho" : "100 + 30%{PdH}",
+    "valores" : [ 100, 150, 200, 250 ],
+    "fonte" : "USU"
+  } ]
+}, {
+  "onde" : "Cho'Gath · R",
+  "texto" : "Devora um inimigo, causando:\n– 300 de Dano Verdadeiro (300 + 50%{PdH} + 10% da {Vida} adicional de Cho'Gath) a Campeões.\n– 1.200 de Dano Verdadeiro (1.200 + 50%{PdH} + 10% da {Vida} adicional de Cho'Gath) a tropas e monstros.\nSe a habilidade abater o alvo, Cho'Gath receberá 1 acúmulo(s) de Banquete. Acúmulos recebidos de tropas e monstros não épicos são limitados a 6.\nBanquete (por acúmulo):\n– Concede 80 de Vida máxima.\n– Aumenta o tamanho em 6%, até um aumento máximo de 135%.\n– Aumenta o Alcance de Ataque em 4,7, até um aumento máximo de 75.\n– Aumenta o alcance de conjuração desta habilidade em 2,5, até um aumento máximo de 25.",
+  "niveis" : {
+    "Tempo de Recarga" : [ 70, 60, 50 ],
+    "Dano base" : [ 300, 450, 600 ],
+    "Vida Máxima" : [ 80, 120, 160 ],
+    "Alcance de Ataque" : [ 4.7, 6.2, 7.7 ]
+  },
+  "por_nivel" : null,
+  "por_posto" : [ {
+    "trecho" : "1.200 + 50%{PdH}",
+    "fixo" : true,
+    "fonte" : "PC"
+  } ]
+}, {
+  "onde" : "Corki · 2",
+  "texto" : "Sobrevoa uma curta distância, deixando para trás um rastro flamejante por 2,5s. O rastro queima os inimigos, provocando 60 de Dano Mágico (60 + 60% do {DdA} adicional + 60%{PdH}) por segundo, causando até 150 de Dano Mágico.",
+  "niveis" : {
+    "Tempo de Recarga" : [ 18, 16, 14, 12 ],
+    "Custo" : [ 80, 85, 90, 95 ],
+    "Dano base" : [ 150, 250, 350, 450 ]
+  },
+  "por_nivel" : null,
+  "por_posto" : [ {
+    "trecho" : "60 + 60% do {DdA}",
+    "valores" : [ 60, 100, 140, 180 ],
+    "fonte" : "WR"
+  } ]
+}, {
+  "onde" : "Corki · 3",
+  "texto" : "Dispara uma metralhadora, causando 20 de Dano Físico (20 + 55% do {DdA} adicional) por segundo, até um total de 80 de Dano Físico ao longo de 4s. Fragmenta até 12 de Armadura e Resistência Mágica por 2s.\nCorki dispara a Metralhadora automaticamente contra o alvo atual.",
+  "niveis" : {
+    "Custo" : [ 50, 60, 70, 80 ],
+    "Dano base" : [ 80, 140, 200, 260 ],
+    "Redução de Resistências" : [ 12, 14, 16, 18 ]
+  },
+  "por_nivel" : null,
+  "por_posto" : [ {
+    "trecho" : "20 + 55% do {DdA}",
+    "valores" : [ 20, 35, 50, 65 ],
+    "fonte" : "TEXTO (o total da tabela em 4 s)"
+  } ]
+}, {
+  "onde" : "Darius · 1",
+  "texto" : "Balança o machado depois de um intervalo, causando 43 de Dano Físico (18 + 35%{DdA}).\nAcertar inimigos com a lâmina do machado causa 120 de Dano Físico (50 + 100%{DdA}), cura Darius em 15% da Vida perdida para cada Campeão ou monstro grande atingido (máximo de 45%) e aplica Hemorragia.",
+  "niveis" : {
+    "Tempo de Recarga" : [ 9.5, 8, 6.5, 5 ],
+    "Custo" : [ 35, 40, 45, 50 ],
+    "Dano base" : [ 50, 90, 130, 170 ],
+    "DdA" : [ "100%", "115%", "130%", "145%" ]
+  },
+  "por_nivel" : null,
+  "por_posto" : [ {
+    "trecho" : "18 + 35%{DdA}",
+    "valores" : [ 17.5, 31.5, 45.5, 59.5 ],
+    "fonte" : "WR (35% do dano da lâmina)"
+  }, {
+    "trecho" : "35%{DdA}",
+    "valores" : [ 35, 40.25, 45.5, 50.75 ],
+    "fonte" : "WR (35% do dano da lâmina)"
+  } ]
+}, {
+  "onde" : "Gwen · 3",
+  "texto" : "Avança e fortalece os próximos ataques por 4s. Ataques fortalecidos recebem 20% de Velocidade de Ataque, 10 de Dano Mágico (10 + 18%{PdH}) ao contato e 100 de Alcance.\nO primeiro ataque fortalecido a atingir um Campeão ou tropa restitui 50% do Tempo de Recarga desta habilidade.",
+  "niveis" : {
+    "Tempo de Recarga" : [ 13.5, 12, 10.5, 9 ],
+    "VdA" : [ "20%", "40%", "60%", "80%" ]
+  },
+  "por_nivel" : null,
+  "por_posto" : [ {
+    "trecho" : "10 + 18%{PdH}",
+    "fixo" : true,
+    "fonte" : "WR"
+  } ]
+}, {
+  "onde" : "Gwen · R",
+  "texto" : "Primeira conjuração: Arremessa uma agulha que causa 35 de Dano Mágico (35 + 10%{PdH}), 35% de Lentidão por 1,5s e aplica Mil Retalhos a todos os inimigos atingidos. Ponto-Cruz pode ser reconjurada até um máximo de 2 conjurações adicionais.\nSegunda conjuração: lança 3 agulhas, causando um total de 105 de Dano Mágico (105 + 30%{PdH}).\nTerceira conjuração: lança 5 agulhas, causando um total de 175 de Dano Mágico (175 + 50%{PdH}).",
+  "niveis" : {
+    "Tempo de Recarga" : [ 75, 65, 55 ],
+    "Dano base" : [ 35, 50, 65 ],
+    "Redução de Velocidade" : [ "35%", "40%", "45%" ]
+  },
+  "por_nivel" : null,
+  "por_posto" : [ {
+    "trecho" : "105 + 30%{PdH}",
+    "valores" : [ 105, 150, 195 ],
+    "fonte" : "WR"
+  }, {
+    "trecho" : "175 + 50%{PdH}",
+    "valores" : [ 175, 250, 325 ],
+    "fonte" : "WR"
+  } ]
+}, {
+  "onde" : "Hecarim · 2",
+  "texto" : "Recebe 6 de Armadura{Arm} e Resistência Mágica{RM}. Também causa 12 de Dano Mágico (12 + 20%{PdH}) a inimigos próximos uma vez a cada 0,5s ao longo de 4s. Para cada inimigo atingido, ele cura-se em 5 de Vida (5 + 1% da {Vida} adicional).\nEle também cura-se em 20% do dano (20% do dano causado + 0,02% do {DdA} adicional) causado aos alvos.\nA cura proveniente do dano causado a tropas e monstros é 50% menor e limitada a 90 de Vida.",
+  "niveis" : {
+    "Tempo de Recarga" : [ 16, 15, 14, 13 ],
+    "Custo" : [ 50, 60, 70, 80 ],
+    "Dano base" : [ 12, 18, 24, 30 ],
+    "Resistências" : [ 6, 12, 18, 24 ]
+  },
+  "por_nivel" : null,
+  "por_posto" : [ {
+    "trecho" : "5 + 1% da {Vida}",
+    "valores" : [ 5, 10, 15, 20 ],
+    "fonte" : "WR"
+  } ]
+}, {
+  "onde" : "Hwei · 1",
+  "texto" : "Pinta visões de um desastre que causam muito dano aos inimigos.\nFogo Devastador: Pinta uma bola de fogo flamejante que voa na direção-alvo. Ela explode no primeiro inimigo atingido, causando 50 (50 + 70%{PdH}) mais 4% da Vida máxima do alvo como Dano Mágico a todos os inimigos em uma área.\nRaio Cortante: Pinta um raio de longo alcance que demora para cair no local-alvo, causando 80 de Dano Mágico (80 + 30%{PdH}). Se o alvo estiver imobilizado ou se apenas um alvo for atingido, ele sofrerá bem mais dano com base na Vida perdida, podendo chegar a até 160 de Dano Mágico (160 + 60%{PdH}).\nFissura Derretida: Pinta um campo de erupções vulcânicas explosivas que deixa uma trilha de lava pelo caminho. Cada erupção causa 20 de Dano Mágico (20 + 30%{PdH}) aos inimigos atingidos. Os inimigos na área da lava sofrem 20 de Dano Mágico (20 + 30%{PdH}) por segundo e 30% de Lentidão. Cada poça de lava dura 2,5s.",
+  "niveis" : {
+    "Tempo de Recarga" : [ 9.5, 8.5, 7.5, 6.5 ],
+    "Fogo Devastador|Dano Base" : [ 50, 85, 120, 155 ],
+    "Fogo Devastador|Dano com base na Vida máxima" : [ "4%", "5%", "6%", "7%" ],
+    "Raio Cortante|Dano Base" : [ 80, 110, 140, 170 ],
+    "Raio Cortante|Dano Adicional Base" : [ 160, 275, 420, 595 ],
+    "Fissura Derretida|Dano da explosão" : [ 20, 35, 50, 65 ],
+    "Fissura Derretida|Dano ao Longo do Tempo" : [ 20, 40, 60, 80 ]
+  },
+  "por_nivel" : null,
+  "por_posto" : [ {
+    "trecho" : "60%{PdH}",
+    "valores" : [ 60, 75, 90, 105 ],
+    "fonte" : "NOTA 7.3a (mais 100% a 250%)"
+  } ]
+}, {
+  "onde" : "Mordekaiser · 1",
+  "texto" : "Golpeia o chão com Véu da Noite, causando 84 de Dano Mágico (80 + (4–70) ({nível}) + 70%{PdH} + 120% do {DdA} adicional).\nO dano aumentará em 45% para 122 de Dano Mágico (122 + 101,5%{PdH} + 174% do {DdA} adicional) se atingir apenas um inimigo.",
+  "niveis" : {
+    "Tempo de Recarga" : [ 7, 6, 5, 4 ],
+    "Multiplicador de DdA Adicional" : [ "45%", "50%", "55%", "60%" ],
+    "Dano base" : [ 80, 110, 140, 170 ]
+  },
+  "por_nivel" : [ {
+    "trecho" : "(4–70) ({nível})",
+    "nv15" : 70,
+    "fonte" : "TEXTO"
+  } ],
+  "por_posto" : [ {
+    "trecho" : "122 + 101,5%{PdH}",
+    "valores" : [ 121.8, 171, 223.2, 278.4 ],
+    "mais_nv15" : [ 95.7, 99, 102.3, 105.6 ],
+    "fonte" : "TEXTO (o dano comum vezes 1 + o multiplicador da tabela)"
+  }, {
+    "trecho" : "101,5%{PdH}",
+    "valores" : [ 101.5, 105, 108.5, 112 ],
+    "fonte" : "TEXTO (o dano comum vezes 1 + o multiplicador da tabela)"
+  }, {
+    "trecho" : "174% do {DdA}",
+    "valores" : [ 174, 180, 186, 192 ],
+    "fonte" : "TEXTO (o dano comum vezes 1 + o multiplicador da tabela)"
+  } ]
+}, {
+  "onde" : "Olaf · 3",
+  "texto" : "Avança em direção a um inimigo e causa 81 de Dano Verdadeiro (45 + 55%{DdA}). Se o inimigo não morrer, Olaf sofrerá 28 de Dano Verdadeiro (18 + 15%{DdA}).\nSeus ataques reduzem o Tempo de Recarga de Balanço Temerário em 1s.\nCausa 95% de dano a monstros.",
+  "niveis" : {
+    "Tempo de Recarga" : [ 10, 9, 8, 7 ],
+    "Dano base" : [ 45, 95, 145, 195 ]
+  },
+  "por_nivel" : null,
+  "por_posto" : [ {
+    "trecho" : "18 + 15%{DdA}",
+    "valores" : [ 18, 36, 54, 72 ],
+    "fonte" : "USU (oito leituras, descontados os 15% do DdA)"
+  } ]
+}, {
+  "onde" : "Pyke · 3",
+  "texto" : "Avança para a frente, deixando um fantasma para trás. Após 1s, o fantasma retorna a Pyke, causando 120 de Dano Físico (120 + 100% adicionais{DdA}) e atordoando por 1,5s (1,5 + 1%{Let}).\nCausa 50% de dano a tropas.\nCausa 50% de dano a monstros.",
+  "niveis" : {
+    "Tempo de Recarga" : [ 11, 10.5, 10, 9.5 ],
+    "Dano base" : [ 120, 175, 230, 285 ]
+  },
+  "por_nivel" : null,
+  "por_posto" : [ {
+    "trecho" : "1,5 + 1%{Let}",
+    "fixo" : true,
+    "fonte" : "WR"
+  } ]
+}, {
+  "onde" : "Rammus · 2",
+  "texto" : "Casco Espetado: ataques causam 16 de Dano Mágico adicional (12 + 10%{Arm}).\nAtiva: protege-se por até 6s, recebendo 51 de Armadura (30 + 30%{Arm}) e 27 de Resistência Mágica (10 + 35%{RM}). Enquanto Rammus estiver se protegendo, Casco Espetado causará 40% a mais de dano e também afetará os inimigos que o atacarem.\nCausa 175% de dano a monstros.\nAtivar esta habilidade cancela Bola do Poder, que entrará no Tempo de Recarga.",
+  "niveis" : {
+    "Dano base" : [ 12, 14, 16, 18 ],
+    "Armadura" : [ "30%", "40%", "50%", "60%" ],
+    "Resistência Mágica" : [ "35%", "40%", "45%", "50%" ]
+  },
+  "por_nivel" : null,
+  "por_posto" : [ {
+    "trecho" : "30 + 30%{Arm}",
+    "fixo" : true,
+    "fonte" : "WR"
+  }, {
+    "trecho" : "10 + 35%{RM}",
+    "fixo" : true,
+    "fonte" : "WR"
+  } ]
+}, {
+  "onde" : "Renekton · 1",
+  "texto" : "Causa 80 de Dano Físico (80 + 100% do {DdA} adicional) a inimigos próximos.\nRegeneração Selvagem:\n– Restaura 4 de Vida (4 + 5% do {DdA} adicional) e recebe 5 de Fúria por inimigo atingido.\n– Se o inimigo atingido for um Campeão, ele restaurará 16 de Vida (16 + 20% do {DdA} adicional) e receberá 10 de Fúria.\n– Cada conjuração restaura um máximo de 50 de Vida (50 + 25% do {DdA} adicional).\nEsta habilidade gera até 30 de Fúria por conjuração.\nDomínio da Ira:\n– O dano aumenta para 120 de Dano Físico (120 + 135% do {DdA} adicional).\n– Restaura 12 de Vida (12 + 15% do {DdA} adicional) por inimigo atingido.\n– Se o inimigo atingido for um Campeão, ele restaurará 48 de Vida (48 + 60% do {DdA} adicional).\n– Cada conjuração restaura um máximo de 200 de Vida (200 + 100% do {DdA} adicional).",
+  "niveis" : {
+    "Dano base" : [ 80, 130, 180, 230 ],
+    "Dano Fortalecido" : [ 120, 195, 270, 345 ],
+    "Cura" : [ 4, 6, 8, 10 ],
+    "Cura de acertos em Campeões" : [ 16, 24, 32, 40 ],
+    "Cura máxima por conjuração" : [ 50, 85, 120, 155 ]
+  },
+  "por_nivel" : null,
+  "por_posto" : [ {
+    "trecho" : "12 + 15% do {DdA}",
+    "valores" : [ 12, 18, 24, 30 ],
+    "fonte" : "TEXTO (o triplo da cura comum)"
+  }, {
+    "trecho" : "48 + 60% do {DdA}",
+    "valores" : [ 48, 72, 96, 120 ],
+    "fonte" : "WR"
+  }, {
+    "trecho" : "200 + 100% do {DdA}",
+    "valores" : [ 200, 350, 500, 650 ],
+    "fonte" : "USU"
+  } ]
+}, {
+  "onde" : "Riven · R",
+  "texto" : "Aumenta a espada de Riven por 12s, recebendo 25% de Dano de Ataque, aumentando o alcance dos ataques e das habilidades ofensivas da Campeã e concedendo uma única conjuração de Golpe de Vento. Cada eliminação de um alvo redefine o número de conjurações de Golpe de Vento e aumenta a duração desta habilidade em 3s, até um máximo de 12s.\nGolpe de Vento: lança uma onda de choque que causa de 100 (100 + 60%{DdA} adicional) a 300 de Dano Físico (300 + 180%{DdA} adicional) com base na Vida perdida dos inimigos.",
+  "niveis" : {
+    "Tempo de Recarga" : [ 75, 60, 45 ],
+    "Dano base" : [ 100, 150, 200 ]
+  },
+  "por_nivel" : null,
+  "por_posto" : [ {
+    "trecho" : "300 + 180%{DdA}",
+    "valores" : [ 300, 450, 600 ],
+    "fonte" : "WR"
+  } ]
+}, {
+  "onde" : "Shyvana · 3",
+  "texto" : "Lança uma bola de fogo que causa 91 de Dano Mágico (60 + 50%{DdA} + 80%{PdH}) e incinera inimigos atingidos por 5s. Os ataques de Shyvana contra inimigos incinerados causam Dano Mágico adicional equivalente a 3% da Vida máxima dos alvos.\nForma de Dragão: a bola de fogo explode ao entrar em contato com o alvo, causando 172 de Dano Mágico (110 + 100%{DdA} + 100%{PdH}) em uma área e resultando num incêndio que dura 4s. O incêndio causa 38 de Dano Mágico (28 + 15%{DdA} + 20%{PdH}) e incinera os inimigos dentro dele.\nObter 300 acúmulos de Linhagem Dracônica concede Sopro Infernal, que converte o dano causado a inimigos incinerados em Dano Verdadeiro enquanto Shyvana estiver na Forma de Dragão.",
+  "niveis" : {
+    "Tempo de Recarga" : [ 10, 9, 8, 7 ],
+    "Dano base" : [ 60, 110, 160, 210 ]
+  },
+  "por_nivel" : [ {
+    "trecho" : "28 + 15%{DdA}",
+    "nv15" : 70,
+    "fonte" : "WR"
+  } ],
+  "por_posto" : [ {
+    "trecho" : "110 + 100%{DdA}",
+    "valores" : [ 110, 160, 210, 260 ],
+    "mais_nv15" : 70,
+    "fonte" : "WR"
+  } ]
+}, {
+  "onde" : "Swain · R",
+  "texto" : "Primeira conjuração: libera o demônio, causando 15 de Dano Mágico (15 + 6%{PdH}) por segundo a inimigos próximos e restaurando 15 de Vida (15 + 10%{PdH}).\nA habilidade pode ser reconjurada após 2s. Enquanto está ativa, o tempo de reconjuração zera a cada 6s.\nReconjuração: causa 150 de Dano Mágico (150 + 45%{PdH}) e 60% de Lentidão que decai ao longo de 2s.\nNão Campeões restauram 10% de Vida.\nDurante a transformação, a Energia Demoníaca decai ao longo do tempo, mas pode ser recarregada ao causar dano a Campeões inimigos ou abatê-los. Eliminar Campeões restaura completamente a Energia Demoníaca.",
+  "niveis" : {
+    "Tempo de Recarga" : [ 75, 65, 55 ],
+    "Dano base" : [ 15, 25, 35 ],
+    "Cura" : [ 15, 30, 45 ]
+  },
+  "por_nivel" : null,
+  "por_posto" : [ {
+    "trecho" : "150 + 45%{PdH}",
+    "valores" : [ 150, 225, 300 ],
+    "fonte" : "WR"
+  } ]
+}, {
+  "onde" : "Sylas · 2",
+  "texto" : "Salta sobre um inimigo com força mágica, causando 75 de Dano Mágico (75 + 60%{PdH}).\nSe o alvo for um Campeão, Sylas restaurará 30 de Vida (30 + 30%{PdH} + 6,5% de {Vida} adicional).\nPara cada 1% da própria {Vida} máxima perdida, a Cura aumenta em 1,67%, até um máximo de 60 de Vida (60 + 60%{PdH} + 13% de {Vida} adicional).",
+  "niveis" : {
+    "Tempo de Recarga" : [ 12, 10, 8, 6 ],
+    "Custo" : [ 50, 60, 70, 80 ],
+    "Dano base" : [ 75, 125, 175, 225 ],
+    "Cura" : [ 30, 60, 90, 120 ]
+  },
+  "por_nivel" : null,
+  "por_posto" : [ {
+    "trecho" : "60 + 60%{PdH}",
+    "valores" : [ 60, 120, 180, 240 ],
+    "fonte" : "TEXTO (o dobro da cura mínima)"
+  } ]
+}, {
+  "onde" : "Urgot · 2",
+  "texto" : "Dispara rapidamente contra o inimigo mais próximo por 4s, causando 23 de Dano Físico (10 + 20%{DdA}) e aplicando efeitos de contato com 70% de eficácia. Durante esse tempo, a Velocidade de Movimento de Urgot é reduzida em 125 e ele recebe 40% de Resistência a Lentidão.\nReconjuração: encerra Expurgar.\nCausa um mínimo de 50 de dano a tropas e monstros, priorizando o último Campeão atingido pelas habilidades de Urgot.\nNo nível máximo, Expurgar recebe duração infinita.",
+  "niveis" : {
+    "Tempo de Recarga" : [ 12, 8, 4, 0.5 ],
+    "Custo" : [ 30, 20, 10, 0 ],
+    "DdA" : [ "20%", "27.5%", "35%", "42.5%" ],
+    "Redução de Velocidade" : [ 125, 110, 95, 80 ]
+  },
+  "por_nivel" : null,
+  "por_posto" : [ {
+    "trecho" : "10 + 20%{DdA}",
+    "fixo" : true,
+    "fonte" : "WR"
+  } ]
+}, {
+  "onde" : "Yunara · 2",
+  "texto" : "Arco do Julgamento: Dispara uma conta de oração giratória na direção-alvo, o que concede visão da área atravessada brevemente. A conta de oração causa 99% de Lentidão a inimigos atingidos, prolongando a própria trajetória e redefinindo a duração restante. Ao atingir o ponto final, ela para e se expande por 1s, independentemente de ter atingido ou não um inimigo.\n– O acerto inicial causa 60 de Dano Mágico (60 + 85% de {DdA} adicional + 50%{PdH}) e 99% de Lentidão, efeito esse que decai ao longo de 1,5s.\n– Ao permanecer no local, a conta causa 9 de Dano Mágico (8 + 12% de {DdA} adicional + 7,5%{PdH}) adicional a inimigos próximos a cada 0,25s.\nEnquanto Yunara está em Estado de Transcendência, esta habilidade é aprimorada para Arco da Ruína.\nArco da Ruína (Estado de Transcendência): dispara um laser na direção-alvo que causa 160 de Dano Mágico (160 + 120% de {DdA} adicional + 75%{PdH}) e 99% de Lentidão que decai ao longo de 1,5s.\nO tempo de conjuração escala com a Velocidade de Ataque permanente.\nArco do Julgamento causa 50%–100% de dano ({nível}) a tropas e executa as que estiverem com pouca Vida.",
+  "niveis" : {
+    "Primeiro Dano" : [ 60, 110, 160, 210 ],
+    "Dano" : [ 8, 14, 20, 26 ]
+  },
+  "por_nivel" : [ {
+    "trecho" : "50%–100% de dano ({nível})",
+    "nv15" : 100,
+    "fonte" : "TEXTO"
+  } ],
+  "por_posto" : [ {
+    "trecho" : "160 + 120% de {DdA}",
+    "valores" : [ 160, 320, 480 ],
+    "posto_de" : "R",
+    "fonte" : "USU (480 com tudo no máximo); TEXTO (a passiva da R: o dano base vai pelo posto dela); o do meio, por igual"
+  } ]
+}, {
+  "onde" : "Zed · 1",
+  "texto" : "Zed e suas sombras lançam shurikens, cada projétil causando 70 de Dano Físico (70 + 110% adicional{DdA}) ao primeiro inimigo atingido e 49 de Dano Físico (49 + 77% adicional{DdA}) aos outros inimigos no trajeto.\nCausa 100% de dano a monstros.",
+  "niveis" : {
+    "Custo" : [ 60, 55, 50, 45 ],
+    "Dano base" : [ 70, 120, 170, 220 ]
+  },
+  "por_nivel" : null,
+  "por_posto" : [ {
+    "trecho" : "49 + 77% adicional{DdA}",
+    "valores" : [ 49, 84, 119, 154 ],
+    "fonte" : "WR"
+  } ]
+}, {
+  "onde" : "Zoe · 1",
+  "texto" : "Zoe dispara uma estrela que causa dano crescente ao primeiro inimigo atingido de acordo com a distância percorrida, de 48 (45 + 3 + 60%{PdH}) a 120 (112,5 + 7,5 + 150%{PdH}) de Dano Mágico. Inimigos ao redor do alvo sofrem 80% do dano.\nZoe pode reconjurar a habilidade para redirecionar o projétil para uma nova posição próxima à Campeã.",
+  "niveis" : {
+    "Tempo de Recarga" : [ 8, 7.5, 7, 6.5 ],
+    "Custo" : [ 50, 55, 60, 65 ],
+    "Dano base" : [ 45, 80, 115, 150 ]
+  },
+  "por_nivel" : [ {
+    "trecho" : "3 + 60%{PdH}",
+    "nv15" : [ 3, 5, 7, 9, 12, 15, 18, 21, 25, 29, 33, 37, 42, 47, 52 ],
+    "degraus" : [ 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 ],
+    "fonte" : "WR"
+  }, {
+    "trecho" : "7,5 + 150%{PdH}",
+    "nv15" : [ 7.5, 12.5, 17.5, 22.5, 30, 37.5, 45, 52.5, 62.5, 72.5, 82.5, 92.5, 105, 117.5, 130 ],
+    "degraus" : [ 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 ],
+    "fonte" : "WR"
+  } ],
+  "por_posto" : [ {
+    "trecho" : "112,5 + ",
+    "valores" : [ 112.5, 200, 287.5, 375 ],
+    "fonte" : "WR"
+  } ]
+} ]

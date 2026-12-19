@@ -1,5 +1,6 @@
 import ItemIcon from './ItemIcon.jsx';
 import { t } from '../i18n.js';
+import { purposeName } from '../guideWords.js';
 
 /** "Assassino,Escaramuçador" as "Assassino ou Escaramuçador". */
 const subclasses = (v) => String(v || '—').split(',').map((x) => x.trim()).filter(Boolean).join(` ${t('guide.or')} `);
@@ -23,6 +24,11 @@ export function conditionText(c, itemName = (id) => `item ${id}`) {
     case 'adversario_mecanica': return `${t('guide.cond.adversario_mecanica')} ${t(`guide.mech.${c.value}`)}?`;
     case 'adversario_perfil': return `${t('guide.cond.adversario_perfil')} ${String(c.value || '—').replace(/_/g, ' ').split(',').join(' / ')}?`;
     case 'inimigos_perfil': return `${many}${t('guide.cond.inimigos_perfil')} ${String(c.value || '—').replace(/_/g, ' ')}?`;
+    case 'aliados_classe':
+    case 'aliados_subclasse': return `${many}${t('guide.cond.aliados')} ${subclasses(c.value)}?`;
+    case 'aliados_dano': return `${many}${t('guide.cond.aliados')} (${dmg[c.value] ?? c.value})?`;
+    case 'aliados_mecanica': return `${many}${t('guide.cond.aliados')}: ${t(`guide.mech.${c.value}`)}?`;
+    case 'proposito': return `${t('guide.cond.proposito')}: ${purposeName(c.value)}?`;
     case 'estilo': return `${t('guide.cond.estilo')} ${c.value || '—'}?`;
     case 'rota': return `${t('guide.cond.rota')} ${c.value || '—'}?`;
     default: return `${String(c.type ?? '').replace(/_/g, ' ')}${c.value != null ? ` ${c.value}` : ''}?`;

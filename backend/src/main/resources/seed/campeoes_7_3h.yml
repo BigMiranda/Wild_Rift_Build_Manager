@@ -26,6 +26,16 @@
 #   {Vamp}   ícone de Vampirismo Físico
 #   {Trein}  ícone de acúmulos de Treinamento Dracônico (Smolder)
 #   {nível}  losango branco: escala com o nível do campeão
+# por_nivel: os números do texto que crescem com o nível do campeão (o jogo só escreve o do nível 1). Um por linha: trecho
+#   (o texto a partir do número, igual ao do jogo), nv15, degraus (os níveis em que sobe; sem eles, cresce por igual do 1
+#   ao 15; nv15 em lista = um valor por degrau), nv1 (só quando o número é uma soma, como "13 + 2"), fonte (WR = wiki;
+#   TEXTO = o próprio texto traz a faixa; NOTA = nota de patch; USU = usuário) e conferir (a dúvida que só o jogo tira; sem
+#   nv15, a tela avisa que só conhece o do nível 1). Lista em docs/fichas/conferir-no-celular.md; LevelTextTest confere.
+# por_posto: os números de uma conta do texto que não estão na tabela `niveis` com o mesmo valor (o jogo só escreve o do posto 1).
+#   Um por linha: trecho (a conta a partir do número), valores (um por posto) ou fixo: true (não muda com o posto), mais_nv15
+#   (quanto o número ainda ganha do nível 1 ao 15, por igual; em lista = por posto), posto_de (R, quando quem manda é o posto da ultimate, como no
+#   Arco da Ruína da Yunara), fonte e conferir, como em por_nivel. Sem valores nem fixo, a
+#   tela avisa que só conhece o do posto 1. RankTextTest exige um para cada número assim.
 # forma_alternativa: habilidades que a Coleção não mostra (Jayce, Nidalee), complementadas da wiki oficial.
 #
 # classes (Classe/Subclasse, em pt-BR), rotas: da caixa de cada página `WR:` da wiki (wiki.leagueoflegends.com/en-us/WR:Nome),
@@ -77,7 +87,10 @@
 #                (itens e runas), antes de multiplicadores (Vladimir, Pyke). ratio negativo = perde (K'Sante).
 #   Conferidos no jogo em 10/10/2026: Trovoada do Malphite (+25% da Armadura total), Presença Inabalável da Poppy
 #   (+12% da Armadura e da RM totais), Bola Curva Defensiva do Rammus ((Armadura + 30) x 1,3; (RM + 10) x 1,35).
-#   Valores "({nível})" sem o máximo na Coleção usam o valor do nível 1 (anotado em `nota`).
+#                Qualquer valor (valor, ratio, valor_por_opcao, ratio_por_opcao) cresce com o nível do campeão com _nv15 (o
+#                do nível 15) e _degraus (os níveis em que sobe, se não for linear; _nv15 em lista = um valor por degrau).
+#                Uma linha da passiva sem condicional com o status que o painel já mediu (a Penetração do Mordekaiser)
+#                fica no lugar do `status`, sem somar duas vezes.
 #   Escudos e curas da passiva entram como status efetivos (Escudo, Cura, Cura em Aliados: vida extra temporária numa
 #   luta, ver efeitos_itens_7_3d.yml), um acionamento por luta salvo a opção; ligados por padrão (padrao: true). Vampirismo, alcance,
 #   penetração sobre armadura adicional e efeitos de poucos segundos de Velocidade de Movimento ficam só no texto.
@@ -110,6 +123,9 @@ campeoes:
         Fortalece o próximo ataque a cada 24s, causando Dano Físico adicional equivalente a 4% ({nível}) da Vida máxima do alvo e se curando na mesma quantidade. O Tempo de Recarga de Postura do Arauto da Morte é reduzido em 3s sempre que Aatrox acerta um ataque ou habilidade em um Campeão ou monstro grande.
         Dano máximo de 50 contra monstros.
         Cura reduzida em 60% contra tropas.
+      por_nivel:
+      - {trecho: "4% ({nível})", nv15: 13, fonte: WR}
+      - {trecho: "24s", nv15: 13, fonte: WR}
     habilidades:
       - nome: A Espada Darkin
         tipos: [Físico, Controle]
@@ -176,7 +192,7 @@ campeoes:
         padrao: true
         nota: "uma cura de 3 acúmulos por luta"
         linhas:
-        - {tipo: Cura, valor: 40}
+        - {tipo: Cura, valor: 40, valor_nv15: 100, valor_degraus: [1, 5, 9, 13]}
         - {tipo: Cura, ratio: 0.2, ref: Poder de Habilidade}
     passiva:
       nome: Furto de Essência
@@ -184,6 +200,9 @@ campeoes:
       texto: |-
         Concede um acúmulo de Furto de Essência se sua habilidade acertar um alvo. Com 3 acúmulos, a próxima habilidade de Ahri que acertar um Campeão a cura em 40 (40 + 20%{PdH}).
         Se um Campeão inimigo que sofreu dano de Ahri dentro de 3s morrer, ela consumirá sua essência para se curar em 80 (80 + 35%{PdH}).
+      por_nivel:
+      - {trecho: "40 + 20%{PdH}", nv15: 100, degraus: [1, 5, 9, 13], fonte: WR}
+      - {trecho: "80 + 35%{PdH}", nv15: 200, degraus: [1, 5, 9, 13], fonte: WR}
     habilidades:
       - nome: Orbe da Ilusão
         tipos: [Mágico, Verdadeiro]
@@ -244,6 +263,8 @@ campeoes:
         Causar dano de habilidades ativas a um Campeão revela um círculo por 4s.
         Cruzar o círculo fortalece o próximo ataque de Akali, que causará 37 de Dano Mágico adicional (37 [{nível}] + 60%{DdA} adicional + 65%{PdH}).
         Recebe 30% de Velocidade de Movimento ao se mover na direção do círculo. Ao cruzar o círculo, ela recebe 30% de Velocidade de Movimento ao se mover na direção de Campeões inimigos por 2s.
+      por_nivel:
+      - {trecho: "37 [{nível}]", nv15: 205, fonte: WR}
     habilidades:
       - nome: Golpe dos Cinco Pontos
         tipos: [Mágico, Lentidão]
@@ -305,7 +326,7 @@ campeoes:
         condicional: true
         padrao: true
         linhas:
-        - {tipo: Escudo, valor: 40}
+        - {tipo: Escudo, valor: 40, valor_nv15: 300}
         - {tipo: Escudo, ratio: 0.4, ref: Dano de Ataque, escopo: bonus}
     passiva:
       nome: Lutando Sujo
@@ -316,6 +337,11 @@ campeoes:
         Se Akshan não se mover após atacar, ele fará um disparo adicional que causará 26 de Dano Físico (50%{DdA}). Ele pode se mover para cancelar esse disparo e, em vez disso, receber 20 de Velocidade de Movimento ({nível}), que decai ao longo de 1s.
         Esse bônus de Velocidade de Movimento escala com Velocidade de Ataque adicional, a 100% de eficácia.
         Segure o botão de Ataque para dar o segundo disparo.
+      por_nivel:
+      - {trecho: "25 de Dano Mágico ({nível})", nv15: 180, fonte: WR}
+      - {trecho: "40 + 40% de {DdA} adicional", nv15: 300, fonte: WR}
+      - {trecho: "12s ({nível})", nv15: 4, degraus: [1, 5, 9], fonte: WR}
+      - {trecho: "20 de Velocidade de Movimento ({nível})", nv15: 80, fonte: USU}
     habilidades:
       - nome: Bumerangue Vingativo
         tipos: [Físico, Fortalecimento]
@@ -383,10 +409,9 @@ campeoes:
         habilidade: P
         condicional: true
         padrao: true
-        nota: "valor do nível 1"
         linhas:
-        - {tipo: Cura, valor: 27}
-        - {tipo: Cura em Aliados, valor: 54}
+        - {tipo: Cura, valor: 27, valor_nv15: 160}
+        - {tipo: Cura em Aliados, valor: 54, valor_nv15: 320}
       Vontade Indestrutível:
         habilidade: R
         condicional: true
@@ -400,6 +425,9 @@ campeoes:
       texto: |-
         Ao sofrer dano, Alistar cura a si próprio em 27 ({nível}) e a Campeões aliados próximos em 54 ({nível}).
         Arremessar Campeões ao ar ou atordoá-los usando as habilidades de Alistar reduz o Tempo de Recarga em 10s.
+      por_nivel:
+      - {trecho: "27 ({nível})", nv15: 160, fonte: WR}
+      - {trecho: "54 ({nível})", nv15: 320, fonte: WR}
     habilidades:
       - nome: Pulverizar
         tipos: [Mágico, Controle]
@@ -427,6 +455,8 @@ campeoes:
           Pisoteia o chão, causando 10 de Dano Mágico a inimigos próximos a cada 0,5s por 5s, até um máximo de 100 de Dano Mágico (100 + 40%{PdH}).
           Se Atropelar causar dano a um Campeão inimigo 5x, no(s) próximo(s) 5s, o próximo ataque de Alistar contra Campeões será fortalecido: ele causará 40 de Dano Mágico ({nível}) adicional e Atordoará por 1s.
           É possível receber apenas um acúmulo por ciclo.
+        por_nivel:
+        - {trecho: "40 de Dano Mágico ({nível})", nv15: 320, fonte: WR}
         niveis:
           Tempo de Recarga: [11.5, 11, 10.5, 10]
           Custo: [50, 60, 70, 80]
@@ -470,6 +500,9 @@ campeoes:
       texto: |-
         Finta: apertar para a direita no controle esquerdo após conjurar uma habilidade faz com que Ambessa avance uma pequena distância naquela direção.
         Passo do Cão-dragão: o próximo ataque de Ambessa dentro de 4s após acionar Finta é 50% mais rápido, tem Alcance maior, causa 5 de Dano Físico adicional (5 + 2,5 ({nível}) + 25% do {DdA} adicional) e restaura 50 de Energia ({nível}) (aumenta no nível 1/6/11). Acumula até 3x.
+      por_nivel:
+      - {trecho: "5 + 2,5 ({nível})", nv1: 5, nv15: 40, fonte: WR}
+      - {trecho: "50 de Energia ({nível})", nv15: 70, degraus: [1, 6, 11], fonte: WR}
     habilidades:
       - nome: Golpe Ardiloso
         tipos: [Físico]
@@ -479,6 +512,8 @@ campeoes:
           Se Golpe Ardiloso atingir um inimigo, ele se transformará em Pancada Cortante por 3,5s após um curto período.
           Pancada Cortante: corta impiedosamente os inimigos em linha reta, causando Dano Físico igual a 70 (70 + 90% do {DdA} adicional) mais 4% da Vida máxima do alvo (4% + 0,04% do {DdA} adicional) contra o primeiro inimigo atingido. Todos os outros alvos sofrem Dano Físico igual a 35 (35 + 45% do {DdA} adicional) mais 2% da Vida máxima deles (2% + 0,02% do {DdA} adicional).
           O dano com base na porcentagem de Vida máxima tem um limite de 55 ({nível}) contra monstros.
+        por_nivel:
+        - {trecho: "55 ({nível})", nv15: 265, fonte: WR}
         niveis:
           Tempo de Recarga: [12, 11, 10, 9]
           Dano base: [30, 40, 50, 60]
@@ -495,6 +530,8 @@ campeoes:
         texto: |-
           Prepara-se para um confronto, recebendo um Escudo que absorve 50 de dano (50 ({nível}) + 120% do {DdA} adicional) por 1,5s e bloqueia todos os efeitos de Controle de Grupo por 0,5s. Em seguida, ela libera uma onda de choque, causando 70 de Dano Físico (70 + 80% do {DdA} adicional) a inimigos próximos.
           Se ela se proteger de um efeito imobilizador, o dano da onda de choque aumentará para 105 (105 + 120% do {DdA} adicional).
+        por_nivel:
+        - {trecho: "50 ({nível})", nv15: 330, fonte: WR}
         niveis:
           Tempo de Recarga: [17, 16, 15, 14]
           Dano base: [70, 100, 130, 160]
@@ -517,6 +554,8 @@ campeoes:
           Os ataques fortalecidos de Passo do Cão-dragão concedem o mesmo efeito de cura.
           Ativo: captura o Campeão inimigo mais distante em uma linha reta e teleporta-se até ele, Suprimindo o alvo por 1s. Durante esse período, ela recebe 10% de redução de dano e fica Implacável. Em seguida, Ambessa arremessa o adversário contra o chão, causando Dano Físico igual a 200 mais 10% da Vida perdida dele (10% + 0,05% do {DdA} adicional + 0,05%{PdH}) e Atordoando-o por 0,4s.
           Se Execução Pública não atingir um Campeão inimigo, 35% do Tempo de Recarga da habilidade será restituído.
+        por_posto:
+        - {trecho: "10% + 0,05%", valores: [10, 17.5, 25], fonte: USU}
         niveis:
           Tempo de Recarga: [80, 70, 60]
           Pen. de Armadura: [10%, 20%, 30%]
@@ -609,6 +648,8 @@ campeoes:
       tipos: [Passivo, Controle]
       texto: |-
         Depois de conjurar 4 habilidades, a próxima habilidade ofensiva atordoará os inimigos atingidos por 1s ({nível}).
+      por_nivel:
+      - {trecho: "1s ({nível})", nv15: 1.5, degraus: [1, 6, 11], fonte: WR}
     habilidades:
       - nome: Desintegrar
         tipos: [Mágico]
@@ -673,6 +714,9 @@ campeoes:
         Os Ataques e as Habilidades de dano provocam 20% ({nível}) de Lentidão aos inimigos atingidos por 2s.
         Ataques causam 0% de dano adicional. Esse dano escala com a Taxa de Crítico e o Dano Crítico com 100% de eficácia.
         Os Acertos Críticos de Ashe não causam dano adicional. Em vez disso, causam ao alvo 40% ({nível}) de Lentidão que decai ao longo do tempo.
+      por_nivel:
+      - {trecho: "20% ({nível})", nv15: 30, degraus: [1, 4, 7, 10, 13], fonte: "USU; degraus: os da Lentidão do crítico (WR), que é sempre o dobro"}
+      - {trecho: "40% ({nível})", nv15: 60, degraus: [1, 4, 7, 10, 13], fonte: WR}
     habilidades:
       - nome: Concentração
         tipos: [Físico, Fortalecimento]
@@ -806,6 +850,8 @@ campeoes:
       texto: |-
         Causar dano a um inimigo 3x com habilidades ou ataques o exorciza, causando (2,5% + 2%{PdH}) da Vida máxima do alvo como Dano Mágico.
         Se o inimigo for um Campeão, também liberta um espírito que segue Aurora por 4s, restaurando 1 (1 a 18 ({nível}) + 2%{PdH}) de Vida da Campeã a cada segundo (máximo de 4 espíritos).
+      por_nivel:
+      - {trecho: "1 a 18 ({nível})", nv15: 18, fonte: TEXTO}
     habilidades:
       - nome: Feitiço Dúplice
         tipos: [Mágico, Dano em área de ação]
@@ -898,6 +944,8 @@ campeoes:
           Cria um santuário de Vida que cresce e fica mais forte, chegando à eficiência máxima após 5s. Ele concede 22,5% de Velocidade de Movimento (22,5% + 0,05%{PdH}) por 1,5s e restaura pelo menos 50 de Vida (50 + 30%{PdH}) ao primeiro Campeão aliado que entra nele. O santuário restaura 100 de Vida (100 + 60%{PdH}) depois de existir por 5s.
           Carga: essa habilidade tem 2 cargas.
           Bardo pode ter até 3 santuários ativos ao mesmo tempo. Se um Campeão inimigo entrar num santuário, o santuário será esmagado.
+        por_posto:
+        - {trecho: "100 + 60%{PdH}", valores: [100, 150, 200, 250], fonte: USU}
         niveis:
           Tempo de Recarga: [15, 14.5, 14, 13.5]
           VdM: [22.5%, 25%, 27.5%, 30%]
@@ -1005,6 +1053,8 @@ campeoes:
         As habilidades de Brand deixam os inimigos Incandescentes, causando 3% da Vida máxima dos alvos como Dano Mágico ao longo de 4s.
         Acumular o efeito de Incandescência 3 vezes em Campeões e monstros grandes faz com que eles explodam após 2s, causando 10% (10% + 0,02%{PdH}) da Vida máxima de cada inimigo próximo como Dano Mágico.
         Os inimigos que explodirem não acumularão Incandescência novamente por 4s.
+      por_nivel:
+      - {trecho: "10%", nv15: 14.2, fonte: WR}
     habilidades:
       - nome: Cauterizar
         tipos: [Mágico, Controle]
@@ -1083,6 +1133,11 @@ campeoes:
         Os ataques de Braum aplicam Golpes Concussivos por 4s. Quando o primeiro acúmulo for aplicado, os ataques de Campeões aliados também acumularão Golpes Concussivos.
         Ao atingir 4 acúmulos, o inimigo é atordoado por 1,25s e sofre 45 de Dano Mágico ({nível}).
         Inimigos não podem receber acúmulos por 8s após serem atordoados, mas sofrem 9 de Dano Mágico ({nível}) dos ataques de Braum.
+      por_nivel:
+      - {trecho: "45 de Dano Mágico ({nível})", nv15: 255, fonte: WR}
+      - {trecho: "9 de Dano Mágico ({nível})", nv15: 51, fonte: WR}
+      - {trecho: "1,25s", nv15: 1.75, degraus: [1, 7, 13], fonte: WR}
+      - {trecho: "8s após", nv15: 4, degraus: [1, 6, 11], fonte: WR}
     habilidades:
       - nome: Mordida do Inverno
         tipos: [Mágico, Lentidão]
@@ -1147,6 +1202,8 @@ campeoes:
         A cada 6 Ataques, o próximo Ataque de Caitlyn dispara Bem na Mira, causando 36 de Dano Físico adicional (60%{DdA}). Esse dano escala com a Taxa de Crítico e o Dano Crítico com 100% de eficácia.
         Ataques contra alvos presos em armadilhas ou redes disparam um Bem na Mira com o dobro de alcance.
         Ataques desferidos de dentro de arbustos acumulam Bem na Mira com o dobro da velocidade.
+      por_nivel:
+      - {trecho: "60%{DdA}", nv15: 90, degraus: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], fonte: "NOTA 7.3a; USU (3% por nível, até 90%: para no 11)"}
     habilidades:
       - nome: Pacificadora de Piltover
         tipos: [Físico]
@@ -1232,6 +1289,8 @@ campeoes:
           Fortalece o próximo ataque para causar 81 de Dano Físico (130%{DdA}) e conceder 25% de Velocidade de Movimento por 1,5s.
           1,6s depois do primeiro ataque, Protocolo de Precisão automaticamente fortalece outro ataque básico, causando 40% ({nível}) de seu dano como Dano Verdadeiro.
           Não pode causar Acerto Crítico.
+        por_nivel:
+        - {trecho: "40% ({nível})", nv15: 100, degraus: [1, 5, 9, 13], fonte: WR}
         niveis:
           Tempo de Recarga: [9, 8, 7, 6]
           DdA: [130%, 140%, 150%, 160%]
@@ -1319,6 +1378,8 @@ campeoes:
           – Causam 30% de Lentidão, efeito esse que decai ao longo de 1,5s.
           A largura dos Espinhos Vorpais aumenta conforme o tamanho do Cho'Gath.
           O dano base contra tropas e monstros tem um limite de 100 (100 + 30%{PdH}).
+        por_posto:
+        - {trecho: "100 + 30%{PdH}", valores: [100, 150, 200, 250], fonte: USU}
         niveis:
           Tempo de Recarga: [7, 6, 5, 4]
           Dano base: [20, 45, 70, 95]
@@ -1337,6 +1398,8 @@ campeoes:
           – Aumenta o tamanho em 6%, até um aumento máximo de 135%.
           – Aumenta o Alcance de Ataque em 4,7, até um aumento máximo de 75.
           – Aumenta o alcance de conjuração desta habilidade em 2,5, até um aumento máximo de 25.
+        por_posto:
+        - {trecho: "1.200 + 50%{PdH}", fixo: true, fonte: PC}
         niveis:
           Tempo de Recarga: [70, 60, 50]
           Dano base: [300, 450, 600]
@@ -1377,6 +1440,8 @@ campeoes:
         recarga: 18
         texto: |-
           Sobrevoa uma curta distância, deixando para trás um rastro flamejante por 2,5s. O rastro queima os inimigos, provocando 60 de Dano Mágico (60 + 60% do {DdA} adicional + 60%{PdH}) por segundo, causando até 150 de Dano Mágico.
+        por_posto:
+        - {trecho: "60 + 60% do {DdA}", valores: [60, 100, 140, 180], fonte: WR}
         niveis:
           Tempo de Recarga: [18, 16, 14, 12]
           Custo: [80, 85, 90, 95]
@@ -1387,6 +1452,8 @@ campeoes:
         texto: |-
           Dispara uma metralhadora, causando 20 de Dano Físico (20 + 55% do {DdA} adicional) por segundo, até um total de 80 de Dano Físico ao longo de 4s. Fragmenta até 12 de Armadura e Resistência Mágica por 2s.
           Corki dispara a Metralhadora automaticamente contra o alvo atual.
+        por_posto:
+        - {trecho: "20 + 55% do {DdA}", valores: [20, 35, 50, 65], fonte: "TEXTO (o total da tabela em 4 s)"}
         niveis:
           Custo: [50, 60, 70, 80]
           Dano base: [80, 140, 200, 260]
@@ -1434,6 +1501,9 @@ campeoes:
         Ataques fazem os inimigos sangrarem, causando 18 de Dano Físico (18 + 40% adicional{DdA}) ao longo de 5s. Esse efeito pode acumular até 5x.
         Com o máximo de acúmulos, Darius recebe o Poder de Noxus por 5s, ganhando 32 de Dano de Ataque ({nível}) e aplicando o número máximo de acúmulos de Hemorragia (em vez de 1).
         Causa 180% de dano a monstros.
+      por_nivel:
+      - {trecho: "32 de Dano de Ataque ({nível})", nv15: 236, fonte: WR}
+      - {trecho: "18 + 40% adicional{DdA}", nv15: 46, fonte: WR}
     habilidades:
       - nome: Dizimar
         tipos: [Físico, Cura]
@@ -1441,6 +1511,9 @@ campeoes:
         texto: |-
           Balança o machado depois de um intervalo, causando 43 de Dano Físico (18 + 35%{DdA}).
           Acertar inimigos com a lâmina do machado causa 120 de Dano Físico (50 + 100%{DdA}), cura Darius em 15% da Vida perdida para cada Campeão ou monstro grande atingido (máximo de 45%) e aplica Hemorragia.
+        por_posto:
+        - {trecho: "18 + 35%{DdA}", valores: [17.5, 31.5, 45.5, 59.5], fonte: "WR (35% do dano da lâmina)"}
+        - {trecho: "35%{DdA}", valores: [35, 40.25, 45.5, 50.75], fonte: "WR (35% do dano da lâmina)"}
         niveis:
           Tempo de Recarga: [9.5, 8, 6.5, 5]
           Custo: [35, 40, 45, 50]
@@ -1491,15 +1564,17 @@ campeoes:
       Espada de Prata Lunar:
         habilidade: P
         condicional: true
-        nota: "valor do nível 1"
         linhas:
-        - {tipo: "% Velocidade de Ataque", valor: 30}
+        - {tipo: "% Velocidade de Ataque", valor: 30, valor_nv15: 100}
     passiva:
       nome: Espada de Prata Lunar
       tipos: [Passivo, Mágico]
       texto: |-
         Depois de conjurar uma habilidade, Diana recebe 30% de Velocidade de Ataque ({nível}) por 4s.
         Todo terceiro ataque causa mais 35 de Dano Mágico a inimigos próximos.
+      por_nivel:
+      - {trecho: "30% de Velocidade de Ataque ({nível})", nv15: 100, fonte: WR}
+      - {trecho: "35 de Dano Mágico", nv15: 245, fonte: WR}
     habilidades:
       - nome: Golpe Crescente
         tipos: [Mágico]
@@ -1580,6 +1655,9 @@ campeoes:
       texto: |-
         Resiste ao primeiro efeito imobilizador, perdendo 3% da Vida atual e derrubando um recipiente químico nas proximidades. Pegar o recipiente de volta reduz o Tempo de Recarga em 10s e cura o Dr. Mundo em 4% da Vida máxima dele (40s de Tempo de Recarga). Regenera 1% ({nível}) da Vida máxima dele a cada 5s.
         Campeões inimigos destroem o recipiente se o alcançarem primeiro.
+      por_nivel:
+      - {trecho: "1% ({nível})", nv15: 2, fonte: WR}
+      - {trecho: "40s de Tempo de Recarga", nv15: 10, degraus: [1, 5, 9, 13], fonte: WR}
     habilidades:
       - nome: Serra Infectada
         tipos: [Mágico, Lentidão]
@@ -1717,6 +1795,9 @@ campeoes:
         Cada terceiro ataque ou habilidade de dano no mesmo alvo causa 30 de Dano Mágico (30 + 80%{PdH}). Caso o alvo seja um Campeão, Ekko recebe 40% ({nível}) de Velocidade de Movimento por 2,5s.
         Causa 110% de dano a monstros.
         Esse efeito não pode ser aplicado ao mesmo alvo mais de uma vez a cada 5s.
+      por_nivel:
+      - {trecho: "30 + 80%{PdH}", nv15: 142, fonte: WR}
+      - {trecho: "40% ({nível})", nv15: 70, degraus: [1, 5, 9, 13], fonte: WR}
     habilidades:
       - nome: Giratempo
         tipos: [Mágico]
@@ -1780,6 +1861,9 @@ campeoes:
         Assume a forma de Sombra Demoníaca após ficar sem atacar ou conjurar habilidades por 4s. Ao sofrer dano de torres ou Campeões inimigos, Sombra Demoníaca fica em Tempo de Recarga por 1,5s.
         Na forma de Sombra Demoníaca, Evelynn regenera 17 de Vida (17 + 7,5%{PdH}) a cada segundo quando tiver menos de 320 de Vida ({nível}).
         Após o nível 5, Sombra Demoníaca concede Camuflagem a ela.
+      por_nivel:
+      - {trecho: "17 + 7,5%{PdH}", nv15: 45, fonte: WR}
+      - {trecho: "320 de Vida ({nível})", nv15: 1300, fonte: WR}
     habilidades:
       - nome: Espinho de Ódio
         tipos: [Mágico]
@@ -1978,15 +2062,16 @@ campeoes:
         condicional: true
         padrao: true
         opcao: {nome: Pontos Vitais por luta, min: 0, max: 6, padrao: 2}
-        nota: "valor do nível 1"
         linhas:
-        - {tipo: Cura, valor: 0, valor_por_opcao: 45}
+        - {tipo: Cura, valor: 0, valor_por_opcao: 45, valor_por_opcao_nv15: 115}
     passiva:
       nome: Dança da Duelista
       tipos: [Passivo, Verdadeiro]
       texto: |-
         Após 2s (escala com o nível de Desafio Grandioso), revela os Pontos Vitais de um Campeão inimigo próximo. Acertar um Ponto Vital causa 4% (4% + 0,055% do {DdA} adicional) da Vida máxima do alvo como Dano Verdadeiro, curando Fiora em 45 de Vida ({nível}) e concedendo a ela 30% de Velocidade de Movimento (escala com o nível de Desafio Grandioso) que decai ao longo de 1,75s.
         Revela um Ponto Vital novo após atingir um ou após 16,75s.
+      por_nivel:
+      - {trecho: "45 de Vida ({nível})", nv15: 115, fonte: WR}
     habilidades:
       - nome: Estocada
         tipos: [Físico, Mobilidade]
@@ -2050,6 +2135,8 @@ campeoes:
       texto: |-
         Seus ataques causam mais 24 de Dano Mágico (24 ({nível}) + 45%{PdH}) ao longo de 3s.
         Causa 100% de dano contra monstros.
+      por_nivel:
+      - {trecho: "24 ({nível})", nv15: 80, fonte: WR}
     habilidades:
       - nome: Ataque do Ouriço
         tipos: [Mágico, Mobilidade]
@@ -2193,6 +2280,8 @@ campeoes:
       texto: |-
         Se Garen não tiver sido atingido por habilidades inimigas nem sofrido dano nos últimos 5s, ele regenerará 1,2% da Vida perdida ({nível}) a cada segundo.
         Dano de tropas e monstros não épicos não influenciam esse efeito.
+      por_nivel:
+      - {trecho: "1,2% da Vida perdida ({nível})", nv15: 4, fonte: WR}
     habilidades:
       - nome: Acerto Decisivo
         tipos: [Físico, Efeito negativo]
@@ -2277,6 +2366,17 @@ campeoes:
         A Fúria começará a diminuir depois de 13s se Gnar ficar sem causar ou sofrer dano.
         Gnar não poderá gerar Fúria por 15s depois de se transformar em Mini-Gnar ou Mega-Gnar.
         Mini-Gnar e Mega-Gnar compartilham o Tempo de Recarga de todas as habilidades, com exceção de Hiperativo.
+      por_nivel:
+      - {trecho: "0 de Velocidade de Movimento (máximo: 20) ({nível})", nv15: 20, fonte: TEXTO}
+      - {trecho: "0 de Alcance de Ataque (máximo: 150) ({nível})", nv15: 150, fonte: TEXTO}
+      - {trecho: "0% de Velocidade de Ataque (máximo: 90%) ({nível})", nv15: 90, fonte: TEXTO}
+      - {trecho: "100 de Vida base (máximo: 900) ({nível})", nv15: 900, fonte: TEXTO}
+      - {trecho: "5 de Armadura base (máximo: 60) ({nível})", nv15: 60, fonte: TEXTO}
+      - {trecho: "5 de Resistência Mágica base (máximo: 70) ({nível})", nv15: 70, fonte: TEXTO}
+      - {trecho: "8 de Dano de Ataque base (máximo: 50) ({nível})", nv15: 50, fonte: TEXTO}
+      - {trecho: "3 de Fúria", nv15: 9, degraus: [1, 5, 10], fonte: WR}
+      - {trecho: "2 de Fúria", nv15: 6, degraus: [1, 5, 10], fonte: WR}
+      - {trecho: "1 de Fúria", nv15: 3, degraus: [1, 5, 10], fonte: WR}
     habilidades:
       - nome: Bumerangue
         tipos: [Lentidão, Físico]
@@ -2429,6 +2529,9 @@ campeoes:
         Cano Serrado: Graves precisa recarregar a arma quando a munição acaba. A Velocidade de Ataque reduz levemente o tempo da recarga, mas diminui bastante o intervalo entre os ataques.
         Calibre 12: os ataques disparam 4 projéteis. As unidades atingidas sofrem 72%{DdA} de Dano Físico ({nível}) + 24% ({nível}) por projéteis adicionais. Acertos Críticos disparam 6 projéteis e aumentam o dano de cada projétil em 50%. Estruturas sofrem apenas 75% do dano.
         Chumbo Grosso: os projéteis não podem atravessar as unidades inimigas. Não Campeões atingidos por mais de um projétil são empurrados levemente para trás.
+      por_nivel:
+      - {trecho: "72%{DdA} de Dano Físico ({nível})", nv15: 100, fonte: WR}
+      - {trecho: "24% ({nível})", nv15: 33.3, fonte: WR}
     habilidades:
       - nome: Fim da Linha
         tipos: [Físico]
@@ -2504,6 +2607,8 @@ campeoes:
       texto: |-
         Ataques causam Dano Mágico adicional igual a 1% (1% + 0,005%{PdH}) da Vida máxima do alvo. Cura-se em 70% do dano causado a Campeões com esta habilidade, até um máximo de 12 (12 ({nível}) + 7%{PdH}).
         Causa um máximo de 2 de Dano Mágico (2 + 3%{PdH}) a monstros.
+      por_nivel:
+      - {trecho: "12 ({nível})", nv15: 30, fonte: WR}
     habilidades:
       - nome: Corte e Recorte
         tipos: [Mágico, Verdadeiro]
@@ -2532,6 +2637,8 @@ campeoes:
         texto: |-
           Avança e fortalece os próximos ataques por 4s. Ataques fortalecidos recebem 20% de Velocidade de Ataque, 10 de Dano Mágico (10 + 18%{PdH}) ao contato e 100 de Alcance.
           O primeiro ataque fortalecido a atingir um Campeão ou tropa restitui 50% do Tempo de Recarga desta habilidade.
+        por_posto:
+        - {trecho: "10 + 18%{PdH}", fixo: true, fonte: WR}
         niveis:
           Tempo de Recarga: [13.5, 12, 10.5, 9]
           VdA: [20%, 40%, 60%, 80%]
@@ -2542,6 +2649,9 @@ campeoes:
           Primeira conjuração: Arremessa uma agulha que causa 35 de Dano Mágico (35 + 10%{PdH}), 35% de Lentidão por 1,5s e aplica Mil Retalhos a todos os inimigos atingidos. Ponto-Cruz pode ser reconjurada até um máximo de 2 conjurações adicionais.
           Segunda conjuração: lança 3 agulhas, causando um total de 105 de Dano Mágico (105 + 30%{PdH}).
           Terceira conjuração: lança 5 agulhas, causando um total de 175 de Dano Mágico (175 + 50%{PdH}).
+        por_posto:
+        - {trecho: "105 + 30%{PdH}", valores: [105, 150, 195], fonte: WR}
+        - {trecho: "175 + 50%{PdH}", valores: [175, 250, 325], fonte: WR}
         niveis:
           Tempo de Recarga: [75, 65, 55]
           Dano base: [35, 50, 65]
@@ -2564,9 +2674,9 @@ campeoes:
     efeitos:
       Caminho da Guerra:
         habilidade: P
-        nota: "12% do nível 1"
+        nota: "12% a 24% pelo nível"
         linhas:
-        - {tipo: Dano de Ataque, ratio: 0.12, ref: Velocidade de Movimento, escopo: bonus}
+        - {tipo: Dano de Ataque, ratio: 0.12, ratio_nv15: 0.24, ratio_degraus: [1, 5, 10, 15], ref: Velocidade de Movimento, escopo: bonus}
       Espírito do Pavor:
         habilidade: 2
         condicional: true
@@ -2578,6 +2688,8 @@ campeoes:
       tipos: [Passivo, Fortalecimento]
       texto: |-
         Recebe 0 de Dano de Ataque (12% da {VdM} adicional) ({nível}).
+      por_nivel:
+      - {trecho: "12% da {VdM} adicional) ({nível})", nv15: 24, degraus: [1, 5, 10, 15], fonte: USU}
     habilidades:
       - nome: Fúria
         tipos: [Físico, Fortalecimento]
@@ -2597,6 +2709,8 @@ campeoes:
           Recebe 6 de Armadura{Arm} e Resistência Mágica{RM}. Também causa 12 de Dano Mágico (12 + 20%{PdH}) a inimigos próximos uma vez a cada 0,5s ao longo de 4s. Para cada inimigo atingido, ele cura-se em 5 de Vida (5 + 1% da {Vida} adicional).
           Ele também cura-se em 20% do dano (20% do dano causado + 0,02% do {DdA} adicional) causado aos alvos.
           A cura proveniente do dano causado a tropas e monstros é 50% menor e limitada a 90 de Vida.
+        por_posto:
+        - {trecho: "5 + 1% da {Vida}", valores: [5, 10, 15, 20], fonte: WR}
         niveis:
           Tempo de Recarga: [16, 15, 14, 13]
           Custo: [50, 60, 70, 80]
@@ -2655,6 +2769,9 @@ campeoes:
           {RM} base: 25
           As torres do Heimerdinger sofrem 140% de dano de Ataques e Habilidades de Campeões corpo a corpo.
           Causa 40% de dano a monstros.
+        por_nivel:
+        - {trecho: "110 ({nível})", nv15: 670, fonte: USU}
+        - {trecho: "8%-50%{PdH} ({nível})", nv15: 50, fonte: TEXTO}
         niveis:
           Dano base: [5, 10, 15, 20]
           Dano de habilidade da torre: [25, 45, 65, 85]
@@ -2711,6 +2828,8 @@ campeoes:
         As Habilidades de dano de Hwei contra Campeões inimigos os marcam com sua assinatura por 4s.
         Atingir um inimigo marcado com uma segunda Habilidade de dano consome a marca para criar uma explosão debaixo do alvo. Ela detona depois de um curto intervalo, causando 30 de Dano Mágico (30–280 ({nível}) + 25%{PdH}) a todos os inimigos ao alcance.
         Cada Habilidade só pode acionar esse efeito uma vez por alvo.
+      por_nivel:
+      - {trecho: "30–280 ({nível})", nv15: 280, fonte: TEXTO}
     habilidades:
       - nome: "Tema: Desastre"
         tipos: [Mágico]
@@ -2720,12 +2839,14 @@ campeoes:
           Fogo Devastador: Pinta uma bola de fogo flamejante que voa na direção-alvo. Ela explode no primeiro inimigo atingido, causando 50 (50 + 70%{PdH}) mais 4% da Vida máxima do alvo como Dano Mágico a todos os inimigos em uma área.
           Raio Cortante: Pinta um raio de longo alcance que demora para cair no local-alvo, causando 80 de Dano Mágico (80 + 30%{PdH}). Se o alvo estiver imobilizado ou se apenas um alvo for atingido, ele sofrerá bem mais dano com base na Vida perdida, podendo chegar a até 160 de Dano Mágico (160 + 60%{PdH}).
           Fissura Derretida: Pinta um campo de erupções vulcânicas explosivas que deixa uma trilha de lava pelo caminho. Cada erupção causa 20 de Dano Mágico (20 + 30%{PdH}) aos inimigos atingidos. Os inimigos na área da lava sofrem 20 de Dano Mágico (20 + 30%{PdH}) por segundo e 30% de Lentidão. Cada poça de lava dura 2,5s.
+        por_posto:
+        - {trecho: "60%{PdH}", valores: [60, 75, 90, 105], fonte: "NOTA 7.3a (mais 100% a 250%)"}
         niveis:
           Tempo de Recarga: [9.5, 8.5, 7.5, 6.5]
           Fogo Devastador|Dano Base: [50, 85, 120, 155]
           Fogo Devastador|Dano com base na Vida máxima: [4%, 5%, 6%, 7%]
           Raio Cortante|Dano Base: [80, 110, 140, 170]
-          Raio Cortante|Dano Adicional Base: [200, 330, 490, 680]
+          Raio Cortante|Dano Adicional Base: [160, 275, 420, 595]   # fonte_7_3b: nota de patch (7.3a: mais 100% a 250%; a tabela lida trazia 200/330/490/680, de antes)
           Fissura Derretida|Dano da explosão: [20, 35, 50, 65]
           Fissura Derretida|Dano ao Longo do Tempo: [20, 40, 60, 80]
       - nome: "Tema: Serenidade"
@@ -2791,9 +2912,9 @@ campeoes:
       Fervor Ioniano:
         habilidade: P
         condicional: true
-        nota: "4 acúmulos, valor do nível 1"
+        nota: "4 acúmulos"
         linhas:
-        - {tipo: "% Velocidade de Ataque", valor: 12}
+        - {tipo: "% Velocidade de Ataque", valor: 44, valor_nv15: 100}
       Dança Desafiadora (segurar):
         habilidade: 2
         condicional: true
@@ -2808,6 +2929,9 @@ campeoes:
         Ao obter o máximo de acúmulos, seus ataques causarão 10 de Dano Mágico adicional (10 + 20% adicionais{DdA}) ao contato a Campeões e tropas.
         Atacar Campeões inimigos renova a duração.
         Uma habilidade que atinja mais de um Campeão também concederá mais de um acúmulo.
+      por_nivel:
+      - {trecho: "11% ({nível})", nv15: 25, fonte: "NOTA 7.3f"}
+      - {trecho: "10 + 20% adicionais{DdA}", nv15: 80, fonte: "NOTA 7.3f"}
     habilidades:
       - nome: Surto da Lâmina
         tipos: [Físico, Mobilidade]
@@ -3015,9 +3139,9 @@ campeoes:
       Investida Implacável:
         habilidade: P
         condicional: true
-        nota: "5 acúmulos, valor do nível 1"
+        nota: "5 acúmulos"
         linhas:
-        - {tipo: "% Velocidade de Ataque", valor: 30}
+        - {tipo: "% Velocidade de Ataque", valor: 30, valor_nv15: 100}
       Grão-Mestre de Armas:
         habilidade: R
         condicional: true
@@ -3032,6 +3156,8 @@ campeoes:
       tipos: [Passivo, Fortalecimento]
       texto: |-
         Ataques contra Campeões e tropas concedem 6% de Velocidade de Ataque ({nível}) por 3s (acumula até 5 vezes).
+      por_nivel:
+      - {trecho: "6% de Velocidade de Ataque ({nível})", nv15: 20, fonte: WR}
     habilidades:
       - nome: Salto Atacante
         tipos: [Físico, Mobilidade]
@@ -3146,6 +3272,9 @@ campeoes:
         texto: |-
           Transforma o Martelo de Mercúrio no Canhão de Mercúrio, ganhando novas habilidades e ataques à distância.
           O próximo ataque com o Canhão de Mercúrio será fortalecido para causar 13 de Dano Mágico adicional (13 + 10% adicionais{DdA}) e reduzir a Armadura e a Resistência Mágica do alvo em 11% ({nível}) por 5s.
+        por_nivel:
+        - {trecho: "13 + 10% adicionais{DdA}", nv15: 55, fonte: WR}
+        - {trecho: "11% ({nível})", nv15: 25, fonte: WR}
     # Complemento da wiki oficial (wiki.leagueoflegends.com/en-us/WR:Jayce, dados até V6.3d; nomes em pt-BR podem
     # diferir do jogo): a Coleção só mostra a forma Martelo.
     forma_alternativa:
@@ -3184,6 +3313,10 @@ campeoes:
           recarga: 5
           texto: |-
             Volta à forma Martelo (corpo a corpo, 125 de alcance), recebendo 16%–30% de Velocidade de Ataque ({nível}) e 5–33 de Armadura e Resistência Mágica ({nível}) (+ 9%{DdA} adicional). O próximo ataque causa 28–140 de Dano Mágico adicional ({nível}) (+ 25%{DdA} adicional) e afeta estruturas.
+          por_nivel:
+          - {trecho: "16%–30% de Velocidade de Ataque ({nível})", nv15: 30, fonte: TEXTO}
+          - {trecho: "5–33 de Armadura e Resistência Mágica ({nível})", nv15: 33, fonte: TEXTO}
+          - {trecho: "28–140 de Dano Mágico adicional ({nível})", nv15: 140, fonte: TEXTO}
   Jhin:
     titulo: O Virtuoso
     velocidade_ataque: {multiplicador: 0.625, adicional_base: 0.06, por_nivel: 0.032}
@@ -3207,6 +3340,8 @@ campeoes:
         Os Acertos Críticos provenientes dos Ataques de Jhin causam apenas 85% de Dano Crítico. O último disparo é sempre um Acerto Crítico e causa mais 11,5% da Vida perdida do alvo como Dano Físico.
         Os Acertos Críticos de Sussurro concedem a ele 14% de Velocidade de Movimento (14% + 0,44%{VdA} para cada 1% de Velocidade de Ataque adicional que ele tem) por 2s.
         Os Ataques causam dano que escala com a Taxa de Crítico e a Velocidade de Ataque adicional.
+      por_nivel:
+      - {trecho: "11,5% da Vida perdida", nv15: 25, fonte: "USU (12% a 25%, com +3% de VdA da Lenda: Espontaneidade) e WR (11% a 25%)"}
     habilidades:
       - nome: Granada Dançante
         tipos: [Físico]
@@ -3352,6 +3487,9 @@ campeoes:
         Plasma detona com 5 acúmulos, causando 15% da Vida perdida do alvo (15% + 5%{PdH}) como Dano Mágico adicional.
         Campeões aliados próximos aplicarão 1 acúmulo de Plasma a Campeões que imobilizarem.
         Explosões de Plasma causam um máximo de 400 de dano a monstros.
+      por_nivel:
+      - {trecho: "5{nível}", nv15: 19, fonte: USU}
+      - {trecho: "2 ({nível})", nv15: 4, degraus: [1, 6, 11], fonte: USU}
     habilidades:
       - nome: Chuva Icathiana
         tipos: [Físico]
@@ -3552,13 +3690,16 @@ campeoes:
         padrao: true
         nota: "só contra Dano Mágico"
         linhas:
-        - {tipo: Escudo Mágico, valor: 50}
+        - {tipo: Escudo Mágico, valor: 50, valor_nv15: 190}
         - {tipo: Escudo Mágico, ratio: 0.3, ref: Poder de Habilidade}
     passiva:
       nome: Pedra do Vazio
       tipos: [Passivo]
       texto: |-
         Recebe um Escudo que absorve 50 de Dano Mágico (50 + 30%{PdH}) por 1,5s ao conjurar uma habilidade perto de um Campeão inimigo visível (9s de Tempo de Recarga).
+      por_nivel:
+      - {trecho: "50 + 30%{PdH}", nv15: 190, fonte: WR}
+      - {trecho: "9s de Tempo de Recarga", nv15: 6, degraus: [1, 5, 9, 13], fonte: WR}
     habilidades:
       - nome: Esfera Nula
         tipos: [Mágico]
@@ -3614,6 +3755,9 @@ campeoes:
       texto: |-
         Os Tempos de Recarga das habilidades de Katarina são reduzidos em 15s sempre que um Campeão inimigo a quem ela tenha causado dano nos últimos 3s morrer.
         Katarina golpeia todos os inimigos próximos sempre que recolhe uma Adaga, causando 55 de Dano Mágico (55 + 100% adicionais{DdA} + 34,5%{PdH}).
+      por_nivel:
+      - {trecho: "55 + 100% adicionais{DdA}", nv15: 265, fonte: WR}
+      - {trecho: "34,5%{PdH}", nv15: 97.5, fonte: WR}
     habilidades:
       - nome: Lâmina Saltitante
         tipos: [Mágico]
@@ -3670,7 +3814,7 @@ campeoes:
         condicional: true
         nota: "5 acúmulos"
         linhas:
-        - {tipo: "% Velocidade de Ataque", valor: 20}
+        - {tipo: "% Velocidade de Ataque", valor: 20, valor_nv15: 35, valor_degraus: [1, 5, 10, 15]}
         - {tipo: "% Velocidade de Movimento", valor: 8}
     passiva:
       nome: Ascensão Divina
@@ -3681,6 +3825,8 @@ campeoes:
         Nível 5: o Alcance de Ataque é aumentado para 525.
         Nível 9: o máximo de acúmulos faz com que os ataques de Kayle disparem ondas de chamas, causando o dano passivo de Lâmina de Fogo Estelar.
         Nível 13: o Alcance de Ataque é aumentado para 575 e o efeito de acúmulo máximo se torna permanente.
+      por_nivel:
+      - {trecho: "4%", nv15: 7, degraus: [1, 5, 10, 15], fonte: USU}
     habilidades:
       - nome: Explosão Radiante
         tipos: [Mágico, Efeito negativo]
@@ -3741,9 +3887,9 @@ campeoes:
         habilidade: P
         condicional: true
         padrao: true
-        nota: "forma Darkin; valor do nível 1"
+        nota: "forma Darkin"
         linhas:
-        - {tipo: "% Vampirismo Universal", valor: 24}
+        - {tipo: "% Vampirismo Universal", valor: 24, valor_nv15: 38}
     passiva:
       nome: A Foice Darkin
       tipos: [Passivo]
@@ -3752,6 +3898,9 @@ campeoes:
         Causar dano a Campeões de ataque a distância carrega o Assassino das Sombras, e causar dano a Campeões de ataque corpo a corpo carrega o Darkin. Com o carregamento no máximo, Kayn pode se transformar permanentemente em sua base.
         Assassino das Sombras: se Kayn passar 5s sem sofrer dano de Campeões inimigos ou sem usar Transgressão do Umbral, os ataques e habilidades dele causarão 52% de Dano Mágico ({nível}) adicional a Campeões inimigos por 3s.
         Darkin: ao causar dano a Campeões inimigos, Kayn cura-se em 24% ({nível}) do dano causado.
+      por_nivel:
+      - {trecho: "52% de Dano Mágico ({nível})", nv15: 66, fonte: WR}
+      - {trecho: "24% ({nível})", nv15: 38, fonte: WR}
     habilidades:
       - nome: Corte Ceifador
         tipos: [Físico, Mobilidade]
@@ -3893,6 +4042,8 @@ campeoes:
       texto: |-
         Aprimora o próximo ataque contra Campeões inimigos para causar mais 23 de Dano Mágico (23 + 50% adicionais{DdA}) e 25% de Lentidão por 2s.
         A Ameaça Invisível é redefinida quando a equipe inimiga perde Kha'Zix de vista.
+      por_nivel:
+      - {trecho: "23 + 50% adicionais{DdA}", nv15: 135, fonte: WR}
     habilidades:
       - nome: Sabor de Medo
         tipos: [Físico]
@@ -3989,6 +4140,8 @@ campeoes:
           O Lobo causa 100% de dano aos monstros marcados e aos outros monstros ao redor, além de 50% de Lentidão por 2s.
           A maior quantidade de Vida é restaurada quando o jogador está com menos de 30% de Vida.
           Causa até 300 de dano a monstros.
+        por_nivel:
+        - {trecho: "25 de Vida ({nível})", nv15: 67, fonte: WR}
         niveis:
           Tempo de Recarga: [17, 16, 15, 14]
           Dano base: [25, 30, 35, 40]
@@ -4038,6 +4191,8 @@ campeoes:
       tipos: [Passivo, Fortalecimento]
       texto: |-
         Presente Icathiano: pode continuar a se mover e recebe 10% de Velocidade de Movimento por 4s depois de morrer. A Velocidade de Movimento adicional aumenta para 50% ao longo da duração. Explode quando o efeito acaba, causando 140 de Dano Verdadeiro (105 + 35 ({nível})) a inimigos próximos.
+      por_nivel:
+      - {trecho: "105 + 35 ({nível})", nv1: 140, nv15: 630, fonte: USU}
     habilidades:
       - nome: Cusparada Cáustica
         tipos: [Mágico, Efeito negativo]
@@ -4117,6 +4272,11 @@ campeoes:
         Forma Irrestrita: os ataques, as habilidades ativas e a Passiva de K'Sante causam mais 1% da Vida máxima do alvo (1% + 0,01% da {Arm} adicional + 0,01% da {RM} adicional) como Dano Físico.
         Contra tropas, o dano com base no percentual de Vida tem um limite mínimo de 15–85 ({nível}).
         Contra monstros, o dano com base no percentual de Vida tem um limite máximo de 25–95 ({nível}).
+      por_nivel:
+      - {trecho: "1% da Vida máxima dele", nv15: 2, fonte: TEXTO}
+      - {trecho: "1%–2% ({nível})", nv15: 2, fonte: TEXTO}
+      - {trecho: "15–85 ({nível})", nv15: 85, fonte: TEXTO}
+      - {trecho: "25–95 ({nível})", nv15: 95, fonte: TEXTO}
     habilidades:
       - nome: Golpes de Ntofo
         tipos: [Físico, Lentidão]
@@ -4210,6 +4370,8 @@ campeoes:
       tipos: [Passivo, Fortalecimento]
       texto: |-
         As habilidades de Lee Sin concedem a ele 40% de Velocidade de Ataque em 2 ataques dentro de 3s. O primeiro ataque recupera 20 de Energia ({nível}) e o segundo recupera metade desse valor.
+      por_nivel:
+      - {trecho: "20 de Energia ({nível})", nv15: 40, degraus: [1, 6, 11], fonte: WR}
     habilidades:
       - nome: Onda Sônica
         tipos: [Físico, Mobilidade]
@@ -4282,6 +4444,8 @@ campeoes:
       tipos: [Passivo, Mágico]
       texto: |-
         Suas habilidades aplicam Luz do Sol por 1,5s. Os outros Campeões aliados consomem Luz do Sol quando causam dano aos inimigos, desferindo 34 de Dano Mágico ({nível}) adicional.
+      por_nivel:
+      - {trecho: "34 de Dano Mágico ({nível})", nv15: 160, fonte: WR}
     habilidades:
       - nome: Proteção da Aurora
         tipos: [Mágico, Controle]
@@ -4338,9 +4502,8 @@ campeoes:
         habilidade: P
         condicional: true
         padrao: true
-        nota: "valor do nível 1"
         linhas:
-        - {tipo: Cura, valor: 10}
+        - {tipo: Cura, valor: 10, valor_nv15: 108}
         - {tipo: Cura, ratio: 0.15, ref: Poder de Habilidade}
       Golpes Florescentes:
         habilidade: 1
@@ -4356,6 +4519,10 @@ campeoes:
         O dano de Pó dos Sonhos é limitado a 60 ({nível}) ao longo da duração contra monstros da selva.
         A cura de Pó dos Sonhos tem 33% de eficácia para cada origem além da primeira.
         Pó dos Sonhos só pode curar a partir de um monstro por vez.
+      por_nivel:
+      - {trecho: "20{nível}", nv15: 76, fonte: WR}
+      - {trecho: "10{nível}", nv15: 108, fonte: WR}
+      - {trecho: "60 ({nível})", nv15: 144, fonte: WR}
     habilidades:
       - nome: Golpes Florescentes
         tipos: [Mágico, Fortalecimento]
@@ -4418,6 +4585,8 @@ campeoes:
       texto: |-
         Quando um Campeão inimigo próximo é eliminado por Lissandra ou por qualquer Campeão aliado, ele se transforma num Servo Congelado que vai atrás de inimigos vivos.
         Servos Congelados causam 25% de Lentidão a inimigos próximos e se estilhaçam após 4s, causando 110 de Dano Mágico (110 + 40%{PdH}).
+      por_nivel:
+      - {trecho: "110 + 40%{PdH}", nv15: 390, fonte: WR}
     habilidades:
       - nome: Estilhaço de Gelo
         tipos: [Lentidão, Mágico]
@@ -4481,6 +4650,8 @@ campeoes:
         Após utilizar uma habilidade, o próximo ataque de Lucian dentro de 3,5s será um disparo duplo.
         O segundo disparo causará 45% de Dano Físico ({nível}). Esse valor aumenta para 100% contra tropas. O segundo disparo é um ataque separado que aplica efeitos ao contato e pode causar Acerto Crítico{Crit}.
         Vigilância: Ao ser curado ou protegido com Escudo por Campeões aliados, ou quando um Campeão inimigo próximo é imobilizado, os próximos dois ataques de Lucian causam mais 26 de Dano Mágico (20 + 10%{DdA}) (armazena até quatro ataques fortalecidos).
+      por_nivel:
+      - {trecho: "45% de Dano Físico ({nível})", nv15: 65, degraus: [1, 6, 11], fonte: "NOTA 7.3f"}
     habilidades:
       - nome: Luz Perfurante
         tipos: [Físico]
@@ -4552,6 +4723,8 @@ campeoes:
       texto: |-
         Pix lança 3 projéteis que causam um total de 12 de Dano Mágico (12 + 15%{PdH}) quando Lulu ataca uma unidade inimiga. Outras unidades podem bloquear esses projéteis.
         Pix pode se conectar a outros Campeões com algumas das habilidades de Lulu, revelando os inimigos ou ajudando nos ataques dos aliados (em vez de ajudar Lulu).
+      por_nivel:
+      - {trecho: "12 + 15%{PdH}", nv15: 96, fonte: WR}
     habilidades:
       - nome: Lança-Purpurina
         tipos: [Mágico, Lentidão]
@@ -4613,6 +4786,8 @@ campeoes:
       tipos: [Passivo, Mágico]
       texto: |-
         Suas habilidades de dano provocam Iluminação nos inimigos por 5s. O próximo ataque ou habilidade de dano de Lux contra o alvo fortalece a Iluminação, causando 25,5 de Dano Mágico (25,5 + 25%{PdH}).
+      por_nivel:
+      - {trecho: "25,5 + 25%{PdH}", nv15: 130.5, fonte: WR}
     habilidades:
       - nome: Ligação da Luz
         tipos: [Mágico, Controle]
@@ -4676,6 +4851,8 @@ campeoes:
       tipos: [Passivo, Fortalecimento]
       texto: |-
         Protege-se contra 69 de dano (10% máximo{Vida}) após ficar 8s ({nível}) sem sofrer dano.
+      por_nivel:
+      - {trecho: "8s ({nível})", nv15: 6, degraus: [1, 5, 11], fonte: WR}
     habilidades:
       - nome: Fragmento Sísmico
         tipos: [Mágico, Lentidão]
@@ -4731,18 +4908,25 @@ campeoes:
     efeitos:
       Seiva Mágica:
         habilidade: P
+        nota: "2 por nível + 4% a 10% da Vida máxima"
         condicional: true
         padrao: true
         opcao: {nome: Curas por luta, min: 0, max: 4, padrao: 2}
-        nota: "valor do nível 1"
         linhas:
-        - {tipo: Cura, valor: 0, valor_por_opcao: 30}
+        - {tipo: Cura, valor: 0, valor_por_opcao: 2, valor_por_opcao_nv15: 30}
+        - {tipo: Cura, ratio: 0, ratio_por_opcao: 0.04, ratio_por_opcao_nv15: 0.1, ref: Vida Máxima}
     passiva:
       nome: Seiva Mágica
       tipos: [Passivo, Cura]
       texto: |-
-        A cada 24s, o próximo ataque de Maokai restaura 30 de Vida{Vida} ({nível}).
+        A cada 24s, o próximo ataque de Maokai restaura 30 de Vida (2{nível} + 4%{nível}{Vida}).
         Usar uma habilidade ou ser atingido pela habilidade de um Campeão inimigo reduz o Tempo de Recarga desta habilidade em 3s.
+      por_nivel:
+      # o jogo só mostra o total ("30 de Vida{Vida} ({nível})"); a conta sai das leituras de 19/12/2026: os 15 níveis sem
+      # itens (30 a 279), +150 de Vida (36 e 294) e +1.400 (86 e 419)
+      - {trecho: "2{nível}", nv15: 30, fonte: USU}
+      - {trecho: "4%{nível}", nv15: 10, fonte: USU}
+      - {trecho: "24s", nv15: 17, fonte: WR}
     habilidades:
       - nome: Esmagamento Espinhoso
         tipos: [Controle, Mágico]
@@ -4892,6 +5076,8 @@ campeoes:
         – Cada projétil causa 3 de Dano Mágico (3–33 ({nível}) + 3%{PdH}).
         – Esse efeito pode acumular até 9 projéteis adicionais.
         Deslumbrar causa apenas 60% de dano com o primeiro acúmulo quando usado contra tropas.
+      por_nivel:
+      - {trecho: "3–33 ({nível})", nv15: 33, fonte: TEXTO}
     habilidades:
       - nome: Rajada Radiante
         tipos: [Mágico]
@@ -4970,6 +5156,8 @@ campeoes:
       texto: |-
         Quando as habilidades de Milio tocam Campeões aliados, o próximo ataque e habilidade ativa desses aliados causa Dano Mágico adicional igual a 10% do Dano de Ataque deles, mais 15 de Dano Mágico (13 + 2 + 20%{PdH}) ao longo de 1,5s.
         O dano de Queimadura não acumula com acertos repetidos.
+      por_nivel:
+      - {trecho: "13 + 2", nv1: 15, nv15: 43, fonte: WR}
     habilidades:
       - nome: Ultramega Chute Flamejante
         tipos: [Mágico, Controle]
@@ -5048,6 +5236,8 @@ campeoes:
         Aplica Batida do Amor ao atacar Campeões inimigos ou monstros épicos:
         – Causa 9 de Dano Físico (15 + 50% de {DdA} adicional) × (60% + 0%{Crit}) com 3 acúmulos.
         – Aumenta o dano causado por Miss Fortune ao alvo em 6% ({nível}).
+      por_nivel:
+      - {trecho: "6% ({nível})", nv15: 10.9, fonte: WR}
     habilidades:
       - nome: Dois por Um
         tipos: [Físico]
@@ -5108,10 +5298,9 @@ campeoes:
     efeitos:
       Ascensão das Trevas:
         habilidade: P
-        nota: "valores do nível 1"
         linhas:
-        - {tipo: "% Penetração Mágica", valor: 3}
-        - {tipo: "% Velocidade de Movimento", valor: 3, condicional: true}
+        - {tipo: "% Penetração Mágica", valor: 3, valor_nv15: 12, valor_degraus: [1, 5, 9, 13]}
+        - {tipo: "% Velocidade de Movimento", valor: 3, valor_nv15: 9, valor_degraus: [1, 6, 11], condicional: true}
     passiva:
       nome: Ascensão das Trevas
       tipos: [Passivo, Fortalecimento]
@@ -5121,6 +5310,12 @@ campeoes:
         Esse campo de energia causa Dano Mágico equivalente a 5{PdH} ({nível}) mais 1% da Vida máxima do alvo ({nível}) por segundo e concede 3% de Velocidade de Movimento ({nível}) por 5s.
         Abater um inimigo e atingir Campeões inimigos ou monstros grandes com ataques/habilidades básicas redefinirá a duração do campo de energia negativa.
         Ascensão das Trevas causa até 24 de dano ({nível}) a monstros por segundo.
+      por_nivel:
+      - {trecho: "3% de Penetração Mágica ({nível})", nv15: 12, degraus: [1, 5, 9, 13], fonte: WR}
+      - {trecho: "5{PdH} ({nível})", nv15: 8.5, fonte: USU}
+      - {trecho: "1% da Vida máxima do alvo ({nível})", nv15: 5, fonte: USU}
+      - {trecho: "3% de Velocidade de Movimento ({nível})", nv15: 9, degraus: [1, 6, 11], fonte: WR}
+      - {trecho: "24 de dano ({nível})", nv15: 100, fonte: WR}
     habilidades:
       - nome: Obliterar
         tipos: [Mágico]
@@ -5128,6 +5323,12 @@ campeoes:
         texto: |-
           Golpeia o chão com Véu da Noite, causando 84 de Dano Mágico (80 + (4–70) ({nível}) + 70%{PdH} + 120% do {DdA} adicional).
           O dano aumentará em 45% para 122 de Dano Mágico (122 + 101,5%{PdH} + 174% do {DdA} adicional) se atingir apenas um inimigo.
+        por_nivel:
+        - {trecho: "(4–70) ({nível})", nv15: 70, fonte: TEXTO}
+        por_posto:
+        - {trecho: "122 + 101,5%{PdH}", valores: [121.8, 171, 223.2, 278.4], mais_nv15: [95.7, 99, 102.3, 105.6], fonte: "TEXTO (o dano comum vezes 1 + o multiplicador da tabela)"}
+        - {trecho: "101,5%{PdH}", valores: [101.5, 105, 108.5, 112], fonte: "TEXTO (o dano comum vezes 1 + o multiplicador da tabela)"}
+        - {trecho: "174% do {DdA}", valores: [174, 180, 186, 192], fonte: "TEXTO (o dano comum vezes 1 + o multiplicador da tabela)"}
         niveis:
           Tempo de Recarga: [7, 6, 5, 4]
           Multiplicador de DdA Adicional: [45%, 50%, 55%, 60%]
@@ -5298,6 +5499,10 @@ campeoes:
       nv15: {DdA: 132, PdH: 0, Vida: 2330, Mana: 1076, Armadura: 104, RM: 62, VdA: 1.01, AH: 0, RegVida: 26, RegMana: 24, VampFisico: 24}
       # runas da página padrão descontadas: Transcendência
     efeitos:
+      Devorador de Almas:
+        habilidade: P
+        linhas:
+        - {tipo: "% Roubo de Vida", valor: 6, valor_nv15: 24, valor_degraus: [1, 5, 9, 13]}
       Fúria das Areias:
         habilidade: R
         condicional: true
@@ -5310,6 +5515,8 @@ campeoes:
       tipos: [Passivo]
       texto: |-
         Recebe 6% de Vampirismo Físico ({nível}).
+      por_nivel:
+      - {trecho: "6% de Vampirismo Físico ({nível})", nv15: 24, degraus: [1, 5, 9, 13], fonte: WR}
     habilidades:
       - nome: Ataque Sifão
         tipos: [Físico]
@@ -5374,6 +5581,9 @@ campeoes:
       texto: |-
         Ataques causam 13 de Dano Físico adicional ({nível}) e Enraízam o alvo por 1s ({nível}).
         Esse efeito tem 6s de intervalo antes de poder atingir o mesmo alvo de novo.
+      por_nivel:
+      - {trecho: "13 de Dano Físico adicional ({nível})", nv15: 125, fonte: WR}
+      - {trecho: "1s ({nível})", nv15: 1.75, degraus: [1, 5, 9, 13], fonte: WR}
     habilidades:
       - nome: Lançar Âncora
         tipos: [Mobilidade, Controle]
@@ -5457,6 +5667,8 @@ campeoes:
         texto: |-
           Posiciona uma armadilha invisível por 120s. Quando um inimigo passa por cima da armadilha, ele é revelado e sofre 120 de Dano Mágico (10 + 4%{PdH}) por segundo durante 4s.
           4 armadilhas ({nível}) podem estar ativas ao mesmo tempo.
+        por_nivel:
+        - {trecho: "4 armadilhas ({nível})", nv15: 10, degraus: [1, 5, 9, 13], fonte: USU}
         niveis:
           Tempo de Recarga: [12, 11, 10, 9]
           Custo: [30, 35, 40, 45]
@@ -5532,7 +5744,7 @@ campeoes:
         habilidade: 1
         linhas:
         - {tipo: "% Penetração de Armadura", ratio: 0.28, ref: "% Taxa de Crítico"}
-        - {tipo: "% Velocidade de Ataque", valor: 10, condicional: true}
+        - {tipo: "% Velocidade de Ataque", valor: 10, valor_nv15: 60, condicional: true}
       Véu Jubiloso:
         habilidade: 2
         condicional: true
@@ -5555,6 +5767,8 @@ campeoes:
           Depois que Lâmina Sem Forma acerta um inimigo, Nilah recebe 10% de Velocidade de Ataque ({nível}) e 125 de Alcance de Ataque adicional. Os ataques dela também causam 100% de Dano Físico a inimigos numa área cônica por 4s (o dano diminui em 80% contra não Campeões).
           Quando Lâmina Sem Forma é conjurada durante Turbilhão, Nilah deixa para trás uma onda que avança na direção da Campeã ao terminar o ataque e causa o mesmo dano aos inimigos atingidos.
           Causa 25% de dano a monstros.
+        por_nivel:
+        - {trecho: "10% de Velocidade de Ataque ({nível})", nv15: 60, fonte: WR}
         niveis:
           Dano base: [10, 15, 20, 25]
           DdA: [90, 100, 110, 120]
@@ -5611,9 +5825,8 @@ campeoes:
         condicional: true
         padrao: true
         opcao: {nome: Inimigos atingidos, min: 0, max: 5, padrao: 1}
-        nota: "valor do nível 1"
         linhas:
-        - {tipo: Cura, valor: 0, valor_por_opcao: 16}
+        - {tipo: Cura, valor: 0, valor_por_opcao: 16, valor_por_opcao_nv15: 30}
         - {tipo: Cura, ratio: 0, ratio_por_opcao: 0.3, ref: Poder de Habilidade}
       Portador do Anoitecer:
         habilidade: 1
@@ -5635,6 +5848,8 @@ campeoes:
         Exceto contra o alvo principal, Lâminas Sombrias causa apenas 50% de dano contra tropas e a cura obtida delas é 50% menor.
         Lâminas Sombrias pode causar Acerto Crítico ao alvo principal.
         Ataques reduzem o Tempo de Recarga de Lâminas Sombrias em 1s, valor esse aumentado para 3s contra Campeões e monstros.
+      por_nivel:
+      - {trecho: "16 ({nível})", nv15: 30, fonte: WR}
     habilidades:
       - nome: Portador do Anoitecer
         tipos: [Físico]
@@ -5701,6 +5916,9 @@ campeoes:
         Amuleto: A cada 21s ({nível}), a próxima conjuração de habilidade dela deixará um Amuleto no campo de batalha por 4s.
         Ao ser tocado por um Campeão inimigo, o Amuleto ativa e dispara energia mágica no alvo, causando 20 de Dano Mágico (15 + 5 ({nível}) + 20%{PdH}).
         Atingir Campeões com habilidades básicas reduz o Tempo de Recarga desta habilidade em 20%.
+      por_nivel:
+      - {trecho: "21s ({nível})", nv15: 12, degraus: [1, 5, 9, 13], fonte: WR}
+      - {trecho: "15 + 5 ({nível})", nv1: 20, nv15: 90, fonte: WR}
     habilidades:
       - nome: Pico de Memória
         tipos: [Mágico]
@@ -5714,6 +5932,8 @@ campeoes:
           – O alcance do raio aumenta de acordo com a duração do carregamento.
           – O dano do raio aumenta com a duração do carregamento, até 140% de dano adicional (causa 77 de dano máximo).
           – Com a carga completa, Norra ativa todos os Amuletos próximos para disparar no primeiro Campeão atingido pelo raio.
+        por_nivel:
+        - {trecho: "1%–2,5% da Vida máxima do alvo como Dano Mágico adicional ({nível})", nv15: 2.5, fonte: TEXTO}
         niveis:
           Tempo de Recarga: [7.5, 6.5, 5.5, 4.5]
           Custo: [50, 55, 60, 65]
@@ -5849,10 +6069,9 @@ campeoes:
         habilidade: P
         condicional: true
         opcao: {nome: "% de Vida perdida", min: 0, max: 70, padrao: 35}
-        nota: "valor do nível 1"
         linhas:
-        - {tipo: "% Velocidade de Ataque", valor: 0, valor_por_opcao: 1}
-        - {tipo: "% Roubo de Vida", valor: 0, valor_por_opcao: 0.2}
+        - {tipo: "% Velocidade de Ataque", valor: 0, valor_por_opcao: 1, valor_por_opcao_nv15: 1.57}
+        - {tipo: "% Roubo de Vida", valor: 0, valor_por_opcao: 0.21, valor_por_opcao_nv15: 0.43}
       Golpes Nefastos:
         habilidade: 2
         condicional: true
@@ -5870,6 +6089,11 @@ campeoes:
       tipos: [Passivo, Fortalecimento]
       texto: |-
         Recebe 1% de Velocidade de Ataque ({nível}) e 0,2% de Vampirismo Físico ({nível}) a cada 1% da própria Vida perdida, sendo o valor máximo 70% de Velocidade de Ataque ({nível}) e 15% de Vampirismo Físico ({nível}) após perder 70% de Vida.
+      por_nivel:
+      - {trecho: "1% de Velocidade de Ataque ({nível})", nv15: 1.57, fonte: WR}
+      - {trecho: "0,2% de Vampirismo Físico ({nível})", nv15: 0.43, fonte: WR}
+      - {trecho: "70% de Velocidade de Ataque ({nível})", nv15: 110, fonte: WR}
+      - {trecho: "15% de Vampirismo Físico ({nível})", nv15: 30, fonte: WR}
     habilidades:
       - nome: Ressaca
         tipos: [Físico, Lentidão]
@@ -5898,6 +6122,8 @@ campeoes:
           Avança em direção a um inimigo e causa 81 de Dano Verdadeiro (45 + 55%{DdA}). Se o inimigo não morrer, Olaf sofrerá 28 de Dano Verdadeiro (18 + 15%{DdA}).
           Seus ataques reduzem o Tempo de Recarga de Balanço Temerário em 1s.
           Causa 95% de dano a monstros.
+        por_posto:
+        - {trecho: "18 + 15%{DdA}", valores: [18, 36, 54, 72], fonte: "USU (oito leituras, descontados os 15% do DdA)"}
         niveis:
           Tempo de Recarga: [10, 9, 8, 7]
           Dano base: [45, 95, 145, 195]
@@ -5943,6 +6169,9 @@ campeoes:
       texto: |-
         A Esfera de Orianna funciona como o ponto focal das habilidades da Campeã. A Esfera retornará automaticamente caso fique muito distante de Orianna.
         Seus ataques causam 13 de Dano Mágico adicional (13 + 15%{PdH}). Ataques subsequentes contra o mesmo alvo dentro de 4s causam 3 de Dano Mágico adicional (3 + 3%{PdH}). Acumula até 2 vezes.
+      por_nivel:
+      - {trecho: "13 + 15%{PdH}", nv15: 55, fonte: WR}
+      - {trecho: "3 + 3%{PdH}", nv15: 11.4, fonte: WR}
     habilidades:
       - nome: "Comando: Atacar"
         tipos: [Mágico]
@@ -6012,6 +6241,8 @@ campeoes:
         Ornn pode gastar ouro para forjar itens em qualquer lugar do mapa.
         Ornn recebe 7%{nível} de {Vida}, {Arm} e {RM} adicionais de todas as origens.
         Ao atingir o nível 7, criar itens com Forja Viva concede a um aliado próximo 5 acúmulos de Forja Viva, permitindo que ele compre itens de qualquer lugar do mapa. Esse efeito acumula até 15x e pode ser ativado a cada 3 níveis (nível 7/10/13).
+      por_nivel:
+      - {trecho: "7%{nível}", nv15: 22, degraus: [1, 7, 10, 13], fonte: USU}
     habilidades:
       - nome: Ruptura Vulcânica
         tipos: [Físico, Lentidão]
@@ -6028,6 +6259,9 @@ campeoes:
           Ornn cospe fogo e pisoteia à frente sem poder ser interrompido, causando 10% da Vida máxima como Dano Mágico ao longo de 0,75s. Inimigos atingidos pelo último sopro de fogo ficam Frágeis por 3s.
           Efeitos Imobilizadores têm a duração aumentada em 30% em alvos Frágeis e causam 7% da Vida máxima como Dano Mágico (7%–22%{nível}) adicional. Os Ataques de Ornn contra alvos Frágeis os Empurram, causando dano adicional.
           Causa um mínimo de 90 de Dano Mágico a tropas e um máximo de 155 de Dano Mágico a monstros da selva. Imobilizar causa um máximo de 250 de dano a monstros.
+        por_nivel:
+        - {trecho: "7% da Vida máxima como", nv15: 22, fonte: TEXTO}
+        - {trecho: "7%–22%{nível}", nv15: 22, fonte: TEXTO}
         niveis:
           Tempo de Recarga: [11.5, 11, 10.5, 10]
           Dano por % de Vida: [10%, 11%, 12%, 13%]
@@ -6088,6 +6322,8 @@ campeoes:
           Determinação Mortal: causa 30 de Dano Físico adicional (30 + 120% adicional{DdA}).
           O dano a tropas é 20% menor.
           Causa 110% de dano a monstros.
+        por_nivel:
+        - {trecho: "30 + 120% adicional{DdA}", nv15: 240, fonte: WR}
         niveis:
           Tempo de Recarga: [8.5, 8, 7.5, 7]
           Dano base: [80, 120, 160, 200]
@@ -6098,6 +6334,8 @@ campeoes:
         texto: |-
           Avança até um inimigo, atordoando-o por 1s e causando 70 de Dano Físico (70 + 100%{PdH}).
           Determinação Mortal: dá sequência com um ataque Fortalecido que atinge 3 vezes, causando 87 de Dano Físico (135%{DdA}) no total.
+        por_nivel:
+        - {trecho: "135%{DdA}", nv15: 165, fonte: WR}
         niveis:
           Tempo de Recarga: [12, 11, 10, 9]
           Dano base: [70, 120, 170, 220]
@@ -6145,9 +6383,9 @@ campeoes:
         habilidade: P
         condicional: true
         padrao: true
-        nota: "ao pegar o broquel; valor do nível 1"
+        nota: "ao pegar o broquel"
         linhas:
-        - {tipo: Escudo, ratio: 0.13, ref: Vida Máxima}
+        - {tipo: Escudo, ratio: 0.13, ratio_nv15: 0.18, ratio_degraus: [1, 6, 11], ref: Vida Máxima}
       Presença Inabalável:
         habilidade: 2
         nota: "condicional: dobra com menos de 40% de Vida"
@@ -6163,6 +6401,10 @@ campeoes:
         A cada 12s ({nível}), Poppy arremessa o broquel no próximo ataque, recebendo 350 de Alcance de Ataque e causando 20 de Dano Mágico adicional ({nível}).
         O broquel ricocheteia no alvo, caindo nas proximidades por 4s. Poppy pode pegá-lo para receber um Escudo que absorve 82 de dano (13% da própria Vida máxima{Vida}) ({nível}) por 3s.
         Se o broquel abater o alvo ou se o alvo morrer antes de ser atingido, ele retornará automaticamente para Poppy. Os inimigos não podem pisar no broquel para destruí-lo.
+      por_nivel:
+      - {trecho: "12s ({nível})", nv15: 6, degraus: [1, 6, 11], fonte: WR}
+      - {trecho: "20 de Dano Mágico adicional ({nível})", nv15: 180, fonte: WR}
+      - {trecho: "13% da própria Vida máxima{Vida}) ({nível})", nv15: 18, degraus: [1, 6, 11], fonte: WR}
     habilidades:
       - nome: Choque do Martelo
         tipos: [Físico, Lentidão]
@@ -6263,6 +6505,8 @@ campeoes:
           Avança para a frente, deixando um fantasma para trás. Após 1s, o fantasma retorna a Pyke, causando 120 de Dano Físico (120 + 100% adicionais{DdA}) e atordoando por 1,5s (1,5 + 1%{Let}).
           Causa 50% de dano a tropas.
           Causa 50% de dano a monstros.
+        por_posto:
+        - {trecho: "1,5 + 1%{Let}", fixo: true, fonte: WR}
         niveis:
           Tempo de Recarga: [11, 10.5, 10, 9.5]
           Dano base: [120, 175, 230, 285]
@@ -6295,9 +6539,8 @@ campeoes:
         habilidade: P
         condicional: true
         padrao: true
-        nota: "valor do nível 1"
         linhas:
-        - {tipo: Escudo, valor: 31}
+        - {tipo: Escudo, valor: 31, valor_nv15: 255}
         - {tipo: Escudo, ratio: 0.8, ref: Poder de Habilidade}
     passiva:
       nome: Plumas Mágicas
@@ -6306,6 +6549,9 @@ campeoes:
       texto: |-
         A cada 35s ({nível}), recebe um Escudo com 31 de Vida (31 + 80%{PdH}). Ataques e habilidades contra Campeões inimigos reduzem esse Tempo de Recarga em 1s.
         Salto do Amante – Xayah e Rakan podem se juntar ao retorno um do outro. Ambos voltarão à Plataforma de Invocação quando o primeiro retorno iniciado for concluído.
+      por_nivel:
+      - {trecho: "35s ({nível})", nv15: 14, fonte: WR}
+      - {trecho: "31 + 80%{PdH}", nv15: 255, fonte: WR}
     habilidades:
       - nome: Pena Reluzente
         tipos: [Mágico, Cura]
@@ -6313,6 +6559,8 @@ campeoes:
         texto: |-
           Arremessa uma pluma mágica que causa 90 de Dano Mágico (90 + 60%{PdH}) ao primeiro inimigo atingido.
           Se a pluma atingir um Campeão ou um monstro épico, Rakan restaurará 56 da própria Vida (50 + 6 + 70%{PdH}) e da Vida dos aliados próximos após 3s ou ao encostar em um aliado.
+        por_nivel:
+        - {trecho: "50 + 6", nv1: 56, nv15: 140, fonte: WR}
         niveis:
           Tempo de Recarga: [10, 9, 8, 7]
           Dano base: [90, 150, 210, 270]
@@ -6363,9 +6611,9 @@ campeoes:
       Tatu Blindado Giratório:
         habilidade: P
         condicional: true
-        nota: "fora de combate, valor do nível 1"
+        nota: "fora de combate"
         linhas:
-        - {tipo: Velocidade de Movimento, valor: 32}
+        - {tipo: Velocidade de Movimento, valor: 32, valor_nv15: 60}
       Bola Curva Defensiva:
         habilidade: 2
         condicional: true
@@ -6380,6 +6628,9 @@ campeoes:
       texto: |-
         Enquanto estiver fora de combate, receberá 32 ({nível}) de Velocidade de Movimento, aumentada para 61 ({nível}) durante Bola do Poder.
         Para sair de combate, é necessário ficar 5s sem sofrer dano e sem usar habilidades.
+      por_nivel:
+      - {trecho: "32 ({nível})", nv15: 60, fonte: WR}
+      - {trecho: "61 ({nível})", nv15: 75, fonte: WR}
     habilidades:
       - nome: Bola do Poder
         tipos: [Mágico, Controle]
@@ -6387,6 +6638,8 @@ campeoes:
         texto: |-
           Acelera até alcançar 120% de Velocidade de Movimento adicional ({nível}) ao longo de 6s. Ao colidir com um inimigo, causa 80 de Dano Mágico (80 + 100%{PdH}) em uma área, empurrando para trás os inimigos atingidos e causando 40% de Lentidão por 1s.
           Ativar esta habilidade cancela Bola Curva Defensiva, que entrará no Tempo de Recarga.
+        por_nivel:
+        - {trecho: "120% de Velocidade de Movimento adicional ({nível})", nv15: 190, fonte: WR}
         niveis:
           Tempo de Recarga: [12, 10, 8, 6]
           Dano base: [80, 110, 140, 170]
@@ -6399,6 +6652,9 @@ campeoes:
           Ativa: protege-se por até 6s, recebendo 51 de Armadura (30 + 30%{Arm}) e 27 de Resistência Mágica (10 + 35%{RM}). Enquanto Rammus estiver se protegendo, Casco Espetado causará 40% a mais de dano e também afetará os inimigos que o atacarem.
           Causa 175% de dano a monstros.
           Ativar esta habilidade cancela Bola do Poder, que entrará no Tempo de Recarga.
+        por_posto:
+        - {trecho: "30 + 30%{Arm}", fixo: true, fonte: WR}
+        - {trecho: "10 + 35%{RM}", fixo: true, fonte: WR}
         niveis:
           Dano base: [12, 14, 16, 18]
           Armadura: [30%, 40%, 50%, 60%]
@@ -6460,6 +6716,8 @@ campeoes:
         – Perde 20 de Fúria a cada segundo após 10s fora de combate.
         Regeneração Escavada:
         – Enquanto Escavada, Rek'Sai consome a Fúria ao longo de 3s para recuperar 10%–21% ({nível}) da Vida máxima, que aumenta conforme a Fúria (0%–100%). A regeneração para quando a Fúria acaba ou quando a Campeã fica com a Vida cheia.
+      por_nivel:
+      - {trecho: "10%–21% ({nível})", nv15: 21, fonte: "NOTA 7.3h"}
     habilidades:
       - nome: Ira da Rainha
         tipos: [Físico, Fortalecimento]
@@ -6577,6 +6835,8 @@ campeoes:
         Os ataques dela também causam 5 de Dano Mágico (5%{Arm} + 5%{RM}) ao contato.
         Rell rouba pelo menos 1,5–3 de Armadura e Resistência Mágica ({nível}).
         Não rouba de tropas nem monstros épicos.
+      por_nivel:
+      - {trecho: "1,5–3 de Armadura e Resistência Mágica ({nível})", nv15: 3, fonte: TEXTO}
     habilidades:
       - nome: Golpe Estilhaçador
         tipos: [Mágico, Controle]
@@ -6607,6 +6867,9 @@ campeoes:
           O efeito aumenta para 25% por 3s ao deslocar-se na direção de Campeões aliados próximos ou Campeões inimigos.
           O próximo ataque ou a próxima conjuração de Golpe Estilhaçador da Rell explodirá em uma área, causando 5,5% (5,5% + 0,03%{PdH}) da Vida máxima do alvo como Dano Mágico.
           Causa até 150 de dano (150–300) ({nível}) contra monstros e estruturas.
+        por_nivel:
+        - {trecho: "150 de dano", nv15: 300, fonte: TEXTO}
+        - {trecho: "150–300) ({nível})", nv15: 300, fonte: TEXTO}
         niveis:
           Dano base: [5.5%, 6%, 6.5%, 7%]
       - nome: Tempestade Magnética
@@ -6655,6 +6918,10 @@ campeoes:
           – Restaura 12 de Vida (12 + 15% do {DdA} adicional) por inimigo atingido.
           – Se o inimigo atingido for um Campeão, ele restaurará 48 de Vida (48 + 60% do {DdA} adicional).
           – Cada conjuração restaura um máximo de 200 de Vida (200 + 100% do {DdA} adicional).
+        por_posto:
+        - {trecho: "12 + 15% do {DdA}", valores: [12, 18, 24, 30], fonte: "TEXTO (o triplo da cura comum)"}
+        - {trecho: "48 + 60% do {DdA}", valores: [48, 72, 96, 120], fonte: WR}
+        - {trecho: "200 + 100% do {DdA}", valores: [200, 350, 500, 650], fonte: USU}
         niveis:
           Dano base: [80, 130, 180, 230]
           Dano Fortalecido: [120, 195, 270, 345]
@@ -6723,6 +6990,8 @@ campeoes:
         – Alcançar 4 de Ferocidade fortalece sua próxima habilidade básica. Conjurar a habilidade fortalecida não redefine o Tempo de Recarga da habilidade básica.
         – Recebe 30% de Velocidade de Movimento (aumenta nos níveis 1/6/11) por 1,5s ao conjurar uma habilidade fortalecida.
         – Perde toda a Ferocidade 8s após sair de combate.
+      por_nivel:
+      - {trecho: "30% de Velocidade de Movimento", nv15: 50, degraus: [1, 6, 11], fonte: "USU; degraus: TEXTO"}
     habilidades:
       - nome: Selvageria
         tipos: [Físico, Fortalecimento]
@@ -6732,6 +7001,9 @@ campeoes:
           A Taxa de Crítico{Crit} de Rengar também aumenta o dano do primeiro ataque de 0% a 80%, alcançando o máximo de dano adicional com 100% de Taxa de Crítico.
           Ferocidade: recebe 45% de Velocidade de Ataque por 3s. O primeiro ataque causa mais 65 de Dano Físico (40 + 40%{DdA}).
           Causa 60% de dano a torres.
+        por_nivel:
+        - {trecho: "40 + 40%{DdA}", nv15: 250, fonte: WR}
+        - {trecho: "45% de Velocidade de Ataque por 3s", nv15: 115, fonte: USU}
         niveis:
           Tempo de Recarga: [5.5, 5, 4.5, 4]
           Dano base: [40, 80, 120, 160]
@@ -6743,6 +7015,8 @@ campeoes:
           Ruge, causando 60 de Dano Mágico (60 + 80%{PdH}) e curando a si mesmo num valor igual a 60% do dano sofrido nos últimos 2s.
           Ferocidade: causa 80 de Dano Mágico (80 + 80%{PdH}). Também restaura Vida num valor igual a 60% do dano sofrido nos últimos 2s e remove todos os efeitos de Controle de Grupo de si.
           O dano de um monstro restaura Vida num valor igual 100% do dano sofrido.
+        por_nivel:
+        - {trecho: "80 + 80%{PdH}", nv15: 220, fonte: WR}
         niveis:
           Tempo de Recarga: [16, 14, 12, 10]
           Dano base: [60, 100, 140, 180]
@@ -6753,6 +7027,8 @@ campeoes:
           Lança uma boleadeira, causando 70 de Dano Físico (70 + 70%{DdA} adicional) e 30% de Lentidão por 1,75s ao alvo atingido. A boleadeira também revela a área ao redor por 2s.
           Ferocidade: causa 65 de Dano Físico (65 + 70%{DdA} adicional) e enraíza o alvo por 1,75s. Também revela o alvo e a área ao redor por 2s.
           É possível conjurar Boleadeiras enquanto Rengar está saltando.
+        por_nivel:
+        - {trecho: "65 + 70%{DdA} adicional", nv15: 310, fonte: WR}
         niveis:
           Dano base: [70, 130, 190, 250]
           Redução de Velocidade: [30%, 50%, 70%, 90%]
@@ -6793,6 +7069,8 @@ campeoes:
         Seus ataques consomem as cargas para causar 15 de Dano Físico adicional (22%{DdA}).
         O dano adicional causado a estruturas é reduzido para 50%.
         O dano adicional causado a monstros é reduzido para 65%.
+      por_nivel:
+      - {trecho: "22%{DdA}", nv15: 50, fonte: WR}
     habilidades:
       - nome: Asas Quebradas
         tipos: [Físico, Mobilidade]
@@ -6828,6 +7106,8 @@ campeoes:
         texto: |-
           Aumenta a espada de Riven por 12s, recebendo 25% de Dano de Ataque, aumentando o alcance dos ataques e das habilidades ofensivas da Campeã e concedendo uma única conjuração de Golpe de Vento. Cada eliminação de um alvo redefine o número de conjurações de Golpe de Vento e aumenta a duração desta habilidade em 3s, até um máximo de 12s.
           Golpe de Vento: lança uma onda de choque que causa de 100 (100 + 60%{DdA} adicional) a 300 de Dano Físico (300 + 180%{DdA} adicional) com base na Vida perdida dos inimigos.
+        por_posto:
+        - {trecho: "300 + 180%{DdA}", valores: [300, 450, 600], fonte: WR}
         niveis:
           Tempo de Recarga: [75, 60, 45]
           Dano base: [100, 150, 200]
@@ -6861,6 +7141,10 @@ campeoes:
         Quando está acima de 50 de Aquecimento, Rumble entra na Zona de Perigo, fazendo com que suas habilidades básicas ganhem efeitos adicionais. Quando chega a 150 de Aquecimento, ele fica Superaquecido por 4s.
         Superaquecido: Rumble se Silencia, mas recebe 55% de Velocidade de Ataque adicional ({nível}) e fortalece os próximos ataques, causando Dano Mágico adicional igual a 5 (2,5 + 2,5 ({nível}) + 25%{PdH}) mais 5% da Vida máxima do alvo.
         O percentual limita-se a 65–150 ({nível}) de dano contra monstros.
+      por_nivel:
+      - {trecho: "55% de Velocidade de Ataque adicional ({nível})", nv15: 125, fonte: WR}
+      - {trecho: "2,5 + 2,5 ({nível})", nv1: 5, nv15: 40, fonte: TEXTO}
+      - {trecho: "65–150 ({nível})", nv15: 150, fonte: TEXTO}
     habilidades:
       - nome: Cospe-Fogo
         tipos: [Mágico]
@@ -6869,6 +7153,8 @@ campeoes:
           Ativa o lança-chamas, causando 100 (100 + 125%{PdH}) mais 7% da Vida máxima do alvo como Dano Mágico ao longo de 3s. O lança-chamas causa 105% desse dano contra tropas.
           Zona de Perigo: causa 150 (150 + 188%{PdH}) mais 11% da Vida máxima do alvo como Dano Mágico.
           O dano percentual limita-se a 65–150 de dano ({nível}) contra monstros.
+        por_nivel:
+        - {trecho: "65–150 de dano ({nível})", nv15: 150, fonte: TEXTO}
         niveis:
           Tempo de Recarga: [8, 7, 6, 5]
           Dano base: [100, 140, 180, 220]
@@ -7007,6 +7293,11 @@ campeoes:
         Samira monta um combo conforme causa dano a Campeões inimigos com ataques ou habilidades de forma alternada. Cada ataque/habilidade aumenta o grau de pontuação de Estilo, que vai de "E" a "S" (6 no total). Samira recebe 3% de Velocidade de Movimento a cada grau.
         Os ataques e habilidades corpo a corpo de Samira causam 10 de Dano Mágico (6 + 5,8%{DdA}), aumentando em até 19 de Dano Mágico (12 + 11,6%{DdA}) com base na Vida perdida do alvo.
         Quando ataca inimigos afetados por efeitos Imobilizadores, Samira avança até entrar no Alcance de Ataque dela. Se o inimigo estiver sob efeito de Arremesso ao ar, ela o mantém Arremessado ao ar por pelo menos 0,5s.
+      por_nivel:
+      - {trecho: "6 + 5,8%{DdA}", nv15: 20, fonte: WR}
+      - {trecho: "12 + 11,6%{DdA}", nv15: 40, fonte: WR}
+      - {trecho: "5,8%{DdA}", nv15: 17, fonte: USU}
+      - {trecho: "11,6%{DdA}", nv15: 34, fonte: USU}
     habilidades:
       - nome: Talento Natural
         tipos: [Físico]
@@ -7090,6 +7381,10 @@ campeoes:
         – Ataques concedem brevemente a Senna 10% da Velocidade de Movimento do alvo.
         – Acertos Críticos de Ataques causam apenas 80% de Dano Crítico.
         Senna não recebe Dano de Ataque ao subir de nível.
+      por_nivel:
+      - {trecho: "1% da Vida atual do alvo ({nível})", nv15: 10, fonte: USU}
+      - {trecho: "10% da Velocidade de Movimento", nv15: 20, degraus: [1, 5, 9], fonte: WR}
+      - {trecho: "6s", nv15: 4, degraus: [1, 6, 11], fonte: WR}
     habilidades:
       - nome: Escuridão Perfurante
         tipos: [Físico, Cura]
@@ -7151,6 +7446,8 @@ campeoes:
       texto: |-
         Eco: toda terceira habilidade básica conjurada cria um eco, que resulta numa nova conjuração.
         Harmonia: conjurar alguma habilidade concede uma Nota aos aliados próximos por 5s. Para cada Nota, o próximo ataque de Seraphine ganhará 30 de Alcance e causará mais 4 de Dano Mágico (4 + 4%{PdH}).
+      por_nivel:
+      - {trecho: "4 + 4%{PdH}", nv15: 25, fonte: WR}
     habilidades:
       - nome: Nota Aguda
         tipos: [Mágico]
@@ -7213,6 +7510,9 @@ campeoes:
         Os ataques de Sett alternam entre socos de direita e de esquerda. Os socos de direita seguem os de esquerda rapidamente e causam 9 de Dano Físico adicional (9 + 50% adicionais{DdA}).
         Sett ganha 0,25 de Regeneração de Vida ({nível}) adicional a cada 5% de Vida perdida.
         Sett volta ao soco de esquerda caso não acerte um soco de direita dentro de 2s após acertar um de esquerda. A Velocidade de Ataque do soco de direita é 8 vezes superior à do soco de esquerda.
+      por_nivel:
+      - {trecho: "9 + 50% adicionais{DdA}", nv15: 135, fonte: WR}
+      - {trecho: "0,25 de Regeneração de Vida ({nível})", nv15: [0.25, 0.5, 1, 2], degraus: [1, 5, 9, 13], fonte: WR}
     habilidades:
       - nome: Pancadaria
         tipos: [Físico]
@@ -7271,7 +7571,7 @@ campeoes:
         condicional: true
         padrao: true
         linhas:
-        - {tipo: Escudo, valor: 51}
+        - {tipo: Escudo, valor: 51, valor_nv15: 100}
         - {tipo: Escudo, ratio: 0.14, ref: Vida Máxima, escopo: bonus}
       Ataque Crepúsculo:
         habilidade: 1
@@ -7285,6 +7585,10 @@ campeoes:
       texto: |-
         Recebe um Escudo que absorve 51 (51 + 14%{Vida} adicional) de dano por 2,5s após concluir uma habilidade. Se a habilidade afetar ao menos um Campeão, o Tempo de Recarga de Barreira de Ki diminuirá em 4s ({nível}).
         Ganha 10 ({nível}) de Energia quando as habilidades de Shen causam dano a um inimigo.
+      por_nivel:
+      - {trecho: "51 + 14%{Vida} adicional", nv15: 100, fonte: WR}
+      - {trecho: "4s ({nível})", nv15: 7.5, fonte: WR}
+      - {trecho: "10 ({nível})", nv15: 15, degraus: [1, 5, 9], fonte: WR}
     habilidades:
       - nome: Ataque Crepúsculo
         tipos: [Mágico]
@@ -7295,6 +7599,8 @@ campeoes:
           Causa 150% de dano a monstros.
           Causa 225 de dano máximo a monstros.
           Causa 150% de dano a tropas.
+        por_nivel:
+        - {trecho: "12 mais", nv15: 40, fonte: WR}
         niveis:
           Tempo de Recarga: [8, 7, 6, 5]
           Custo: [75, 70, 65, 60]
@@ -7384,6 +7690,10 @@ campeoes:
           Lança uma bola de fogo que causa 91 de Dano Mágico (60 + 50%{DdA} + 80%{PdH}) e incinera inimigos atingidos por 5s. Os ataques de Shyvana contra inimigos incinerados causam Dano Mágico adicional equivalente a 3% da Vida máxima dos alvos.
           Forma de Dragão: a bola de fogo explode ao entrar em contato com o alvo, causando 172 de Dano Mágico (110 + 100%{DdA} + 100%{PdH}) em uma área e resultando num incêndio que dura 4s. O incêndio causa 38 de Dano Mágico (28 + 15%{DdA} + 20%{PdH}) e incinera os inimigos dentro dele.
           Obter 300 acúmulos de Linhagem Dracônica concede Sopro Infernal, que converte o dano causado a inimigos incinerados em Dano Verdadeiro enquanto Shyvana estiver na Forma de Dragão.
+        por_nivel:
+        - {trecho: "28 + 15%{DdA}", nv15: 70, fonte: WR}
+        por_posto:
+        - {trecho: "110 + 100%{DdA}", valores: [110, 160, 210, 260], mais_nv15: 70, fonte: WR}
         niveis:
           Tempo de Recarga: [10, 9, 8, 7]
           Dano base: [60, 110, 160, 210]
@@ -7580,6 +7890,8 @@ campeoes:
       tipos: [Passivo, Fortalecimento]
       texto: |-
         Ataques e Habilidades concedem a Sivir, por 1,5s, 56 de Velocidade de Movimento ({nível}) que decai com o tempo quando causam dano a Campeões inimigos.
+      por_nivel:
+      - {trecho: "56 de Velocidade de Movimento ({nível})", nv15: 70, fonte: USU}
     habilidades:
       - nome: Lâmina Bumerangue
         tipos: [Físico, Dano em área de ação]
@@ -7656,6 +7968,9 @@ campeoes:
         Os ataques de Skarner, Terra Arrasada, Sublevação e Empalar aplicam Tremor aos alvos por 4s (máx. de 3 acúmulos).
         Com 3 acúmulos de Tremor, os inimigos sofrem 5%–10% ({nível}) de Dano Mágico com base na Vida máxima ao longo da duração.
         Causa até 100–450 de dano ({nível}) a monstros.
+      por_nivel:
+      - {trecho: "5%–10% ({nível})", nv15: 10, fonte: TEXTO}
+      - {trecho: "100–450 de dano ({nível})", nv15: 450, fonte: TEXTO}
     habilidades:
       - nome: Terra Arrasada
         tipos: [Lentidão, Físico]
@@ -7811,6 +8126,9 @@ campeoes:
         Power Chord: conjurar uma habilidade básica concede à Sona um efeito de aura fortalecedora não acumulável por 3s.
         Reduz o Tempo de Recarga de habilidades básicas em 2% ({nível}).
         Conjurar uma habilidade básica deixa as outras habilidades básicas com 0,54s de Tempo de Recarga.
+      por_nivel:
+      - {trecho: "2% ({nível})", nv15: 20, fonte: WR}
+      - {trecho: "20 + 15%{PdH}", nv15: 160, fonte: WR}
     habilidades:
       - nome: Hino do Valor
         tipos: [Mágico, Fortalecimento]
@@ -7941,6 +8259,8 @@ campeoes:
       texto: |-
         Coleta Fragmentos de Alma quando Visão do Império atinge Campeões inimigos, quando Nuncamova os puxa para perto ou quando Campeões inimigos próximos são abatidos.
         Fragmento de Alma: cada acúmulo restaura 4,5% de Vida (4,5% ({nível}) + 0,2%{PdH}) e concede 16 de Vida máxima.
+      por_nivel:
+      - {trecho: "4,5%", nv15: 6, degraus: [1, 5, 9, 13], fonte: "NOTA 7.3a"}
     habilidades:
       - nome: Mão da Morte
         tipos: [Mágico]
@@ -7980,6 +8300,8 @@ campeoes:
           Reconjuração: causa 150 de Dano Mágico (150 + 45%{PdH}) e 60% de Lentidão que decai ao longo de 2s.
           Não Campeões restauram 10% de Vida.
           Durante a transformação, a Energia Demoníaca decai ao longo do tempo, mas pode ser recarregada ao causar dano a Campeões inimigos ou abatê-los. Eliminar Campeões restaura completamente a Energia Demoníaca.
+        por_posto:
+        - {trecho: "150 + 45%{PdH}", valores: [150, 225, 300], fonte: WR}
         niveis:
           Tempo de Recarga: [75, 65, 55]
           Dano base: [15, 25, 35]
@@ -8038,6 +8360,8 @@ campeoes:
           Salta sobre um inimigo com força mágica, causando 75 de Dano Mágico (75 + 60%{PdH}).
           Se o alvo for um Campeão, Sylas restaurará 30 de Vida (30 + 30%{PdH} + 6,5% de {Vida} adicional).
           Para cada 1% da própria {Vida} máxima perdida, a Cura aumenta em 1,67%, até um máximo de 60 de Vida (60 + 60%{PdH} + 13% de {Vida} adicional).
+        por_posto:
+        - {trecho: "60 + 60%{PdH}", valores: [60, 120, 180, 240], fonte: "TEXTO (o dobro da cura mínima)"}
         niveis:
           Tempo de Recarga: [12, 10, 8, 6]
           Custo: [50, 60, 70, 80]
@@ -8097,6 +8421,8 @@ campeoes:
         Transcender: fortalece uma habilidade básica depois de coletar 50, 75 e 100 Farpas de Ira.
         Fortalece Poder Irrestrito depois de coletar 125 Farpa(s) de Ira.
         Transcendência: recebe 12% de Poder de Habilidade depois de coletar 150 Farpa(s) de Ira.
+      por_nivel:
+      - {trecho: "13 de Mana ({nível})", nv15: 55, fonte: WR}
     habilidades:
       - nome: Esfera Negra
         tipos: [Mágico]
@@ -8160,6 +8486,8 @@ campeoes:
       tipos: [Passivo, Fortalecimento]
       texto: |-
         Receberá 5% de Velocidade de Movimento ({nível}) enquanto estiver fora de combate e perto de uma parede.
+      por_nivel:
+      - {trecho: "5% de Velocidade de Movimento ({nível})", nv15: [5, 10, 20, 35], degraus: [1, 5, 9, 13], fonte: USU}
     habilidades:
       - nome: Voleio Entrelaçado
         tipos: [Mágico, Lentidão]
@@ -8238,6 +8566,8 @@ campeoes:
         Quando Talon ataca um alvo com 3 acúmulo(s) de Ferimento, todos os acúmulos de Ferimento são consumidos e deixam o alvo Sangrando, o que causa 100 de Dano Físico (100{nível} + 210%{DdA} adicional) ao longo de 2s. Monstros sofrem 90% desse dano.
         O alvo não pode receber acúmulos de Ferimento durante esse período.
         Se um Campeão inimigo for abatido durante o Sangramento, Talon receberá Velocidade de Movimento adicional que decairá ao longo de 2s.
+      por_nivel:
+      - {trecho: "100{nível}", nv15: 300, fonte: WR}
     habilidades:
       - nome: Diplomacia Noxiana
         tipos: [Físico, Cura]
@@ -8248,6 +8578,8 @@ campeoes:
           Se a habilidade abater o alvo, Talon restaurará 35 de Vida ({nível}) e o Tempo de Recarga da habilidade diminuirá em 65%.
           Quanto maior a Penetração de Armadura, mais rápidos o avanço e o tempo de conjuração desta habilidade.
           O dano de conjurações de curto alcance escala com Dano de Acerto Crítico.
+        por_nivel:
+        - {trecho: "35 de Vida ({nível})", nv15: 70, fonte: WR}
         niveis:
           Tempo de Recarga: [7, 6.5, 6, 5.5]
           Dano base: [75, 100, 125, 150]
@@ -8310,6 +8642,9 @@ campeoes:
       tipos: [Passivo, Mágico]
       texto: |-
         Seus Ataques causam 8 de Dano Mágico adicional (8 + 20%{PdH}) ao impacto mais 8 de Dano Mágico (8 + 9%{PdH}) a cada segundo por 4s.
+      por_nivel:
+      - {trecho: "8 + 20%{PdH}", nv15: 36, fonte: WR}
+      - {trecho: "8 + 9%{PdH}", nv15: 50, fonte: USU}
     habilidades:
       - nome: Dardo Ofuscante
         tipos: [Mágico, Efeito negativo]
@@ -8501,10 +8836,19 @@ campeoes:
     status:
       recurso: Fúria
       VdM: 355
-      nv1: {DdA: 64, PdH: 0, Vida: 690, Armadura: 46, RM: 38, VdA: 0.80, AH: 0, RegVida: 8, Crit: 26}
-      nv15: {DdA: 134, PdH: 0, Vida: 2482, Armadura: 109, RM: 66, VdA: 1.05, AH: 0, RegVida: 19, Crit: 38}
+      nv1: {DdA: 64, PdH: 0, Vida: 690, Armadura: 46, RM: 38, VdA: 0.80, AH: 0, RegVida: 8}
+      nv15: {DdA: 134, PdH: 0, Vida: 2482, Armadura: 109, RM: 66, VdA: 1.05, AH: 0, RegVida: 19}
+      # Taxa de Crítico: 0% sem Fúria e 50% com 100, nos níveis 1 e 15 (painel, USU 19/12/2026). É o efeito Fúria da Batalha.
       # runas da página padrão descontadas: Lenda: Espontaneidade
     efeitos:
+      Fúria da Batalha:
+        habilidade: P
+        nota: "80 de Fúria é EST: ela começa em 0, sobe 5 por ataque (10 por crítico) e o Sanguinário a gasta toda"
+        condicional: true
+        padrao: true
+        opcao: {nome: Fúria, min: 0, max: 100, padrao: 80}
+        linhas:
+        - {tipo: "% Taxa de Crítico", valor: 0, valor_por_opcao: 0.5}
       Sanguinário:
         habilidade: 1
         condicional: true
@@ -8515,7 +8859,7 @@ campeoes:
       nome: Fúria da Batalha
       tipos: [Passivo, Fortalecimento]
       texto: |-
-        Cada ponto de Fúria concede 0,32% de Taxa de Crítico ({nível}).
+        Cada ponto de Fúria concede 0,5% de Taxa de Crítico.
         Recebe 5 de Fúria por um Ataque, 10 de Fúria por um Acerto Crítico e 15 de Fúria por abater uma unidade.
         Após 8s fora de combate, Tryndamere perde 5 de Fúria a cada segundo.
         Cada 1% de Taxa de Crítico acima de 100% é convertida em 1 de Dano de Ataque.
@@ -8663,6 +9007,8 @@ campeoes:
       texto: |-
         Ataques aplicam um acúmulo de Veneno Mortal ao alvo, causando 1 de Dano Verdadeiro (1{nível} + 3%{PdH}) ao longo de 5s e acumulando até 5x.
         Veneno Mortal causa 130% do dano a monstros.
+      por_nivel:
+      - {trecho: "1{nível}", nv15: 5, degraus: [1, 4, 7, 10, 13], fonte: WR}
     habilidades:
       - nome: Emboscada
         tipos: [Fortalecimento]
@@ -8729,6 +9075,11 @@ campeoes:
       tipos: []
       texto: |-
         Os ataques de Urgot e Expurgar disparam explosões periodicamente dos canhões das pernas do Campeão, causando 38 (60%{DdA}) mais 3% ({nível}) da Vida máxima do alvo como Dano Físico (15s ({nível}) de Tempo de Recarga por perna). Causa 100 ({nível}) de dano máximo a monstros.
+      por_nivel:
+      - {trecho: "60%{DdA}", nv15: 105, degraus: [1, 5, 9, 13], fonte: WR}
+      - {trecho: "3% ({nível})", nv15: 6, degraus: [1, 5, 9, 13], fonte: WR}
+      - {trecho: "15s ({nível})", nv15: [15, 8, 4, 2], degraus: [1, 5, 9, 13], fonte: WR}
+      - {trecho: "100 ({nível})", nv15: 380, fonte: WR}
     habilidades:
       - nome: Carga Corrosiva
         tipos: [Físico, Lentidão]
@@ -8747,6 +9098,8 @@ campeoes:
           Reconjuração: encerra Expurgar.
           Causa um mínimo de 50 de dano a tropas e monstros, priorizando o último Campeão atingido pelas habilidades de Urgot.
           No nível máximo, Expurgar recebe duração infinita.
+        por_posto:
+        - {trecho: "10 + 20%{DdA}", fixo: true, fonte: WR}
         niveis:
           Tempo de Recarga: [12, 8, 4, 0.5]
           Custo: [30, 20, 10, 0]
@@ -8819,6 +9172,8 @@ campeoes:
           Detonar Arruinar em Campeões inimigos ou monstros épicos reduz o Tempo de Recarga das habilidades básicas em 13% por acúmulo.
           Ativo: a próxima Flecha Perfurante de Varus causará 6%–9% ({nível}) da Vida perdida do alvo como Dano Mágico adicional, valor esse que aumentará de 0% a 50% com base no tempo de carregamento.
           Detonar Arruinar em monstros causa até 120 de dano por acúmulo.
+        por_nivel:
+        - {trecho: "6%–9% ({nível})", nv15: 9, fonte: TEXTO}
         niveis:
           Dano base: [15, 25, 35, 45]
           "% de dano": [3%, 3.5%, 4%, 4.5%]
@@ -8863,6 +9218,8 @@ campeoes:
       texto: |-
         Ganhe 10 de Velocidade de Movimento ({nível}) ao se mover na direção de Campeões inimigos.
         Hora Final: ganhe 70 de Velocidade de Movimento em vez disso.
+      por_nivel:
+      - {trecho: "10 de Velocidade de Movimento ({nível})", nv15: 20, degraus: [1, 5, 9], fonte: USU}
     habilidades:
       - nome: Rolamento
         tipos: [Físico, Mobilidade]
@@ -8994,6 +9351,8 @@ campeoes:
       texto: |-
         Atingir um inimigo com uma habilidade aplica um acúmulo de Desconstrução por 7s. Inimigos com 3 acúmulos de Desconstrução sofrem 28 de Dano Verdadeiro (20 + 8 ({nível}) + 45%{PdH}).
         Ataques redefinem a duração de Desconstrução.
+      por_nivel:
+      - {trecho: "20 + 8 ({nível})", nv1: 28, nv15: 140, fonte: USU}
     habilidades:
       - nome: Fissão Plasmática
         tipos: [Mágico, Lentidão]
@@ -9061,6 +9420,11 @@ campeoes:
         A cada 22 ({nível})s, Vex é afetada por Destruição, fazendo com que sua próxima Habilidade básica interrompa avanços e cause Temor aos inimigos por 0,75s.
         Sempre que um inimigo próximo usa um avanço ou teleporte, Vex o marca com Escuridão por 6s. O próximo ataque de Vex contra um inimigo marcado por Escuridão causa 26 de Dano Mágico (26{nível} + 25%{PdH}) adicional e reduz o Tempo de Recarga desta Habilidade em 25%.
         Alvos que não sejam Campeões sofrem 40% ({nível}) de dano e restituem 10% do Tempo de Recarga desta Habilidade.
+      por_nivel:
+      - {trecho: "22 ({nível})", nv15: 13, degraus: [1, 5, 9, 13], fonte: WR}
+      - {trecho: "0,75s", nv15: 1.5, degraus: [1, 5, 9, 13], fonte: WR}
+      - {trecho: "26{nível}", nv15: 166, fonte: WR}
+      - {trecho: "40% ({nível})", nv15: 70, degraus: [1, 5, 9, 13], fonte: WR}
     habilidades:
       - nome: Rajada Mistral
         tipos: [Mágico]
@@ -9125,15 +9489,17 @@ campeoes:
       Pancada Certeira:
         habilidade: P
         condicional: true
-        nota: "valor do nível 1"
         linhas:
-        - {tipo: "% Velocidade de Ataque", valor: 27}
+        - {tipo: "% Velocidade de Ataque", valor: 27, valor_nv15: 55}
     passiva:
       nome: Pancada Certeira
       tipos: [Passivo, Fortalecimento]
       texto: |-
         Todo terceiro ataque contra o mesmo inimigo causa 4,8% (4,8% + 0,03% adicional{DdA}) da Vida máxima do alvo como Dano Físico adicional, reduz a Armadura do alvo em 20% e concede a Vi 27% de Velocidade de Ataque ({nível}) por 4s.
         Causa no máximo 300 de dano contra monstros.
+      por_nivel:
+      - {trecho: "4,8%", nv15: 9, fonte: WR}
+      - {trecho: "27% de Velocidade de Ataque ({nível})", nv15: 55, fonte: WR}
     habilidades:
       - nome: Quebra-Cofres
         tipos: [Mobilidade, Controle]
@@ -9367,6 +9733,9 @@ campeoes:
           Suga a Vida dos inimigos, causando 70 de Dano Mágico (70 + 60%{PdH}) e restaurando 15 de Vida (15 + 35%{PdH}). Quando o Tempo de Recarga desta Habilidade termina, gera um acúmulo de Sede de Sangue.
           Com 2 acúmulos, recebe 10% de Velocidade de Movimento adicional (muda nos níveis 1/5/9/13) por 0,5s e ativa Ímpeto Vermelho por 2,5s, gastando gradualmente todos os acúmulos de Sede de Sangue ao longo desse tempo.
           Ímpeto Vermelho: durante esse estado, fortalece a próxima conjuração de Transfusão para causar 85% de dano adicional e se curar em 30 ({nível}) mais 170% da Vida perdida (5 + 0,03%{PdH}). Ao conjurar, consome todos os acúmulos de Sede de Sangue e encerra Ímpeto Vermelho. A versão fortalecida desta habilidade cura em 35% contra tropas.
+        por_nivel:
+        - {trecho: "30 ({nível})", nv15: 170, fonte: WR}
+        - {trecho: "10% de Velocidade de Movimento adicional", nv15: 40, degraus: [1, 5, 9, 13], fonte: WR}
         niveis:
           Tempo de Recarga: [9, 7.5, 6, 4.5]
           Dano base: [70, 100, 130, 160]
@@ -9430,6 +9799,8 @@ campeoes:
       texto: |-
         Volibear recebe 5% (5% + 4%{PdH}) de Velocidade de Ataque por 6s sempre que causa dano com uma Habilidade ou um Ataque, podendo acumular até 5x.
         Com 5 acúmulos, as garras de Volibear são envoltas por relâmpagos, fazendo com que seus Ataques causem 12 (12–12{nível} + 40%{PdH}) de Dano Mágico adicional ao alvo e aos 4 inimigos mais próximos.
+      por_nivel:
+      - {trecho: "12–12{nível}", nv15: 68, fonte: USU}
     habilidades:
       - nome: Esmagamento Trovejante
         tipos: [Físico, Fortalecimento]
@@ -9497,7 +9868,7 @@ campeoes:
         padrao: true
         opcao: {nome: Ataques abaixo de 50% de Vida, min: 0, max: 20, padrao: 4}
         linhas:
-        - {tipo: Cura, valor: 0, valor_por_opcao: 12}
+        - {tipo: Cura, valor: 0, valor_por_opcao: 12, valor_por_opcao_nv15: 46}
         - {tipo: Cura, ratio: 0, ratio_por_opcao: 0.15, ref: Dano de Ataque, escopo: bonus}
         - {tipo: Cura, ratio: 0, ratio_por_opcao: 0.1, ref: Poder de Habilidade}
       Caçada Sangrenta:
@@ -9518,6 +9889,8 @@ campeoes:
       texto: |-
         Ataques causam 12 de Dano Mágico (12 + 15% adicionais{DdA} + 10%{PdH}) adicional ao contato.
         Enquanto estiver com menos de 50% de Vida{Vida}, cura-se em 100% do dano causado.
+      por_nivel:
+      - {trecho: "12 + 15% adicionais{DdA}", nv15: 46, fonte: WR}
     habilidades:
       - nome: Presas da Fera
         tipos: [Mágico, Cura]
@@ -9582,7 +9955,7 @@ campeoes:
         condicional: true
         opcao: {nome: "Acúmulos", min: 0, max: 3, padrao: 3}
         linhas:
-        - {tipo: Armadura, valor: 0, valor_por_opcao: 10}
+        - {tipo: Armadura, valor: 0, valor_por_opcao: 10, valor_por_opcao_nv15: 18}
       Resplendor das Nuvens:
         habilidade: 3
         condicional: true
@@ -9593,6 +9966,9 @@ campeoes:
       tipos: [Passivo, Fortalecimento]
       texto: |-
         Recebe um acúmulo de Pele de Pedra sempre que Wukong causa dano a um Campeão inimigo, acumulando até 3x. Cada acúmulo concede 10 de Armadura{Arm} e cura-o em 0,35% da Vida máxima{Vida} por segundo ({nível}).
+      por_nivel:
+      - {trecho: "10 de Armadura{Arm}", nv15: 18, fonte: WR}
+      - {trecho: "0,35% da Vida máxima{Vida} por segundo ({nível})", nv15: 0.35, fonte: "USU (não sobe)"}
     habilidades:
       - nome: Cajado Dourado
         tipos: [Físico, Fortalecimento]
@@ -9722,7 +10098,7 @@ campeoes:
         padrao: true
         opcao: {nome: Terceiros ataques por luta, min: 0, max: 6, padrao: 2}
         linhas:
-        - {tipo: Cura, valor: 0, valor_por_opcao: 7}
+        - {tipo: Cura, valor: 0, valor_por_opcao: 7, valor_por_opcao_nv15: 60}
         - {tipo: Cura, ratio: 0, ratio_por_opcao: 0.1, ref: Dano de Ataque}
         - {tipo: Cura, ratio: 0, ratio_por_opcao: 0.4, ref: Poder de Habilidade}
       Investida Audaciosa:
@@ -9735,6 +10111,9 @@ campeoes:
       tipos: [Passivo, Físico]
       texto: |-
         Todo terceiro ataque causa mais 14 de Dano Físico (22%{DdA}) e cura em 13 (7 + 10%{DdA} + 40%{PdH}).
+      por_nivel:
+      - {trecho: "22%{DdA}", nv15: 50, fonte: WR}
+      - {trecho: "7 + 10%{DdA}", nv15: 60, fonte: WR}
     habilidades:
       - nome: Golpe de Três Garras
         tipos: [Físico, Controle]
@@ -9798,9 +10177,9 @@ campeoes:
         habilidade: P
         condicional: true
         padrao: true
-        nota: "Fluxo cheio; valor do nível 1"
+        nota: "Fluxo cheio"
         linhas:
-        - {tipo: Escudo, valor: 77}
+        - {tipo: Escudo, valor: 77, valor_nv15: 630}
       Estilo do Errante:
         habilidade: P
         nota: "Taxa de Crítico dobrada"
@@ -9813,6 +10192,8 @@ campeoes:
         Determinação: Movimente-se para acumular Fluxo, que pode ser monitorado na barra de recursos de Yasuo. Com o Fluxo no máximo, sofrer dano de um Campeão ou monstro concede um Escudo que absorve 77 de dano ({nível}) e dura 1s.
         Intenção: A Taxa de Crítico{Crit} de Yasuo é dobrada, mas os Acertos Críticos causam apenas 95% de Dano Crítico.
         Recebe 0,5 de Dano de Ataque adicional a cada 1% de Taxa de Crítico acima de 100%.
+      por_nivel:
+      - {trecho: "77 de dano ({nível})", nv15: 630, fonte: "NOTA 7.3b"}
     habilidades:
       - nome: Tempestade de Aço
         tipos: [Físico]
@@ -9902,6 +10283,9 @@ campeoes:
           Mínimo de 60 ({nível}) de dano contra tropas.
           Causa até 30 de dano ({nível}) a monstros.
           Velocidade de Ataque reduz o Tempo de Recarga e o tempo de conjuração.
+        por_nivel:
+        - {trecho: "60 ({nível})", nv15: 200, fonte: WR}
+        - {trecho: "30 de dano ({nível})", nv15: 280, fonte: WR}
         niveis:
           Dano base: [20, 35, 50, 65]
           Multiplicador de Vida máxima: [9%, 10%, 11%, 12%]
@@ -9979,6 +10363,10 @@ campeoes:
           Arco da Ruína (Estado de Transcendência): dispara um laser na direção-alvo que causa 160 de Dano Mágico (160 + 120% de {DdA} adicional + 75%{PdH}) e 99% de Lentidão que decai ao longo de 1,5s.
           O tempo de conjuração escala com a Velocidade de Ataque permanente.
           Arco do Julgamento causa 50%–100% de dano ({nível}) a tropas e executa as que estiverem com pouca Vida.
+        por_nivel:
+        - {trecho: "50%–100% de dano ({nível})", nv15: 100, fonte: TEXTO}
+        por_posto:
+        - {trecho: "160 + 120% de {DdA}", valores: [160, 320, 480], posto_de: R, fonte: "USU (480 com tudo no máximo); TEXTO (a passiva da R: o dano base vai pelo posto dela); o do meio, por igual"}
         niveis:
           Primeiro Dano: [60, 110, 160, 210]
           Dano: [8, 14, 20, 26]
@@ -10022,11 +10410,11 @@ campeoes:
         habilidade: P
         condicional: true
         padrao: true
-        nota: "o aliado conectado também; valor do nível 1"
+        nota: "o aliado conectado também"
         linhas:
-        - {tipo: Cura, valor: 67}
+        - {tipo: Cura, valor: 67, valor_nv15: 165}
         - {tipo: Cura, ratio: 0.25, ref: Poder de Habilidade}
-        - {tipo: Cura em Aliados, valor: 67}
+        - {tipo: Cura em Aliados, valor: 67, valor_nv15: 165}
         - {tipo: Cura em Aliados, ratio: 0.25, ref: Poder de Habilidade}
       "Você e Eu!":
         habilidade: 2
@@ -10048,6 +10436,9 @@ campeoes:
         Caso Yuumi se Conecte a um Campeão aliado dentro de 4s, ele também receberá a mesma quantidade de cura (12s de Tempo de Recarga ({nível})).
         Laços de Amizade: enquanto Yuumi está Conectada, ela recebe Amizade com o aliado sempre que ele abate um Campeão ou tropa. O aliado com a maior quantidade de Amizade se torna o Melhor Amigo dela.
         Efeito de Melhor Amigo: quando Yuumi está Conectada ao Melhor Amigo, as habilidades dela ganham efeitos adicionais.
+      por_nivel:
+      - {trecho: "67 + 25%{PdH}) ({nível})", nv15: 165, fonte: WR}
+      - {trecho: "12s de Tempo de Recarga ({nível})", nv15: 8, degraus: [1, 5, 8, 12, 15], fonte: WR}
     habilidades:
       - nome: Projétil Errante
         tipos: [Mágico, Lentidão]
@@ -10118,6 +10509,8 @@ campeoes:
       tipos: [Passivo, Mágico]
       texto: |-
         Os ataques de Zed contra inimigos com Vida inferior a 50% causam Dano Mágico adicional equivalente a 7% ({nível}) da Vida máxima dos alvos (Tempo de Recarga de 10s para cada inimigo).
+      por_nivel:
+      - {trecho: "7% ({nível})", nv15: 11, degraus: [1, 4, 7, 11, 14], fonte: WR}
     habilidades:
       - nome: Shuriken Laminado
         tipos: [Físico]
@@ -10125,6 +10518,8 @@ campeoes:
         texto: |-
           Zed e suas sombras lançam shurikens, cada projétil causando 70 de Dano Físico (70 + 110% adicional{DdA}) ao primeiro inimigo atingido e 49 de Dano Físico (49 + 77% adicional{DdA}) aos outros inimigos no trajeto.
           Causa 100% de dano a monstros.
+        por_posto:
+        - {trecho: "49 + 77% adicional{DdA}", valores: [49, 84, 119, 154], fonte: WR}
         niveis:
           Custo: [60, 55, 50, 45]
           Dano base: [70, 120, 170, 220]
@@ -10179,6 +10574,9 @@ campeoes:
       texto: |-
         Dispara uma saraivada de 6 projéteis na direção-alvo, causando 80 de Dano Físico (20 + 102%{DdA}) ao primeiro inimigo atingido.
         A Velocidade de Ataque de Zeri é limitada a 1,5 ataques por segundo. 60% da Velocidade de Ataque acima do limite é convertida em Dano de Ataque adicional.
+      por_nivel:
+      - {trecho: "20 + 102%{DdA}", nv15: 36, fonte: USU}
+      - {trecho: "102%{DdA}", nv15: 110, fonte: USU}
     habilidades:
       - nome: Eletrocutar!
         tipos: [Mágico, Lentidão]
@@ -10246,6 +10644,8 @@ campeoes:
         As habilidades de Ziggs causam 24% de dano a torres.
         Fortalece Bomba Saltitante para causar 20 de Dano Mágico adicional (20 + 15% do {PdH}) e 32% de dano a torres.
         O Tempo de Recarga de Pavio Curto reduz em 4s sempre que Ziggs conjura uma habilidade.
+      por_nivel:
+      - {trecho: "20 + 15% do {PdH}", nv15: 62, fonte: WR}
     habilidades:
       - nome: Bomba Saltitante
         tipos: [Mágico]
@@ -10308,6 +10708,8 @@ campeoes:
         Armazena o tempo como Experiência a uma taxa de 20 de EXP a cada 5s. Zilean poderá conceder essa Experiência ao Campeão aliado mais próximo quando tiver o suficiente para subir um nível deste Campeão: basta tocar no botão de tropa. Fazer isso concederá a Zilean a mesma quantidade de Experiência. A Experiência só pode ser compartilhada com aliados que podem subir de nível.
         Se Zilean sofrer dano ou Controle de Grupo enquanto concede Experiência, o processo será interrompido.
         Tempo de Recarga: 90s
+      por_nivel:
+      - {trecho: "20 de EXP", nv15: 80, degraus: [1, 5, 10], fonte: WR}
     habilidades:
       - nome: Bomba-Relógio
         tipos: [Mágico, Controle]
@@ -10371,6 +10773,8 @@ campeoes:
       texto: |-
         O primeiro ataque de Zoe após usar uma habilidade causa 9 de Dano Mágico adicional (9–128{nível} + 20%{PdH}).
         "Brililim!" causa dano instantaneamente e causa 50% de dano a estruturas.
+      por_nivel:
+      - {trecho: "9–128{nível}", nv15: 128, fonte: TEXTO}
     habilidades:
       - nome: Estrela Desviada!
         tipos: [Mágico]
@@ -10378,6 +10782,11 @@ campeoes:
         texto: |-
           Zoe dispara uma estrela que causa dano crescente ao primeiro inimigo atingido de acordo com a distância percorrida, de 48 (45 + 3 + 60%{PdH}) a 120 (112,5 + 7,5 + 150%{PdH}) de Dano Mágico. Inimigos ao redor do alvo sofrem 80% do dano.
           Zoe pode reconjurar a habilidade para redirecionar o projétil para uma nova posição próxima à Campeã.
+        por_nivel:
+        - {trecho: "3 + 60%{PdH}", nv15: [3, 5, 7, 9, 12, 15, 18, 21, 25, 29, 33, 37, 42, 47, 52], degraus: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], fonte: WR}
+        - {trecho: "7,5 + 150%{PdH}", nv15: [7.5, 12.5, 17.5, 22.5, 30, 37.5, 45, 52.5, 62.5, 72.5, 82.5, 92.5, 105, 117.5, 130], degraus: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], fonte: WR}
+        por_posto:
+        - {trecho: "112,5 + ", valores: [112.5, 200, 287.5, 375], fonte: WR}
         niveis:
           Tempo de Recarga: [8, 7.5, 7, 6.5]
           Custo: [50, 55, 60, 65]
@@ -10438,6 +10847,8 @@ campeoes:
         Cospe-Espinhos que brotarem após o primeiro causarão 50% de dano contra o mesmo alvo.
         As habilidades dos Campeões inimigos causam 35% de dano aos Cospe-Espinhos.
         Monstros não épicos causam 35% de dano aos Cospe-Espinhos.
+      por_nivel:
+      - {trecho: "23 de dano adicional contra monstros ({nível})", nv15: 65, fonte: USU}
     habilidades:
       - nome: Farpas Mortais
         tipos: [Mágico]

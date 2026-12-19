@@ -11,6 +11,108 @@ o ponto exato onde parou e o que falta, na ordem. Quem retomar começa por **"On
 - **A matriz 143 × 6** está em [`prova-de-vida.md`](prova-de-vida.md) (gerada pelo `KitProofOfLifeTest`, 🚩 na frente).
 - Triagem de 29/11 (abaixo) continua valendo: as 103 marcas e as 16 habilidades que faltam.
 
+## Os valores por nível (19/12/2026)
+
+Etapa 1 de `docs/proposta-site-enxuto.md`. O jogo só escreve o valor do nível 1 ("3% de Penetração Mágica ({nível})"), e o
+app usava esse número no nível 15.
+
+- **208 números em 108 campeões** ganharam `por_nivel` no seed: 190 com a faixa (wiki, o próprio texto ou notas de patch) e
+  18 sem, que a tela mostra apagados com "(nível 1)". 27, de 25 campeões, têm alguma dúvida que só o jogo tira:
+  [`conferir-no-celular.md`](conferir-no-celular.md).
+- **Uma regra só** (`engine/LevelCurve`: em linha reta ou em degraus) para o texto, os efeitos do campeão e as fichas da luta.
+- **Soma dupla:** a Penetração do Mordekaiser estava no painel (3% a 12%) e na passiva (mais 3%). Agora entra uma vez: 3, 6,
+  9 e 12% nos níveis 1, 5, 9 e 13. O Nasus segue a mesma regra (6, 12, 18 e 24% de Roubo de Vida, em degraus).
+- **Efeitos:** 26 campeões com algum valor preso no nível 1 passaram a crescer; a cura do Maokai entrou com a leitura no celular (abaixo).
+- **Luta:** os danos nos ataques de Teemo, Warwick, Nautilus, Fizz e Orianna, o dano da Q do Shen, o escudo da Ambessa, a cura
+  do Rakan e a Q da Zoe crescem com o nível; os passivos de Kayle (3) e Yunara (1) seguem o posto. O campo de energia do
+  Mordekaiser existe (`campo_por_acumulos`; só campeões dão acúmulo). Os arquivos golden da Arena não mudaram.
+- **Checagens:** `LevelTextTest` (todo `{nível}` com faixa ou na lista; nada somado duas vezes; o valor do nível 1 igual ao do
+  texto) e `levelText.test.mjs` (a tela lê igual ao motor).
+
+**A leitura no celular (19/12/2026).** O usuário leu no Treino os 25 campeões da lista, e só um número por nível segue sem faixa:
+o acréscimo por acúmulo de Plasma da Kai'Sa. Nas fichas da luta entraram o campo do Mordekaiser (1% a 5% da Vida máxima por
+segundo, antes sempre 1%), o veneno do Teemo (8 a 50 por segundo) e a torre do Heimerdinger (110 a 670 de Vida mais 8% a 50%
+do PdH, 20 de Armadura). Esta última tinha uma lista por posto, que o motor não lê em `vida` de invocação: toda torre saía com
+500. No planejador mudaram a Taxa de Crítico do Tryndamere (0,5% por Fúria em qualquer nível: 40% com os 80 de Fúria do
+Treino, em vez de 26% a 38%), os degraus do Hecarim (1, 5, 10 e 15) e a cura do Maokai (30 a 279).
+
+**A segunda leitura (19/12/2026), itens 26 a 34.** Sobraram dois números: o Arco da Ruína da Yunara e a cura máxima do Renekton com
+Fúria. O que mudou além do texto:
+
+- **Maokai:** a cura é 2 por nível + 4% a 10% da Vida máxima, e não um valor por nível; os itens de Vida agora contam (com +1.400 no
+  nível 15, 419 por cura em vez de 279). O texto da ficha traz a conta, que o jogo não escreve.
+- **Tryndamere:** a Taxa de Crítico saiu do painel e virou o efeito "Fúria da Batalha", com a Fúria como opção (0 a 100). O valor
+  inicial, 80, é EST e mantém os 40% de antes.
+- **Ambessa R na luta:** 10% / 17,5% / 25% da Vida perdida, antes 10% em qualquer posto.
+- **Renekton 1 na luta:** 100% do DdA adicional, como no texto, antes 90%. A prova de vida não via a diferença, porque soma as
+  habilidades sem DdA adicional.
+- **Só texto:** Cho'Gath 3 (100 a 250), Bardo 2 (100 a 250, não 280), Olaf 3 (18 a 72 nele mesmo) e o Plasma da Kai'Sa (2, 3, 4).
+
+**As duas últimas (19/12/2026).** Arco da Ruína da Yunara: 160 / 320 / 480, pelo posto da R (`posto_de: R` no `por_posto`: o
+painel usa o posto da R do momento, e não o da 2). Cura máxima do Renekton 1 com Fúria: 200 / 350 / 500 / 650.
+
+**As fichas da luta contra o texto (19/12/2026).** As 143 foram comparadas com o texto do jogo: recarga, dano por posto, razões
+(DdA adicional separado do total), Vida do alvo, escudos e tempos de controle. Onde a ficha dizia outra coisa sem explicar, vale o
+texto; as simplificações com `nota` ficaram. Antes → depois:
+
+| campeão | o que mudou na luta |
+|---|---|
+| Vayne | 1: 35–65% → 50–80% do DdA; 2: 2 / 5 / 8 / 11% → 5,5 / 7 / 8,5 / 10% da Vida máxima no terceiro golpe, e o ativo dura 3 s (antes 5); R: 15 / 25 / 35 → 40 / 50 / 60 de DdA |
+| Rumble | 1: 120–240 + 110% + 6–12% da Vida → 100–220 + 125% + 7–10%; 2: escudo 40–130 + 6% → 40–160 + 4% da Vida máxima; 3: 40% → 50% do PdH; R: 9 → 10 pulsos (os 800 / 1.200 / 1.600 do texto) |
+| K'Sante | 1: 70–160 + 40% → 80–200 + 35% das resistências, atordoa 0,75 s; 2: recarga 14–11 → 13–10, 45–135 → 50–140, carga de 0,3 a 0,75 s (antes 0,4 a 1); 3: recarga 10–8,5 → 11–8, escudo 80–200 → 75–210; R: recarga 120 / 110 / 100 → 80 / 70 / 60, dano 80 / 97,5 / 115 → 80 / 115 / 150 |
+| Renekton | 2: 24–96 → 20–140 (com Fúria, 36–144 → 30–210); 3: recarga 14,5–11,5 → 14,5–10 |
+| Kog'Maw 2 | 1,5% em todo posto → 1,5 / 2,5 / 3,5 / 4,5% da Vida máxima |
+| Kindred 2 | Dano Físico → Mágico, com +20% do PdH e 1,5% da Vida atual |
+| Xin Zhao R | 15% da Vida atual → da máxima, e +80% do PdH |
+| Varus 1 | 140% do DdA total → 137,5% do adicional |
+| Twisted Fate 2 | Carta Dourada: 15–37,5 → 15–45, atordoa 1–1,75 → 1,25–2 s |
+| Karma 2 | 70–220 → 75–240 |
+| Taliyah 1 | uma pedra e um pedregulho → as 5 pedras num alvo (104–260 + 130%) |
+| Nunu R | carga de 2 s de 3: 500–880 + 170% → 670–1.150 + 200%; o escudo soma 35 / 45 / 55% da Vida adicional |
+| Aurelion Sol 1 | ganhou a parte do nível (+8 a +122 no canal inteiro) |
+| Viktor R | 33 / 56 / 79 + 21% → 34 / 61 / 88 + 23% por pulso |
+| Só a razão | Galio 2 90 → 55% do PdH; Thresh 3 40 → 60%; Corki 2 30 → 75% (DdA adicional e PdH); Yuumi R 105 → 45%; Mel R 35 → 50%; Shyvana R 100 → 80%; Yunara 2 80% do DdA → 85% + 50% do PdH; Lee Sin 1 200 → 180%; Samira R 500 → 450% do DdA; Milio 1 85 → 80%; Norra R 50 → 55%; Rammus R 30 → 32,5% |
+| Sona R | atordoa 1,5 → 1 s; o dano segue EST (o texto não diz quantas ondas acertam) |
+
+Conferidas e mantidas, porque o texto explica: Kindred 1 (9 s é a recarga fora do Frenesi do Lobo), Gnar R (20 s é o tempo de encher
+a Fúria) e Kog'Maw R (4 s no lugar de 2 / 1,5 / 1, porque cada tiro custa mais 50 de Mana e a Mana não entra na luta).
+
+Simplificações que seguem, por falta de número ou de mecânica: Rengar 1 (100% do DdA no lugar do crítico garantido), Twitch 3 (a
+parte mágica conta como física), o dano da Sona R e a passiva do K'Sante (2,12%).
+
+Com isso a prova de vida foi a ✔ 576 · ⚠ 262 · ✖ 26 (K'Sante 1, Rumble R e Yunara 2 passaram a bater com o texto). As referências
+gravadas das lutas (`golden-fingerprints.txt`, 33 cenários, e `golden-ai-v2.txt`) foram **regravadas de propósito**: todos os que
+mudaram têm Renekton, Rumble, Vayne ou K'Sante. Só três trocaram de vencedor: Rumble x Vayne, nas duas ordens, e o 3 x 3.
+
+**A prova de vida quase não mudou: ✔ 571 → 572, avisos de dano 135 → 134.** A suposição da proposta, de que boa parte deles
+era valor do nível 1, estava errada: só a 1 do Mordekaiser era. Em 119 dos 134 a luta causa mais que o texto, muitas vezes um
+múltiplo exato (2x na 1 da Ahri, 5x na R da Syndra, 20x na R do Pantheon): o texto dá o dano de um acerto, e a prova soma a
+conjuração inteira. Os 15 em que a luta causa **menos** é que merecem olhar primeiro: Rek'Sai 3, Galio 2, Blitzcrank 3, Twisted
+Fate 2, Lee Sin 3, Vel'Koz 3, Vi 1, Camille 1, Norra 3, K'Sante 1, Syndra 1, Yunara 2, Nunu 2, Rumble R, Samira 1.
+
+**Os números presos no posto 1 (19/12/2026), corrigido.** A primeira conta falava em 30. Sete eram alarme falso: crescem com o
+nível e já estavam certos (Ambessa 2, Pantheon 1, Rakan 1, Rengar 1, 2 e 3 e o incêndio da Shyvana). A conta, por outro lado, só
+via um número quando nada na fórmula mudava, e por isso deixava escapar outros (Corki 2 e 3, as porcentagens). Refeita número
+a número:
+
+- **`por_posto`** (ao lado do `texto` em `campeoes_<patch>.yml`) diz como vai cada número de uma conta que a tabela não traz:
+  `valores` (um por posto), `fixo: true`, `mais_nv15` (o que ainda ganha com o nível) ou `conferir`.
+- **Seguem o posto:** Ambessa R, Bardo 2, Cho'Gath 3, Olaf 3, Corki 2 e 3, Darius 1 (a base e a % do DdA), Gwen R (2ª e 3ª conjuração), Hecarim 2, Hwei 1,
+  Mordekaiser 1 (um alvo só), Renekton 1 (as três curas com Fúria), Riven R, Shyvana 3, Swain R, Sylas 2, Zed 1, Zoe 1.
+- **Fixos de verdade:** Cho'Gath R contra monstros (1.200), Gwen 3, Pyke 3 (o atordoamento), Rammus 2, Urgot 2.
+- **Só o jogo tira a dúvida:** Yunara 2 (a tela avisa "(posto 1)" a partir do posto 2) e Renekton 1 (deduzido). Ambessa R,
+  Cho'Gath 3, Olaf 3 e Bardo 2 foram lidos em 19/12.
+- **Porcentagens com conta** ("15% de Lentidão (15 + 5%{PdH})") também seguem o posto quando estão na tabela: 27 números, de
+  Amumu a Yuumi. A parte dos status não é somada: o jogo a escreve em mais de uma unidade.
+- **Hwei 1, Raio Cortante:** a linha da tabela era de antes do 7.3a (200/330/490/680, o dano com mais 150% a 300%). Com a nota
+  (mais 100% a 250%) vira 160/275/420/595, e o 160 é o que o texto já trazia.
+- **Checagens:** `RankTextTest` (todo número de uma conta está na tabela ou tem `por_posto`) e `rankText.test.mjs`, sobre o mesmo
+  `frontend/test/texto-por-posto.json`.
+
+**Fora disto:** os números soltos, sem conta ("recebe 6 de Armadura"), seguem como o jogo os escreve, no posto 1. A tabela logo
+abaixo do texto marca a coluna do posto escolhido. Uns 900 batem com alguma linha da tabela, mas por valor só não dá para saber
+qual é de verdade e qual é coincidência.
+
 ## Parte 1 — a prova de vida (30/11)
 
 - **`arena/KitProofOfLife`** (puro, sem Spring): cada campeão no piloto automático por 20 s em três cenários — boneco

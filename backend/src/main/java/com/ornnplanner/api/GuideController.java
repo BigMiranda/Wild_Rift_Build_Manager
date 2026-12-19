@@ -106,6 +106,12 @@ public class GuideController {
         return out;
     }
 
+    /** The guide tree: what each condition of the guide answers in a match (node id -> yes / no), to light its path up. */
+    @PostMapping("/respostas")
+    public java.util.Map<String, Boolean> answers(@RequestBody Reduce r) {
+        return guides.answers(r.guide != null ? r.guide : guides.get(r.guideId == null ? -1 : r.guideId), r.draft);
+    }
+
     /** Rodada 22: the guide as a core and its branches (only the piece that changes), and the graph. */
     @PostMapping("/forma")
     public com.ornnplanner.arena.guide.GuideGraph.Shape shape(@RequestBody Evaluate e) {

@@ -179,7 +179,11 @@ e as habilidades, uma aba por habilidade, com os valores em três modos: **texto
 crus), **momento selecionado** no gráfico (status totais daquele minuto, com itens, runas e passivas, e o rank do plano
 de habilidades) ou **nível sem itens**. As fórmulas do texto ("57 de Dano Físico (10 + 75%{DdA})") são recalculadas
 quando todos os termos são entendidos (número, que segue a tabela por rank, ou % de um status total / adicional);
-passe o mouse no valor para ver a conta e o valor do jogo. Cada habilidade pode mostrar outro rank (R1–R4).
+passe o mouse no valor para ver a conta e o valor do jogo. Os números que crescem com o nível do campeão (o jogo só
+escreve o do nível 1) são mostrados no nível escolhido; os poucos cuja faixa ninguém confirmou aparecem apagados, com
+"(nível 1)" ao lado ([a lista do que falta conferir](docs/fichas/conferir-no-celular.md)). Os números de uma conta
+seguem o rank escolhido, mesmo os que a tabela do jogo não traz (as 3 e 5 agulhas da ultimate da Gwen); "(posto 1)" marca os
+poucos sem fonte. Cada habilidade pode mostrar outro rank (R1–R4).
 
 **Passivas e habilidades que mudam status** (bloco `efeitos`, 94 efeitos em 76 campeões) entram no cálculo como as
 runas: presentes desde o início, sem custo nem espaço, no bloco do campeão do ouro efetivo.
@@ -202,7 +206,9 @@ runas: presentes desde o início, sem custo nem espaço, no bloco do campeão do
   RM totais), Rammus ((Armadura + 30) × 1,3 com a Bola Curva Defensiva). Gnar e Jayce tinham sido medidos na forma
   Mega / Martelo: a base agora é a da forma padrão, e a outra forma é um efeito.
 - Fica só no texto: dano, cura, escudos, vampirismo, alcance, penetração sobre a armadura adicional e acelerações de
-  poucos segundos. Valores “({nível})” cujo máximo a Coleção não mostra usam o valor do nível 1 (anotado no efeito).
+  poucos segundos. Os valores “({nível})” crescem com o nível do campeão, por igual ou em
+  degraus (`_nv15` e `_degraus` no seed); os poucos sem faixa conhecida usam o do nível 1 (anotado no efeito). Um bônus que o
+  painel já mostra e a passiva também dá (a Penetração do Mordekaiser, 3% a 12%) entra uma vez só.
 
 ## Regras de cálculo
 

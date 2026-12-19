@@ -523,3 +523,15 @@ Os outros casos (216) empatam entre duas ou três guias.
   - as tabelas do draft reaproveitando os duelos;
   - o Atlas lendo guias e filtrando pelo propósito;
   - a constância das runas medida sem elas.
+
+## Depois: a guia em árvore (19/12/2026)
+
+- **Tela nova:** Build › Guias é um documento com a árvore desenhada e editada no lugar, no lugar do formulário. Salva sozinha, tem
+  desfazer, dobra ramos e lê uma partida pelos retratos dos dois times (`POST /api/guides/respostas`).
+- **Condições novas:** o próprio time (`aliados_classe`, `aliados_subclasse`, `aliados_dano`, `aliados_mecanica`) e o propósito
+  (`proposito`). Sem ninguém dizer o propósito, vale o primeiro da guia. A montagem por simulação também testa ramos pelo próprio
+  time.
+- **Mudou:** salvar não reorganiza mais a árvore. Mover a compra comum para cima partia uma decisão de três caminhos em duas. A
+  `Guide.normalize` ficou para as guias montadas, e move a decisão inteira.
+- **"Partir da Descoberta"** usa a Descoberta mais recente de qualquer patch quando o atual ainda não tem, e o nome diz qual.
+- O treino das IAs para gerar guias por propósito está em `proposta-site-enxuto.md`, e ainda não começou.

@@ -25,6 +25,7 @@ import com.ornnplanner.arena.fight.Fighter;
 import com.ornnplanner.arena.fight.HitShape;
 import com.ornnplanner.arena.fight.ItemEffect;
 import com.ornnplanner.arena.fight.Ledger;
+import com.ornnplanner.engine.LevelCurve;
 import com.ornnplanner.engine.Stats;
 
 import java.util.ArrayList;
@@ -301,6 +302,10 @@ public class Arena {
         Map<U, double[]> bolts = new LinkedHashMap<>();
         Map<U, Double> ksMarks = new LinkedHashMap<>();
         double nextStackTick;
+        /** The sheet's campo_por_acumulos: its stacks, when they run out and until when the field is on. */
+        int fieldStacks;
+        double fieldStacksUntil = -1;
+        double fieldUntil = -1;
         // recast windows: slot -> {from, until}
         Map<String, double[]> recast = new LinkedHashMap<>();
         Elemental elemental;
@@ -3557,7 +3562,11 @@ public class Arena {
             if (d == null) {
                 continue;
             }
-            double amount = formula(d, s, t, rank);
+            int own = p.get("habilidade") == null ? rank : s.rank(String.valueOf(p.get("habilidade")));
+            if (own <= 0) {
+                continue;   // an ability's passive, not learned yet
+            }
+            double amount = formula(d, s, t, own);
             String src = "P · " + p.getOrDefault("nome", "Passiva");
             double over = num(p.get("ao_longo"), 0);
             if (over <= 0) {
@@ -3641,6 +3650,9 @@ public class Arena {
             fireAll(s, "ao_atacar", null);
             runeOnAttack(s, t);
             onAttackPassive(s, t);
+            if (!t.npc) {
+                fieldStack(s);
+            }
             // Ornn: his attacks on a Brittle target knock it back and break the Brittle.
             Map<String, Object> fr = map(s.kit("fragil"));
             if (fr != null && fr.get("ataques") != null && t.brittleBy != null && now < t.brittleUntil
@@ -10775,7 +10787,53 @@ public class Arena {
         if (c != null && !c.hit) {
             c.hit = true;
             count(u, (recast ? "reconjuracao_acertou:" : "habilidade_acertou:") + slot);
+            if (!"R".equals(slot)) {
+                fieldStack(u);
+            }
         }
+    }
+
+    /**
+     * The sheet's {@code campo_por_acumulos} (Mordekaiser's Darkness Rise): an attack or basic ability that hits a champion
+     * gives a stack for {@code duracao} s; at {@code acumulos} a field around the champion deals {@code dano_por_s} to the
+     * enemies within {@code raio} every {@code intervalo} s, with the champion effect {@code forma} on. New hits keep it up.
+     */
+    private void fieldStack(U s) {
+        Map<String, Object> m = map(s.kit("campo_por_acumulos"));
+        if (m == null || s.dead || s.owner != null) {
+            return;
+        }
+        double lasts = num(m.get("duracao"), 5);
+        boolean on = now < s.fieldUntil;
+        s.fieldStacks = now < s.fieldStacksUntil ? s.fieldStacks + 1 : 1;
+        s.fieldStacksUntil = now + lasts;
+        if (!on && s.fieldStacks < num(m.get("acumulos"), 3)) {
+            return;
+        }
+        s.fieldUntil = now + lasts;
+        formOn(s, (String) m.get("forma"), lasts);
+        if (!on) {
+            count(s, "campo_da_passiva");
+            fieldTick(s, m, num(m.get("intervalo"), 0.5));
+        }
+    }
+
+    private void fieldTick(U s, Map<String, Object> m, double interval) {
+        at(now + interval, () -> {
+            if (s.dead || now > s.fieldUntil + 1e-9) {
+                s.fieldUntil = Math.min(s.fieldUntil, now);
+                return;
+            }
+            double radius = num(m.get("raio"), 375);
+            Map<String, Object> d = map(m.get("dano_por_s"));
+            flash("circle", m.get("nome") + " (" + s.f.champion + ")", s, s.x, s.y, radius, null, null, null);
+            for (U v : enemies(s)) {
+                if (dist(s.x, s.y, v.x, v.y) <= radius + v.radius()) {
+                    deal(s, v, formula(d, s, v, 1) * interval, type(d), "P · " + m.get("nome"), DOT, 0);
+                }
+            }
+            fieldTick(s, m, interval);
+        });
     }
 
     /**
@@ -11316,8 +11374,8 @@ public class Arena {
     }
 
     /**
-     * A value of a sheet at a rank and level: lists are per rank; with `key_nv15` it goes from the value (level 1) to
-     * that one (level 15).
+     * A value of a sheet at a rank and level: lists are per rank; with `key_nv15` (and `key_degraus`) it grows from the
+     * value (level 1) to that one (level 15), {@link LevelCurve}.
      */
     @SuppressWarnings("unchecked")
     static double val(Map<String, Object> m, String key, int rank, int level, double def) {
@@ -11332,11 +11390,7 @@ public class Arena {
         } else {
             a = num(v, def);
         }
-        Object top = m.get(key + "_nv15");
-        if (top == null) {
-            return a;
-        }
-        return a + (num(top, a) - a) * (Math.max(1, Math.min(15, level)) - 1) / 14.0;
+        return LevelCurve.of(m, key, a, level);
     }
 
     /** A damage / heal / shield formula of a sheet for a source on a target at a rank. */

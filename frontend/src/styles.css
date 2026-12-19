@@ -762,6 +762,8 @@ input[aria-invalid="true"] { border-color: var(--error); }
 .champ-tabs button { padding: 3px 10px; font-size: 12px; }
 .champ-tabs button.active { border-color: var(--gold); color: var(--gold-bright); }
 .champ-val { color: var(--gold-bright); font-weight: 700; border-bottom: 1px dotted var(--gold); cursor: help; }
+.champ-val.unknown { color: var(--muted); border-bottom-color: var(--muted); }
+.champ-unknown { margin-left: 3px; color: var(--muted); }
 .champ-rank-pick { display: inline-flex; gap: 2px; margin-left: 4px; }
 .champ-rank-pick button { padding: 0 6px; font-size: 11px; line-height: 18px; }
 .champ-rank-pick button.active { background: var(--surface-3); border-color: var(--gold); color: var(--gold-bright); }

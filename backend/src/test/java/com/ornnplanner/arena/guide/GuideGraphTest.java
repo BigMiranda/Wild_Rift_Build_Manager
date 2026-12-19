@@ -110,6 +110,21 @@ class GuideGraphTest {
         assertEquals(4L, n.get(3).itemId);
     }
 
+    /** A decision of three ways: only what all of them share moves, and it stays one decision. */
+    @Test
+    void aDecisionOfManyWaysMovesAsAWhole() {
+        List<Guide.Node> tree = new ArrayList<>(List.of(cond("inimigos_dano", "magico", List.of(item(1), item(5), item(9)),
+                List.of(cond("inimigos_dano", "fisico", List.of(item(1), item(6), item(9)), List.of(item(1), item(6), item(8), item(9)))))));
+        List<String> before = readings(tree);
+        List<Guide.Node> n = Guide.normalize(copy(tree));
+        assertEquals(before, readings(n));
+        assertEquals(3, n.size());
+        assertEquals(1L, n.get(0).itemId);
+        assertEquals(9L, n.get(2).itemId);
+        assertEquals(1, n.get(1).otherwise.size(), "the second way is still linked to the first");
+        assertEquals(List.of(6L, 8L), List.of(n.get(1).otherwise.get(0).otherwise.get(0).itemId, n.get(1).otherwise.get(0).otherwise.get(1).itemId));
+    }
+
     @Test
     void theCoreAndABranchThatRejoins() {
         // core: 1, 2, 3, 4; "magic damage": 1, 5, 3, 4 (5 instead of 2, back at 3)

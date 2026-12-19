@@ -146,4 +146,25 @@ class GuideTest {
         nodes.forEach(n -> out.add(n.itemId));
         return out;
     }
+
+    /** The tree screen saves at every change: a decision of three ways whose last two start alike comes back the same. */
+    @Test
+    void aSavedTreeComesBackAsDrawn() {
+        Guide.Node dive = condition("proposito", "anti_carregador", null);
+        dive.then.add(decision(id("Coração Congelado")));
+        Guide.Node peel = condition("proposito", "controle_e_protecao", null);
+        peel.then.add(decision(id("Virtude Radiante")));
+        peel.otherwise.add(decision(id("Virtude Radiante")));
+        peel.otherwise.add(decision(id("Coração Congelado")));
+        dive.otherwise.add(peel);
+        GuideService.View g = new GuideService.View();
+        g.unitCode = "ORNN";
+        g.name = "propósitos";
+        g.nodes = new ArrayList<>(List.of(dive));
+        g = guides.get(guides.save(g).id);
+        assertEquals(1, g.nodes.size());
+        assertEquals(1, g.nodes.get(0).otherwise.size());
+        assertEquals("condicao", g.nodes.get(0).otherwise.get(0).kind);
+        assertEquals(1, g.nodes.get(0).otherwise.get(0).then.size());
+    }
 }

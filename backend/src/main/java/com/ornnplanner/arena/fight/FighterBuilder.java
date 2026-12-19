@@ -572,7 +572,7 @@ public class FighterBuilder {
             }
         }
         if (champ != null) {
-            f.abilities = AbilityParser.abilities(champ);
+            f.abilities = AbilityParser.abilities(champ, r.level);
             com.ornnplanner.repo.BuildRepository.ChampionSetup setup = b.championSetup;
             f.ranks = ChampionCatalog.ranks(setup == null ? null : setup.skillOrder, setup == null ? null : setup.skillLevels, r.level);
             Map<String, Object> status = (Map<String, Object>) champ.get("status");

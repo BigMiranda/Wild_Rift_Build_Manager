@@ -120,7 +120,7 @@ function AbilityCard({ r, other, text, tag, stats, plan, level, point, compact }
       </dl>
       <Terms r={r} point={point} />
       <Effects r={r} />
-      {!compact && text && <Ability a={text} tag={tag} stats={stats} planRank={tag === 'P' ? null : rankOf(plan, tag, level)} level={level} />}
+      {!compact && text && <Ability a={text} tag={tag} stats={stats} planRank={tag === 'P' ? null : rankOf(plan, tag, level)} ultRank={rankOf(plan, 'R', level)} level={level} />}
     </article>
   );
 }

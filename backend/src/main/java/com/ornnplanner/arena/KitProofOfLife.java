@@ -34,12 +34,14 @@ public final class KitProofOfLife {
     public static final String FAIL = "fail";
     /** Seconds of each scenario. */
     public static final double SECONDS = 20;
+    /** The champion's level in them: the text is read at it too. */
+    static final int LEVEL = 15;
     /** Max ranks of the scenarios (basic abilities 4, ultimate 3). */
     static final int[] MAX_RANKS = {4, 4, 4, 3};
 
     /** Sheet keys that model a passive (a mark, stacks, stored damage...). */
     static final List<String> PASSIVE_KEYS = List.of("passiva", "marcas", "marcas_ksante", "acumulos", "acumulos_permanentes",
-            "armazena", "ao_atacar");
+            "armazena", "ao_atacar", "campo_por_acumulos");
     private static final Set<String> CONTROL = Set.of("atordoa", "atordoa_max", "arremessa", "arremessa_demais", "puxa", "empurra",
             "enraiza", "provoca", "amedronta", "encanta", "adormece", "suprime", "polimorfa", "afasta");
 
@@ -125,7 +127,7 @@ public final class KitProofOfLife {
         row.cells.put("P", passive != null ? cell(OK, "mecânica: " + passive) : cell(WARN, "passiva sem modelo"));
         // abilities
         Map<String, Object> champ = champions == null ? null : champions.apply(champion);
-        List<AbilityParser.Ability> parsed = champ == null ? List.of() : AbilityParser.abilities(champ);
+        List<AbilityParser.Ability> parsed = champ == null ? List.of() : AbilityParser.abilities(champ, LEVEL);
         for (String slot : List.of("1", "2", "3", "R")) {
             Map<String, Object> ab = abilities.get(slot) instanceof Map ? (Map<String, Object>) abilities.get(slot) : null;
             AbilityParser.Ability text = null;
@@ -369,7 +371,7 @@ public final class KitProofOfLife {
         f.name = name + " (prova de vida)";
         f.champion = name;
         f.team = 0;
-        f.level = 15;
+        f.level = LEVEL;
         f.minute = 18;
         for (Map<String, Double> m : List.of(f.total, f.base)) {
             m.putAll(SCENARIO_STATS);

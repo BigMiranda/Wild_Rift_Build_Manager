@@ -2,6 +2,7 @@ package com.ornnplanner.seed;
 
 import com.ornnplanner.engine.Model.RefScope;
 import com.ornnplanner.engine.Model.StatLine;
+import com.ornnplanner.engine.LevelCurve;
 import com.ornnplanner.engine.TimelineEngine;
 
 import java.util.ArrayList;
@@ -13,8 +14,9 @@ import java.util.function.IntUnaryOperator;
 /**
  * Modeled effects shared by champions ({@code campeoes_<patch>.yml}, block {@code efeitos}) and items
  * ({@code efeitos_itens_<patch>.yml}): a group of stat lines with the build's choices (on / off, an option, a stack
- * rate). Lines: {@code tipo} (shop stat name), {@code valor} (+ {@code valor_nv15}: range by champion level) or
- * {@code ratio} + {@code ref} + {@code escopo}; {@code valor_por_opcao} / {@code ratio_por_opcao} are added x option.
+ * rate). Lines: {@code tipo} (shop stat name), {@code valor} or {@code ratio} + {@code ref} +
+ * {@code escopo}; {@code valor_por_opcao} / {@code ratio_por_opcao} are added x option. Any of the four may grow with the
+ * champion level: {@code _nv15} and {@code _degraus} ({@link LevelCurve}).
  * Values given as lists are per ability rank (champions; items are always rank 1).
  */
 public final class EffectSpec {
@@ -161,11 +163,9 @@ public final class EffectSpec {
             double v = 0;
             if (rank > 0) {
                 if (ratio) {
-                    v = at(l.get("ratio"), rank, level, l.get("ratio_nv15"))
-                            + at(l.get("ratio_por_opcao"), rank, level, null) * opt;
+                    v = at(l, "ratio", rank, level) + at(l, "ratio_por_opcao", rank, level) * opt;
                 } else {
-                    v = at(l.get("valor"), rank, level, l.get("valor_nv15"))
-                            + at(l.get("valor_por_opcao"), rank, level, l.get("valor_por_opcao_nv15")) * opt;
+                    v = at(l, "valor", rank, level) + at(l, "valor_por_opcao", rank, level) * opt;
                 }
             }
             values.add(v);
@@ -193,9 +193,10 @@ public final class EffectSpec {
         return s;
     }
 
-    /** A value at a rank (lists are per rank) or, with a level-15 value, interpolated by the champion level. */
+    /** A value at a rank (lists are per rank) or, with a level-15 value, at the champion level ({@link LevelCurve}). */
     @SuppressWarnings("unchecked")
-    private static double at(Object v, int rank, int level, Object atMax) {
+    private static double at(Map<String, Object> l, String key, int rank, int level) {
+        Object v = l.get(key);
         if (v == null) {
             return 0;
         }
@@ -203,8 +204,7 @@ public final class EffectSpec {
             List<Object> list = (List<Object>) v;
             return num(list.get(Math.max(1, Math.min(list.size(), rank)) - 1));
         }
-        double a = num(v);
-        return atMax == null ? a : a + (num(atMax) - a) * (level - 1) / 14.0;
+        return LevelCurve.of(l, key, num(v), level);
     }
 
     @SuppressWarnings("unchecked")
@@ -226,14 +226,12 @@ public final class EffectSpec {
             String ref = String.valueOf(l.get("ref"));
             b.append(tipo.equals(ref) ? "" : tipo + ": ");
             if (l.get("ratio_por_opcao") != null && num(l.get("ratio")) == 0) {
-                b.append(signed(l.get("ratio_por_opcao"), 100)).append("% de ").append(ref)
+                b.append(signed(l.get("ratio_por_opcao"), 100)).append(top(l, "ratio_por_opcao", 100)).append("% de ").append(ref)
                         .append(scope.isEmpty() ? " total" : scope).append(" por ponto da opção");
             } else {
                 b.append(signed(l.get("ratio"), 100));
-                if (l.get("ratio_nv15") != null) {
-                    b.append("–").append(fmt(num(l.get("ratio_nv15")) * 100));
-                }
-                b.append("% de ").append(ref).append(scope.isEmpty() ? " total" : scope);
+                b.append(top(l, "ratio", 100)).append("% de ").append(ref).append(scope.isEmpty() ? " total" : scope)
+                        .append(l.get("ratio_nv15") == null ? "" : " (nível)");
                 if (l.get("ratio_por_opcao") != null) {
                     b.append(" ").append(signed(l.get("ratio_por_opcao"), 100)).append("% por ponto da opção");
                 }
@@ -250,12 +248,9 @@ public final class EffectSpec {
             String unit = pct ? "%" : "";
             if (l.get("valor_por_opcao") != null && (l.get("valor") == null || num(l.get("valor")) == 0)) {
                 b.append(signed(l.get("valor_por_opcao"), 1));
-                if (l.get("valor_por_opcao_nv15") != null) {
-                    b.append("–").append(fmt(num(l.get("valor_por_opcao_nv15"))));
-                }
-                b.append(unit).append(" ").append(name).append(" por ponto da opção");
+                b.append(top(l, "valor_por_opcao", 1)).append(unit).append(" ").append(name).append(" por ponto da opção");
             } else if (l.get("valor_nv15") != null) {
-                b.append(signed(l.get("valor"), 1)).append("–").append(fmt(num(l.get("valor_nv15")))).append(unit).append(" ")
+                b.append(signed(l.get("valor"), 1)).append(top(l, "valor", 1)).append(unit).append(" ")
                         .append(name).append(" (nível)");
             } else {
                 b.append(signed(l.get("valor"), 1)).append(unit).append(" ").append(name);
@@ -266,6 +261,25 @@ public final class EffectSpec {
         }
         if (Boolean.TRUE.equals(l.get("condicional"))) {
             b.append(" (condicional)");
+        }
+        return b.toString();
+    }
+
+    /** "–12" (linear, or more than five steps) or "/6/9/12" (a value per step), after the level-1 value; nothing when it does not grow. */
+    private static String top(Map<String, Object> l, String key, double scale) {
+        if (l.get(key + "_nv15") == null) {
+            return "";
+        }
+        Object steps = l.get(key + "_degraus");
+        if (!(steps instanceof List)) {
+            return "–" + fmt(num(l.get(key + "_nv15")) * scale);
+        }
+        if (((List<?>) steps).size() > 5) {   // a value per level would be a wall of numbers: only the ends
+            return "–" + fmt(LevelCurve.of(l, key, num(l.get(key)), LevelCurve.MAX_LEVEL) * scale);
+        }
+        StringBuilder b = new StringBuilder();
+        for (Object lv : ((List<?>) steps).subList(1, ((List<?>) steps).size())) {
+            b.append("/").append(fmt(LevelCurve.of(l, key, num(l.get(key)), (int) num(lv)) * scale));
         }
         return b.toString();
     }

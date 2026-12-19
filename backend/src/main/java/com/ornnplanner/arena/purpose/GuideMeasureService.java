@@ -169,6 +169,7 @@ public class GuideMeasureService {
         d.inimigos = new ArrayList<>(k.enemies);
         d.inimigos.add(k.opponent);
         d.adversario = k.opponent;
+        d.aliados = new ArrayList<>(k.allies);
         d.rota = lane;
         d.minuto = k.minute;
         return guides.context(d);
@@ -281,7 +282,11 @@ public class GuideMeasureService {
             job.stage = "a guia";
         }
         RealCaseService.Report rep = cases.measure(k -> {
-            Guide.Context ctx = ctxs.computeIfAbsent(k.key(), x -> context(k, ln));
+            Guide.Context ctx = ctxs.computeIfAbsent(k.key(), x -> {
+                Guide.Context c = context(k, ln);
+                c.purpose = purpose != null ? purpose : Guide.mainPurpose(g.nodes);
+                return c;
+            });
             return paths.of(Guide.read(g.nodes, ctx), Guide.preMatch(g.prePartida, ctx));
         }, base, purpose, ln, budget, seed, null, null, (d, t) -> {
             if (job != null) {

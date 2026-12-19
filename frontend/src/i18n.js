@@ -4,6 +4,7 @@ import { EN20, PT20 } from './i18n-r20.js';
 import { EN20B, PT20B } from './i18n-r20b.js';
 import { EN29, PT29 } from './i18n-r29.js';
 import { ENL, PTL } from './i18n-leitura.js';
+import { ENG, PTG } from './i18n-guia.js';
 
 /**
  * Minimal i18n: the language lives in module state, set by App before each render, so plain functions (t, statLabel,
@@ -643,6 +644,8 @@ const EN = {
   'guide.cond.inimigos_mecanica': 'enemies with',
   'guide.cond.adversario_mecanica': 'lane opponent with',
   'guide.cond.estilo': 'play style',
+  'guide.cond.aliados': 'allies',
+  'guide.cond.proposito': 'my purpose',
   'guide.cond.rota': 'my lane',
   'guide.mech.cura': 'healing',
   'guide.mech.escudos': 'shields',
@@ -988,6 +991,14 @@ const EN = {
   'champ.modeLevelTitle': 'Recomputed with the base stats of a level, without items.',
   'champ.valuesHint': 'Highlighted values are recomputed (hover: formula and the game’s value).',
   'champ.gameValue': 'game text: {v}',
+  'champ.valueByLevel': 'by champion level: {a} (level 1) to {b} (level 15)',
+  'champ.valueSteps': '; goes up at levels {levels}',
+  'champ.onlyLevel1': 'It grows with the champion level, but only the level 1 value is known.',
+  'champ.onlyLevel1Short': '(level 1)',
+  'champ.byRankOnly': 'At the rank shown, without the part of the stats (rank 1: {v}%).',
+  'champ.rankOfOther': 'It goes by the rank of the {slot} (rank {n}), not of this ability.',
+  'champ.onlyRank1': 'It may grow with the ability rank, but only the rank 1 value is known.',
+  'champ.onlyRank1Short': '(rank 1)',
   'champ.rank': 'Ability rank',
   'champ.rankShort': 'R{n}',
   'champ.rankTitle': 'Show this rank (click again to follow the ability plan)',
@@ -3513,6 +3524,14 @@ const PT = {
   'champ.modeLevelTitle': 'Recalculados com os status base de um nível, sem itens.',
   'champ.valuesHint': 'Valores em destaque são recalculados (passe o mouse: fórmula e o valor do jogo).',
   'champ.gameValue': 'texto do jogo: {v}',
+  'champ.valueByLevel': 'pelo nível do campeão: {a} (nível 1) a {b} (nível 15)',
+  'champ.valueSteps': '; sobe nos níveis {levels}',
+  'champ.onlyLevel1': 'Cresce com o nível do campeão, mas só o valor do nível 1 é conhecido.',
+  'champ.onlyLevel1Short': '(nível 1)',
+  'champ.byRankOnly': 'No posto mostrado, sem a parte dos status (posto 1: {v}%).',
+  'champ.rankOfOther': 'Vai pelo posto da {slot} (posto {n}), não pelo desta habilidade.',
+  'champ.onlyRank1': 'Pode subir com o posto da habilidade, mas só o valor do posto 1 é conhecido.',
+  'champ.onlyRank1Short': '(posto 1)',
   'champ.rank': 'Rank da habilidade',
   'champ.rankShort': 'R{n}',
   'champ.rankTitle': 'Mostrar este rank (clique de novo para seguir o plano de habilidades)',
@@ -5492,6 +5511,8 @@ const PT = {
   'guide.cond.inimigos_mecanica': 'inimigos com',
   'guide.cond.adversario_mecanica': 'adversário de rota com',
   'guide.cond.estilo': 'estilo de jogo',
+  'guide.cond.aliados': 'aliados',
+  'guide.cond.proposito': 'meu propósito',
   'guide.cond.rota': 'minha rota',
   'guide.mech.cura': 'cura',
   'guide.mech.escudos': 'escudos',
@@ -6631,6 +6652,8 @@ Object.assign(EN, EN29);
 Object.assign(PT, PT29);
 Object.assign(EN, ENL);
 Object.assign(PT, PTL);
+Object.assign(EN, ENG);
+Object.assign(PT, PTG);
 
 /** Translates a key, replacing {placeholders}. Falls back to pt, then to the key itself. */
 export function t(key, vars) {

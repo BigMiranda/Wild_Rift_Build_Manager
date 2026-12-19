@@ -59,12 +59,15 @@ public class MatchService {
             }
             com.ornnplanner.arena.guide.GuideService.Match m = new com.ornnplanner.arena.guide.GuideService.Match();
             m.build = chosen.get(i);
+            m.allies = new ArrayList<>();
             for (int k = 0; k < slots.size(); k++) {
                 if (slots.get(k).team != s.team) {
                     m.enemies.add(slots.get(k).buildId);
                     if (roles.get(k).equals(roles.get(i))) {
                         m.laneOpponent = slots.get(k).buildId;
                     }
+                } else if (k != i) {
+                    m.allies.add(slots.get(k).buildId);
                 }
             }
             m.lane = LANE_OF.getOrDefault(roles.get(i), roles.get(i));
@@ -609,8 +612,12 @@ public class MatchService {
             ctx.style = slots.get(seat).style;
             ctx.lane = LANE_OF.getOrDefault(roles.get(seat), roles.get(seat));
             ctx.profiles = guides.profileReader();
+            ctx.allies = new ArrayList<>();
             for (int k = 0; k < seats.size(); k++) {
                 if (seats.get(k).team == me.team) {
+                    if (k != seat) {
+                        ctx.allies.add(guides.enemy(chosen.get(k)));
+                    }
                     continue;
                 }
                 com.ornnplanner.arena.guide.Guide.Enemy e = guides.enemy(chosen.get(k));

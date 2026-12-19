@@ -2,14 +2,14 @@
 
 Gerada por `KitProofOfLifeTest` (`-Dkit.proof.write=true`): cada parte do kit em três cenários de 20 s no piloto automático (boneco parado, boneco que anda de lado, 2 x 2 com um aliado). ✔ funciona; ⚠ conjura, mas algo falta (acertar, o dano do texto ±5%, o sinal visível, a passiva); ✖ não conjura, não existe, ou declara um efeito que não aplica. 🚩 = assinalado pelo usuário (`data/revisao-fichas.json`), à frente na fila.
 
-✔ 571 · ⚠ 267 · ✖ 26
+✔ 576 · ⚠ 262 · ✖ 26
 
 | campeão | qual. | AA | P | 1 | 2 | 3 | R |
 |---|---|---|---|---|---|---|---|
 | 🚩 Ornn | A | ✔ | ⚠ | ✔ | ✔ | ✔ | ⚠ |
 | 🚩 Renekton | A | ✔ | ⚠ | ⚠ | ⚠ | ⚠ | ✔ |
-| 🚩 K'Sante | A | ✔ | ✔ | ⚠ | ✔ | ✔ | ⚠ |
-| 🚩 Mordekaiser | D | ✔ | ✔ | ⚠ | ✔ | ✔ | ✔ |
+| 🚩 K'Sante | A | ✔ | ✔ | ✔ | ✔ | ✔ | ⚠ |
+| 🚩 Mordekaiser | D | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
 | 🚩 Sett | C | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
 | 🚩 Fiora | D | ✔ | ⚠ | ✔ | ⚠ | ✔ | ✔ |
 | 🚩 Camille | C | ✔ | ⚠ | ⚠ | ✔ | ✔ | ✔ |
@@ -109,8 +109,8 @@ Gerada por `KitProofOfLifeTest` (`-Dkit.proof.write=true`): cada parte do kit em
 | 🚩 Zilean | C | ✔ | ⚠ | ⚠ | ✔ | ✔ | ✔ |
 | 🚩 Zoe | C | ✔ | ⚠ | ✔ | ✔ | ⚠ | ✖ |
 | 🚩 Zyra | C | ✔ | ⚠ | ✖ | ✖ | ✔ | ✔ |
-| Darius | A | ✔ | ✔ | ⚠ | ✔ | ✔ | ✔ |
-| Rumble | A | ✔ | ⚠ | ✔ | ✔ | ⚠ | ⚠ |
+| Darius | A | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
+| Rumble | A | ✔ | ⚠ | ✔ | ✔ | ⚠ | ✔ |
 | Vayne | A | ✔ | ✔ | ✔ | ✔ | ⚠ | ✔ |
 | Garen | B | ✔ | ⚠ | ✔ | ✔ | ⚠ | ✔ |
 | Jax | C | ✔ | ⚠ | ✔ | ✔ | ✔ | ⚠ |
@@ -148,7 +148,7 @@ Gerada por `KitProofOfLifeTest` (`-Dkit.proof.write=true`): cada parte do kit em
 | Rengar | C | ✔ | ⚠ | ⚠ | ✔ | ⚠ | ✔ |
 | Swain | C | ✔ | ⚠ | ✔ | ✔ | ⚠ | ✔ |
 | Xayah | C | ✔ | ⚠ | ⚠ | ✔ | ⚠ | ✔ |
-| Yunara | D | ✔ | ✔ | ✔ | ⚠ | ✔ | ✖ |
+| Yunara | D | ✔ | ✔ | ✔ | ✔ | ✔ | ✖ |
 | Zeri | C | ✔ | ⚠ | ✔ | ✔ | ✔ | ⚠ |
 
 **Motivos:**
@@ -157,11 +157,9 @@ Gerada por `KitProofOfLifeTest` (`-Dkit.proof.write=true`): cada parte do kit em
 - Ornn R: ⚠ dano 490 por conjuração x 245 do texto
 - Renekton P: ⚠ passiva sem modelo
 - Renekton 1: ⚠ dano 259 por conjuração x 230 do texto
-- Renekton 2: ⚠ dano 428 por conjuração x 365 do texto
-- Renekton 3: ⚠ dano 380 por conjuração x 160 do texto
-- K'Sante 1: ⚠ dano 160 por conjuração x 200 do texto
-- K'Sante R: ⚠ dano 115 por conjuração x 60 do texto
-- Mordekaiser 1: ⚠ dano 310 por conjuração x 84 do texto
+- Renekton 2: ⚠ dano 487 por conjuração x 365 do texto
+- Renekton 3: ⚠ dano 350 por conjuração x 160 do texto
+- K'Sante R: ⚠ dano 150 por conjuração x 60 do texto
 - Fiora P: ⚠ passiva sem modelo
 - Fiora 2: ⚠ nada desenhado na reprodução quando sai
 - Camille P: ⚠ passiva sem modelo
@@ -229,7 +227,7 @@ Gerada por `KitProofOfLifeTest` (`-Dkit.proof.write=true`): cada parte do kit em
 - Ashe 3: ✖ não existe na ficha
 - Aurelion Sol AA: ✖ nenhum ataque básico acertou
 - Aurelion Sol P: ⚠ passiva sem modelo
-- Aurelion Sol 1: ⚠ dano 516 por conjuração x 103 do texto
+- Aurelion Sol 1: ⚠ dano 635 por conjuração x 201 do texto
 - Aurelion Sol 2: ✖ nunca conjurou (a IA não usa, ou a forma avanco não é reconhecida)
 - Aurelion Sol 3: ⚠ dano 288 por conjuração x 58 do texto
 - Bardo P: ⚠ passiva sem modelo
@@ -241,7 +239,7 @@ Gerada por `KitProofOfLifeTest` (`-Dkit.proof.write=true`): cada parte do kit em
 - Evelynn 1: ⚠ dano 225 por conjuração x 113 do texto
 - Ezreal P: ⚠ passiva sem modelo
 - Galio P: ⚠ passiva sem modelo
-- Galio 2: ⚠ dano 250 por conjuração x 600 do texto
+- Galio 2: ⚠ dano 215 por conjuração x 600 do texto
 - Heimerdinger P: ⚠ passiva sem modelo
 - Heimerdinger 2: ⚠ dano 351 por conjuração x 195 do texto
 - Heimerdinger R: ✖ não existe na ficha
@@ -254,7 +252,7 @@ Gerada por `KitProofOfLifeTest` (`-Dkit.proof.write=true`): cada parte do kit em
 - Kalista 3: ⚠ dano 563 por conjuração x 180 do texto
 - Kalista R: ✖ não existe na ficha
 - Karma P: ⚠ passiva sem modelo
-- Karma 2: ⚠ dano 305 por conjuração x 150 do texto
+- Karma 2: ⚠ dano 325 por conjuração x 150 do texto
 - Kayn P: ⚠ passiva sem modelo
 - Kayn 1: ⚠ dano 320 por conjuração x 160 do texto
 - Kha'Zix P: ⚠ passiva sem modelo
@@ -292,7 +290,7 @@ Gerada por `KitProofOfLifeTest` (`-Dkit.proof.write=true`): cada parte do kit em
 - Pyke P: ⚠ passiva sem modelo
 - Rakan P: ⚠ passiva sem modelo
 - Rammus P: ⚠ passiva sem modelo
-- Rammus R: ⚠ dano 584 por conjuração x 295 do texto
+- Rammus R: ⚠ dano 594 por conjuração x 295 do texto
 - Rell P: ⚠ passiva sem modelo
 - Rell R: ✖ declarado e não aplicado: controle
 - Ryze P: ⚠ passiva sem modelo
@@ -300,7 +298,7 @@ Gerada por `KitProofOfLifeTest` (`-Dkit.proof.write=true`): cada parte do kit em
 - Samira P: ⚠ passiva sem modelo
 - Samira 1: ⚠ dano 184 por conjuração x 203 do texto
 - Samira 2: ⚠ dano 160 por conjuração x 80 do texto
-- Samira R: ⚠ dano 1350 por conjuração x 128 do texto
+- Samira R: ⚠ dano 1275 por conjuração x 128 do texto
 - Senna P: ⚠ passiva sem modelo
 - Seraphine P: ⚠ passiva sem modelo
 - Seraphine 1: ⚠ dano 150 por conjuração x 120 do texto
@@ -318,7 +316,7 @@ Gerada por `KitProofOfLifeTest` (`-Dkit.proof.write=true`): cada parte do kit em
 - Syndra 1: ⚠ dano 236 por conjuração x 295 do texto
 - Syndra R: ⚠ dano 875 por conjuração x 175 do texto
 - Taliyah P: ⚠ passiva sem modelo
-- Taliyah 1: ⚠ dano 420 por conjuração x 150 do texto
+- Taliyah 1: ⚠ dano 390 por conjuração x 150 do texto
 - Taliyah R: ✖ não existe na ficha
 - Talon P: ⚠ passiva sem modelo
 - Talon 2: ⚠ dano 250 por conjuração x 70 do texto
@@ -326,17 +324,17 @@ Gerada por `KitProofOfLifeTest` (`-Dkit.proof.write=true`): cada parte do kit em
 - Talon R: ⚠ dano 360 por conjuração x 180 do texto
 - Thresh P: ⚠ passiva sem modelo
 - Thresh 1: ⚠ nada desenhado na reprodução quando sai
-- Thresh 3: ⚠ dano 235 por conjuração x 47 do texto
+- Thresh 3: ⚠ dano 255 por conjuração x 47 do texto
 - Tristana P: ⚠ passiva sem modelo
 - Tristana 3: ⚠ dano 220 por conjuração x 175 do texto
 - Twisted Fate P: ⚠ passiva sem modelo
 - Twisted Fate 1: ⚠ dano 310 por conjuração x 160 do texto
-- Twisted Fate 2: ⚠ dano 190 por conjuração x 300 do texto
+- Twisted Fate 2: ⚠ dano 196 por conjuração x 300 do texto
 - Twisted Fate R: ✖ não existe na ficha
 - Twitch P: ⚠ passiva sem modelo
 - Twitch 3: ⚠ dano 382 por conjuração x 60 do texto
 - Varus P: ⚠ passiva sem modelo
-- Varus 1: ⚠ dano 535 por conjuração x 390 do texto
+- Varus 1: ⚠ dano 325 por conjuração x 390 do texto
 - Varus 2: ⚠ dano 480 por conjuração x 80 do texto
 - Veigar P: ⚠ passiva sem modelo
 - Vel'Koz P: ⚠ passiva sem modelo
@@ -349,7 +347,7 @@ Gerada por `KitProofOfLifeTest` (`-Dkit.proof.write=true`): cada parte do kit em
 - Vi 3: ⚠ dano 188 por conjuração x 143 do texto
 - Viktor P: ⚠ passiva sem modelo
 - Viktor 1: ⚠ dano 270 por conjuração x 210 do texto
-- Viktor R: ⚠ dano 1100 por conjuração x 310 do texto
+- Viktor R: ⚠ dano 1221 por conjuração x 310 do texto
 - Xin Zhao P: ⚠ passiva sem modelo
 - Xin Zhao 1: ⚠ dano 121 por conjuração x 44 do texto
 - Xin Zhao 2: ⚠ dano 433 por conjuração x 145 do texto
@@ -365,11 +363,9 @@ Gerada por `KitProofOfLifeTest` (`-Dkit.proof.write=true`): cada parte do kit em
 - Zyra P: ⚠ passiva sem modelo
 - Zyra 1: ✖ declarado e não aplicado: dano
 - Zyra 2: ✖ não existe na ficha
-- Darius 1: ⚠ dano 136 por conjuração x 71 do texto
 - Rumble P: ⚠ passiva sem modelo
-- Rumble 3: ⚠ dano 214 por conjuração x 200 do texto
-- Rumble R: ⚠ dano 1638 por conjuração x 1820 do texto
-- Vayne 3: ⚠ dano 159 por conjuração x 140 do texto
+- Rumble 3: ⚠ dano 225 por conjuração x 200 do texto
+- Vayne 3: ⚠ dano 173 por conjuração x 140 do texto
 - Garen P: ⚠ passiva sem modelo
 - Garen 3: ⚠ dano 910 por conjuração x 728 do texto
 - Jax P: ⚠ passiva sem modelo
@@ -407,8 +403,8 @@ Gerada por `KitProofOfLifeTest` (`-Dkit.proof.write=true`): cada parte do kit em
 - Caitlyn 1: ⚠ dano 478 por conjuração x 358 do texto
 - Corki P: ⚠ passiva sem modelo
 - Corki 1: ⚠ dano 340 por conjuração x 175 do texto
-- Corki 2: ⚠ dano 255 por conjuração x 120 do texto
-- Corki 3: ⚠ dano 260 por conjuração x 20 do texto
+- Corki 2: ⚠ dano 300 por conjuração x 240 do texto
+- Corki 3: ⚠ dano 260 por conjuração x 65 do texto
 - Draven P: ⚠ passiva sem modelo
 - Fiddlesticks P: ⚠ passiva sem modelo
 - Hecarim P: ⚠ passiva sem modelo
@@ -428,7 +424,7 @@ Gerada por `KitProofOfLifeTest` (`-Dkit.proof.write=true`): cada parte do kit em
 - Master Yi P: ⚠ passiva sem modelo
 - Mel P: ⚠ passiva sem modelo
 - Mel 1: ⚠ dano 242 por conjuração x 26 do texto
-- Mel R: ⚠ dano 335 por conjuração x 88 do texto
+- Mel R: ⚠ dano 350 por conjuração x 88 do texto
 - Nocturne P: ⚠ passiva sem modelo
 - Nocturne 1: ⚠ dano 225 por conjuração x 75 do texto
 - Rek'Sai P: ⚠ passiva sem modelo
@@ -442,7 +438,6 @@ Gerada por `KitProofOfLifeTest` (`-Dkit.proof.write=true`): cada parte do kit em
 - Xayah P: ⚠ passiva sem modelo
 - Xayah 1: ⚠ dano 269 por conjuração x 125 do texto
 - Xayah 3: ⚠ dano 319 por conjuração x 100 do texto
-- Yunara 2: ⚠ dano 210 por conjuração x 260 do texto
 - Yunara R: ✖ não existe na ficha
 - Zeri P: ⚠ passiva sem modelo
 - Zeri R: ⚠ dano 4400 por conjuração x 400 do texto

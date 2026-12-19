@@ -99,6 +99,27 @@ public final class GuideAssembly {
                 }
             }
         });
+        // the guide tree: my team's composition (its main classes and what it hits with), so a branch can follow it
+        Map<String, Integer> classes = new LinkedHashMap<>();
+        Map<String, Integer> mine = new LinkedHashMap<>();
+        for (Guide.Enemy a : ctx.allies == null ? List.<Guide.Enemy>of() : ctx.allies) {
+            if (a.championClass != null) {
+                classes.merge(a.championClass, 1, Integer::sum);
+            }
+            if (a.damage != null && !"misto".equals(a.damage)) {
+                mine.merge(a.damage, 1, Integer::sum);
+            }
+        }
+        classes.forEach((c, n) -> {
+            for (int k = 1; k <= Math.min(n, 2); k++) {
+                add(out, "aliados_classe", c, k);
+            }
+        });
+        mine.forEach((d, n) -> {
+            for (int k = 2; k <= Math.min(n, 4); k++) {
+                add(out, "aliados_dano", d, k);
+            }
+        });
         return new ArrayList<>(out.values());
     }
 

@@ -1,0 +1,58 @@
+import { t } from './i18n.js';
+import { subjectOf } from './guideTree.js';
+
+/** The values a guide's conditions are made of (the names the backend compares with) and how the tree writes them. */
+export const CLASSES = ['Tanque', 'Lutador', 'Assassino', 'Atirador', 'Mago', 'Controlador'];
+/** The wiki's subclasses, as the champions' seed has them. */
+export const SUBCLASSES = ['Vanguarda', 'Guardião', 'Colosso', 'Mergulhador', 'Escaramuçador', 'Artilharia', 'Explosivo', 'Mago de Batalha', 'Encantador', 'Captor'];
+export const MECHANICS = ['cura', 'escudos', 'linha_de_frente', 'linha_sem_fuga', 'saltos_curtos', 'projeteis', 'dano_pct_vida', 'dano_verdadeiro', 'item_feridas', 'item_corta_escudo', 'item_de_lentidao', 'anula_projetil', 'split'];
+export const PURPOSES = ['controle_e_protecao', 'anti_carregador', 'linha_de_frente_que_inicia', 'dano_sustentado_ataques', 'rajada', 'dano_continuo_habilidades', 'duelista_lateral'];
+/** The lane styles of a match (macro_<patch>.yml, estilos_rota): what a seat's style is compared with. */
+export const LANE_STYLES = ['padrao', 'trocas_curtas', 'trocas_longas', 'recuado', 'pressao', 'roaming', 'ganks', 'visao'];
+export const LANES = ['Barão', 'Selva', 'Meio', 'Dragão', 'Suporte'];
+/** The condition types whose value may be several, any of them (Guide.anyOf). */
+export const MANY = /_(subclasse|mecanica|perfil)$/;
+
+const name = (prefix, v) => {
+  const s = t(`${prefix}.${v}`);
+  return s === `${prefix}.${v}` ? String(v ?? '—').replace(/_/g, ' ') : s;
+};
+export const purposeName = (v) => name('g.purp', v);
+export const styleName = (v) => name('g.style', v);
+export const mechName = (v) => name('guide.mech', v);
+export const archName = (v) => name('arch', v);
+export const valuesOf = (c) => String(c?.value ?? '').split(',').map((x) => x.trim()).filter(Boolean);
+
+const or = (list) => (list.length ? list.join(` ${t('g.w.or')} `) : '—');
+const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
+export const damageName = (v) => ({ fisico: t('g.w.physical'), magico: t('g.w.magic'), misto: t('g.w.mixed') }[v] ?? v);
+
+/** A way of a fork in a few words ("Mago", "2 ou mais: com cura"); null = the default way. The subject is on the fork. */
+export function wayText(c, itemName = (id) => `item ${id}`) {
+  if (!c) return t('g.otherwise');
+  const v = valuesOf(c);
+  const many = (s) => (c.count > 1 ? t('g.w.many', { n: c.count, v: s }) : cap(s));
+  const type = String(c.type ?? '');
+  switch (type) {
+    case 'proposito': return purposeName(c.value);
+    case 'estilo': return styleName(c.value);
+    case 'rota':
+    case 'adversario_rota': return String(c.value ?? '—');
+    case 'ouro': return t(c.value === 'atras' ? 'g.w.behind' : 'g.w.ahead');
+    case 'minuto': return `${t(c.op === '<' ? 'g.minuteBefore' : 'g.minuteFrom')} ${c.number ?? 0} min`;
+    case 'item_adversario': return cap(t('g.w.item', { v: c.itemId ? itemName(c.itemId) : '—' }));
+    case 'inimigos_arquetipo': return many(t('g.w.build', { v: archName(c.value) }));
+    default:
+  }
+  if (type.endsWith('_dano')) return many(damageName(c.value));
+  if (type.endsWith('_classe') || type.endsWith('_subclasse')) return many(or(v));
+  if (type.endsWith('_mecanica')) return many(t('g.w.with', { v: or(v.map(mechName)) }));
+  if (type.endsWith('_perfil')) return many(t('g.w.with', { v: or(v.map((x) => x.replace(/_/g, ' '))) }));
+  return `${type || '?'} ${c.value ?? ''}`.replace(/_/g, ' ');
+}
+
+/** The question a fork asks. */
+export const askText = (c) => t(`g.subj.${subjectOf(c)}.ask`);
+
+/** A condition on its own, with its subject ("Adversário de rota: Mago"). */
+export const fullText = (c, itemName) => `${t(`g.subj.${subjectOf(c)}`)}: ${wayText(c, itemName)}`;

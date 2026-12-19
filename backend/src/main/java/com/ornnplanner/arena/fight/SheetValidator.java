@@ -16,8 +16,11 @@ public final class SheetValidator {
             "habilidades", "fragil", "mobilidade", "acumulos", "recurso", "marcas", "marcas_ksante", "formas", "forma_inicial", "fontes", "nota", "qualidade",
             "armazena", "acumulos_permanentes", "lacunas", "ao_atacar",
             // Rodada 28: the game plan's trade resource and the passive shield that comes back
-            "recurso_de_troca", "escudo_passivo");
-    private static final Set<String> ON_ATTACK = Set.of("nome", "dano", "ao_longo", "acumula");
+            "recurso_de_troca", "escudo_passivo",
+            // the field of a passive that comes on with stacks (Mordekaiser)
+            "campo_por_acumulos");
+    private static final Set<String> STACK_FIELD = Set.of("nome", "acumulos", "duracao", "raio", "intervalo", "dano_por_s", "forma");
+    private static final Set<String> ON_ATTACK = Set.of("nome", "dano", "ao_longo", "acumula", "habilidade");
     private static final Set<String> SHAPES = Set.of("linha", "area", "cone", "avanco", "alvo", "ataque", "proprio", "canal", "campo",
             "elemental", "empurrao", "tudo_ou_nada", "zonas", "piscar", "teleporte", "invocacao", "parede", "anexar", "volta_no_tempo");
     private static final Set<String> ABILITY = Set.of("nome", "forma", "recarga", "conjuracao", "atraso", "alcance", "largura", "raio",
@@ -45,8 +48,8 @@ public final class SheetValidator {
             "enraiza", "silencia", "cega", "provoca", "amedronta", "encanta", "adormece", "suprime", "polimorfa", "lentidao_polimorfo",
             "afasta", "afasta_velocidade", "afasta_parede", "rouba", "executa_abaixo", "reduz_vel_ataque");
     private static final Set<String> DAMAGE = Set.of("tipo", "base", "dda", "dda_base", "dda_bonus", "pdh", "vida_max_alvo", "vida_bonus",
-            "arm_bonus", "rm_bonus", "vida_max", "minimo", "base_nv15", "vida_max_alvo_nv15",
-            "vida_perdida_alvo", "vida_atual_alvo", "vida_bonus_alvo", "armazenado", "acumulos_permanentes", "base_nivel", "base_nivel_nv15", "arm", "rm");
+            "arm_bonus", "rm_bonus", "vida_max", "minimo",
+            "vida_perdida_alvo", "vida_atual_alvo", "vida_bonus_alvo", "armazenado", "acumulos_permanentes", "base_nivel", "arm", "rm");
     private static final Set<String> DAMAGE_TYPES = Set.of("fisico", "magico", "verdadeiro", "adaptativo");
     private static final Set<String> SUMMON = Set.of("nome", "comportamento", "vida", "dda", "armadura", "rm", "velocidade", "velocidade_ataque",
             "alcance", "raio", "duracao", "quantidade", "fracao", "raio_disparo", "raio_explosao", "arma_em", "dano", "efeitos", "morre_com_dono",
@@ -78,6 +81,11 @@ public final class SheetValidator {
                 unknown(out, champion + " ao_atacar", map(o), ON_ATTACK);
                 damage(out, champion + " ao_atacar", map(o).get("dano"));
             }
+        }
+        if (kit.get("campo_por_acumulos") instanceof Map) {
+            Map<String, Object> field = map(kit.get("campo_por_acumulos"));
+            unknown(out, champion + " campo_por_acumulos", field, STACK_FIELD);
+            damage(out, champion + " campo_por_acumulos", field.get("dano_por_s"));
         }
         length(out, champion, "alcance", kit.get("alcance"));
         Object abilities = kit.get("habilidades");
@@ -263,7 +271,9 @@ public final class SheetValidator {
 
     private static void unknown(List<String> out, String where, Map<String, Object> m, Set<String> known) {
         for (String k : m.keySet()) {
-            if (!known.contains(k)) {
+            // a value that grows with the champion's level: key_nv15 and key_degraus beside key
+            String base = k.replaceFirst("_(nv15|degraus)$", "");
+            if (!known.contains(k) && (base.equals(k) || !known.contains(base) || !m.containsKey(base))) {
                 out.add(where + ": campo desconhecido \"" + k + "\"");
             }
         }

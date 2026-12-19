@@ -171,6 +171,7 @@ public class GuideAssemblyService {
             d.inimigos = new ArrayList<>(k.enemies);
             d.inimigos.add(k.opponent);
             d.adversario = k.opponent;
+            d.aliados = new ArrayList<>(k.allies);
             d.rota = lane;
             d.minuto = k.minute;
             GuideAssembly.CaseScores cs = new GuideAssembly.CaseScores();

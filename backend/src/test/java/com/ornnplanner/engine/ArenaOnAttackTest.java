@@ -77,4 +77,41 @@ class ArenaOnAttackTest {
         assertEquals(0, extra % 25, 1e-6);   // whole hits at rank 1
         assertTrue(extra <= 25 * 4, "only the attacks of its 2 s: " + extra);
     }
+
+    /** Mordekaiser's passive (campo_por_acumulos): nothing before the third hit, then a second's damage each second. */
+    @Test
+    void theFieldComesOnAtTheThirdHitAndLastsAfterTheLast() {
+        Map<String, Object> field = Map.of("nome", "Campo", "acumulos", 3, "duracao", 5, "raio", 375, "intervalo", 0.5,
+                "dano_por_s", Map.of("tipo", "verdadeiro", "base", 10));
+        Map<String, Object> kit = Map.of("raio", 65, "alcance", 175, "habilidades", Map.of(), "campo_por_acumulos", field);
+        int early = 0;
+        boolean seen = false;
+        for (double seconds = 0.5; seconds <= 8; seconds += 0.5) {
+            Result r = fight(kit, List.of(), seconds);
+            double damage = r.fighters.get(0).damageByType.getOrDefault("verdadeiro", 0.0);
+            if (attacks(r) < 3) {
+                assertEquals(0, damage, 1e-9, "a field with " + attacks(r) + " hits");
+                early++;
+            }
+            assertEquals(0, damage % 5, 1e-6);   // whole ticks of half a second
+            assertTrue(damage <= 10 * seconds, "more than 10 a second: " + damage);
+            seen |= damage > 0;
+        }
+        assertTrue(early > 0 && seen, "the field never came on");
+        // attacks only for 3 s, then nothing: the field goes on for at most 5 s more
+        Result stopped = fight(kit, List.of(ArenaScenarios.order(0, 4, "stop", null, null)), 20);
+        double damage = stopped.fighters.get(0).damageByType.getOrDefault("verdadeiro", 0.0);
+        assertTrue(damage > 0 && damage <= 10 * 9, "the field did not go out: " + damage);
+    }
+
+    /** An ability's passive on the attacks only counts once the ability is learned, at its rank. */
+    @Test
+    void anAbilitysPassiveFollowsItsRank() {
+        Map<String, Object> passive = Map.of("nome", "Lâmina", "habilidade", "2",
+                "dano", Map.of("tipo", "verdadeiro", "base", List.of(8, 11, 14, 17)));
+        Result r = fight(Map.of("raio", 65, "alcance", 175, "habilidades", Map.of(), "ao_atacar", passive), List.of(), 5);
+        int rank = ArenaScenarios.champion("Ornn", 0, 0, 0, 3000, 100, 0).f.ranks[1];
+        double each = rank == 0 ? 0 : new double[] {8, 11, 14, 17}[rank - 1];
+        assertEquals(each * attacks(r), r.fighters.get(0).damageByType.getOrDefault("verdadeiro", 0.0), 1e-6);
+    }
 }

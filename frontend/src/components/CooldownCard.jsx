@@ -170,7 +170,7 @@ function CardDetails({ fighter, cdKey, build }) {
   return (
     <div className="cd-card-more">
       <Ability a={a} tag={cdKey} stats={point ? { total: point.total, base: point.base } : null}
-        planRank={rankOf(plan, cdKey, level)} level={level} />
+        planRank={rankOf(plan, cdKey, level)} ultRank={rankOf(plan, 'R', level)} level={level} />
       {arenaCd != null && <p className="muted">{cut > 0.05 ? t('arena.card.hasteCut', { s: n1(arenaCd), ah: n0(haste), pct: n1(cut) })
         : t('arena.card.haste', { s: n1(arenaCd), ah: n0(haste) })}</p>}
     </div>
