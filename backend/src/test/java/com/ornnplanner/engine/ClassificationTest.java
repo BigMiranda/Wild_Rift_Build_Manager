@@ -157,4 +157,55 @@ class ClassificationTest {
         assertNotNull(tank.detail, "a tank says what it stacks");
         assertTrue(tank.shares.get("defesa") >= 0.6, "shares: " + tank.shares);
     }
+
+    private String ofItems(String... names) {
+        List<Model.ItemDef> defs = new ArrayList<>();
+        for (String n : names) {
+            assertNotNull(ids.get(n), n);
+            defs.add(planner.referenceData().items.get(ids.get(n)));
+        }
+        return archetypes.ofItems(defs).key;
+    }
+
+    /** The user's examples of 18/12/2026: burst and sustained mages, the AD caster and the supports with few healing stats. */
+    @Test
+    void theUsersExamplesGetTheArchetypeTheySaid() {
+        assertEquals("mago_explosivo", ofItems("Aurora e Crepúsculo", "Dente de Na'Shor"));
+        assertEquals("mago_explosivo", ofItems("Ápice da Tempestade", "Orbe do Infinito"));
+        assertEquals("mago_explosivo", ofItems("Perdição de Lich", "Orbe do Infinito", "Capuz da Morte de Rabadon"));
+        assertEquals("mago_explosivo", ofItems("Eco de Luden", "Orbe do Infinito"));
+        assertEquals("mago_continuo", ofItems("Bastão das Eras", "Perdição de Lich"), "a partly tank build");
+        assertEquals("mago_continuo", ofItems("Bastão das Eras", "Perdição de Lich", "Ampulheta de Zhonya", "Capuz da Morte de Rabadon"));
+        assertEquals("mago_continuo", ofItems("Bastão das Eras", "Cajado do Arcanjo"));
+        assertEquals("mago_continuo", ofItems("Abraço de Seraph", "Bastão das Eras", "Capuz da Morte de Rabadon"));
+        assertEquals("mago_continuo", ofItems("Tocha de Chamas Negras", "Tormento de Liandry"));
+        assertEquals("adcaster", ofItems("Muramana", "Força da Trindade"));
+        assertEquals("adcaster", ofItems("Muramana", "Força da Trindade", "Rancor de Serylda", "Lança de Shojin"));
+        assertEquals("adcaster", ofItems("Muramana", "Colhedor de Essência", "Rancor de Serylda"));
+        assertEquals("letalidade", ofItems("Muramana", "Presa da Serpente", "Rancor de Serylda"), "no Spellblade: an assassin's");
+        assertEquals("ao_acertar", ofItems("Muramana", "Força da Trindade", "Lâmina da Fúria de Guinsoo", "Espada do Rei Destruído"));
+        assertEquals("lutador", ofItems("Muramana", "Força da Trindade", "Quebracascos", "Dança da Morte", "Passos de Mercúrio"));
+        assertEquals("suporte", ofItems("Foice da Névoa Negra", "Ecos de Helia"));
+        assertEquals("suporte", ofItems("Foice da Névoa Negra", "Ecos de Helia", "Morellonomicon"));
+        assertEquals("suporte", ofItems("Bastião da Montanha", "Turíbulo Ardente", "Juramento do Cavaleiro", "Medalhão dos Solari de Ferro"));
+        assertEquals("tanque", ofItems("Bastião da Montanha", "Virtude Radiante", "Medalhão dos Solari de Ferro"));
+        assertEquals("mago_explosivo", ofItems("Foice da Névoa Negra", "Eco de Luden", "Orbe do Infinito"), "a damage support");
+    }
+
+    /** The distance to an archetype is 0 only for a build that is it, with any of its rules. */
+    @Test
+    void theDistanceIsZeroOnlyForTheBuildsOwnArchetype() {
+        for (List<String> names : List.of(List.of("Muramana", "Força da Trindade"), List.of("Foice da Névoa Negra", "Ecos de Helia"),
+                List.of("Bastão das Eras", "Perdição de Lich"), List.of("Bastão das Eras", "Cajado do Arcanjo"),
+                List.of("Perdição de Lich", "Orbe do Infinito"), List.of("Gume do Infinito", "Canhão Fumegante"),
+                List.of("Capuz da Morte de Rabadon", "Cajado do Vazio"), List.of("Coração de Aço", "Armadura de Espinhos"))) {
+            List<Model.ItemDef> defs = new ArrayList<>();
+            names.forEach(n -> defs.add(planner.referenceData().items.get(ids.get(n))));
+            BuildArchetypes.Archetype a = archetypes.ofItems(defs);
+            for (String key : archetypes.names().keySet()) {
+                double d = archetypes.distance(a, key);
+                assertTrue(key.equals(a.key) ? d == 0 : d > 0, names + " is " + a.key + ", distance to " + key + ": " + d);
+            }
+        }
+    }
 }

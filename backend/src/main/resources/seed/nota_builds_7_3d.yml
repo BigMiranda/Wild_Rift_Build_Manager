@@ -50,6 +50,7 @@ arquetipos:
   tanque:          {defensiva: 0.15, ofensiva: -0.15}
   critico:         {ofensiva: 0.15, defensiva: -0.15}
   letalidade:      {ofensiva: 0.15, defensiva: -0.15}
+  adcaster:        {ofensiva: 0.15, defensiva: -0.15}   # saiu da letalidade e do crítico (18/12/2026), com o peso deles
   mago_explosivo:  {ofensiva: 0.10, defensiva: -0.10}
   suporte:         {utilidade: 0.30, ofensiva: -0.20, defensiva: -0.10}   # Rodada 14: era utilidade +0.20, ofensiva -0.20
 

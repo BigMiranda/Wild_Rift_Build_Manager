@@ -1001,3 +1001,32 @@ C e D com um aviso.
   explicação → `#1`: a gaveta fecha, o "← voltar" aparece e leva de volta à mesma altura. No painel do app, a aba
   nova cai na mesma aba, porque o painel junta as abas. O pedido de aba nova sai certo (`_blank`); no Chrome ele
   ainda não foi conferido.
+
+## Depois: os arquétipos revistos pelo usuário (18/12/2026)
+
+O arquétipo é calculado (o ouro dos status por família e os tipos de item, `classificacao_7_3d.yml`), nunca por lista de
+itens. O usuário apontou as combinações erradas, e as regras mudaram até os exemplos dele darem certo. Os exemplos são
+teste (`ClassificationTest.theUsersExamplesGetTheArchetypeTheySaid`).
+
+- **O que o usuário disse (USU):**
+  - Orbe do Infinito, Ápice da Tempestade e Perdição de Lich são explosivos, a menos que a build seja em parte tanque
+    (Sylas de Bastão das Eras e Perdição de Lich é contínuo).
+  - Cajado do Arcanjo e Bastão das Eras são contínuos.
+  - Aurora e Crepúsculo + Dente de Na'Shor fica Mago explosivo.
+  - Muramana com Força da Trindade ou Colhedor de Essência é um tipo próprio, o **ADCaster**, separado da letalidade.
+  - Item de suporte AP + Ecos de Helia é suporte, e Turíbulo Ardente também.
+- **Mago contínuo x explosivo:** conta os itens de cada lado. Contínuo se há mais itens contínuos que explosivos; no
+  empate, só com 12% ou mais do ouro em defesa (EST). O `amplifica` que só vale com o alvo em pouca vida (Orbe) passou
+  para explosivo. Item de PdH com Mana que cresce (Arcanjo, Bastão das Eras) passou para contínuo.
+- **ADCaster** (novo, chave `adcaster`): um item de DdA com Mana que cresce (Manamune, Muramana) e uma Lâmina Arcana, com
+  no máximo um item ao acertar além da Muramana e menos de 30% em defesa (EST; acima disso, Lutador). Na nota das builds
+  pesa como a letalidade e o crítico, de onde essas builds saíram. O propósito dele é `dano_continuo_habilidades`.
+- **Suporte:** também com dois itens prontos de cura e escudo (os que a loja só mostra na aba Suporte, ou com potência de
+  cura), mesmo com pouco desse status. O tanque vem antes.
+- **As regras** ganharam: mais de uma por arquétipo, um campo contra outro (`efeito.continuo > efeito.explosivo`) e os
+  testes de item `com` / `sem` campo, `mana_cresce`, `so_aba` e `status` (o cabeçalho de `efeitos` explica).
+- **Nas 1.326 builds das partidas reais, 262 mudaram:** 156 de contínuo para explosivo, 17 de explosivo para contínuo
+  (Kassadin, Ryze), 52 para suporte, 36 para ADCaster (24 do Ezreal, 12 do Smolder: 15 vinham da letalidade, 13 do ao
+  acertar) e uma do Nasus para lutador. Híbrido caiu de 27 para 19.
+- **O que não se refaz sozinho:** as Descobertas e os runs do Atlas já salvos guardam o arquétipo do dia em que rodaram.
+  O treino das IAs não puxa builds para ADCaster (`treino_liga_7_3f.yml › arquetipos` não mudou).

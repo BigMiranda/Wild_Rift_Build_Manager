@@ -61,19 +61,36 @@ familias:
   letalidade: ["Armor Penetration", "% Armor Penetration"]
   magia: ["Ability Power", "Magic Penetration", "% Magic Penetration", "Max Mana", "% Mana Regeneration"]
   suporte: ["% Heal and shield strength", "Ally Shield", "Ally Heal"]
-# Grupos de efeitos: quantos itens da build têm um efeito destes tipos.
+# Grupos de itens: quantos itens da build passam em algum destes testes (docs/rodada-29.md, "os arquétipos revistos").
+#   <tipo>                  tem um efeito de luta deste tipo (combate_<patch>.yml)
+#   <tipo> com <campo>      o mesmo, só se o efeito tem o campo; `<tipo> sem <campo>`, só se não tem
+#   mana_cresce <status>    dá este status e a Mana dele cresce na partida ou vira status (Arcanjo, Bastão das Eras, Manamune)
+#   so_aba <aba>            item pronto que a loja só mostra nesta aba
+#   status <status>         item pronto que dá este status
 efeitos:
   ao_acertar: [ao_contato, a_cada_ataque]
-  continuo: [queimadura, amplifica, aura]
-  explosivo: [golpe, lamina]
-# Campos das regras: a parte de uma família (0 a 1) e a contagem de `efeito.<grupo>`. Sem `se`, passa sempre.
+  # o amplifica que só vale com o alvo em pouca vida é finalização: explosivo
+  continuo: [queimadura, aura, "amplifica sem alvo_abaixo", "mana_cresce Ability Power"]
+  explosivo: [golpe, lamina, "amplifica com alvo_abaixo"]
+  lamina: [lamina]
+  mana_fisica: ["mana_cresce Attack Damage"]
+  protecao: ["so_aba Suporte", "status % Heal and shield strength"]
+# Campos das regras: a parte de uma família (0 a 1) e a contagem de `efeito.<grupo>`, contra um número ou outro campo.
+# Sem `se`, passa sempre. Um arquétipo pode ter mais de uma regra (a mesma `chave`): basta passar em uma.
 arquetipos:
 - {chave: suporte, nome: Suporte de cura ou escudo, se: ["suporte >= 0.12"]}
 - {chave: tanque, nome: Tanque, se: ["defesa >= 0.7"], detalhe: [Armadura, RM, Vida]}
-- {chave: mago_continuo, nome: Mago contínuo, se: ["magia >= 0.35", "efeito.continuo >= 1"]}
+# dois itens de cura e escudo já são suporte, mesmo sem potência de cura nos status (Ecos de Helia, Eco Harmônico)
+- {chave: suporte, nome: Suporte de cura ou escudo, se: ["efeito.protecao >= 2"]}
+# contínuo: mais itens contínuos que explosivos; no empate, só com alguma defesa (Bastão das Eras + Perdição de Lich)
+- {chave: mago_continuo, nome: Mago contínuo, se: ["magia >= 0.35", "efeito.continuo > efeito.explosivo"]}
+- {chave: mago_continuo, nome: Mago contínuo, se: ["magia >= 0.35", "efeito.continuo >= 1", "efeito.continuo >= efeito.explosivo", "defesa >= 0.12"]}
 - {chave: mago_explosivo, nome: Mago explosivo, se: ["magia >= 0.35"]}
+# ADCaster: o atirador de habilidades (a Mana que vira dano + uma Lâmina Arcana), sem depender de ao acertar (a Muramana
+# conta 1 em ao_acertar) nem de crítico; com muita defesa é lutador
+- {chave: adcaster, nome: ADCaster, se: ["efeito.mana_fisica >= 1", "efeito.lamina >= 1", "efeito.ao_acertar <= 2", "defesa < 0.3"]}
 - {chave: critico, nome: Crítico, se: ["critico >= 0.12"]}
-- {chave: ao_acertar, nome: Ao acertar, se: ["velocidade >= 0.1", "efeito.ao_acertar >= 1"]}
+- {chave: ao_acertar, nome: Ao acertar, se: ["velocidade >= 0.1", "efeito.ao_acertar > efeito.mana_fisica"]}
 - {chave: letalidade, nome: Letalidade, se: ["letalidade >= 0.08"]}
 - {chave: lutador, nome: Lutador, se: ["ataque >= 0.12", "defesa >= 0.2"]}
 - {chave: hibrido, nome: Híbrido}

@@ -64,6 +64,6 @@ class AtlasArchetypeTest {
         assertEquals(60 - atlas.archetypePenalty() * d, atlas.steer(60, crit, "tanque"), 1e-9);
         assertEquals(60, atlas.steer(60, crit, null), 1e-9);
         assertEquals(60, atlas.steer(60, crit, "critico"), 1e-9);
-        assertEquals(9, archetypes.names().size());
+        assertEquals(10, archetypes.names().size());   // + ADCaster
     }
 }

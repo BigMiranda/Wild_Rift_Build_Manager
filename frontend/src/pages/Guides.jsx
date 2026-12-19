@@ -41,7 +41,7 @@ const MECHANICS = ['cura', 'escudos', 'linha_sem_fuga', 'saltos_curtos', 'projet
 const STYLES = ['padrao', 'agressivo', 'cauteloso', 'enrolar', 'fugir', 'farmar'];
 const LANES = ['Barão', 'Selva', 'Meio', 'Dragão', 'Suporte'];
 const CLASSES = ['Tanque', 'Lutador', 'Assassino', 'Atirador', 'Mago', 'Controlador'];
-const ARCHETYPES = ['tanque', 'lutador', 'critico', 'ao_acertar', 'letalidade', 'mago_continuo', 'mago_explosivo', 'suporte', 'hibrido'];
+const ARCHETYPES = ['tanque', 'lutador', 'critico', 'ao_acertar', 'letalidade', 'adcaster', 'mago_continuo', 'mago_explosivo', 'suporte', 'hibrido'];
 
 let seq = 0;
 const newId = () => `n${Date.now().toString(36)}${(seq++).toString(36)}`;

@@ -494,8 +494,8 @@ Lutas sem quadros, com cache por (build, minuto, cenário, estágio, variante, m
   status: alcance, mobilidade, controles, resistência, dano por tipo, explosão ou contínuo. Ele sugere uma classe, avisa quando diverge
   muito da oficial e alimenta os cenários parecidos da IA automática. Palavras e pesos ficam em
   [`seed/classificacao_7_3d.yml`](backend/src/main/resources/seed/classificacao_7_3d.yml).
-- **Builds**: cada build, num minuto, tem um **arquétipo** (Tanque, Lutador, Crítico, Ao acertar, Letalidade, Mago explosivo, Mago
-  contínuo, Suporte, Híbrido), calculado pelo ouro dos status dos itens e pelos tipos de efeito, sem lista de itens. Aparece na lista de
+- **Builds**: cada build, num minuto, tem um **arquétipo** (Tanque, Lutador, Crítico, Ao acertar, Letalidade, ADCaster, Mago
+  explosivo, Mago contínuo, Suporte, Híbrido), calculado pelo ouro dos status dos itens e pelos tipos de efeito, sem lista de itens. Aparece na lista de
   builds, no Ranking e na Efetividade.
 
 ## Arena

@@ -208,3 +208,4 @@ arquetipos:
   tanque: linha_de_frente_que_inicia
   lutador: duelista_lateral
   suporte: controle_e_protecao
+  adcaster: dano_continuo_habilidades   # por último: o arquétipo de um propósito é o primeiro desta lista
