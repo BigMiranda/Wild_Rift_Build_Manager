@@ -377,6 +377,12 @@ Backend: Spring Boot 2.7 (web + jdbc), Java 11, package `com.ornnplanner`. **No 
   The simulated match plays every champion with a sheet (`MatchService.hasSheet`); sheets C or D play with a warning
   (`MatchModel.Result.estimated`, `/api/match/meta` › `estimated`), while the Discovery's matches keep only A or B
   (`MatchService.playable`).
+- Rodada 30 (`docs/rodada-30.md`): team-fight AIs, objective `liga_time` (`AutoBrain.TEAM_OBJECTIVE`), beside the lane ones
+  that do not change. Their own bank (`ia_validacao_time_7_3h.yml`: `time5` / `time3`, 112 fights, cells = the enemy
+  team's dominant class x type; `LeagueModel.teamBank`, `LeagueService.teamBank` / `teamScenario`, success = the team
+  wins) and recipe (`treino_liga_time_7_3h.yml`, `LeagueTrainer.teamSettings()`, `Request.objective`, `TeamReward` by
+  role). `AutoBrain.choose`: 3+ champions per side within `luta_em_equipe.raio` = a team fight, the `liga_time` AIs first
+  (`Choice.fight`, `teamFallback`). The proof (`TeamProofReportTest`, `-Dteam.report=`) passed 1 of 4: no campaign.
 - Rodada 31 (`docs/rodada-31.md`): the calibration's sets in `calibracao_real_7_3h.yml › divisao` (named `teste*` sets, the
   `guardados` still out of the adjustment, the `novas` after `novas_depois_de`; `RealCalibrationService.sets()` / `inSet`,
   the verdict per set and of the main account alone, `so_conta_principal`). What the game counted per item and rune

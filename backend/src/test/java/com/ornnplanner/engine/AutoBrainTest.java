@@ -29,6 +29,7 @@ import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -126,6 +127,64 @@ class AutoBrainTest {
         r.time = time;
         r.health = health;
         return r;
+    }
+
+    /** Rodada 30: a fight of {@code n} champions per side, side by side; Ornn in the first slot. */
+    private ArenaModel.Scenario sides(int n) {
+        List<String> blue = List.of("ORNN", "GAREN", "LUX", "JINX", "NAMI");
+        List<String> red = List.of("DARIUS", "MALPHITE", "ANNIE", "ASHE", "LEONA");
+        ArenaModel.Scenario sc = new ArenaModel.Scenario();
+        sc.duration = 20;
+        for (int i = 0; i < n; i++) {
+            ArenaModel.Slot a = slot(0, blue.get(i), i == 0 ? "auto" : "tactical", 4000);
+            a.y = -200.0 + 100 * i;
+            sc.fighters.add(a);
+        }
+        for (int i = 0; i < n; i++) {
+            ArenaModel.Slot b = slot(1, red.get(i), "tactical", 4600);
+            b.y = -200.0 + 100 * i;
+            sc.fighters.add(b);
+        }
+        return sc;
+    }
+
+    private PolicyRepository.Record policy(String owner, String objective) {
+        PolicyRepository.Record r = new PolicyRepository.Record();
+        r.champion = owner;
+        r.objective = objective;
+        r.accepted = true;
+        r.obsSchema = Observation.SCHEMA_VERSION;
+        r.actions = ActionSpace.SIZE;
+        r.weights = PolicyRepository.Weights.trained(Network.zeros(Network.DEFAULT_LAYERS), NeuralPolicy.BASE_BONUS);
+        return policies.insert(r);
+    }
+
+    /**
+     * Rodada 30: two per side is a lane fight (the lane AI, never the team one); four per side is a team fight (the
+     * team AI); a team fight with no team AI goes on with the lane one, and says so.
+     */
+    @Test
+    void theTeamFightUsesTheTeamAiAndTheLaneFightTheLaneOne() {
+        PolicyRepository.Record lane = policy("Ornn", "liga");
+        AutoBrain.Choice alone = choice(sides(4));
+        assertEquals("equipe", alone.fight);
+        assertEquals(lane.id, alone.policyId, "no team AI yet: the lane one");
+        assertEquals(Boolean.TRUE, alone.teamFallback);
+
+        PolicyRepository.Record team = policy("Ornn", AutoBrain.TEAM_OBJECTIVE);
+        AutoBrain.Choice duo = choice(sides(2));
+        assertEquals("rota", duo.fight);
+        assertEquals(lane.id, duo.policyId, "2 per side: the lane AI");
+        AutoBrain.Choice four = choice(sides(4));
+        assertEquals("equipe", four.fight);
+        assertEquals(team.id, four.policyId, "4 per side: the team AI");
+        assertNull(four.teamFallback);
+
+        // the lane AI saved before the round is untouched: still compatible, still the one of the 1 x 1
+        assertTrue(policies.find(lane.id).orElseThrow().compatible());
+        assertEquals(lane.id, choice(scenario("DARIUS", "auto")).policyId);
+        // a lane training never starts from the team AI
+        assertEquals(lane.id, auto.warmStart("Ornn").id);
     }
 
     /** It picks the AI that won this scenario, not one that only won another. */

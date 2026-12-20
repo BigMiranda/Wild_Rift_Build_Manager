@@ -1,0 +1,43 @@
+# Rodada 30, parte 1: o banco fixo de validação das IAs de LUTA EM EQUIPE (objetivo liga_time). Fica ao lado do banco
+# das lutas de rota (ia_validacao_7_3f.yml), que não muda: as IAs de rota continuam medidas lá, com a mesma matriz.
+#
+# Cada IA joga, no seu time, contra times cuja classe dominante é cada uma das 7 classes (2 campeões da classe no time
+# inimigo), em 2 tipos de luta, em 2 minutos por tipo, com 2 sementes: 7 x 2 x 2 x 2 x 2 = 112 lutas. Os mesmos times,
+# na mesma posição, jogam também com o Tático no lugar do jogador: a matriz dá o êxito e a diferença para o Tático em
+# cada célula (classe dominante do time inimigo x tipo de luta, 16 lutas por célula).
+#
+# Êxito: o time do jogador vence (todos os inimigos caem, ou o time tem mais Vida no fim). Os outros 9 campeões jogam
+# com o Tático, fixo, para a matriz não mudar com as IAs salvas.
+patch: 7.3h
+
+classes: [Tanque, Lutador, Assassino, Mago, Atirador, Controlador, Especialista]
+adversarios_por_classe: 2
+jogadores_por_classe: 2
+
+lutas: [time5, time3]
+# minutos por tipo de luta (o prompt: time5 de 12 a 25, time3 de 8 a 18); dois por tipo
+minutos: {time5: [14, 22], time3: [9, 16]}
+sementes: 2
+semente_base: 3011
+duracao: {time5: 35, time3: 30}
+estilo: {time5: padrao, time3: padrao}
+cerebro_outros: tactical
+
+# Os times: uma classe por rota, na ordem (Barão, selva, meio, dragão, suporte). O jogador ocupa a vaga da sua classe
+# (sem ela no time, a última); no time inimigo a classe dominante ocupa a sua vaga e a seguinte. EST.
+composicao:
+  time5: [Tanque, Assassino, Mago, Atirador, Controlador]
+  time3: [Lutador, Mago, Atirador]
+
+time5:
+  # um objetivo por semente, em rodízio (o nome fica no cenário; a luta é a dos times diante dele, sem o monstro)
+  objetivos: [dragao, barao, arauto]
+  centro: 5000
+  distancia: 900
+  # espaçamento dos 5 de cada lado, de cima para baixo
+  espaco_y: 110
+time3:
+  lugares: [rio, selva]
+  centro: 5000
+  distancia: 700
+  espaco_y: 130

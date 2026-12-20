@@ -33,6 +33,8 @@ public class AutoBrain {
     public static final String AUTO = "auto";
     /** Saved in the champion's place: an AI of a class serves every champion of that class. */
     public static final String CLASS_PREFIX = "class:";
+    /** Rodada 30: the objective of the team-fight AIs (5 x 5 at an objective, 3 x 3 in the river). */
+    public static final String TEAM_OBJECTIVE = "liga_time";
 
     /** The brain the automatic picked for a slot, and why. */
     public static class Choice {
@@ -50,6 +52,13 @@ public class AutoBrain {
         public Boolean clean;
         public Boolean died;
         public Double time;
+        /**
+         * Rodada 30: "equipe" when the fight has enough champions of each side near this one (the team-fight AIs were
+         * looked at first), "rota" otherwise.
+         */
+        public String fight;
+        /** Rodada 30: the team fight found no AI of its own and went on with the lane ones. */
+        public Boolean teamFallback;
     }
 
     private final AiResultRepository results;
@@ -60,6 +69,8 @@ public class AutoBrain {
     private final List<String> criteria = new ArrayList<>();
     private final double closeMinutes;
     private final Map<String, Object> budget;
+    private final double teamRadius;
+    private final int teamMinimum;
 
     @SuppressWarnings("unchecked")
     public AutoBrain(AiResultRepository results, PolicyRepository policies, ChampionProfiles profiles,
@@ -72,6 +83,9 @@ public class AutoBrain {
             ((List<Object>) root.get("criterios")).forEach(c -> criteria.add(String.valueOf(c)));
             closeMinutes = ((Number) ((Map<String, Object>) root.get("parecido")).get("minutos")).doubleValue();
             budget = (Map<String, Object>) root.get("orcamento");
+            Map<String, Object> team = (Map<String, Object>) root.getOrDefault("luta_em_equipe", Map.of());
+            teamRadius = ((Number) team.getOrDefault("raio", 1500)).doubleValue();
+            teamMinimum = ((Number) team.getOrDefault("minimo", 3)).intValue();
         } catch (IOException e) {
             throw new IllegalStateException("Cannot read seed file " + file, e);
         }
@@ -129,14 +143,31 @@ public class AutoBrain {
         for (String c : classes) {
             policies.list(CLASS_PREFIX + c).stream().filter(PolicyRepository.Record::compatible).forEach(p -> usable.put(p.id, p));
         }
+        // Rodada 30: a team fight looks at the team-fight AIs; anything else, and a team fight with none, at the others
+        boolean teamFight = teamFight(inputs, slot);
+        Map<Long, PolicyRepository.Record> team = new LinkedHashMap<>();
+        usable.forEach((id, p) -> {
+            if (TEAM_OBJECTIVE.equals(p.objective)) {
+                team.put(id, p);
+            }
+        });
+        Choice c = new Choice();
+        c.fighter = slot;
+        c.fight = teamFight ? "equipe" : "rota";
+        if (teamFight && !team.isEmpty()) {
+            usable.keySet().retainAll(team.keySet());
+        } else {
+            usable.keySet().removeAll(team.keySet());
+            if (teamFight) {
+                c.teamFallback = true;
+            }
+        }
         List<Row> rows = new ArrayList<>();
         for (Row r : results.forChampion(champion)) {
             if (r.policyId != null && usable.containsKey(r.policyId)) {
                 rows.add(r);
             }
         }
-        Choice c = new Choice();
-        c.fighter = slot;
         Row exact = best(rows, r -> r.won && Objects.equals(r.scenarioKey, me.scenarioKey));
         if (exact != null) {
             return fill(c, "cenario", usable.get(exact.policyId), exact);
@@ -187,10 +218,36 @@ public class AutoBrain {
         return c;
     }
 
+    /**
+     * Rodada 30: whether the fight around {@code slot} is a team fight: at least {@code minimo} living champions of each
+     * side within {@code raio} of it (itself counts on its side). Ragdolls and summons do not count.
+     */
+    public boolean teamFight(List<Arena.Input> inputs, int slot) {
+        Arena.Input me = inputs.get(slot);
+        int mine = 0;
+        int theirs = 0;
+        for (Arena.Input in : inputs) {
+            if (in.dummy != null || in.f == null || in.f.champion == null) {
+                continue;
+            }
+            if (Math.hypot(in.x - me.x, in.y - me.y) > teamRadius + 1e-9) {
+                continue;
+            }
+            if (in.f.team == me.f.team) {
+                mine++;
+            } else {
+                theirs++;
+            }
+        }
+        return mine >= teamMinimum && theirs >= teamMinimum;
+    }
+
     /** Where a new training of a champion starts from: its best AI, else the best of its class (null = zero weights). */
     public PolicyRepository.Record warmStart(String champion) {
         Map<Long, PolicyRepository.Record> usable = new LinkedHashMap<>();
-        policies.list(champion).stream().filter(PolicyRepository.Record::compatible).forEach(p -> usable.put(p.id, p));
+        // Rodada 30: a lane training never starts from a team-fight AI
+        policies.list(champion).stream().filter(PolicyRepository.Record::compatible)
+                .filter(p -> !TEAM_OBJECTIVE.equals(p.objective)).forEach(p -> usable.put(p.id, p));
         List<Row> rows = new ArrayList<>();
         for (Row r : results.forChampion(champion)) {
             if (r.policyId != null && usable.containsKey(r.policyId)) {

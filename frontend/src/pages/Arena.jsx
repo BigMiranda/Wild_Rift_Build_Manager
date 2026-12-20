@@ -1340,9 +1340,11 @@ function TeamPlanEditor({ team, plan, fighters, names, onChange, onEnable }) {
 
 /** Why the automatic brain picked what it did, in words. */
 function choiceText(c, name) {
-  if (c.kind === 'tatico') return t('arena.autoBrain.tatico', { name });
+  // Rodada 30: whether the fight around it counted as a team fight (the team-fight AIs first) or not
+  const fight = c.fight === 'equipe' ? ` ${t(c.teamFallback ? 'arena.autoBrain.teamNone' : 'arena.autoBrain.team')}` : '';
+  if (c.kind === 'tatico') return t('arena.autoBrain.tatico', { name }) + fight;
   const how = c.time == null ? '' : t(c.clean && !c.died ? 'arena.autoBrain.clean' : !c.died ? 'arena.autoBrain.alive' : 'arena.autoBrain.won', { s: n1(c.time) });
-  return t(`arena.autoBrain.${c.kind}`, { v: c.version, owner: c.owner, how });
+  return t(`arena.autoBrain.${c.kind}`, { v: c.version, owner: c.owner, how }) + fight;
 }
 
 /**

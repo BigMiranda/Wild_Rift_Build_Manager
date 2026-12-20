@@ -20,6 +20,13 @@ public final class LeagueModel {
 
     /** The fight types: a lane duel with minions (full map), an open duel, 2 x 2, and a chase (one side flees). */
     public static final List<String> TYPES = List.of("rota", "aberto", "dupla", "fuga");
+    /** Rodada 30: the team fights (objective liga_time): 5 x 5 at an objective, 3 x 3 in the river or the jungle. */
+    public static final List<String> TEAM_TYPES = List.of("time5", "time3");
+
+    /** Whether a fight type is a team fight (Rodada 30). */
+    public static boolean team(String type) {
+        return TEAM_TYPES.contains(type);
+    }
     /** The requested styles (Observation schema 4); "padrao" reads as the schema 3 vector did. */
     public static final List<String> STYLES = List.of("padrao", "agressivo", "cauteloso", "enrolar", "fugir", "farmar");
     public static final String DEFAULT_STYLE = "padrao";
@@ -55,11 +62,20 @@ public final class LeagueModel {
         /** Training: a build drawn off the usual archetype (a likely "wrong" build), and a spell / rune swap. */
         public String archetype;
         public boolean variedLoadout;
+        /**
+         * Rodada 30, team fights: the player's allies and the opponent's, in their seats (the opponent is the first of
+         * the dominant class); and the objective or place of the fight (a label: the fight is the teams', with no monster).
+         */
+        public List<String> myAllies;
+        public List<String> theirAllies;
+        public String place;
 
         public String key() {
-            return String.join("|", player, opponent, type, fmt(minute), String.valueOf(seed), String.valueOf(sample), style,
+            String k = String.join("|", player, opponent, type, fmt(minute), String.valueOf(seed), String.valueOf(sample), style,
                     String.valueOf(playerFlees), String.valueOf(myAlly), String.valueOf(theirAlly), String.valueOf(lane),
                     String.valueOf(archetype), String.valueOf(variedLoadout), String.valueOf(fleeHealth));
+            // the lane bouts keep their key as it was
+            return myAllies == null ? k : k + "|" + myAllies + "|" + theirAllies + "|" + place;
         }
 
         @Override
@@ -176,6 +192,9 @@ public final class LeagueModel {
 
     /** A fight's success for the player: a clean victory; in a chase it flees, reaching the safe zone alive too. */
     public static boolean success(ArenaModel.Result r, Bout b) {
+        if (team(b.type)) {
+            return r.winner == 0;   // Rodada 30: the team wins, whoever is left standing
+        }
         if (ArenaTraining.cleanWin(r, 0, 0)) {
             return true;
         }
@@ -365,6 +384,119 @@ public final class LeagueModel {
             }
         }
         return out;
+    }
+
+    /** Rodada 30: the team bank's settings (ia_validacao_time_&lt;patch&gt;.yml). */
+    public static class TeamSettings {
+        public List<String> classes = new ArrayList<>();
+        public int adversaries = 2;
+        public int players = 2;
+        public List<String> types = new ArrayList<>(TEAM_TYPES);
+        public Map<String, List<Double>> minutes = new LinkedHashMap<>();
+        public int seeds = 2;
+        public long baseSeed = 3011;
+        public Map<String, Double> duration = new LinkedHashMap<>();
+        public Map<String, String> style = new LinkedHashMap<>();
+        /** The seats of each team by class, one per lane (time5: 5, time3: 3). */
+        public Map<String, List<String>> composition = new LinkedHashMap<>();
+        /** The places of each type, in turn by seed (time5: the objectives). */
+        public Map<String, List<String>> places = new LinkedHashMap<>();
+    }
+
+    /**
+     * Rodada 30: the team bank. For each dominant enemy class, each of its adversaries, each type, each of the type's
+     * minutes and each seed: the opponent and the other champion of its class take their class's seat and the next one
+     * in the enemy team, the player takes its class's seat in its own (the last one when its class has none), and the
+     * other seats are filled by class from {@code adversaries} (another champion of the class by seed, never one already
+     * in the fight). Deterministic.
+     */
+    public static List<Bout> teamBank(TeamSettings s, Map<String, List<String>> adversaries, List<String> players,
+                                      java.util.function.Function<String, String> classOf) {
+        List<Bout> out = new ArrayList<>();
+        for (String cls : s.classes) {
+            List<String> advs = adversaries.getOrDefault(cls, List.of());
+            for (int ai = 0; ai < advs.size(); ai++) {
+                for (String type : s.types) {
+                    List<String> comp = s.composition.getOrDefault(type, List.of());
+                    for (double minute : s.minutes.getOrDefault(type, List.of())) {
+                        for (int seed = 0; seed < s.seeds; seed++) {
+                            Bout b = new Bout();
+                            b.player = players.get((ai * s.seeds + seed) % players.size());
+                            b.opponent = advs.get(ai);
+                            b.opponentClass = cls;
+                            b.type = type;
+                            b.minute = minute;
+                            b.seed = seed;
+                            b.sample = mix(s.baseSeed, cls, b.opponent, minute, type, seed);
+                            b.style = s.style.getOrDefault(type, DEFAULT_STYLE);
+                            b.duration = s.duration.getOrDefault(type, 35.0);
+                            List<String> places = s.places.getOrDefault(type, List.of());
+                            b.place = places.isEmpty() ? null : places.get(seed % places.size());
+                            String second = advs.size() > 1 ? advs.get((ai + 1) % advs.size()) : null;
+                            List<String> used = new ArrayList<>(List.of(b.player, b.opponent));
+                            if (second != null && !used.contains(second)) {
+                                used.add(second);
+                            } else {
+                                second = null;
+                            }
+                            int pick = ai * s.seeds + seed;
+                            b.theirAllies = fill(comp, cls, second, adversaries, used, pick + 1, true);
+                            b.myAllies = fill(comp, classOf.apply(b.player), null, adversaries, used, pick, false);
+                            out.add(b);
+                        }
+                    }
+                }
+            }
+        }
+        return out;
+    }
+
+    /**
+     * The other seats of a team (the fixed one, the player or the opponent, left out): the fixed one sits in its class's
+     * seat (the last when none); for the enemy, {@code second} takes the seat after it (the dominant class's second
+     * champion); every other seat a champion of its class not in {@code used}, rotating by {@code pick}.
+     */
+    static List<String> fill(List<String> comp, String fixedClass, String second, Map<String, List<String>> adversaries,
+                             List<String> used, int pick, boolean enemy) {
+        int seat = comp.indexOf(fixedClass);
+        if (seat < 0) {
+            seat = comp.size() - 1;
+        }
+        int secondSeat = second == null ? -1 : (seat + 1) % comp.size();
+        List<String> out = new ArrayList<>();
+        for (int i = 0; i < comp.size(); i++) {
+            if (i == seat) {
+                continue;
+            }
+            if (i == secondSeat) {
+                out.add(second);
+                continue;
+            }
+            String c = pickOf(comp.get(i), adversaries, used, pick + i);
+            if (c != null) {
+                used.add(c);
+                out.add(c);
+            }
+        }
+        return out;
+    }
+
+    private static String pickOf(String cls, Map<String, List<String>> adversaries, List<String> used, int pick) {
+        List<String> list = adversaries.getOrDefault(cls, List.of());
+        for (int j = 0; j < list.size(); j++) {
+            String c = list.get(Math.floorMod(pick + j, list.size()));
+            if (!used.contains(c)) {
+                return c;
+            }
+        }
+        for (List<String> other : adversaries.values()) {   // a class with every champion taken: any free one
+            for (String c : other) {
+                if (!used.contains(c)) {
+                    return c;
+                }
+            }
+        }
+        return null;
     }
 
     private static String allyOf(Map<String, List<String>> adversaries, List<String> classes, int classIndex, int pick,

@@ -134,6 +134,9 @@ public class LeagueTrainer {
          */
         public String weightsTrained = "todos";
         public double features = 0.3;
+        /** Rodada 30, team fights: the reward weights by role, and the role of each main class. */
+        public Map<String, Map<String, Double>> teamRewards = new LinkedHashMap<>();
+        public Map<String, String> roleOfClass = new LinkedHashMap<>();
     }
 
     /** A training budget. */
@@ -156,6 +159,8 @@ public class LeagueTrainer {
     public static class Request {
         /** A champion, or class:&lt;Classe&gt;. */
         public String owner;
+        /** Rodada 30: liga (the lane fights, as before) or liga_time (the team fights: their seed, bank and hall). */
+        public String objective = "liga";
         /** The champions it plays in training (a class AI: its class in turn). */
         public List<String> players = new ArrayList<>();
         /** The champions it plays in validation (null = the bank's for the owner). */
@@ -263,7 +268,12 @@ public class LeagueTrainer {
             throw new IllegalStateException("Cannot read seed file " + file, e);
         }
         recipe = LeagueService.sha(String.valueOf(root)).substring(0, 16);
-        Settings s = settings;
+        parse(root, settings);
+    }
+
+    /** Reads a training seed (the lane league's, or the team league's of Rodada 30) into {@code s}. */
+    @SuppressWarnings("unchecked")
+    static void parse(Map<String, Object> root, Settings s) {
         s.baseSeed = num(root.get("semente_base"), 7301).longValue();
         Map<String, Object> pool = map(root.get("pool"));
         s.poolEpisodes = num(pool.get("episodios"), 12).intValue();
@@ -338,6 +348,9 @@ public class LeagueTrainer {
                 }
             });
         }
+        Map<String, Object> team = map(root.get("recompensa_time"));
+        map(team.get("papeis")).forEach((k, v) -> s.teamRewards.put(k, doubles(v)));
+        map(team.get("por_classe")).forEach((k, v) -> s.roleOfClass.put(k, String.valueOf(v)));
     }
 
     /** Above any style reward: one success more always wins the selection. */
@@ -374,6 +387,46 @@ public class LeagueTrainer {
 
     public Settings settings() {
         return settings;
+    }
+
+    /** Rodada 30: the team league's seed (treino_liga_time_&lt;patch&gt;.yml), read on first use. */
+    @Value("${planner.seed.league.team:classpath:seed/treino_liga_time_7_3h.yml}")
+    private Resource teamFile;
+    private volatile Settings teamSettings;
+
+    /** Rodada 30: the settings of the team-fight training (objective liga_time). */
+    public Settings teamSettings() {
+        if (teamSettings == null) {
+            synchronized (this) {
+                if (teamSettings == null) {
+                    try (InputStream in = teamFile.getInputStream()) {
+                        Settings t = new Settings();
+                        parse(new Yaml().load(in), t);
+                        teamSettings = t;
+                    } catch (IOException e) {
+                        throw new IllegalStateException("Cannot read seed file " + teamFile, e);
+                    }
+                }
+            }
+        }
+        return teamSettings;
+    }
+
+    /** A copy of the team settings (a report narrows its own). */
+    public Settings copyTeamSettings() {
+        return new com.fasterxml.jackson.databind.ObjectMapper().convertValue(teamSettings(), Settings.class);
+    }
+
+    /**
+     * A fight's reward for the player: the team reward of its role in a team fight (Rodada 30), else the style's.
+     */
+    double reward(ArenaModel.Result r, Bout b, Settings s) {
+        if (LeagueModel.team(b.type) && !s.teamRewards.isEmpty()) {
+            String role = s.roleOfClass.getOrDefault(String.valueOf(league.mainClass(b.player)), "dano");
+            Map<String, Double> w = s.teamRewards.getOrDefault(role, s.teamRewards.values().iterator().next());
+            return TeamReward.score(r, 0, b.duration, w);
+        }
+        return StyleReward.score(r, 0, 0, b.duration, weights(s, b.style));
     }
 
     /** A copy of the seed's settings (a test narrows its own). */
@@ -421,6 +474,14 @@ public class LeagueTrainer {
             double b = s.typesEnd.getOrDefault(type, 0.0);
             out.put(type, a + (b - a) * t);
         }
+        // Rodada 30: the team types only when the curriculum names them (the lane league's draws stay as they were)
+        for (String type : LeagueModel.TEAM_TYPES) {
+            if (s.typesStart.containsKey(type) || s.typesEnd.containsKey(type)) {
+                double a = s.typesStart.getOrDefault(type, 0.0);
+                double b = s.typesEnd.getOrDefault(type, 0.0);
+                out.put(type, a + (b - a) * t);
+            }
+        }
         return out;
     }
 
@@ -448,7 +509,8 @@ public class LeagueTrainer {
             b.seed = i;
             b.sample = rnd.nextLong() & Long.MAX_VALUE;
             b.style = LeagueModel.weighted(s.stylesByType.getOrDefault(b.type, Map.of(LeagueModel.DEFAULT_STYLE, 1.0)), rnd);
-            b.duration = league.bankSettings().duration.getOrDefault(b.type, 40.0);
+            b.duration = LeagueModel.team(b.type) ? league.teamSettings().duration.getOrDefault(b.type, 35.0)
+                    : league.bankSettings().duration.getOrDefault(b.type, 40.0);
             boolean coin = rnd.nextBoolean();   // drawn always: the draws after it never depend on the style
             b.playerFlees = "fugir".equals(b.style) || coin && !"agressivo".equals(b.style);
             b.lane = lanes.get(rnd.nextInt(lanes.size()));
@@ -462,6 +524,26 @@ public class LeagueTrainer {
             b.variedLoadout = rnd.nextDouble() < s.variedLoadout;
             double h = s.fleeHealthMin + rnd.nextDouble() * (s.fleeHealthMax - s.fleeHealthMin);
             b.fleeHealth = "fuga".equals(b.type) ? Math.round(h * 20) / 20.0 : null;
+            if (LeagueModel.team(b.type)) {
+                // Rodada 30: the teams by the bank's seats, from the league's champions (drawn after every lane draw)
+                List<String> comp = league.teamSettings().composition.getOrDefault(b.type, List.of());
+                List<String> mates = opponents.getOrDefault(cls, List.of());
+                String second = null;
+                for (int k = 0; k < mates.size() && second == null; k++) {
+                    String c = mates.get((rnd.nextInt(mates.size()) + k) % mates.size());
+                    if (!c.equals(b.opponent) && !c.equals(b.player)) {
+                        second = c;
+                    }
+                }
+                List<String> used = new ArrayList<>(List.of(b.player, b.opponent));
+                if (second != null) {
+                    used.add(second);
+                }
+                b.theirAllies = LeagueModel.fill(comp, cls, second, opponents, used, rnd.nextInt(1 << 16), true);
+                b.myAllies = LeagueModel.fill(comp, league.mainClass(b.player), null, opponents, used, rnd.nextInt(1 << 16), false);
+                List<String> places = league.teamSettings().places.getOrDefault(b.type, List.of());
+                b.place = places.isEmpty() ? null : places.get(rnd.nextInt(places.size()));
+            }
             out.add(b);
         }
         return out;
@@ -527,7 +609,9 @@ public class LeagueTrainer {
         // the hall: the last versions of this AI, and its own weights of a few generations before (self-play)
         List<PolicyRepository.Record> hall = new ArrayList<>();
         for (PolicyRepository.Record r : policies.list(q.owner)) {
-            if (r.compatible() && r.champion.equalsIgnoreCase(q.owner) && hall.size() < s.hallVersions) {
+            // Rodada 30: the hall of a team AI is made of team AIs, and the lane one of lane ones
+            boolean sameKind = AutoBrain.TEAM_OBJECTIVE.equals(q.objective) == AutoBrain.TEAM_OBJECTIVE.equals(r.objective);
+            if (r.compatible() && sameKind && r.champion.equalsIgnoreCase(q.owner) && hall.size() < s.hallVersions) {
                 policies.find(r.id).ifPresent(hall::add);
             }
         }
@@ -639,7 +723,7 @@ public class LeagueTrainer {
                 Gym.Episode e = current[0].get(episode);
                 Bout b = (Bout) e.tag;
                 ArenaModel.Result r = league.gym().play(e, NeuralPolicy.everyStep(candidate, e.inputs.get(0).priority));
-                double reward = StyleReward.score(r, 0, 0, b.duration, weights(s, b.style));
+                double reward = reward(r, b, s);
                 return "exito".equals(s.fitness) ? (LeagueModel.success(r, b) ? SUCCESS_WEIGHT : 0) + reward : reward;
             }
         }, new Trainer.Listener() {
@@ -787,7 +871,7 @@ public class LeagueTrainer {
         }
         PolicyRepository.Record r = new PolicyRepository.Record();
         r.champion = q.owner;
-        r.objective = "liga";
+        r.objective = q.objective == null ? "liga" : q.objective;
         r.fitness = out.matrix.mean;
         r.winrate = out.matrix.mean / 100;
         r.winrateScript = null;
@@ -1025,7 +1109,7 @@ public class LeagueTrainer {
                     ep = LeagueService.withInput(e, me);
                 }
                 ArenaModel.Result r = league.gym().play(ep, null);
-                double reward = StyleReward.score(r, 0, 0, b.duration, weights(s, b.style));
+                double reward = reward(r, b, s);
                 return "exito".equals(s.selectionMetric) ? (LeagueModel.success(r, b) ? SUCCESS_WEIGHT : 0) + reward : reward;
             });
         }

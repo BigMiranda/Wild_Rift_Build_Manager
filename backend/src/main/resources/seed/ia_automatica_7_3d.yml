@@ -13,3 +13,8 @@ parecido: {minutos: 3}
 
 # "Treinar automaticamente": o orçamento padrão de um pedido. Para na vitória limpa, ou no fim das gerações.
 orcamento: {geracoes: 60, populacao: 32, episodios: 8, objetivo: win_fast}
+
+# Rodada 30: a luta em equipe. Com pelo menos `minimo` campeões de cada lado a até `raio` do campeão (ele mesmo conta
+# no lado dele), o Automático usa as IAs de luta em equipe (objetivo liga_time); no resto, as de rota (objetivo liga e
+# as antigas). Sem IA de time, a luta em equipe cai nas de rota, depois na de classe e na Tática, como antes. EST.
+luta_em_equipe: {raio: 1500, minimo: 3}

@@ -74,6 +74,11 @@ public class LeagueService {
     private final Map<String, Object> seed;
     private final LeagueModel.BankSettings bank = new LeagueModel.BankSettings();
     private volatile Gym gym;
+    /** Rodada 30: the team bank's seed (ia_validacao_time_&lt;patch&gt;.yml), read on first use. */
+    @Value("${planner.seed.validation.team:classpath:seed/ia_validacao_time_7_3h.yml}")
+    private Resource teamFile;
+    private volatile Map<String, Object> teamSeed;
+    private volatile LeagueModel.TeamSettings team;
 
     @SuppressWarnings("unchecked")
     public LeagueService(ArenaService arena, CombatCatalog catalog, PolicyRepository policies, ChampionProfiles profiles,
@@ -258,6 +263,72 @@ public class LeagueService {
         return LeagueModel.bank(bank, adversaries(), players);
     }
 
+    // ------------------------------------------------------------------ Rodada 30: the team bank
+
+    @SuppressWarnings("unchecked")
+    private Map<String, Object> teamSeed() {
+        if (teamSeed == null) {
+            synchronized (this) {
+                if (teamSeed == null) {
+                    try (InputStream in = teamFile.getInputStream()) {
+                        Map<String, Object> root = new Yaml().load(in);
+                        LeagueModel.TeamSettings t = new LeagueModel.TeamSettings();
+                        ((List<Object>) root.get("classes")).forEach(c -> t.classes.add(String.valueOf(c)));
+                        t.adversaries = num(root.get("adversarios_por_classe"), 2).intValue();
+                        t.players = num(root.get("jogadores_por_classe"), 2).intValue();
+                        t.types = new ArrayList<>();
+                        ((List<Object>) root.get("lutas")).forEach(x -> t.types.add(String.valueOf(x)));
+                        ((Map<String, Object>) root.getOrDefault("minutos", Map.of())).forEach((k, v) -> {
+                            List<Double> m = new ArrayList<>();
+                            ((List<Object>) v).forEach(x -> m.add(((Number) x).doubleValue()));
+                            t.minutes.put(k, m);
+                        });
+                        t.seeds = num(root.get("sementes"), 2).intValue();
+                        t.baseSeed = num(root.get("semente_base"), 3011).longValue();
+                        ((Map<String, Object>) root.getOrDefault("duracao", Map.of())).forEach((k, v) -> t.duration.put(k, ((Number) v).doubleValue()));
+                        ((Map<String, Object>) root.getOrDefault("estilo", Map.of())).forEach((k, v) -> t.style.put(k, String.valueOf(v)));
+                        ((Map<String, Object>) root.getOrDefault("composicao", Map.of())).forEach((k, v) -> {
+                            List<String> c = new ArrayList<>();
+                            ((List<Object>) v).forEach(x -> c.add(String.valueOf(x)));
+                            t.composition.put(k, c);
+                        });
+                        for (String type : t.types) {
+                            Object sec = root.get(type);
+                            if (sec instanceof Map) {
+                                Object places = ((Map<String, Object>) sec).getOrDefault("objetivos", ((Map<String, Object>) sec).get("lugares"));
+                                if (places instanceof List) {
+                                    List<String> l = new ArrayList<>();
+                                    ((List<Object>) places).forEach(x -> l.add(String.valueOf(x)));
+                                    t.places.put(type, l);
+                                }
+                            }
+                        }
+                        team = t;
+                        teamSeed = root;
+                    } catch (IOException e) {
+                        throw new IllegalStateException("Cannot read seed file " + teamFile, e);
+                    }
+                }
+            }
+        }
+        return teamSeed;
+    }
+
+    public LeagueModel.TeamSettings teamSettings() {
+        teamSeed();
+        return team;
+    }
+
+    /** Rodada 30: the team bank's bouts for an owner's players (the same adversaries as the lane bank). */
+    public List<Bout> teamBank(List<String> players) {
+        return LeagueModel.teamBank(teamSettings(), adversaries(), players, this::mainClass);
+    }
+
+    /** A fingerprint of the team bank: its seed and the champions it resolved to. */
+    public String teamBankKey(List<String> players) {
+        return sha("time|" + teamSeed() + adversaries() + players).substring(0, 16);
+    }
+
     /** A fingerprint of the bank: the seed and the champions it resolved to (a change of meta changes it). */
     public String bankKey(List<String> players) {
         return sha(String.valueOf(seed) + adversaries() + players).substring(0, 16);
@@ -369,6 +440,9 @@ public class LeagueService {
         Map<String, Object> open = section("aberto");
         Map<String, Object> pair = section("dupla");
         Map<String, Object> chase = section("fuga");
+        if (LeagueModel.team(b.type)) {
+            return teamScenario(sc, b, others, jitter);
+        }
         ArenaModel.Slot me = slot(b.player, 0, b, List.of(b.opponent), b.sample * 31 + 1, TACTICAL);
         ArenaModel.Slot opp = slot(b.opponent, 1, b, List.of(b.player), b.sample * 31 + 2, others);
         sc.fighters.add(me);
@@ -447,6 +521,59 @@ public class LeagueService {
             }
         }
         return sc;
+    }
+
+    /**
+     * Rodada 30: a team fight. The player at index 0 and the opponent at 1 (as in every bout), then the player's allies
+     * and the opponent's; each side in a column facing the other across {@code distancia}, spread by {@code espaco_y},
+     * on the single lane (the objective is a label: no monster, no minions). Builds by the progression against the
+     * whole enemy team.
+     */
+    @SuppressWarnings("unchecked")
+    private ArenaModel.Scenario teamScenario(ArenaModel.Scenario sc, Bout b, String others, double jitter) {
+        Object raw = teamSeed().get(b.type);
+        Map<String, Object> cfg = raw instanceof Map ? (Map<String, Object>) raw : Map.of();
+        double c = num(cfg.get("centro"), 5000).doubleValue();
+        double d = num(cfg.get("distancia"), 800).doubleValue();
+        double dy = num(cfg.get("espaco_y"), 120).doubleValue();
+        List<String> blue = new ArrayList<>();
+        blue.add(b.player);
+        blue.addAll(b.myAllies == null ? List.of() : b.myAllies);
+        List<String> red = new ArrayList<>();
+        red.add(b.opponent);
+        red.addAll(b.theirAllies == null ? List.of() : b.theirAllies);
+        ArenaModel.Slot me = slot(b.player, 0, b, red, b.sample * 31 + 1, TACTICAL);
+        ArenaModel.Slot opp = slot(b.opponent, 1, b, blue, b.sample * 31 + 2, others);
+        sc.fighters.add(me);
+        sc.fighters.add(opp);
+        List<ArenaModel.Slot> mine = new ArrayList<>(List.of(me));
+        List<ArenaModel.Slot> theirs = new ArrayList<>(List.of(opp));
+        for (int i = 1; i < blue.size(); i++) {
+            ArenaModel.Slot a = slot(blue.get(i), 0, b, red, b.sample * 31 + 10 + i, others);
+            mine.add(a);
+            sc.fighters.add(a);
+        }
+        for (int i = 1; i < red.size(); i++) {
+            ArenaModel.Slot a = slot(red.get(i), 1, b, blue, b.sample * 31 + 20 + i, others);
+            theirs.add(a);
+            sc.fighters.add(a);
+        }
+        place(mine, c - d / 2, dy, jitter);
+        place(theirs, c + d / 2, dy, -jitter);
+        if (b.place != null) {
+            sc.name = sc.name + " · " + b.place;
+        }
+        return sc;
+    }
+
+    /** A side in a column at {@code x}, centred, {@code dy} apart, shifted by a bit of the bout's jitter. */
+    private static void place(List<ArenaModel.Slot> side, double x, double dy, double jitter) {
+        int n = side.size();
+        for (int i = 0; i < n; i++) {
+            ArenaModel.Slot s = side.get(i);
+            s.x = x + jitter / 5;
+            s.y = (i - (n - 1) / 2.0) * dy + jitter / 3;
+        }
     }
 
     @SuppressWarnings("unchecked")

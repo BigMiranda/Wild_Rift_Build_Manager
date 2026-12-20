@@ -1,0 +1,68 @@
+# Rodada 30, parte 1: o treino das IAs de LUTA EM EQUIPE (objetivo liga_time). A receita é a da liga de rota
+# (treino_liga_7_3f.yml, depois da reavaliação de 12 e 13/12: passo, ligações de estilo, êxito primeiro, seleção por
+# margem, paciência e volta), com as lutas em equipe no lugar das de rota. É um arquivo à parte de propósito: a receita
+# das IAs de rota (e a impressão que manda uma campanha repetir um dono) não muda por esta rodada.
+patch: 7.3h
+semente_base: 7330
+
+pool:
+  episodios: 12
+  minutos: [8, 25]
+  exclui_banco: true
+  build_errada: 0.2
+  feiticos_variados: 0.3
+  qualidade_minima: C
+  vida_na_fuga: [0.3, 1.0]
+
+# só os dois tipos de luta em equipe, meio a meio do começo ao fim
+curriculo:
+  inicio: {time5: 0.5, time3: 0.5}
+  fim: {time5: 0.5, time3: 0.5}
+  minutos_cedo: 25
+
+# os outros 9 jogam com o Tático (como no banco); as IAs aceitas e o salão ficam para depois da prova da Parte 3
+adversarios: {tatico: 1.0, ias: 0.0, salao: 0.0}
+salao: {versoes: 4, self_play_a_cada: 5}
+aliados: tactical
+
+estilos_por_tipo:
+  time5: {padrao: 1.0}
+  time3: {padrao: 1.0}
+
+# a recompensa de estilo (mesmos termos da liga) fica só para desempatar; o que conta é a recompensa da luta em equipe
+recompensas:
+  padrao: {vitoria: 1000, viveu: 150, vantagem: 500}
+
+# a recompensa da luta em equipe (TeamReward): o time vence, o treinado vivo e a contribuição pelo papel, em parcela do
+# time (0..1). Termos: vitoria (o time venceu), viveu, absorvido (parcela do dano sofrido pelo time), controle (parcela
+# do controle aplicado), dano_vivo (parcela do dano causado, só se terminou vivo), cuidado (parcela da cura e do escudo
+# em aliados), carregador_vivo (o carregador do time, o de mais Dano de Ataque + Poder de Habilidade, terminou vivo).
+# Os papéis seguem os propósitos da Rodada 22 (propositos_7_3f.yml): proteger o atirador premia o carregador vivo. EST.
+recompensa_time:
+  papeis:
+    linha_de_frente: {vitoria: 1000, viveu: 100, absorvido: 400, controle: 300}
+    dano: {vitoria: 1000, viveu: 200, dano_vivo: 500}
+    suporte: {vitoria: 1000, viveu: 150, cuidado: 400, carregador_vivo: 300}
+  # o papel pela classe principal do campeão
+  por_classe: {Tanque: linha_de_frente, Lutador: linha_de_frente, Controlador: suporte, Assassino: dano, Mago: dano,
+               Atirador: dano, Especialista: dano}
+
+# aceite: o mesmo da liga de rota, num banco próprio (ia_validacao_time_7_3h.yml)
+aceite: {media_acima: 0.0, pior_celula: 15, z_celula: 3, z_media: 1.0}
+
+# orçamentos: a luta de 10 campeões custa umas 4 a 5 vezes a de 2 (medido na Parte 3); tetos próprios
+orcamentos:
+  rapido:
+    classe: {geracoes: 16, populacao: 12, episodios: 12}
+    campeao: {geracoes: 12, populacao: 12, episodios: 12}
+  completo:
+    classe: {geracoes: 40, populacao: 16, episodios: 16}
+    campeao: {geracoes: 24, populacao: 16, episodios: 16}
+selecao: {lutas: 32, a_cada: 4, metrica: exito, forma: pool, sementes: 1, margem: 1.0, paciencia: 4, volta: 3, voltas: 1,
+          passo_na_volta: 0.5}
+estrategia: {ruido: 0.1, passo: 0.05, aptidao: por_luta, objetivo: exito, pesos: estilo, atributos: 1.5}
+arquetipos: [tanque, lutador, mago_explosivo, mago_continuo, critico, ao_acertar, letalidade, suporte]
+inicio_classe: melhor
+trabalhadores: {sozinha: 1.0, com_campanha_de_builds: 0.5}
+estimativa: {amostra: 3}
+impressao: {limiar_classe: 0.20, frequencia_item: 0.10}
