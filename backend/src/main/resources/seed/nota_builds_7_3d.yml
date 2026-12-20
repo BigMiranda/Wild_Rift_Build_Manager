@@ -79,6 +79,14 @@ utilidade:
 corrida:
   relatorio: corrida      # efetividade_7_3d.yml: atacantes que morrem
 
+# Rodada 33, parte 3: a parte `equipe` (peso 0 em todas as classes: medida, NÃO aplicada). Na luta de equipe (aliados ao
+# lado da build, os dois lados morrem), a parcela da build no dano do time contra a da referência sem itens na mesma
+# luta, lida como o índice ofensivo (o dobro da parcela da referência = 50 pontos). Com 0,20 tirados da corrida dos
+# carregadores, e sem o piso, as builds reais mais comuns ficaram à frente em 3 de 6 carregadores; a regra era todos.
+# Fica para o usuário decidir (docs/rodada-33.md, parte 3; pendencias-usuario.md).
+equipe:
+  cenarios: [luta_de_equipe]
+
 # Rodada 22, Parte 2: ligados. Contra os campeões com presença na rota da build (a meta; sem meta, os que têm a rota no
 # seed), os mais presentes primeiro, até `maximo`; cada um com a build provável dele (a progressão natural) e a IA da
 # liga; o peso de cada duelo é a presença. Só na leitura completa (a bateria), não nas rápidas.

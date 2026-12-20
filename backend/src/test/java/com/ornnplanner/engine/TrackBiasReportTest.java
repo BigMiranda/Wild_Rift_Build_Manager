@@ -271,8 +271,8 @@ class TrackBiasReportTest {
         line("");
         line("Nota a 15 min, leitura rápida (`BuildScore.Options.quick`), as mesmas partes e pesos de `nota_builds`.");
         line("");
-        line("| campeão | build | arquétipo | nota | p20 | %s |", String.join(" | ", BuildScore.PARTS));
-        line("|---|---|---|---:|---:|%s", "---:|".repeat(BuildScore.PARTS.size()));
+        line("| campeão | build | arquétipo | média | p20 | piso | total | %s |", String.join(" | ", BuildScore.PARTS));
+        line("|---|---|---|---:|---:|---:|---:|%s", "---:|".repeat(BuildScore.PARTS.size()));
         int done = 0;
         for (String[] c : carriesTank) {
             if (done++ >= notes) {
@@ -289,8 +289,8 @@ class TrackBiasReportTest {
                 for (String p : BuildScore.PARTS) {
                     parts.append(String.format(Locale.ROOT, " %.1f×%.2f |", s.parts.getOrDefault(p, Double.NaN), s.weights.getOrDefault(p, 0.0)));
                 }
-                line("| %s | %s | %s | %.1f | %.1f |%s", c[0], pair[0], s.archetype, s.mean, s.p20, parts);
-                line("|  | itens: %s | | | |%s", names(items), " |".repeat(BuildScore.PARTS.size()));
+                line("| %s | %s | %s | %.1f | %.1f | %.1f | %.1f |%s", c[0], pair[0], s.archetype, s.mean, s.p20, -s.floorPenalty, s.total, parts);
+                line("|  | itens: %s | | | | | |%s", names(items), " |".repeat(BuildScore.PARTS.size()));
             }
         }
         trackSection(campaign, real);

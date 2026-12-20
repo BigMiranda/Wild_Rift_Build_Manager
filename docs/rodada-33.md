@@ -52,10 +52,10 @@ que os 54 do prompt.
 
 **A causa, pela nota.** Nos carregadores a quem a campanha deu lutador (com as reais quase nunca lutador), comparei a
 nota (`nota_builds`) da build real mais comum com a da campanha: aos 15 min, leitura rápida, as mesmas partes e os
-mesmos pesos. Em cada célula, os pontos da parte × o peso dela. A parte "duelos" fica fora da leitura rápida, e a nota
-é a média ponderada das outras.
+mesmos pesos. Em cada célula, os pontos da parte × o peso dela. A parte "duelos" fica fora da leitura rápida, e a
+média é a média ponderada das outras (o total que a Descoberta ordena vem na Parte 3).
 
-| campeão | build | arquétipo | nota | p20 | ofensiva | corrida | defensiva (peso 0) |
+| campeão | build | arquétipo | média | p20 | ofensiva | corrida | defensiva (peso 0) |
 |---|---|---|---:|---:|---|---|---:|
 | Ezreal | real mais comum | adcaster | 65,6 | 46,8 | 80,5 × 0,54 | 42,4 × 0,35 | 0 |
 | Ezreal | campanha | lutador | **68,8** | 44,6 | 74,4 × 0,48 | **61,9** × 0,39 | 31,7 |
@@ -83,8 +83,12 @@ nota, normalizada sem os duelos:
    ofensiva e −0,10 a −0,15 de defensiva. Lutador não tem ajuste. Na build real do carregador, a corrida pesa menos
    (0,35), e na de lutador pesa mais (0,39): o ajuste que devia proteger o carregador desloca o peso para a corrida
    justamente na build que ganha a corrida.
-3. **A defensiva tem peso 0 nos carregadores e não decide.** A robustez (p20) também não: a campanha ordena pela nota,
-   e a p20 só pesa na escolha final.
+3. **O piso, e a robustez.** A Descoberta não ordena pela média: ordena pelo total, 0,6 × média + 0,4 × p20, menos o
+   piso. O piso tira (piso − defensiva) dos atiradores e magos (piso 20) e dos assassinos (10), e a build real de um
+   carregador tem defensiva 0. Assim, Ezreal, Jinx e Mel perdem 20 pontos, Diana 10 e Gwen 4, e a build de lutador não
+   perde nada. A p20 também puxa: as reais morrem cedo em algumas lutas da corrida. *Corrigido na Parte 3: antes eu
+   dizia que a p20 só pesava na escolha final.* Pelo total, a real mais comum fica à frente só em 2 de 6 (Gwen e
+   Samira).
 
 **As mudanças desde 17/11 corrigiram?** Em parte, e não na nota:
 - o filtro de propósito da Rodada 22 marca as builds fora do propósito;
@@ -152,3 +156,47 @@ A sugestão do simulador fica para a Parte 4: ela é uma troca medida ao lado do
 **Conferido na tela** (instância de teste da worktree, :8089, sobre uma cópia do banco):
 - a lista dos 144 campeões, com os ícones do núcleo e das botas;
 - a correção do Akshan (crítico, letalidade e ao acertar), salva e mostrada como "corrigida por você".
+
+## Parte 3 — A nota sem puxar para tanque: medida, **não aplicada**
+
+A Parte 1 mostrou a causa: a corrida ("não morrer"), o piso de defensiva e a p20. Implementei a parte nova pedida, e a
+conferência não passou. Por isso a regra do prompt manda registrar e não aplicar.
+
+**A parte `equipe`** (`BuildScore.TEAM`, `nota_builds_7_3d.yml › equipe`):
+- é a parcela da build no dano do time, na luta de equipe genérica da efetividade (quatro aliados ao lado, os dois
+  lados morrem e crescem com o minuto), contra a parcela da referência sem itens na mesma luta;
+- é lida como o índice ofensivo: o dobro da parcela da referência dá 50 pontos;
+- fica no código com **peso 0 em todas as classes**, e só roda quando tem peso. Nada do app muda.
+
+**O "w" da Rodada 27 (quanto a build mexe na vitória) não entrou.** O modelo de vitória lê o estado de uma partida
+simulada. Medir uma build com ele pede bifurcações de partida por build (minutos por build, e uma campanha inteira por
+classe), o que passa do orçamento de 30 minutos por processo. Suposição registrada em `pendencias-usuario.md`.
+
+**A conferência.** As 6 builds de carregador da Parte 1, aos 15 min, na leitura rápida, pelo **total** (o que a
+Descoberta ordena), em três versões da nota:
+- **A** = a de hoje;
+- **B** = a parte `equipe` com 0,20 tirados da corrida dos carregadores;
+- **C** = B sem o piso.
+
+| campeão | real A | lutador A | real B | lutador B | real C | lutador C |
+|---|---:|---:|---:|---:|---:|---:|
+| Diana | 50,0 | **58,6** | 42,1 | **46,0** | **52,1** | 46,0 |
+| Ezreal | 38,1 | **59,1** | 28,0 | **50,9** | 48,0 | **50,9** |
+| Gwen | **46,0** | 42,7 | **46,9** | 36,5 | **51,1** | 36,5 |
+| Jinx | 40,6 | **67,4** | 32,6 | **54,4** | 52,6 | **54,4** |
+| Mel | 4,1 | **28,0** | 4,4 | **26,1** | 24,4 | **26,1** |
+| Samira | **67,7** | 51,4 | **60,2** | 38,4 | **60,2** | 38,4 |
+| **real à frente** | 2 de 6 | | 2 de 6 | | 3 de 6 | |
+
+**O que as versões mostram:**
+- **A parte `equipe` sozinha (B) não move a ordem**, porque o piso decide.
+- **Sem o piso (C), a distância cai de ~20 para ~2 pontos.** Mesmo assim, Ezreal, Jinx e Mel continuam atrás, pela p20:
+  - a build de lutador tem uma p20 melhor (Ezreal 41,9 contra 28,9; Jinx 44,0 contra 35,1);
+  - a parte `equipe` dá a ela parcelas boas (Jinx 22,8 contra 29,1 da real), porque quem vive mais tempo também causa
+    mais dano no total.
+- **Não apliquei nenhuma versão.** Mexer mais (a p20 só das partes de dano, outros pesos) seria ajustar a nota até
+  passar em 6 exemplos. A escolha fica com o usuário (`pendencias-usuario.md`). O trilho (Partes 2 e 4) não depende da
+  nota: os troncos vêm da frequência, e o simulador só sugere trocas dentro do arquétipo.
+
+Os 3 relatórios estão em `backend/target/track/nota_A.md`, `nota_B.md` e `nota_C.md` (fora do git); os seeds das
+versões, ao lado.

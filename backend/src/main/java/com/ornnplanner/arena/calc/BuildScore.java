@@ -41,7 +41,12 @@ public class BuildScore {
     public static final String DUELS = "duelos";
     /** Rodada 15: the lifebar race (the enemy lifebar gone before yours), from every fight of the build. */
     public static final String RACE = "corrida";
-    public static final List<String> PARTS = List.of(DEFENSIVE, OFFENSIVE, UTILITY, RACE, DUELS);
+    /**
+     * Rodada 33: the build's share of its team's damage in the team fight (allies beside it, both sides mortal), against
+     * the reference's share: what a carry is for, which the race (not dying) does not see.
+     */
+    public static final String TEAM = "equipe";
+    public static final List<String> PARTS = List.of(DEFENSIVE, OFFENSIVE, UTILITY, RACE, TEAM, DUELS);
 
     /** One scenario's reading, in points (0 = as the reference with no items, 100 = perfect). */
     public static class Reading {
@@ -282,6 +287,9 @@ public class BuildScore {
         if (s.weights.get(RACE) > 0 || s.weights.get(UTILITY) > 0) {
             race(build, minute, o == null ? null : o.starts, o == null ? 0 : o.limit, s);
         }
+        if (s.weights.get(TEAM) > 0) {
+            team(build, minute, o == null ? null : o.starts, s);
+        }
         if (supportRules != null && s.weights.get(UTILITY) > 0) {
             support(build, minute, supportRules, o == null ? null : o.starts, s);
         }
@@ -453,6 +461,52 @@ public class BuildScore {
             r.points = usum / un;
             s.readings.add(r);
         }
+    }
+
+    /**
+     * Rodada 33: the team part. In the team fights of {@code equipe.cenarios} (efetividade's, allies beside the build), the
+     * build's share of its team's damage dealt against the reference's (the champion with no items) in the same fight,
+     * read like the offensive index: twice the reference's share = 50 points.
+     */
+    @SuppressWarnings("unchecked")
+    private void team(BuildRepository.Build build, double minute, Integer starts, Score s) {
+        Map<String, Object> cfg = (Map<String, Object>) rules.getOrDefault("equipe", Map.of());
+        List<Object> keys = (List<Object>) cfg.getOrDefault("cenarios", List.of("luta_de_equipe"));
+        EffectModel.Request req = new EffectModel.Request();
+        req.build = build;
+        req.minute = minute;
+        req.readMode = EffectModel.AS_PLAYED;
+        req.starts = starts;
+        for (Object k : keys) {
+            EffectModel.Job j = new EffectModel.Job();
+            j.testKey = String.valueOf(k);
+            req.jobs.add(j);
+        }
+        List<EffectModel.Outcome> out = effect.evaluate(req);
+        for (int i = 0; i < out.size(); i++) {
+            EffectModel.Outcome o = out.get(i);
+            if (o.build == null || o.reference == null) {
+                continue;
+            }
+            double mine = teamShare(o.build);
+            double ref = teamShare(o.reference);
+            if (ref <= 0 || mine <= 0) {
+                continue;
+            }
+            Reading r = new Reading();
+            r.part = TEAM;
+            r.key = "equipe|" + keys.get(i);
+            r.name = o.testName;
+            r.index = 100 * mine / ref;
+            r.points = offensivePoints(r.index);
+            s.readings.add(r);
+        }
+    }
+
+    /** The fighter's part of its team's damage dealt (0 with no damage). */
+    public static double teamShare(EffectModel.Measures m) {
+        double all = m.dealt + m.allyDealt;
+        return all > 0 ? m.dealt / all : 0;
     }
 
     /**
