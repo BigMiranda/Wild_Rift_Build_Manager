@@ -14,7 +14,7 @@ const LOCAL_ROUTES = {
   simulacoes: ['arena', 'laboratorio', 'partida', 'calculadora', 'descoberta', 'atlas', 'draft'],
   // Rodada 29: the real matches on screens of their own; `#/partidas/12` is the match 12 (route.id)
   partidas: ['lista', 'partida', 'relatorios'],
-  admin: ['catalogo', 'fichas', 'efetividade', 'campanhas', 'aprendizado', 'patches', 'sobre'],
+  admin: ['catalogo', 'fichas', 'efetividade', 'campanhas', 'trilhos', 'aprendizado', 'patches', 'sobre'],
 };
 
 /**

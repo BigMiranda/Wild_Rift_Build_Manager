@@ -2455,3 +2455,9 @@ td.wi-down { background: rgba(224, 96, 96, .12); }
 .build-src-items { display: inline-flex; gap: 2px; }
 .arena-inline-build .link { margin-left: 8px; }
 @media (max-width: 1100px) { .build-src-cols { grid-template-columns: 1fr; } }
+
+/* Rodada 33: Admin › Trilhos */
+.track-lane { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 2px 0; }
+.track-core { display: inline-flex; gap: 2px; margin-left: 4px; }
+.track-edit { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 4px 0 8px; }
+.track-edit > div { flex-basis: 100%; }

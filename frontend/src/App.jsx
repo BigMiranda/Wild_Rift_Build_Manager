@@ -27,6 +27,7 @@ import Discovery from './pages/Discovery.jsx';
 import Atlas from './pages/Atlas.jsx';
 import LiveGame from './pages/LiveGame.jsx';
 import Campaigns from './pages/Campaigns.jsx';
+import Tracks from './pages/Tracks.jsx';
 import KitsReview from './pages/KitsReview.jsx';
 import Learned from './pages/Learned.jsx';
 import WinProbability from './pages/WinProbability.jsx';
@@ -271,6 +272,7 @@ function Shell({ meta, items, reload, error, settingsBox }) {
       {pane('admin/fichas', () => <KitsReview />)}
       {pane('admin/efetividade', () => <Effectiveness items={items} />)}
       {pane('admin/campanhas', () => <Campaigns />)}
+      {pane('admin/trilhos', () => <Tracks items={items} />)}
       {pane('admin/aprendizado', () => <Learned />)}
       {pane('admin/patches', () => <PatchImpact />)}
       {pane('builds/comunidade', () => main(<Community />))}

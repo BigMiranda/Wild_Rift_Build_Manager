@@ -1,0 +1,33 @@
+# O trilho do arquétipo (Rodada 33, docs/rodada-33.md): por onde a build de um campeão anda. Nenhuma regra cita campeão
+# ou item: os arquétipos vêm das builds reais lidas (o fim da partida), lidos pelo ouro dos status
+# (classificacao_7_3d.yml), e os itens, de quantas vezes aparecem.
+#
+# 1. Os arquétipos que o campeão joga (1 a `arquetipos_max`):
+#    - com `minimo_builds` builds reais ou mais, os das builds dele que passam de `parcela_minima` delas;
+#    - com menos, os dos campeões da mesma subclasse (a 1ª subclasse do perfil) e do mesmo dano principal, pela mesma
+#      parcela, as poucas builds do próprio campeão com peso `peso_proprio`;
+#    - nem isso: os da classe principal, e, quando houver dados do LoL de PC, os dele, marcados "sugerido pelo LoL de PC"
+#      (hoje o app não tem builds do LoL de PC: fica "sem trilho" e a build não é publicada).
+#    - O usuário corrige a lista no app (Admin › Trilhos), e a correção vale sobre tudo isso.
+# 2. Os itens de cada arquétipo: os que aparecem nas builds reais desse arquétipo, de todos os campeões, contados com
+#    peso 1, e os do próprio campeão com peso `peso_proprio`. Entra no trilho o item com parcela de pelo menos
+#    `parcela_item` das builds do arquétipo (pelo peso).
+# 3. O núcleo: os `nucleo` itens (sem botas) mais frequentes do campeão no arquétipo; poucas builds dele = os do
+#    arquétipo. Conta a frequência, não a vitória.
+# 4. A trava: uma build só é publicada no arquétipo do trilho e com pelo menos `trava` dos itens (botas contam) no
+#    trilho desse arquétipo. Teste fixo: TrackModelTest.
+patch: "7.3h"
+
+minimo_builds: 8
+arquetipos_max: 3
+parcela_minima: 0.15
+peso_proprio: 3
+parcela_item: 0.08
+nucleo: 2
+trava: 0.70
+# Só builds com tantos itens lidos ou mais (um fim de partida curto tem 2 ou 3).
+itens_minimos: 3
+# Campeões da subclasse: quantas builds somadas precisam ter para valer.
+minimo_subclasse: 8
+# O dano principal: físico ou mágico quando a parte dele no dano do perfil passa disto; senão, misto.
+dano_dominante: 0.6

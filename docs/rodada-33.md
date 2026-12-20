@@ -96,3 +96,59 @@ carregadores para a build de lutador.
 **A Descoberta de hoje** (orçamento rápido) **não rodou na amostra**. O primeiro campeão (Ezreal) passou de 19 min sem
 terminar, e o processo seria cortado em 30 min sem salvar nada. Fica registrado: a medida "hoje" desta parte é a nota
 acima (o mesmo código que a Descoberta de hoje usa para ordenar), e não a Descoberta inteira.
+
+## Parte 2 — O trilho ✅
+
+`arena/track/`: `TrackModel` (puro), `TrackService`, `api/TrackController` (`/api/trilho`, só no app local), seed
+`trilho_7_3h.yml`, tela **Admin › Trilhos** (`pages/Tracks.jsx`, textos em `i18n-r33.js`).
+
+**Os arquétipos do campeão (1 a 3):**
+- **Com 8 builds reais ou mais:** os das builds dele com 15% delas ou mais.
+- **Com menos:** os dos campeões da mesma subclasse **e do mesmo dano principal**, com as poucas builds dele valendo 3.
+  O dano principal vem do perfil: físico ou mágico com 60% do dano.
+  - Sem o filtro de dano, o Akshan (Assassino) recebia "mago explosivo", porque Akali, Diana e Ekko dominam a subclasse.
+  - Com o filtro, ele recebe crítico e letalidade.
+- **Sem isso:** os da classe pelo mesmo dano.
+- **O LoL de PC:** o app não tem builds dele hoje (o `meta.json` só traz presença e elo). O campeão que nem a classe
+  cobre fica **"sem trilho"**, e nada dele é publicado. São 2 hoje.
+- **A sua correção vale sobre tudo isso.** Ela fica em `aprendizado › trilho_correcoes` e é feita na tela (os chips de
+  arquétipo, "salvar" e "voltar ao lido").
+
+**Os itens e o núcleo:**
+- **Os itens de cada arquétipo:** os que aparecem nas builds reais dele, de todos os campeões. O próprio campeão vale
+  3, e entra o item com 8% ou mais (pelo peso).
+- **O núcleo:** os 2 itens prontos mais frequentes do campeão no arquétipo. Componentes (como a Espada Longa) nunca
+  entram, e quem tem poucas builds recebe os do arquétipo. Conta a frequência, e não a vitória.
+- **As botas:** as mais frequentes do arquétipo.
+
+**A origem fica escrita:**
+- "vista em N partidas", com as suas à parte por conta (Ornn: 32 da principal e 43 da smurf);
+- "build do arquétipo (a subclasse / a classe; N builds dele)";
+- "corrigida por você".
+
+A sugestão do simulador fica para a Parte 4: ela é uma troca medida ao lado do tronco, e não um trilho.
+
+**A trava (teste fixo, `TrackModelTest`):**
+- uma build é recusada se o arquétipo dela não está no trilho, ou se tem menos de 70% dos itens no trilho dele;
+- sem trilho, nada passa;
+- o seed fica em 70%.
+
+**Nos dados de hoje:**
+- origem dos arquétipos: 75 campeões pelas builds dele, 65 pela subclasse, 2 pela classe e 2 sem trilho;
+- a trava aceita 78% das builds reais dos 75 campeões (850 de 1.088): as recusadas são as que fogem do próprio
+  campeão;
+- **a trava recusa 128 dos 131 primeiros lugares** da campanha "Patch 7.3f - todos".
+
+| classe | 1º da campanha que passa | builds reais que passam |
+|---|---:|---:|
+| Assassino | 1 de 26 | 151 de 187 |
+| Atirador | 1 de 23 | 211 de 265 |
+| Controlador | 0 de 13 | 119 de 153 |
+| Especialista | 0 de 9 | 28 de 42 |
+| Lutador | 0 de 18 | 71 de 110 |
+| Mago | 1 de 26 | 108 de 143 |
+| Tanque | 0 de 16 | 162 de 188 |
+
+**Conferido na tela** (instância de teste da worktree, :8089, sobre uma cópia do banco):
+- a lista dos 144 campeões, com os ícones do núcleo e das botas;
+- a correção do Akshan (crítico, letalidade e ao acertar), salva e mostrada como "corrigida por você".

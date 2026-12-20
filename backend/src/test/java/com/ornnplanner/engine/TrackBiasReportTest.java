@@ -7,6 +7,8 @@ import com.ornnplanner.arena.discovery.DiscoveryModel;
 import com.ornnplanner.arena.discovery.DiscoveryService;
 import com.ornnplanner.arena.fight.BuildArchetypes;
 import com.ornnplanner.arena.league.LeagueService;
+import com.ornnplanner.arena.track.TrackModel;
+import com.ornnplanner.arena.track.TrackService;
 import com.ornnplanner.repo.BuildRepository;
 import com.ornnplanner.service.PlannerService;
 import org.junit.jupiter.api.Test;
@@ -75,6 +77,8 @@ class TrackBiasReportTest {
     BuildRepository builds;
     @Autowired
     DiscoveryService discovery;
+    @Autowired
+    TrackService trackService;
 
     private final StringBuilder out = new StringBuilder();
 
@@ -289,9 +293,64 @@ class TrackBiasReportTest {
                 line("|  | itens: %s | | | |%s", names(items), " |".repeat(BuildScore.PARTS.size()));
             }
         }
+        trackSection(campaign, real);
         if (carriesTank.isEmpty()) {
             line("| — | nenhum carregador com o 1º da campanha tanque / lutador / híbrido onde o real quase nunca é | | | | |");
         }
+    }
+
+    /** Rodada 33, part 2: the track on the real data, and the lock over the campaign's first places and the real builds. */
+    private void trackSection(String campaign, Map<String, List<List<Long>>> real) {
+        Map<Long, String> byId = new HashMap<>();
+        planner.itemViews().forEach(i -> byId.put(i.id, i.name));
+        Map<String, TrackModel.Track> tracks = trackService.tracks();
+        Map<String, int[]> byOrigin = new TreeMap<>();
+        Map<String, int[]> lockByClass = new TreeMap<>();   // [campaign ok, campaign n, commonest real ok, real n]
+        List<String> examples = new ArrayList<>();
+        for (TrackModel.Track t : tracks.values()) {
+            byOrigin.computeIfAbsent(t.origin, k -> new int[1])[0]++;
+            if (t.cls == null) {
+                continue;
+            }
+            int[] x0 = lockByClass.computeIfAbsent(t.cls, k -> new int[4]);
+            if (TrackModel.FROM_REAL.equals(t.origin)) {
+                for (List<Long> b : real.getOrDefault(t.champion, List.of())) {
+                    List<String> n = new ArrayList<>();
+                    b.forEach(id -> n.add(byId.getOrDefault(id, String.valueOf(id))));
+                    x0[3]++;
+                    x0[2] += trackService.check(t.champion, n, null).ok ? 1 : 0;
+                }
+            }
+            String unit = league.unitOf(t.champion);
+            List<Long> camp = campaignFirst(unit, campaign);
+            if (camp == null) {
+                continue;
+            }
+            List<String> names = new ArrayList<>();
+            camp.forEach(id -> names.add(byId.getOrDefault(id, String.valueOf(id))));
+            TrackModel.Check c = trackService.check(t.champion, names, null);
+            int[] x = lockByClass.computeIfAbsent(t.cls, k -> new int[4]);
+            x[1]++;
+            x[0] += c.ok ? 1 : 0;
+            if (TrackModel.FROM_REAL.equals(t.origin) && examples.size() < 12) {
+                examples.add(String.format(Locale.ROOT, "| %s | %s | %s | %s | %.0f%% | %s |", t.champion, t.lanes.isEmpty() ? "—" : t.lanes.get(0).archetype,
+                        t.lanes.isEmpty() ? "—" : String.join(" + ", t.lanes.get(0).core), c.archetype, 100 * c.onTrack, c.reason));
+            }
+        }
+        line("");
+        line("## O trilho (parte 2) nos dados reais");
+        line("");
+        StringBuilder o = new StringBuilder();
+        byOrigin.forEach((k, v) -> o.append(k).append(' ').append(v[0]).append("; "));
+        line("De onde vêm os arquétipos de cada campeão: %s.", o);
+        line("");
+        line("| classe | 1º da campanha que passa na trava | builds reais (dos campeões com trilho próprio) que passam |");
+        line("|---|---:|---:|");
+        lockByClass.forEach((cls, x) -> line("| %s | %d de %d | %d de %d |", cls, x[0], x[1], x[2], x[3]));
+        line("");
+        line("| campeão | 1º arquétipo do trilho | núcleo | arquétipo do 1º da campanha | itens dele no trilho | trava |");
+        line("|---|---|---|---|---:|---|");
+        examples.forEach(this::line);
     }
 
     private String add(Tally t, BuildRepository.Build base, List<Long> items, boolean rarely, Set<Long> common, Map<Long, Integer> freq) {

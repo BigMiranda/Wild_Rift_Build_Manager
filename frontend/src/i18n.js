@@ -5,6 +5,7 @@ import { EN20B, PT20B } from './i18n-r20b.js';
 import { EN29, PT29 } from './i18n-r29.js';
 import { ENL, PTL } from './i18n-leitura.js';
 import { ENG, PTG } from './i18n-guia.js';
+import { EN33, PT33 } from './i18n-r33.js';
 
 /**
  * Minimal i18n: the language lives in module state, set by App before each render, so plain functions (t, statLabel,
@@ -6688,6 +6689,8 @@ Object.assign(EN, ENL);
 Object.assign(PT, PTL);
 Object.assign(EN, ENG);
 Object.assign(PT, PTG);
+Object.assign(EN, EN33);
+Object.assign(PT, PT33);
 
 /** Translates a key, replacing {placeholders}. Falls back to pt, then to the key itself. */
 export function t(key, vars) {
