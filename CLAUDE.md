@@ -264,9 +264,13 @@ Backend: Spring Boot 2.7 (web + jdbc), Java 11, package `com.ornnplanner`. **No 
   JSON for the reader goes through `@file` arguments (Windows drops a JSON's quotes on the command line).
   The damage bars split by type from the tooltips (`medidas.dicas`); boots always in the 6th item slot (their place says
   nothing about when they were bought).
-  The AI training queue resumes by itself when the PC is on outside 21h-6h: `tools/retomar_treino_ias.ps1` (starts the
-  :8080 backend from the checkout if it is not up, then `POST /api/ai-campaign/start`, then opens the tray icon), scheduled by
-  `tools/agendar_retomada_treino.ps1` (at logon and daily at 06:00; `-Remover` deletes it).
+  The daily routine (`tools/rotina_diaria.ps1`, scheduled by `tools/agendar_rotina_diaria.ps1` at logon, 06:00 and 20:00;
+  `-Remover` deletes it) works from 6h to 20h with the PC on and stops everything at 20h: it starts the :8080 backend from
+  the checkout if it is not up and drives the app's own jobs over HTTP, in order: stale AIs, threat profiles, responses,
+  draft tables, the real calibration (adjustment set only), then simulated matches with a refit every 1,000; the items'
+  impact runs at the side. Each step is marked with a hash of the game-data seeds and only runs again when it changes
+  (`backend/data/rotina/estado.json`, log `backend/data/logs/rotina-diaria.log`). It never runs the collector. A pause (tray
+  or app) lasts until resumed or the next logon. Details in `docs/rodada-29.md`, "A rotina diária".
   AIs trained on another computer come back by `tools/importar_ias_treinadas.py` (policies, validations, finished queue
   rows, history; ids remapped; `docs/treino-em-outro-computador.md`; `python -m unittest tools/test_importar_ias_treinadas.py`).
 - Rodada 25 (`docs/rodada-25.md`): the calibration, directed. Seed `calibracao_real_7_3h.yml`: `divisao` (the newest third
@@ -337,8 +341,8 @@ Backend: Spring Boot 2.7 (web + jdbc), Java 11, package `com.ornnplanner`. **No 
   each item against the same class without it, overall and per situation: enemy damage type, enemy resistance gold and
   kind, length, place in the order) and from simulations (`RealItemSimService`, table `partida_item_simulado`, schema v49:
   each confirmed match fought without each item of each player, a resumable job). The header's `TrainingBadge` shows the
-  AI training queue running (pause / stop after the current one); `tools/bandeja_treino.ps1` is the same in the Windows
-  tray (and stops the backend). The collector takes the user's other accounts (`contas` in its config,
+  AI training queue running (pause / stop after the current one); `tools/bandeja_treino.ps1` does it for the whole
+  daily routine in the Windows tray (and stops the backend). The collector takes the user's other accounts (`contas` in its config,
   `coletar --conta smurf`; `partida_importada.conta`, null = the main one). The elo: at the start of each collection
   the collector captures the profile's season screen (`coletor.py elo`, read by `tools/coletor/elo.py`: digit models
   `glifos-elo.json`, a catalog of the queues' emblems `rotulos-elo.json` named by the user, the division from the glyphs) into

@@ -543,7 +543,7 @@ O pedido do usuário:
 - **Cuidado:** muitas linhas são comparadas de uma vez, então cerca de 1 em 20 passa de 2 erros por acaso. Quem compra
   um item também difere de outros jeitos (classe, rota, como a partida foi).
 
-**A retomada do treino das IAs** (`tools/retomar_treino_ias.ps1`, agendado por `tools/agendar_retomada_treino.ps1`):
+**A retomada do treino das IAs** (trocada em 19/12 pela rotina diária, no fim deste documento):
 - **Quando roda:** o Agendador de Tarefas do Windows o chama ao entrar no Windows e todo dia às 6h.
 - **Fora da janela** (antes das 6h ou a partir das 21h), não faz nada.
 - **Na janela:**
@@ -634,8 +634,8 @@ O pedido do usuário:
   quando o treino começa. O menu tem pausar, parar após o atual, retomar e "Encerrar o treino e desligar o backend".
   - Esse último pausa, espera o atual voltar para a fila e fecha só o processo do app que escuta na porta (o java com
     `backend\target\classes` na linha de comando).
-  - `retomar_treino_ias.ps1` abre o ícone sempre que retoma; só uma cópia roda por vez.
-- **Sem pausa automática às 21h:** o treino que começou antes continua (decisão do usuário).
+  - a rotina diária abre o ícone sempre que começa; só uma cópia roda por vez.
+- **Sem pausa automática às 21h** (até 19/12): o treino que começou antes continuava. Agora tudo para às 20h.
 
 **A smurf no coletor:**
 - **A configuração** ganha `contas` (nome: link do perfil). O app escreve a da smurf pelo campo "Link do perfil da
@@ -1051,3 +1051,29 @@ O usuário: "o verificador de campeões não está falhando mais. Pode deixar pa
   preenchido diferente do lido continua esperando.
 - **Conferido** com o leitor de verdade, numa cópia: as três últimas partidas importadas de novo, com os retratos da Karma
   esquecidos. Duas entraram confirmadas; a terceira, com 9 de 10, pediu só a Karma.
+
+## Depois: a rotina diária (19/12/2026)
+
+O usuário: "deixa uma tarefa de deixar rodando os recursos internos do projeto para melhorar as simulações cumulativamente
+sempre que o PC ligar entre 6 da manhã e parando 20h00 sempre". Troca a retomada do treino, que só cuidava das IAs.
+
+- **Onde:** `tools/rotina_diaria.ps1`, agendada por `tools/agendar_rotina_diaria.ps1` (ao entrar no Windows, às 6h e às
+  20h; a das 20h só garante a parada se a rotina do dia tiver caído). `-Remover` apaga a tarefa.
+- **O que roda,** pela API do próprio app, um trabalho por vez e nesta ordem:
+  1. **IAs:** treina só as que ficaram velhas, com o orçamento completo. A nova só entra se vencer a validação.
+  2. **Perfis de ameaça** de todos os campeões.
+  3. **Respostas aos perfis.** No fim, reescreve `seed/respostas_<patch>.yml`, que aparece no git como alterado.
+  4. **Tabelas do draft,** uma rota por vez, e a calibração dele na partida inteira.
+  5. **Calibração com as partidas reais,** só no conjunto de ajuste. O de teste nunca roda aqui.
+  6. **Partidas simuladas** em lotes de 60. A cada 1.000, ajusta a probabilidade de vitória e reaprende. Para em 6.000.
+- **Ao lado,** com 3 núcleos: o impacto dos itens nas partidas reais.
+- **Nada é refeito à toa:** cada trabalho fica marcado com a impressão dos dados do jogo (fichas, campeões, itens, runas,
+  feitiços, objetivos) e só recomeça quando eles mudam.
+- **Às 19h50** não começa mais nada demorado; às 19h59 pede a parada de tudo e confere que parou.
+- **Pausar:** pelo ícone da bandeja, ou pausando o treino no app. Vale até retomar ou até o computador ligar de novo.
+- **O computador** fica utilizável: o backend trabalha com prioridade baixa. Enquanto há trabalho, ele não suspende sozinho.
+- **Backend desligado pelo usuário** no meio do dia: a rotina espera ele voltar, não o religa.
+- **Não roda:** o coletor do celular (continua só à mão) e as campanhas de Descoberta de builds.
+- **Limite conhecido:** os perfis e as respostas guardam as lutas por patch, sem a ficha na chave. Se uma ficha mudar dentro
+  do mesmo patch, as lutas já guardadas não são refeitas.
+- **Estado e log:** `backend/data/rotina/estado.json` e `backend/data/logs/rotina-diaria.log`.

@@ -9,7 +9,7 @@ const EVERY_MS = 20000;
 /**
  * The AI training queue (Admin › Campanhas) seen from any screen: while it runs, a badge in the header with the owner on
  * the way and its generation, and the two ways to stop it (pause now; let the current one finish). The queue may have
- * been resumed by the scheduled task (tools/retomar_treino_ias.ps1) without the user opening the app. Local only.
+ * been resumed by the scheduled task (tools/rotina_diaria.ps1) without the user opening the app. Local only.
  */
 export default function TrainingBadge() {
   const [state, setState] = useState(null);

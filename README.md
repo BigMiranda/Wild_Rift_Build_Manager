@@ -26,6 +26,14 @@ cd frontend && npm install && npm run dev
 Opcional — servir tudo pelo backend: `npm run build` no `frontend/` gera o SPA em
 `backend/src/main/resources/static/`; depois disso basta o `./mvnw spring-boot:run` e abrir http://localhost:8080.
 
+Opcional, no Windows: a rotina diária. Com o computador ligado entre as 6h e as 20h, ela sobe o backend e deixa o app
+treinando IAs, medindo lutas e simulando partidas; às 20h para tudo. O que roda e como pausar está em
+`docs/rodada-29.md`, "a rotina diária":
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\agendar_rotina_diaria.ps1
+```
+
 Testes do motor de cálculo e da consistência do catálogo:
 
 ```bash
