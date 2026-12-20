@@ -2,7 +2,7 @@
 #
 # divisao     as partidas confirmadas separadas antes de qualquer mudança. O "teste" é o terço mais recente pela data
 #             (23 de 69 em 12/12/2026); todo o diagnóstico usa só as outras (o "ajuste"), e o teste roda uma vez, na
-#             Parte 6. Partidas confirmadas depois desta data entram no ajuste.
+#             Parte 6. Rodada 31: os conjuntos "teste*" nomeados, os "guardados" fora do ajuste e as "novas".
 # regua       a Parte 0: o bootstrap das partidas (quantas reamostras e a semente) e o segundo conjunto de sementes da
 #             luta, que mede o ruído do próprio simulador (as sementes 0..n-1 contra n..2n-1).
 # acompanha   quando a simulação acompanha o real o bastante para "Cada item de fora" valer: partidas mínimas e o
@@ -18,7 +18,20 @@
 #             "usar" é a escolhida pelo ajuste.
 divisao:
   data: "2026-12-12"
+  # Rodada 25: lutado uma vez em 12/12; na Rodada 31 entra no ajuste (fora de "guardados")
   teste: [6, 5, 2, 1, 59, 58, 57, 56, 55, 54, 53, 52, 51, 64, 63, 62, 61, 60, 69, 68, 67, 66, 65]
+  # Rodada 31, Parte 0 (20/12/2026): as 72 partidas confirmadas depois da divisão da Rodada 25 (ids 70 a 141), pela data
+  # da partida em duas metades. 2a: as mais antigas (10/12 01:52 a 13/12 23:51; 14 da smurf); 2b: as mais novas
+  # (14/12 00:24 a 19/12 01:00; 31 da smurf). Lutadas uma vez cada (docs/rodada-31.md).
+  teste2a: [70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 112, 113, 114, 128]
+  teste2b: [102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141]
+  # os conjuntos ainda fora do ajuste (o resto das partidas até novas_depois_de é o ajuste). O 2a foi lutado uma vez
+  # (Parte 1, 20/12/2026) e entrou no ajuste; o 2b espera a Parte 5.
+  guardados: [teste2b]
+  # as partidas importadas depois desta (id maior) são as "novas": fora desta rodada, o teste da próxima
+  novas_depois_de: 141
+  # com mais desta fração de partidas de outras contas, o veredito também sai só com a conta principal
+  outras_contas_acima: 0.33
 regua:
   bootstrap: 1000
   semente_bootstrap: 25
@@ -35,3 +48,12 @@ variantes:
   A: [{momento: 1, peso: 1}]
   B: [{momento: 0.333, peso: 1}, {momento: 0.667, peso: 1}, {momento: 1, peso: 1}]
   C: [{momento: rotas, peso: 1}, {momento: 0.333, peso: 1}, {momento: 0.667, peso: 1}, {momento: 1, peso: 1}]
+  # Rodada 31, Parte 4 (decididas antes de olhar o 2b): "fora das lutas" = as trocas das rotas (1 x 1 no Barão e no
+  # Meio, 2 x 2 no Dragão) nos minutos 3, 6 e 9 da fase de rotas, cada uma com o peso do tempo de rota (EST: as rotas são
+  # ~9 dos ~20 min de uma partida, 3 x 0,5 contra os 3 x 1 das lutas). B_fora_sem: o mesmo, sem a política da Parte 3
+  # (escudo por perigo, peel, velocidade), para separar o efeito do cérebro do efeito do tempo.
+  B_fora: [{momento: 0.333, peso: 1}, {momento: 0.667, peso: 1}, {momento: 1, peso: 1},
+           {momento: rotas, minuto: 3, peso: 0.5}, {momento: rotas, minuto: 6, peso: 0.5}, {momento: rotas, minuto: 9, peso: 0.5}]
+  B_fora_sem: [{momento: 0.333, peso: 1}, {momento: 0.667, peso: 1}, {momento: 1, peso: 1},
+               {momento: rotas, minuto: 3, peso: 0.5}, {momento: rotas, minuto: 6, peso: 0.5}, {momento: rotas, minuto: 9, peso: 0.5}]
+  sem_precaucao: [B_fora_sem]

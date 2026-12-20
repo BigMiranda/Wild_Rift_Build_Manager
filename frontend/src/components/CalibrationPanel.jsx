@@ -9,6 +9,12 @@ const pts = (v) => (v == null ? '—' : `${v > 0 ? '+' : ''}${Number(v).toLocale
 const one = (v) => (v == null ? '—' : Number(v).toLocaleString('pt-BR', { maximumFractionDigits: 1 }));
 const MEASURES = ['dano', 'sofrido', 'cura'];
 const SETS = ['ajuste', 'teste', 'todas'];
+/** Rodada 31, part 0: each set's matches, by account (the held ones marked). */
+const setLabel = (x, info) => {
+  if (!info) return t(`calib.set.${x}`);
+  const acc = Object.entries(info.contas ?? {}).map(([k, n]) => `${k} ${n}`).join(', ');
+  return `${t(`calib.set.${x}`)} · ${info.partidas}${acc ? ` (${acc})` : ''}${info.guardado ? ` · ${t('calib.held')}` : ''}`;
+};
 const BASELINES = ['classe', 'ouro', 'exp', 'regressao'];
 const rho = (v) => (v == null ? '—' : Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
 const ic = (v) => (v == null ? '' : `[${rho(v[0])} a ${rho(v[1])}]`);
@@ -97,9 +103,13 @@ function Ruler({ r }) {
 function Verdict({ v }) {
   if (!v) return <p className="muted small">{t('calib.noVerdict')}</p>;
   const when = String(v.criado_em).slice(0, 16).replace('T', ' ');
+  const set = t(`calib.set.${v.conjunto ?? 'teste'}`);
+  const main = v.so_conta_principal;
   return (
     <div className={`small calib-verdict ${v.acompanha ? 'good' : 'notice'}`}>
-      <b>{t(v.acompanha ? 'calib.verdictYes' : 'calib.verdictNo', { when, n: v.partidas ?? 0, v: v.variante ?? '—' })}</b>
+      <b>{t(v.acompanha ? 'calib.verdictYes' : 'calib.verdictNo', { set, when, n: v.partidas ?? 0, v: v.variante ?? '—' })}</b>
+      {v.contas && <span className="muted"> {t('calib.accounts', { list: Object.entries(v.contas).map(([k, n]) => `${k} ${n}`).join(' · ') })}</span>}
+      {main && <span className="muted"> {t(main.acompanha ? 'calib.mainYes' : 'calib.mainNo', { n: main.partidas })}</span>}
       {!v.acompanha && v.onde_erra?.length > 0 && (
         <ul>{v.onde_erra.map((e) => (
           <li key={e.medida}>{t('calib.errsAt', {
@@ -198,7 +208,9 @@ export default function CalibrationPanel() {
       <div className="row small">
         <span className="muted">{t('calib.confirmed', { n: data?.confirmadas ?? 0 })}{data?.teste ? ` · ${t('calib.testHeld', { n: data.teste })}` : ''}</span>
         <select value={set} onChange={(e) => setSet(e.target.value)} title={t('calib.setHelp')}>
-          {SETS.map((x) => <option key={x} value={x}>{t(`calib.set.${x}`)}</option>)}
+          {Object.keys(data?.conjuntos ?? {}).length > 0
+            ? Object.entries(data.conjuntos).map(([x, info]) => <option key={x} value={x}>{setLabel(x, info)}</option>)
+            : SETS.map((x) => <option key={x} value={x}>{t(`calib.set.${x}`)}</option>)}
         </select>
         <label title={t('calib.noiseRunHelp')}><input type="checkbox" checked={noise} onChange={(e) => setNoise(e.target.checked)} /> {t('calib.noiseRun')}</label>
         <button disabled={running || !data?.confirmadas} onClick={start}>{running ? t('calib.fighting') : t('calib.run')}</button>
@@ -213,7 +225,7 @@ export default function CalibrationPanel() {
             {r.conjunto && <b>{t(`calib.set.${r.conjunto}`)}.</b>}{' '}
             {r.partidas > 0 && t('calib.winner', { hit: pct(r.vencedor_acerto), base: pct(r.vencedor_base) })}
           </p>
-          <Verdict v={data?.veredito} />
+          {(data?.vereditos?.length ?? 0) > 0 ? data.vereditos.map((v) => <Verdict key={v.conjunto} v={v} />) : <Verdict v={data?.veredito} />}
           <p className={`small ${r.acompanha ? 'good' : 'notice'}`}>{t(r.acompanha ? 'calib.follows' : 'calib.notYet')}</p>
           <p className="muted small">{t('calib.caveat')}</p>
           {r.medida_cura && <p className="muted small">{t(r.medida_cura === 'dada' ? 'calib.careGiven' : 'calib.careReceived')}</p>}

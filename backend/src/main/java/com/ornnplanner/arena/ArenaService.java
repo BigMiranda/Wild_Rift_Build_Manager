@@ -371,7 +371,8 @@ public class ArenaService {
 
     /** The arena of a scenario: its map, safe zone and objectives. */
     private Arena arena(Scenario sc) {
-        return new Arena(catalog, map).withSafeZone(sc.safeZone).withRift(rift, rules, sc.rift).withObjectives(rules, sc.objectives);
+        return new Arena(catalog, map).withSafeZone(sc.safeZone).withRift(rift, rules, sc.rift).withObjectives(rules, sc.objectives)
+                .withPrecaution(!Boolean.FALSE.equals(sc.precaution));
     }
 
     public com.ornnplanner.arena.rift.RiftMap riftMap() {

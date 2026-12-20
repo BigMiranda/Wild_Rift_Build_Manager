@@ -302,6 +302,12 @@ public final class ArenaModel {
     }
 
     public static class Scenario {
+        /**
+         * Rodada 31, part 3: the precautionary, peel and speed uses of heals and shields for allies (null = on; false =
+         * only by the damage already taken, as in Rodada 25).
+         */
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        public Boolean precaution;
         public Long id;
         public String name;
         public String note;
@@ -656,6 +662,24 @@ public final class ArenaModel {
             public double shieldGivenAllies;
             /** Rodada 25, part 2: healing it gave (to itself or allies) over full health, wasted. */
             public double healWasted;
+            /**
+             * Rodada 31, part 2: the same by source (item, rune, ability, without the owner's prefix): "cura" (effective),
+             * "escudo_concedido" (given, absorbed or not) and "escudo_absorvido".
+             */
+            public Map<String, Map<String, Double>> bySource = new LinkedHashMap<>();
+            /**
+             * Rodada 31, part 3: the shield it gave by why the brain cast it (dano, perigo, peel, velocidade) and the casts
+             * of each reason ("casts:perigo"); an item's ally shield goes under "item".
+             */
+            public Map<String, Double> byReason = new LinkedHashMap<>();
+
+            public void add(String source, String what, double v) {
+                if (v > 0 && source != null) {
+                    int bar = source.indexOf('|');
+                    bySource.computeIfAbsent(bar >= 0 ? source.substring(bar + 1) : source, k -> new LinkedHashMap<>())
+                            .merge(what, v, Double::sum);
+                }
+            }
         }
         /** Rodada 28, part 8: what its guide read ("condition: sim / não", the pre-match line); null without a guide. */
         @JsonInclude(JsonInclude.Include.NON_NULL)

@@ -337,8 +337,8 @@ gatilhos:
   Flechatroz de Yun Tal|Agitação: {quando: ao_atacar, duracao: 6, recarga: 25}
   Terminus|Justaposição: {quando: ao_atacar, duracao: 5, acumulos: 6}
   Tocha de Chamas Negras|Chamas Negras: {quando: ao_causar_dano, de: habilidade, duracao: 3}
-  Turíbulo Ardente|Turíbulo: {quando: ao_curar_aliado, duracao: 6}
-  Cajado Aquafluxo|Corredeira: {quando: ao_curar_aliado, duracao: 6}
+  Turíbulo Ardente|Turíbulo: {quando: ao_curar_aliado, duracao: 6, aliado_tambem: true}   # Rodada 31: "ele também recebe"
+  Cajado Aquafluxo|Corredeira: {quando: ao_curar_aliado, duracao: 6, aliado_tambem: true}
   Botas de Mana|Equilíbrio: {quando: estatico, nota: "só para Campeões sem Mana"}
   Sapatos Enfeitiçados|Equilíbrio: {quando: estatico, nota: "só para Campeões sem Mana"}
   Manto da Aurora|Emissário da Aurora: {quando: ao_ser_imobilizado, ou_imobilizar: true, duracao: 3, recarga: 3, dano: {dano: 40, vida_bonus: 0.025, dano_tipo: magico, raio: 400}}

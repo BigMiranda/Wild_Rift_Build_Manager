@@ -152,6 +152,27 @@ function ResultSection({ result, label, colors }) {
   );
 }
 
+/**
+ * Rodada 31, part 3: the shields it gave (absorbed or not) and why the brain gave them: the damage already taken, the
+ * danger before any damage, the peel kept on the carry, the speed to move with the team, an item.
+ */
+const REASONS = ['dano', 'perigo', 'peel', 'velocidade', 'item'];
+function CareLine({ care }) {
+  if (!care) return null;
+  const given = (care.shieldGivenSelf ?? 0) + (care.shieldGivenAllies ?? 0);
+  const absorbed = (care.shieldSelf ?? 0) + (care.shieldAllies ?? 0);
+  const why = REASONS.filter((r) => (care.byReason?.[r] ?? 0) > 0.5);
+  if (given < 0.5 && why.length === 0) return null;
+  return (
+    <p className="small muted" title={t('report.careHelp')}>
+      {t('report.careLine', { given: n0(given), absorbed: n0(absorbed) })}
+      {why.length > 0 && ` · ${why.map((r) => t('report.careWhy', {
+        why: t(`report.why.${r}`), v: n0(care.byReason[r]), n: care.byReason[`casts:${r}`] ?? '—',
+      })).join(' · ')}`}
+    </p>
+  );
+}
+
 function ChampionsSection({ result, label, colors }) {
   const fr = result.fighters;
   return (
@@ -192,6 +213,7 @@ function ChampionsSection({ result, label, colors }) {
                   <span key={s} style={{ color: statColor(s) }} title={statLabel(s)}><StatIcon stat={s} />{statValue(s, f.startStats[s])}</span>
                 ))}
               </div>
+              <CareLine care={f.care} />
               <ul>
                 {(f.abilities ?? []).map((a) => (
                   <li key={a.slot}>

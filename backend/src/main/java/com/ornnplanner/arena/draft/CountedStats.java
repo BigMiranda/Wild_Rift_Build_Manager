@@ -23,6 +23,8 @@ public final class CountedStats {
         public String rotulo;
         public String tipo;
         public String unidade;
+        /** Rodada 31, part 2: what the number counts (absorvido | concedido | causado; null = none of those). */
+        public String conta;
         /** Only in {@code icones}: the stat the icon's number is an amount of (null = shown only). */
         public String status;
         /** Only in {@code icones}: the item's modeled effect those stacks are (switched off where the read stat goes). */
@@ -59,6 +61,7 @@ public final class CountedStats {
                             l.rotulo = m.get("rotulo") == null ? null : String.valueOf(m.get("rotulo"));
                             l.tipo = m.get("tipo") == null ? "outro" : String.valueOf(m.get("tipo"));
                             l.unidade = m.get("unidade") == null ? null : String.valueOf(m.get("unidade"));
+                            l.conta = m.get("conta") == null ? null : String.valueOf(m.get("conta"));
                             l.status = m.get("status") == null ? null : String.valueOf(m.get("status"));
                             l.efeito = m.get("efeito") == null ? null : String.valueOf(m.get("efeito"));
                             labels.add(l);
@@ -156,6 +159,9 @@ public final class CountedStats {
             m.put("rotulo", l == null ? null : l.rotulo);
             m.put("tipo", l == null ? null : l.tipo);
             m.put("unidade", l == null ? null : l.unidade);
+            if (l != null && l.conta != null) {
+                m.put("conta", l.conta);
+            }
             m.put("n", raw.size());
             m.put("media", RealMatchReportModel.round(RealMatchReportModel.meanSe(raw), 1));
             if (amount && !perMin.isEmpty()) {

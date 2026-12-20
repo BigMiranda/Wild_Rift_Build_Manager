@@ -377,6 +377,16 @@ Backend: Spring Boot 2.7 (web + jdbc), Java 11, package `com.ornnplanner`. **No 
   The simulated match plays every champion with a sheet (`MatchService.hasSheet`); sheets C or D play with a warning
   (`MatchModel.Result.estimated`, `/api/match/meta` › `estimated`), while the Discovery's matches keep only A or B
   (`MatchService.playable`).
+- Rodada 31 (`docs/rodada-31.md`): the calibration's sets in `calibracao_real_7_3h.yml › divisao` (named `teste*` sets, the
+  `guardados` still out of the adjustment, the `novas` after `novas_depois_de`; `RealCalibrationService.sets()` / `inSet`,
+  the verdict per set and of the main account alone, `so_conta_principal`). What the game counted per item and rune
+  against the Arena's same source (`CountedCompare`; `conta: absorvido | concedido | causado` per number in
+  `estatisticas_partida.yml`; the Arena's healing, shield given and absorbed per source in `FighterStats.care.bySource`).
+  The protect brain before any damage (`uso_em_aliados.precaucao / peel / velocidade` in the kits' map; `Arena.careWanted`,
+  `danger`, `careFocus`, `Scenario.precaution` / `Arena.withPrecaution(false)` turns it off; the reasons in
+  `care.byReason`); an ability's heal or shield on an ally fires the "ao_curar_aliado" items, and `aliado_tambem: true`
+  gives the ally their stats (Turíbulo). Calibration variants `B_fora` / `B_fora_sem` (lane trades at minutes 3, 6, 9;
+  `sem_precaucao`).
 - The guide screen (Build › Guias, `pages/Guides.jsx`, `guides.css`): a guide is a document with its tree edited in place
   (`components/guide/`: `GuideCanvas`, `GuideMenus`, `MatchReader`, `useGuideDoc` = autosave and undo). `guideTree.js` is pure
   (edits, the path followed, the layout; `npm test`): a decision of several ways is a chain of conditions of one subject linked by

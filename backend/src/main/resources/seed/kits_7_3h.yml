@@ -142,7 +142,19 @@ mapa:
   # (vida_extra, nao_morre, renasce, invulneravel) com alguém do alcance até salvar_abaixo da Vida; uma cura até
   # cura_abaixo; um escudo até escudo_abaixo, ou depois de perder sob_ataque da Vida máxima nos últimos 2 s. Só velocidade
   # ou status: quando está pronta, como antes. Limiares de comportamento (EST), não números do jogo.
-  uso_em_aliados: {salvar_abaixo: 0.35, cura_abaixo: 0.8, escudo_abaixo: 0.9, sob_ataque: 0.03}
+  uso_em_aliados:
+    salvar_abaixo: 0.35
+    cura_abaixo: 0.8
+    escudo_abaixo: 0.9
+    sob_ataque: 0.03
+    # Rodada 31, Parte 3 (EST): escudo antes do dano. perigo = um inimigo chegou a alcance_ameaca do aliado nos últimos
+    # surge_em s, conjura uma habilidade de dano a mira dele, ele está sob controle ou é o carregador, com inimigo perto
+    precaucao: {alcance_ameaca: 650, surge_em: 1.0, mira: 250, sob_controle: true, carregador: true}
+    # peel: o escudo (ou a velocidade) no carregador assim que sai da recarga, com inimigo a esta distância e a mana
+    # acima da reserva do plano (Rodada 28) ou, sem plano, desta fração da mana máxima
+    peel: {distancia: 900, reserva_mana: 0.3}
+    # velocidade: a habilidade que dá velocidade de movimento a aliados, com inimigo a esta distância (encostar ou fugir)
+    velocidade: {distancia: 1000}
   # Howling Abyss simplificado: uma rota reta entre os dois Nexus, com paredes dos dois lados. EST: a wiki não traz as
   # medidas do mapa do Wild Rift; ajuste aqui quando medir.
   comprimento: 10000

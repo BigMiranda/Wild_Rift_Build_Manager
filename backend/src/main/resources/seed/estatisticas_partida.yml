@@ -10,6 +10,8 @@
 #            do inimigo) | ouro | status (o quanto de um atributo deu) | vezes | tempo | recarga | outro
 #   unidade: vazio = uma quantia (a ficha dá a média por partida, por minuto e por 1000 de ouro); "%" ou "segundos"
 #            (mm:ss na tela) = como está, só a média por partida
+#   conta:   Rodada 31, Parte 2: o que o número conta, pelo que o jogo escreve. absorvido (o que entrou num escudo, foi
+#            bloqueado ou reduzido) | concedido (o escudo dado, absorva ou não) | causado (dano causado, vida curada)
 #
 # Uma frase que quebra em duas linhas às vezes passa por cima do número da frase de baixo; esse número fica sem leitura
 # ou some. Os que sobram são sempre os de cima, então a ficha lê a lista como um começo da lista do catálogo.
@@ -17,22 +19,22 @@
 
 runas:
   Osso Revestido:
-    - {rotulo: Dano bloqueado, tipo: mitigado}
+    - {rotulo: Dano bloqueado, tipo: mitigado, conta: absorvido}
   Dilacerar:
-    - {rotulo: Dano causado, tipo: dano}
+    - {rotulo: Dano causado, tipo: dano, conta: causado}
   Transcendência:
     - {rotulo: Total ativado, tipo: vezes}
     - {rotulo: TR restituído, tipo: recarga, unidade: segundos}
   Brutal:
-    - {rotulo: Dano causado, tipo: dano}
+    - {rotulo: Dano causado, tipo: dano, conta: causado}
   Ventos Revigorantes:
-    - {rotulo: Cura base, tipo: cura}
-    - {rotulo: Cura fortalecida, tipo: cura}
+    - {rotulo: Cura base, tipo: cura, conta: causado}
+    - {rotulo: Cura fortalecida, tipo: cura, conta: causado}
   Conquistador:
     - {rotulo: Acúmulos máx., tipo: tempo, unidade: segundos}
-    - {rotulo: Cura adicional, tipo: cura}
+    - {rotulo: Cura adicional, tipo: cura, conta: causado}
   Impacto Repentino:
-    - {rotulo: Dano causado, tipo: dano}
+    - {rotulo: Dano causado, tipo: dano, conta: causado}
   'Lenda: Linhagem':
     - {rotulo: Vamp. Universal, tipo: status, unidade: '%'}
     - {rotulo: Progresso, tipo: outro, unidade: '%'}
@@ -46,7 +48,7 @@ runas:
     - {rotulo: Progresso, tipo: outro, unidade: '%'}
     - {rotulo: Máx. de acúmulos, tipo: tempo, unidade: segundos}
   Perseverança:
-    - {rotulo: Dano reduzido, tipo: mitigado}
+    - {rotulo: Dano reduzido, tipo: mitigado, conta: absorvido}
     - {rotulo: Tenacidade, tipo: status, unidade: '%'}
   Crescimento Excessivo:
     - {rotulo: Aumento de Vida, tipo: status}
@@ -56,7 +58,7 @@ runas:
     - {rotulo: Força Adaptativa, tipo: status}
     - {rotulo: Acúmulos máx., tipo: tempo, unidade: segundos}
   Eletrocutar:
-    - {rotulo: Dano causado, tipo: dano}
+    - {rotulo: Dano causado, tipo: dano, conta: causado}
   Ritmo Fatal:
     - {rotulo: Acúmulos máx., tipo: tempo, unidade: segundos}
   Faixa de Fluxo de Mana:
@@ -65,72 +67,72 @@ runas:
   Suserano do Gelo:
     - {rotulo: Total ativado, tipo: vezes}
     - {rotulo: Lentidão por, tipo: tempo}
-    - {rotulo: Dano reduzido, tipo: mitigado}
-    - {rotulo: Dano causado, tipo: dano}
+    - {rotulo: Dano reduzido, tipo: mitigado, conta: absorvido}
+    - {rotulo: Dano causado, tipo: dano, conta: causado}
   Inabalável:
     - {rotulo: Máximo de acúmulos, tipo: tempo, unidade: segundos}
-    - {rotulo: Dano reduzido, tipo: mitigado}
+    - {rotulo: Dano reduzido, tipo: mitigado, conta: absorvido}
   Arcanista do Axioma:
-    - {rotulo: Dano adicional, tipo: dano}
-    - {rotulo: Cura adicional, tipo: cura}
-    - {rotulo: Escudo adicional, tipo: escudo}
+    - {rotulo: Dano adicional, tipo: dano, conta: causado}
+    - {rotulo: Cura adicional, tipo: cura, conta: causado}
+    - {rotulo: Escudo adicional, tipo: escudo, conta: concedido}
     - {rotulo: TR restituído, tipo: recarga, unidade: segundos}
   Revitalizar:
-    - {rotulo: Cura adicional, tipo: cura}
-    - {rotulo: Escudo adicional, tipo: escudo}
+    - {rotulo: Cura adicional, tipo: cura, conta: causado}
+    - {rotulo: Escudo adicional, tipo: escudo, conta: concedido}
   Aery:
-    - {rotulo: Dano causado, tipo: dano}
-    - {rotulo: Escudo concedido, tipo: escudo}
+    - {rotulo: Dano causado, tipo: dano, conta: causado}
+    - {rotulo: Escudo concedido, tipo: escudo, conta: concedido}
   Demolir:
-    - {rotulo: Dano a Torres, tipo: dano}
+    - {rotulo: Dano a Torres, tipo: dano, conta: causado}
     - {rotulo: Ativações, tipo: vezes}
   Ataque em Sequência:
-    - {rotulo: Dano causado, tipo: dano}
+    - {rotulo: Dano causado, tipo: dano, conta: causado}
   Chamuscar:
-    - {rotulo: Dano causado, tipo: dano}
+    - {rotulo: Dano causado, tipo: dano, conta: causado}
   Tempestade Crescente:
     - {rotulo: Força Adaptativa, tipo: status}
   Aperto dos Mortos-Vivos:
-    - {rotulo: Dano causado, tipo: dano}
-    - {rotulo: Cura recebida, tipo: cura}
+    - {rotulo: Dano causado, tipo: dano, conta: causado}
+    - {rotulo: Cura recebida, tipo: cura, conta: causado}
     - {rotulo: Aumento de Vida, tipo: status}
   Agilidade nos Pés:
-    - {rotulo: Cura recebida, tipo: cura}
+    - {rotulo: Cura recebida, tipo: cura, conta: causado}
     - {rotulo: Mana/Ener. ganho, tipo: outro}
   Golpe Desleal:
-    - {rotulo: Dano causado, tipo: dano}
+    - {rotulo: Dano causado, tipo: dano, conta: causado}
   Zelo de Combate:
     - {rotulo: Máximo de acúmulos, tipo: tempo, unidade: segundos}
-    - {rotulo: Dano causado, tipo: dano}
+    - {rotulo: Dano causado, tipo: dano, conta: causado}
   Foco Absoluto:
     - {rotulo: Duração, tipo: tempo, unidade: '%'}
     - {rotulo: Força Adaptativa, tipo: status}
   Fonte da Vida:
-    - {rotulo: Cura concedida, tipo: cura}
+    - {rotulo: Cura concedida, tipo: cura, conta: causado}
   Ímpeto Gradual:
     - {rotulo: Total ativado, tipo: vezes}
     - {rotulo: TR restituído, tipo: recarga, unidade: segundos}
   Manto de Nimbus:
     - {rotulo: Total ativado, tipo: vezes}
   Até a Morte:
-    - {rotulo: Dano causado, tipo: dano}
+    - {rotulo: Dano causado, tipo: dano, conta: causado}
   Triunfo:
-    - {rotulo: Cura recebida, tipo: cura}
+    - {rotulo: Cura recebida, tipo: cura, conta: causado}
     - {rotulo: Mana/Ener. ganho, tipo: outro}
     - {rotulo: Total ativado, tipo: vezes}
   Golpe de Misericórdia:
-    - {rotulo: Dano causado, tipo: dano}
+    - {rotulo: Dano causado, tipo: dano, conta: causado}
   Tirano:
-    - {rotulo: Dano causado, tipo: dano}
+    - {rotulo: Dano causado, tipo: dano, conta: causado}
   Cometa Arcano:
-    - {rotulo: Dano causado, tipo: dano}
+    - {rotulo: Dano causado, tipo: dano, conta: causado}
     - {rotulo: Acúmulo(s), tipo: vezes}
     - {rotulo: Taxa de acerto, tipo: outro, unidade: '%'}
   Coragem do Colosso:
-    - {rotulo: Total de Escudo, tipo: escudo}
-    - {rotulo: Dano bloqueado, tipo: mitigado}
+    - {rotulo: Total de Escudo, tipo: escudo, conta: concedido}
+    - {rotulo: Dano bloqueado, tipo: mitigado, conta: absorvido}
   Colheita Sombria:
-    - {rotulo: Dano causado, tipo: dano}
+    - {rotulo: Dano causado, tipo: dano, conta: causado}
     - {rotulo: Almas ceifadas, tipo: vezes}
   Sentinela Zumbi:
     - {rotulo: Acúmulos máximos, tipo: outro}
@@ -146,10 +148,10 @@ runas:
   Flash Hextec:
     - {rotulo: Total usado, tipo: vezes}
   Primeiro Ataque:
-    - {rotulo: Dano Verdadeiro, tipo: dano}
+    - {rotulo: Dano Verdadeiro, tipo: dano, conta: causado}
     - {rotulo: Ouro recebido, tipo: ouro}
   Ataque Fortalecido:
-    - {rotulo: Dano causado, tipo: dano}
+    - {rotulo: Dano causado, tipo: dano, conta: causado}
   Fertilizador Ixtalense:
     - {rotulo: Frutomel, tipo: vezes}
     - {rotulo: Pinstouro(s), tipo: vezes}
@@ -161,102 +163,102 @@ runas:
     - {rotulo: Máximo de acúmulos, tipo: tempo, unidade: segundos}
   Fortalecimento:
     - {rotulo: Total ativado, tipo: vezes}
-    - {rotulo: Dano causado, tipo: dano}
-    - {rotulo: Dano adicional, tipo: dano}
+    - {rotulo: Dano causado, tipo: dano, conta: causado}
+    - {rotulo: Dano adicional, tipo: dano, conta: causado}
   Orbe Anulador:
-    - {rotulo: Total de Escudo, tipo: escudo}
-    - {rotulo: Dano bloqueado, tipo: mitigado}
+    - {rotulo: Total de Escudo, tipo: escudo, conta: concedido}
+    - {rotulo: Dano bloqueado, tipo: mitigado, conta: absorvido}
   Especialista em Botânica:
-    - {rotulo: Cura adicional, tipo: cura}
+    - {rotulo: Cura adicional, tipo: cura, conta: causado}
     - {rotulo: Ouro recebido, tipo: ouro}
     - {rotulo: Pinstouro(s), tipo: vezes}
     - {rotulo: Florividente(s), tipo: vezes}
   Guardião:
     - {rotulo: Total ativado, tipo: vezes}
-    - {rotulo: Total de Escudo, tipo: escudo}
-    - {rotulo: Dano bloqueado, tipo: mitigado}
+    - {rotulo: Total de Escudo, tipo: escudo, conta: concedido}
+    - {rotulo: Dano bloqueado, tipo: mitigado, conta: absorvido}
 
 itens:
   Capuz da Morte de Rabadon:
     - {rotulo: Poder de Habilidade aumentado, tipo: status}
   Sapatos Enfeitiçados:
-    - {rotulo: Dano Verdadeiro a tropas inimigas, tipo: dano}
+    - {rotulo: Dano Verdadeiro a tropas inimigas, tipo: dano, conta: causado}
   Botas de Mana:
-    - {rotulo: Dano Verdadeiro a tropas inimigas, tipo: dano}
+    - {rotulo: Dano Verdadeiro a tropas inimigas, tipo: dano, conta: causado}
   Orbe do Infinito:
-    - {rotulo: Dano causado, tipo: dano}
+    - {rotulo: Dano causado, tipo: dano, conta: causado}
   Botas Galvanizadas de Aço:
-    - {rotulo: Dano reduzido, tipo: mitigado}
+    - {rotulo: Dano reduzido, tipo: mitigado, conta: absorvido}
   Foice da Névoa Negra:
     - {rotulo: Ouro recebido, tipo: ouro}
   Grevas do Berserker:
-    - {rotulo: Vida restaurada, tipo: cura}
+    - {rotulo: Vida restaurada, tipo: cura, conta: causado}
   Gume do Infinito:
-    - {rotulo: Dano Crítico adicional, tipo: dano}
+    - {rotulo: Dano Crítico adicional, tipo: dano, conta: causado}
   Desespero Eterno:
-    - {rotulo: Dano Mágico adicional, tipo: dano}
-    - {rotulo: Vida restaurada, tipo: cura}
+    - {rotulo: Dano Mágico adicional, tipo: dano, conta: causado}
+    - {rotulo: Vida restaurada, tipo: cura, conta: causado}
   A Coletora:
     - {rotulo: Ouro recebido, tipo: ouro}
   Mobilização Blindada:
-    - {rotulo: Dano Físico absorvido, tipo: mitigado}
-    - {rotulo: Dano reduzido, tipo: mitigado}
+    - {rotulo: Dano Físico absorvido, tipo: mitigado, conta: absorvido}
+    - {rotulo: Dano reduzido, tipo: mitigado, conta: absorvido}
   Bastião da Montanha:
     - {rotulo: Ouro recebido, tipo: ouro}
   Espada do Rei Destruído:
-    - {rotulo: Dano Físico, tipo: dano}
+    - {rotulo: Dano Físico, tipo: dano, conta: causado}
   Lembrete Mortal:
     - {rotulo: Regeneração de Vida reduzida, tipo: anticura}
   Lembranças do Lorde Dominik:
-    - {rotulo: Dano adicional, tipo: dano}
+    - {rotulo: Dano adicional, tipo: dano, conta: causado}
   Armadura de Espinhos:
-    - {rotulo: Dano Mágico adicional, tipo: dano}
+    - {rotulo: Dano Mágico adicional, tipo: dano, conta: causado}
     - {rotulo: Regeneração de Vida reduzida, tipo: anticura}
   Colete Espinhoso:
-    - {rotulo: Dano Mágico adicional, tipo: dano}
+    - {rotulo: Dano Mágico adicional, tipo: dano, conta: causado}
     - {rotulo: Regeneração de Vida reduzida, tipo: anticura}
   Coração de Aço:
-    - {rotulo: Dano Físico, tipo: dano}
+    - {rotulo: Dano Físico, tipo: dano, conta: causado}
   Força da Trindade:
-    - {rotulo: Dano Físico, tipo: dano}
+    - {rotulo: Dano Físico, tipo: dano, conta: causado}
   Botas Ionianas da Lucidez:
     - {rotulo: Tempo de Recarga reduzido, tipo: recarga, unidade: segundos}
   Presa da Serpente:
     - {rotulo: Escudos inimigos reduzidos, tipo: outro}
   Perdição de Lich:
-    - {rotulo: Dano Mágico adicional, tipo: dano}
+    - {rotulo: Dano Mágico adicional, tipo: dano, conta: causado}
   Ápice da Tempestade:
-    - {rotulo: Dano Mágico adicional, tipo: dano}
+    - {rotulo: Dano Mágico adicional, tipo: dano, conta: causado}
   Grevas Bélicas:
-    - {rotulo: Vida restaurada, tipo: cura}
+    - {rotulo: Vida restaurada, tipo: cura, conta: causado}
   Colhedor de Essência:
-    - {rotulo: Dano Físico, tipo: dano}
+    - {rotulo: Dano Físico, tipo: dano, conta: causado}
     - {rotulo: Mana restaurada, tipo: outro}
   Eclipse:
-    - {rotulo: Dano Físico, tipo: dano}
-    - {rotulo: Escudo recebido, tipo: escudo}
+    - {rotulo: Dano Físico, tipo: dano, conta: causado}
+    - {rotulo: Escudo recebido, tipo: escudo, conta: concedido}
   Duplaguarda de Amaranto:
     - {rotulo: Tempo no máximo de acúmulos, tipo: tempo, unidade: segundos}
   Eco Harmônico:
-    - {rotulo: Vida restaurada, tipo: cura}
-    - {rotulo: Escudo concedido, tipo: escudo}
+    - {rotulo: Vida restaurada, tipo: cura, conta: causado}
+    - {rotulo: Escudo concedido, tipo: escudo, conta: concedido}
   Turíbulo Ardente:
-    - {rotulo: Dano Mágico adicional, tipo: dano}
+    - {rotulo: Dano Mágico adicional, tipo: dano, conta: causado}
   Mata-Cráquens:
-    - {rotulo: Dano Físico adicional, tipo: dano}
+    - {rotulo: Dano Físico adicional, tipo: dano, conta: causado}
   Furacão de Runaan:
-    - {rotulo: Dano Físico, tipo: dano}
+    - {rotulo: Dano Físico, tipo: dano, conta: causado}
   Lâmina da Fúria de Guinsoo:
-    - {rotulo: Dano Mágico adicional, tipo: dano}
+    - {rotulo: Dano Mágico adicional, tipo: dano, conta: causado}
   Grevas Vorazes:
     - {rotulo: Acúmulos recebidos, tipo: vezes}
   Tocha de Chamas Negras:
-    - {rotulo: Dano Mágico adicional, tipo: dano}
+    - {rotulo: Dano Mágico adicional, tipo: dano, conta: causado}
   Esmagadores Acorrentados:
-    - {rotulo: Dano Mágico absorvido, tipo: mitigado}
+    - {rotulo: Dano Mágico absorvido, tipo: mitigado, conta: absorvido}
   Tormento de Liandry:
-    - {rotulo: Dano Mágico adicional, tipo: dano}
-    - {rotulo: Dano adicional (total), tipo: dano}
+    - {rotulo: Dano Mágico adicional, tipo: dano, conta: causado}
+    - {rotulo: Dano adicional (total), tipo: dano, conta: causado}
   Tridente da Oceânide:
     - {rotulo: Escudos inimigos reduzidos, tipo: outro}
   Coração Congelado:
@@ -264,70 +266,70 @@ itens:
   Armaguarda da Caçadora:
     - {rotulo: Ativou, tipo: vezes}
   Muramana:
-    - {rotulo: Dano Físico, tipo: dano}
+    - {rotulo: Dano Físico, tipo: dano, conta: causado}
   Lucidez Escarlate:
     - {rotulo: Acionou, tipo: vezes}
     - {rotulo: Tempo de Recarga reduzido, tipo: recarga, unidade: segundos}
   Chuva de Canivete:
-    - {rotulo: Dano Mágico adicional, tipo: dano}
+    - {rotulo: Dano Mágico adicional, tipo: dano, conta: causado}
   Passos Imortais:
-    - {rotulo: Dano adicional, tipo: dano}
-    - {rotulo: Cura adicional recebida, tipo: cura}
-    - {rotulo: Escudo adicional recebido, tipo: escudo}
+    - {rotulo: Dano adicional, tipo: dano, conta: causado}
+    - {rotulo: Cura adicional recebida, tipo: cura, conta: causado}
+    - {rotulo: Escudo adicional recebido, tipo: escudo, conta: concedido}
   Eco de Luden:
-    - {rotulo: Dano Mágico, tipo: dano}
+    - {rotulo: Dano Mágico, tipo: dano, conta: causado}
   Rancor de Serylda:
     - {rotulo: Acionou, tipo: vezes}
   Dança da Morte:
-    - {rotulo: Vida restaurada, tipo: cura}
+    - {rotulo: Vida restaurada, tipo: cura, conta: causado}
   Armadura de Warmog:
-    - {rotulo: Cura adicional recebida, tipo: cura}
-    - {rotulo: Escudo adicional recebido, tipo: escudo}
+    - {rotulo: Cura adicional recebida, tipo: cura, conta: causado}
+    - {rotulo: Escudo adicional recebido, tipo: escudo, conta: concedido}
   Aurora e Crepúsculo:
-    - {rotulo: Dano Mágico adicional, tipo: dano}
-    - {rotulo: Vida restaurada, tipo: cura}
+    - {rotulo: Dano Mágico adicional, tipo: dano, conta: causado}
+    - {rotulo: Vida restaurada, tipo: cura, conta: causado}
   Ecos de Helia:
-    - {rotulo: Vida restaurada, tipo: cura}
+    - {rotulo: Vida restaurada, tipo: cura, conta: causado}
   Chamado do Carrasco:
     - {rotulo: Regeneração de Vida reduzida, tipo: anticura}
   Resplendor Vazio:
-    - {rotulo: Dano Mágico adicional, tipo: dano}
+    - {rotulo: Dano Mágico adicional, tipo: dano, conta: causado}
   Virtude Radiante:
-    - {rotulo: Vida restaurada (total), tipo: cura}
+    - {rotulo: Vida restaurada (total), tipo: cura, conta: causado}
   Presságio de Randuin:
     - {rotulo: Acúmulos de Velocidade de Movimento, tipo: vezes}
-    - {rotulo: Dano Físico reduzido, tipo: mitigado}
+    - {rotulo: Dano Físico reduzido, tipo: mitigado, conta: absorvido}
   "Dente de Na'Shor":
-    - {rotulo: Dano causado, tipo: dano}
+    - {rotulo: Dano causado, tipo: dano, conta: causado}
   Cajado Aquafluxo:
     - {rotulo: Acionou, tipo: vezes}
   Malevolência:
-    - {rotulo: Dano Mágico adicional, tipo: dano}
+    - {rotulo: Dano Mágico adicional, tipo: dano, conta: causado}
   Lâmina Fantasma de Youmuu:
     - {rotulo: Tempo no máximo de acúmulos, tipo: tempo, unidade: segundos}
   Manopla dos Glacinatas:
-    - {rotulo: Dano Físico, tipo: dano}
+    - {rotulo: Dano Físico, tipo: dano, conta: causado}
   Orbe do Oblívio:
     - {rotulo: Regeneração de Vida reduzida, tipo: anticura}
   Rookern Lamúrico:
-    - {rotulo: Dano Mágico absorvido, tipo: mitigado}
+    - {rotulo: Dano Mágico absorvido, tipo: mitigado, conta: absorvido}
   Hexótica C44:
-    - {rotulo: Dano causado, tipo: dano}
+    - {rotulo: Dano causado, tipo: dano, conta: causado}
   Terminus:
-    - {rotulo: Dano Mágico adicional, tipo: dano}
+    - {rotulo: Dano Mágico adicional, tipo: dano, conta: causado}
   Crepúsculo de Draktharr:
-    - {rotulo: Dano Físico, tipo: dano}
+    - {rotulo: Dano Físico, tipo: dano, conta: causado}
   Criafendas:
-    - {rotulo: Dano adicional (total), tipo: dano}
+    - {rotulo: Dano adicional (total), tipo: dano, conta: causado}
   Juramento do Cavaleiro:
-    - {rotulo: Vida restaurada, tipo: cura}
-    - {rotulo: Dano redirecionado, tipo: mitigado}
+    - {rotulo: Vida restaurada, tipo: cura, conta: causado}
+    - {rotulo: Dano redirecionado, tipo: mitigado, conta: absorvido}
   Cutelo Negro:
-    - {rotulo: Dano adicional após reduzir a Armadura, tipo: dano}
+    - {rotulo: Dano adicional após reduzir a Armadura, tipo: dano, conta: causado}
   Faca de Statikk:
-    - {rotulo: Dano Mágico adicional, tipo: dano}
+    - {rotulo: Dano Mágico adicional, tipo: dano, conta: causado}
   Lança de Shojin:
-    - {rotulo: Dano adicional (total), tipo: dano}
+    - {rotulo: Dano adicional (total), tipo: dano, conta: causado}
   Morellonomicon:
     - {rotulo: Regeneração de Vida reduzida, tipo: anticura}
   Cetro de Cristal de Rylai:
@@ -335,123 +337,123 @@ itens:
   Flechatroz de Yun Tal:
     - {rotulo: Duração aumentada, tipo: tempo, unidade: segundos}
   Sinal de Sterak:
-    - {rotulo: Dano absorvido, tipo: mitigado}
+    - {rotulo: Dano absorvido, tipo: mitigado, conta: absorvido}
   Anjo Guardião:
     - {rotulo: Acionou, tipo: vezes}
   Ampulheta de Zhonya:
     - {rotulo: Ativou, tipo: vezes}
   Égide de Fogo Solar:
-    - {rotulo: Dano Mágico, tipo: dano}
+    - {rotulo: Dano Mágico, tipo: dano, conta: causado}
   Diadema de Canções:
-    - {rotulo: Vida restaurada, tipo: cura}
+    - {rotulo: Vida restaurada, tipo: cura, conta: causado}
   Adagas Rápidas Navori:
     - {rotulo: Acionou, tipo: vezes}
   Dardos de Caça-Demônios:
-    - {rotulo: Dano Verdadeiro, tipo: dano}
+    - {rotulo: Dano Verdadeiro, tipo: dano, conta: causado}
   Explocinturão Hextec:
-    - {rotulo: Dano Mágico adicional, tipo: dano}
+    - {rotulo: Dano Mágico adicional, tipo: dano, conta: causado}
   Canhão Fumegante:
-    - {rotulo: Dano Mágico adicional, tipo: dano}
+    - {rotulo: Dano Mágico adicional, tipo: dano, conta: causado}
   Abraço de Seraph:
     - {rotulo: Acionou, tipo: vezes}
-    - {rotulo: Dano absorvido, tipo: mitigado}
+    - {rotulo: Dano absorvido, tipo: mitigado, conta: absorvido}
   Força da Natureza:
     - {rotulo: Tempo no máximo de acúmulos, tipo: tempo, unidade: segundos}
   Quebrapassos:
-    - {rotulo: Dano Físico, tipo: dano}
+    - {rotulo: Dano Físico, tipo: dano, conta: causado}
     - {rotulo: Acionou, tipo: vezes}
   Arco-escudo Imortal:
-    - {rotulo: Dano absorvido, tipo: mitigado}
+    - {rotulo: Dano absorvido, tipo: mitigado, conta: absorvido}
   Véu da Banshee:
     - {rotulo: Habilidades bloqueadas, tipo: vezes}
   Mandato Imperial:
-    - {rotulo: Dano adicional, tipo: dano}
+    - {rotulo: Dano adicional, tipo: dano, conta: causado}
   Bastão das Eras:
-    - {rotulo: Vida restaurada, tipo: cura}
+    - {rotulo: Vida restaurada, tipo: cura, conta: causado}
     - {rotulo: Mana restaurada, tipo: outro}
   Máscara Abissal:
-    - {rotulo: Dano Mágico adicional, tipo: dano}
+    - {rotulo: Dano Mágico adicional, tipo: dano, conta: causado}
   Medalhão dos Solari de Ferro:
-    - {rotulo: Dano absorvido, tipo: mitigado}
+    - {rotulo: Dano absorvido, tipo: mitigado, conta: absorvido}
   Criptoflora:
-    - {rotulo: Vida restaurada, tipo: cura}
+    - {rotulo: Vida restaurada, tipo: cura, conta: causado}
   Bênção de Mikael:
-    - {rotulo: Vida restaurada, tipo: cura}
+    - {rotulo: Vida restaurada, tipo: cura, conta: causado}
     - {rotulo: Controle de Grupo removido, tipo: vezes}
   Placa Gargolítica:
-    - {rotulo: Dano absorvido, tipo: mitigado}
+    - {rotulo: Dano absorvido, tipo: mitigado, conta: absorvido}
   Arco Recurvo:
-    - {rotulo: Dano Físico, tipo: dano}
+    - {rotulo: Dano Físico, tipo: dano, conta: causado}
   Céu Dividido:
-    - {rotulo: Dano Físico, tipo: dano}
-    - {rotulo: Vida restaurada, tipo: cura}
+    - {rotulo: Dano Físico, tipo: dano, conta: causado}
+    - {rotulo: Vida restaurada, tipo: cura, conta: causado}
   Quebracascos:
-    - {rotulo: Dano a estruturas, tipo: dano}
-    - {rotulo: Dano Físico, tipo: dano}
+    - {rotulo: Dano a estruturas, tipo: dano, conta: causado}
+    - {rotulo: Dano Físico, tipo: dano, conta: causado}
   Cimitarra Mercurial:
     - {rotulo: Controle de Grupo removido, tipo: vezes}
   Mandíbula de Malmortius:
-    - {rotulo: Dano absorvido, tipo: mitigado}
+    - {rotulo: Dano absorvido, tipo: mitigado, conta: absorvido}
   Serrespada Quimiopunk:
     - {rotulo: Regeneração de Vida reduzida, tipo: anticura}
   Hemodrenário:
-    - {rotulo: Dano Físico, tipo: dano}
-    - {rotulo: Vida restaurada, tipo: cura}
+    - {rotulo: Dano Físico, tipo: dano, conta: causado}
+    - {rotulo: Vida restaurada, tipo: cura, conta: causado}
   Couraça do Defunto:
-    - {rotulo: Dano Mágico adicional, tipo: dano}
+    - {rotulo: Dano Mágico adicional, tipo: dano, conta: causado}
   Convergência de Zeke:
-    - {rotulo: Dano Mágico, tipo: dano}
+    - {rotulo: Dano Mágico, tipo: dano, conta: causado}
   Fimbulwinter:
-    - {rotulo: Escudo recebido, tipo: escudo}
+    - {rotulo: Escudo recebido, tipo: escudo, conta: concedido}
   Maldição Sanguinária:
-    - {rotulo: Dano adicional após reduzir a Resistência Mágica, tipo: dano}
+    - {rotulo: Dano adicional após reduzir a Resistência Mágica, tipo: dano, conta: causado}
   Armadura Sangrenta do Suserano:
     - {rotulo: Dano de Ataque aumentado, tipo: status}
     - {rotulo: Dano de Ataque recebido (até), tipo: status}
   Ruptor Divino:
-    - {rotulo: Dano Físico, tipo: dano}
-    - {rotulo: Vida restaurada, tipo: cura}
+    - {rotulo: Dano Físico, tipo: dano, conta: causado}
+    - {rotulo: Vida restaurada, tipo: cura, conta: causado}
   Força do Vendaval:
-    - {rotulo: Dano Físico, tipo: dano}
+    - {rotulo: Dano Físico, tipo: dano, conta: causado}
   Limite da Razão:
-    - {rotulo: Dano Mágico, tipo: dano}
+    - {rotulo: Dano Mágico, tipo: dano, conta: causado}
   Armadilha de Yordle:
     - {rotulo: Ouro recebido, tipo: ouro}
   Bandana de Mercúrio:
     - {rotulo: Controle de Grupo removido, tipo: vezes}
   Fulgor:
-    - {rotulo: Dano Físico, tipo: dano}
+    - {rotulo: Dano Físico, tipo: dano, conta: causado}
   Foco do Horizonte:
-    - {rotulo: Dano causado, tipo: dano}
+    - {rotulo: Dano causado, tipo: dano, conta: causado}
   Máscara Assustadora:
-    - {rotulo: Dano adicional (total), tipo: dano}
+    - {rotulo: Dano adicional (total), tipo: dano, conta: causado}
   Brasa de Bami:
-    - {rotulo: Dano Mágico adicional, tipo: dano}
+    - {rotulo: Dano Mágico adicional, tipo: dano, conta: causado}
   Dançarina Fantasma:
     - {rotulo: Tempo ativo, tipo: tempo, unidade: segundos}
   Cinzas do Destino:
-    - {rotulo: Dano Mágico adicional, tipo: dano}
+    - {rotulo: Dano Mágico adicional, tipo: dano, conta: causado}
   Redenção:
-    - {rotulo: Vida restaurada, tipo: cura}
-    - {rotulo: Dano Verdadeiro, tipo: dano}
+    - {rotulo: Vida restaurada, tipo: cura, conta: causado}
+    - {rotulo: Dano Verdadeiro, tipo: dano, conta: causado}
   Hexoplaca Experimental:
     - {rotulo: Duração, tipo: tempo, unidade: segundos}
   Hidra Titânica:
-    - {rotulo: Dano Físico, tipo: dano}
+    - {rotulo: Dano Físico, tipo: dano, conta: causado}
   Estilhaço de Kircheis:
-    - {rotulo: Dano Mágico, tipo: dano}
+    - {rotulo: Dano Mágico, tipo: dano, conta: causado}
   Botas Esmaga-armaduras:
     - {rotulo: Movimentou-se fora de combate, tipo: tempo, unidade: segundos}
   Manto da Meia-noite:
-    - {rotulo: Vida restaurada, tipo: cura}
+    - {rotulo: Vida restaurada, tipo: cura, conta: causado}
   Sedenta por Sangue:
-    - {rotulo: Dano absorvido pelo Escudo, tipo: escudo}
+    - {rotulo: Dano absorvido pelo Escudo, tipo: escudo, conta: absorvido}
   Limiar da Noite:
     - {rotulo: Habilidades bloqueadas, tipo: vezes}
   Barreira Verdejante:
     - {rotulo: Habilidades bloqueadas, tipo: vezes}
   Manto da Aurora:
-    - {rotulo: Dano Mágico adicional, tipo: dano}
+    - {rotulo: Dano Mágico adicional, tipo: dano, conta: causado}
   Ímpeto Cósmico:
     - {rotulo: Velocidade de Movimento adicional por, tipo: tempo, unidade: segundos}
 

@@ -70,6 +70,12 @@ public class RealCalibrationService {
     /** Rodada 25: the split, the ruler's bootstrap and the criteria (calibracao_real_<patch>.yml). */
     private final Map<String, Object> settings;
     private final Set<Long> testMatches = new LinkedHashSet<>();
+    /** Rodada 31, part 0: the named held-out sets of the seed (teste, teste2a, teste2b...), in the seed's order. */
+    private final Map<String, Set<Long>> namedSets = new LinkedHashMap<>();
+    /** The named sets still out of the adjustment (seed `divisao.guardados`; default: the Rodada 25 test). */
+    private final Set<String> held = new LinkedHashSet<>();
+    /** Matches imported after this id are the "novas": out of every set but "todas" (the next round's test). */
+    private long newAfter = Long.MAX_VALUE;
     private final ProgressionService progression;
     /** Rodada 25, part 5: the variant of the fights (variantes.usar in the seed; the report may ask another). */
     private volatile String variant;
@@ -107,20 +113,67 @@ public class RealCalibrationService {
         this.careMeasure = careMeasureOf();
         Object use = ((Map<String, Object>) s.getOrDefault("variantes", Map.of())).get("usar");
         this.variant = use == null ? "A" : String.valueOf(use);
-        Object test = ((Map<String, Object>) s.getOrDefault("divisao", Map.of())).get("teste");
-        if (test instanceof List) {
-            for (Object id : (List<Object>) test) {
-                testMatches.add(((Number) id).longValue());
+        Map<String, Object> split = (Map<String, Object>) s.getOrDefault("divisao", Map.of());
+        for (Map.Entry<String, Object> e : split.entrySet()) {
+            if (e.getKey().startsWith("teste") && e.getValue() instanceof List) {
+                Set<Long> ids = new LinkedHashSet<>();
+                for (Object id : (List<Object>) e.getValue()) {
+                    ids.add(((Number) id).longValue());
+                }
+                namedSets.put(e.getKey(), ids);
             }
+        }
+        testMatches.addAll(namedSets.getOrDefault("teste", Set.of()));
+        Object guarded = split.get("guardados");
+        if (guarded instanceof List) {
+            ((List<Object>) guarded).forEach(x -> held.add(String.valueOf(x)));
+        } else {
+            held.add("teste");
+        }
+        if (split.get("novas_depois_de") instanceof Number) {
+            newAfter = ((Number) split.get("novas_depois_de")).longValue();
         }
     }
 
-    /** The calibration's sets: the adjustment (diagnosis), the test (fought once, part 6) and all the matches. */
-    public static final List<String> SETS = List.of("ajuste", "teste", "todas");
+    /**
+     * The calibration's sets: the adjustment (diagnosis), each named test set of the seed (fought once), the "novas"
+     * (imported after the round's split) and all the matches.
+     */
+    public List<String> sets() {
+        List<String> out = new ArrayList<>();
+        out.add("ajuste");
+        out.addAll(namedSets.keySet());
+        if (newAfter != Long.MAX_VALUE) {
+            out.add("novas");
+        }
+        out.add("todas");
+        return out;
+    }
 
-    /** Whether a match is in the set asked. */
+    /**
+     * Whether a match is in the set asked (Rodada 31, part 0): "todas" is every match; "novas" those imported after the
+     * split; a named set its ids; "ajuste" the rest, without the sets still held out.
+     */
     boolean inSet(long id, String set) {
-        return "todas".equals(set) || ("teste".equals(set) == testMatches.contains(id));
+        if ("todas".equals(set)) {
+            return true;
+        }
+        boolean fresh = id > newAfter;
+        if ("novas".equals(set)) {
+            return fresh;
+        }
+        if (fresh) {
+            return false;
+        }
+        if (namedSets.containsKey(set)) {
+            return namedSets.get(set).contains(id);
+        }
+        for (String h : held) {
+            if (namedSets.getOrDefault(h, Set.of()).contains(id)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     @SuppressWarnings("unchecked")
@@ -166,6 +219,11 @@ public class RealCalibrationService {
          * icones with a `status`): Coração de Aço's health...; the fights give it on top of the item.
          */
         public List<Stacked> stacked = new ArrayList<>();
+        /**
+         * Rodada 31, part 2: what the game's Item and Rune tabs counted ("itens|name" / "runas|name" -> the numbers in
+         * the order of seed estatisticas_partida.yml; tools/leitor/estatisticas.py).
+         */
+        public Map<String, List<Double>> counted = new LinkedHashMap<>();
     }
 
     /** A stat an item gathered in the match, read over its icon (the whole amount at the match's end). */
@@ -192,6 +250,8 @@ public class RealCalibrationService {
         public List<Player> players = new ArrayList<>();
         public String skip;
         public List<String> unknown = new ArrayList<>();
+        /** The account the match was collected from (null = the main one; Rodada 29). */
+        public String account;
     }
 
     /** The mean of a match's fights: each player's measures and the user's side's advantage. */
@@ -201,6 +261,10 @@ public class RealCalibrationService {
         Map<String, Map<String, Double>> dealtTo = new LinkedHashMap<>();
         double advantage;
         int fights;
+        /** Rodada 31, part 2: player key -> source -> cura / escudo_concedido / escudo_absorvido / dano (mean over the seeds). */
+        Map<String, Map<String, Map<String, Double>>> bySource = new LinkedHashMap<>();
+        /** Player key -> seconds it fought (summed over the variant's fights, mean over the seeds). */
+        Map<String, Double> seconds = new LinkedHashMap<>();
     }
 
     // ------------------------------------------------------------------ the matches
@@ -226,7 +290,7 @@ public class RealCalibrationService {
         Map<String, Long> ids = new LinkedHashMap<>();
         planner.itemViews().forEach(i -> ids.put(i.name, i.id));
         List<Ready> out = new ArrayList<>();
-        for (Map<String, Object> m : jdbc.queryForList("SELECT id, data_hora, resultado, meu_lado, meu_indice, graficos FROM partida_importada "
+        for (Map<String, Object> m : jdbc.queryForList("SELECT id, data_hora, resultado, meu_lado, meu_indice, graficos, conta FROM partida_importada "
                 + "WHERE estado = 'confirmada' ORDER BY data_hora, id")) {
             out.add(ready(m, ids));
         }
@@ -236,7 +300,7 @@ public class RealCalibrationService {
     public Ready match(long id) {
         Map<String, Long> ids = new LinkedHashMap<>();
         planner.itemViews().forEach(i -> ids.put(i.name, i.id));
-        return ready(jdbc.queryForMap("SELECT id, data_hora, resultado, meu_lado, meu_indice, graficos FROM partida_importada WHERE id = ?", id), ids);
+        return ready(jdbc.queryForMap("SELECT id, data_hora, resultado, meu_lado, meu_indice, graficos, conta FROM partida_importada WHERE id = ?", id), ids);
     }
 
     @SuppressWarnings("unchecked")
@@ -244,6 +308,7 @@ public class RealCalibrationService {
         Ready r = new Ready();
         r.id = ((Number) m.get("id")).longValue();
         r.date = m.get("data_hora") == null ? null : String.valueOf(m.get("data_hora"));
+        r.account = m.get("conta") == null ? null : String.valueOf(m.get("conta"));
         String mySide = m.get("meu_lado") == null ? "a" : String.valueOf(m.get("meu_lado"));
         r.won = "vitoria".equals(m.get("resultado"));
         r.me = m.get("meu_indice") == null ? null : mySide + m.get("meu_indice");
@@ -284,6 +349,23 @@ public class RealCalibrationService {
                 Object v = ((Map<String, Object>) general.getOrDefault(e.getValue(), Map.of())).get("valor");
                 if (v instanceof Number) {
                     p.real.put(e.getKey(), ((Number) v).doubleValue());
+                }
+            }
+            Object st = measures.get("estatisticas");
+            if (st instanceof Map) {
+                for (String tab : List.of("itens", "runas")) {
+                    Object list = ((Map<String, Object>) st).get(tab);
+                    for (Object o : list instanceof List ? (List<Object>) list : List.of()) {
+                        if (!(o instanceof Map) || ((Map<String, Object>) o).get("nome") == null) {
+                            continue;
+                        }
+                        List<Double> nums = new ArrayList<>();
+                        Object ns = ((Map<String, Object>) o).get("numeros");
+                        for (Object n : ns instanceof List ? (List<Object>) ns : List.of()) {
+                            nums.add(n instanceof Number ? ((Number) n).doubleValue() : null);
+                        }
+                        p.counted.put(tab + "|" + ((Map<String, Object>) o).get("nome"), nums);
+                    }
                 }
             }
             Object exp = ((Map<String, Object>) ((Map<String, Object>) measures.getOrDefault("exp", Map.of())).getOrDefault("EXP total", Map.of())).get("valor");
@@ -527,8 +609,12 @@ public class RealCalibrationService {
      */
     ArenaModel.Scenario scenario(Ready r, int seed, Stage stage, List<Player> who, String withoutKey, Long withoutItem, int part) {
         boolean end = stage.isEnd();
-        double minute = stage.lanes ? Math.min(r.minute, lanesMinute()) : Math.max(1, r.minute * stage.at);
+        double minute = stage.lanes ? Math.min(r.minute, Double.isNaN(stage.minute) ? lanesMinute() : stage.minute)
+                : Math.max(1, r.minute * stage.at);
         ArenaModel.Scenario sc = new ArenaModel.Scenario();
+        if (precautionOff()) {
+            sc.precaution = false;
+        }
         sc.name = "Partida real " + r.id + " (" + seed + ")" + (end ? "" : " · minuto " + Math.round(minute) + (stage.lanes ? " · rotas" : ""));
         sc.duration = DURATION;
         Random rnd = new Random(r.id * 7919 + seed + (end ? 0 : 1000003L * (part + 1)));
@@ -634,6 +720,10 @@ public class RealCalibrationService {
                 }
                 Map<String, Double> to = out.dealtTo.computeIfAbsent(p.key, k -> new LinkedHashMap<>());
                 row.dealtTo.forEach((k, v) -> to.merge(k, v * wt / seeds, Double::sum));
+                Map<String, Map<String, Double>> src = out.bySource.computeIfAbsent(p.key, k -> new LinkedHashMap<>());
+                row.careBySource.forEach((k, v) -> v.forEach((what, x) -> src.computeIfAbsent(k, q -> new LinkedHashMap<>()).merge(what, x * wt / seeds, Double::sum)));
+                row.damageBySource.forEach((k, x) -> src.computeIfAbsent(k, q -> new LinkedHashMap<>()).merge("dano", x * wt / seeds, Double::sum));
+                out.seconds.merge(p.key, row.measures.getOrDefault("duracao", 0.0) * wt / seeds, Double::sum);
                 if (row.team == 0 && !adv) {
                     out.advantage += row.advantage * wt / seeds;
                     adv = true;
@@ -649,18 +739,25 @@ public class RealCalibrationService {
     // ------------------------------------------------------------------ the variants (Rodada 25, part 5)
 
     /** The variants of the fights the calibration may use: see calibracao_real_<patch>.yml, variantes. */
-    public static final List<String> VARIANTS = List.of("A", "B", "C");
+    public static final List<String> VARIANTS = List.of("A", "B", "C", "B_fora", "B_fora_sem");
 
     /** One stage of a variant: when (a fraction of the match; or the lanes, at minuto_rotas) and its weight in the sum. */
     static final class Stage {
         final double at;
         final boolean lanes;
         final double weight;
+        /** Rodada 31, part 4: the lanes' minute (NaN = minuto_rotas). */
+        final double minute;
 
         Stage(double at, boolean lanes, double weight) {
+            this(at, lanes, weight, Double.NaN);
+        }
+
+        Stage(double at, boolean lanes, double weight, double minute) {
             this.at = at;
             this.lanes = lanes;
             this.weight = weight;
+            this.minute = minute;
         }
 
         /** The team fight at the end of the match: the read items, as before part 5. */
@@ -694,13 +791,21 @@ public class RealCalibrationService {
             Map<String, Object> m = (Map<String, Object>) o;
             Object at = m.get("momento");
             double w = m.get("peso") instanceof Number ? ((Number) m.get("peso")).doubleValue() : 1;
-            out.add("rotas".equals(at) ? new Stage(0, true, w) : new Stage(((Number) at).doubleValue(), false, w));
+            double minute = m.get("minuto") instanceof Number ? ((Number) m.get("minuto")).doubleValue() : Double.NaN;
+            out.add("rotas".equals(at) ? new Stage(0, true, w, minute) : new Stage(((Number) at).doubleValue(), false, w));
         }
         return out.isEmpty() ? List.of(END) : out;
     }
 
     private double lanesMinute() {
         return setting("variantes", "minuto_rotas", 5);
+    }
+
+    /** Rodada 31, part 4: the variant fights with the precautionary uses of ally shields off (seed `sem_precaucao`). */
+    @SuppressWarnings("unchecked")
+    boolean precautionOff() {
+        Object off = ((Map<String, Object>) settings.getOrDefault("variantes", Map.of())).get("sem_precaucao");
+        return off instanceof List && ((List<Object>) off).contains(variant);
     }
 
     /**
@@ -901,7 +1006,7 @@ public class RealCalibrationService {
 
     /** A calibration job on a set (ajuste / teste / todas), with the noise's second set of seeds when asked. */
     public ImportedMatchService.Job start(int seeds, String set, boolean noise) {
-        String chosen = SETS.contains(set) ? set : "ajuste";
+        String chosen = sets().contains(set) ? set : "ajuste";
         ImportedMatchService.Job j = new ImportedMatchService.Job();
         j.id = ids.incrementAndGet();
         jobs.put(j.id, j);
@@ -950,6 +1055,7 @@ public class RealCalibrationService {
         }
         log(j, all.size() + " partidas confirmadas (" + set + "); " + ready.size() + " prontas para a luta.");
         List<RealCalibrationModel.Pair> pairs = new ArrayList<>();
+        List<CountedCompare.Case> countedCases = new ArrayList<>();
         List<Object[]> typeRows = new ArrayList<>();
         List<double[]> targetPairs = new ArrayList<>();
         List<Map<String, Object>> rows = new ArrayList<>();
@@ -1026,6 +1132,32 @@ public class RealCalibrationService {
                         ruled.simB.put(m, second == null ? null : RealCalibrationModel.shares(a2));
                     }
                     teams.add(ruled);
+                    // Rodada 31, part 2: the team's totals, real and simulated, for each item's share in its team
+                    double[] teamReal = new double[2];
+                    double[] teamSim = new double[2];
+                    for (Player p : side) {
+                        teamReal[0] += p.real.getOrDefault("cura", 0.0);
+                        teamReal[1] += p.real.getOrDefault("dano", 0.0);
+                        teamSim[0] += f.measures.getOrDefault(p.key, Map.of()).getOrDefault("cura", 0.0);
+                        teamSim[1] += f.measures.getOrDefault(p.key, Map.of()).getOrDefault("dano", 0.0);
+                    }
+                    for (Player p : side) {
+                        if (!p.counted.isEmpty() && f.measures.containsKey(p.key)) {
+                            CountedCompare.Case c = new CountedCompare.Case();
+                            c.match = r.id;
+                            c.player = p.key;
+                            c.champion = p.champion;
+                            c.cls = p.cls;
+                            c.minutes = r.minute;
+                            c.seconds = f.seconds.getOrDefault(p.key, 0.0);
+                            c.counted = p.counted;
+                            c.simulated = f.bySource.getOrDefault(p.key, Map.of());
+                            c.teamReal = teamReal;
+                            c.teamSim = teamSim;
+                            c.realCare = p.realCare;
+                            countedCases.add(c);
+                        }
+                    }
                     for (int i = 0; i < side.size(); i++) {
                         Player p = side.get(i);
                         Map<String, Object> pr = new LinkedHashMap<>();
@@ -1107,10 +1239,40 @@ public class RealCalibrationService {
         Map<String, Object> criterion = CalibrationRuler.newCriterion(ruler, rows.size(), (int) minMatches(), minRho());
         criterion.put("aplicado", applyNew());
         out.put("criterio_novo", criterion);
+        // Rodada 31, part 0: the matches of each account, and the verdict of the main account alone when the others are many
+        Map<String, Integer> accounts = new LinkedHashMap<>();
+        Set<Long> mainIds = new LinkedHashSet<>();
+        for (Ready r : ready) {
+            accounts.merge(r.account == null ? "principal" : r.account, 1, Integer::sum);
+            if (r.account == null) {
+                mainIds.add(r.id);
+            }
+        }
+        out.put("contas", accounts);
+        if (!ready.isEmpty() && 1.0 - (double) mainIds.size() / ready.size() > setting("divisao", "outras_contas_acima", 0.33)) {
+            List<CalibrationRuler.Team> mainTeams = new ArrayList<>();
+            teams.forEach(tm -> {
+                if (mainIds.contains(tm.match)) {
+                    mainTeams.add(tm);
+                }
+            });
+            Map<String, Object> main = new LinkedHashMap<>();
+            main.put("partidas", mainIds.size());
+            Map<String, Object> mainRuler = CalibrationRuler.ruler(mainTeams, new ArrayList<>(RealCalibrationModel.MEASURES.keySet()),
+                    (int) setting("regua", "bootstrap", 1000), (long) setting("regua", "semente_bootstrap", 25));
+            main.put("regua", mainRuler);
+            Map<String, Object> mainCrit = CalibrationRuler.newCriterion(mainRuler, mainIds.size(), (int) minMatches(), minRho());
+            main.put("acompanha", Boolean.TRUE.equals(mainCrit.get("acompanha")));
+            out.put("so_conta_principal", main);
+        }
         // Rodada 25, part 6: once applied, "follows" is the new criterion (above the best baseline, by the whole interval)
         out.put("acompanha", applyNew() ? Boolean.TRUE.equals(criterion.get("acompanha")) : follows(out));
         out.put("onde_erra", whereItErrs(ruler, (Map<String, Object>) out.get("parcelas")));
         out.put("tipos_de_dano", damageTypes(typeRows, 10));
+        // Rodada 31, part 2: what the game counted for each item and rune against what the Arena counts for it
+        out.put("contados", CountedCompare.compare(countedCases, CountedStats.load()));
+        out.put("cura_e_escudo_confere", CountedCompare.careCheck(countedCases, CountedStats.load()));
+        out.put("fontes_arena", CountedCompare.sources(countedCases, 40));
         out.put("quem_bate_em_quem", whoHitsWhom(targetPairs));
         out.put("itens_desconhecidos", new ArrayList<>(unknown));
         // Rodada 29, part 2: how many players fought with the user's path (the rest, the estimate)
@@ -1276,27 +1438,62 @@ public class RealCalibrationService {
     }
 
     /** The last calibration (null = none yet) and the number of confirmed matches ready to fight. */
+    @SuppressWarnings("unchecked")
     public Map<String, Object> latest() throws IOException {
         Map<String, Object> out = new LinkedHashMap<>();
         List<String> last = jdbc.queryForList("SELECT resultado FROM calibracao_real ORDER BY id DESC LIMIT 1", String.class);
         out.put("ultimo", last.isEmpty() ? null : JSON.readValue(last.get(0), new TypeReference<Map<String, Object>>() { }));
         out.put("historico", jdbc.queryForList("SELECT criado_em, partidas FROM calibracao_real ORDER BY id"));
-        // Rodada 25, part 6: the verdict is the last run on the test set (the adjustment set only diagnoses)
-        List<String> test = jdbc.queryForList("SELECT resultado FROM calibracao_real WHERE json_extract(resultado, '$.conjunto') = 'teste' "
-                + "ORDER BY id DESC LIMIT 1", String.class);
-        if (!test.isEmpty()) {
+        // Rodada 25, part 6: the verdict is the last run on a test set (the adjustment set only diagnoses); Rodada 31: one
+        // per named test set, the newest run first
+        List<Map<String, Object>> verdicts = new ArrayList<>();
+        for (String set : namedSets.keySet()) {
+            List<String> test = jdbc.queryForList("SELECT resultado FROM calibracao_real WHERE json_extract(resultado, '$.conjunto') = ? "
+                    + "ORDER BY id DESC LIMIT 1", String.class, set);
+            if (test.isEmpty()) {
+                continue;
+            }
             Map<String, Object> t = JSON.readValue(test.get(0), new TypeReference<Map<String, Object>>() { });
             Map<String, Object> verdict = new LinkedHashMap<>();
+            verdict.put("conjunto", set);
             verdict.put("criado_em", t.get("criado_em"));
             verdict.put("partidas", t.get("partidas"));
             verdict.put("variante", t.get("variante"));
             verdict.put("acompanha", t.get("acompanha"));
             verdict.put("onde_erra", t.get("onde_erra"));
-            out.put("veredito", verdict);
+            verdict.put("contas", t.get("contas"));
+            Object main = t.get("so_conta_principal");
+            if (main instanceof Map) {
+                verdict.put("so_conta_principal", Map.of("partidas", ((Map<String, Object>) main).get("partidas"),
+                        "acompanha", ((Map<String, Object>) main).get("acompanha")));
+            }
+            verdicts.add(verdict);
         }
+        verdicts.sort((a, b) -> String.valueOf(b.get("criado_em")).compareTo(String.valueOf(a.get("criado_em"))));
+        if (!verdicts.isEmpty()) {
+            out.put("veredito", verdicts.get(0));
+        }
+        out.put("vereditos", verdicts);
         Integer confirmed = jdbc.queryForObject("SELECT COUNT(*) FROM partida_importada WHERE estado = 'confirmada'", Integer.class);
         out.put("confirmadas", confirmed);
         out.put("teste", testMatches.size());
+        // Rodada 31, part 0: how many confirmed matches each set holds, and of which account
+        Map<String, Object> sizes = new LinkedHashMap<>();
+        List<Map<String, Object>> all = jdbc.queryForList("SELECT id, conta FROM partida_importada WHERE estado = 'confirmada'");
+        for (String set : sets()) {
+            Map<String, Integer> accounts = new LinkedHashMap<>();
+            for (Map<String, Object> m : all) {
+                if (inSet(((Number) m.get("id")).longValue(), set)) {
+                    accounts.merge(m.get("conta") == null ? "principal" : String.valueOf(m.get("conta")), 1, Integer::sum);
+                }
+            }
+            Map<String, Object> x = new LinkedHashMap<>();
+            x.put("partidas", accounts.values().stream().mapToInt(Integer::intValue).sum());
+            x.put("contas", accounts);
+            x.put("guardado", held.contains(set));
+            sizes.put(set, x);
+        }
+        out.put("conjuntos", sizes);
         return out;
     }
 

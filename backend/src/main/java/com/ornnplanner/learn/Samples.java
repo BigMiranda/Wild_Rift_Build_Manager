@@ -40,6 +40,13 @@ public final class Samples {
         public Map<String, Double> measures = new LinkedHashMap<>();
         /** Rodada 25, part 3: damage dealt to each enemy champion (by name); not stored, read by the calibration. */
         public Map<String, Double> dealtTo = new LinkedHashMap<>();
+        /**
+         * Rodada 31, part 2: the healing and shields it gave, by source (item, rune, ability: "cura", "escudo_concedido",
+         * "escudo_absorvido"); not stored, read by the calibration.
+         */
+        public Map<String, Map<String, Double>> careBySource = new LinkedHashMap<>();
+        /** Rodada 31, part 2: damage dealt by source (item, rune, ability); not stored, read by the calibration. */
+        public Map<String, Double> damageBySource = new LinkedHashMap<>();
         /** Its side won with it alive and every enemy dead. */
         public boolean cleanWin;
         public boolean survived;
