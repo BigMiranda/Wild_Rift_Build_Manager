@@ -56,3 +56,27 @@ qualidades:
     carregar:
       alto: {limite: 60, rotulo: carregadora}
       baixo: {limite: 25, rotulo: de apoio}
+
+# Parte 5 e 6: a campanha de guias (Admin › Campanhas) e a prova antes de rodar para todos. EST (20/12/2026).
+campanha:
+  orcamento: rapido
+  # As saídas candidatas: os primeiros troncos do trilho (Rodada 33), cada um sozinho e com os estilos mais prováveis.
+  troncos: 3
+  estilos_por_tronco: 2
+  # E o tronco com o terceiro item fechado (o último que já está na mão aos minutos dos casos) trocado pelos próximos
+  # itens mais comuns do mesmo arquétipo (no trilho).
+  variantes_de_item: 2
+  # Um ramo (uma pergunta sobre o rótulo do perfil do adversário de rota) só nasce se a outra saída ganhar da principal
+  # nas mesmas lutas daquele rótulo por mais que a sorte explica: z da diferença pareada, um mínimo de lutas e uma
+  # margem em pontos de nota dos casos (0 a 100).
+  z_ramo: 2.0
+  lutas_minimas_ramo: 8
+  margem_ramo: 2.0
+  perguntas_por_caminho: 3
+  # A guia é montada numa semente e provada em outra (partidas que a IA não viu).
+  semente_treino: 1
+  semente_prova: 2
+  # A prova: o campeão dela (dado, nunca no código), a parte dos itens no trilho e as saídas com nome.
+  prova_campeao: Ornn
+  prova_no_trilho: 0.7
+  prova_saidas: 3

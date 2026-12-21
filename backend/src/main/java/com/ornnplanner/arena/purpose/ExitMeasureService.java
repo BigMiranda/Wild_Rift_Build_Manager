@@ -53,7 +53,9 @@ public class ExitMeasureService {
             b.spells = new ArrayList<>(e.feiticos);
         }
         b.name = base.name + " · " + e.nome;
-        return b;
+        // Rodada 34: the fights play the exit's plan (its rule at the lane's minutes, else its own)
+        String byRule = Guide.planAt(e.regras, 10);
+        return cases.withPlan(b, byRule != null ? byRule : e.plano);
     }
 
     private static List<Long> orderOf(BuildRepository.Build b) {
@@ -76,7 +78,7 @@ public class ExitMeasureService {
         return q;
     }
 
-    /** The fights of a report as the qualities read them (cells with an error are left out). */
+    /** The fights of a report as the qualities read them (cells with an error are left out; scores 0-100). */
     public static List<ExitQualities.Fight> fights(RealCaseService.Report r) {
         List<ExitQualities.Fight> out = new ArrayList<>();
         for (RealCaseService.Cell c : r.cells) {
@@ -86,7 +88,8 @@ public class ExitMeasureService {
             Double dealt = c.measures.get("dano_causado");
             Double length = c.measures.get("duracao");
             double dps = dealt != null && length != null && length > 0 ? dealt / length : Double.NaN;
-            out.add(ExitQualities.Fight.of(c.kase.opponent, c.kase.type, c.kase.minute, c.score, c.survived, dps));
+            // a case's score is 0-1; the qualities read 0-100
+            out.add(ExitQualities.Fight.of(c.kase.opponent, c.kase.type, c.kase.minute, 100 * c.score, c.survived, dps));
         }
         return out;
     }

@@ -235,7 +235,26 @@ public class GuideMeasureService {
         }
 
         BuildRepository.Build core() {
+            if (g.saidas != null && !g.saidas.isEmpty()) {
+                return exit(g.saidas.get(0).id);   // Rodada 34: the first exit stands for the core
+            }
             return of(walks.isEmpty() ? List.of() : walks.get(0).steps);
+        }
+
+        /** Rodada 34: an exit's build (its order, page and spells), cached by its id. */
+        BuildRepository.Build exit(String id) {
+            Guide.Exit e = g.saidas.stream().filter(x -> x.id.equals(id)).findFirst().orElse(g.saidas.get(0));
+            return byKey.computeIfAbsent("saída: " + e.id, k -> {
+                BuildRepository.Build b = guides.withOrderPublic(base, e.itens);
+                if (e.runePage != null) {
+                    b.runePage = e.runePage;
+                }
+                if (e.feiticos != null && !e.feiticos.isEmpty()) {
+                    b.spells = new ArrayList<>(e.feiticos);
+                }
+                b.name = "saída: " + e.nome;
+                return b;
+            });
         }
 
         /**
@@ -287,6 +306,11 @@ public class GuideMeasureService {
                 c.purpose = purpose != null ? purpose : Guide.mainPurpose(g.nodes);
                 return c;
             });
+            // Rodada 34: a guide with exits plays the exit its reading gives first
+            if (g.saidas != null && !g.saidas.isEmpty()) {
+                List<Map<String, Object>> ex = guides.exitsIn(g, ctx);
+                return paths.exit(ex.isEmpty() ? g.saidas.get(0).id : String.valueOf(ex.get(0).get("id")));
+            }
             return paths.of(Guide.read(g.nodes, ctx), Guide.preMatch(g.prePartida, ctx));
         }, base, purpose, ln, budget, seed, null, null, (d, t) -> {
             if (job != null) {

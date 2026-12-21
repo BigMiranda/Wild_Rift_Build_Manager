@@ -128,6 +128,19 @@ public class RealCaseService {
         return seed;
     }
 
+    /**
+     * Rodada 34: the game plan a build's fights play (a guide exit's), by the build object (a weak map: a build forgotten
+     * by its caller goes away). A build without one fights as before, with the same cache key.
+     */
+    private final Map<BuildRepository.Build, String> plans = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+
+    public BuildRepository.Build withPlan(BuildRepository.Build b, String plan) {
+        if (plan != null && !plan.isBlank()) {
+            plans.put(b, plan);
+        }
+        return b;
+    }
+
     /** Rodada 22, part 7: the fights' cache (absent in hand-built services). */
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     void setJdbc(org.springframework.jdbc.core.JdbcTemplate jdbc) {
@@ -420,6 +433,10 @@ public class RealCaseService {
                 fp.put("e", exclude == null ? List.of() : new java.util.TreeSet<>(exclude));
                 fp.put("esc", seed.get("escalas"));
                 fp.put("d", seed.get("duracao"));
+                String plan = plans.get(build);
+                if (plan != null) {
+                    fp.put("pl", plan);   // only then: the keys of builds without a plan stay the same
+                }
                 key = sha(JSON.writeValueAsString(fp));
                 List<Map<String, Object>> rows = jdbc.queryForList("SELECT * FROM caso_real_luta WHERE patch = ? AND chave = ?", patch(), key);
                 if (!rows.isEmpty()) {
@@ -504,6 +521,10 @@ public class RealCaseService {
             me.excludeItems = exclude == null || exclude.isEmpty() ? null : new java.util.LinkedHashSet<>(exclude);
             me.minute = k.minute;
             me.brain = brain;
+            String plan = plans.get(build);
+            if (plan != null) {
+                me.plan = plan;   // Rodada 34: an exit's plan
+            }
             if ("equipe".equals(k.type)) {
                 Map<String, Object> team = (Map<String, Object>) seed.getOrDefault("equipe", Map.of());
                 int side = (int) PurposeModel.num(team.get("por_lado"), 3);

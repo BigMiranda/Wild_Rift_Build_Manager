@@ -7,6 +7,7 @@ import Help from '../components/Help.jsx';
 import { KitIcons } from './Discovery.jsx';
 import AiCampaign from '../components/AiCampaign.jsx';
 import TrunksPanel from '../components/TrunksPanel.jsx';
+import GuideCampaignPanel from '../components/GuideCampaignPanel.jsx';
 
 /** Rodada 21: which AI each side played with in a matchup (the automatic brain's choice at the first minute). */
 const brainText = (choices) => {
@@ -168,6 +169,7 @@ export default function Campaigns({ items }) {
         </section>
       )}
       <TrunksPanel items={items} />
+      <GuideCampaignPanel />
       <AiCampaign />
     </div>
   );
