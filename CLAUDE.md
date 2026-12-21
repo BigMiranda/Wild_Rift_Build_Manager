@@ -37,6 +37,9 @@ python -m unittest tools/test_site_estatico.py
 cd backend && ./mvnw -f ../nucleo/pom.xml process-classes -Pnavegador   # the fight core for the browser (nucleo.wasm), Rodada 36
 cd frontend && npm run motor                  # copies it into frontend/public-caixa/motor/ (not versioned)
 cd backend && ./mvnw test -Dtest=NucleoBrowserParityTest -Dnucleo.node=<node 18+> -Dnucleo.report=true   # Java x browser
+python tools/exportar_caixa.py --banco <copy of the db>   # the box's data (the full app running on :8097 over that copy), Rodada 37
+cd frontend && npm run build:caixa                        # the box (frontend/caixa/ -> frontend/dist-caixa), after npm run motor
+python tools/publicar_caixa.py --repo <public repo clone> # swaps the public repository's content (no commit, no push)
 ```
 
 The public version (Rodada 11, `docs/rodada-11.md`): Spring profile `publico` (`SPRING_PROFILES_ACTIVE=publico`) over the
@@ -457,6 +460,20 @@ Backend: Spring Boot 2.7 (web + jdbc), Java 11, package `com.ornnplanner`. **No 
   `medirSaida` = `nucleo/MedidaSaida`; Web Worker `motorWorker.js`, progress, cancel by `AbortSignal`). Parity:
   `NucleoBrowserParityTest` (the goldens and brain fights in Node), `GuideReadParityTest` (fixture
   `frontend/test/guia-leitura.json`), `npm test`.
+- Rodada 37 (`docs/rodada-37.md`): **the box** (a caixa), the public site now: GitHub Pages of the separate repository
+  `BigMiranda/Wild_Rift_Build_Manager_Public` (`docs/caixa-publicar.md`; the Rodada 11.b static site stays in the code
+  until the user confirms). Its own app, `frontend/caixa/index.html` + `frontend/src/caixa/` (Vite `--mode caixa`, base
+  `./`, hash routes `rotas.js`): Campeões, Guia (read-only tree from `guideTree.js`, the match's portraits light the way,
+  "Copiar para editar" into localStorage `minhasGuias.js`, JSON export / import), Build (the workbench `bancada.js`:
+  summary, stats, abilities, items, order, against the four typical enemies `cartoes` + "Meu"), Comparar (only what
+  differs), Arena (Rodada 36's `motor.js` in a Worker, `medirSaida`, the app's last accepted AIs), Minhas, Sobre. What it
+  may import from the app is a list in `frontend/test/caixa.test.mjs` (`guideTree`, `guideShape`, `abilityMath`,
+  `skills`, the theme). Data: `tools/exportar_caixa.py` (the full app over a copy of the db, `api/CaixaController`
+  `/api/caixa/sementes` and `/entradas`, local only) writes `frontend/public-caixa/dados/` (index, catalog, seeds, one
+  file per champion: sheet, track, the trunks as exits with runes / spells counted from real matches, timeline, Arena
+  input) and `img/`, stable (only changed files), counts only; `tools/test_exportar_caixa.py` searches the export for every
+  private name of the db. The forge theme `frontend/src/tema/forja.css` (charcoal, iron, ember, molten metal; AA pairs
+  marked `par:` and checked by the test) is read by the box and by the local app (`styles.css` maps its variables to it).
 - `arena/impact/` — Impacto do patch (Admin › Patches › Impacto, `api/PatchImpactController` `/api/impacto-patch`, seed
   `impacto_patch_7_3h.yml`, table `impacto_patch`, local only): `PatchSeeds` (a patch's file of each versioned seed, else
   the newest older one), `SeedDiff` (changed leaves by champion / item / rune / spell / system, `fonte*` and `marcador`

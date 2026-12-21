@@ -1,0 +1,32 @@
+name: Enviar uma guia
+description: Mande a sua guia (o arquivo exportado em Minhas) para ser medida no app completo e, quem sabe, entrar no site.
+title: "[Guia] "
+labels: ["guia enviada"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        No site, abra a guia de um campeão, use **Copiar para editar**, mude o que quiser e, em **Minhas**, use **Exportar**.
+        As guias enviadas são revisadas à mão: as boas são medidas no app completo e entram numa próxima atualização.
+        Não escreva dados pessoais aqui: esta issue é pública.
+  - type: input
+    id: campeao
+    attributes:
+      label: Campeão
+      placeholder: Ornn
+    validations:
+      required: true
+  - type: textarea
+    id: arquivo
+    attributes:
+      label: Arquivo da guia
+      description: Arraste para cá o .json de "Exportar" (ou cole o conteúdo dele).
+    validations:
+      required: true
+  - type: textarea
+    id: comentario
+    attributes:
+      label: Comentário
+      description: Por que essa guia? Contra quem ela vai bem, o que muda de uma build comum.
+    validations:
+      required: true
