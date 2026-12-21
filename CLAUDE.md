@@ -404,6 +404,19 @@ Backend: Spring Boot 2.7 (web + jdbc), Java 11, package `com.ornnplanner`. **No 
   daily routine's `troncos` step when the tracks' hash changes. The tank pull measured (`TrackBiasReportTest`,
   `-Dtrack.report=`): the race, the defensive floor and the p20; the note's `equipe` part (`BuildScore.TEAM`) is in the
   code at weight 0 (measured, not applied).
+- Rodada 34 (`docs/rodada-34.md`): the guide at the centre. A guide's leaves point to its exits (`Guide.Exit`: build,
+  style, `regras` = plans by minute, measured `qualidades`, `nota_ia` / `nota_usuario` in stars 0.0-5.0 by `GuideStars`,
+  confidence beside it; schema v51 `build_guide.saidas` / `notas`; an old guide's paths read as derived exits); seed
+  `guias_7_3h.yml`. Conditions by champion and by group (`adversario_campeao`, `grupo`..., library table `guia_grupo`,
+  `GuideGroupService`, `/api/guides/grupos`). Plan `punir_recurso` (`so_em_regras`: only in exits' rules); the Arena
+  (`Slot.guideExit`), the simulated match (`MatchModel.Slot.guideExit`) and the what-if (`Change.saida`) play an exit.
+  `ExitQualities` (pure) + `ExitMeasureService`: each exit on the real cases (its plan through `RealCaseService.withPlan`,
+  cache key unchanged without one), `POST /api/guias/saidas/medir`. `GuideCampaignService` (Admin › Campanhas, "Campanha de
+  guias", `/api/guias/campanha`): trunks x styles x item swaps, kept when not dominated and far enough, branches on the lane
+  opponent's profile label (else subclass) only past luck (paired z); the proof (`GuideProofReportTest`,
+  `-Dguide.proof=<db>`) gates the campaign for the others (`aprendizado › guias_prova`); a failed proof gives fallback
+  guides (style exits, no branches). Real match tab "Guias" (`GET /api/partidas-reais/{id}/guias`); applications report
+  `por_saida`.
 - The guide screen (Build › Guias, `pages/Guides.jsx`, `guides.css`): a guide is a document with its tree edited in place
   (`components/guide/`: `GuideCanvas`, `GuideMenus`, `MatchReader`, `useGuideDoc` = autosave and undo). `guideTree.js` is pure
   (edits, the path followed, the layout; `npm test`): a decision of several ways is a chain of conditions of one subject linked by

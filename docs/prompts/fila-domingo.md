@@ -38,7 +38,7 @@ nesta fila se chamavam 24, 24b e 21e viraram 26, 26b e 27 (07/12/2026).
 | 15 | `prompt-rodada-26b-draft-no-site.md` (era a "24b") | — | — | **substituído** em 20/12 (o Draft fica fora da primeira versão da caixa) |
 | 16 | `prompt-rodada-32-coleta-em-escala.md` (contas autorizadas, coleta enxuta, fila, base pública anonimizada) | o celular ligado | — | **com o usuário** (não é para a rotina de domingo: usa o celular) |
 | 17 | `prompt-rodada-33-trilho-do-arquetipo.md` (troncos pelo trilho; o viés para tanque medido) | partidas confirmadas | 13b | feito (commits d4ac34f a 58889d6; a nota nova não passou na conferência e não foi aplicada) |
-| 18 | `prompt-rodada-34-guias-no-centro.md` (saídas, estrelas, campeões com motivo, regras táticas, a prova do Ornn) | — | 17 | em andamento (início: 2026-12-20 21:03) |
+| 18 | `prompt-rodada-34-guias-no-centro.md` (saídas, estrelas, campeões com motivo, regras táticas, a prova do Ornn) | — | 17 | feito (commits cdf7574, 6d91d00, 71da425, ed80100, 6146b13 e o fechamento; a prova do Ornn não passou, 2 de 4) |
 | 19 | `prompt-rodada-35-niveis-das-ias.md` (níveis por limitação, a dificuldade das saídas) | — | 18 | pendente |
 | 20 | `prompt-rodada-36-motor-no-navegador.md` (o núcleo sem Spring, compilado para o navegador) | — | — | pendente (pode rodar em paralelo à 17–19) |
 | 21 | `prompt-rodada-37-caixa-no-github-pages.md` (a caixa no Pages deste repositório, no lugar do site estático; o visual da forja nos dois sites) | — | 17, 18 (19 e 20 se já tiverem passado) | pendente |

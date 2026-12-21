@@ -58,6 +58,12 @@ class PublicExportTest {
             arena.save(scenario("Com a secreta", privateBuild));
             GuideService guides = ctx.getBean(GuideService.class);
             guides.save(guide("Guia aberta", true));
+            // Rodada 34: a group of the library goes with the guides
+            com.ornnplanner.arena.guide.Guide.Group grp = new com.ornnplanner.arena.guide.Guide.Group();
+            grp.nome = "Curas fortes";
+            grp.campeoes = new ArrayList<>(List.of("Soraka", "Aatrox"));
+            grp.motivo = "o corta-cura rende contra eles";
+            ctx.getBean(com.ornnplanner.arena.guide.GuideGroupService.class).save(grp);
             guides.save(guide("Guia fechada", false));
             // Rodada 29: a real match with everything the user keeps of it (details, simulations, proposals, applications)
             org.springframework.jdbc.core.JdbcTemplate jdbc = ctx.getBean(org.springframework.jdbc.core.JdbcTemplate.class);
@@ -100,6 +106,14 @@ class PublicExportTest {
         v.unitCode = "ORNN";
         v.name = name;
         v.publico = publico;
+        // Rodada 34: an exit with both notes
+        com.ornnplanner.arena.guide.Guide.Exit e = new com.ornnplanner.arena.guide.Guide.Exit();
+        e.id = "s1";
+        e.nome = "Versátil e segura";
+        e.notaIa = 3.7;
+        e.notaUsuario = 4.2;
+        v.saidas = new ArrayList<>(List.of(e));
+        v.notaUsuario = 4.0;
         return v;
     }
 
@@ -157,6 +171,16 @@ class PublicExportTest {
         JsonNode guides = get("/api/guides?unit=ORNN");
         assertEquals(1, guides.size());
         assertEquals("Guia aberta", guides.get(0).path("name").asText());
+        // Rodada 34: the exits and the notes go out with the guide, and the groups' library too
+        assertEquals("Versátil e segura", guides.get(0).path("saidas").get(0).path("nome").asText());
+        assertEquals(3.7, guides.get(0).path("saidas").get(0).path("nota_ia").asDouble(), 1e-9);
+        assertEquals(4.2, guides.get(0).path("saidas").get(0).path("nota_usuario").asDouble(), 1e-9);
+        try (java.sql.Connection c = java.sql.DriverManager.getConnection("jdbc:sqlite:" + exported);
+             java.sql.Statement st = c.createStatement();
+             java.sql.ResultSet rs = st.executeQuery("SELECT COUNT(*) FROM guia_grupo")) {
+            rs.next();
+            assertEquals(1, rs.getInt(1), "the groups' library goes with the guides");
+        }
         assertEquals(report.patch, get("/api/public/info").path("export").path("patch").asText());
     }
 
