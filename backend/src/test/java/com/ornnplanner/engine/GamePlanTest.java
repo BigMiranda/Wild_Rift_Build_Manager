@@ -159,4 +159,51 @@ class GamePlanTest {
         assertEquals(fight(duel(kit, "trocar_recuar", null, null), 25).fighters.get(0).planWindows,
                 fight(duel(kit, "trocar_recuar", null, null), 25).fighters.get(0).planWindows);
     }
+
+    /**
+     * Rodada 34, part 3: "punir o recurso". The opponent has a dash and spends it at 6 s (10 s of cooldown); the fighter
+     * never opens a window while the dash is up, and opens one while it is on cooldown, saying what it punishes.
+     */
+    @Test
+    void punishWaitsForTheDashAndGoesInWhileItIsOnCooldown() {
+        Map<String, Object> kit = new LinkedHashMap<>();
+        kit.put("raio", 80);
+        kit.put("alcance", 175);
+        kit.put("espera_ataque", 0.25);
+        kit.put("habilidades", Map.of("1", strike(300, 4, null)));
+        List<Arena.Input> in = duel(kit, "punir_recurso", null, null);
+        assertEquals(GamePlan.PUNISH, in.get(0).plan.resource);
+        Map<String, Object> dash = new LinkedHashMap<>();
+        dash.put("nome", "Avanço");
+        dash.put("forma", "avanco");
+        dash.put("recarga", 10);
+        dash.put("alcance", 1500);
+        dash.put("velocidade", 1000);
+        dash.put("sem_dano", true);
+        Map<String, Object> rival = new LinkedHashMap<>();
+        rival.put("raio", 80);
+        rival.put("alcance", 175);
+        rival.put("mobilidade", Map.of("3", "avanco"));
+        rival.put("habilidades", Map.of("3", dash));
+        Arena.Input b = in.get(1);
+        b.kit = rival;
+        b.forms = new LinkedHashMap<>();
+        b.f.ranks = new int[] {0, 0, 1, 0};
+        b.autoAbilities = true;
+        int cast = ActionSpace.cast(ActionSpace.slotIndex("3"), 0);
+        b.policy = (o, m) -> o.time() >= 6 && m.valid(cast) ? Policy.Decision.of(cast) : GUARD.decide(o, m);
+        Result r = fight(in, 14);
+        double dashAt = r.fighters.get(1).uses.stream().filter(u -> "3".equals(u.key)).mapToDouble(u -> u.t)
+                .min().orElse(Double.NaN);
+        assertTrue(dashAt >= 6 - 1e-9 && dashAt < 7, "the opponent dashed at 6 s: " + r.fighters.get(1).uses);
+        List<Map<String, Object>> windows = r.fighters.get(0).planWindows;
+        assertFalse(windows.isEmpty(), "it went in after the dash");
+        for (Map<String, Object> w : windows) {
+            assertTrue(num(w.get("de")) >= dashAt - 1e-9, "no window while the dash is up: " + w);
+        }
+        Map<String, Object> first = windows.get(0);
+        assertTrue(num(first.get("de")) < dashAt + 10, "it went in while the dash was on cooldown: " + first);
+        assertTrue(String.valueOf(first.get("abriu")).contains("em recarga"), first.toString());
+        assertTrue(String.valueOf(first.get("abriu")).contains("avanço"), first.toString());
+    }
 }
