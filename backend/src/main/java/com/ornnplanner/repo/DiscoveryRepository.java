@@ -248,6 +248,9 @@ public class DiscoveryRepository {
         public boolean publico;
         /** Rodada 28, part 6: the pre-match block as JSON (null = none). */
         public String prePartida;
+        /** Rodada 34: the exits as JSON (null = none) and the guide's own stars and origin as JSON. */
+        public String saidas;
+        public String notas;
     }
 
     public List<GuideRow> guides(String unitCode) {
@@ -263,6 +266,8 @@ public class DiscoveryRepository {
             g.updatedAt = rs.getString("updated_at");
             g.publico = rs.getInt("publico") == 1;
             g.prePartida = rs.getString("pre_partida");
+            g.saidas = rs.getString("saidas");
+            g.notas = rs.getString("notas");
             return g;
         }, args);
     }
@@ -274,13 +279,13 @@ public class DiscoveryRepository {
     public GuideRow saveGuide(GuideRow g) {
         String now = Instant.now().toString();
         g.updatedAt = now;
-        if (g.id != null && jdbc.update("UPDATE build_guide SET unit_code = ?, name = ?, tree = ?, updated_at = ?, publico = ?, pre_partida = ? WHERE id = ?",
-                g.unitCode, g.name, g.tree, now, g.publico ? 1 : 0, g.prePartida, g.id) > 0) {
+        if (g.id != null && jdbc.update("UPDATE build_guide SET unit_code = ?, name = ?, tree = ?, updated_at = ?, publico = ?, pre_partida = ?, saidas = ?, notas = ? WHERE id = ?",
+                g.unitCode, g.name, g.tree, now, g.publico ? 1 : 0, g.prePartida, g.saidas, g.notas, g.id) > 0) {
             return g;
         }
         KeyHolder kh = new GeneratedKeyHolder();
         jdbc.update(con -> {
-            PreparedStatement ps = con.prepareStatement("INSERT INTO build_guide (unit_code, name, tree, created_at, updated_at, publico, pre_partida) VALUES (?,?,?,?,?,?,?)",
+            PreparedStatement ps = con.prepareStatement("INSERT INTO build_guide (unit_code, name, tree, created_at, updated_at, publico, pre_partida, saidas, notas) VALUES (?,?,?,?,?,?,?,?,?)",
                     Statement.RETURN_GENERATED_KEYS);
             ps.setString(1, g.unitCode);
             ps.setString(2, g.name);
@@ -289,6 +294,8 @@ public class DiscoveryRepository {
             ps.setString(5, now);
             ps.setInt(6, g.publico ? 1 : 0);
             ps.setString(7, g.prePartida);
+            ps.setString(8, g.saidas);
+            ps.setString(9, g.notas);
             return ps;
         }, kh);
         g.id = kh.getKey().longValue();

@@ -20,6 +20,8 @@ const PATHS = {
   search: 'M7 11.5a4.5 4.5 0 100-9 4.5 4.5 0 000 9zM10.5 10.5L14 14',
   fit: 'M3 6V3h3M10 3h3v3M13 10v3h-3M6 13H3v-3',
   copy: 'M5 5V3h8v8h-2M3 5h8v8H3z',
+  flag: 'M4 14V2.5M4 3h8l-2 3 2 3H4',
+  star: 'M8 2l1.8 3.8 4.2.5-3.1 2.9.8 4.1L8 11.3 4.3 13.3l.8-4.1L2 6.3l4.2-.5z',
 };
 
 export default function Icon({ name, size = 16 }) {

@@ -11,7 +11,12 @@ export const PURPOSES = ['controle_e_protecao', 'anti_carregador', 'linha_de_fre
 export const LANE_STYLES = ['padrao', 'trocas_curtas', 'trocas_longas', 'recuado', 'pressao', 'roaming', 'ganks', 'visao'];
 export const LANES = ['Barão', 'Selva', 'Meio', 'Dragão', 'Suporte'];
 /** The condition types whose value may be several, any of them (Guide.anyOf). */
-export const MANY = /_(subclasse|mecanica|perfil)$/;
+export const MANY = /_(subclasse|mecanica|perfil|campeao)$/;
+
+/** Rodada 34, part 2: the groups of champions by key (the library), kept here once loaded so the tree writes their names. */
+export const GROUPS = new Map();
+export const setGroups = (list) => { GROUPS.clear(); (list ?? []).forEach((g) => GROUPS.set(g.chave, g)); };
+export const groupName = (key) => GROUPS.get(key)?.nome ?? String(key ?? '—');
 
 const name = (prefix, v) => {
   const s = t(`${prefix}.${v}`);
@@ -42,6 +47,12 @@ export function wayText(c, itemName = (id) => `item ${id}`) {
     case 'minuto': return `${t(c.op === '<' ? 'g.minuteBefore' : 'g.minuteFrom')} ${c.number ?? 0} min`;
     case 'item_adversario': return cap(t('g.w.item', { v: c.itemId ? itemName(c.itemId) : '—' }));
     case 'inimigos_arquetipo': return many(t('g.w.build', { v: archName(c.value) }));
+    case 'adversario_campeao': return or(v);
+    case 'inimigos_campeao':
+    case 'aliado_campeao': return many(or(v));
+    case 'grupo': return t('g34.w.group', { v: groupName(c.value) });
+    case 'inimigos_grupo':
+    case 'aliados_grupo': return many(t('g34.w.group', { v: groupName(c.value) }));
     default:
   }
   if (type.endsWith('_dano')) return many(damageName(c.value));

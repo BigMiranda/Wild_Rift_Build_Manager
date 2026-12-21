@@ -20,6 +20,9 @@ import ApplyToRealMatches from '../components/ApplyToRealMatches.jsx';
 import GuideCanvas from '../components/guide/GuideCanvas.jsx';
 import Icon from '../components/guide/GuideIcons.jsx';
 import MatchReader from '../components/guide/MatchReader.jsx';
+import ExitCards, { starsText } from '../components/guide/ExitCards.jsx';
+import GroupLibrary from '../components/guide/GroupLibrary.jsx';
+import { useGroups } from '../components/guide/GuideMenus.jsx';
 import {
   ConditionPicker, Frequency, InsertMenu, ItemPicker, NoteField, PreMatchEditor, Row, SubjectList,
 } from '../components/guide/GuideMenus.jsx';
@@ -48,6 +51,7 @@ export default function Guides() {
     api.get(`/api/guides?unit=${encodeURIComponent(u)}`).then((l) => { if (unitNow.current === u) setList(l); }).catch((e) => setMsg(e.message));
   }, []);
   const guide = useGuideDoc(reload);
+  useGroups();   // Rodada 34: the groups' names, for the tree's words
 
   useEffect(() => {
     setList(null);
@@ -102,7 +106,12 @@ export default function Guides() {
                     <button type="button" onClick={() => guide.open({ ...g, nodes })}>
                       <b>{g.name || t('g.untitled')}</b>
                       <span className="gd-icons">{core.slice(0, 7).map((n, i) => <ItemIcon key={i} id={n.itemId} size={28} />)}</span>
-                      <small>{pathsText(countPaths(nodes))}{g.publico ? ` · ${t('g.public')}` : ''}</small>
+                      <small>
+                        {pathsText(countPaths(nodes))}{g.publico ? ` · ${t('g.public')}` : ''}
+                        {(g.saidas ?? []).length > 0 && ` · ${t('g34.nExits', { n: g.saidas.length })}`}
+                        {` · ${t('g34.ai')} ${starsText(g.nota_ia)} · ${t('g34.mine')} ${starsText(g.nota_usuario)}`}
+                        {g.origem === 'ia' && ` · ${t('g34.fromAi')}`}
+                      </small>
                     </button>
                   </li>
                 );
@@ -114,6 +123,10 @@ export default function Guides() {
                   <Row icon={<Icon name="plus" />} label={t('g.new')} onClick={() => guide.open({ id: null, unitCode: unit, name: '', nodes: [] })} />
                   <Row icon={<Icon name="fork" />} label={t('g.suggest')} help={t('g.suggestHelp')} onClick={suggest} />
                 </div>
+                <details className="gd-more">
+                  <summary>{t('g34.groups')}</summary>
+                  <GroupLibrary />
+                </details>
                 <details className="gd-more">
                   <summary>{t('g.assemble')}</summary>
                   <p className="gm-none">{t('assemble.discHelp')}</p>
@@ -282,6 +295,23 @@ function GuidePage({ guide, champion, unit, draft, items, itemsById, builds, lis
   const buys = path.steps.filter((n) => n.itemId != null || n.decision === 'build');
   const gold = goldOf(buys.filter((n) => n.itemId != null).map((n) => n.itemId), itemsById);
   const runes = path.steps.filter((n) => n.decision === 'runas').at(-1)?.runePage ?? pre[0]?.runePage ?? draft.runePage;
+  // Rodada 34: the exits the path followed arrives at, and a new exit from it (a leaf at the end of the path)
+  const exitsOnPath = new Set(path.steps.filter((n) => n.decision === 'saida').map((n) => n.exit));
+  const exitName = (id) => (doc.saidas ?? []).find((e) => e.id === id)?.nome || t('g34.unnamed');
+  const newFromPath = () => {
+    const id = `s${Date.now().toString(36)}`;
+    const start = pre.find((p) => !p.cond);
+    const exit = {
+      id, nome: path.when.length ? path.when.map((c) => wayText(c, itemName)).join(' · ') : (doc.name || t('g34.main')),
+      itens: [...new Set(buys.filter((n) => n.itemId != null).map((n) => n.itemId))], runePage: runes ?? null,
+      feiticos: start?.spells ?? draft.spells ?? [], regras: [], qualidades: {}, origem: 'usuario',
+    };
+    const leaf = { ...newStep(undefined, 'saida'), exit: id };
+    const last = path.steps.at(-1);
+    const at = last ? placeOf(nodes, last.id) : null;
+    const next = at ? insertAt(nodes, at.addr, at.index + 1, leaf) : insertAt(nodes, null, nodes.length, leaf);
+    change((d) => ({ saidas: [...(d.saidas ?? []), exit], nodes: next }));
+  };
   const saveBuild = async () => {
     setMsg(null);
     try {
@@ -342,7 +372,7 @@ function GuidePage({ guide, champion, unit, draft, items, itemsById, builds, lis
       {editable && nodes.length === 0 && <p className="gm-none gd-hint">{t('g.hintEmpty')}</p>}
 
       <GuideCanvas nodes={nodes} choice={choice} setChoice={setChoice} collapsed={collapsed} setCollapsed={setCollapsed} pre={pre} editable={editable}
-        itemName={itemName} buildName={buildName} onOpen={setMenu} onClose={close} menu={open ? { key: menu.key, ...open } : null} />
+        itemName={itemName} buildName={buildName} exitName={exitName} onOpen={setMenu} onClose={close} menu={open ? { key: menu.key, ...open } : null} />
 
       <footer className="gd-path">
         <div>
@@ -364,6 +394,8 @@ function GuidePage({ guide, champion, unit, draft, items, itemsById, builds, lis
           </div>
         )}
       </footer>
+      <ExitCards doc={doc} onPath={exitsOnPath} editable={editable} unit={unit} drawer={drawer} change={change} itemName={itemName}
+        onNewFromPath={newFromPath} canNewFromPath={buys.length > 0 && exitsOnPath.size === 0 && (doc.saidas ?? []).length < 10} />
       {msg && <p className="gm-none">{msg}</p>}
       {editable && nodes.length > 0 && <Tools {...{ guide: doc, draft, list, ownBuilds }} />}
     </div>

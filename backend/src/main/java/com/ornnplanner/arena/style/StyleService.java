@@ -162,8 +162,10 @@ public class StyleService {
                         : (List<Object>) byPurpose.get(fit.key);
                 List<String> planKeys = new ArrayList<>();
                 listed.forEach(o -> planKeys.add(String.valueOf(o)));
-                GamePlan.map(seed.get("planos")).keySet().forEach(k -> {
-                    if (!planKeys.contains(k)) {
+                GamePlan.map(seed.get("planos")).forEach((k, v) -> {
+                    // Rodada 34: a plan only for the guides' exit rules never becomes a candidate style
+                    boolean rulesOnly = v instanceof Map && Boolean.TRUE.equals(((Map<?, ?>) v).get("so_em_regras"));
+                    if (!planKeys.contains(k) && !rulesOnly) {
                         planKeys.add(k);
                     }
                 });

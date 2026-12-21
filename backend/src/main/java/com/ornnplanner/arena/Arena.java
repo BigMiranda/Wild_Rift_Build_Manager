@@ -460,6 +460,8 @@ public class Arena {
         double planCorneredSince = -1;
         /** The rune of the plan procced while the window was open (Grasp's next charge time when it opened). */
         double planRuneMark = -1;
+        /** Rodada 34, part 3 (punir): the opponent's key resource read at the last check, in words (null = none). */
+        String planPunished;
         /** Rodada 28: how it delivers its damage to enemy champions (null = not measured). */
         Delivery dl;
         Map<String, Object> planRow;
@@ -2060,6 +2062,14 @@ public class Arena {
             if (!ready) {
                 why = "o adversário saiu do alcance";
             }
+        } else if (com.ornnplanner.arena.style.GamePlan.PUNISH.equals(kind)) {
+            if (!ready) {
+                why = u.planPunished == null ? "o adversário saiu do alcance" : u.planPunished + " do adversário voltou";
+            } else if (now - u.planOpenedAt >= p.windowMax - 1e-9) {
+                why = "janela máxima (" + fmt(p.windowMax) + " s)";
+            } else if (t == null || t.dead) {
+                why = "sem alvo";
+            }
         } else {
             if (u.planSpentAt < 0) {
                 String spent = planSpent(u, p, t);
@@ -2138,9 +2148,51 @@ public class Arena {
             }
             case com.ornnplanner.arena.style.GamePlan.REACH:
                 return t != null && !t.dead && dist(u.x, u.y, t.x, t.y) <= u.attackRange() + u.radius() + t.radius() + p.answerMargin;
+            case com.ornnplanner.arena.style.GamePlan.PUNISH: {
+                if (t == null || t.dead) {
+                    return false;
+                }
+                String key = punishKey(t, p);
+                if (key == null) {
+                    // nothing to wait for: it answers in reach, as "segurar"
+                    u.planPunished = null;
+                    return dist(u.x, u.y, t.x, t.y) <= u.attackRange() + u.radius() + t.radius() + p.answerMargin;
+                }
+                u.planPunished = punishWords(t, key);
+                return key.startsWith("feitico:") ? !spellReady(t, key.substring(8)) : now < t.ready.getOrDefault(key, 0.0) - 1e-9;
+            }
             default:
                 return true;
         }
+    }
+
+    /**
+     * Rodada 34, part 3: the opponent's key resource for "punir o recurso": the first of the plan's kinds it has (a slot
+     * of its mobility with that kind and a rank, or the plan's summoner spell), or null.
+     */
+    private String punishKey(U t, com.ornnplanner.arena.style.GamePlan p) {
+        for (String kind : p.punishKinds) {
+            if ("feitico".equals(kind)) {
+                if (p.punishSpell != null && t.f.spells.contains(p.punishSpell)) {
+                    return "feitico:" + p.punishSpell;
+                }
+                continue;
+            }
+            for (String slot : ActionSpace.SLOTS) {
+                if (kind.equals(mobility(t).get(slot)) && t.rank(slot) > 0) {
+                    return slot;
+                }
+            }
+        }
+        return null;
+    }
+
+    private String punishWords(U t, String key) {
+        if (key.startsWith("feitico:")) {
+            return "o " + key.substring(8);
+        }
+        String kind = mobility(t).get(key);
+        return ("salto".equals(kind) ? "o salto" : "o avanço") + " (habilidade " + key + ")";
     }
 
     /** What spent the resource in an open window (null = not spent yet). */
@@ -2192,6 +2244,9 @@ public class Arena {
                 return "o combo está pronto e o dano estimado deixa o alvo abaixo de " + Math.round(100 * p.healthThreshold) + "%";
             case com.ornnplanner.arena.style.GamePlan.REACH:
                 return "o adversário entrou no alcance";
+            case com.ornnplanner.arena.style.GamePlan.PUNISH:
+                return u.planPunished == null ? "o adversário não tem recurso-chave e entrou no alcance"
+                        : u.planPunished + " do adversário está em recarga";
             default:
                 return "pronto";
         }

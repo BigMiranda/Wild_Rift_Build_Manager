@@ -27,7 +27,44 @@ function Measure({ m }) {
  * numbers; a click on it shows the measure. `style` (a style key) or `keystone` pick the style, else the likeliest
  * ("provável"); `opponent` adds its profile and the recipe's responses against it.
  */
-export default function HowToPlayCard({ champion: name, unitCode, style, keystone, opponent, title }) {
+// Rodada 34, part 3: the plans' names and descriptions, asked once (an exit's rules are read in words)
+let plansPromise = null;
+function usePlans() {
+  const [plans, setPlans] = useState({});
+  useEffect(() => {
+    plansPromise ??= api.get('/api/estilos/planos').then((l) => Object.fromEntries(l.map((p) => [p.chave, p]))).catch(() => ({}));
+    let live = true;
+    plansPromise.then((p) => live && setPlans(p));
+    return () => { live = false; };
+  }, []);
+  return plans;
+}
+
+/** Rodada 34, part 3: an exit's tactical rules, in order, each with its plan's description. */
+function ExitRules({ rules }) {
+  const plans = usePlans();
+  const en = currentLang() === 'en';
+  return (
+    <div className="htp-phase htp-rules">
+      <h5>{t('g34.rulesTitle')}</h5>
+      <ul>
+        {rules.map((r, i) => {
+          const p = plans[r.plano];
+          const when = [r.de_minuto != null ? t('g34.rule.from', { m: r.de_minuto }) : '', r.ate_minuto != null ? t('g34.rule.until', { m: r.ate_minuto }) : '']
+            .filter(Boolean).join(' ');
+          return (
+            <li key={i} className="htp-s">
+              <b>{p ? (en ? p.nome_en ?? p.nome : p.nome) : r.plano}</b>{when ? ` ${when}` : ''}: {p ? (en ? p.descricao_en ?? p.descricao : p.descricao) : ''}
+              {r.nota ? <small className="muted"> — {r.nota}</small> : null}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+export default function HowToPlayCard({ champion: name, unitCode, style, keystone, opponent, title, rules }) {
   // a build knows its champion by its unit code: its name is asked once
   const [fromCode, setFromCode] = useState(null);
   useEffect(() => {
@@ -64,6 +101,7 @@ export default function HowToPlayCard({ champion: name, unitCode, style, keyston
         {card && <span className="muted small">{card.styleKey ? `${card.styleKey.split('|')[0]} · ` : ''}{card.styleName ?? '—'}{card.probable ? ` (${t('htp.probable')})` : ''}</span>}
         {card?.opponent && <span className="small">{t('htp.vs')} <ChampionAvatar name={card.opponent} size={18} /> {card.opponent}</span>}
       </div>
+      {rules?.length > 0 && <ExitRules rules={rules} />}
       {error && <p className="error small">{error}</p>}
       {!card && !error && <p className="muted small">{t('end.reading')}</p>}
       {card && (

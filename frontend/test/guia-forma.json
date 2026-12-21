@@ -12,7 +12,8 @@
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     }, {
       "id" : null,
       "kind" : "decisao",
@@ -24,7 +25,8 @@
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     }, {
       "id" : null,
       "kind" : "decisao",
@@ -36,7 +38,8 @@
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     } ],
     "core" : [ 16, 11, 29 ],
     "branches" : [ ]
@@ -74,7 +77,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -86,7 +90,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -98,7 +103,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -110,7 +116,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -122,7 +129,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "otherwise" : [ {
           "id" : null,
@@ -135,7 +143,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -147,14 +156,16 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "decision" : null,
         "itemId" : null,
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -166,7 +177,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -178,7 +190,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -190,7 +203,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       } ],
       "otherwise" : [ {
         "id" : null,
@@ -214,7 +228,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -226,7 +241,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -238,7 +254,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -250,7 +267,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "otherwise" : [ {
           "id" : null,
@@ -263,7 +281,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -275,7 +294,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -287,7 +307,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -299,14 +320,16 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "decision" : null,
         "itemId" : null,
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "condicao",
@@ -329,7 +352,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -341,7 +365,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -353,7 +378,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "otherwise" : [ {
           "id" : null,
@@ -366,7 +392,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -378,14 +405,16 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "decision" : null,
         "itemId" : null,
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -397,7 +426,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -409,14 +439,16 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       } ],
       "decision" : null,
       "itemId" : null,
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     }, {
       "id" : null,
       "kind" : "decisao",
@@ -428,7 +460,8 @@
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     }, {
       "id" : null,
       "kind" : "decisao",
@@ -440,7 +473,8 @@
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     } ],
     "core" : [ 20, 22, 16, 103, 14, 26, 13, 100, 5, 19 ],
     "branches" : [ {
@@ -497,7 +531,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "condicao",
@@ -520,7 +555,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -532,7 +568,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -544,7 +581,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "otherwise" : [ {
           "id" : null,
@@ -557,7 +595,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -569,7 +608,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -581,14 +621,16 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "decision" : null,
         "itemId" : null,
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -600,7 +642,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       } ],
       "otherwise" : [ {
         "id" : null,
@@ -613,7 +656,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -625,14 +669,16 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       } ],
       "decision" : null,
       "itemId" : null,
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     }, {
       "id" : null,
       "kind" : "decisao",
@@ -644,7 +690,8 @@
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     }, {
       "id" : null,
       "kind" : "condicao",
@@ -667,7 +714,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -679,7 +727,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "condicao",
@@ -702,7 +751,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -714,7 +764,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "otherwise" : [ {
           "id" : null,
@@ -727,7 +778,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -739,7 +791,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -751,14 +804,16 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "decision" : null,
         "itemId" : null,
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "condicao",
@@ -781,7 +836,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "otherwise" : [ {
           "id" : null,
@@ -794,7 +850,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -806,7 +863,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -818,14 +876,16 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "decision" : null,
         "itemId" : null,
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       } ],
       "otherwise" : [ {
         "id" : null,
@@ -849,7 +909,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -861,7 +922,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -873,7 +935,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "otherwise" : [ {
           "id" : null,
@@ -886,7 +949,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -898,14 +962,16 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "decision" : null,
         "itemId" : null,
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -917,14 +983,16 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       } ],
       "decision" : null,
       "itemId" : null,
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     }, {
       "id" : null,
       "kind" : "condicao",
@@ -947,7 +1015,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "condicao",
@@ -970,7 +1039,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -982,7 +1052,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -994,7 +1065,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "otherwise" : [ {
           "id" : null,
@@ -1007,7 +1079,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -1019,7 +1092,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -1031,14 +1105,16 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "decision" : null,
         "itemId" : null,
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -1050,7 +1126,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       } ],
       "otherwise" : [ {
         "id" : null,
@@ -1063,7 +1140,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -1075,7 +1153,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -1087,7 +1166,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "condicao",
@@ -1110,7 +1190,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -1122,7 +1203,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -1134,7 +1216,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -1146,7 +1229,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "otherwise" : [ {
           "id" : null,
@@ -1159,7 +1243,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -1171,7 +1256,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -1183,14 +1269,16 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "decision" : null,
         "itemId" : null,
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -1202,14 +1290,16 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       } ],
       "decision" : null,
       "itemId" : null,
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     } ],
     "core" : [ 7, 101, 17, 25, 9, 24, 29, 1, 5, 3, 2, 3, 104 ],
     "branches" : [ {
@@ -1651,7 +1741,8 @@
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     } ],
     "core" : [ 22 ],
     "branches" : [ ]
@@ -1667,7 +1758,8 @@
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     }, {
       "id" : null,
       "kind" : "decisao",
@@ -1679,7 +1771,8 @@
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     } ],
     "core" : [ 15, 1 ],
     "branches" : [ ]
@@ -1695,7 +1788,8 @@
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     }, {
       "id" : null,
       "kind" : "decisao",
@@ -1707,7 +1801,8 @@
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     } ],
     "core" : [ 30, 13 ],
     "branches" : [ ]
@@ -1723,7 +1818,8 @@
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     }, {
       "id" : null,
       "kind" : "decisao",
@@ -1735,7 +1831,8 @@
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     }, {
       "id" : null,
       "kind" : "decisao",
@@ -1747,7 +1844,8 @@
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     }, {
       "id" : null,
       "kind" : "decisao",
@@ -1759,7 +1857,8 @@
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     } ],
     "core" : [ 30, 20, 22, 16 ],
     "branches" : [ ]
@@ -1775,7 +1874,8 @@
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     } ],
     "core" : [ 19 ],
     "branches" : [ ]
@@ -1791,7 +1891,8 @@
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     }, {
       "id" : null,
       "kind" : "condicao",
@@ -1814,7 +1915,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -1826,7 +1928,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       } ],
       "otherwise" : [ {
         "id" : null,
@@ -1839,7 +1942,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -1851,7 +1955,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "condicao",
@@ -1874,7 +1979,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -1886,7 +1992,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "otherwise" : [ {
           "id" : null,
@@ -1899,7 +2006,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -1911,7 +2019,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -1923,7 +2032,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -1935,7 +2045,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -1947,14 +2058,16 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "decision" : null,
         "itemId" : null,
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -1966,7 +2079,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -1978,14 +2092,16 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       } ],
       "decision" : null,
       "itemId" : null,
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     }, {
       "id" : null,
       "kind" : "decisao",
@@ -1997,7 +2113,8 @@
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     }, {
       "id" : null,
       "kind" : "decisao",
@@ -2009,7 +2126,8 @@
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     } ],
     "core" : [ 19, 19, 18, 18, 23, 20, 11, 103, 18, 104, 14, 7 ],
     "branches" : [ {
@@ -2037,7 +2155,8 @@
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     }, {
       "id" : null,
       "kind" : "condicao",
@@ -2060,7 +2179,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -2072,7 +2192,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       } ],
       "otherwise" : [ {
         "id" : null,
@@ -2096,7 +2217,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -2108,7 +2230,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "otherwise" : [ {
           "id" : null,
@@ -2121,7 +2244,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -2133,7 +2257,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -2145,14 +2270,16 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "decision" : null,
         "itemId" : null,
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -2164,14 +2291,16 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       } ],
       "decision" : null,
       "itemId" : null,
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     } ],
     "core" : [ 14, 11, 29, 100, 10 ],
     "branches" : [ {
@@ -2199,7 +2328,8 @@
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     }, {
       "id" : null,
       "kind" : "condicao",
@@ -2233,7 +2363,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -2245,7 +2376,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "otherwise" : [ {
           "id" : null,
@@ -2258,7 +2390,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -2270,14 +2403,16 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "decision" : null,
         "itemId" : null,
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -2289,7 +2424,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       } ],
       "otherwise" : [ {
         "id" : null,
@@ -2302,7 +2438,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "condicao",
@@ -2325,7 +2462,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -2337,7 +2475,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -2349,7 +2488,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -2361,7 +2501,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "otherwise" : [ {
           "id" : null,
@@ -2374,7 +2515,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -2386,7 +2528,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -2398,7 +2541,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -2410,14 +2554,16 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "decision" : null,
         "itemId" : null,
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -2429,14 +2575,16 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       } ],
       "decision" : null,
       "itemId" : null,
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     } ],
     "core" : [ 19, 21, 30, 25, 10, 14, 102 ],
     "branches" : [ {
@@ -2470,7 +2618,8 @@
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     }, {
       "id" : null,
       "kind" : "decisao",
@@ -2482,7 +2631,8 @@
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     }, {
       "id" : null,
       "kind" : "decisao",
@@ -2494,7 +2644,8 @@
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     }, {
       "id" : null,
       "kind" : "condicao",
@@ -2528,7 +2679,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -2540,7 +2692,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -2552,7 +2705,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "otherwise" : [ {
           "id" : null,
@@ -2565,7 +2719,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -2577,14 +2732,16 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "decision" : null,
         "itemId" : null,
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -2596,7 +2753,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "condicao",
@@ -2619,7 +2777,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -2631,7 +2790,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -2643,7 +2803,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -2655,7 +2816,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "otherwise" : [ {
           "id" : null,
@@ -2668,14 +2830,16 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "decision" : null,
         "itemId" : null,
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       } ],
       "otherwise" : [ {
         "id" : null,
@@ -2699,7 +2863,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -2711,7 +2876,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -2723,7 +2889,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -2735,7 +2902,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "otherwise" : [ {
           "id" : null,
@@ -2748,7 +2916,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -2760,7 +2929,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -2772,7 +2942,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -2784,7 +2955,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -2796,14 +2968,16 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "decision" : null,
         "itemId" : null,
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -2815,7 +2989,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -2827,14 +3002,16 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       } ],
       "decision" : null,
       "itemId" : null,
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     } ],
     "core" : [ 8, 11, 6, 27, 28, 6, 11, 103, 27, 21 ],
     "branches" : [ {
@@ -2880,7 +3057,8 @@
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     }, {
       "id" : null,
       "kind" : "decisao",
@@ -2892,7 +3070,8 @@
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     }, {
       "id" : null,
       "kind" : "decisao",
@@ -2904,7 +3083,8 @@
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     }, {
       "id" : null,
       "kind" : "decisao",
@@ -2916,7 +3096,8 @@
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     } ],
     "core" : [ 6, 24, 18, 23 ],
     "branches" : [ ]
@@ -2932,7 +3113,8 @@
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     } ],
     "core" : [ 16 ],
     "branches" : [ ]
@@ -2948,7 +3130,8 @@
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     }, {
       "id" : null,
       "kind" : "condicao",
@@ -2971,7 +3154,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -2983,7 +3167,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -2995,7 +3180,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -3007,7 +3193,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       } ],
       "otherwise" : [ {
         "id" : null,
@@ -3020,7 +3207,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "condicao",
@@ -3043,7 +3231,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -3055,7 +3244,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "otherwise" : [ {
           "id" : null,
@@ -3068,7 +3258,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -3080,14 +3271,16 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "decision" : null,
         "itemId" : null,
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -3099,7 +3292,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -3111,14 +3305,16 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       } ],
       "decision" : null,
       "itemId" : null,
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     }, {
       "id" : null,
       "kind" : "decisao",
@@ -3130,7 +3326,8 @@
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     }, {
       "id" : null,
       "kind" : "condicao",
@@ -3153,7 +3350,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -3165,7 +3363,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       } ],
       "otherwise" : [ {
         "id" : null,
@@ -3178,7 +3377,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -3190,7 +3390,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -3202,7 +3403,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -3214,7 +3416,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -3226,14 +3429,16 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       } ],
       "decision" : null,
       "itemId" : null,
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     } ],
     "core" : [ 20, 9, 10, 29, 30, 29, 7, 23, 17, 18, 6, 101 ],
     "branches" : [ {
@@ -3279,7 +3484,8 @@
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     } ],
     "core" : [ 8 ],
     "branches" : [ ]
@@ -3295,7 +3501,8 @@
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     }, {
       "id" : null,
       "kind" : "condicao",
@@ -3329,7 +3536,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -3341,7 +3549,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -3353,7 +3562,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "otherwise" : [ {
           "id" : null,
@@ -3366,7 +3576,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -3378,7 +3589,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -3390,14 +3602,16 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "decision" : null,
         "itemId" : null,
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -3409,7 +3623,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       } ],
       "otherwise" : [ {
         "id" : null,
@@ -3433,7 +3648,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -3445,7 +3661,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -3457,7 +3674,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "otherwise" : [ {
           "id" : null,
@@ -3470,7 +3688,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -3482,7 +3701,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -3494,7 +3714,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -3506,14 +3727,16 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "decision" : null,
         "itemId" : null,
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -3525,14 +3748,16 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       } ],
       "decision" : null,
       "itemId" : null,
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     } ],
     "core" : [ 2, 8, 7, 9, 15, 102 ],
     "branches" : [ {
@@ -3566,7 +3791,8 @@
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     }, {
       "id" : null,
       "kind" : "condicao",
@@ -3589,7 +3815,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -3601,7 +3828,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -3613,7 +3841,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       } ],
       "otherwise" : [ {
         "id" : null,
@@ -3637,7 +3866,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -3649,7 +3879,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "otherwise" : [ {
           "id" : null,
@@ -3662,7 +3893,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -3674,7 +3906,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -3686,14 +3919,16 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "decision" : null,
         "itemId" : null,
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -3705,7 +3940,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "condicao",
@@ -3728,7 +3964,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -3740,7 +3977,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -3752,7 +3990,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -3764,7 +4003,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -3776,7 +4016,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "otherwise" : [ {
           "id" : null,
@@ -3789,7 +4030,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -3801,21 +4043,24 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "decision" : null,
         "itemId" : null,
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       } ],
       "decision" : null,
       "itemId" : null,
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     } ],
     "core" : [ 18, 28, 13, 27, 17, 6, 100 ],
     "branches" : [ {
@@ -3855,7 +4100,8 @@
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     }, {
       "id" : null,
       "kind" : "condicao",
@@ -3878,7 +4124,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -3890,7 +4137,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -3902,7 +4150,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       } ],
       "otherwise" : [ {
         "id" : null,
@@ -3915,7 +4164,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -3927,14 +4177,16 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       } ],
       "decision" : null,
       "itemId" : null,
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     } ],
     "core" : [ 16, 28, 100 ],
     "branches" : [ {
@@ -3956,7 +4208,8 @@
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     }, {
       "id" : null,
       "kind" : "decisao",
@@ -3968,7 +4221,8 @@
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     } ],
     "core" : [ 5, 19 ],
     "branches" : [ ]
@@ -3984,7 +4238,8 @@
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     }, {
       "id" : null,
       "kind" : "decisao",
@@ -3996,7 +4251,8 @@
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     }, {
       "id" : null,
       "kind" : "decisao",
@@ -4008,7 +4264,8 @@
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     }, {
       "id" : null,
       "kind" : "decisao",
@@ -4020,7 +4277,8 @@
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     } ],
     "core" : [ 4, 16, 10, 3 ],
     "branches" : [ ]
@@ -4036,7 +4294,8 @@
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     }, {
       "id" : null,
       "kind" : "condicao",
@@ -4059,7 +4318,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -4071,7 +4331,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       } ],
       "otherwise" : [ {
         "id" : null,
@@ -4084,7 +4345,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -4096,7 +4358,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "condicao",
@@ -4119,7 +4382,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "otherwise" : [ {
           "id" : null,
@@ -4132,7 +4396,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -4144,21 +4409,24 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "decision" : null,
         "itemId" : null,
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       } ],
       "decision" : null,
       "itemId" : null,
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     } ],
     "core" : [ 17, 3, 9, 16, 28 ],
     "branches" : [ {
@@ -4186,7 +4454,8 @@
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     }, {
       "id" : null,
       "kind" : "condicao",
@@ -4220,7 +4489,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -4232,7 +4502,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -4244,7 +4515,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -4256,7 +4528,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "otherwise" : [ {
           "id" : null,
@@ -4269,7 +4542,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -4281,7 +4555,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -4293,14 +4568,16 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "decision" : null,
         "itemId" : null,
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       } ],
       "otherwise" : [ {
         "id" : null,
@@ -4313,7 +4590,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -4325,14 +4603,16 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       } ],
       "decision" : null,
       "itemId" : null,
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     }, {
       "id" : null,
       "kind" : "decisao",
@@ -4344,7 +4624,8 @@
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     }, {
       "id" : null,
       "kind" : "condicao",
@@ -4378,7 +4659,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -4390,7 +4672,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -4402,7 +4685,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "otherwise" : [ {
           "id" : null,
@@ -4415,7 +4699,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -4427,14 +4712,16 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "decision" : null,
         "itemId" : null,
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       } ],
       "otherwise" : [ {
         "id" : null,
@@ -4458,7 +4745,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -4470,7 +4758,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -4482,7 +4771,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "otherwise" : [ {
           "id" : null,
@@ -4495,7 +4785,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -4507,7 +4798,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -4519,7 +4811,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -4531,21 +4824,24 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "decision" : null,
         "itemId" : null,
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       } ],
       "decision" : null,
       "itemId" : null,
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     } ],
     "core" : [ 22, 18, 2, 15, 1, 26, 1, 24 ],
     "branches" : [ {
@@ -4627,7 +4923,8 @@
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     }, {
       "id" : null,
       "kind" : "decisao",
@@ -4639,7 +4936,8 @@
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     }, {
       "id" : null,
       "kind" : "decisao",
@@ -4651,7 +4949,8 @@
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     } ],
     "core" : [ 15, 22, 14 ],
     "branches" : [ ]
@@ -4667,7 +4966,8 @@
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     }, {
       "id" : null,
       "kind" : "decisao",
@@ -4679,7 +4979,8 @@
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     } ],
     "core" : [ 17, 8 ],
     "branches" : [ ]
@@ -4695,7 +4996,8 @@
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     }, {
       "id" : null,
       "kind" : "decisao",
@@ -4707,7 +5009,8 @@
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     } ],
     "core" : [ 6, 5 ],
     "branches" : [ ]
@@ -4723,7 +5026,8 @@
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     }, {
       "id" : null,
       "kind" : "condicao",
@@ -4746,7 +5050,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -4758,7 +5063,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       } ],
       "otherwise" : [ {
         "id" : null,
@@ -4771,7 +5077,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "condicao",
@@ -4794,7 +5101,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "otherwise" : [ {
           "id" : null,
@@ -4807,7 +5115,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -4819,7 +5128,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -4831,14 +5141,16 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "decision" : null,
         "itemId" : null,
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -4850,7 +5162,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "condicao",
@@ -4873,7 +5186,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "otherwise" : [ {
           "id" : null,
@@ -4886,7 +5200,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -4898,7 +5213,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -4910,7 +5226,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -4922,14 +5239,16 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "decision" : null,
         "itemId" : null,
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -4941,14 +5260,16 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       } ],
       "decision" : null,
       "itemId" : null,
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     }, {
       "id" : null,
       "kind" : "decisao",
@@ -4960,7 +5281,8 @@
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     }, {
       "id" : null,
       "kind" : "condicao",
@@ -4994,7 +5316,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -5006,7 +5329,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -5018,7 +5342,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -5030,7 +5355,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "otherwise" : [ {
           "id" : null,
@@ -5043,7 +5369,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -5055,14 +5382,16 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "decision" : null,
         "itemId" : null,
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "condicao",
@@ -5085,7 +5414,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -5097,7 +5427,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -5109,7 +5440,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -5121,7 +5453,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -5133,7 +5466,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "otherwise" : [ {
           "id" : null,
@@ -5146,7 +5480,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -5158,14 +5493,16 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "decision" : null,
         "itemId" : null,
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -5177,7 +5514,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       } ],
       "otherwise" : [ {
         "id" : null,
@@ -5190,7 +5528,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -5202,14 +5541,16 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       } ],
       "decision" : null,
       "itemId" : null,
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     } ],
     "core" : [ 23, 18, 23, 3, 1, 22, 21, 3, 18, 15, 101, 14, 28, 4 ],
     "branches" : [ {
@@ -5369,7 +5710,8 @@
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     }, {
       "id" : null,
       "kind" : "decisao",
@@ -5381,7 +5723,8 @@
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     } ],
     "core" : [ 6, 21 ],
     "branches" : [ ]
@@ -5397,7 +5740,8 @@
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     }, {
       "id" : null,
       "kind" : "decisao",
@@ -5409,7 +5753,8 @@
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     }, {
       "id" : null,
       "kind" : "decisao",
@@ -5421,7 +5766,8 @@
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     } ],
     "core" : [ 13, 21, 9 ],
     "branches" : [ ]
@@ -5437,7 +5783,8 @@
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     }, {
       "id" : null,
       "kind" : "decisao",
@@ -5449,7 +5796,8 @@
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     } ],
     "core" : [ 30, 27 ],
     "branches" : [ ]
@@ -5487,7 +5835,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -5499,7 +5848,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "otherwise" : [ {
           "id" : null,
@@ -5512,7 +5862,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -5524,14 +5875,16 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "decision" : null,
         "itemId" : null,
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -5543,7 +5896,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -5555,7 +5909,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "condicao",
@@ -5578,7 +5933,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -5590,7 +5946,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -5602,7 +5959,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -5614,7 +5972,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "otherwise" : [ {
           "id" : null,
@@ -5627,7 +5986,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -5639,7 +5999,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -5651,7 +6012,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -5663,7 +6025,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -5675,14 +6038,16 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "decision" : null,
         "itemId" : null,
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -5694,7 +6059,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       } ],
       "otherwise" : [ {
         "id" : null,
@@ -5707,7 +6073,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -5719,7 +6086,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -5731,7 +6099,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -5743,7 +6112,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -5755,14 +6125,16 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       } ],
       "decision" : null,
       "itemId" : null,
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     }, {
       "id" : null,
       "kind" : "decisao",
@@ -5774,7 +6146,8 @@
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     }, {
       "id" : null,
       "kind" : "decisao",
@@ -5786,7 +6159,8 @@
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     } ],
     "core" : [ 7, 29, 14, 28, 101, 1, 25 ],
     "branches" : [ {
@@ -5826,7 +6200,8 @@
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     } ],
     "core" : [ 29 ],
     "branches" : [ ]
@@ -5864,7 +6239,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -5876,7 +6252,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -5888,7 +6265,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -5900,7 +6278,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "otherwise" : [ {
           "id" : null,
@@ -5913,7 +6292,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -5925,7 +6305,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -5937,14 +6318,16 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "decision" : null,
         "itemId" : null,
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -5956,7 +6339,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "condicao",
@@ -5979,7 +6363,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -5991,7 +6376,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -6003,7 +6389,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -6015,7 +6402,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -6027,7 +6415,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "otherwise" : [ {
           "id" : null,
@@ -6040,7 +6429,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -6052,14 +6442,16 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "decision" : null,
         "itemId" : null,
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -6071,7 +6463,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       } ],
       "otherwise" : [ {
         "id" : null,
@@ -6084,7 +6477,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -6096,14 +6490,16 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       } ],
       "decision" : null,
       "itemId" : null,
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     }, {
       "id" : null,
       "kind" : "decisao",
@@ -6115,7 +6511,8 @@
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     } ],
     "core" : [ 23, 101, 1 ],
     "branches" : [ {
@@ -6155,7 +6552,8 @@
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     }, {
       "id" : null,
       "kind" : "condicao",
@@ -6178,7 +6576,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -6190,7 +6589,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       } ],
       "otherwise" : [ {
         "id" : null,
@@ -6203,7 +6603,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "condicao",
@@ -6226,7 +6627,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -6238,7 +6640,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -6250,7 +6653,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "otherwise" : [ {
           "id" : null,
@@ -6263,7 +6667,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -6275,7 +6680,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -6287,7 +6693,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -6299,14 +6706,16 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "decision" : null,
         "itemId" : null,
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -6318,7 +6727,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -6330,14 +6740,16 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       } ],
       "decision" : null,
       "itemId" : null,
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     } ],
     "core" : [ 22, 18, 18, 13, 9, 20, 4, 17 ],
     "branches" : [ {
@@ -6376,7 +6788,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "condicao",
@@ -6399,7 +6812,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -6411,7 +6825,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "otherwise" : [ {
           "id" : null,
@@ -6424,7 +6839,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -6436,7 +6852,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -6448,7 +6865,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -6460,14 +6878,16 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "decision" : null,
         "itemId" : null,
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -6479,7 +6899,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       } ],
       "otherwise" : [ {
         "id" : null,
@@ -6503,7 +6924,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "otherwise" : [ {
           "id" : null,
@@ -6516,7 +6938,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -6528,7 +6951,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -6540,7 +6964,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -6552,14 +6977,16 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "decision" : null,
         "itemId" : null,
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -6571,7 +6998,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -6583,14 +7011,16 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       } ],
       "decision" : null,
       "itemId" : null,
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     }, {
       "id" : null,
       "kind" : "decisao",
@@ -6602,7 +7032,8 @@
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     } ],
     "core" : [ 24, 6, 29, 8, 15, 102, 11 ],
     "branches" : [ {
@@ -6647,7 +7078,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -6659,7 +7091,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -6671,7 +7104,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       } ],
       "otherwise" : [ {
         "id" : null,
@@ -6695,7 +7129,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -6707,7 +7142,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -6719,7 +7155,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "otherwise" : [ {
           "id" : null,
@@ -6732,7 +7169,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -6744,7 +7182,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -6756,14 +7195,16 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "decision" : null,
         "itemId" : null,
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -6775,7 +7216,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -6787,7 +7229,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "condicao",
@@ -6810,7 +7253,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -6822,7 +7266,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -6834,7 +7279,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -6846,7 +7292,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -6858,7 +7305,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "otherwise" : [ {
           "id" : null,
@@ -6871,7 +7319,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -6883,7 +7332,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -6895,7 +7345,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -6907,14 +7358,16 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "decision" : null,
         "itemId" : null,
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -6926,14 +7379,16 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       } ],
       "decision" : null,
       "itemId" : null,
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     }, {
       "id" : null,
       "kind" : "condicao",
@@ -6967,7 +7422,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "otherwise" : [ {
           "id" : null,
@@ -6980,7 +7436,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -6992,7 +7449,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -7004,7 +7462,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -7016,14 +7475,16 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "decision" : null,
         "itemId" : null,
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -7035,7 +7496,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "condicao",
@@ -7058,7 +7520,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -7070,7 +7533,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -7082,7 +7546,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -7094,7 +7559,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -7106,7 +7572,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "otherwise" : [ {
           "id" : null,
@@ -7119,7 +7586,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -7131,7 +7599,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -7143,14 +7612,16 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "decision" : null,
         "itemId" : null,
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "condicao",
@@ -7173,7 +7644,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -7185,7 +7657,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "otherwise" : [ {
           "id" : null,
@@ -7198,7 +7671,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -7210,14 +7684,16 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "decision" : null,
         "itemId" : null,
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -7229,7 +7705,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       } ],
       "otherwise" : [ {
         "id" : null,
@@ -7242,7 +7719,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -7254,14 +7732,16 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       } ],
       "decision" : null,
       "itemId" : null,
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     }, {
       "id" : null,
       "kind" : "condicao",
@@ -7284,7 +7764,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -7296,7 +7777,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -7308,7 +7790,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -7320,7 +7803,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -7332,7 +7816,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       } ],
       "otherwise" : [ {
         "id" : null,
@@ -7345,7 +7830,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -7357,7 +7843,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -7369,14 +7856,16 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       } ],
       "decision" : null,
       "itemId" : null,
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     }, {
       "id" : null,
       "kind" : "decisao",
@@ -7388,7 +7877,8 @@
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     } ],
     "core" : [ 6, 10, 9, 28, 16, 25, 23, 8, 104, 102, 26, 103, 29, 5, 102, 20 ],
     "branches" : [ {
@@ -7960,7 +8450,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -7972,7 +8463,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -7984,7 +8476,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -7996,7 +8489,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "otherwise" : [ {
           "id" : null,
@@ -8009,7 +8503,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -8021,14 +8516,16 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "decision" : null,
         "itemId" : null,
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -8040,7 +8537,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "condicao",
@@ -8063,7 +8561,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -8075,7 +8574,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -8087,7 +8587,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -8099,7 +8600,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -8111,7 +8613,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "otherwise" : [ {
           "id" : null,
@@ -8124,7 +8627,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -8136,7 +8640,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -8148,14 +8653,16 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "decision" : null,
         "itemId" : null,
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -8167,7 +8674,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -8179,7 +8687,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       } ],
       "otherwise" : [ {
         "id" : null,
@@ -8203,7 +8712,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -8215,7 +8725,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "otherwise" : [ {
           "id" : null,
@@ -8228,7 +8739,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -8240,7 +8752,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -8252,14 +8765,16 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "decision" : null,
         "itemId" : null,
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -8271,7 +8786,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "condicao",
@@ -8294,7 +8810,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -8306,7 +8823,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -8318,7 +8836,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "otherwise" : [ {
           "id" : null,
@@ -8331,14 +8850,16 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "decision" : null,
         "itemId" : null,
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -8350,7 +8871,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -8362,14 +8884,16 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       } ],
       "decision" : null,
       "itemId" : null,
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     }, {
       "id" : null,
       "kind" : "decisao",
@@ -8381,7 +8905,8 @@
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     } ],
     "core" : [ 17, 2, 26, 29, 21, 22, 101, 2 ],
     "branches" : [ {
@@ -8450,7 +8975,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -8462,7 +8988,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -8474,7 +9001,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -8486,7 +9014,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -8498,7 +9027,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       } ],
       "otherwise" : [ {
         "id" : null,
@@ -8522,7 +9052,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -8534,7 +9065,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -8546,7 +9078,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -8558,7 +9091,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "otherwise" : [ {
           "id" : null,
@@ -8571,14 +9105,16 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "decision" : null,
         "itemId" : null,
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -8590,7 +9126,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -8602,14 +9139,16 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       } ],
       "decision" : null,
       "itemId" : null,
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     } ],
     "core" : [ 25, 1, 100 ],
     "branches" : [ {
@@ -8648,7 +9187,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "condicao",
@@ -8671,7 +9211,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -8683,7 +9224,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -8695,7 +9237,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "otherwise" : [ {
           "id" : null,
@@ -8708,7 +9251,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -8720,7 +9264,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -8732,7 +9277,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -8744,14 +9290,16 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "decision" : null,
         "itemId" : null,
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -8763,7 +9311,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       } ],
       "otherwise" : [ {
         "id" : null,
@@ -8776,7 +9325,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -8788,7 +9338,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -8800,7 +9351,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "condicao",
@@ -8823,7 +9375,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -8835,7 +9388,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -8847,7 +9401,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -8859,7 +9414,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "otherwise" : [ {
           "id" : null,
@@ -8872,7 +9428,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -8884,7 +9441,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -8896,7 +9454,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -8908,14 +9467,16 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "decision" : null,
         "itemId" : null,
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -8927,14 +9488,16 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       } ],
       "decision" : null,
       "itemId" : null,
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     }, {
       "id" : null,
       "kind" : "decisao",
@@ -8946,7 +9509,8 @@
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     } ],
     "core" : [ 12, 12, 9, 4, 26, 27, 21, 101, 17 ],
     "branches" : [ {
@@ -9002,7 +9566,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -9014,7 +9579,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -9026,7 +9592,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -9038,7 +9605,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "otherwise" : [ {
           "id" : null,
@@ -9051,7 +9619,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -9063,14 +9632,16 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "decision" : null,
         "itemId" : null,
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -9082,7 +9653,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "condicao",
@@ -9105,7 +9677,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "otherwise" : [ {
           "id" : null,
@@ -9118,7 +9691,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -9130,7 +9704,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -9142,7 +9717,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -9154,14 +9730,16 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "decision" : null,
         "itemId" : null,
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       } ],
       "otherwise" : [ {
         "id" : null,
@@ -9185,7 +9763,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -9197,7 +9776,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -9209,7 +9789,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -9221,7 +9802,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "otherwise" : [ {
           "id" : null,
@@ -9234,7 +9816,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -9246,7 +9829,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -9258,7 +9842,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -9270,14 +9855,16 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "decision" : null,
         "itemId" : null,
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "condicao",
@@ -9300,7 +9887,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "otherwise" : [ {
           "id" : null,
@@ -9313,7 +9901,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -9325,7 +9914,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -9337,14 +9927,16 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "decision" : null,
         "itemId" : null,
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -9356,14 +9948,16 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       } ],
       "decision" : null,
       "itemId" : null,
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     }, {
       "id" : null,
       "kind" : "condicao",
@@ -9386,7 +9980,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -9398,7 +9993,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -9410,7 +10006,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -9422,7 +10019,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       } ],
       "otherwise" : [ {
         "id" : null,
@@ -9435,7 +10033,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -9447,7 +10046,8 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "condicao",
@@ -9470,7 +10070,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "otherwise" : [ {
           "id" : null,
@@ -9483,7 +10084,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -9495,7 +10097,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -9507,7 +10110,8 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         }, {
           "id" : null,
           "kind" : "decisao",
@@ -9519,14 +10123,16 @@
           "buildId" : null,
           "runePage" : null,
           "note" : null,
-          "frequency" : null
+          "frequency" : null,
+          "exit" : null
         } ],
         "decision" : null,
         "itemId" : null,
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       }, {
         "id" : null,
         "kind" : "decisao",
@@ -9538,14 +10144,16 @@
         "buildId" : null,
         "runePage" : null,
         "note" : null,
-        "frequency" : null
+        "frequency" : null,
+        "exit" : null
       } ],
       "decision" : null,
       "itemId" : null,
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     }, {
       "id" : null,
       "kind" : "decisao",
@@ -9557,7 +10165,8 @@
       "buildId" : null,
       "runePage" : null,
       "note" : null,
-      "frequency" : null
+      "frequency" : null,
+      "exit" : null
     } ],
     "core" : [ 27, 7, 22, 27, 18, 17, 10, 9, 24, 23, 1, 8, 21, 9, 15, 9 ],
     "branches" : [ {

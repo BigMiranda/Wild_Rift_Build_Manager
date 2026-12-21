@@ -89,6 +89,15 @@ public class ArenaService {
         /** The build the guide gives against these enemies (champion names; lane opponent among them) and its plan. */
         GuideRead read(long guideId, BuildRepository.Build base, String champion, List<String> enemies, String laneOpponent,
                        List<String> allies);
+
+        /**
+         * Rodada 34: the same with the fight's minute (an exit's rules give the plan of the minute) and an exit asked by id
+         * (null = the best exit of this match, by its note in context).
+         */
+        default GuideRead read(long guideId, BuildRepository.Build base, String champion, List<String> enemies, String laneOpponent,
+                               List<String> allies, double minute, String exitId) {
+            return read(guideId, base, champion, enemies, laneOpponent, allies);
+        }
     }
 
     /** What a guide gives an Arena slot. */
@@ -97,6 +106,8 @@ public class ArenaService {
         public String plan;
         /** The branch read, in words (for the result's notes). */
         public List<String> when = new ArrayList<>();
+        /** Rodada 34: the exit taken (its name; null = the guide has none). */
+        public String exit;
     }
 
     private GuideReader guideReader;
@@ -343,7 +354,7 @@ public class ArenaService {
         FighterBuilder.Combatant me = new FighterBuilder.Combatant();
         me.build = base;
         try {
-            return guideReader.read(slot.guideId, base, combat.championName(me), enemies, lane, allies);
+            return guideReader.read(slot.guideId, base, combat.championName(me), enemies, lane, allies, slot.minute, slot.guideExit);
         } catch (RuntimeException e) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A guia " + slot.guideId + " não pôde ser lida: " + e.getMessage());
         }
@@ -626,7 +637,7 @@ public class ArenaService {
                 if (gr != null && gr.build != null) {
                     found = gr.build;
                     guidePlan = gr.plan;
-                    guideWhen = gr.when.isEmpty() ? "—" : String.join(" · ", gr.when);
+                    guideWhen = (gr.when.isEmpty() ? "—" : String.join(" · ", gr.when)) + (gr.exit == null ? "" : " → saída " + gr.exit);
                 }
             }
             boolean guided = found != slot.build && slot.guideId != null;

@@ -1,0 +1,4968 @@
+{
+  "_" : "Rodada 34, parte 2: gerado por GuideChampionConditionTest (-Dguide.write=true); lido por frontend/test/guideChampions.test.mjs",
+  "groups" : {
+    "curas-fortes" : {
+      "campeoes" : [ "Soraka", "Aatrox", "Yuumi" ]
+    },
+    "ia-contato-repetitivo-fisico" : {
+      "campeoes" : [ "Darius", "Garen" ]
+    }
+  },
+  "cases" : [ {
+    "cond" : {
+      "type" : "grupo",
+      "value" : "curas-fortes",
+      "count" : null,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Aatrox"
+      } ],
+      "laneOpponent" : 1,
+      "allies" : [ {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Darius"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "inimigos_campeao",
+      "value" : "Soraka",
+      "count" : 1,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Malphite"
+      } ],
+      "laneOpponent" : 0,
+      "allies" : [ {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Darius"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "aliados_grupo",
+      "value" : "sumiu",
+      "count" : 2,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Aatrox"
+      } ],
+      "laneOpponent" : 2,
+      "allies" : [ {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Jinx"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "aliado_campeao",
+      "value" : "Soraka",
+      "count" : 3,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Yuumi"
+      } ],
+      "laneOpponent" : 3,
+      "allies" : [ {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Soraka"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "grupo",
+      "value" : "curas-fortes",
+      "count" : null,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Darius"
+      } ],
+      "laneOpponent" : 1
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "inimigos_grupo",
+      "value" : "ia-contato-repetitivo-fisico",
+      "count" : null,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Garen"
+      } ],
+      "laneOpponent" : 2,
+      "allies" : [ {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Darius"
+      } ]
+    },
+    "holds" : true
+  }, {
+    "cond" : {
+      "type" : "inimigos_campeao",
+      "value" : "Malphite",
+      "count" : null,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Yuumi"
+      } ],
+      "laneOpponent" : 0,
+      "allies" : [ {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Garen"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "grupo",
+      "value" : "ia-contato-repetitivo-fisico",
+      "count" : null,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Soraka"
+      } ],
+      "laneOpponent" : 0,
+      "allies" : [ {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Garen"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "grupo",
+      "value" : "ia-contato-repetitivo-fisico",
+      "count" : null,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Darius"
+      } ],
+      "laneOpponent" : 4,
+      "allies" : [ {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Ornn"
+      } ]
+    },
+    "holds" : true
+  }, {
+    "cond" : {
+      "type" : "adversario_campeao",
+      "value" : "Jinx,ornn",
+      "count" : 1,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Zed"
+      } ],
+      "laneOpponent" : 4,
+      "allies" : [ {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Malphite"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "inimigos_campeao",
+      "value" : "Soraka,ornn",
+      "count" : null,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Lux"
+      } ],
+      "laneOpponent" : 3,
+      "allies" : [ {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Soraka"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "adversario_campeao",
+      "value" : "Malphite,garen",
+      "count" : 3,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Jinx"
+      } ],
+      "laneOpponent" : 0,
+      "allies" : [ {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Malphite"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "aliado_campeao",
+      "value" : "Darius,lux",
+      "count" : null,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Malphite"
+      } ],
+      "laneOpponent" : 2,
+      "allies" : [ {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Garen"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "grupo",
+      "value" : "curas-fortes",
+      "count" : null,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Ornn"
+      } ],
+      "laneOpponent" : 0,
+      "allies" : [ {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Soraka"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "grupo",
+      "value" : "ia-contato-repetitivo-fisico",
+      "count" : 1,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Ornn"
+      } ],
+      "laneOpponent" : 3,
+      "allies" : [ {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Zed"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "adversario_campeao",
+      "value" : "Ornn,darius",
+      "count" : 1,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Lux"
+      } ],
+      "laneOpponent" : 3,
+      "allies" : [ {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Zed"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "inimigos_campeao",
+      "value" : "Aatrox",
+      "count" : 3,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Zed"
+      } ],
+      "laneOpponent" : 2,
+      "allies" : [ {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Soraka"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "aliados_grupo",
+      "value" : "curas-fortes",
+      "count" : 2,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Ornn"
+      } ],
+      "laneOpponent" : 0
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "adversario_campeao",
+      "value" : "Aatrox,garen",
+      "count" : 3,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Ornn"
+      } ],
+      "laneOpponent" : 3,
+      "allies" : [ {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Soraka"
+      } ]
+    },
+    "holds" : true
+  }, {
+    "cond" : {
+      "type" : "inimigos_campeao",
+      "value" : "Ornn",
+      "count" : null,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Aatrox"
+      } ],
+      "laneOpponent" : 0,
+      "allies" : [ {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Zed"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "inimigos_grupo",
+      "value" : "ia-contato-repetitivo-fisico",
+      "count" : 2,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Soraka"
+      } ],
+      "laneOpponent" : 1,
+      "allies" : [ {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Ornn"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "inimigos_campeao",
+      "value" : "Aatrox,ornn",
+      "count" : 2,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Garen"
+      } ],
+      "laneOpponent" : 4,
+      "allies" : [ {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Malphite"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "inimigos_campeao",
+      "value" : "Garen,ornn",
+      "count" : 1,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Garen"
+      } ],
+      "laneOpponent" : 2
+    },
+    "holds" : true
+  }, {
+    "cond" : {
+      "type" : "aliado_campeao",
+      "value" : "Aatrox,garen",
+      "count" : 1,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Zed"
+      } ],
+      "laneOpponent" : 0,
+      "allies" : [ {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Ornn"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "aliados_grupo",
+      "value" : "ia-contato-repetitivo-fisico",
+      "count" : 2,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Aatrox"
+      } ],
+      "laneOpponent" : 0,
+      "allies" : [ {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Lux"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "aliados_grupo",
+      "value" : "curas-fortes",
+      "count" : 2,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Soraka"
+      } ],
+      "laneOpponent" : 2
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "aliados_grupo",
+      "value" : "curas-fortes",
+      "count" : 3,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Malphite"
+      } ],
+      "laneOpponent" : 0,
+      "allies" : [ {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Zed"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "adversario_campeao",
+      "value" : "Darius,lux",
+      "count" : null,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Aatrox"
+      } ],
+      "laneOpponent" : 4,
+      "allies" : [ {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Zed"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "grupo",
+      "value" : "ia-contato-repetitivo-fisico",
+      "count" : 2,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Soraka"
+      } ],
+      "laneOpponent" : 4
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "aliados_grupo",
+      "value" : "curas-fortes",
+      "count" : 1,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Garen"
+      } ],
+      "laneOpponent" : 3,
+      "allies" : [ {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Jinx"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "inimigos_grupo",
+      "value" : "curas-fortes",
+      "count" : 3,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Zed"
+      } ],
+      "laneOpponent" : 0
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "inimigos_grupo",
+      "value" : "curas-fortes",
+      "count" : 3,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Yuumi"
+      } ],
+      "laneOpponent" : 2,
+      "allies" : [ {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Jinx"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "aliados_grupo",
+      "value" : "curas-fortes",
+      "count" : 2,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Jinx"
+      } ],
+      "laneOpponent" : 2,
+      "allies" : [ {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Lux"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "inimigos_grupo",
+      "value" : "sumiu",
+      "count" : null,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Garen"
+      } ],
+      "laneOpponent" : 4,
+      "allies" : [ {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Zed"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "inimigos_campeao",
+      "value" : "Darius",
+      "count" : 1,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Malphite"
+      } ],
+      "laneOpponent" : 2
+    },
+    "holds" : true
+  }, {
+    "cond" : {
+      "type" : "adversario_campeao",
+      "value" : "Malphite",
+      "count" : 3,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Ornn"
+      } ],
+      "laneOpponent" : 4
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "inimigos_campeao",
+      "value" : "Zed,ornn",
+      "count" : null,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Soraka"
+      } ],
+      "laneOpponent" : 0,
+      "allies" : [ {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Zed"
+      } ]
+    },
+    "holds" : true
+  }, {
+    "cond" : {
+      "type" : "inimigos_grupo",
+      "value" : "sumiu",
+      "count" : 3,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Aatrox"
+      } ],
+      "laneOpponent" : 1,
+      "allies" : [ {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Soraka"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "aliados_grupo",
+      "value" : "curas-fortes",
+      "count" : null,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Darius"
+      } ],
+      "laneOpponent" : 0,
+      "allies" : [ {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Yuumi"
+      } ]
+    },
+    "holds" : true
+  }, {
+    "cond" : {
+      "type" : "inimigos_grupo",
+      "value" : "curas-fortes",
+      "count" : 2,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Ornn"
+      } ],
+      "laneOpponent" : 2,
+      "allies" : [ {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Lux"
+      } ]
+    },
+    "holds" : true
+  }, {
+    "cond" : {
+      "type" : "aliados_grupo",
+      "value" : "curas-fortes",
+      "count" : 2,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Soraka"
+      } ],
+      "laneOpponent" : 3,
+      "allies" : [ {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Ornn"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "inimigos_campeao",
+      "value" : "Soraka",
+      "count" : 1,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Malphite"
+      } ],
+      "laneOpponent" : 4,
+      "allies" : [ {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Darius"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "aliados_grupo",
+      "value" : "curas-fortes",
+      "count" : 2,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Jinx"
+      } ],
+      "laneOpponent" : 1,
+      "allies" : [ {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Darius"
+      } ]
+    },
+    "holds" : true
+  }, {
+    "cond" : {
+      "type" : "inimigos_grupo",
+      "value" : "ia-contato-repetitivo-fisico",
+      "count" : 2,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Darius"
+      } ],
+      "laneOpponent" : 4,
+      "allies" : [ {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Ornn"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "inimigos_campeao",
+      "value" : "Malphite,lux",
+      "count" : 2,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Aatrox"
+      } ],
+      "laneOpponent" : 3,
+      "allies" : [ {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Garen"
+      } ]
+    },
+    "holds" : true
+  }, {
+    "cond" : {
+      "type" : "inimigos_campeao",
+      "value" : "Zed",
+      "count" : null,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Lux"
+      } ],
+      "laneOpponent" : 2,
+      "allies" : [ {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Malphite"
+      } ]
+    },
+    "holds" : true
+  }, {
+    "cond" : {
+      "type" : "grupo",
+      "value" : "curas-fortes",
+      "count" : 3,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Zed"
+      } ],
+      "laneOpponent" : 4,
+      "allies" : [ {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Soraka"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "adversario_campeao",
+      "value" : "Garen,ornn",
+      "count" : 1,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Soraka"
+      } ],
+      "laneOpponent" : 0,
+      "allies" : [ {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Yuumi"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "inimigos_campeao",
+      "value" : "Zed",
+      "count" : 2,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Zed"
+      } ],
+      "laneOpponent" : 1,
+      "allies" : [ {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Aatrox"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "adversario_campeao",
+      "value" : "Ornn",
+      "count" : 1,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Garen"
+      } ],
+      "laneOpponent" : 3
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "grupo",
+      "value" : "ia-contato-repetitivo-fisico",
+      "count" : 3,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Lux"
+      } ],
+      "laneOpponent" : 4,
+      "allies" : [ {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Zed"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "aliado_campeao",
+      "value" : "Soraka",
+      "count" : null,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Yuumi"
+      } ],
+      "laneOpponent" : 4,
+      "allies" : [ {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Garen"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "grupo",
+      "value" : "curas-fortes",
+      "count" : 2,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Malphite"
+      } ],
+      "laneOpponent" : 3
+    },
+    "holds" : true
+  }, {
+    "cond" : {
+      "type" : "grupo",
+      "value" : "ia-contato-repetitivo-fisico",
+      "count" : 1,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Malphite"
+      } ],
+      "laneOpponent" : 1,
+      "allies" : [ {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Darius"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "inimigos_grupo",
+      "value" : "ia-contato-repetitivo-fisico",
+      "count" : null,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Ornn"
+      } ],
+      "laneOpponent" : 4
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "inimigos_campeao",
+      "value" : "Garen",
+      "count" : 2,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Jinx"
+      } ],
+      "laneOpponent" : 4
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "aliado_campeao",
+      "value" : "Jinx",
+      "count" : 2,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Ornn"
+      } ],
+      "laneOpponent" : 0,
+      "allies" : [ {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Soraka"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "grupo",
+      "value" : "curas-fortes",
+      "count" : null,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Malphite"
+      } ],
+      "laneOpponent" : 0,
+      "allies" : [ {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Soraka"
+      } ]
+    },
+    "holds" : true
+  }, {
+    "cond" : {
+      "type" : "inimigos_campeao",
+      "value" : "Aatrox,darius",
+      "count" : 2,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Soraka"
+      } ],
+      "laneOpponent" : 1,
+      "allies" : [ {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Jinx"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "aliados_grupo",
+      "value" : "ia-contato-repetitivo-fisico",
+      "count" : 2,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Malphite"
+      } ],
+      "laneOpponent" : 0,
+      "allies" : [ {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Zed"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "aliado_campeao",
+      "value" : "Garen",
+      "count" : 3,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Ornn"
+      } ],
+      "laneOpponent" : 1
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "aliado_campeao",
+      "value" : "Zed,soraka",
+      "count" : 2,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Yuumi"
+      } ],
+      "laneOpponent" : 0
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "aliados_grupo",
+      "value" : "sumiu",
+      "count" : 1,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Zed"
+      } ],
+      "laneOpponent" : 4,
+      "allies" : [ {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Yuumi"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "inimigos_grupo",
+      "value" : "ia-contato-repetitivo-fisico",
+      "count" : 2,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Zed"
+      } ],
+      "laneOpponent" : 2,
+      "allies" : [ {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Jinx"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "inimigos_grupo",
+      "value" : "ia-contato-repetitivo-fisico",
+      "count" : 3,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Darius"
+      } ],
+      "laneOpponent" : 4,
+      "allies" : [ {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Aatrox"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "inimigos_campeao",
+      "value" : "Ornn,malphite",
+      "count" : 1,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Soraka"
+      } ],
+      "laneOpponent" : 1,
+      "allies" : [ {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Yuumi"
+      } ]
+    },
+    "holds" : true
+  }, {
+    "cond" : {
+      "type" : "adversario_campeao",
+      "value" : "Ornn",
+      "count" : null,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Aatrox"
+      } ],
+      "laneOpponent" : 0,
+      "allies" : [ {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Malphite"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "aliado_campeao",
+      "value" : "Zed,garen",
+      "count" : 2,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Soraka"
+      } ],
+      "laneOpponent" : 4
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "aliado_campeao",
+      "value" : "Aatrox",
+      "count" : null,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Garen"
+      } ],
+      "laneOpponent" : 1,
+      "allies" : [ {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Malphite"
+      } ]
+    },
+    "holds" : true
+  }, {
+    "cond" : {
+      "type" : "aliados_grupo",
+      "value" : "curas-fortes",
+      "count" : null,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Soraka"
+      } ],
+      "laneOpponent" : 4,
+      "allies" : [ {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Aatrox"
+      } ]
+    },
+    "holds" : true
+  }, {
+    "cond" : {
+      "type" : "aliado_campeao",
+      "value" : "Darius,ornn",
+      "count" : 3,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Lux"
+      } ],
+      "laneOpponent" : 4,
+      "allies" : [ {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Malphite"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "aliado_campeao",
+      "value" : "Lux,malphite",
+      "count" : 1,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Jinx"
+      } ],
+      "laneOpponent" : 3,
+      "allies" : [ {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Soraka"
+      } ]
+    },
+    "holds" : true
+  }, {
+    "cond" : {
+      "type" : "adversario_campeao",
+      "value" : "Zed",
+      "count" : 1,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Zed"
+      } ],
+      "laneOpponent" : 3
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "adversario_campeao",
+      "value" : "Yuumi,aatrox",
+      "count" : null,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Zed"
+      } ],
+      "laneOpponent" : 3
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "aliados_grupo",
+      "value" : "sumiu",
+      "count" : null,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Ornn"
+      } ],
+      "laneOpponent" : 3,
+      "allies" : [ {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Jinx"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "aliado_campeao",
+      "value" : "Zed,malphite",
+      "count" : null,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Soraka"
+      } ],
+      "laneOpponent" : 2,
+      "allies" : [ {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Aatrox"
+      } ]
+    },
+    "holds" : true
+  }, {
+    "cond" : {
+      "type" : "adversario_campeao",
+      "value" : "Lux,aatrox",
+      "count" : 3,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Soraka"
+      } ],
+      "laneOpponent" : 1,
+      "allies" : [ {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Malphite"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "inimigos_campeao",
+      "value" : "Aatrox",
+      "count" : 3,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Zed"
+      } ],
+      "laneOpponent" : 3
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "inimigos_grupo",
+      "value" : "sumiu",
+      "count" : null,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Lux"
+      } ],
+      "laneOpponent" : 0
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "grupo",
+      "value" : "sumiu",
+      "count" : 3,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Zed"
+      } ],
+      "laneOpponent" : 2,
+      "allies" : [ {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Jinx"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "adversario_campeao",
+      "value" : "Lux,aatrox",
+      "count" : null,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Jinx"
+      } ],
+      "laneOpponent" : 2,
+      "allies" : [ {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Soraka"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "aliados_grupo",
+      "value" : "ia-contato-repetitivo-fisico",
+      "count" : null,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Zed"
+      } ],
+      "laneOpponent" : 1,
+      "allies" : [ {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Garen"
+      } ]
+    },
+    "holds" : true
+  }, {
+    "cond" : {
+      "type" : "grupo",
+      "value" : "ia-contato-repetitivo-fisico",
+      "count" : 1,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Ornn"
+      } ],
+      "laneOpponent" : 1,
+      "allies" : [ {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Zed"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "inimigos_grupo",
+      "value" : "ia-contato-repetitivo-fisico",
+      "count" : 2,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Yuumi"
+      } ],
+      "laneOpponent" : 3,
+      "allies" : [ {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Jinx"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "adversario_campeao",
+      "value" : "Zed,zed",
+      "count" : 1,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Yuumi"
+      } ],
+      "laneOpponent" : 3,
+      "allies" : [ {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Ornn"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "aliados_grupo",
+      "value" : "curas-fortes",
+      "count" : 2,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Ornn"
+      } ],
+      "laneOpponent" : 3
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "inimigos_campeao",
+      "value" : "Soraka,garen",
+      "count" : 3,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Darius"
+      } ],
+      "laneOpponent" : 3
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "inimigos_grupo",
+      "value" : "ia-contato-repetitivo-fisico",
+      "count" : null,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Malphite"
+      } ],
+      "laneOpponent" : 2,
+      "allies" : [ {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Garen"
+      } ]
+    },
+    "holds" : true
+  }, {
+    "cond" : {
+      "type" : "inimigos_grupo",
+      "value" : "curas-fortes",
+      "count" : 1,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Darius"
+      } ],
+      "laneOpponent" : 2,
+      "allies" : [ {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Ornn"
+      } ]
+    },
+    "holds" : true
+  }, {
+    "cond" : {
+      "type" : "aliados_grupo",
+      "value" : "ia-contato-repetitivo-fisico",
+      "count" : 1,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Ornn"
+      } ],
+      "laneOpponent" : 3
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "aliado_campeao",
+      "value" : "Lux",
+      "count" : null,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Yuumi"
+      } ],
+      "laneOpponent" : 4,
+      "allies" : [ {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Soraka"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "aliados_grupo",
+      "value" : "curas-fortes",
+      "count" : null,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Lux"
+      } ],
+      "laneOpponent" : 2,
+      "allies" : [ {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Aatrox"
+      } ]
+    },
+    "holds" : true
+  }, {
+    "cond" : {
+      "type" : "adversario_campeao",
+      "value" : "Garen",
+      "count" : null,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Soraka"
+      } ],
+      "laneOpponent" : 0,
+      "allies" : [ {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Yuumi"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "inimigos_grupo",
+      "value" : "ia-contato-repetitivo-fisico",
+      "count" : 3,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Zed"
+      } ],
+      "laneOpponent" : 1,
+      "allies" : [ {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Darius"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "grupo",
+      "value" : "ia-contato-repetitivo-fisico",
+      "count" : 1,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Lux"
+      } ],
+      "laneOpponent" : 3,
+      "allies" : [ {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Zed"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "grupo",
+      "value" : "ia-contato-repetitivo-fisico",
+      "count" : null,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Malphite"
+      } ],
+      "laneOpponent" : 1,
+      "allies" : [ {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Aatrox"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "inimigos_grupo",
+      "value" : "curas-fortes",
+      "count" : 2,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Darius"
+      } ],
+      "laneOpponent" : 4
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "aliados_grupo",
+      "value" : "ia-contato-repetitivo-fisico",
+      "count" : null,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Jinx"
+      } ],
+      "laneOpponent" : 4
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "inimigos_grupo",
+      "value" : "curas-fortes",
+      "count" : 1,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Lux"
+      } ],
+      "laneOpponent" : 1,
+      "allies" : [ {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Jinx"
+      } ]
+    },
+    "holds" : true
+  }, {
+    "cond" : {
+      "type" : "inimigos_grupo",
+      "value" : "ia-contato-repetitivo-fisico",
+      "count" : null,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Zed"
+      } ],
+      "laneOpponent" : 1,
+      "allies" : [ {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Malphite"
+      } ]
+    },
+    "holds" : true
+  }, {
+    "cond" : {
+      "type" : "adversario_campeao",
+      "value" : "Yuumi,lux",
+      "count" : null,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Aatrox"
+      } ],
+      "laneOpponent" : 3,
+      "allies" : [ {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Yuumi"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "aliado_campeao",
+      "value" : "Ornn,zed",
+      "count" : null,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Malphite"
+      } ],
+      "laneOpponent" : 3,
+      "allies" : [ {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Darius"
+      } ]
+    },
+    "holds" : true
+  }, {
+    "cond" : {
+      "type" : "adversario_campeao",
+      "value" : "Yuumi,aatrox",
+      "count" : null,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Yuumi"
+      } ],
+      "laneOpponent" : 0,
+      "allies" : [ {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Zed"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "aliados_grupo",
+      "value" : "curas-fortes",
+      "count" : 3,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Yuumi"
+      } ],
+      "laneOpponent" : 1,
+      "allies" : [ {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Malphite"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "aliado_campeao",
+      "value" : "Malphite",
+      "count" : 1,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Yuumi"
+      } ],
+      "laneOpponent" : 3,
+      "allies" : [ {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Garen"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "adversario_campeao",
+      "value" : "Malphite,aatrox",
+      "count" : 3,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Aatrox"
+      } ],
+      "laneOpponent" : 1,
+      "allies" : [ {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Lux"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "inimigos_grupo",
+      "value" : "curas-fortes",
+      "count" : null,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Ornn"
+      } ],
+      "laneOpponent" : 3
+    },
+    "holds" : true
+  }, {
+    "cond" : {
+      "type" : "inimigos_grupo",
+      "value" : "curas-fortes",
+      "count" : 3,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Zed"
+      } ],
+      "laneOpponent" : 3,
+      "allies" : [ {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Malphite"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "aliado_campeao",
+      "value" : "Soraka",
+      "count" : null,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Garen"
+      } ],
+      "laneOpponent" : 0,
+      "allies" : [ {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Darius"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "grupo",
+      "value" : "ia-contato-repetitivo-fisico",
+      "count" : 2,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Aatrox"
+      } ],
+      "laneOpponent" : 3,
+      "allies" : [ {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Garen"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "aliado_campeao",
+      "value" : "Zed",
+      "count" : null,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Jinx"
+      } ],
+      "laneOpponent" : 3
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "inimigos_campeao",
+      "value" : "Zed,garen",
+      "count" : null,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Garen"
+      } ],
+      "laneOpponent" : 3,
+      "allies" : [ {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Darius"
+      } ]
+    },
+    "holds" : true
+  }, {
+    "cond" : {
+      "type" : "adversario_campeao",
+      "value" : "Darius,darius",
+      "count" : 3,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Garen"
+      } ],
+      "laneOpponent" : 2
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "adversario_campeao",
+      "value" : "Jinx,yuumi",
+      "count" : 1,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Darius"
+      } ],
+      "laneOpponent" : 3,
+      "allies" : [ {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Jinx"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "adversario_campeao",
+      "value" : "Lux",
+      "count" : 1,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Malphite"
+      } ],
+      "laneOpponent" : 4,
+      "allies" : [ {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Jinx"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "adversario_campeao",
+      "value" : "Yuumi,jinx",
+      "count" : 1,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Aatrox"
+      } ],
+      "laneOpponent" : 3
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "inimigos_grupo",
+      "value" : "curas-fortes",
+      "count" : 3,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Darius"
+      } ],
+      "laneOpponent" : 2,
+      "allies" : [ {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Jinx"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "aliado_campeao",
+      "value" : "Darius,ornn",
+      "count" : null,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Yuumi"
+      } ],
+      "laneOpponent" : 0,
+      "allies" : [ {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Jinx"
+      } ]
+    },
+    "holds" : true
+  }, {
+    "cond" : {
+      "type" : "inimigos_campeao",
+      "value" : "Aatrox,malphite",
+      "count" : 3,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Zed"
+      } ],
+      "laneOpponent" : 0,
+      "allies" : [ {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Soraka"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "inimigos_grupo",
+      "value" : "curas-fortes",
+      "count" : 2,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Ornn"
+      } ],
+      "laneOpponent" : 2,
+      "allies" : [ {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Lux"
+      } ]
+    },
+    "holds" : true
+  }, {
+    "cond" : {
+      "type" : "inimigos_grupo",
+      "value" : "curas-fortes",
+      "count" : null,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Malphite"
+      } ],
+      "laneOpponent" : 2
+    },
+    "holds" : true
+  }, {
+    "cond" : {
+      "type" : "aliados_grupo",
+      "value" : "sumiu",
+      "count" : 2,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Malphite"
+      } ],
+      "laneOpponent" : 2,
+      "allies" : [ {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Zed"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "inimigos_grupo",
+      "value" : "curas-fortes",
+      "count" : 2,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Soraka"
+      } ],
+      "laneOpponent" : 2,
+      "allies" : [ {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Yuumi"
+      } ]
+    },
+    "holds" : true
+  }, {
+    "cond" : {
+      "type" : "adversario_campeao",
+      "value" : "Jinx",
+      "count" : null,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Ornn"
+      } ],
+      "laneOpponent" : 0
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "inimigos_campeao",
+      "value" : "Yuumi,garen",
+      "count" : null,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Aatrox"
+      } ],
+      "laneOpponent" : 1
+    },
+    "holds" : true
+  }, {
+    "cond" : {
+      "type" : "aliado_campeao",
+      "value" : "Zed",
+      "count" : 3,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Jinx"
+      } ],
+      "laneOpponent" : 1,
+      "allies" : [ {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Darius"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "grupo",
+      "value" : "ia-contato-repetitivo-fisico",
+      "count" : 2,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Darius"
+      } ],
+      "laneOpponent" : 2,
+      "allies" : [ {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Malphite"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "grupo",
+      "value" : "curas-fortes",
+      "count" : 3,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Garen"
+      } ],
+      "laneOpponent" : 3,
+      "allies" : [ {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Yuumi"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "inimigos_campeao",
+      "value" : "Jinx,lux",
+      "count" : 1,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Yuumi"
+      } ],
+      "laneOpponent" : 1,
+      "allies" : [ {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Darius"
+      } ]
+    },
+    "holds" : true
+  }, {
+    "cond" : {
+      "type" : "inimigos_campeao",
+      "value" : "Malphite",
+      "count" : 1,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Yuumi"
+      } ],
+      "laneOpponent" : 1
+    },
+    "holds" : true
+  }, {
+    "cond" : {
+      "type" : "aliados_grupo",
+      "value" : "sumiu",
+      "count" : null,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Lux"
+      } ],
+      "laneOpponent" : 4,
+      "allies" : [ {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Darius"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "aliado_campeao",
+      "value" : "Soraka",
+      "count" : null,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Soraka"
+      } ],
+      "laneOpponent" : 4
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "inimigos_grupo",
+      "value" : "sumiu",
+      "count" : 1,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Soraka"
+      } ],
+      "laneOpponent" : 3,
+      "allies" : [ {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Jinx"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "inimigos_campeao",
+      "value" : "Malphite,ornn",
+      "count" : 1,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Soraka"
+      } ],
+      "laneOpponent" : 0,
+      "allies" : [ {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Garen"
+      } ]
+    },
+    "holds" : true
+  }, {
+    "cond" : {
+      "type" : "aliado_campeao",
+      "value" : "Garen,garen",
+      "count" : 1,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Malphite"
+      } ],
+      "laneOpponent" : 3,
+      "allies" : [ {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Darius"
+      } ]
+    },
+    "holds" : true
+  }, {
+    "cond" : {
+      "type" : "aliados_grupo",
+      "value" : "curas-fortes",
+      "count" : 1,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Zed"
+      } ],
+      "laneOpponent" : 2,
+      "allies" : [ {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Darius"
+      } ]
+    },
+    "holds" : true
+  }, {
+    "cond" : {
+      "type" : "inimigos_grupo",
+      "value" : "sumiu",
+      "count" : 1,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Darius"
+      } ],
+      "laneOpponent" : 2,
+      "allies" : [ {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Ornn"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "aliados_grupo",
+      "value" : "curas-fortes",
+      "count" : null,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Malphite"
+      } ],
+      "laneOpponent" : 2
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "aliado_campeao",
+      "value" : "Garen",
+      "count" : 3,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Soraka"
+      } ],
+      "laneOpponent" : 3,
+      "allies" : [ {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Yuumi"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "adversario_campeao",
+      "value" : "Darius",
+      "count" : 1,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Jinx"
+      } ],
+      "laneOpponent" : 0,
+      "allies" : [ {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Ornn"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "aliado_campeao",
+      "value" : "Yuumi",
+      "count" : null,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Yuumi"
+      } ],
+      "laneOpponent" : 2,
+      "allies" : [ {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Darius"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "aliado_campeao",
+      "value" : "Darius",
+      "count" : 2,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Ornn"
+      } ],
+      "laneOpponent" : 1,
+      "allies" : [ {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Yuumi"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "aliado_campeao",
+      "value" : "Zed",
+      "count" : 1,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Darius"
+      } ],
+      "laneOpponent" : 2,
+      "allies" : [ {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Garen"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "inimigos_campeao",
+      "value" : "Lux",
+      "count" : 2,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Garen"
+      } ],
+      "laneOpponent" : 4,
+      "allies" : [ {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Ornn"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "adversario_campeao",
+      "value" : "Zed",
+      "count" : 2,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Yuumi"
+      } ],
+      "laneOpponent" : 0,
+      "allies" : [ {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Malphite"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "inimigos_campeao",
+      "value" : "Malphite,ornn",
+      "count" : 3,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Garen"
+      } ],
+      "laneOpponent" : 4,
+      "allies" : [ {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Ornn"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "inimigos_grupo",
+      "value" : "curas-fortes",
+      "count" : 2,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Lux"
+      } ],
+      "laneOpponent" : 1,
+      "allies" : [ {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Malphite"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "aliado_campeao",
+      "value" : "Aatrox",
+      "count" : null,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Yuumi"
+      } ],
+      "laneOpponent" : 3,
+      "allies" : [ {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Darius"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "inimigos_grupo",
+      "value" : "curas-fortes",
+      "count" : 1,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Ornn"
+      } ],
+      "laneOpponent" : 4
+    },
+    "holds" : true
+  }, {
+    "cond" : {
+      "type" : "adversario_campeao",
+      "value" : "Soraka",
+      "count" : 3,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Soraka"
+      } ],
+      "laneOpponent" : 1,
+      "allies" : [ {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Jinx"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "adversario_campeao",
+      "value" : "Garen",
+      "count" : 2,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Soraka"
+      } ],
+      "laneOpponent" : 0,
+      "allies" : [ {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Garen"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "aliado_campeao",
+      "value" : "Malphite,jinx",
+      "count" : 2,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Aatrox"
+      } ],
+      "laneOpponent" : 0,
+      "allies" : [ {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Soraka"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "grupo",
+      "value" : "curas-fortes",
+      "count" : 2,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Aatrox"
+      } ],
+      "laneOpponent" : 2,
+      "allies" : [ {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Yuumi"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "adversario_campeao",
+      "value" : "Ornn,jinx",
+      "count" : null,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Jinx"
+      } ],
+      "laneOpponent" : 1,
+      "allies" : [ {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Darius"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "inimigos_grupo",
+      "value" : "curas-fortes",
+      "count" : 3,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Yuumi"
+      } ],
+      "laneOpponent" : 4,
+      "allies" : [ {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Jinx"
+      } ]
+    },
+    "holds" : true
+  }, {
+    "cond" : {
+      "type" : "grupo",
+      "value" : "curas-fortes",
+      "count" : 1,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Soraka"
+      } ],
+      "laneOpponent" : 4,
+      "allies" : [ {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Ornn"
+      } ]
+    },
+    "holds" : true
+  }, {
+    "cond" : {
+      "type" : "adversario_campeao",
+      "value" : "Garen,garen",
+      "count" : null,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Yuumi"
+      } ],
+      "laneOpponent" : 2
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "inimigos_grupo",
+      "value" : "ia-contato-repetitivo-fisico",
+      "count" : 2,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Darius"
+      } ],
+      "laneOpponent" : 4,
+      "allies" : [ {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Malphite"
+      }, {
+        "champion" : "Yuumi"
+      } ]
+    },
+    "holds" : true
+  }, {
+    "cond" : {
+      "type" : "adversario_campeao",
+      "value" : "Jinx",
+      "count" : 2,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Garen"
+      } ],
+      "laneOpponent" : 0,
+      "allies" : [ {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Zed"
+      }, {
+        "champion" : "Jinx"
+      }, {
+        "champion" : "Malphite"
+      } ]
+    },
+    "holds" : false
+  }, {
+    "cond" : {
+      "type" : "inimigos_campeao",
+      "value" : "Jinx",
+      "count" : 1,
+      "op" : ">=",
+      "number" : null,
+      "itemId" : null
+    },
+    "ctx" : {
+      "enemies" : [ {
+        "champion" : "Yuumi"
+      }, {
+        "champion" : "Soraka"
+      }, {
+        "champion" : "Ornn"
+      }, {
+        "champion" : "Aatrox"
+      }, {
+        "champion" : "Zed"
+      } ],
+      "laneOpponent" : 0,
+      "allies" : [ {
+        "champion" : "Garen"
+      }, {
+        "champion" : "Lux"
+      }, {
+        "champion" : "Darius"
+      }, {
+        "champion" : "Jinx"
+      } ]
+    },
+    "holds" : false
+  } ]
+}

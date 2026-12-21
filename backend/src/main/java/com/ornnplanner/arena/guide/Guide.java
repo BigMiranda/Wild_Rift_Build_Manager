@@ -34,6 +34,119 @@ public final class Guide {
         public String note;
         /** How often this branch's condition holds in the scenarios (the evaluation's weight; null = even). */
         public Double frequency;
+        /** Rodada 34: a "saida" decision points to one of the guide's exits by its id (a leaf of the tree). */
+        public String exit;
+    }
+
+    /**
+     * Rodada 34: an exit of a guide, what a path of its tree arrives at: a build (items in order, runes, spells), a style
+     * (purpose, plan, posture), tactical rules, the measured qualities and two separate notes in stars (the AI's, from
+     * the measures, and the user's). A guide has a few (at most the seed's `saidas.maximo`).
+     */
+    public static class Exit {
+        public String id;
+        public String nome;
+        public List<Long> itens = new ArrayList<>();
+        public BuildRepository.RunePage runePage;
+        public List<String> feiticos = new ArrayList<>();
+        public String proposito;
+        public String plano;
+        public String postura;
+        public List<Rule> regras = new ArrayList<>();
+        /** The measured qualities (part 4): efetividade, versatilidade, seguranca, carregar, dificuldade, por_perfil... */
+        public java.util.Map<String, Object> qualidades = new java.util.LinkedHashMap<>();
+        @com.fasterxml.jackson.annotation.JsonProperty("nota_ia")
+        public Double notaIa;
+        @com.fasterxml.jackson.annotation.JsonProperty("nota_usuario")
+        public Double notaUsuario;
+        /** Beside the AI's note, never inside it: {n: fights, baixo, alto} (the 95% range of the note, in stars). */
+        public java.util.Map<String, Object> confianca;
+        /** usuario | ia */
+        public String origem;
+        /** True for an exit read from an old guide's path (not stored: the guide has none of its own). */
+        public boolean derivada;
+        /** The choices of the path it was read from (a derived exit), in words. */
+        public List<String> caminho = new ArrayList<>();
+    }
+
+    /**
+     * Rodada 34, part 3: a tactical rule of an exit: a plan of the seed's `planos_*` from a minute to another ("trocar e
+     * recuar até o minuto 6; depois, punir o avanço"), with an optional note.
+     */
+    public static class Rule {
+        public String plano;
+        @com.fasterxml.jackson.annotation.JsonProperty("de_minuto")
+        public Double deMinuto;
+        @com.fasterxml.jackson.annotation.JsonProperty("ate_minuto")
+        public Double ateMinuto;
+        public String nota;
+    }
+
+    /** The plan of an exit's rules at a minute (null = none applies). */
+    public static String planAt(List<Rule> rules, double minute) {
+        for (Rule r : rules == null ? List.<Rule>of() : rules) {
+            if (r == null || r.plano == null) {
+                continue;
+            }
+            if ((r.deMinuto == null || minute >= r.deMinuto) && (r.ateMinuto == null || minute < r.ateMinuto)) {
+                return r.plano;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Rodada 34: the exits a context arrives at: the ones the "saida" decisions on its path point to, in order (an id with
+     * no exit is skipped). A guide with no exits of its own reads its path as one derived exit.
+     */
+    public static List<Exit> exitsOn(List<Node> nodes, List<Exit> exits, Context ctx) {
+        List<Node> taken = read(nodes, ctx);
+        if (exits == null || exits.isEmpty()) {
+            List<String> choices = new ArrayList<>(trace(nodes, ctx));
+            return List.of(derived(taken, choices, 0));
+        }
+        List<Exit> out = new ArrayList<>();
+        for (Node n : taken) {
+            if (!"saida".equals(n.decision) || n.exit == null) {
+                continue;
+            }
+            exits.stream().filter(e -> n.exit.equals(e.id) && !out.contains(e)).findFirst().ifPresent(out::add);
+        }
+        return out;
+    }
+
+    /** Rodada 34: an old guide's paths as exits (each path one exit, named by its choices, with no note). */
+    public static List<Exit> derivedExits(List<Node> nodes) {
+        List<Exit> out = new ArrayList<>();
+        List<Path> all = paths(nodes);
+        for (int i = 0; i < all.size(); i++) {
+            out.add(derived(all.get(i).decisions, all.get(i).choices, i));
+        }
+        return out;
+    }
+
+    private static Exit derived(List<Node> decisions, List<String> choices, int index) {
+        Exit e = new Exit();
+        e.id = "caminho-" + (index + 1);
+        e.derivada = true;
+        e.caminho = new ArrayList<>(choices);
+        List<String> yes = new ArrayList<>();
+        for (String c : choices) {
+            if (c.endsWith(": sim")) {
+                yes.add(c.substring(0, c.length() - 5));
+            }
+        }
+        e.nome = choices.isEmpty() ? "Caminho único" : yes.isEmpty() ? "Caminho principal" : String.join(" · ", yes);
+        for (Node n : decisions) {
+            if (n.itemId != null && !e.itens.contains(n.itemId)) {
+                e.itens.add(n.itemId);
+            }
+            if ("runas".equals(n.decision) && n.runePage != null) {
+                e.runePage = n.runePage;
+            }
+        }
+        e.origem = "usuario";
+        return e;
     }
 
     /**
@@ -97,6 +210,32 @@ public final class Guide {
         /** Rodada 28, part 6: who reads an enemy's threat profile (null = unknown: the profile conditions read false). */
         @com.fasterxml.jackson.annotation.JsonIgnore
         public transient java.util.function.Function<String, List<String>> profiles;
+        /** Rodada 34, part 2: the groups of champions by key (the library: GuideGroupService; null = none known). */
+        @com.fasterxml.jackson.annotation.JsonIgnore
+        public transient java.util.Map<String, Group> groups;
+    }
+
+    /** Rodada 34, part 2: a group of champions with a written reason, shared by the guides (table guia_grupo). */
+    public static class Group {
+        public Long id;
+        public String chave;
+        public String nome;
+        public List<String> campeoes = new ArrayList<>();
+        public String motivo;
+        /** usuario | ia */
+        public String origem = "usuario";
+        /** What the AI measured (the profile label and its fights); null for the user's. */
+        public java.util.Map<String, Object> medida;
+    }
+
+    /** Whether a champion is in a group of the context (by key; an unknown group holds nobody). */
+    static boolean inGroup(Context ctx, String key, String champion) {
+        Group g = ctx == null || ctx.groups == null || key == null ? null : ctx.groups.get(key.trim());
+        return g != null && champion != null && g.campeoes.stream().anyMatch(x -> eq(x, champion));
+    }
+
+    private static List<String> one(String v) {
+        return java.util.Collections.singletonList(v);
     }
 
     /** An enemy's threat profile, read once through the context's reader (empty when there is none). */
@@ -164,6 +303,18 @@ public final class Guide {
                 return allies(ctx).filter(e -> eq(e.damage, c.value)).count() >= need;
             case "aliados_mecanica":
                 return allies(ctx).filter(e -> anyOf(e.mechanics, c.value)).count() >= need;
+            case "adversario_campeao":
+                return ctx.laneOpponent != null && anyOf(one(ctx.laneOpponent.champion), c.value);
+            case "inimigos_campeao":
+                return ctx.enemies.stream().filter(e -> anyOf(one(e.champion), c.value)).count() >= need;
+            case "aliado_campeao":
+                return allies(ctx).filter(e -> anyOf(one(e.champion), c.value)).count() >= need;
+            case "grupo":
+                return ctx.laneOpponent != null && inGroup(ctx, c.value, ctx.laneOpponent.champion);
+            case "inimigos_grupo":
+                return ctx.enemies.stream().filter(e -> inGroup(ctx, c.value, e.champion)).count() >= need;
+            case "aliados_grupo":
+                return allies(ctx).filter(e -> inGroup(ctx, c.value, e.champion)).count() >= need;
             case "proposito":
                 return eq(ctx.purpose, c.value);
             case "estilo":
@@ -201,7 +352,7 @@ public final class Guide {
     public static java.util.Set<String> known(Context ctx) {
         java.util.Set<String> out = new java.util.HashSet<>(DRAFT);
         if (ctx.allies == null) {
-            out.removeIf(x -> x.startsWith("aliados_"));
+            out.removeIf(x -> x.startsWith("aliados_") || "aliado_campeao".equals(x));
         }
         if (ctx.purpose == null) {
             out.remove("proposito");
@@ -378,8 +529,86 @@ public final class Guide {
                 return "estilo " + c.value;
             case "rota":
                 return "na rota " + c.value;
+            case "adversario_campeao":
+                return "adversário de rota " + String.join(" ou ", list(c.value));
+            case "inimigos_campeao":
+                return n + "inimigos entre " + String.join(", ", list(c.value));
+            case "aliado_campeao":
+                return n + "aliados entre " + String.join(", ", list(c.value));
+            case "grupo":
+                return "adversário de rota do grupo " + c.value;
+            case "inimigos_grupo":
+                return n + "inimigos do grupo " + c.value;
+            case "aliados_grupo":
+                return n + "aliados do grupo " + c.value;
             default:
                 return c.type;
+        }
+    }
+
+    private static List<String> list(String v) {
+        List<String> out = new ArrayList<>();
+        for (String x : v == null ? new String[0] : v.split(",")) {
+            if (!x.isBlank()) {
+                out.add(x.trim());
+            }
+        }
+        return out;
+    }
+
+    /**
+     * Rodada 34, part 2: why a champion or group condition holds, in words: "o adversário de rota é Darius (grupo: contato
+     * repetitivo físico — o motivo)". Null for the other types or when it does not hold.
+     */
+    public static String explain(Condition c, Context ctx) {
+        if (c == null || c.type == null || !holds(c, ctx)) {
+            return null;
+        }
+        Group g = ctx.groups == null || c.value == null ? null : ctx.groups.get(c.value.trim());
+        String group = g == null ? "" : " (grupo: " + g.nome + (g.motivo == null || g.motivo.isBlank() ? "" : " — " + g.motivo) + ")";
+        switch (c.type) {
+            case "adversario_campeao":
+            case "grupo":
+                return "o adversário de rota é " + ctx.laneOpponent.champion + group;
+            case "inimigos_campeao":
+            case "inimigos_grupo":
+                return "inimigos: " + String.join(", ", who(ctx.enemies, c, ctx)) + group;
+            case "aliado_campeao":
+            case "aliados_grupo":
+                return "aliados: " + String.join(", ", who(ctx.allies, c, ctx)) + group;
+            default:
+                return null;
+        }
+    }
+
+    private static List<String> who(List<Enemy> side, Condition c, Context ctx) {
+        List<String> out = new ArrayList<>();
+        for (Enemy e : side == null ? List.<Enemy>of() : side) {
+            boolean in = c.type.endsWith("_grupo") ? inGroup(ctx, c.value, e.champion) : anyOf(one(e.champion), c.value);
+            if (in) {
+                out.add(e.champion);
+            }
+        }
+        return out;
+    }
+
+    /** Rodada 34, part 2: the explanations of the champion and group conditions on a context's way through the guide. */
+    public static List<String> why(List<Node> nodes, Context ctx) {
+        List<String> out = new ArrayList<>();
+        whyInto(nodes, ctx, out);
+        return out;
+    }
+
+    private static void whyInto(List<Node> nodes, Context ctx, List<String> out) {
+        for (Node n : nodes == null ? List.<Node>of() : nodes) {
+            if ("condicao".equals(n.kind)) {
+                boolean yes = holds(n.cond, ctx);
+                String w = yes ? explain(n.cond, ctx) : null;
+                if (w != null) {
+                    out.add(w);
+                }
+                whyInto(yes ? n.then : n.otherwise, ctx, out);
+            }
         }
     }
 
@@ -452,8 +681,11 @@ public final class Guide {
         if (type.startsWith("adversario_")) {
             return "adversario";
         }
-        if (type.startsWith("aliados_")) {
+        if (type.startsWith("aliados_") || "aliado_campeao".equals(type)) {
             return "aliados";
+        }
+        if ("grupo".equals(type)) {
+            return "adversario";
         }
         return "ouro".equals(type) || "minuto".equals(type) ? "momento" : type;
     }
@@ -517,7 +749,7 @@ public final class Guide {
     public static final java.util.Set<String> DRAFT = java.util.Set.of("inimigos_classe", "inimigos_dano", "inimigos_subclasse",
             "inimigos_mecanica", "adversario_rota", "adversario_subclasse", "adversario_mecanica", "rota", "estilo",
             "adversario_perfil", "inimigos_perfil", "aliados_classe", "aliados_subclasse", "aliados_dano", "aliados_mecanica",
-            "proposito");
+            "proposito", "adversario_campeao", "inimigos_campeao", "aliado_campeao", "grupo", "inimigos_grupo", "aliados_grupo");
 
     /**
      * Rodada 22, part 4: a guide reduced to the branches of a match: every condition of {@code known} types is decided by
@@ -560,6 +792,9 @@ public final class Guide {
         }
         if ("build".equals(a.decision)) {
             return java.util.Objects.equals(a.buildId, b.buildId);
+        }
+        if ("saida".equals(a.decision)) {
+            return java.util.Objects.equals(a.exit, b.exit);
         }
         return java.util.Objects.equals(a.itemId, b.itemId);
     }

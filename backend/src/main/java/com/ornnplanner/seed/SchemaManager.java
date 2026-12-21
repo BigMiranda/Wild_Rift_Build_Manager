@@ -19,7 +19,7 @@ import java.util.List;
 public class SchemaManager {
 
     private static final Logger log = LoggerFactory.getLogger(SchemaManager.class);
-    static final int VERSION = 50;
+    static final int VERSION = 51;
 
     private final JdbcTemplate jdbc;
     private final DataSource dataSource;
@@ -242,6 +242,14 @@ public class SchemaManager {
         }
         // v50 (Rodada 29, after: the elo): elo_conta (the user's elo per account and capture) is a new table, created
         // by schema.sql.
+        if (tableExists("build_guide") && !columnExists("build_guide", "saidas")) {
+            // v51 (Rodada 34): a guide's exits and its own stars; the guides saved before have none (their paths are read
+            // as exits). guia_grupo (groups of champions with a reason) is a new table, created by schema.sql.
+            jdbc.execute("ALTER TABLE build_guide ADD COLUMN saidas TEXT");
+        }
+        if (tableExists("build_guide") && !columnExists("build_guide", "notas")) {
+            jdbc.execute("ALTER TABLE build_guide ADD COLUMN notas TEXT");
+        }
         if (version < VERSION) {
             jdbc.execute("PRAGMA user_version = " + VERSION);
         }

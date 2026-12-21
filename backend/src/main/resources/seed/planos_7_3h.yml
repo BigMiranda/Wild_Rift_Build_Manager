@@ -62,6 +62,21 @@ pagina_por_janela:
   cutucada: cutucada
 
 planos:
+  # Rodada 34, parte 3: só nas regras táticas das saídas das guias (`so_em_regras`): nunca vira um estilo candidato, para
+  # os estilos, perfis e respostas da Rodada 28 ficarem como estavam.
+  punir_recurso:
+    nome: Punir o recurso
+    nome_en: Punish the resource
+    descricao: "Espera o adversário gastar o recurso-chave (o avanço ou o salto da ficha dele; sem eles, o feitiço), fora do alcance dele, e entra enquanto ele está em recarga."
+    descricao_en: "Waits for the opponent to spend its key resource (its sheet's dash or leap; without them, the spell), out of its reach, and goes in while it is on cooldown."
+    recurso: punir
+    alvo: [avanco, salto, feitico]
+    feitico_alvo: Flash
+    janela_max: 5.0
+    recuo_min: 1.0
+    margem_recuo: 150
+    revida_apos: 2.0
+    so_em_regras: true
   trocar_recuar:
     nome: Trocar e recuar
     nome_en: Trade and back off

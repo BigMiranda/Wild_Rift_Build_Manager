@@ -311,7 +311,21 @@ CREATE TABLE IF NOT EXISTS build_guide (
     created_at  TEXT NOT NULL,
     updated_at  TEXT NOT NULL,
     publico     INTEGER NOT NULL DEFAULT 0,       -- 1 = goes to the public version's export (v26)
-    pre_partida TEXT                              -- v47: the pre-match block (runes and spells per condition), JSON
+    pre_partida TEXT,                             -- v47: the pre-match block (runes and spells per condition), JSON
+    saidas      TEXT,                             -- v51 (Rodada 34): the guide's exits, JSON (null = none: derived from its paths)
+    notas       TEXT                              -- v51: the guide's own stars and origin, JSON ({usuario, ia, origem})
+);
+
+-- Rodada 34, part 2: groups of champions with a written reason, shared by the guides (the condition `grupo`).
+CREATE TABLE IF NOT EXISTS guia_grupo (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    chave       TEXT NOT NULL UNIQUE,             -- what a condition points to
+    nome        TEXT NOT NULL,
+    campeoes    TEXT NOT NULL,                    -- JSON list of champion names
+    motivo      TEXT,                             -- why they are together (the user's words, or the measure behind it)
+    origem      TEXT NOT NULL DEFAULT 'usuario',  -- usuario | ia
+    medida      TEXT,                             -- JSON: what the AI measured (label, fights), null for the user's
+    atualizado_em TEXT NOT NULL
 );
 
 -- Builds the public version's visitors shared and the server elected (Rodada 11, part 4), imported here for the

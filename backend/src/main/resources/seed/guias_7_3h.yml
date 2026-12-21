@@ -1,0 +1,25 @@
+# A guia no centro (Rodada 34, docs/rodada-34.md). Uma guia é uma árvore de decisão que, para cada partida, chega a
+# algumas saídas: cada uma com a build, o estilo, as regras táticas, as qualidades medidas e duas notas em estrelas (a da
+# IA e a do usuário), separadas. Nenhuma regra cita campeão ou item: campeões só entram como dados (condições e grupos).
+patch: "7.3h"
+fonte: "EST (Rodada 34, 20/12/2026): a conferir com o usuário"
+
+# As saídas de uma guia: no máximo este tanto.
+saidas:
+  maximo: 10
+
+# A nota da IA em estrelas: os pontos da nota da build (o total da BuildScore, a mesma régua da Descoberta) em linha reta
+# entre estes dois pontos, de 0,0 a 5,0 em passos de 0,1. A confiança (lutas e o intervalo de 95%) fica ao lado.
+# EST: os troncos da Rodada 33 deram de 5 a 70 pontos aos 15 min (Ornn 68 → 4,3 estrelas; Jinx 44 → 2,8).
+estrelas:
+  pontos_zero: 0
+  pontos_cinco: 80
+
+# O aviso ao lado da nota da IA enquanto o veredito da calibração real (o conjunto de teste mais novo) for "não
+# acompanha" (Rodadas 25 e 31).
+aviso_calibracao: "pelo simulador (ainda não confere com o real)"
+
+# Parte 2: os grupos que a IA monta dos perfis de ameaça (Rodada 28): um por rótulo do perfil de rota e tipo de dano, com
+# pelo menos `minimo` campeões. O motivo é o que foi medido (o rótulo, as lutas e a melhor resposta de respostas_*.yml).
+grupos_ia:
+  minimo: 3

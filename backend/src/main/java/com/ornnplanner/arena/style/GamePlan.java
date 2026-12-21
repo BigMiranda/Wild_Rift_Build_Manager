@@ -19,6 +19,8 @@ public final class GamePlan {
     public static final String COMBO = "combo";
     public static final String NONE = "nenhum";
     public static final String REACH = "alcance";
+    /** Rodada 34, part 3: waits for the opponent to spend its key resource and goes in while it is on cooldown. */
+    public static final String PUNISH = "punir";
 
     public static final String FROM_SHIELD = "escudo_passiva";
     public static final String FROM_RUNE = "runa";
@@ -52,6 +54,10 @@ public final class GamePlan {
     public List<String> reserveSlots = new ArrayList<>();
     /** Why the plan reads what it reads (for the report and the doc). */
     public List<String> notes = new ArrayList<>();
+    /** Rodada 34, part 3 (punir): what counts as the opponent's key resource, in order (avanco, salto, feitico). */
+    public List<String> punishKinds = new ArrayList<>();
+    /** The summoner spell read as a key resource when the kinds name "feitico" (the seed's `feitico_alvo`). */
+    public String punishSpell;
 
     /**
      * The plan {@code key} of the seed for a fighter with this sheet and keystone ({@code keystoneWindow} = the keystone's
@@ -119,6 +125,19 @@ public final class GamePlan {
             case COMBO:
                 g.comboSlots = damaging(abilities, true);
                 break;
+            case PUNISH: {
+                Object kinds = p.get("alvo");
+                if (kinds instanceof List) {
+                    ((List<Object>) kinds).forEach(k -> g.punishKinds.add(String.valueOf(k)));
+                }
+                if (g.punishKinds.isEmpty()) {
+                    g.punishKinds.add("avanco");
+                }
+                g.punishSpell = p.get("feitico_alvo") == null ? null : String.valueOf(p.get("feitico_alvo"));
+                g.notes.add("espera o adversário gastar: " + String.join(", ", g.punishKinds)
+                        + (g.punishSpell != null ? " (o feitiço: " + g.punishSpell + ")" : "") + "; sem nenhum, entra no alcance");
+                break;
+            }
             default:
                 break;
         }

@@ -45,6 +45,21 @@ public class GuideService implements com.ornnplanner.arena.ArenaService.GuideRea
         /** Rodada 28, part 6: the pre-match block (runes and spells per condition; empty = the build's own). */
         @com.fasterxml.jackson.annotation.JsonProperty("pre_partida")
         public List<Guide.PreMatch> prePartida = new ArrayList<>();
+        /** Rodada 34: the exits the tree's leaves point to (empty = an old guide: its paths are read as exits). */
+        public List<Guide.Exit> saidas = new ArrayList<>();
+        /** Rodada 34: the guide's own stars, the user's and the AI's (0.0 to 5.0, one decimal; null = none). */
+        @com.fasterxml.jackson.annotation.JsonProperty("nota_usuario")
+        public Double notaUsuario;
+        @com.fasterxml.jackson.annotation.JsonProperty("nota_ia")
+        public Double notaIa;
+        /** usuario | ia: who made the guide (a guide the AI made is published as "da IA"). */
+        public String origem = "usuario";
+        /** Read only: the warning beside the AI's notes while the real calibration does not follow (null = none). */
+        @com.fasterxml.jackson.annotation.JsonProperty("aviso_ia")
+        public String avisoIa;
+        /** Read only: an old guide's paths as exits (when it has none of its own). */
+        @com.fasterxml.jackson.annotation.JsonProperty("saidas_derivadas")
+        public List<Guide.Exit> saidasDerivadas;
     }
 
     /** A match to read a guide against: builds (saved) of the enemies, the lane opponent among them, gold and minute. */
@@ -72,6 +87,10 @@ public class GuideService implements com.ornnplanner.arena.ArenaService.GuideRea
         /** Rodada 28, part 6: the pre-match line taken (null = none) and its spells (null = the build's). */
         public Guide.PreMatch preMatch;
         public List<String> spells;
+        /** Rodada 34: the exits this match arrives at, best first, each with its note in this context (`nota_contexto`). */
+        public List<Map<String, Object>> saidas = new ArrayList<>();
+        /** Rodada 34, part 2: why the champion and group conditions on the way held ("o adversário de rota é Darius (grupo: …)"). */
+        public List<String> porque = new ArrayList<>();
     }
 
     /** A guide's evaluation: each path's score and weight, and the weighted mean. */
@@ -102,12 +121,24 @@ public class GuideService implements com.ornnplanner.arena.ArenaService.GuideRea
     private final Map<String, List<String>> profileCache = new java.util.concurrent.ConcurrentHashMap<>();
     private final org.springframework.beans.factory.ObjectProvider<com.ornnplanner.arena.style.StyleService> styles;
     private volatile long profileCacheAt;
+    /** Rodada 34: the guides' settings (exits, stars, names: seed guias_<patch>.yml). */
+    private final GuideSettings settings;
+    private final org.springframework.beans.factory.ObjectProvider<com.ornnplanner.arena.draft.RealCalibrationService> calibration;
+    private final GuideGroupService groups;
+    private volatile String calibrationWarning;
+    private volatile long calibrationAt;
 
     public GuideService(DiscoveryRepository repo, BuildRepository builds, PlannerService planner, BuildScore scorer,
                         BuildArchetypes archetypes, CalculatorService calc, DiscoveryService discovery, EffectTestService effect,
                         com.ornnplanner.arena.fight.ChampionProfiles profiles,
                         org.springframework.beans.factory.ObjectProvider<com.ornnplanner.arena.style.ResponseService> responses,
-                        org.springframework.beans.factory.ObjectProvider<com.ornnplanner.arena.style.StyleService> styles) {
+                        org.springframework.beans.factory.ObjectProvider<com.ornnplanner.arena.style.StyleService> styles,
+                        GuideSettings settings,
+                        org.springframework.beans.factory.ObjectProvider<com.ornnplanner.arena.draft.RealCalibrationService> calibration,
+                        GuideGroupService groups) {
+        this.settings = settings;
+        this.groups = groups;
+        this.calibration = calibration;
         this.profiles = profiles;
         this.responses = responses;
         this.styles = styles;
@@ -125,7 +156,7 @@ public class GuideService implements com.ornnplanner.arena.ArenaService.GuideRea
 
     public List<View> list(String unit) {
         List<View> out = new ArrayList<>();
-        repo.guides(unit).forEach(g -> out.add(view(g)));
+        repo.guides(unit).forEach(g -> out.add(decorate(view(g))));
         return out;
     }
 
@@ -134,7 +165,40 @@ public class GuideService implements com.ornnplanner.arena.ArenaService.GuideRea
         if (g == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
-        return view(g);
+        return decorate(view(g));
+    }
+
+    /** Rodada 34: what a guide shows besides what is stored: an old guide's paths as exits and the AI notes' warning. */
+    private View decorate(View v) {
+        if (v.saidas.isEmpty()) {
+            v.saidasDerivadas = Guide.derivedExits(v.nodes);
+        }
+        boolean aiNotes = v.notaIa != null || v.saidas.stream().anyMatch(e -> e.notaIa != null);
+        v.avisoIa = aiNotes ? calibrationWarning() : null;
+        return v;
+    }
+
+    /** The warning while the newest test-set verdict of the real calibration says it does not follow (kept a minute). */
+    private String calibrationWarning() {
+        long now = System.currentTimeMillis();
+        if (now - calibrationAt < 60_000) {
+            return calibrationWarning;
+        }
+        String out = null;
+        com.ornnplanner.arena.draft.RealCalibrationService c = calibration.getIfAvailable();
+        if (c != null) {
+            try {
+                Object v = c.latest().get("veredito");
+                if (v instanceof Map && !Boolean.TRUE.equals(((Map<?, ?>) v).get("acompanha"))) {
+                    out = settings.calibrationWarning;
+                }
+            } catch (Exception e) {
+                out = null;   // no calibration yet: nothing to warn about
+            }
+        }
+        calibrationWarning = out;
+        calibrationAt = now;
+        return out;
     }
 
     public View save(View v) {
@@ -150,7 +214,30 @@ public class GuideService implements com.ornnplanner.arena.ArenaService.GuideRea
         g.tree = write(v.nodes == null ? List.of() : v.nodes);
         g.publico = v.publico;
         g.prePartida = v.prePartida == null || v.prePartida.isEmpty() ? null : write(v.prePartida);
-        return view(repo.saveGuide(g));
+        // Rodada 34: the exits (at most the seed's maximum, each with an id) and the stars, kept between 0.0 and 5.0
+        List<Guide.Exit> exits = v.saidas == null ? List.of() : v.saidas;
+        if (exits.size() > settings.maxExits) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Uma guia tem no máximo " + settings.maxExits + " saídas.");
+        }
+        java.util.Set<String> ids = new java.util.HashSet<>();
+        for (int i = 0; i < exits.size(); i++) {
+            Guide.Exit e = exits.get(i);
+            if (e.id == null || e.id.isBlank() || !ids.add(e.id)) {
+                e.id = "s" + (i + 1) + "-" + Integer.toHexString(java.util.Objects.hash(e.nome, e.itens, i));
+                ids.add(e.id);
+            }
+            e.notaIa = GuideStars.clamp(e.notaIa);
+            e.notaUsuario = GuideStars.clamp(e.notaUsuario);
+            e.derivada = false;
+            e.origem = e.origem == null ? "usuario" : e.origem;
+        }
+        g.saidas = exits.isEmpty() ? null : write(exits);
+        Map<String, Object> notes = new LinkedHashMap<>();
+        notes.put("usuario", GuideStars.clamp(v.notaUsuario));
+        notes.put("ia", GuideStars.clamp(v.notaIa));
+        notes.put("origem", "ia".equals(v.origem) ? "ia" : "usuario");
+        g.notas = write(notes);
+        return decorate(view(repo.saveGuide(g)));
     }
 
     public void delete(long id) {
@@ -174,6 +261,23 @@ public class GuideService implements com.ornnplanner.arena.ArenaService.GuideRea
                 v.prePartida = JSON.readValue(g.prePartida, new TypeReference<List<Guide.PreMatch>>() { });
             } catch (Exception e) {
                 v.prePartida = new ArrayList<>();
+            }
+        }
+        if (g.saidas != null && !g.saidas.isBlank()) {
+            try {
+                v.saidas = JSON.readValue(g.saidas, new TypeReference<List<Guide.Exit>>() { });
+            } catch (Exception e) {
+                v.saidas = new ArrayList<>();
+            }
+        }
+        if (g.notas != null && !g.notas.isBlank()) {
+            try {
+                Map<String, Object> n = JSON.readValue(g.notas, new TypeReference<Map<String, Object>>() { });
+                v.notaUsuario = n.get("usuario") instanceof Number ? ((Number) n.get("usuario")).doubleValue() : null;
+                v.notaIa = n.get("ia") instanceof Number ? ((Number) n.get("ia")).doubleValue() : null;
+                v.origem = "ia".equals(n.get("origem")) ? "ia" : "usuario";
+            } catch (Exception e) {
+                v.origem = "usuario";
             }
         }
         return v;
@@ -328,6 +432,9 @@ public class GuideService implements com.ornnplanner.arena.ArenaService.GuideRea
         if (ctx.profiles == null) {
             ctx.profiles = profileReader();
         }
+        if (ctx.groups == null) {
+            ctx.groups = groups.map();
+        }
         if (ctx.purpose == null) {
             ctx.purpose = Guide.mainPurpose(g.nodes);
         }
@@ -362,7 +469,42 @@ public class GuideService implements com.ornnplanner.arena.ArenaService.GuideRea
             r.order.add(buys.get(r.order.size()));
             r.decisions = path;
         }
+        r.saidas = exitsIn(g, ctx);
+        r.porque = Guide.why(g.nodes, ctx);
         return r;
+    }
+
+    /**
+     * Rodada 34: the exits a context arrives at, best first by the note in that context: the AI's note against the lane
+     * opponent's profile when the exit measured it (`qualidades.por_perfil`), else its note.
+     */
+    public List<Map<String, Object>> exitsIn(View g, Guide.Context ctx) {
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (Guide.Exit e : Guide.exitsOn(g.nodes, g.saidas, ctx)) {
+            Map<String, Object> row = JSON.convertValue(e, new TypeReference<Map<String, Object>>() { });
+            Double inContext = e.notaIa;
+            String why = null;
+            Object byProfile = e.qualidades == null ? null : e.qualidades.get("por_perfil");
+            if (byProfile instanceof Map && ctx.laneOpponent != null) {
+                for (String label : Guide.profileOf(ctx.laneOpponent, ctx)) {
+                    Object v = ((Map<?, ?>) byProfile).get(label);
+                    if (v instanceof Map && ((Map<?, ?>) v).get("nota") instanceof Number) {
+                        inContext = ((Number) ((Map<?, ?>) v).get("nota")).doubleValue();
+                        why = label;
+                        break;
+                    }
+                }
+            }
+            row.put("nota_contexto", GuideStars.clamp(inContext));
+            row.put("contexto", why);
+            out.add(row);
+        }
+        out.sort((a, b) -> Double.compare(num(b.get("nota_contexto")), num(a.get("nota_contexto"))));
+        return out;
+    }
+
+    private static double num(Object o) {
+        return o instanceof Number ? ((Number) o).doubleValue() : -1;
     }
 
     /**
@@ -435,6 +577,7 @@ public class GuideService implements com.ornnplanner.arena.ArenaService.GuideRea
         ctx.minute = d.minuto;
         ctx.goldDiff = d.ouro;
         ctx.profiles = profileReader();
+        ctx.groups = groups.map();
         return ctx;
     }
 
@@ -532,6 +675,13 @@ public class GuideService implements com.ornnplanner.arena.ArenaService.GuideRea
     @Override
     public com.ornnplanner.arena.ArenaService.GuideRead read(long guideId, BuildRepository.Build base, String champion,
                                                              List<String> enemies, String laneOpponent, List<String> allies) {
+        return read(guideId, base, champion, enemies, laneOpponent, allies, Double.NaN, null);
+    }
+
+    @Override
+    public com.ornnplanner.arena.ArenaService.GuideRead read(long guideId, BuildRepository.Build base, String champion,
+                                                             List<String> enemies, String laneOpponent, List<String> allies,
+                                                             double minute, String exitId) {
         View g = get(guideId);
         DraftContext d = new DraftContext();
         d.inimigos = new ArrayList<>(enemies);
@@ -557,12 +707,49 @@ public class GuideService implements com.ornnplanner.arena.ArenaService.GuideRea
         if (r.preMatch != null && r.preMatch.cond != null) {
             out.when.add(0, "pré-partida: " + Guide.describe(r.preMatch.cond));
         }
+        // Rodada 34: an exit (asked by id, else the best of this match) gives its build, page, spells and the plan of its
+        // rules at the fight's minute (its own plan when no rule applies)
+        Guide.Exit exit = pickExit(g, r, exitId);
+        if (exit != null) {
+            out.exit = exit.nome;
+            if (!exit.itens.isEmpty()) {
+                out.build = withOrder(base, exit.itens);
+                out.build.name = base.name + " (guia " + g.name + " · " + exit.nome + ")";
+            }
+            if (exit.runePage != null) {
+                out.build.runePage = exit.runePage;
+            }
+            if (exit.feiticos != null && !exit.feiticos.isEmpty()) {
+                out.build.spells = new ArrayList<>(exit.feiticos);
+            }
+            String byRule = Double.isNaN(minute) ? null : Guide.planAt(exit.regras, minute);
+            out.plan = byRule != null ? byRule : exit.plano;
+            if (out.plan != null) {
+                return out;
+            }
+        }
         com.ornnplanner.arena.style.StyleService st = styles.getIfAvailable();
         if (st != null && out.build.runePage != null) {
             com.ornnplanner.arena.style.StyleService.Style s = st.withKeystone(champion, out.build.runePage.keystone, null);
             out.plan = s == null ? null : s.plan;
         }
         return out;
+    }
+
+    /** The exit asked by id (any of the guide's), else the first of the reading (the best in context); null = none. */
+    private Guide.Exit pickExit(View g, Reading r, String exitId) {
+        if (exitId != null) {
+            Guide.Exit asked = g.saidas.stream().filter(e -> exitId.equals(e.id)).findFirst().orElse(null);
+            if (asked == null) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A guia não tem a saída " + exitId + ".");
+            }
+            return asked;
+        }
+        if (g.saidas.isEmpty() || r.saidas.isEmpty()) {
+            return null;
+        }
+        Object id = r.saidas.get(0).get("id");
+        return g.saidas.stream().filter(e -> e.id.equals(id)).findFirst().orElse(null);
     }
 
     /** The base build with this order (and nothing else changed). */

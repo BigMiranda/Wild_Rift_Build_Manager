@@ -11,9 +11,29 @@ import ItemIcon from '../ItemIcon.jsx';
 import Icon from './GuideIcons.jsx';
 import { SUBJECTS } from '../../guideTree.js';
 import {
-  archName, CLASSES, damageName, fullText, LANES, LANE_STYLES, MANY, MECHANICS, mechName, PURPOSES, purposeName, styleName,
-  SUBCLASSES, valuesOf,
+  archName, CLASSES, damageName, fullText, groupName, LANES, LANE_STYLES, MANY, MECHANICS, mechName, PURPOSES, purposeName, setGroups,
+  styleName, SUBCLASSES, valuesOf,
 } from '../../guideWords.js';
+
+// Rodada 34, part 2: the library of champion groups, asked once (and again after an edit: reloadGroups)
+let groupsPromise = null;
+const groupListeners = new Set();
+export function reloadGroups() {
+  groupsPromise = api.get('/api/guides/grupos').then((l) => { setGroups(l); return l; }).catch(() => []);
+  groupsPromise.then((l) => groupListeners.forEach((f) => f(l)));
+  return groupsPromise;
+}
+export function useGroups() {
+  const [list, setList] = useState([]);
+  useEffect(() => {
+    let live = true;
+    const f = (l) => live && setList(l);
+    groupListeners.add(f);
+    (groupsPromise ?? reloadGroups()).then(f);
+    return () => { live = false; groupListeners.delete(f); };
+  }, []);
+  return list;
+}
 
 const plain = (s) => String(s ?? '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
@@ -158,7 +178,8 @@ function useProfiles() {
  */
 export function ConditionPicker({ subject, cond, items, onChange }) {
   const profiles = useProfiles();
-  const [picking, setPicking] = useState(null);   // 'champion' | 'item'
+  const groups = useGroups();
+  const [picking, setPicking] = useState(null);   // 'champion' | 'item' | { type } (a champion for a list of champions)
   const [minute, setMinute] = useState(cond?.type === 'minuto' ? cond.number ?? 10 : 10);
   const [own, setOwn] = useState(cond?.type === 'proposito' && !PURPOSES.includes(cond.value) ? cond.value ?? '' : '');
   const [count, setCount] = useState(cond?.count ?? 1);
@@ -189,7 +210,8 @@ export function ConditionPicker({ subject, cond, items, onChange }) {
     return (
       <>
         <button type="button" className="gm-link" onClick={() => setPicking(null)}><Icon name="back" /> {t('g.back')}</button>
-        {picking === 'champion' ? <ChampionSearch onPick={(n) => { setPicking(null); pick('adversario_rota', n); }} />
+        {picking?.type ? <ChampionSearch taken={cond?.type === picking.type ? valuesOf(cond) : []} onPick={(n) => { setPicking(null); pick(picking.type, n); }} />
+          : picking === 'champion' ? <ChampionSearch onPick={(n) => { setPicking(null); pick('adversario_rota', n); }} />
           : <ItemPicker items={items} onPick={(i) => { setPicking(null); onChange({ type: 'item_adversario', itemId: i.id, op: '>=' }); }} />}
       </>
     );
@@ -237,8 +259,8 @@ export function ConditionPicker({ subject, cond, items, onChange }) {
           {group(t('g.type'), 'adversario_subclasse', SUBCLASSES)}
           {group(t('g.has'), 'adversario_mecanica', MECHANICS, mechName)}
           {Object.keys(profiles).length > 0 && group(t('g.profile'), 'adversario_perfil', Object.keys(profiles), (k) => profiles[k])}
-          <Row icon={<Icon name="search" />} label={t('g.champion')} on={cond?.type === 'adversario_rota' && !CLASSES.includes(cond.value)}
-            help={cond?.type === 'adversario_rota' && !CLASSES.includes(cond.value) ? cond.value : undefined} onClick={() => setPicking('champion')} />
+          {groups.length > 0 && group(t('g34.groups'), 'grupo', groups.map((g) => g.chave), groupName)}
+          <ChampionList type="adversario_campeao" cond={cond} pick={pick} onAdd={() => setPicking({ type: 'adversario_campeao' })} />
         </>
       );
     default: {
@@ -259,10 +281,26 @@ export function ConditionPicker({ subject, cond, items, onChange }) {
               <Row icon={<Icon name="search" />} label={t('g.enemyItem')} on={cond?.type === 'item_adversario'} onClick={() => setPicking('item')} />
             </>
           )}
+          {groups.length > 0 && group(t('g34.groups'), `${p}_grupo`, groups.map((g) => g.chave), groupName)}
+          <ChampionList type={p === 'aliados' ? 'aliado_campeao' : 'inimigos_campeao'} cond={cond} pick={pick}
+            onAdd={() => setPicking({ type: p === 'aliados' ? 'aliado_campeao' : 'inimigos_campeao' })} />
         </>
       );
     }
   }
+}
+
+/** Rodada 34, part 2: the champions of a condition by name (any of them): the ones chosen and a "+" to add one. */
+function ChampionList({ type, cond, pick, onAdd }) {
+  const chosen = cond?.type === type ? valuesOf(cond) : [];
+  return (
+    <section><h6>{t('g34.champions')}</h6>
+      <div className="gm-chips">
+        {chosen.map((n) => <Chip key={n} on onClick={() => pick(type, n)}><ChampionAvatar name={n} size={18} /> {n}</Chip>)}
+        <Chip onClick={onAdd}><Icon name="plus" size={12} /> {t('g34.addChampion')}</Chip>
+      </div>
+    </section>
+  );
 }
 
 /** A text kept while it is written and given once it is left (or after a pause), so one sentence is one change. */

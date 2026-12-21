@@ -15,6 +15,7 @@ export function sameStep(a, b) {
   }
   if (a.decision === 'estilo') return (a.note ?? null) === (b.note ?? null);
   if (a.decision === 'build') return (a.buildId ?? null) === (b.buildId ?? null);
+  if (a.decision === 'saida') return (a.exit ?? null) === (b.exit ?? null);
   return (a.itemId ?? null) === (b.itemId ?? null);
 }
 
@@ -78,12 +79,13 @@ const anyOf = (list, csv) => !!list && csv != null && String(csv).split(',').som
 /** The conditions the draft decides (mirror of Guide.DRAFT). */
 export const DRAFT = new Set(['inimigos_classe', 'inimigos_dano', 'inimigos_subclasse', 'inimigos_mecanica', 'adversario_rota',
   'adversario_subclasse', 'adversario_mecanica', 'rota', 'estilo', 'adversario_perfil', 'inimigos_perfil', 'aliados_classe',
-  'aliados_subclasse', 'aliados_dano', 'aliados_mecanica', 'proposito']);
+  'aliados_subclasse', 'aliados_dano', 'aliados_mecanica', 'proposito', 'adversario_campeao', 'inimigos_campeao', 'aliado_campeao',
+  'grupo', 'inimigos_grupo', 'aliados_grupo']);
 
 /**
  * Whether a condition holds in a context (mirror of Guide.holds). ctx: { enemies: [{ champion, championClass, archetype,
  * subclasses, damage, items, mechanics, profile }], laneOpponent, allies (my team without me), purpose, goldDiff, minute,
- * style, lane }; the enemies' profile
+ * style, lane, groups: { key: { campeoes } } }; the enemies' profile
  * is already read (the site has no server to ask).
  */
 export function holds(c, ctx) {
@@ -117,8 +119,21 @@ export function holds(c, ctx) {
     case 'proposito': return eq(ctx.purpose, c.value);
     case 'estilo': return eq(ctx.style, c.value);
     case 'rota': return eq(ctx.lane, c.value);
+    // Rodada 34, part 2: champions by name and groups of the library
+    case 'adversario_campeao': return !!lo && anyOf([lo.champion], c.value);
+    case 'inimigos_campeao': return count((e) => anyOf([e.champion], c.value));
+    case 'aliado_campeao': return mine((e) => anyOf([e.champion], c.value));
+    case 'grupo': return !!lo && inGroup(ctx, c.value, lo.champion);
+    case 'inimigos_grupo': return count((e) => inGroup(ctx, c.value, e.champion));
+    case 'aliados_grupo': return mine((e) => inGroup(ctx, c.value, e.champion));
     default: return false;
   }
+}
+
+/** Whether a champion is in a group of the context (mirror of Guide.inGroup). */
+function inGroup(ctx, key, champion) {
+  const g = key == null ? null : ctx.groups?.[String(key).trim()];
+  return !!g && champion != null && (g.campeoes ?? []).some((x) => eq(x, champion));
 }
 
 /** The pre-match line a context takes: the first that holds, a line without a condition always (mirror of Guide.preMatch). */

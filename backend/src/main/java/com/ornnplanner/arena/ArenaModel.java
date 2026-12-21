@@ -53,6 +53,8 @@ public final class ArenaModel {
          * no plan asked, the page's plan (the likeliest style with that keystone). Null = the build as it is.
          */
         public Long guideId;
+        /** Rodada 34, part 7: the exit of the guide to use, by id (null = the guide picks by the match: its best exit). */
+        public String guideExit;
         /** Second at which a delayed status turns on (source -> s), instead of its own conditions. */
         public Map<String, Double> activations = new LinkedHashMap<>();
         /**
