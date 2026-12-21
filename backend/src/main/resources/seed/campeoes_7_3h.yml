@@ -6701,11 +6701,12 @@ campeoes:
       recurso: Fúria
       VdM: 350  # 7.3h: nota de patch (345 medida no Treino em 08/12/2026, forma Emergida); a Escavada soma o bônus de Escavar
       nv1: {DdA: 62, PdH: 0, Vida: 630, Armadura: 46, RM: 38, VdA: 0.80, AH: 0, RegVida: 7}
-      nv15: {DdA: 118, PdH: 0, Vida: 2422, Armadura: 109, RM: 66, VdA: 0.99, AH: 0, RegVida: 16}
+      nv15: {DdA: 118, PdH: 0, Vida: 2422, Armadura: 109, RM: 66, VdA: 0.97, AH: 0, RegVida: 16}
       # runas da página padrão descontadas: Lenda: Espontaneidade (+3% de VdA adicional x 0,625: 0,82 -> 0,80 e 0,91 -> 0,89);
       # Conquistador zerado (sem acúmulos)
       # 7.3h: VdA por nível 0,01 -> 0,02 (a nota escreve 0,1 -> 0,2): nv15 0,89 x (1 + 0,02 x 13,265) / (1 + 0,01 x 13,265)
-      # = 0,99, EST até a medida no Treino (docs/patches/7.3h.md)
+      # = 0,99, EST. Medida no Treino em 21/12/2026 (usuário): 0,99 com a página padrão nas duas formas, menos a Lenda
+      # (0,02) = 0,97; VdM 350 Emergida e 390 Escavada (a W no nível 4), como já estava
     passiva:
       nome: Fúria dos Xer'Sai
       tipos: [Passivo, Cura]
@@ -8762,7 +8763,7 @@ campeoes:
     classes: [Atirador]
     funcoes: [Atirador]
     rotas: [Dragão]
-    alcance_ataque: 550
+    alcance_ataque: 575  # 7.3h: nota de patch (5,45 -> 5,75); o painel do jogo não mostra o alcance (usuário, 21/12/2026)
     fonte_classes: "wiki WR:Tristana"
     fonte_7_3h: nota de patch
     status:

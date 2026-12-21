@@ -4687,7 +4687,7 @@ campeoes:
   Tristana:
     qualidade: C
     raio: 65
-    alcance: 550
+    alcance: 575  # 7.3h: nota de patch (5,45 -> 5,75)
     espera_ataque: 0.2
     velocidade_projetil: 2250
     lacunas: [alcance_por_nivel, carga_explosiva_acumulada, recarga_do_salto_no_abate]

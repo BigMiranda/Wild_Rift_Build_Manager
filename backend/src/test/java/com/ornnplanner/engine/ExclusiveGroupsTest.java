@@ -50,6 +50,8 @@ class ExclusiveGroupsTest {
     CombatCatalog combat;
     @Autowired
     RuneCatalog runes;
+    @Autowired
+    com.ornnplanner.arena.fight.FighterBuilder fighters;
 
     private final Map<String, Long> ids = new LinkedHashMap<>();
 
@@ -125,5 +127,38 @@ class ExclusiveGroupsTest {
         assertTrue(t.ignored.isEmpty());
         assertFalse(stepOf(t, HOLLOW).violations.isEmpty());
         assertTrue(stepOf(t, HOLLOW).inventory.containsAll(List.of(AEGIS, HOLLOW)));
+    }
+
+    /**
+     * The user's answer of 21/12/2026: with a Spell Shield item (Anular) the shop sells no other one, not even the
+     * component; two Brasas de Bami can be bought, but only the first burns.
+     */
+    @Test
+    void theSpellShieldItemsShareOneGroupWithTheComponent() {
+        Map<Long, Model.ItemDef> items = planner.referenceData().items;
+        for (String n : List.of("Véu da Banshee", "Limiar da Noite", "Barreira Verdejante")) {
+            assertEquals(List.of("Anular"), items.get(ids.get(n)).exclusiveGroups, n);
+        }
+        List<Model.Violation> v = stepOf(planner.calculate(build("Limiar da Noite", "Barreira Verdejante")), "Barreira Verdejante").violations;
+        assertEquals(1, v.size(), v.toString());
+        assertEquals("Anular", v.get(0).group);
+        // the Banshee built from its own Barreira is fine (the component goes into it)
+        planner.calculate(build("Barreira Verdejante", "Véu da Banshee")).steps.forEach(s -> assertTrue(s.violations.isEmpty(), s.itemName + " " + s.violations));
+    }
+
+    @Test
+    void onlyTheFirstBrasaBurns() {
+        com.ornnplanner.arena.fight.FighterBuilder.Combatant one = new com.ornnplanner.arena.fight.FighterBuilder.Combatant();
+        one.build = build(AEGIS, "Brasa de Bami");
+        one.minute = 30.0;
+        com.ornnplanner.arena.fight.FighterBuilder.Combatant two = new com.ornnplanner.arena.fight.FighterBuilder.Combatant();
+        two.build = build(AEGIS, "Brasa de Bami", "Brasa de Bami");
+        two.minute = 30.0;
+        long b1 = fighters.arenaBuild(one, Set.of()).fighter.effects.stream().filter(e -> "Brasa de Bami".equals(e.item)).count();
+        long b2 = fighters.arenaBuild(two, Set.of()).fighter.effects.stream().filter(e -> "Brasa de Bami".equals(e.item)).count();
+        long aegis = fighters.arenaBuild(two, Set.of()).fighter.effects.stream().filter(e -> AEGIS.equals(e.item)).count();
+        assertEquals(1, b1, "the Brasa burns beside the Égide");
+        assertEquals(1, b2, "a second Brasa does not burn again");
+        assertEquals(1, aegis);
     }
 }

@@ -542,6 +542,7 @@ public class FighterBuilder {
         f.total.putAll(p.total);
         f.base.putAll(p.base);
         f.flatScale.putAll(p.flatScale);
+        Set<String> uniqueSeen = new LinkedHashSet<>();
         for (ItemContribution c : p.contributions) {
             List<Map<String, Object>> fx = !c.rune ? catalog.effects(c.itemName)
                     : !c.champion ? catalog.runeEffects(c.itemName) : List.of();
@@ -551,6 +552,9 @@ public class FighterBuilder {
             com.ornnplanner.engine.Model.ItemDef def = c.rune || r.edits.isEmpty() ? null : planner.referenceData().items.get(c.itemId);
             double stacks = c.rune && !c.champion ? runeStacks(b, c.itemName, r.minute) : 0;
             for (Map<String, Object> e : fx) {
+                if (Boolean.TRUE.equals(e.get("unica")) && !uniqueSeen.add(c.itemName + "|" + fx.indexOf(e))) {
+                    continue;   // a unique effect of a second copy of the same item (two Brasas de Bami burn once)
+                }
                 if (def == null || !r.off(c.itemId, CombatCatalog.passiveOf(def, e))) {
                     if (stacks > 0) {   // souls, comet hits, kills gathered in the match before this fight
                         e = new LinkedHashMap<>(e);

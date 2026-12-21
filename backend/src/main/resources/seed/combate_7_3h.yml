@@ -127,7 +127,7 @@ itens:
   Cinzas do Destino: [{tipo: queimadura, por_s: 1.67, duracao: 3, dano_tipo: magico}]
   Égide de Fogo Solar: [{tipo: aura, a_cada: 1, dano: 20, vida_bonus: 0.015, dano_tipo: magico}]
   Resplendor Vazio: [{passiva: "Imolar", tipo: aura, a_cada: 1, dano: 20, dano_nv15: 30, vida_bonus: 0.01, dano_tipo: magico}]
-  Brasa de Bami: [{tipo: aura, a_cada: 1, dano: 10, dano_nv15: 20, dano_tipo: magico}]
+  Brasa de Bami: [{tipo: aura, a_cada: 1, dano: 10, dano_nv15: 20, dano_tipo: magico, unica: true}]  # só a primeira Brasa queima (usuário, 21/12/2026)
   Desespero Eterno: [{tipo: aura, a_cada: 4, vida_max: 0.03, cura_do_dano: 2.5, dano_tipo: magico}]
 
   # ------------------------------------------------------------- Golpes periódicos

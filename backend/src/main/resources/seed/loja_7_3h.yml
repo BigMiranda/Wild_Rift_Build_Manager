@@ -600,6 +600,9 @@ itens:
     receita:
     - Barreira Verdejante
     - Varinha Explosiva
+    # regra do jogo, conferida pelo usuário em 21/12/2026: com um item de Anular, a loja não vende outro (nem a Barreira)
+    exclusivo:
+    - Anular
   Desespero Eterno:
     custo: 3000
     secao: aprimorado
@@ -1653,6 +1656,8 @@ itens:
     passivas:
     - nome: Brasas
       texto: causa 10–20 de Dano Mágico por segundo a inimigos próximos. (Causa 115% do dano contra tropas e monstros.)
+    # conferido pelo usuário em 21/12/2026: fica fora do grupo Imolar (a loja vende com a Égide ou o Resplendor, e as
+    # duas queimações somam); várias Brasas podem ser compradas, mas só a primeira queima (combate: unica)
     receita:
     - Cristal de Rubi
     - Anel da Revelação
@@ -1840,6 +1845,9 @@ itens:
     receita:
     - Tomo Amplificador
     - Manto Anula-Magia
+    # regra do jogo, conferida pelo usuário em 21/12/2026
+    exclusivo:
+    - Anular
     fabrica:
     - Véu da Banshee
   Lágrima da Deusa:
@@ -2114,6 +2122,9 @@ itens:
     - Punhal Serrilhado
     - Punho de Jaurim
     - Espada Longa
+    # regra do jogo, conferida pelo usuário em 21/12/2026
+    exclusivo:
+    - Anular
   A Coletora:
     custo: 3000
     secao: aprimorado

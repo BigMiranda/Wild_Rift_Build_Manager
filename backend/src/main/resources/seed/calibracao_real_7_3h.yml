@@ -41,6 +41,9 @@ acompanha:
   novo:
     aplicar: true    # Parte 6: depois do teste (docs/rodada-25.md)
 medidas:
+  # conferido no jogo pelo usuário em 21/12/2026 (Lulu e Soraka, partida personalizada): "Escudos em aliados" só conta o
+  # escudo que absorveu dano de inimigos, e a cura num aliado de Vida cheia não conta. É o que a Arena já mede
+  # (escudo_aliados = absorvido; cura sem o excesso, que vai para cura_desperdicada).
   cura: dada
 variantes:
   usar: B          # Parte 5: escolhida pelo ajuste (o maior Spearman médio das três medidas; docs/rodada-25.md)
