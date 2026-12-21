@@ -1,0 +1,60 @@
+/*
+ * Rodada 37: o tema da forja, um arquivo só para a caixa (frontend/src/caixa/) e o app local (styles.css lê estas
+ * variáveis). Carvão, ferro e cinzas; a brasa marca ações, seleção e o caminho aceso da guia; o metal fundido, as estrelas
+ * e o que é bom. Nada de arte da Riot: o tema é a forja, não um campeão.
+ *
+ * frontend/test/caixa.test.mjs lê os pares de cor deste arquivo (os comentários "par:") e confere o contraste
+ * AA (4,5 para texto, 3 para texto grande e contornos).
+ */
+:root {
+  color-scheme: dark;
+
+  /* a base */
+  --forja-carvao: #1A1412;        /* fundo */
+  --forja-carvao-fundo: #130F0D;  /* o que fica atrás de tudo (campos, trilhos) */
+  --forja-ferro: #2E2420;         /* superfícies */
+  --forja-ferro-2: #382C27;       /* superfície acima de outra */
+  --forja-ferro-3: #45362F;       /* realce de superfície (hover) */
+  --forja-borda: #4A3A32;
+  --forja-borda-forte: #6B5547;
+
+  /* o texto */
+  --forja-cinzas: #EDE4DA;        /* par: --forja-cinzas sobre --forja-carvao texto */
+  --forja-cinzas-2: #B8A99A;      /* par: --forja-cinzas-2 sobre --forja-ferro texto */
+  --forja-apagado: #A08F80;       /* par: --forja-apagado sobre --forja-carvao texto */
+
+  /* a brasa e o metal */
+  --forja-brasa: #E8742A;         /* par: --forja-brasa sobre --forja-carvao texto */
+  --forja-brasa-viva: #F59A52;    /* par: --forja-brasa-viva sobre --forja-ferro texto */
+  --forja-brasa-tinta: #1A1412;   /* par: --forja-brasa-tinta sobre --forja-brasa texto */
+  --forja-brasa-suave: rgba(232, 116, 42, 0.16);
+  --forja-brilho: 0 0 0 1px rgba(232, 116, 42, 0.55), 0 0 14px rgba(232, 116, 42, 0.28);
+  --forja-metal: #F2B23E;         /* par: --forja-metal sobre --forja-ferro texto */
+  --forja-metal-claro: #F7CB73;   /* par: --forja-metal-claro sobre --forja-ferro texto */
+  --forja-alerta: #F0705F;        /* par: --forja-alerta sobre --forja-carvao texto */
+  --forja-alerta-fundo: #3A1B16;
+  --forja-bom: #8FCB7E;           /* par: --forja-bom sobre --forja-ferro texto */
+  --forja-aviso-fundo: #3A2A12;
+  --forja-aviso-borda: #9A6A1E;
+
+  /* os tipos de dano: distintos entre si e legíveis no carvão */
+  --dano-fisico: #F08A4B;         /* par: --dano-fisico sobre --forja-ferro texto */
+  --dano-magico: #9C8CFF;         /* par: --dano-magico sobre --forja-ferro texto */
+  --dano-verdadeiro: #E9E2D6;     /* par: --dano-verdadeiro sobre --forja-ferro texto */
+
+  /* as medidas */
+  --forja-raio: 6px;
+  --forja-raio-grande: 10px;
+  --forja-fonte: 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --forja-fonte-titulo: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  --forja-fonte-mono: 'Cascadia Mono', 'SF Mono', Consolas, monospace;
+  --forja-transicao: 140ms ease-out;
+  /* metal batido: só no cabeçalho, quase invisível */
+  --forja-batido: radial-gradient(circle at 20% 30%, rgba(255, 220, 190, 0.035) 0 1px, transparent 2px) 0 0 / 7px 7px,
+    radial-gradient(circle at 70% 60%, rgba(0, 0, 0, 0.18) 0 1px, transparent 2px) 0 0 / 9px 9px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --forja-transicao: 0ms; }
+  *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; scroll-behavior: auto !important; }
+}
