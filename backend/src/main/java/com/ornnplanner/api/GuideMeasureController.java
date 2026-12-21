@@ -29,8 +29,11 @@ public class GuideMeasureController {
     private final GuideMeasureService measure;
     private final RealCaseService cases;
     private final BuildRepository builds;
+    private final com.ornnplanner.arena.purpose.ExitMeasureService exits;
 
-    public GuideMeasureController(GuideMeasureService measure, RealCaseService cases, BuildRepository builds) {
+    public GuideMeasureController(GuideMeasureService measure, RealCaseService cases, BuildRepository builds,
+                                  com.ornnplanner.arena.purpose.ExitMeasureService exits) {
+        this.exits = exits;
         this.measure = measure;
         this.cases = cases;
         this.builds = builds;
@@ -89,6 +92,15 @@ public class GuideMeasureController {
         GuideService.View g = guide(r);
         BuildRepository.Build b = base(r, g);
         return measure.start(j -> measure.matrix(g, b, null, null, cases.budget(r.orcamento), r.semente, true, j));
+    }
+
+    /** Rodada 34, part 4: every exit of a guide measured into its qualities, note and name (saved with the guide). */
+    @PostMapping("/saidas/medir")
+    public GuideMeasureService.Job measureExits(@RequestBody Request r) {
+        GuideService.View g = guide(r);
+        BuildRepository.Build b = base(r, g);
+        String asked = r.orcamento == null || "rapido".equals(r.orcamento) ? null : r.orcamento;
+        return measure.start(j -> exits.measureGuide(g, b, exits.budget(asked), r.semente, j));
     }
 
     @PostMapping("/comparar")

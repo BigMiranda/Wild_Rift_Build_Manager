@@ -23,3 +23,36 @@ aviso_calibracao: "pelo simulador (ainda não confere com o real)"
 # pelo menos `minimo` campeões. O motivo é o que foi medido (o rótulo, as lutas e a melhor resposta de respostas_*.yml).
 grupos_ia:
   minimo: 3
+
+# Parte 4: as qualidades medidas de cada saída, nas lutas dos casos reais (Rodada 22: rota, dupla, equipe e fuga contra
+# os adversários de rota pela presença). Tudo EST (20/12/2026), a rever depois da prova do Ornn.
+qualidades:
+  orcamento: rapido
+  # versatilidade = 100 − peso_dispersao × (desvio entre os adversários) − peso_pior_decimo × (média − pior décimo)
+  peso_dispersao: 1.0
+  peso_pior_decimo: 1.0
+  # segurança = peso_sobrevive × (% de lutas em que sobrevive) + peso_pior_caso × (pior décimo)
+  peso_sobrevive: 0.6
+  peso_pior_caso: 0.4
+  # carregar = pontos_carregar × (dano/s nas lutas de equipe ÷ (base + por_minuto × minuto)), a escala dps dos casos
+  pontos_carregar: 50
+  dps: {base: 120, por_minuto: 18}
+  tipo_equipe: equipe
+  # Duas saídas mais perto que isto (distância nas quatro qualidades) são a mesma saída (Parte 5).
+  distancia_minima: 12
+  # A nota da IA de uma saída: a nota média dos casos (0 a 100) em linha reta entre estes dois pontos.
+  estrelas:
+    pontos_zero: 20
+    pontos_cinco: 80
+  # O nome sai das qualidades: os rótulos das duas mais longe do meio ("versátil e segura"). O usuário pode renomear.
+  equilibrada: equilibrada
+  nomes:
+    versatilidade:
+      alto: {limite: 60, rotulo: versátil}
+      baixo: {limite: 35, rotulo: unidimensional}
+    seguranca:
+      alto: {limite: 60, rotulo: segura}
+      baixo: {limite: 35, rotulo: arriscada}
+    carregar:
+      alto: {limite: 60, rotulo: carregadora}
+      baixo: {limite: 25, rotulo: de apoio}

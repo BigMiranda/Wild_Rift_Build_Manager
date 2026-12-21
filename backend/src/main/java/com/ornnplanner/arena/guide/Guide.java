@@ -63,6 +63,9 @@ public final class Guide {
         public java.util.Map<String, Object> confianca;
         /** usuario | ia */
         public String origem;
+        /** Rodada 34, part 4: the user renamed it (the measured name no longer replaces it). */
+        @com.fasterxml.jackson.annotation.JsonProperty("nome_manual")
+        public boolean nomeManual;
         /** True for an exit read from an old guide's path (not stored: the guide has none of its own). */
         public boolean derivada;
         /** The choices of the path it was read from (a derived exit), in words. */

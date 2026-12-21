@@ -736,6 +736,11 @@ public class GuideService implements com.ornnplanner.arena.ArenaService.GuideRea
         return out;
     }
 
+    /** Rodada 34: the exit a match plays (asked by id, else the reading's best); null when the guide has no exits. */
+    public Guide.Exit exitOf(long guideId, Reading r, String exitId) {
+        return pickExit(get(guideId), r, exitId);
+    }
+
     /** The exit asked by id (any of the guide's), else the first of the reading (the best in context); null = none. */
     private Guide.Exit pickExit(View g, Reading r, String exitId) {
         if (exitId != null) {

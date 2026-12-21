@@ -1,9 +1,12 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { api } from '../../api.js';
+import { useTask } from '../../tasks.js';
 import { t } from '../../i18n.js';
 import { n1 } from '../../format.js';
 import ItemIcon from '../ItemIcon.jsx';
 import HowToPlayCard from '../HowToPlayCard.jsx';
 import Icon from './GuideIcons.jsx';
+import { PUBLIC } from '../../publicMode.js';
 
 /** Stars 0.0 to 5.0 as text ("4,3 ★"), or a dash. */
 export const starsText = (v) => (v == null ? '—' : `${n1(v)} ★`);
@@ -40,6 +43,45 @@ function Qualities({ q }) {
   );
 }
 
+/**
+ * Rodada 34, part 4: "Medir as saídas": each exit fought on the real cases (local only); the measured qualities, the AI's
+ * note and the name (unless renamed) come back into the document being edited.
+ */
+function MeasureExits({ doc, change }) {
+  const [job, setJob] = useState(null);
+  const timer = useRef(null);
+  const running = job?.state === 'rodando';
+  useTask('medir-saidas', running, { label: t('g34.measuring'), done: job?.done, total: job?.total, path: '/build/guias' });
+  useEffect(() => () => clearInterval(timer.current), []);
+  const apply = (rows) => change((d) => ({
+    saidas: (d.saidas ?? []).map((e) => {
+      const r = rows.find((x) => x.id === e.id);
+      return r ? { ...e, qualidades: r.qualidades, nota_ia: r.nota_ia, confianca: r.confianca, nome: e.nome_manual ? e.nome : r.nome } : e;
+    }),
+  }));
+  const run = async () => {
+    const j = await api.post('/api/guias/saidas/medir', { guide: doc });
+    setJob(j);
+    clearInterval(timer.current);
+    timer.current = setInterval(async () => {
+      const now = await api.get(`/api/guias/medida/${j.id}`);
+      setJob(now);
+      if (now.state !== 'rodando') {
+        clearInterval(timer.current);
+        if (now.state === 'pronto' && now.result?.guardou) apply(now.result.saidas ?? []);
+      }
+    }, 2000);
+  };
+  return (
+    <span className="gx-measure">
+      <button type="button" className="gm-link" disabled={running} onClick={run}>{t('g34.measure')}</button>
+      {running && <small className="muted">{job.stage} {job.done}/{job.total}</small>}
+      {job?.state === 'erro' && <small className="error">{job.error}</small>}
+      {job?.state === 'pronto' && job.result?.aviso && <small className="muted">{job.result.aviso}</small>}
+    </span>
+  );
+}
+
 /** A rule of an exit in words: "trocar e recuar até o minuto 6". */
 export function ruleText(r, planName = (k) => k) {
   const from = r.de_minuto != null ? t('g34.rule.from', { m: n1(r.de_minuto) }) : '';
@@ -71,6 +113,7 @@ export default function ExitCards({ doc, onPath, editable, unit, drawer, change,
             : <span>{t('g34.mine')}: {starsText(doc.nota_usuario)}</span>}
           <span className={`gx-origin ${doc.origem === 'ia' ? 'ia' : ''}`}>{doc.origem === 'ia' ? t('g34.fromAi') : t('g34.fromUser')}</span>
         </span>
+        {editable && !PUBLIC && (doc.saidas ?? []).length > 0 && <MeasureExits doc={doc} change={change} />}
         {editable && canNewFromPath && <button type="button" className="gm-link" onClick={onNewFromPath}><Icon name="flag" /> {t('g34.newFromPath')}</button>}
       </header>
       {doc.aviso_ia && <p className="gx-warn">{t('g34.aiWarn', { w: doc.aviso_ia })}</p>}
@@ -83,7 +126,7 @@ export default function ExitCards({ doc, onPath, editable, unit, drawer, change,
             <li key={e.id} className={`gx-card${lit ? ' lit' : ''}`}>
               <div className="gx-title">
                 {editable && !e.derivada
-                  ? <input className="gx-name" value={e.nome ?? ''} placeholder={t('g34.unnamed')} aria-label={t('g34.name')} onChange={(ev) => set(e.id, { nome: ev.target.value })} />
+                  ? <input className="gx-name" value={e.nome ?? ''} placeholder={t('g34.unnamed')} aria-label={t('g34.name')} onChange={(ev) => set(e.id, { nome: ev.target.value, nome_manual: true })} />
                   : <b>{e.nome || t('g34.unnamed')}</b>}
                 {lit && <span className="gx-now">{t('g34.now')}</span>}
               </div>

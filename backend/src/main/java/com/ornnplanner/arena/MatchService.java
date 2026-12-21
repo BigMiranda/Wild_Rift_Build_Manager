@@ -73,6 +73,25 @@ public class MatchService {
             m.lane = LANE_OF.getOrDefault(roles.get(i), roles.get(i));
             m.style = s.style;
             com.ornnplanner.arena.guide.GuideService.Reading r = guides.resolve(guides.get(s.guideId), m);
+            // Rodada 34: an exit gives its build and its rules' plan (the lane style it maps to, at the lane's start)
+            com.ornnplanner.arena.guide.Guide.Exit exit = guides.exitOf(s.guideId, r, s.guideExit);
+            if (exit != null && !exit.itens.isEmpty()) {
+                r.order = new ArrayList<>(exit.itens);
+                if (exit.runePage != null) {
+                    r.runePage = exit.runePage;
+                }
+                if (exit.feiticos != null && !exit.feiticos.isEmpty()) {
+                    r.spells = new ArrayList<>(exit.feiticos);
+                }
+            }
+            if (exit != null && s.style == null) {
+                com.ornnplanner.arena.style.StyleService st = styles.getIfAvailable();
+                String byRule = com.ornnplanner.arena.guide.Guide.planAt(exit.regras, 0);
+                String lane = st == null ? null : st.laneStyleOf(byRule != null ? byRule : exit.plano);
+                if (lane != null) {
+                    s.style = lane;
+                }
+            }
             if (!r.order.isEmpty() || r.runePage != null || r.spells != null) {
                 BuildRepository.Build b = r.order.isEmpty() ? chosen.get(i) : guides.withOrderPublic(chosen.get(i), r.order);
                 if (r.runePage != null) {
