@@ -36,7 +36,7 @@ import java.util.Set;
 @Profile("!" + PublicMode.PROFILE)
 public class UserPathService {
 
-    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final ObjectMapper JSON = com.ornnplanner.seed.NucleoJson.mapper();
     static final String AUTHOR = "usuario";
 
     private final JdbcTemplate jdbc;

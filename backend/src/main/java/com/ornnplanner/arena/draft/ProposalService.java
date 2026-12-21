@@ -62,7 +62,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 @Profile("!" + PublicMode.PROFILE)
 public class ProposalService {
 
-    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final ObjectMapper JSON = com.ornnplanner.seed.NucleoJson.mapper();
     /** How many candidates of each kind, at most (before the request's cap). */
     static final Map<String, Integer> PER_KIND = new LinkedHashMap<>();
 

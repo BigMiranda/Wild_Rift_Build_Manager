@@ -37,7 +37,7 @@ class KitProofOfLifeTest {
     @BeforeAll
     @SuppressWarnings("unchecked")
     static void load() throws Exception {
-        CombatCatalog catalog = new CombatCatalog(new ClassPathResource("seed/combate_7_3h.yml"));
+        CombatCatalog catalog = new CombatCatalog(com.ornnplanner.seed.SeedYaml.load(new ClassPathResource("seed/combate_7_3h.yml")));
         Map<String, Object> map;
         try (InputStream in = new ClassPathResource("seed/kits_7_3h.yml").getInputStream()) {
             Map<String, Object> root = new Yaml().load(in);

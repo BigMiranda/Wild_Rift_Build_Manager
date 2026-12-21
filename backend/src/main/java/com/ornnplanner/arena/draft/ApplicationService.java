@@ -39,7 +39,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 @Profile("!" + PublicMode.PROFILE)
 public class ApplicationService {
 
-    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final ObjectMapper JSON = com.ornnplanner.seed.NucleoJson.mapper();
     static final String VARIANT = "variante";
 
     public static class Request {

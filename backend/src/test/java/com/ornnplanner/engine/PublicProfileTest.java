@@ -53,7 +53,7 @@ class PublicProfileTest {
     @Autowired
     JdbcTemplate jdbc;
 
-    private final ObjectMapper json = new ObjectMapper();
+    private final ObjectMapper json = com.ornnplanner.seed.NucleoJson.mapper();
 
     @Test
     void everyEndpointOutsideThePublicListAnswers404() {

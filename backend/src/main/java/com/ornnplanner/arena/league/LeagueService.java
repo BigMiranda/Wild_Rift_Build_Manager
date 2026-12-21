@@ -20,6 +20,7 @@ import com.ornnplanner.arena.progressao.ProgressionService;
 import com.ornnplanner.arena.rift.RiftTemplates;
 import com.ornnplanner.repo.BuildRepository;
 import com.ornnplanner.seed.ChampionCatalog;
+import com.ornnplanner.arena.ArenaSetup;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -58,7 +59,7 @@ import java.util.function.IntConsumer;
 public class LeagueService {
 
     private static final Logger log = LoggerFactory.getLogger(LeagueService.class);
-    private static final ObjectMapper JSON = new ObjectMapper().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+    private static final ObjectMapper JSON = com.ornnplanner.seed.NucleoJson.mapper().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
     public static final String TACTICAL = "tactical";
 
     private final ArenaService arena;
@@ -386,10 +387,10 @@ public class LeagueService {
     }
 
     /** A slot of a champion holding the bout's items, at its minute, with a brain. */
-    public ArenaModel.Slot slot(String champion, int team, Bout b, List<String> enemies, long sample, String brain) {
+    public ArenaSetup.Slot slot(String champion, int team, Bout b, List<String> enemies, long sample, String brain) {
         BuildRepository.Build base = JSON.convertValue(base(champion), BuildRepository.Build.class);
         base.id = null;
-        ArenaModel.Slot s = new ArenaModel.Slot();
+        ArenaSetup.Slot s = new ArenaSetup.Slot();
         s.team = team;
         s.build = base;
         s.minute = b.minute;
@@ -431,8 +432,8 @@ public class LeagueService {
     }
 
     /** The scenario of a bout: the player at index 0 (team 0), the others with {@code others} as their brain. */
-    public ArenaModel.Scenario scenario(Bout b, String others) {
-        ArenaModel.Scenario sc = new ArenaModel.Scenario();
+    public ArenaSetup.Scenario scenario(Bout b, String others) {
+        ArenaSetup.Scenario sc = new ArenaSetup.Scenario();
         sc.name = "Liga: " + b;
         sc.duration = b.duration;
         Random rnd = new Random(b.sample);
@@ -443,8 +444,8 @@ public class LeagueService {
         if (LeagueModel.team(b.type)) {
             return teamScenario(sc, b, others, jitter);
         }
-        ArenaModel.Slot me = slot(b.player, 0, b, List.of(b.opponent), b.sample * 31 + 1, TACTICAL);
-        ArenaModel.Slot opp = slot(b.opponent, 1, b, List.of(b.player), b.sample * 31 + 2, others);
+        ArenaSetup.Slot me = slot(b.player, 0, b, List.of(b.opponent), b.sample * 31 + 1, TACTICAL);
+        ArenaSetup.Slot opp = slot(b.opponent, 1, b, List.of(b.player), b.sample * 31 + 2, others);
         sc.fighters.add(me);
         sc.fighters.add(opp);
         switch (b.type) {
@@ -473,13 +474,13 @@ public class LeagueService {
                 opp.x = c + d / 2;
                 opp.y = -120 - jitter / 3;
                 if (b.myAlly != null) {
-                    ArenaModel.Slot a = slot(b.myAlly, 0, b, List.of(b.opponent), b.sample * 31 + 3, others);
+                    ArenaSetup.Slot a = slot(b.myAlly, 0, b, List.of(b.opponent), b.sample * 31 + 3, others);
                     a.x = c - d / 2 - 60;
                     a.y = 120.0;
                     sc.fighters.add(a);
                 }
                 if (b.theirAlly != null) {
-                    ArenaModel.Slot a = slot(b.theirAlly, 1, b, List.of(b.player), b.sample * 31 + 4, others);
+                    ArenaSetup.Slot a = slot(b.theirAlly, 1, b, List.of(b.player), b.sample * 31 + 4, others);
                     a.x = c + d / 2 + 60;
                     a.y = 120.0;
                     sc.fighters.add(a);
@@ -530,7 +531,7 @@ public class LeagueService {
      * whole enemy team.
      */
     @SuppressWarnings("unchecked")
-    private ArenaModel.Scenario teamScenario(ArenaModel.Scenario sc, Bout b, String others, double jitter) {
+    private ArenaSetup.Scenario teamScenario(ArenaSetup.Scenario sc, Bout b, String others, double jitter) {
         Object raw = teamSeed().get(b.type);
         Map<String, Object> cfg = raw instanceof Map ? (Map<String, Object>) raw : Map.of();
         double c = num(cfg.get("centro"), 5000).doubleValue();
@@ -542,19 +543,19 @@ public class LeagueService {
         List<String> red = new ArrayList<>();
         red.add(b.opponent);
         red.addAll(b.theirAllies == null ? List.of() : b.theirAllies);
-        ArenaModel.Slot me = slot(b.player, 0, b, red, b.sample * 31 + 1, TACTICAL);
-        ArenaModel.Slot opp = slot(b.opponent, 1, b, blue, b.sample * 31 + 2, others);
+        ArenaSetup.Slot me = slot(b.player, 0, b, red, b.sample * 31 + 1, TACTICAL);
+        ArenaSetup.Slot opp = slot(b.opponent, 1, b, blue, b.sample * 31 + 2, others);
         sc.fighters.add(me);
         sc.fighters.add(opp);
-        List<ArenaModel.Slot> mine = new ArrayList<>(List.of(me));
-        List<ArenaModel.Slot> theirs = new ArrayList<>(List.of(opp));
+        List<ArenaSetup.Slot> mine = new ArrayList<>(List.of(me));
+        List<ArenaSetup.Slot> theirs = new ArrayList<>(List.of(opp));
         for (int i = 1; i < blue.size(); i++) {
-            ArenaModel.Slot a = slot(blue.get(i), 0, b, red, b.sample * 31 + 10 + i, others);
+            ArenaSetup.Slot a = slot(blue.get(i), 0, b, red, b.sample * 31 + 10 + i, others);
             mine.add(a);
             sc.fighters.add(a);
         }
         for (int i = 1; i < red.size(); i++) {
-            ArenaModel.Slot a = slot(red.get(i), 1, b, blue, b.sample * 31 + 20 + i, others);
+            ArenaSetup.Slot a = slot(red.get(i), 1, b, blue, b.sample * 31 + 20 + i, others);
             theirs.add(a);
             sc.fighters.add(a);
         }
@@ -567,10 +568,10 @@ public class LeagueService {
     }
 
     /** A side in a column at {@code x}, centred, {@code dy} apart, shifted by a bit of the bout's jitter. */
-    private static void place(List<ArenaModel.Slot> side, double x, double dy, double jitter) {
+    private static void place(List<ArenaSetup.Slot> side, double x, double dy, double jitter) {
         int n = side.size();
         for (int i = 0; i < n; i++) {
-            ArenaModel.Slot s = side.get(i);
+            ArenaSetup.Slot s = side.get(i);
             s.x = x + jitter / 5;
             s.y = (i - (n - 1) / 2.0) * dy + jitter / 3;
         }
@@ -584,7 +585,7 @@ public class LeagueService {
 
     /** A bout prepared as an episode: the player at index 0 with the tactical rules, the others with {@code others}. */
     public Gym.Episode episode(Bout b, String others) {
-        ArenaModel.Scenario sc = scenario(b, others);
+        ArenaSetup.Scenario sc = scenario(b, others);
         List<Arena.Input> inputs = arena.prepareSlots(sc);
         inputs.get(0).style = b.style;
         Gym.Episode e = new Gym.Episode(inputs, List.of(), b.duration, 0, new Policy[inputs.size()], others);
@@ -724,7 +725,7 @@ public class LeagueService {
      * against the tactical rules' in the same fights. Null when the scenario is gone.
      */
     public Map<String, Object> trainingScenario(PolicyRepository.Record r, int fights, int threads) {
-        ArenaModel.Scenario sc = null;
+        ArenaSetup.Scenario sc = null;
         for (int pass = 0; pass < 2 && sc == null; pass++) {
             for (Map<String, Object> m : arena.list()) {
                 String name = String.valueOf(m.get("name"));
@@ -762,25 +763,25 @@ public class LeagueService {
                 return null;
             }
         }
-        final ArenaModel.Scenario scenario = sc;
+        final ArenaSetup.Scenario scenario = sc;
         final int me = slot;
         List<Callable<double[]>> calls = new ArrayList<>();
         for (int i = 0; i < fights; i++) {
             int k = i;
             calls.add(() -> {
-                ArenaModel.Scenario c = JSON.convertValue(scenario, ArenaModel.Scenario.class);
+                ArenaSetup.Scenario c = JSON.convertValue(scenario, ArenaSetup.Scenario.class);
                 Random rnd = new Random(LeagueModel.mix(bank.baseSeed, "cenario", r.id, k));
                 double shift = rnd.nextInt(3001) - 1500;
                 double gap = rnd.nextInt(501) - 200;
-                for (ArenaModel.Slot s : c.fighters) {
+                for (ArenaSetup.Slot s : c.fighters) {
                     s.brain = s.brain == null || AutoBrain.AUTO.equals(s.brain) ? TACTICAL : s.brain;
                 }
                 if (ofClass) {
                     Bout b = new Bout();
                     b.player = who.get(k % who.size());
-                    ArenaModel.Slot s = c.fighters.get(me);
+                    ArenaSetup.Slot s = c.fighters.get(me);
                     b.minute = s.minute == null ? 15 : s.minute;
-                    ArenaModel.Slot mine = slot(b.player, s.team, b, List.of(), LeagueModel.mix(7, b.player, k), TACTICAL);
+                    ArenaSetup.Slot mine = slot(b.player, s.team, b, List.of(), LeagueModel.mix(7, b.player, k), TACTICAL);
                     mine.x = s.x;
                     mine.y = s.y;
                     c.fighters.set(me, mine);

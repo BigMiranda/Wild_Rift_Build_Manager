@@ -35,7 +35,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 public class LabService {
 
     private static final Logger log = LoggerFactory.getLogger(LabService.class);
-    private static final ObjectMapper JSON = new ObjectMapper()
+    private static final ObjectMapper JSON = com.ornnplanner.seed.NucleoJson.mapper()
             .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
     /** A build at a minute, a ragdoll and how to measure. */

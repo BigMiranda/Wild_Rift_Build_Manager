@@ -29,7 +29,7 @@ import java.util.Objects;
 @Profile("!" + PublicMode.PROFILE)
 public class WinFactorsService {
 
-    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final ObjectMapper JSON = com.ornnplanner.seed.NucleoJson.mapper();
 
     private final JdbcTemplate jdbc;
     private final Path root;

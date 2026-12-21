@@ -51,7 +51,7 @@ import java.util.TreeMap;
 class TrackBiasReportTest {
 
     static final Path COPY = Paths.get("target/track/copy.db");
-    static final ObjectMapper JSON = new ObjectMapper();
+    static final ObjectMapper JSON = com.ornnplanner.seed.NucleoJson.mapper();
     static final List<String> CARRIES = List.of("Atirador", "Mago", "Assassino");
     /** The archetypes that carry defense: tank, bruiser, hybrid. */
     static final List<String> DEFENSIVE_KINDS = List.of("tanque", "lutador", "hibrido");

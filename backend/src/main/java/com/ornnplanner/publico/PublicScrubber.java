@@ -41,7 +41,7 @@ final class PublicScrubber {
 
     static final String PRIVATE = "build (privada)";
     static final String PRIVATE_BASE = "build base (privada)";
-    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final ObjectMapper JSON = com.ornnplanner.seed.NucleoJson.mapper();
     /** The catalog's tables (shop, champions, levels): no build is named there. */
     private static final Set<String> CATALOG = Set.of("item", "item_passive", "item_stat", "item_component", "unit",
             "unit_stat", "stat_def", "living_forge_tier", "xp_level", "sqlite_stat1", "sqlite_sequence");

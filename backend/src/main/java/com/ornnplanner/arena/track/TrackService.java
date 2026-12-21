@@ -39,7 +39,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public class TrackService {
 
     public static final String CORRECTIONS = "trilho_correcoes";
-    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final ObjectMapper JSON = com.ornnplanner.seed.NucleoJson.mapper();
 
     private final JdbcTemplate jdbc;
     private final PlannerService planner;

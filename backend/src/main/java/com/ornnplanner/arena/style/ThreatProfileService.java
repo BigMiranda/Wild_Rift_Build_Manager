@@ -10,6 +10,7 @@ import com.ornnplanner.arena.league.LeagueService;
 import com.ornnplanner.arena.purpose.RealCaseModel;
 import com.ornnplanner.publico.PublicMode;
 import com.ornnplanner.repo.BuildRepository;
+import com.ornnplanner.arena.ArenaSetup;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.context.annotation.Profile;
@@ -49,7 +50,7 @@ public class ThreatProfileService {
 
     /** Goes up when a change in how a fight is built or measured makes the kept fights stale. */
     public static final int RULES = 4;
-    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final ObjectMapper JSON = com.ornnplanner.seed.NucleoJson.mapper();
 
     private final Map<String, Object> seed;
     private final StyleService styles;
@@ -293,7 +294,7 @@ public class ThreatProfileService {
      * and posture are set and before the fight: the part 4 responses.
      */
     @SuppressWarnings("unchecked")
-    public Map<String, Double> duel(Spec sp, java.util.function.Consumer<ArenaModel.Slot> change) {
+    public Map<String, Double> duel(Spec sp, java.util.function.Consumer<ArenaSetup.Slot> change) {
         String brain = String.valueOf(seed.getOrDefault("cerebro", "auto"));
         Map<String, Object> durations = ThreatProfileModel.map(seed.get("duracao"));
         LeagueModel.Bout b = new LeagueModel.Bout();
@@ -325,8 +326,8 @@ public class ThreatProfileService {
                 b.type = "aberto";
                 b.duration = ThreatProfileModel.num(durations.get("equipe"), 25);
         }
-        ArenaModel.Scenario sc = league.scenario(b, brain);
-        ArenaModel.Slot me = sc.fighters.get(0);
+        ArenaSetup.Scenario sc = league.scenario(b, brain);
+        ArenaSetup.Slot me = sc.fighters.get(0);
         BuildRepository.Build build = JSON.convertValue(me.build, BuildRepository.Build.class);
         if (build.runePage == null) {
             build.runePage = new BuildRepository.RunePage();
@@ -346,11 +347,11 @@ public class ThreatProfileService {
             change.accept(me);
         }
         if ("rota".equals(sp.type) && !pair.isEmpty() && rift != null) {
-            ArenaModel.Slot opp = sc.fighters.get(1);
-            ArenaModel.Slot a = league.slot(String.valueOf(pair.get("meu")), 0, b, List.of(sp.opponent), b.sample * 31 + 3, brain);
+            ArenaSetup.Slot opp = sc.fighters.get(1);
+            ArenaSetup.Slot a = league.slot(String.valueOf(pair.get("meu")), 0, b, List.of(sp.opponent), b.sample * 31 + 3, brain);
             a.x = me.x - 80;
             a.y = me.y - 80;
-            ArenaModel.Slot e = league.slot(String.valueOf(pair.get("deles")), 1, b, List.of(sp.champion), b.sample * 31 + 4, brain);
+            ArenaSetup.Slot e = league.slot(String.valueOf(pair.get("deles")), 1, b, List.of(sp.champion), b.sample * 31 + 4, brain);
             e.x = opp.x + 80;
             e.y = opp.y + 80;
             sc.fighters.add(a);
@@ -361,13 +362,13 @@ public class ThreatProfileService {
             double dist = ThreatProfileModel.num(team.get("distancia"), 700);
             double cx = me.x == null ? 4650 : me.x;
             for (int i = 0; i < side - 1 && i < allies.size(); i++) {
-                ArenaModel.Slot a = league.slot(allies.get(i), 0, b, enemies, b.sample * 13 + i, brain);
+                ArenaSetup.Slot a = league.slot(allies.get(i), 0, b, enemies, b.sample * 13 + i, brain);
                 a.x = cx - 80 - 60.0 * i;
                 a.y = (i % 2 == 0 ? 1 : -1) * (150.0 + 60 * i);
                 sc.fighters.add(a);
             }
             for (int i = 0; i < side - 1 && i < enemies.size(); i++) {
-                ArenaModel.Slot e = league.slot(enemies.get(i), 1, b, allies, b.sample * 17 + i, brain);
+                ArenaSetup.Slot e = league.slot(enemies.get(i), 1, b, allies, b.sample * 17 + i, brain);
                 e.x = cx + dist + 80 + 60.0 * i;
                 e.y = (i % 2 == 0 ? 1 : -1) * (150.0 + 60 * i);
                 sc.fighters.add(e);

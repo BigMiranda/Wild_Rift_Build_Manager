@@ -6,6 +6,7 @@ import com.ornnplanner.arena.league.LeagueModel;
 import com.ornnplanner.arena.league.LeagueService;
 import com.ornnplanner.arena.league.LeagueTrainer;
 import com.ornnplanner.arena.league.TeamReward;
+import com.ornnplanner.arena.ArenaSetup;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -78,12 +79,12 @@ class TeamLeagueTest {
     @Test
     void aTeamBoutIsAWholeFight() {
         LeagueModel.Bout b = league.teamBank(List.of("Ornn")).stream().filter(x -> "time5".equals(x.type)).findFirst().orElseThrow();
-        ArenaModel.Scenario sc = league.scenario(b, LeagueService.TACTICAL);
+        ArenaSetup.Scenario sc = league.scenario(b, LeagueService.TACTICAL);
         assertEquals(10, sc.fighters.size());
         assertEquals(0, sc.fighters.get(0).team);
         assertEquals(1, sc.fighters.get(1).team);
         assertEquals(5, sc.fighters.stream().filter(s -> s.team == 0).count());
-        for (ArenaModel.Slot s : sc.fighters) {
+        for (ArenaSetup.Slot s : sc.fighters) {
             assertTrue(s.team == 0 ? s.x < 5000 : s.x > 5000, "each side on its half");
         }
         Gym.Episode e = league.episode(b, LeagueService.TACTICAL);

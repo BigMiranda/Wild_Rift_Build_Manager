@@ -27,7 +27,7 @@ import java.util.TreeMap;
 public class KitReviewMarks {
 
     private final Path file;
-    private final ObjectMapper json = new ObjectMapper().enable(SerializationFeature.INDENT_OUTPUT);
+    private final ObjectMapper json = com.ornnplanner.seed.NucleoJson.mapper().enable(SerializationFeature.INDENT_OUTPUT);
 
     public KitReviewMarks(@Value("${planner.kit-review-path:data/revisao-fichas.json}") String path) {
         this.file = Paths.get(path);

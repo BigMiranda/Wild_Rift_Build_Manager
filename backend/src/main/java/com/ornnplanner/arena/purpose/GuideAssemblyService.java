@@ -37,7 +37,7 @@ import java.util.concurrent.atomic.AtomicLong;
 @Service
 public class GuideAssemblyService {
 
-    private static final ObjectMapper JSON = new ObjectMapper().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+    private static final ObjectMapper JSON = com.ornnplanner.seed.NucleoJson.mapper().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
     public static class Request {
         public Long buildId;
@@ -247,7 +247,7 @@ public class GuideAssemblyService {
                 if (x == null || !("bota".equals(x.kind) || "item".equals(x.kind)) || n >= 3) {
                     continue;
                 }
-                com.ornnplanner.arena.ArenaModel.Slot slot = new com.ornnplanner.arena.ArenaModel.Slot();
+                com.ornnplanner.arena.ArenaSetup.Slot slot = new com.ornnplanner.arena.ArenaSetup.Slot();
                 slot.build = JSON.convertValue(base, BuildRepository.Build.class);
                 slot.holdItems = new ArrayList<>(cands.get(0).order);
                 if (rs.apply(x, slot) == null || !seen.add(slot.holdItems.toString())) {
@@ -296,7 +296,7 @@ public class GuideAssemblyService {
                 if (support < minSupport || support > 1 - minSupport) {
                     continue;
                 }
-                com.ornnplanner.arena.ArenaModel.Slot slot = new com.ornnplanner.arena.ArenaModel.Slot();
+                com.ornnplanner.arena.ArenaSetup.Slot slot = new com.ornnplanner.arena.ArenaSetup.Slot();
                 slot.build = JSON.convertValue(base, BuildRepository.Build.class);
                 if (slot.build.runePage == null) {
                     slot.build.runePage = new BuildRepository.RunePage();

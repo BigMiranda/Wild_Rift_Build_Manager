@@ -9,6 +9,7 @@ import com.ornnplanner.arena.progressao.ProgressionService;
 import com.ornnplanner.engine.Model;
 import com.ornnplanner.repo.BuildRepository;
 import com.ornnplanner.service.PlannerService;
+import com.ornnplanner.arena.ArenaSetup;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 
@@ -189,7 +190,7 @@ public class FirstEncounterService {
 
     /** The fighter of a champion holding one start, at a level and minute (brain: auto). */
     Arena.Input prepare(BuildRepository.Build b, long start, int level, double minute, int team) {
-        ArenaModel.Slot me = new ArenaModel.Slot();
+        ArenaSetup.Slot me = new ArenaSetup.Slot();
         me.team = team;
         me.build = b;
         me.minute = minute;
@@ -197,10 +198,10 @@ public class FirstEncounterService {
         me.matchLevel = level;
         me.holdItems = new ArrayList<>(List.of(start));
         me.brain = com.ornnplanner.arena.BrainDefaults.of("primeiro_encontro");
-        ArenaModel.Slot dummy = new ArenaModel.Slot();
+        ArenaSetup.Slot dummy = new ArenaSetup.Slot();
         dummy.team = 1 - team;
         dummy.dummy = new ArenaModel.Dummy();
-        ArenaModel.Scenario sc = new ArenaModel.Scenario();
+        ArenaSetup.Scenario sc = new ArenaSetup.Scenario();
         sc.fighters = team == 0 ? List.of(me, dummy) : List.of(dummy, me);
         return arena.prepareSlots(sc).get(team == 0 ? 0 : 1);
     }

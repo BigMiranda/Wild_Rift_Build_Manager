@@ -27,7 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @SpringBootTest(properties = {"server.port=0"})
 class RealCalibrationServiceTest {
 
-    static final ObjectMapper JSON = new ObjectMapper();
+    static final ObjectMapper JSON = com.ornnplanner.seed.NucleoJson.mapper();
     static final List<String> ALLIES = List.of("Ornn", "Garen", "Ahri", "Jinx", "Nami");
     static final List<String> ENEMIES = List.of("Malphite", "Darius", "Lux", "Ashe", "Leona");
 

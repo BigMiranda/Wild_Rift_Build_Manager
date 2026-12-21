@@ -3,6 +3,7 @@ package com.ornnplanner.arena.draft;
 import com.ornnplanner.arena.Arena;
 import com.ornnplanner.arena.ArenaModel;
 import com.ornnplanner.arena.ArenaService;
+import com.ornnplanner.arena.ArenaSetup;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -73,7 +74,7 @@ class EncounterRiftProbeTest {
         }
         double plain = (System.nanoTime() - t0) / 1e9;
         double[] mid = along(arena.riftMap().lanes.get("barao"), 0.5);
-        ArenaModel.Scenario sc = new ArenaModel.Scenario();
+        ArenaSetup.Scenario sc = new ArenaSetup.Scenario();
         sc.duration = 25;
         sc.rift = new ArenaModel.RiftOptions();
         sc.rift.minute = minute;

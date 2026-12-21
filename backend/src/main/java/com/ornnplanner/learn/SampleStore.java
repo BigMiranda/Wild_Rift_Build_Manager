@@ -32,7 +32,7 @@ import java.util.concurrent.TimeUnit;
 public class SampleStore {
 
     private static final Logger log = LoggerFactory.getLogger(SampleStore.class);
-    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final ObjectMapper JSON = com.ornnplanner.seed.NucleoJson.mapper();
     /** The measures of a fight row, in this order (the export's dictionary describes them). */
     public static final List<String> MEASURES = List.of("dano_causado", "dano_recebido", "tempo_vivo", "duracao", "controle",
             "curas", "escudos", "ouro", "xp", "distancia", "no_alcance", "recuos", "trocas_por_min", "iniciou", "ultimate");

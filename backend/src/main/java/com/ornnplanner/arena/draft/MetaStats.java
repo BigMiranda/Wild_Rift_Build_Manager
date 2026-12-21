@@ -22,7 +22,7 @@ import java.util.Map;
 @Component
 public class MetaStats {
 
-    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final ObjectMapper JSON = com.ornnplanner.seed.NucleoJson.mapper();
     private final File file;
     private long readAt = -1;
     private JsonNode root;

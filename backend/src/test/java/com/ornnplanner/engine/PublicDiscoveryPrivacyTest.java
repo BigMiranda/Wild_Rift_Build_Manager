@@ -38,7 +38,7 @@ class PublicDiscoveryPrivacyTest {
     private static final String SECRET = "Segredo Zirconio";
     private static final String SECRET_FOLDER = "Pasta Escondida Quartzo";
     private static final String OTHER = "Outra Oculta Basalto";
-    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final ObjectMapper JSON = com.ornnplanner.seed.NucleoJson.mapper();
 
     @Test
     void noPrivateBuildLeavesThroughTheDiscoveryGuidesOrCombos() throws Exception {

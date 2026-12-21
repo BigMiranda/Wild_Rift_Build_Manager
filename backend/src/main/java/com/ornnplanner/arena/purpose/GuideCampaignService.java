@@ -48,7 +48,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public class GuideCampaignService {
 
     private static final Logger log = LoggerFactory.getLogger(GuideCampaignService.class);
-    private static final ObjectMapper JSON = new ObjectMapper().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+    private static final ObjectMapper JSON = com.ornnplanner.seed.NucleoJson.mapper().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
     public static final String PROOF_KEY = "guias_prova";
 
     private final ExitMeasureService exits;

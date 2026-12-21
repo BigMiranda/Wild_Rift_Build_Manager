@@ -13,6 +13,7 @@ import com.ornnplanner.arena.fight.FighterBuilder;
 import com.ornnplanner.engine.Model;
 import com.ornnplanner.repo.BuildRepository;
 import com.ornnplanner.service.PlannerService;
+import com.ornnplanner.arena.ArenaSetup;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
@@ -542,10 +543,10 @@ public class BuildScore {
             if (!opponents.isEmpty()) {
                 long sample = 1;
                 for (Map.Entry<String, Double> o : opponents.entrySet()) {
-                    ArenaModel.Slot me = slot(build, minute, 0);
+                    ArenaSetup.Slot me = slot(build, minute, 0);
                     me.brain = com.ornnplanner.arena.BrainDefaults.of("descoberta");
-                    ArenaModel.Slot them = rc.opponentSlot(o.getKey(), champion, minute, sample++, me.brain);
-                    ArenaModel.Scenario sc = new ArenaModel.Scenario();
+                    ArenaSetup.Slot them = rc.opponentSlot(o.getKey(), champion, minute, sample++, me.brain);
+                    ArenaSetup.Scenario sc = new ArenaSetup.Scenario();
                     sc.fighters = List.of(me, them);
                     List<Arena.Input> in = arena.prepareSlots(sc);
                     Arena.Input a = in.get(0).copy();
@@ -569,9 +570,9 @@ public class BuildScore {
             }
         }
         for (BuildRepository.Build rival : representatives(champion)) {
-            ArenaModel.Slot me = slot(build, minute, 0);
-            ArenaModel.Slot them = slot(rival, minute, 1);
-            ArenaModel.Scenario sc = new ArenaModel.Scenario();
+            ArenaSetup.Slot me = slot(build, minute, 0);
+            ArenaSetup.Slot them = slot(rival, minute, 1);
+            ArenaSetup.Scenario sc = new ArenaSetup.Scenario();
             sc.fighters = List.of(me, them);
             List<Arena.Input> in = arena.prepareSlots(sc);
             Arena.Input a = in.get(0).copy();
@@ -613,8 +614,8 @@ public class BuildScore {
         return new ArrayList<>(byClass.values());
     }
 
-    private static ArenaModel.Slot slot(BuildRepository.Build b, double minute, int team) {
-        ArenaModel.Slot s = new ArenaModel.Slot();
+    private static ArenaSetup.Slot slot(BuildRepository.Build b, double minute, int team) {
+        ArenaSetup.Slot s = new ArenaSetup.Slot();
         s.team = team;
         s.build = b;
         s.minute = minute;

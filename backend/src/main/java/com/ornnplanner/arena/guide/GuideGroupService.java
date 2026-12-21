@@ -32,7 +32,7 @@ import java.util.TreeMap;
 @Service
 public class GuideGroupService {
 
-    private static final ObjectMapper JSON = new ObjectMapper().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+    private static final ObjectMapper JSON = com.ornnplanner.seed.NucleoJson.mapper().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
     private final JdbcTemplate jdbc;
     private final ObjectProvider<com.ornnplanner.arena.style.ThreatProfileService> profiles;

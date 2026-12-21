@@ -6,6 +6,8 @@ import com.ornnplanner.arena.ArenaTrainingService;
 import com.ornnplanner.arena.AutoBrain;
 import com.ornnplanner.repo.BuildRepository;
 import com.ornnplanner.service.PlannerService;
+import com.ornnplanner.arena.ArenaSetup;
+import com.ornnplanner.arena.BrainChoice;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -63,9 +65,9 @@ class AutoTrainReportTest {
         }
     }
 
-    private void describe(String when, ArenaModel.Scenario sc) {
+    private void describe(String when, ArenaSetup.Scenario sc) {
         ArenaModel.Result r = arena.run(sc);
-        for (AutoBrain.Choice c : r.brainChoices) {
+        for (BrainChoice c : r.brainChoices) {
             line("%s: slot %d, %s, %s, IA v%s de %s, venceu=%s limpa=%s morreu=%s tempo=%s", when, c.fighter, c.kind, c.brain, c.version, c.owner,
                     c.won, c.clean, c.died, c.time);
         }
@@ -105,7 +107,7 @@ class AutoTrainReportTest {
     void report() throws Exception {
         long scenario = Long.getLong("auto.scenario", 2);
         int fighter = Integer.getInteger("auto.fighter", 0);
-        ArenaModel.Scenario sc = arena.find(scenario);
+        ArenaSetup.Scenario sc = arena.find(scenario);
         line("# Cenário %d: %s (%.0f s), cérebro salvo do slot %d: %s", scenario, sc.name, sc.duration, fighter, sc.fighters.get(fighter).brain);
         sc.fighters.get(fighter).brain = AutoBrain.AUTO;
         describe("antes", sc);

@@ -19,7 +19,7 @@ import java.util.Map;
 @Profile(PublicMode.PROFILE)
 public class PublicController {
 
-    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final ObjectMapper JSON = com.ornnplanner.seed.NucleoJson.mapper();
 
     private final PublicLimits limits;
     private final JdbcTemplate jdbc;

@@ -41,7 +41,7 @@ public class TrunkService {
 
     private static final Logger log = LoggerFactory.getLogger(TrunkService.class);
     public static final String KEY = "trilho_troncos";
-    private static final ObjectMapper JSON = new ObjectMapper().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+    private static final ObjectMapper JSON = com.ornnplanner.seed.NucleoJson.mapper().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
     /** One trunk: an archetype of the champion's track. */
     public static class Trunk {

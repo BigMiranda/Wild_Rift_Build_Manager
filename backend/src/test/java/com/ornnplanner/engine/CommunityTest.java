@@ -43,7 +43,7 @@ class CommunityTest {
 
     @DynamicPropertySource
     static void props(DynamicPropertyRegistry r) {
-        ObjectMapper json = new ObjectMapper();
+        ObjectMapper json = com.ornnplanner.seed.NucleoJson.mapper();
         Path db = PublicTestSupport.prepare("comunidade", ctx -> {
             PlannerService planner = ctx.getBean(PlannerService.class);
             build = json.valueToTree(PublicTestSupport.build(planner, 1, "Minha", "Coração Congelado", "Presságio de Randuin"));
@@ -64,7 +64,7 @@ class CommunityTest {
     @Autowired
     CommunityService community;
 
-    private final ObjectMapper json = new ObjectMapper();
+    private final ObjectMapper json = com.ornnplanner.seed.NucleoJson.mapper();
 
     private HttpResponse<String> send(String anon, boolean consent, JsonNode b, String ip) throws Exception {
         ObjectNode s = json.createObjectNode();

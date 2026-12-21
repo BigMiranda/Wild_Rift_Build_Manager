@@ -26,7 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class RankTextTest {
 
     static final File FIXTURE = new File("../frontend/test/texto-por-posto.json");
-    static final ObjectMapper JSON = new ObjectMapper().enable(SerializationFeature.INDENT_OUTPUT);
+    static final ObjectMapper JSON = com.ornnplanner.seed.NucleoJson.mapper().enable(SerializationFeature.INDENT_OUTPUT);
     static Map<String, Map<String, Object>> champions;
 
     @BeforeAll

@@ -26,7 +26,7 @@ import java.util.concurrent.ConcurrentHashMap;
 @Repository
 public class MacroPolicyRepository {
 
-    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final ObjectMapper JSON = com.ornnplanner.seed.NucleoJson.mapper();
 
     /** A trained macro: how it was trained and how it did against the script. */
     public static class Record {

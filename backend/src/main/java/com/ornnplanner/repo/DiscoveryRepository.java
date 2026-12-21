@@ -22,7 +22,7 @@ import java.util.Map;
 @Repository
 public class DiscoveryRepository {
 
-    private static final ObjectMapper JSON = new ObjectMapper().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+    private static final ObjectMapper JSON = com.ornnplanner.seed.NucleoJson.mapper().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
     /** A build someone plays (a site, a pro, a friend): items, boots and keystone, and where it came from. */
     public static class MetaBuild {

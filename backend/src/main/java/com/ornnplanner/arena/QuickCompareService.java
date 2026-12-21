@@ -41,7 +41,7 @@ public class QuickCompareService {
     static final double LATER = 5;
     private static final int CACHE = 400;
 
-    private static final ObjectMapper JSON = new ObjectMapper()
+    private static final ObjectMapper JSON = com.ornnplanner.seed.NucleoJson.mapper()
             .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
     /** A question: a build, the purchase compared (or a new one), the candidates and how to read them. */

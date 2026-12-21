@@ -52,7 +52,7 @@ public class PlannerService {
                           @org.springframework.beans.factory.annotation.Value("${planner.seed.objectives:classpath:seed/objetivos_7_3d.yml}")
                           org.springframework.core.io.Resource objectivesFile) {
         this.slows = slows;
-        this.objectiveRules = com.ornnplanner.arena.rift.RiftRules.load(objectivesFile).map("objetivos");
+        this.objectiveRules = new com.ornnplanner.arena.rift.RiftRules(com.ornnplanner.seed.SeedYaml.load(objectivesFile)).map("objetivos");
         this.shopRules = shopRules;
         this.catalog = catalog;
         this.reference = reference;

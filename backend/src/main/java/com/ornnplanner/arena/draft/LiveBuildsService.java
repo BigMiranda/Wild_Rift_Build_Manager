@@ -10,6 +10,7 @@ import com.ornnplanner.arena.progressao.ProgressionService;
 import com.ornnplanner.engine.Model;
 import com.ornnplanner.repo.BuildRepository;
 import com.ornnplanner.service.PlannerService;
+import com.ornnplanner.arena.ArenaSetup;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 
@@ -204,16 +205,16 @@ public class LiveBuildsService {
     /** A champion holding exactly these items at a minute (its standard build's level clock and runes). */
     Arena.Input fighter(String champion, LiveGameModel.Player p, List<Long> hold, double minute, int team) {
         BuildRepository.Build b = encounter.buildOf(champion, p);
-        ArenaModel.Slot me = new ArenaModel.Slot();
+        ArenaSetup.Slot me = new ArenaSetup.Slot();
         me.team = team;
         me.build = b;
         me.minute = Math.max(1, minute);
         me.holdItems = new ArrayList<>(hold);
         me.brain = com.ornnplanner.arena.BrainDefaults.of("builds_provaveis");
-        ArenaModel.Slot dummy = new ArenaModel.Slot();
+        ArenaSetup.Slot dummy = new ArenaSetup.Slot();
         dummy.team = 1 - team;
         dummy.dummy = new ArenaModel.Dummy();
-        ArenaModel.Scenario sc = new ArenaModel.Scenario();
+        ArenaSetup.Scenario sc = new ArenaSetup.Scenario();
         sc.fighters = team == 0 ? List.of(me, dummy) : List.of(dummy, me);
         return arena.prepareSlots(sc).get(team == 0 ? 0 : 1);
     }

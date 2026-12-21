@@ -2,8 +2,8 @@ package com.ornnplanner.arena;
 
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.ornnplanner.arena.ArenaModel.Scenario;
-import com.ornnplanner.arena.ArenaModel.Slot;
+import com.ornnplanner.arena.ArenaSetup.Scenario;
+import com.ornnplanner.arena.ArenaSetup.Slot;
 import com.ornnplanner.arena.fight.ChampionProfiles;
 import com.ornnplanner.arena.rift.Match;
 import com.ornnplanner.arena.rift.MatchModel;
@@ -33,7 +33,7 @@ public class MatchService {
 
     private static final List<String> ROLES = List.of("barao", "selva", "meio", "dupla", "suporte");
     private static final Map<String, String> LANE_OF = Map.of("barao", "Barão", "selva", "Selva", "meio", "Meio", "dupla", "Dragão", "suporte", "Suporte");
-    private static final ObjectMapper JSON = new ObjectMapper().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+    private static final ObjectMapper JSON = com.ornnplanner.seed.NucleoJson.mapper().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
     private final ArenaService arena;
     private final PlannerService planner;

@@ -30,7 +30,7 @@ import java.util.Map;
 @Profile("!" + PublicMode.PROFILE)
 public class RealMatchReportService {
 
-    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final ObjectMapper JSON = com.ornnplanner.seed.NucleoJson.mapper();
     /** A player's end gold outside these bounds is a misread (no Wild Rift match ends there). */
     static final double MIN_GOLD = 500;
     static final double MAX_GOLD = 60000;

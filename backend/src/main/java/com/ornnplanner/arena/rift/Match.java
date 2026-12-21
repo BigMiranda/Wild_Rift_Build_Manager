@@ -71,7 +71,7 @@ public final class Match {
     /** What a fight left. */
     public static class FightOutcome {
         public double seconds;
-        public com.ornnplanner.arena.ArenaModel.Scenario scenario;
+        public com.ornnplanner.arena.ArenaSetup.Scenario scenario;
         public Map<Integer, double[]> after = new java.util.LinkedHashMap<>();   // seat -> {health share, x, y, dead, gold, xp, kills}
     }
 

@@ -3,6 +3,7 @@ package com.ornnplanner.arena.guide;
 import com.ornnplanner.arena.ArenaModel;
 import com.ornnplanner.arena.ArenaService;
 import com.ornnplanner.repo.BuildRepository;
+import com.ornnplanner.arena.ArenaSetup;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -78,15 +79,15 @@ class GuideArenaProfileTest {
     }
 
     private ArenaModel.FighterStats fight(long mine, Long guide, long rival) {
-        ArenaModel.Scenario sc = new ArenaModel.Scenario();
+        ArenaSetup.Scenario sc = new ArenaSetup.Scenario();
         sc.duration = 4;
-        ArenaModel.Slot a = new ArenaModel.Slot();
+        ArenaSetup.Slot a = new ArenaSetup.Slot();
         a.team = 0;
         a.buildId = mine;
         a.minute = 12.0;
         a.brain = "tactical";
         a.guideId = guide;
-        ArenaModel.Slot b = new ArenaModel.Slot();
+        ArenaSetup.Slot b = new ArenaSetup.Slot();
         b.team = 1;
         b.buildId = rival;
         b.minute = 12.0;

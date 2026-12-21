@@ -8,6 +8,7 @@ import com.ornnplanner.engine.TimelineEngine;
 import com.ornnplanner.publico.PublicMode;
 import com.ornnplanner.repo.BuildRepository;
 import com.ornnplanner.service.PlannerService;
+import com.ornnplanner.arena.ArenaSetup;
 import org.springframework.context.annotation.Profile;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -29,7 +30,7 @@ import java.util.Map;
 @Profile("!" + PublicMode.PROFILE)
 public class RealMatchOpenService {
 
-    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final ObjectMapper JSON = com.ornnplanner.seed.NucleoJson.mapper();
     /** The calibration's lanes as the simulated match's roles. */
     private static final Map<String, String> ROLE = Map.of("Barão", "barao", "Selva", "selva", "Meio", "meio", "Dragão", "dupla", "Suporte", "suporte");
 
@@ -270,7 +271,7 @@ public class RealMatchOpenService {
      */
     @SuppressWarnings("unchecked")
     public Map<String, Object> arenaForScreen(long matchId, String key, String mode) {
-        ArenaModel.Scenario sc = arena(matchId, key, mode);
+        ArenaSetup.Scenario sc = arena(matchId, key, mode);
         RealCalibrationService.Ready r = calibration.match(matchId);
         Map<String, Object> out = JSON.convertValue(sc, Map.class);
         List<Map<String, Object>> fighters = (List<Map<String, Object>>) out.get("fighters");
@@ -296,7 +297,7 @@ public class RealMatchOpenService {
      * the player against its lane opponent (the one the user told, else the estimated lanes'), with the end's items.
      */
     @SuppressWarnings("unchecked")
-    public ArenaModel.Scenario arena(long matchId, String key, String mode) {
+    public ArenaSetup.Scenario arena(long matchId, String key, String mode) {
         RealCalibrationService.Ready r = calibration.match(matchId);
         if (r.skip != null) {
             throw new IllegalArgumentException("Esta partida não pode ser lutada: " + r.skip);
@@ -312,7 +313,7 @@ public class RealMatchOpenService {
             who = List.of(p, player(r, opp));
             name = "Partida real " + matchId + " · " + p.champion + " x " + player(r, opp).champion + " (rota)";
         }
-        ArenaModel.Scenario sc = calibration.scenario(r, 0, RealCalibrationService.END, who, null, null, 0);
+        ArenaSetup.Scenario sc = calibration.scenario(r, 0, RealCalibrationService.END, who, null, null, 0);
         sc.name = name;
         return sc;
     }

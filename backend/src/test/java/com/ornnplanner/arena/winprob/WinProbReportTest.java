@@ -94,7 +94,7 @@ class WinProbReportTest {
 
     @Test
     void report() throws Exception {
-        ObjectMapper json = new ObjectMapper().enable(SerializationFeature.INDENT_OUTPUT);
+        ObjectMapper json = com.ornnplanner.seed.NucleoJson.mapper().enable(SerializationFeature.INDENT_OUTPUT);
         int n = Integer.getInteger("winprob.matches", 0);
         if (n > 0) {
             long t0 = System.nanoTime();

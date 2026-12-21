@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class GuideExitsTest {
 
-    private static final ObjectMapper JSON = new ObjectMapper().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+    private static final ObjectMapper JSON = com.ornnplanner.seed.NucleoJson.mapper().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
     /** A guide saved before Rodada 34: two items, then "2 or more magic enemies?" with a third item each way. */
     private static final String OLD = "[{\"kind\":\"decisao\",\"decision\":\"item\",\"itemId\":1},{\"kind\":\"decisao\",\"itemId\":2},"

@@ -30,7 +30,7 @@ import java.util.TreeSet;
 @Service
 public class BuildDeltaService {
 
-    private static final ObjectMapper JSON = new ObjectMapper()
+    private static final ObjectMapper JSON = com.ornnplanner.seed.NucleoJson.mapper()
             .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
     /** What changes. One of: an item ({@code itemId}, in {@code slot} or as a new purchase), a rune page, an order. */

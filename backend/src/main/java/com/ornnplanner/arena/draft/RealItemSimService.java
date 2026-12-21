@@ -35,7 +35,7 @@ import java.util.concurrent.Executors;
 public class RealItemSimService {
 
     private static final Logger log = LoggerFactory.getLogger(RealItemSimService.class);
-    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final ObjectMapper JSON = com.ornnplanner.seed.NucleoJson.mapper();
     /** Goes up when what a match's row means changes (its rows of another value are fought again). */
     static final int RULES = 1;
 

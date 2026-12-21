@@ -1,6 +1,7 @@
 package com.ornnplanner.arena.rift;
 
 import com.ornnplanner.arena.ArenaModel;
+import com.ornnplanner.arena.ArenaSetup;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -20,7 +21,7 @@ public final class RiftTemplates {
         public String key;
         public String name;
         public String note;
-        public ArenaModel.Scenario scenario;
+        public ArenaSetup.Scenario scenario;
     }
 
     public static List<Template> all(RiftMap map) {
@@ -103,7 +104,7 @@ public final class RiftTemplates {
         t.key = key;
         t.name = name;
         t.note = note;
-        t.scenario = new ArenaModel.Scenario();
+        t.scenario = new ArenaSetup.Scenario();
         t.scenario.name = name;
         t.scenario.duration = duration;
         t.scenario.rift = new ArenaModel.RiftOptions();
@@ -111,8 +112,8 @@ public final class RiftTemplates {
         return t;
     }
 
-    private static ArenaModel.Slot slot(int team, double[] at) {
-        ArenaModel.Slot s = new ArenaModel.Slot();
+    private static ArenaSetup.Slot slot(int team, double[] at) {
+        ArenaSetup.Slot s = new ArenaSetup.Slot();
         s.team = team;
         s.x = (double) Math.round(at[0]);
         s.y = (double) Math.round(at[1]);

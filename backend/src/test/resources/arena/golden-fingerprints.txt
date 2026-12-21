@@ -1,36 +1,36 @@
 55cd5fad72edb9b4b7013b8529e2197746302ca6fdf24376e70b778c4ebbeb97	duel Ornn x Darius	winner=0 t=12.779999999999816 | Ornn hp=1480 dealt=2878 | Darius hp=0 dealt=1320
-f6251d0e3b2ac407d1156d3762aed77a7d536cd99ce55391e2f5d413f654f400	duel Ornn x Renekton	winner=1 t=14.099999999999788 | Ornn hp=0 dealt=1896 | Renekton hp=1679 dealt=2846
+6111352cd2cb6ee9b8c592178d6560148629ce24c523a5add9bd7f690f872cdd	duel Ornn x Renekton	winner=1 t=14.099999999999788 | Ornn hp=0 dealt=1896 | Renekton hp=1679 dealt=2846
 c53a1cb571258170e4ea0b38b50ad5723a28d02a3c096f34a37136ee286402ef	duel Ornn x Rumble	winner=1 t=17.119999999999724 | Ornn hp=0 dealt=2843 | Rumble hp=608 dealt=2827
-2e51ffce2426018394a847c88ddad6d89e1c9b64e2e779069c2cb744a6aba3ab	duel Ornn x Vayne	winner=1 t=14.839999999999772 | Ornn hp=0 dealt=2286 | Vayne hp=579 dealt=2829
-d72e03fda04502b4b7173ad1fe331a757fbdc951be8adf1bf0b4c199ac734044	duel Ornn x K'Sante	winner=0 t=24.499999999999567 | Ornn hp=5 dealt=3126 | K'Sante hp=0 dealt=2795
+fcb206b81f952fdec12a8962e0e9cdebc9d3b1bd19eece9f51e1b46d39a3c402	duel Ornn x Vayne	winner=1 t=14.839999999999772 | Ornn hp=0 dealt=2286 | Vayne hp=579 dealt=2829
+0259fdaf328223b639f979525e9525ade374f8f6b7f0d2827a897f576dbbf319	duel Ornn x K'Sante	winner=0 t=24.499999999999567 | Ornn hp=5 dealt=3126 | K'Sante hp=0 dealt=2795
 060a4115d95565985adc8c2a5d83c785f40581c818224a143ed1639ce39b0280	duel Darius x Ornn	winner=1 t=12.759999999999817 | Darius hp=0 dealt=1320 | Ornn hp=1480 dealt=2878
 39487e108813441aabbb0f9e0923db7d9a372fce64c46ca90d658e12e93e5485	duel Darius x Renekton	winner=1 t=16.29999999999974 | Darius hp=0 dealt=2943 | Renekton hp=712 dealt=3099
 93707fbda03630682beefc55252ad9dc5b9bb6b40a7c48ef8080200d608ea4dc	duel Darius x Rumble	winner=1 t=14.659999999999776 | Darius hp=0 dealt=2256 | Rumble hp=1215 dealt=2811
-7f74180dfcce708860706573c0285dcb57aa2477ffc763907dc4e68a29fae3d0	duel Darius x Vayne	winner=1 t=14.339999999999783 | Darius hp=0 dealt=1792 | Vayne hp=1027 dealt=2939
-e82dc186af0352c7677e08a196f531ee4a4db7773bcffa813ee7f41e94ce1cb2	duel Darius x K'Sante	winner=0 t=22.49999999999961 | Darius hp=202 dealt=3279 | K'Sante hp=0 dealt=2785
-d5299a8ced68ed7928918183a911e3ad068636dbd3c2149b402646e9ee2e6852	duel Renekton x Ornn	winner=0 t=14.119999999999788 | Renekton hp=1630 dealt=2846 | Ornn hp=0 dealt=1945
-a4be517b79e1823aed0a63c3a4c96fa6a1f79e42bf382eb688185fa88b42ed32	duel Renekton x Darius	winner=0 t=16.29999999999974 | Renekton hp=712 dealt=3099 | Darius hp=0 dealt=2943
-bdae22510f71ae1b72e796f8d09d36385927f64951eccbf1d36f3ebbcc7680ea	duel Renekton x Rumble	winner=0 t=20.359999999999655 | Renekton hp=708 dealt=3671 | Rumble hp=0 dealt=2907
-1e9dad32754255d5c796e4ec719a8911d8aa93c74b0fa64b4cdc82088d0223f8	duel Renekton x Vayne	winner=1 t=15.019999999999769 | Renekton hp=0 dealt=2335 | Vayne hp=580 dealt=3572
-6898fc76e409a7d34ab81e8b9a8666b9002f2dfbdb3916bdd1a1b14f9b335152	duel Renekton x K'Sante	winner=0 t=24.27999999999957 | Renekton hp=1025 dealt=3244 | K'Sante hp=0 dealt=2670
-7091920a146d238c486cf6e0ab90dd376eb7d79557f134e7e329fa693ad0dec4	duel Rumble x Ornn	winner=0 t=17.119999999999724 | Rumble hp=608 dealt=2827 | Ornn hp=0 dealt=2843
+fb059c114d6a20ac304320079df38f718b7bbfe1fa960cbebfcd91b0f74dc5e9	duel Darius x Vayne	winner=1 t=14.339999999999783 | Darius hp=0 dealt=1792 | Vayne hp=1027 dealt=2939
+ca7073bb1cd4437cc1bf4e782a3ca24e0701bef9b0843c9d54e451aa1386a279	duel Darius x K'Sante	winner=0 t=22.49999999999961 | Darius hp=202 dealt=3279 | K'Sante hp=0 dealt=2785
+15bcf9809602a0672cadd52da506155738c5cd669b60781d1bb6ff591df108e6	duel Renekton x Ornn	winner=0 t=14.119999999999788 | Renekton hp=1630 dealt=2846 | Ornn hp=0 dealt=1945
+101f255a9400ff820a0644babc3f103dc4ee762115108a0f01668a4db8f1283b	duel Renekton x Darius	winner=0 t=16.29999999999974 | Renekton hp=712 dealt=3099 | Darius hp=0 dealt=2943
+3521d8bd128dbe09d71aae6b32662c1f590b4e8b262b0308da26c7b95a332ab7	duel Renekton x Rumble	winner=0 t=20.359999999999655 | Renekton hp=708 dealt=3671 | Rumble hp=0 dealt=2907
+a793650e554fa07da4d4cedf3a99aba7123283a2813157e226ff93f5ec750fa5	duel Renekton x Vayne	winner=1 t=15.019999999999769 | Renekton hp=0 dealt=2335 | Vayne hp=580 dealt=3572
+a084d915dd7c875573a7ba062ddff0fcbc1bc8bf6dfae4472278004ca534a49a	duel Renekton x K'Sante	winner=0 t=24.27999999999957 | Renekton hp=1025 dealt=3244 | K'Sante hp=0 dealt=2670
+16ed528cb67b51cec183a0d051b11ddc46d5ad10ff389aac019c6ddbcbe37d36	duel Rumble x Ornn	winner=0 t=17.119999999999724 | Rumble hp=608 dealt=2827 | Ornn hp=0 dealt=2843
 0aa534321c1f8c14b07001114c72f22df01f22b103e1e632047f20412eafb966	duel Rumble x Darius	winner=0 t=14.659999999999776 | Rumble hp=1215 dealt=2811 | Darius hp=0 dealt=2256
-93e4cb0fa12be1d80d9b71bd37279ea318525b0d38ebc8e3e04cf595f570d9f7	duel Rumble x Renekton	winner=1 t=20.359999999999655 | Rumble hp=0 dealt=2907 | Renekton hp=708 dealt=3671
-b908fd61b08fe85d2697a2eaa8ae9c8b2c4b6b5129d47ee8c5f05edb07691dd6	duel Rumble x Vayne	winner=1 t=16.75999999999973 | Rumble hp=0 dealt=2893 | Vayne hp=20 dealt=3511
-59aabf0a8be2cb48fa23f0ad3d00d541b67c631fb0c379755e0ef2030f5a60a3	duel Rumble x K'Sante	winner=0 t=26.379999999999526 | Rumble hp=619 dealt=3207 | K'Sante hp=0 dealt=3178
-bb5fa5a884afb623953a867769b48a9f0dc00870491aa52852ae6b27fb9561b8	duel Vayne x Ornn	winner=0 t=15.059999999999768 | Vayne hp=196 dealt=2802 | Ornn hp=0 dealt=2668
-43f12fca4481237defddbef67600d6a19cfb93ae5a1644a83699b67e9a9d391f	duel Vayne x Darius	winner=0 t=14.339999999999783 | Vayne hp=1213 dealt=2939 | Darius hp=0 dealt=1606
-e7cb86ac2365ef94b4456cad3c2bc1c962104078b892bde6aec12b753ee51010	duel Vayne x Renekton	winner=0 t=15.039999999999768 | Vayne hp=580 dealt=3572 | Renekton hp=0 dealt=2335
+6774bfa5df217346dc78110c643fb79f79e85c60f37ee4d14ede33c830f72224	duel Rumble x Renekton	winner=1 t=20.359999999999655 | Rumble hp=0 dealt=2907 | Renekton hp=708 dealt=3671
+b90e876a2e75a329d13ddeb4b22831daaf1e88e01ff532d5e2c7448d09adfdd5	duel Rumble x Vayne	winner=1 t=16.75999999999973 | Rumble hp=0 dealt=2893 | Vayne hp=20 dealt=3511
+4da687062fea0ebb8b38950d277286374fb996b45dabdcb3ed2cf498ab286983	duel Rumble x K'Sante	winner=0 t=26.379999999999526 | Rumble hp=619 dealt=3207 | K'Sante hp=0 dealt=3178
+fc0ba331bca59c5b434bfaf840c6e1ef23752544b8fc2e0fb5a174a0e4522aa9	duel Vayne x Ornn	winner=0 t=15.059999999999768 | Vayne hp=196 dealt=2802 | Ornn hp=0 dealt=2668
+736207f0965c476da5d8daa86297a1f15d238d7e054b2c064db4ac18655e813f	duel Vayne x Darius	winner=0 t=14.339999999999783 | Vayne hp=1213 dealt=2939 | Darius hp=0 dealt=1606
+b870bdfe2514218b4bb7811a5860663ceaf5983619dbe685a8595e52d6b6af10	duel Vayne x Renekton	winner=0 t=15.039999999999768 | Vayne hp=580 dealt=3572 | Renekton hp=0 dealt=2335
 c730bb55d7fb5d744b12b3b2d2dc6784bf9bc5c6d2902095fac9863b59698362	duel Vayne x Rumble	winner=0 t=16.75999999999973 | Vayne hp=147 dealt=3511 | Rumble hp=0 dealt=2765
-d99f220a4ec893231b24ffded242a6b8c393d7a84a57451996571ec8522408f7	duel Vayne x K'Sante	winner=0 t=16.559999999999736 | Vayne hp=1522 dealt=3089 | K'Sante hp=0 dealt=1388
-da9521043ad502dba36dad91ffd5b575df687148d960096751d72d73d4a6f659	duel K'Sante x Ornn	winner=1 t=17.919999999999707 | K'Sante hp=0 dealt=1896 | Ornn hp=904 dealt=3019
-76d674bc385f102ef941da1b622b449b0264667bef6135873990e49fcc13a227	duel K'Sante x Darius	winner=1 t=22.49999999999961 | K'Sante hp=0 dealt=2785 | Darius hp=202 dealt=3279
-17bc31976a947266fd0cc1bc39809710cf62e36a79937a78a5211a6c91a3cf0a	duel K'Sante x Renekton	winner=1 t=19.09999999999968 | K'Sante hp=0 dealt=1853 | Renekton hp=1682 dealt=2976
-34456f0282d6e0ee3955ea5aa6bed3163f123332edf2b6fac94b021c2872e478	duel K'Sante x Rumble	winner=1 t=26.419999999999526 | K'Sante hp=0 dealt=3178 | Rumble hp=499 dealt=3184
-849e564d8fdd170d9a4e796ecfe74154eba3ab99294128e1403f6a8a79156020	duel K'Sante x Vayne	winner=1 t=16.559999999999736 | K'Sante hp=0 dealt=1388 | Vayne hp=1507 dealt=3089
-7b156cce65ec669cc906b82483cabdb2ab17e8c20e5c5244fe1769eb6d3c3d4d	3v3	winner=0 t=22.45999999999961 | Ornn hp=0 dealt=1240 | Darius hp=818 dealt=6069 | Vayne hp=95 dealt=4415 | Renekton hp=0 dealt=4303 | Rumble hp=0 dealt=4009 | K'Sante hp=0 dealt=1670
-39338955da7ffa353f6844e0ed75eb30c216b3f86d04992292eb6254a9fd3239	orders + autopilot	winner=1 t=15.559999999999757 | Ornn hp=0 dealt=2688 | Vayne hp=36 dealt=3581
-7e4249b617bcb33f9358059164eeceeb0d83d606f9a5ec06100aeb0a89996674	fixed target, no abilities	winner=1 t=25.79999999999954 | Darius hp=0 dealt=5121 | Rumble hp=711 dealt=1326 | K'Sante hp=928 dealt=2885
-2fe7161df6f968b1e36fdb3ad1c42a19dbf197970b1e9012e123b59864ca0f1f	duel Rek'Sai x Darius	winner=1 t=20.51999999999965 | Rek'Sai hp=0 dealt=2744 | Darius hp=56 dealt=2999
-78d3afac35d6381228154e11a1cd178664b089af8337d52a597f79586f565db5	long Darius x Vayne	winner=1 t=31.939999999999408 | Darius hp=0 dealt=4933 | Vayne hp=399065 dealt=412345
-8ad57228e80ee5a7d0dcd2b32d295869ee32cc5638f9310cc5eb5c6c77e8995f	long Ornn x K'Sante	winner=-1 t=60.0 | Ornn hp=231909 dealt=381536 | K'Sante hp=19076 dealt=168091
+c1eb89a8561be3a63bc22ccbe9e24166d2c1126232dd1fe05cacf3cc271613e4	duel Vayne x K'Sante	winner=0 t=16.559999999999736 | Vayne hp=1522 dealt=3089 | K'Sante hp=0 dealt=1388
+38423c96be933c5c62b4db9cdb7071c1f63cde605d6699224cd0e3d812623b42	duel K'Sante x Ornn	winner=1 t=17.919999999999707 | K'Sante hp=0 dealt=1896 | Ornn hp=904 dealt=3019
+1ea69871c41c4d5b8062609f05370ce4670a103b1d403ccd42eb76059ba795b8	duel K'Sante x Darius	winner=1 t=22.49999999999961 | K'Sante hp=0 dealt=2785 | Darius hp=202 dealt=3279
+235c716e169d587884a45d1148ef95295cccac47546eb4b370ead471916bbd4d	duel K'Sante x Renekton	winner=1 t=19.09999999999968 | K'Sante hp=0 dealt=1853 | Renekton hp=1682 dealt=2976
+556d4608a4ff86efeba533f0e125523c752ea1b26339d5ffadd8fcc9abadfb3a	duel K'Sante x Rumble	winner=1 t=26.419999999999526 | K'Sante hp=0 dealt=3178 | Rumble hp=499 dealt=3184
+e2cdc1a8be95d606bf9b40dc043bcf3f2829bd4baa51fd7f80ff864d31e78e1e	duel K'Sante x Vayne	winner=1 t=16.559999999999736 | K'Sante hp=0 dealt=1388 | Vayne hp=1507 dealt=3089
+21c6927c28ddbbfb6f2cc0177eeb1dae137b393303c458804d09cb6e754b60f3	3v3	winner=0 t=22.45999999999961 | Ornn hp=0 dealt=1240 | Darius hp=818 dealt=6069 | Vayne hp=95 dealt=4415 | Renekton hp=0 dealt=4303 | Rumble hp=0 dealt=4009 | K'Sante hp=0 dealt=1670
+b6d527090729b0a7a677ff82a51fe09b3c645e12ba9bfdef8f2da6e1054cd03a	orders + autopilot	winner=1 t=15.559999999999757 | Ornn hp=0 dealt=2688 | Vayne hp=36 dealt=3581
+035c05ebf067ee9a35599df7b4e2abcd4a2e92175a74cb7fb168e9d3d1ea132c	fixed target, no abilities	winner=1 t=25.79999999999954 | Darius hp=0 dealt=5121 | Rumble hp=711 dealt=1326 | K'Sante hp=928 dealt=2885
+ee33836184fb006e2a4fb242cf78b99a85977ca1b24ca444ed391c6c184c13cf	duel Rek'Sai x Darius	winner=1 t=20.51999999999965 | Rek'Sai hp=0 dealt=2744 | Darius hp=56 dealt=2999
+de28ab9c00db153d5503da7e406cc8f9a510ec579f63bbc7efc5e49c04f1c75d	long Darius x Vayne	winner=1 t=31.939999999999408 | Darius hp=0 dealt=4933 | Vayne hp=399065 dealt=412345
+494b50a1f67d31dbac4e7b437dd8576ad86d5e003179115c096f3855d695db81	long Ornn x K'Sante	winner=-1 t=60.0 | Ornn hp=231909 dealt=381536 | K'Sante hp=19076 dealt=168091

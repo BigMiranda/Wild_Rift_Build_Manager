@@ -2,6 +2,7 @@ package com.ornnplanner.publico;
 
 import com.ornnplanner.arena.ArenaModel;
 import com.ornnplanner.arena.EffectModel;
+import com.ornnplanner.arena.ArenaSetup;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -45,7 +46,7 @@ public final class PublicRequests {
      * A short fight: the exported scenario of that id, exactly as stored (the request only names it), its length cut to
      * {@code planner.public.arena-max-seconds} and no training.
      */
-    public static ArenaModel.Scenario shortFight(ArenaModel.Scenario asked, ArenaModel.Scenario stored, PublicLimits limits) {
+    public static ArenaSetup.Scenario shortFight(ArenaSetup.Scenario asked, ArenaSetup.Scenario stored, PublicLimits limits) {
         if (asked == null || asked.id == null || stored == null) {
             throw refuse("Na versão pública, a Arena roda só os cenários públicos.");
         }

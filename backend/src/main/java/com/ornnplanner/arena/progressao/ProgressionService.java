@@ -42,7 +42,7 @@ import java.util.Set;
 @Service
 public class ProgressionService {
 
-    private static final ObjectMapper JSON = new ObjectMapper().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+    private static final ObjectMapper JSON = com.ornnplanner.seed.NucleoJson.mapper().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
     private final DiscoveryRepository discovery;
     private final BuildRepository builds;

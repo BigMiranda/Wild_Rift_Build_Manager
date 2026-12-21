@@ -10,6 +10,7 @@ import com.ornnplanner.arena.fight.FighterBuilder;
 import com.ornnplanner.engine.Model.ItemDef;
 import com.ornnplanner.engine.Model.ItemEdit;
 import com.ornnplanner.repo.BuildRepository;
+import com.ornnplanner.arena.ArenaSetup;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -346,11 +347,11 @@ public class AtlasService {
             mr.brainB = brain;
             return;
         }
-        ArenaModel.Scenario sc = new ArenaModel.Scenario();
+        ArenaSetup.Scenario sc = new ArenaSetup.Scenario();
         sc.fighters = List.of(slot(baseA, mr.minute, List.of(), 0, brain), slot(baseB, mr.minute, List.of(), 1, brain));
         List<Arena.Input> ins = arena.prepareSlots(sc);
-        com.ornnplanner.arena.AutoBrain.Choice ca = ins.get(0).autoChoice;
-        com.ornnplanner.arena.AutoBrain.Choice cb = ins.get(1).autoChoice;
+        com.ornnplanner.arena.BrainChoice ca = ins.get(0).autoChoice;
+        com.ornnplanner.arena.BrainChoice cb = ins.get(1).autoChoice;
         mr.brainA = ca == null ? "tactical" : ca.brain;
         mr.brainB = cb == null ? "tactical" : cb.brain;
         mr.brainNoteA = ca == null ? null : choiceNote(ca);
@@ -553,7 +554,7 @@ public class AtlasService {
         return 1;
     }
 
-    private static String choiceNote(com.ornnplanner.arena.AutoBrain.Choice ch) {
+    private static String choiceNote(com.ornnplanner.arena.BrainChoice ch) {
         return ch.owner == null ? ch.kind : ch.kind + " · " + ch.owner + (ch.version == null ? "" : " v" + ch.version);
     }
 
@@ -928,11 +929,11 @@ public class AtlasService {
             Map<String, Arena.Input> cache = keys.size() <= 1 ? kept : prepared;
             Arena.Input in = cache.get(key);
             if (in == null) {
-                ArenaModel.Slot me = slot("A".equals(side) ? baseA : baseB, minute, mine, "A".equals(side) ? 0 : 1, brainOf(mr, side));
-                ArenaModel.Slot dummy = new ArenaModel.Slot();   // only to prepare this side: a ragdoll is cheap
+                ArenaSetup.Slot me = slot("A".equals(side) ? baseA : baseB, minute, mine, "A".equals(side) ? 0 : 1, brainOf(mr, side));
+                ArenaSetup.Slot dummy = new ArenaSetup.Slot();   // only to prepare this side: a ragdoll is cheap
                 dummy.team = "A".equals(side) ? 1 : 0;
                 dummy.dummy = new ArenaModel.Dummy();
-                ArenaModel.Scenario sc = new ArenaModel.Scenario();
+                ArenaSetup.Scenario sc = new ArenaSetup.Scenario();
                 sc.fighters = "A".equals(side) ? List.of(me, dummy) : List.of(dummy, me);
                 List<Arena.Input> ins = arena.prepareSlots(sc);
                 in = ins.get("A".equals(side) ? 0 : 1);
@@ -1079,7 +1080,7 @@ public class AtlasService {
             }
             // the final build confirmed with the confirmation's starts
             AtlasModel.BuildSample last = sample(side, mine, theirs);
-            ArenaModel.Scenario sc = new ArenaModel.Scenario();
+            ArenaSetup.Scenario sc = new ArenaSetup.Scenario();
             sc.fighters = List.of(fixedSlot(baseA, mr, last.a, 0), fixedSlot(baseB, mr, last.b, 1));
             List<Arena.Input> ins = arena.prepareSlots(sc);
             List<Double> rs = races(ins.get(0), ins.get(1), c, Math.max(CONFIRM_STARTS, c.starts));
@@ -1127,7 +1128,7 @@ public class AtlasService {
     private double real(AtlasModel.Config c, AtlasModel.MinuteResult mr, BuildRepository.Build baseA, BuildRepository.Build baseB,
                         String side, AtlasModel.Fixed mine, AtlasModel.Fixed theirs, List<AtlasModel.BuildSample> fought) {
         AtlasModel.BuildSample s = sample(side, mine, theirs);
-        ArenaModel.Scenario sc = new ArenaModel.Scenario();
+        ArenaSetup.Scenario sc = new ArenaSetup.Scenario();
         sc.fighters = List.of(fixedSlot(baseA, mr, s.a, 0), fixedSlot(baseB, mr, s.b, 1));
         List<Arena.Input> ins = arena.prepareSlots(sc);
         List<Callable<Double>> jobs = new ArrayList<>();
@@ -1146,10 +1147,10 @@ public class AtlasService {
 
 
     /** A side's slot: its base build at the minute, holding exactly the conditions' items, runes and spell swapped in. */
-    ArenaModel.Slot slot(BuildRepository.Build base, double minute, List<AtlasModel.Condition> conds, int team, String brain) {
+    ArenaSetup.Slot slot(BuildRepository.Build base, double minute, List<AtlasModel.Condition> conds, int team, String brain) {
         BuildRepository.Build b = AtlasRepository.read(AtlasRepository.write(base), BuildRepository.Build.class);
         b.id = null;
-        ArenaModel.Slot s = new ArenaModel.Slot();
+        ArenaSetup.Slot s = new ArenaSetup.Slot();
         s.team = team;
         s.minute = minute;
         s.brain = brain == null ? ArenaService.STAND : brain;
@@ -1273,7 +1274,7 @@ public class AtlasService {
             long p0 = System.nanoTime();
             Arena.Input[] cs = carries(mr);
             for (AtlasModel.BuildSample s : batch) {
-                ArenaModel.Scenario sc = new ArenaModel.Scenario();
+                ArenaSetup.Scenario sc = new ArenaSetup.Scenario();
                 sc.fighters = List.of(fixedSlot(baseA, mr, s.a, 0), fixedSlot(baseB, mr, s.b, 1));
                 List<Arena.Input> ins = arena.prepareSlots(sc);
                 jobs.add(() -> {
@@ -2459,9 +2460,9 @@ public class AtlasService {
         AtlasModel.Run run = find(id);
         AtlasModel.MinuteResult mr = minuteOf(run, q.minute);
         AtlasModel.Config c = run.config;
-        ArenaModel.Slot sa = fixedSlot(campaign.standardBuild(c.a), mr, q.a, 0);
-        ArenaModel.Slot sb = fixedSlot(campaign.standardBuild(c.b), mr, q.b, 1);
-        ArenaModel.Scenario sc = new ArenaModel.Scenario();
+        ArenaSetup.Slot sa = fixedSlot(campaign.standardBuild(c.a), mr, q.a, 0);
+        ArenaSetup.Slot sb = fixedSlot(campaign.standardBuild(c.b), mr, q.b, 1);
+        ArenaSetup.Scenario sc = new ArenaSetup.Scenario();
         sc.fighters = List.of(sa, sb);
         List<Arena.Input> ins = arena.prepareSlots(sc);
         AtlasModel.Confirmation out = new AtlasModel.Confirmation();
@@ -2515,7 +2516,7 @@ public class AtlasService {
     }
 
     /** A side holding its fixed items (real ones, with their stats), keystone, runes and spell. */
-    private ArenaModel.Slot fixedSlot(BuildRepository.Build base, AtlasModel.MinuteResult mr, AtlasModel.Fixed f, int team) {
+    private ArenaSetup.Slot fixedSlot(BuildRepository.Build base, AtlasModel.MinuteResult mr, AtlasModel.Fixed f, int team) {
         List<AtlasModel.Condition> swaps = new ArrayList<>();
         if (f.keystone != null) {
             AtlasModel.Condition k = new AtlasModel.Condition();
@@ -2538,7 +2539,7 @@ public class AtlasService {
             s.spell = f.spell;
             swaps.add(s);
         }
-        ArenaModel.Slot s = slot(base, mr.minute, swaps, team, brainOf(mr, team == 0 ? "A" : "B"));
+        ArenaSetup.Slot s = slot(base, mr.minute, swaps, team, brainOf(mr, team == 0 ? "A" : "B"));
         s.holdItems = new ArrayList<>(f.items == null ? List.of() : f.items);
         return s;
     }

@@ -29,7 +29,7 @@ import java.util.Map;
 @Profile("!" + PublicMode.PROFILE)
 public class AccountRankService {
 
-    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final ObjectMapper JSON = com.ornnplanner.seed.NucleoJson.mapper();
     public static final List<String> QUEUES = List.of("ranqueada", "lendaria");
     private static final String[] ROMAN = {"I", "II", "III", "IV", "V"};
 

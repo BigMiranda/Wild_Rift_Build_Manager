@@ -58,7 +58,7 @@ import java.util.TreeSet;
 public class PatchImpactService {
 
     private static final Logger log = LoggerFactory.getLogger(PatchImpactService.class);
-    private static final ObjectMapper JSON = new ObjectMapper().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+    private static final ObjectMapper JSON = com.ornnplanner.seed.NucleoJson.mapper().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
     /** The meta's lanes and the calibration's roles (Rodada 21.b). */
     static final Map<String, String> ROLE_OF_LANE = Map.of("Barão", "barao", "Selva", "selva", "Meio", "meio",
             "Dragão", "dupla", "Suporte", "suporte");

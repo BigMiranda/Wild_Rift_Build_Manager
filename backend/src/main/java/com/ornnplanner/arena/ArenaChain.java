@@ -31,7 +31,7 @@ public final class ArenaChain {
 
     /** What the screen asks for. */
     public static class Request {
-        public ArenaModel.Scenario scenario;
+        public ArenaSetup.Scenario scenario;
         /** Slots to train, in order (null or empty = all, in slot order). */
         public List<Integer> fighters;
         /** Objective for all, and per slot when given (slot index -> objective). */

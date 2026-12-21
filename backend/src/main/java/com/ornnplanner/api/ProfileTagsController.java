@@ -27,7 +27,7 @@ import java.util.Map;
 @RequestMapping("/api/etiquetas-perfil")
 public class ProfileTagsController {
 
-    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final ObjectMapper JSON = com.ornnplanner.seed.NucleoJson.mapper();
 
     private final ObjectProvider<ThreatProfileService> threats;
     private final ObjectProvider<ResponseService> responses;

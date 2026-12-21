@@ -45,7 +45,7 @@ class DiscoveryReportTest {
         if (System.getProperty("discovery.parallel") != null) {
             com.ornnplanner.arena.discovery.Funnel.parallel = Integer.parseInt(System.getProperty("discovery.parallel"));
         }
-        ObjectMapper json = new ObjectMapper().enable(SerializationFeature.INDENT_OUTPUT);
+        ObjectMapper json = com.ornnplanner.seed.NucleoJson.mapper().enable(SerializationFeature.INDENT_OUTPUT);
         for (String name : System.getProperty("discovery.builds", "Big Carry v1").split(",")) {
             BuildRepository.Build b = builds.findBuildSummaries().stream().filter(x -> x.name.equals(name.trim())).findFirst().orElseThrow();
             DiscoveryModel.Request r = new DiscoveryModel.Request();

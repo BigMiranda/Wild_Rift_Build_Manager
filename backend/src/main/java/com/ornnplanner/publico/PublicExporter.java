@@ -53,7 +53,7 @@ import java.util.stream.Collectors;
 public class PublicExporter {
 
     private static final Logger log = LoggerFactory.getLogger(PublicExporter.class);
-    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final ObjectMapper JSON = com.ornnplanner.seed.NucleoJson.mapper();
 
     /** Tables the public version never reads: dropped. */
     public static final List<String> DROPPED = List.of("arena_dummy", "arena_guideline", "macro_policy", "atlas_run",

@@ -44,7 +44,7 @@ import java.util.Map;
 @Profile("!" + PublicMode.PROFILE)
 public class LearnService {
 
-    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final ObjectMapper JSON = com.ornnplanner.seed.NucleoJson.mapper();
     /** The match roles and the lanes of the meta. */
     static final Map<String, String> LANE_OF = Map.of("barao", "Barão", "selva", "Selva", "meio", "Meio", "dupla", "Dragão",
             "suporte", "Suporte");

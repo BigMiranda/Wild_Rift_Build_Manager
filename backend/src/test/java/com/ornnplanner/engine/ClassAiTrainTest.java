@@ -5,6 +5,7 @@ import com.ornnplanner.arena.ArenaService;
 import com.ornnplanner.arena.ArenaTrainingService;
 import com.ornnplanner.repo.BuildRepository;
 import com.ornnplanner.service.PlannerService;
+import com.ornnplanner.arena.ArenaSetup;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -125,7 +126,7 @@ class ClassAiTrainTest {
             }
             ArenaTrainingService.ClassRequest q = new ArenaTrainingService.ClassRequest();
             q.scenario = arena.find(scenario);
-            for (ArenaModel.Slot s : q.scenario.fighters) {
+            for (ArenaSetup.Slot s : q.scenario.fighters) {
                 s.minute = 15.0;
             }
             q.scenario.fighters.get(0).brain = "tactical";

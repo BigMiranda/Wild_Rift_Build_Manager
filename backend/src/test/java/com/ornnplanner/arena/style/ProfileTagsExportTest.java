@@ -56,7 +56,7 @@ class ProfileTagsExportTest {
     @Test
     void theTagLeavesOutTheRealMatchCounts() throws Exception {
         ThreatProfileService.Tag tag = ThreatProfileService.tagOf(threat());
-        String json = new ObjectMapper().writeValueAsString(tag);
+        String json = com.ornnplanner.seed.NucleoJson.mapper().writeValueAsString(tag);
         assertTrue(json.contains("contato_repetitivo"), json);
         assertTrue(json.contains("troca_longa"), json);
         for (String leak : new String[] {"partidas_reais", "jogadores", "builds_por_proposito", "pageSources", "visto em"}) {

@@ -30,13 +30,13 @@ final class ArenaScenarios {
     static final CombatCatalog CATALOG;
     static final Map<String, Object> KITS;
     static final Map<String, Object> MAP;
-    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final ObjectMapper JSON = com.ornnplanner.seed.NucleoJson.mapper();
 
     static {
         try {
             // -Darena.patch=7_3d: the same scenarios on an older patch's seeds (to compare a patch update)
             String patch = System.getProperty("arena.patch", "7_3h");
-            CATALOG = new CombatCatalog(new ClassPathResource("seed/combate_" + patch + ".yml"));
+            CATALOG = new CombatCatalog(com.ornnplanner.seed.SeedYaml.load(new ClassPathResource("seed/combate_" + patch + ".yml")));
             try (InputStream in = new ClassPathResource("seed/kits_" + patch + ".yml").getInputStream()) {
                 Map<String, Object> root = new Yaml().load(in);
                 @SuppressWarnings("unchecked")

@@ -30,7 +30,7 @@ import java.util.Map;
 @Profile("!" + PublicMode.PROFILE)
 public class RealItemValueService {
 
-    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final ObjectMapper JSON = com.ornnplanner.seed.NucleoJson.mapper();
 
     private final JdbcTemplate jdbc;
     private final PlannerService planner;

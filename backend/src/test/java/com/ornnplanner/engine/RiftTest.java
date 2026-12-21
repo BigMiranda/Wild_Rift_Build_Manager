@@ -25,8 +25,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** The full map: the geometry, and the units that live on it. */
 class RiftTest {
 
-    static final RiftMap MAP = RiftMap.load(new ClassPathResource("seed/mapa_7_3d.yml"));
-    static final RiftRules RULES = RiftRules.load(new ClassPathResource("seed/objetivos_7_3d.yml"));
+    static final RiftMap MAP = new RiftMap(com.ornnplanner.seed.SeedYaml.load(new ClassPathResource("seed/mapa_7_3d.yml")));
+    static final RiftRules RULES = new RiftRules(com.ornnplanner.seed.SeedYaml.load(new ClassPathResource("seed/objetivos_7_3d.yml")));
     private static final Policy STILL = (o, m) -> Policy.Decision.of(ActionSpace.IDLE);
 
     private static Arena.Input champ(String name, int team, double x, double y) {

@@ -49,7 +49,7 @@ class MatchForkTest {
     @Autowired
     PlannerService planner;
 
-    private final ObjectMapper json = new ObjectMapper();
+    private final ObjectMapper json = com.ornnplanner.seed.NucleoJson.mapper();
     private MatchModel.Request request;
     private final Map<String, Long> ids = new LinkedHashMap<>();
 

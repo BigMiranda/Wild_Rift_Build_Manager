@@ -5,6 +5,7 @@ import com.ornnplanner.arena.ArenaModel;
 import com.ornnplanner.arena.ArenaService;
 import com.ornnplanner.arena.ArenaTrainingService;
 import com.ornnplanner.arena.ai.PolicyRepository;
+import com.ornnplanner.arena.ArenaSetup;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -123,7 +124,7 @@ public class ArenaController {
 
     /** What the automatic brain would pick for each slot, and why, without running the fight. */
     @PostMapping("/auto")
-    public List<com.ornnplanner.arena.AutoBrain.Choice> autoChoices(@RequestBody ArenaModel.Scenario scenario) {
+    public List<com.ornnplanner.arena.BrainChoice> autoChoices(@RequestBody ArenaSetup.Scenario scenario) {
         return arena.autoChoices(scenario);
     }
 
@@ -353,11 +354,11 @@ public class ArenaController {
     }
 
     @PostMapping("/run")
-    public ArenaModel.Result run(@RequestBody ArenaModel.Scenario scenario) {
+    public ArenaModel.Result run(@RequestBody ArenaSetup.Scenario scenario) {
         if (guard.publicMode()) {
             // the public version runs only an exported scenario, as stored, shortened
-            ArenaModel.Scenario stored = scenario == null || scenario.id == null ? null : arena.find(scenario.id);
-            ArenaModel.Scenario sc = com.ornnplanner.publico.PublicRequests.shortFight(scenario, stored, limits);
+            ArenaSetup.Scenario stored = scenario == null || scenario.id == null ? null : arena.find(scenario.id);
+            ArenaSetup.Scenario sc = com.ornnplanner.publico.PublicRequests.shortFight(scenario, stored, limits);
             return guard.run(() -> arena.run(sc));
         }
         return arena.run(scenario);
@@ -365,7 +366,7 @@ public class ArenaController {
 
     /** The same fight without each item of each champion (one fight per item, on demand). */
     @PostMapping("/item-values")
-    public List<ArenaModel.ItemValue> itemValues(@RequestBody ArenaModel.Scenario scenario) {
+    public List<ArenaModel.ItemValue> itemValues(@RequestBody ArenaSetup.Scenario scenario) {
         return arena.itemValues(scenario);
     }
 
@@ -375,18 +376,18 @@ public class ArenaController {
     }
 
     @GetMapping("/scenarios/{id}")
-    public ArenaModel.Scenario scenario(@PathVariable long id) {
+    public ArenaSetup.Scenario scenario(@PathVariable long id) {
         return arena.find(id);
     }
 
     @PostMapping("/scenarios")
-    public ArenaModel.Scenario create(@RequestBody ArenaModel.Scenario scenario) {
+    public ArenaSetup.Scenario create(@RequestBody ArenaSetup.Scenario scenario) {
         scenario.id = null;
         return arena.save(scenario);
     }
 
     @PutMapping("/scenarios/{id}")
-    public ArenaModel.Scenario update(@PathVariable long id, @RequestBody ArenaModel.Scenario scenario) {
+    public ArenaSetup.Scenario update(@PathVariable long id, @RequestBody ArenaSetup.Scenario scenario) {
         scenario.id = id;
         return arena.save(scenario);
     }

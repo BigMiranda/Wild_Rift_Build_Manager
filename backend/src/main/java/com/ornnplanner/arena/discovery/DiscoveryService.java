@@ -39,7 +39,7 @@ import java.util.concurrent.atomic.AtomicLong;
 @Service
 public class DiscoveryService {
 
-    private static final ObjectMapper JSON = new ObjectMapper().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+    private static final ObjectMapper JSON = com.ornnplanner.seed.NucleoJson.mapper().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
     /** The minute the screening and the quick fights read. */
     static final double QUICK_MINUTE = 15;
 

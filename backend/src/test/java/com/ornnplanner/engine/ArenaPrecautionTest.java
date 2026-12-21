@@ -6,6 +6,7 @@ import com.ornnplanner.arena.ArenaModel.Frame;
 import com.ornnplanner.arena.ArenaModel.Result;
 import com.ornnplanner.arena.ArenaModel.Use;
 import com.ornnplanner.arena.fight.FighterBuilder;
+import com.ornnplanner.arena.fight.Triggered;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -72,7 +73,7 @@ class ArenaPrecautionTest {
 
     /** The support holds a Turíbulo Ardente: 25% attack speed on helping an ally (it and the ally). */
     private static void censer(Arena.Input in) {
-        FighterBuilder.Triggered t = new FighterBuilder.Triggered();
+        Triggered t = new Triggered();
         t.key = "Turíbulo Ardente|Turíbulo";
         t.source = "Turíbulo Ardente";
         t.effect = "Turíbulo";

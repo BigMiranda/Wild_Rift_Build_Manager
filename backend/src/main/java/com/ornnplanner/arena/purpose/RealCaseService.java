@@ -11,6 +11,7 @@ import com.ornnplanner.arena.league.LeagueModel;
 import com.ornnplanner.arena.league.LeagueService;
 import com.ornnplanner.learn.Samples;
 import com.ornnplanner.repo.BuildRepository;
+import com.ornnplanner.arena.ArenaSetup;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.core.io.Resource;
@@ -43,7 +44,7 @@ import java.util.function.BooleanSupplier;
 @Service
 public class RealCaseService {
 
-    private static final ObjectMapper JSON = new ObjectMapper().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+    private static final ObjectMapper JSON = com.ornnplanner.seed.NucleoJson.mapper().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
     /** One measured case. */
     public static class Cell {
@@ -243,7 +244,7 @@ public class RealCaseService {
     }
 
     /** A lane opponent's slot: its base build holding the items its natural progression draws at the minute. */
-    public ArenaModel.Slot opponentSlot(String opponent, String champion, double minute, long sample, String brain) {
+    public ArenaSetup.Slot opponentSlot(String opponent, String champion, double minute, long sample, String brain) {
         LeagueModel.Bout b = new LeagueModel.Bout();
         b.player = champion;
         b.opponent = opponent;
@@ -514,8 +515,8 @@ public class RealCaseService {
                 default:
                     b.type = "aberto";
             }
-            ArenaModel.Scenario sc = league.scenario(b, brain);
-            ArenaModel.Slot me = sc.fighters.get(0);
+            ArenaSetup.Scenario sc = league.scenario(b, brain);
+            ArenaSetup.Slot me = sc.fighters.get(0);
             me.build = paced(build, k.pace);
             me.holdItems = null;
             me.excludeItems = exclude == null || exclude.isEmpty() ? null : new java.util.LinkedHashSet<>(exclude);
@@ -530,15 +531,15 @@ public class RealCaseService {
                 int side = (int) PurposeModel.num(team.get("por_lado"), 3);
                 double dist = PurposeModel.num(team.get("distancia"), 700);
                 double cx = me.x == null ? 4650 : me.x;
-                List<ArenaModel.Slot> extra = new ArrayList<>();
+                List<ArenaSetup.Slot> extra = new ArrayList<>();
                 for (int i = 0; i < side - 1 && i < k.allies.size(); i++) {
-                    ArenaModel.Slot a = league.slot(k.allies.get(i), 0, b, k.enemies, k.sample * 13 + i, brain);
+                    ArenaSetup.Slot a = league.slot(k.allies.get(i), 0, b, k.enemies, k.sample * 13 + i, brain);
                     a.x = cx - 80 - 60.0 * i;
                     a.y = (i % 2 == 0 ? 1 : -1) * (150.0 + 60 * i);
                     extra.add(a);
                 }
                 for (int i = 0; i < side - 1 && i < k.enemies.size(); i++) {
-                    ArenaModel.Slot e = league.slot(k.enemies.get(i), 1, b, k.allies, k.sample * 17 + i, brain);
+                    ArenaSetup.Slot e = league.slot(k.enemies.get(i), 1, b, k.allies, k.sample * 17 + i, brain);
                     e.x = cx + dist + 80 + 60.0 * i;
                     e.y = (i % 2 == 0 ? 1 : -1) * (150.0 + 60 * i);
                     extra.add(e);

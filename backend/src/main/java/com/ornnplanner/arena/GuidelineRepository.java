@@ -16,7 +16,7 @@ import java.util.Map;
 @Repository
 public class GuidelineRepository {
 
-    private static final ObjectMapper JSON = new ObjectMapper()
+    private static final ObjectMapper JSON = com.ornnplanner.seed.NucleoJson.mapper()
             .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
     /** A champion's guidelines and the points of each event in its training (null weights = the defaults). */

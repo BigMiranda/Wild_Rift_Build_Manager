@@ -67,7 +67,7 @@ class GuideReportTest {
         sb.append("Por ritmo: ").append(rep.matrix.report.byPace).append('\n');
         String out = System.getProperty("guide.out", "target/relatorio-guia.md");
         Files.writeString(Path.of(out), sb.toString(), StandardCharsets.UTF_8);
-        new ObjectMapper().enable(SerializationFeature.INDENT_OUTPUT).writeValue(new File(out.replace(".md", ".json")), rep);
+        com.ornnplanner.seed.NucleoJson.mapper().enable(SerializationFeature.INDENT_OUTPUT).writeValue(new File(out.replace(".md", ".json")), rep);
         System.out.println(sb);
     }
 }

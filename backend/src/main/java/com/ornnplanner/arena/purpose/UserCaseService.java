@@ -14,6 +14,7 @@ import com.ornnplanner.engine.Model;
 import com.ornnplanner.learn.Samples;
 import com.ornnplanner.repo.BuildRepository;
 import com.ornnplanner.service.PlannerService;
+import com.ornnplanner.arena.ArenaSetup;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.yaml.snakeyaml.Yaml;
@@ -43,7 +44,7 @@ import java.util.Set;
 @Service
 public class UserCaseService {
 
-    private static final ObjectMapper JSON = new ObjectMapper().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+    private static final ObjectMapper JSON = com.ornnplanner.seed.NucleoJson.mapper().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
     public static class Player {
         public String champion;
@@ -257,7 +258,7 @@ public class UserCaseService {
         double win = 0;
         for (int s = 0; s < seeds; s++) {
             // 1 x 2: the champion against the two biggest threats together
-            List<ArenaModel.Slot> slots = new ArrayList<>();
+            List<ArenaSetup.Slot> slots = new ArrayList<>();
             slots.add(slot(me, base, items, 0, minute, 4700, 0));
             for (int t = 0; t < threats.size(); t++) {
                 Player e = rep.enemies.get(threats.get(t));
@@ -267,7 +268,7 @@ public class UserCaseService {
             fights[0]++;
             vivo += row == null ? 0 : row.measures.getOrDefault("tempo_vivo", 0.0);
             // 5 x 5
-            List<ArenaModel.Slot> team = new ArrayList<>();
+            List<ArenaSetup.Slot> team = new ArrayList<>();
             for (int i = 0; i < rep.allies.size(); i++) {
                 Player a = rep.allies.get(i);
                 team.add(i == 0 ? slot(me, base, items, 0, minute, 4600, 0)
@@ -277,7 +278,7 @@ public class UserCaseService {
                 Player e = rep.enemies.get(i);
                 team.add(slot(e, null, enemyItems(e, rep, minute, later, s), 1, minute, 5400 + 40 * i, (i % 2 == 0 ? 1 : -1) * (120.0 + 50 * i + 20 * s)));
             }
-            ArenaModel.Scenario sc = new ArenaModel.Scenario();
+            ArenaSetup.Scenario sc = new ArenaSetup.Scenario();
             sc.fighters = team;
             sc.duration = 30;
             List<Samples.Fight> rows = java.util.Collections.synchronizedList(new ArrayList<>());
@@ -307,8 +308,8 @@ public class UserCaseService {
         return 0.35 * Math.min(1, m.get("vivo_2x1") / 20) + 0.25 * m.get("vitoria") + 0.2 * Math.min(1, m.get("segura") / 2) + 0.2 * m.get("inicia");
     }
 
-    private Samples.Fight fight(List<ArenaModel.Slot> slots, double duration, String champion) {
-        ArenaModel.Scenario sc = new ArenaModel.Scenario();
+    private Samples.Fight fight(List<ArenaSetup.Slot> slots, double duration, String champion) {
+        ArenaSetup.Scenario sc = new ArenaSetup.Scenario();
         sc.fighters = slots;
         sc.duration = duration;
         List<Samples.Fight> rows = java.util.Collections.synchronizedList(new ArrayList<>());
@@ -331,8 +332,8 @@ public class UserCaseService {
         }
     }
 
-    private ArenaModel.Slot slot(Player p, BuildRepository.Build base, List<Long> items, int team, double minute, double x, double y) {
-        ArenaModel.Slot s = new ArenaModel.Slot();
+    private ArenaSetup.Slot slot(Player p, BuildRepository.Build base, List<Long> items, int team, double minute, double x, double y) {
+        ArenaSetup.Slot s = new ArenaSetup.Slot();
         s.team = team;
         BuildRepository.Build b = base != null ? base : JSON.convertValue(league.base(p.champion), BuildRepository.Build.class);
         b.id = null;

@@ -10,6 +10,7 @@ import com.ornnplanner.arena.ComboBench;
 import com.ornnplanner.arena.fight.CombatCatalog;
 import com.ornnplanner.arena.fight.FighterBuilder;
 import com.ornnplanner.arena.fight.ItemEffect;
+import com.ornnplanner.arena.fight.Triggered;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -35,7 +36,7 @@ class SourceCooldownTest {
         for (Map<String, Object> e : CATALOG.runeEffects(rune)) {
             in.f.effects.add(new ItemEffect(rune, e));
         }
-        FighterBuilder.Triggered t = new FighterBuilder.Triggered();
+        Triggered t = new Triggered();
         t.key = rune;
         t.source = rune;
         t.effect = rune;

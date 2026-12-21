@@ -11,6 +11,7 @@ import com.ornnplanner.repo.BuildRepository;
 import com.ornnplanner.repo.DiscoveryRepository;
 import com.ornnplanner.repo.DiscoveryRepository.DiscoveryRow;
 import com.ornnplanner.seed.ChampionCatalog;
+import com.ornnplanner.arena.ArenaSetup;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -35,7 +36,7 @@ import java.util.concurrent.Executors;
 public class CampaignService {
 
     private static final Logger log = LoggerFactory.getLogger(CampaignService.class);
-    private static final ObjectMapper JSON = new ObjectMapper().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+    private static final ObjectMapper JSON = com.ornnplanner.seed.NucleoJson.mapper().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
     public static final List<String> STEPS = List.of("salvas", "descoberta", "matchups", "ameacas", "estilos", "fim");
 
     /** What a campaign asks. */
@@ -734,22 +735,22 @@ public class CampaignService {
 
     /** The duel; {@code used} (when given) gets each side's automatic brain choice: kind, owner, version. */
     double duel(BuildRepository.Build a, BuildRepository.Build b, double minute, List<Map<String, Object>> used) {
-        ArenaModel.Slot sa = new ArenaModel.Slot();
+        ArenaSetup.Slot sa = new ArenaSetup.Slot();
         sa.team = 0;
         sa.build = a;
         sa.minute = minute;
         sa.brain = com.ornnplanner.arena.BrainDefaults.of("campanha");
-        ArenaModel.Slot sb = new ArenaModel.Slot();
+        ArenaSetup.Slot sb = new ArenaSetup.Slot();
         sb.team = 1;
         sb.build = b;
         sb.minute = minute;
         sb.brain = com.ornnplanner.arena.BrainDefaults.of("campanha");
-        ArenaModel.Scenario sc = new ArenaModel.Scenario();
+        ArenaSetup.Scenario sc = new ArenaSetup.Scenario();
         sc.fighters = List.of(sa, sb);
         List<Arena.Input> in = arena.prepareSlots(sc);
         if (used != null) {
             for (Arena.Input i : in) {
-                com.ornnplanner.arena.AutoBrain.Choice ch = i.autoChoice;
+                com.ornnplanner.arena.BrainChoice ch = i.autoChoice;
                 Map<String, Object> u = new LinkedHashMap<>();
                 u.put("champion", i.f.champion);
                 u.put("kind", ch == null ? null : ch.kind);

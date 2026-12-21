@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  */
 class TowerMeasuresTest {
 
-    private static final RiftRules RULES = RiftRules.load(new ClassPathResource("seed/objetivos_7_3d.yml"));
+    private static final RiftRules RULES = new RiftRules(com.ornnplanner.seed.SeedYaml.load(new ClassPathResource("seed/objetivos_7_3d.yml")));
 
     private static double after(double raw, double armor) {
         return raw * DamageRules.mitigation(armor, 0, RULES.num(0, "torres", "penetracao_armadura"), 0);

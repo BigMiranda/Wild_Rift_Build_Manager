@@ -28,7 +28,7 @@ import java.util.TreeMap;
 @Profile("!" + PublicMode.PROFILE)
 public class RealMatchScreenService {
 
-    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final ObjectMapper JSON = com.ornnplanner.seed.NucleoJson.mapper();
 
     /** A table of a match: its name, the column that joins it to the match, the screen's key and whether it is one row. */
     public static final class Table {

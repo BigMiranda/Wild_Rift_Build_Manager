@@ -32,7 +32,7 @@ import java.util.Map;
 public class StyleService {
 
     public static final int MAX = 6;
-    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final ObjectMapper JSON = com.ornnplanner.seed.NucleoJson.mapper();
 
     /** A game style. */
     public static class Style {

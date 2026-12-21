@@ -11,6 +11,7 @@ import com.ornnplanner.engine.Model;
 import com.ornnplanner.engine.ShopRuleCheck;
 import com.ornnplanner.repo.BuildRepository;
 import com.ornnplanner.service.PlannerService;
+import com.ornnplanner.arena.ArenaSetup;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -172,7 +173,7 @@ public class CalculatorService {
 
     /** The share of the budget the search may use: the rest reads the order it found. */
     private static final double SEARCH_SHARE = 0.8;
-    private static final ObjectMapper JSON = new ObjectMapper().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+    private static final ObjectMapper JSON = com.ornnplanner.seed.NucleoJson.mapper().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
     private final PlannerService planner;
     private final BuildRepository builds;
@@ -649,15 +650,15 @@ public class CalculatorService {
 
         Arena.Input input(List<Long> order, double minute) {
             return inputs.computeIfAbsent(key(order, minute), k -> {
-                ArenaModel.Slot me = new ArenaModel.Slot();
+                ArenaSetup.Slot me = new ArenaSetup.Slot();
                 me.team = team;
                 me.build = order(order);
                 me.minute = minute;
                 me.brain = com.ornnplanner.arena.BrainDefaults.of("calculadora");   // Rodada 21: was tactical
-                ArenaModel.Slot other = new ArenaModel.Slot();
+                ArenaSetup.Slot other = new ArenaSetup.Slot();
                 other.team = 1 - team;
                 other.dummy = new ArenaModel.Dummy();
-                ArenaModel.Scenario sc = new ArenaModel.Scenario();
+                ArenaSetup.Scenario sc = new ArenaSetup.Scenario();
                 sc.fighters = List.of(me, other);
                 return arena.prepareSlots(sc).get(0);
             });

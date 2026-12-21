@@ -44,7 +44,7 @@ public class AiResultRepository {
         public String createdAt;
     }
 
-    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final ObjectMapper JSON = com.ornnplanner.seed.NucleoJson.mapper();
     private final JdbcTemplate jdbc;
 
     public AiResultRepository(JdbcTemplate jdbc) {

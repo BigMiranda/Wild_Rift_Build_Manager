@@ -10,6 +10,7 @@ import com.ornnplanner.arena.fight.ChampionProfiles;
 import com.ornnplanner.arena.progressao.ProgressionService;
 import com.ornnplanner.repo.BuildRepository;
 import com.ornnplanner.seed.ChampionCatalog;
+import com.ornnplanner.arena.ArenaSetup;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Lazy;
@@ -364,15 +365,15 @@ public class DraftTablesService {
     /** A champion's fighter at a minute: the campaign's standard build, or the progression's most likely one. */
     public Arena.Input prepare(String champion, double minute, int team) {
         BuildRepository.Build b = buildOf(champion);
-        ArenaModel.Slot me = new ArenaModel.Slot();
+        ArenaSetup.Slot me = new ArenaSetup.Slot();
         me.team = team;
         me.build = b;
         me.minute = minute;
         me.brain = com.ornnplanner.arena.BrainDefaults.of("draft_tabelas");   // Rodada 21: was tactical_stand
-        ArenaModel.Slot dummy = new ArenaModel.Slot();
+        ArenaSetup.Slot dummy = new ArenaSetup.Slot();
         dummy.team = 1 - team;
         dummy.dummy = new ArenaModel.Dummy();
-        ArenaModel.Scenario sc = new ArenaModel.Scenario();
+        ArenaSetup.Scenario sc = new ArenaSetup.Scenario();
         sc.fighters = team == 0 ? List.of(me, dummy) : List.of(dummy, me);
         return arena.prepareSlots(sc).get(team == 0 ? 0 : 1);
     }

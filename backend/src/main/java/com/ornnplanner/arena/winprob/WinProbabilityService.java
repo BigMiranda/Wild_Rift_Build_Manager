@@ -46,7 +46,7 @@ public class WinProbabilityService {
 
     private static final Logger log = LoggerFactory.getLogger(WinProbabilityService.class);
     static final String KEY = "vitoria";
-    private static final ObjectMapper JSON = new ObjectMapper().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+    private static final ObjectMapper JSON = com.ornnplanner.seed.NucleoJson.mapper().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
     /** The thesis's numbers on real PC League data, shown only as a reference (other data). */
     public static final Map<String, Object> THESIS = Map.of("acuracia", 0.759, "ece", 0.009,
             "fonte", "Jalovaara, P. Win probability estimation for strategic decision-making in esports. Aalto, 2024");

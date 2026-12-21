@@ -13,6 +13,8 @@ import com.ornnplanner.arena.ai.Observation;
 import com.ornnplanner.arena.ai.PolicyRepository;
 import com.ornnplanner.repo.BuildRepository;
 import com.ornnplanner.service.PlannerService;
+import com.ornnplanner.arena.ArenaSetup;
+import com.ornnplanner.arena.BrainChoice;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -75,8 +77,8 @@ class AutoBrainTest {
         return b;
     }
 
-    private ArenaModel.Slot slot(int team, String unit, String brain, double x) {
-        ArenaModel.Slot s = new ArenaModel.Slot();
+    private ArenaSetup.Slot slot(int team, String unit, String brain, double x) {
+        ArenaSetup.Slot s = new ArenaSetup.Slot();
         s.team = team;
         s.build = build(unit, "Coração de Aço");
         s.minute = 20.0;
@@ -86,8 +88,8 @@ class AutoBrainTest {
         return s;
     }
 
-    private ArenaModel.Scenario scenario(String enemy, String brain) {
-        ArenaModel.Scenario sc = new ArenaModel.Scenario();
+    private ArenaSetup.Scenario scenario(String enemy, String brain) {
+        ArenaSetup.Scenario sc = new ArenaSetup.Scenario();
         sc.duration = 30;
         sc.fighters = new ArrayList<>(List.of(slot(0, "ORNN", brain, 4000), slot(1, enemy, "script", 4600)));
         return sc;
@@ -105,8 +107,8 @@ class AutoBrainTest {
     }
 
     /** A real fight of the scenario with the AI in the slot, then its row as the test wants it. */
-    private void result(ArenaModel.Scenario sc, PolicyRepository.Record p, boolean won, boolean clean, boolean died, double time) {
-        ArenaModel.Slot me = sc.fighters.get(0);
+    private void result(ArenaSetup.Scenario sc, PolicyRepository.Record p, boolean won, boolean clean, boolean died, double time) {
+        ArenaSetup.Slot me = sc.fighters.get(0);
         String brain = me.brain;
         me.brain = "ai:" + p.id;
         arena.run(sc);
@@ -115,7 +117,7 @@ class AutoBrainTest {
                 won ? 1 : 0, clean ? 1 : 0, died ? 1 : 0, time, p.id);
     }
 
-    private AutoBrain.Choice choice(ArenaModel.Scenario sc) {
+    private BrainChoice choice(ArenaSetup.Scenario sc) {
         return arena.autoChoices(sc).get(0);
     }
 
@@ -130,18 +132,18 @@ class AutoBrainTest {
     }
 
     /** Rodada 30: a fight of {@code n} champions per side, side by side; Ornn in the first slot. */
-    private ArenaModel.Scenario sides(int n) {
+    private ArenaSetup.Scenario sides(int n) {
         List<String> blue = List.of("ORNN", "GAREN", "LUX", "JINX", "NAMI");
         List<String> red = List.of("DARIUS", "MALPHITE", "ANNIE", "ASHE", "LEONA");
-        ArenaModel.Scenario sc = new ArenaModel.Scenario();
+        ArenaSetup.Scenario sc = new ArenaSetup.Scenario();
         sc.duration = 20;
         for (int i = 0; i < n; i++) {
-            ArenaModel.Slot a = slot(0, blue.get(i), i == 0 ? "auto" : "tactical", 4000);
+            ArenaSetup.Slot a = slot(0, blue.get(i), i == 0 ? "auto" : "tactical", 4000);
             a.y = -200.0 + 100 * i;
             sc.fighters.add(a);
         }
         for (int i = 0; i < n; i++) {
-            ArenaModel.Slot b = slot(1, red.get(i), "tactical", 4600);
+            ArenaSetup.Slot b = slot(1, red.get(i), "tactical", 4600);
             b.y = -200.0 + 100 * i;
             sc.fighters.add(b);
         }
@@ -166,16 +168,16 @@ class AutoBrainTest {
     @Test
     void theTeamFightUsesTheTeamAiAndTheLaneFightTheLaneOne() {
         PolicyRepository.Record lane = policy("Ornn", "liga");
-        AutoBrain.Choice alone = choice(sides(4));
+        BrainChoice alone = choice(sides(4));
         assertEquals("equipe", alone.fight);
         assertEquals(lane.id, alone.policyId, "no team AI yet: the lane one");
         assertEquals(Boolean.TRUE, alone.teamFallback);
 
         PolicyRepository.Record team = policy("Ornn", AutoBrain.TEAM_OBJECTIVE);
-        AutoBrain.Choice duo = choice(sides(2));
+        BrainChoice duo = choice(sides(2));
         assertEquals("rota", duo.fight);
         assertEquals(lane.id, duo.policyId, "2 per side: the lane AI");
-        AutoBrain.Choice four = choice(sides(4));
+        BrainChoice four = choice(sides(4));
         assertEquals("equipe", four.fight);
         assertEquals(team.id, four.policyId, "4 per side: the team AI");
         assertNull(four.teamFallback);
@@ -190,13 +192,13 @@ class AutoBrainTest {
     /** It picks the AI that won this scenario, not one that only won another. */
     @Test
     void picksTheAiThatWonThisScenario() {
-        ArenaModel.Scenario here = scenario("DARIUS", "auto");
-        ArenaModel.Scenario other = scenario("VAYNE", "auto");
+        ArenaSetup.Scenario here = scenario("DARIUS", "auto");
+        ArenaSetup.Scenario other = scenario("VAYNE", "auto");
         PolicyRepository.Record mine = policy("Ornn", true);
         PolicyRepository.Record elsewhere = policy("Ornn", true);
         result(here, mine, true, true, false, 30);
         result(other, elsewhere, true, true, false, 5);
-        AutoBrain.Choice c = choice(here);
+        BrainChoice c = choice(here);
         assertEquals("cenario", c.kind);
         assertEquals(mine.id, c.policyId);
         assertEquals(30, c.time, 1e-9);
@@ -214,7 +216,7 @@ class AutoBrainTest {
         assertTrue(AutoBrain.compare(order, row(true, true, false, 5, 0.8), row(true, true, false, 5, 0.2)) < 0, "more health");
         assertTrue(AutoBrain.compare(order, row(false, false, true, 30, 0), row(false, false, true, 10, 0)) < 0, "a loss that lasted longer");
 
-        ArenaModel.Scenario here = scenario("DARIUS", "auto");
+        ArenaSetup.Scenario here = scenario("DARIUS", "auto");
         PolicyRepository.Record win = policy("Ornn", true);
         PolicyRepository.Record cleanWin = policy("Ornn", true);
         result(here, win, true, false, false, 5);
@@ -225,11 +227,11 @@ class AutoBrainTest {
     /** With no history: the champion's AI, then its class's, then the tactical rules; and alike scenarios come first. */
     @Test
     void withNoHistoryItFallsBack() {
-        ArenaModel.Scenario here = scenario("DARIUS", "auto");
+        ArenaSetup.Scenario here = scenario("DARIUS", "auto");
         assertEquals("tatico", choice(here).kind);
         assertEquals("tactical", choice(here).brain);
         PolicyRepository.Record ofClass = policy("class:Tanque", true);
-        AutoBrain.Choice c = choice(here);
+        BrainChoice c = choice(here);
         assertEquals("classe", c.kind);
         assertEquals(ofClass.id, c.policyId);
         assertEquals("Tanque", c.owner);
@@ -238,7 +240,7 @@ class AutoBrainTest {
         assertEquals("geral", choice(here).kind);
         // the same enemy at another minute is alike; the same class of enemy too
         PolicyRepository.Record alike = policy("Ornn", true);
-        ArenaModel.Scenario moved = scenario("DARIUS", "auto");
+        ArenaSetup.Scenario moved = scenario("DARIUS", "auto");
         moved.fighters.get(0).x = 5000.0;
         moved.fighters.get(1).x = 5600.0;
         result(moved, alike, true, false, false, 10);
@@ -259,7 +261,7 @@ class AutoBrainTest {
     @Test
     void theChampionsAiOnlyWhenItBeatsItsClassOnItsValidation() {
         jdbc.update("DELETE FROM ai_validation");
-        ArenaModel.Scenario here = scenario("DARIUS", "auto");
+        ArenaSetup.Scenario here = scenario("DARIUS", "auto");
         PolicyRepository.Record ofClass = policy("class:Tanque", true);
         PolicyRepository.Record own = policy("Ornn", true);
         // no matrices: the old order (the champion's own AI)
@@ -283,7 +285,7 @@ class AutoBrainTest {
     @Test
     void anAiBelowTheTacticalRulesOnTheBankIsNotUsed() {
         jdbc.update("DELETE FROM ai_validation");
-        ArenaModel.Scenario here = scenario("DARIUS", "auto");
+        ArenaSetup.Scenario here = scenario("DARIUS", "auto");
         PolicyRepository.Record ofClass = policy("class:Tanque", true);
         validation(ofClass, "*", 26.8, 29.0);
         assertEquals("tatico", choice(here).kind);
@@ -322,7 +324,7 @@ class AutoBrainTest {
     @Test
     void aFixedBrainStaysAsItIs() {
         for (String brain : new String[] {"tactical", "script", null}) {
-            ArenaModel.Scenario sc = scenario("DARIUS", brain);
+            ArenaSetup.Scenario sc = scenario("DARIUS", brain);
             assertTrue(arena.autoChoices(sc).isEmpty());
             ArenaModel.Result r = arena.run(sc);
             assertTrue(r.brainChoices.isEmpty());
@@ -330,7 +332,7 @@ class AutoBrainTest {
         assertEquals(0, jdbc.queryForObject("SELECT COUNT(*) FROM ai_result", Integer.class));
         // and an AI fixed in the slot plays, whatever the history says
         PolicyRepository.Record fixed = policy("Ornn", true);
-        ArenaModel.Scenario sc = scenario("DARIUS", "ai:" + fixed.id);
+        ArenaSetup.Scenario sc = scenario("DARIUS", "ai:" + fixed.id);
         assertTrue(arena.run(sc).brainChoices.isEmpty());
         assertEquals(fixed.id, results.forChampion("Ornn").get(0).policyId);
     }
@@ -339,7 +341,7 @@ class AutoBrainTest {
     @Test
     void theHistorySaysWhatHappened() {
         PolicyRepository.Record p = policy("Ornn", true);
-        ArenaModel.Scenario sc = scenario("DARIUS", "ai:" + p.id);
+        ArenaSetup.Scenario sc = scenario("DARIUS", "ai:" + p.id);
         arena.run(sc);
         Row r = results.forChampion("Ornn").get(0);
         assertEquals(List.of("Darius"), r.enemies);

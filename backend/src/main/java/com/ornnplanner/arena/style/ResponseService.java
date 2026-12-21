@@ -9,6 +9,7 @@ import com.ornnplanner.arena.purpose.PurposeService;
 import com.ornnplanner.publico.PublicMode;
 import com.ornnplanner.repo.BuildRepository;
 import com.ornnplanner.seed.RuneCatalog;
+import com.ornnplanner.arena.ArenaSetup;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.context.annotation.Profile;
@@ -55,7 +56,7 @@ public class ResponseService {
     /** Goes up when a change in how a response fight is built or measured makes the kept fights stale. */
     public static final int RULES = 1;
     public static final String BASE = "base";
-    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final ObjectMapper JSON = com.ornnplanner.seed.NucleoJson.mapper();
 
     private final Map<String, Object> seed;
     private final ThreatProfileService threats;
@@ -212,7 +213,7 @@ public class ResponseService {
     }
 
     /** Applies a response to my slot; returns the item put in (null for pages and spells, or when none fits). */
-    public PurposeModel.Item apply(Candidate c, ArenaModel.Slot me) {
+    public PurposeModel.Item apply(Candidate c, ArenaSetup.Slot me) {
         if (c == null) {
             return null;
         }
@@ -242,7 +243,7 @@ public class ResponseService {
     }
 
     /** The item swap of a response on the held items (boots for boots; else the first finished item, or the dearest). */
-    PurposeModel.Item swapItem(Candidate c, ArenaModel.Slot me) {
+    PurposeModel.Item swapItem(Candidate c, ArenaSetup.Slot me) {
         Map<Long, PurposeModel.Item> shop = new LinkedHashMap<>();
         purposes.shop().forEach(it -> shop.put(it.id, it));
         List<Long> held = me.holdItems == null ? new ArrayList<>() : new ArrayList<>(me.holdItems);
@@ -413,7 +414,7 @@ public class ResponseService {
     /** Runs and keeps one fight. */
     Map<String, Double> run(Fight f) {
         PurposeModel.Item[] put = new PurposeModel.Item[1];
-        Consumer<ArenaModel.Slot> change = me -> {
+        Consumer<ArenaSetup.Slot> change = me -> {
             if (f.together != null) {
                 for (Candidate c : f.together) {
                     PurposeModel.Item it = apply(c, me);

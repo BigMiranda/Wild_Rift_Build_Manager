@@ -459,7 +459,7 @@ public class BuildRepository {
         }
     }
 
-    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final ObjectMapper JSON = com.ornnplanner.seed.NucleoJson.mapper();
 
     private static String json(Object o) {
         try {

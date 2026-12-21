@@ -22,7 +22,7 @@ import java.util.Optional;
 @Repository
 public class ComboRepository {
 
-    private static final ObjectMapper JSON = new ObjectMapper()
+    private static final ObjectMapper JSON = com.ornnplanner.seed.NucleoJson.mapper()
             .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
     private static final String COLUMNS = "id, champion, name, origin, active, score, build, build_id, minute, data, created_at, updated_at";
 

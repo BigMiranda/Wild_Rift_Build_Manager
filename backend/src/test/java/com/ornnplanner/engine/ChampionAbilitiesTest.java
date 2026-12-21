@@ -4,6 +4,7 @@ import com.ornnplanner.arena.ArenaModel;
 import com.ornnplanner.arena.ArenaService;
 import com.ornnplanner.repo.BuildRepository;
 import com.ornnplanner.service.PlannerService;
+import com.ornnplanner.arena.ArenaSetup;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -95,13 +96,13 @@ class ChampionAbilitiesTest {
         assertEquals(cd, ((Number) q.get("cooldown")).doubleValue(), 1e-9);
 
         // the same build at the same minute in a fight on the same ragdoll: what each hit of Q and E dealt
-        ArenaModel.Scenario sc = new ArenaModel.Scenario();
-        ArenaModel.Slot me = new ArenaModel.Slot();
+        ArenaSetup.Scenario sc = new ArenaSetup.Scenario();
+        ArenaSetup.Slot me = new ArenaSetup.Slot();
         me.team = 0;
         me.build = b;
         me.minute = minute;
         me.brain = "tactical";
-        ArenaModel.Slot dummy = new ArenaModel.Slot();
+        ArenaSetup.Slot dummy = new ArenaSetup.Slot();
         dummy.team = 1;
         dummy.dummy = target();
         // face to face (the lane is long: from the default places Ornn walks the whole fight)

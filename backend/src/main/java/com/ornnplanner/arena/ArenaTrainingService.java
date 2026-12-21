@@ -2,8 +2,8 @@ package com.ornnplanner.arena;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.ornnplanner.arena.ArenaModel.Scenario;
-import com.ornnplanner.arena.ArenaModel.Slot;
+import com.ornnplanner.arena.ArenaSetup.Scenario;
+import com.ornnplanner.arena.ArenaSetup.Slot;
 import com.ornnplanner.arena.ai.Plateau;
 import com.ornnplanner.arena.ai.PolicyRepository;
 import com.ornnplanner.arena.fight.CombatCatalog;
@@ -219,7 +219,7 @@ public class ArenaTrainingService {
         }
         List<List<Arena.Input>> variants = new ArrayList<>();
         for (Long build : req.builds) {
-            Scenario c = new ObjectMapper().convertValue(sc, Scenario.class);
+            Scenario c = com.ornnplanner.seed.NucleoJson.mapper().convertValue(sc, Scenario.class);
             c.fighters.get(req.fighter).buildId = build;
             variants.add(arena.prepare(c));
         }
@@ -676,7 +676,7 @@ public class ArenaTrainingService {
 
     /** The scenario with every build's minute moved by d (null when no build has a chosen minute). */
     private static Scenario shiftMinutes(Scenario sc, int d) {
-        ObjectMapper json = new ObjectMapper();
+        ObjectMapper json = com.ornnplanner.seed.NucleoJson.mapper();
         Scenario c = json.convertValue(sc, Scenario.class);
         boolean any = false;
         for (Slot s : c.fighters) {

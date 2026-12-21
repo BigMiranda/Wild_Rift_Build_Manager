@@ -37,7 +37,7 @@ import java.util.concurrent.atomic.AtomicLong;
 @Profile("!" + PublicMode.PROFILE)
 public class ImportedMatchService {
 
-    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final ObjectMapper JSON = com.ornnplanner.seed.NucleoJson.mapper();
 
     public static class Job {
         public long id;

@@ -2,8 +2,8 @@ package com.ornnplanner.arena;
 
 import com.ornnplanner.arena.ArenaModel.Combo;
 import com.ornnplanner.arena.ArenaModel.Dummy;
-import com.ornnplanner.arena.ArenaModel.Scenario;
-import com.ornnplanner.arena.ArenaModel.Slot;
+import com.ornnplanner.arena.ArenaSetup.Scenario;
+import com.ornnplanner.arena.ArenaSetup.Slot;
 import com.ornnplanner.arena.fight.CombatCatalog;
 import com.ornnplanner.arena.fight.ItemEffect;
 import com.ornnplanner.repo.BuildRepository;

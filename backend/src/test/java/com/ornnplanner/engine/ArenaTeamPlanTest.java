@@ -9,6 +9,7 @@ import com.ornnplanner.arena.ArenaModel.Result;
 import com.ornnplanner.arena.ArenaModel.TeamPlan;
 import com.ornnplanner.arena.ai.ActionSpace;
 import com.ornnplanner.arena.ai.Policy;
+import com.ornnplanner.arena.ArenaSetup;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -163,9 +164,9 @@ class ArenaTeamPlanTest {
 
     @Test
     void scenariosSavedBeforePlansHaveNone() throws Exception {
-        ObjectMapper json = new ObjectMapper().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
-        ArenaModel.Scenario sc = json.readValue("{\"name\":\"old\",\"fighters\":[{\"team\":0,\"buildId\":1},"
-                + "{\"team\":1,\"buildId\":2}],\"actions\":[],\"duration\":60}", ArenaModel.Scenario.class);
+        ObjectMapper json = com.ornnplanner.seed.NucleoJson.mapper().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+        ArenaSetup.Scenario sc = json.readValue("{\"name\":\"old\",\"fighters\":[{\"team\":0,\"buildId\":1},"
+                + "{\"team\":1,\"buildId\":2}],\"actions\":[],\"duration\":60}", ArenaSetup.Scenario.class);
         assertNull(sc.teams);
         assertTrue(sc.fighters.get(0).followTeam);
     }

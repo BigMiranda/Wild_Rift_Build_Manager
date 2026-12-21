@@ -7,6 +7,7 @@ import com.ornnplanner.arena.BuildSourceService;
 import com.ornnplanner.repo.BuildRepository;
 import com.ornnplanner.repo.DiscoveryRepository;
 import com.ornnplanner.service.PlannerService;
+import com.ornnplanner.arena.ArenaSetup;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -35,7 +36,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @SpringBootTest(properties = {"server.port=0"})
 class BuildSourceTest {
 
-    static final ObjectMapper JSON = new ObjectMapper();
+    static final ObjectMapper JSON = com.ornnplanner.seed.NucleoJson.mapper();
 
     @DynamicPropertySource
     static void props(DynamicPropertyRegistry r) throws IOException {
@@ -140,11 +141,11 @@ class BuildSourceTest {
         assertThrows(IllegalArgumentException.class, () -> sources.build("Ornn", "descoberta", null, null, "ranqueada:7"));
 
         // a fight runs with it in a slot, unsaved
-        ArenaModel.Scenario sc = new ArenaModel.Scenario();
+        ArenaSetup.Scenario sc = new ArenaSetup.Scenario();
         sc.name = "fontes";
         sc.duration = 5;
         for (int team = 0; team < 2; team++) {
-            ArenaModel.Slot s = new ArenaModel.Slot();
+            ArenaSetup.Slot s = new ArenaSetup.Slot();
             s.team = team;
             s.build = sources.build("Ornn", "descoberta", null, null, "padrao");
             s.minute = 15.0;

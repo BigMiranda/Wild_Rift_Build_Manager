@@ -39,7 +39,7 @@ import java.util.concurrent.Executors;
 public class AiCampaignService {
 
     private static final Logger log = LoggerFactory.getLogger(AiCampaignService.class);
-    private static final ObjectMapper JSON = new ObjectMapper().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+    private static final ObjectMapper JSON = com.ornnplanner.seed.NucleoJson.mapper().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
     public static final List<String> BUDGETS = List.of("rapido", "completo");
 
     /** What a campaign asks. */

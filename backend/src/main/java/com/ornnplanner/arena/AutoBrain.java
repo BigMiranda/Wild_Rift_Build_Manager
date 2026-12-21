@@ -36,31 +36,6 @@ public class AutoBrain {
     /** Rodada 30: the objective of the team-fight AIs (5 x 5 at an objective, 3 x 3 in the river). */
     public static final String TEAM_OBJECTIVE = "liga_time";
 
-    /** The brain the automatic picked for a slot, and why. */
-    public static class Choice {
-        public int fighter;
-        /** cenario | parecido | geral | classe | tatico */
-        public String kind;
-        /** ai:&lt;id&gt; or tactical: what fixing it puts in the slot. */
-        public String brain;
-        public Long policyId;
-        public Integer version;
-        /** The champion, or the class of a class AI. */
-        public String owner;
-        /** What the row behind the choice says (null = no result of it yet). */
-        public Boolean won;
-        public Boolean clean;
-        public Boolean died;
-        public Double time;
-        /**
-         * Rodada 30: "equipe" when the fight has enough champions of each side near this one (the team-fight AIs were
-         * looked at first), "rota" otherwise.
-         */
-        public String fight;
-        /** Rodada 30: the team fight found no AI of its own and went on with the lane ones. */
-        public Boolean teamFallback;
-    }
-
     private final AiResultRepository results;
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     private com.ornnplanner.publico.PublicMode publicMode;
@@ -134,7 +109,7 @@ public class AutoBrain {
     // ------------------------------------------------------------------ the choice
 
     /** The brain of the champion at {@code slot} of a prepared scenario. */
-    public Choice choose(ArenaModel.Scenario sc, List<Arena.Input> inputs, int slot) {
+    public BrainChoice choose(ArenaSetup.Scenario sc, List<Arena.Input> inputs, int slot) {
         Row me = print(sc, inputs, slot);
         String champion = inputs.get(slot).f.champion;
         Map<Long, PolicyRepository.Record> usable = new LinkedHashMap<>();
@@ -151,7 +126,7 @@ public class AutoBrain {
                 team.put(id, p);
             }
         });
-        Choice c = new Choice();
+        BrainChoice c = new BrainChoice();
         c.fighter = slot;
         c.fight = teamFight ? "equipe" : "rota";
         if (teamFight && !team.isEmpty()) {
@@ -330,7 +305,7 @@ public class AutoBrain {
                         .thenComparingInt(p -> p.version)).orElse(null);
     }
 
-    private static Choice fill(Choice c, String kind, PolicyRepository.Record p, Row r) {
+    private static BrainChoice fill(BrainChoice c, String kind, PolicyRepository.Record p, Row r) {
         c.kind = kind;
         c.brain = "ai:" + p.id;
         c.policyId = p.id;
@@ -348,13 +323,13 @@ public class AutoBrain {
     // ------------------------------------------------------------------ the history
 
     /** Writes a fight: one row per champion whose brain is an AI or the automatic. */
-    public void record(ArenaModel.Scenario sc, List<Arena.Input> inputs, ArenaModel.Result r, String source) {
+    public void record(ArenaSetup.Scenario sc, List<Arena.Input> inputs, ArenaModel.Result r, String source) {
         if (publicMode != null && publicMode.on()) {
             return;   // the public version never writes: its fights do not enter the history
         }
         for (int k = 0; k < sc.fighters.size(); k++) {
-            ArenaModel.Slot s = sc.fighters.get(k);
-            Choice choice = inputs.get(k).autoChoice;
+            ArenaSetup.Slot s = sc.fighters.get(k);
+            BrainChoice choice = inputs.get(k).autoChoice;
             String brain = choice != null ? choice.brain : s.brain;
             if (s.dummy != null || brain == null || choice == null && !brain.startsWith("ai:")) {
                 continue;
@@ -377,7 +352,7 @@ public class AutoBrain {
     }
 
     /** The fingerprint of a scenario from one slot's side: what makes two fights the same, or alike. */
-    private Row print(ArenaModel.Scenario sc, List<Arena.Input> inputs, int slot) {
+    private Row print(ArenaSetup.Scenario sc, List<Arena.Input> inputs, int slot) {
         Arena.Input me = inputs.get(slot);
         Row r = new Row();
         r.champion = me.f.champion;

@@ -84,7 +84,7 @@ public class EffectTestService {
     /** A build that survives the whole fight: its durability is at most this many times the duration. */
     static final double ESTIMATE_CAP = 5;
 
-    private static final ObjectMapper JSON = new ObjectMapper()
+    private static final ObjectMapper JSON = com.ornnplanner.seed.NucleoJson.mapper()
             .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
     private final ArenaService arena;
@@ -536,7 +536,7 @@ public class EffectTestService {
      * The fight with the recorded decisions: the casts as orders of the timeline (an order that cannot be done yet
      * waits, one of an item it does not hold is dropped), chasing and attacking in between, in every variant alike.
      */
-    private Fight replay(ArenaModel.Slot s, Test test, List<Action> orders) {
+    private Fight replay(ArenaSetup.Slot s, Test test, List<Action> orders) {
         s.brain = "script";
         s.autoAbilities = false;
         Fight f = fight(s, test);
@@ -577,13 +577,13 @@ public class EffectTestService {
     }
 
     /** The arena scenario of one job (to open the fight in the Arena): the build as it is, with frames. */
-    public ArenaModel.Scenario scenario(Request req, Job job) {
+    public ArenaSetup.Scenario scenario(Request req, Job job) {
         BuildRepository.Build build = buildOf(req);
         Test test = scaled(testOf(job), combat.minuteOf(combatant(req, build)));
-        ArenaModel.Scenario sc = new ArenaModel.Scenario();
+        ArenaSetup.Scenario sc = new ArenaSetup.Scenario();
         sc.name = "Efetividade: " + build.name + " × " + test.name;
         sc.duration = test.duration;
-        ArenaModel.Slot me = slotFor(build, req.minute, job.variant == null ? new Variant() : job.variant);
+        ArenaSetup.Slot me = slotFor(build, req.minute, job.variant == null ? new Variant() : job.variant);
         if (me.replaceItems != null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Essa variante da build não abre na Arena.");
         }
@@ -595,7 +595,7 @@ public class EffectTestService {
         me.y = 0.0;
         sc.fighters.add(me);
         placeBots(test, (team, bot, x, y) -> {
-            ArenaModel.Slot s = new ArenaModel.Slot();
+            ArenaSetup.Slot s = new ArenaSetup.Slot();
             s.team = team;
             s.dummy = dummy(bot, team == 1 && !test.mortal);
             s.x = x;
@@ -647,12 +647,12 @@ public class EffectTestService {
         return out;
     }
 
-    private Fight fight(ArenaModel.Slot buildSlot, Test test) {
+    private Fight fight(ArenaSetup.Slot buildSlot, Test test) {
         return fight(buildSlot, test, new double[] {0, 0});
     }
 
     /** {@code offset}: added to where each attacker starts (x along the lane, away from the build; y across it). */
-    private Fight fight(ArenaModel.Slot buildSlot, Test test, double[] offset) {
+    private Fight fight(ArenaSetup.Slot buildSlot, Test test, double[] offset) {
         Fight f = new Fight();
         f.duration = Math.max(5, Math.min(ArenaService.MAX_DURATION, test.duration <= 0 ? 60 : test.duration));
         f.inputs = new ArrayList<>();
@@ -771,15 +771,15 @@ public class EffectTestService {
         });
     }
 
-    private Arena.Input buildInput(ArenaModel.Slot slot) {
+    private Arena.Input buildInput(ArenaSetup.Slot slot) {
         String key = "build|" + hash(write(slot.build)) + "|" + slot.minute + "|" + slot.brain + "|" + slot.autoAbilities + "|" + slot.excludeItems + "|"
                 + (slot.replaceItems == null ? "" : write(slot.replaceItems)) + "|" + (slot.edits == null ? "" : write(slot.edits));
         if (inputs.size() > 400) {
             inputs.clear();
         }
         return inputs.computeIfAbsent(key, k -> {
-            ArenaModel.Scenario sc = new ArenaModel.Scenario();
-            ArenaModel.Slot other = new ArenaModel.Slot();
+            ArenaSetup.Scenario sc = new ArenaSetup.Scenario();
+            ArenaSetup.Slot other = new ArenaSetup.Slot();
             other.team = 1;
             other.dummy = new ArenaModel.Dummy();
             sc.fighters = List.of(slot, other);
@@ -789,8 +789,8 @@ public class EffectTestService {
         });
     }
 
-    private static ArenaModel.Slot slot(BuildRepository.Build b, Double minute) {
-        ArenaModel.Slot s = new ArenaModel.Slot();
+    private static ArenaSetup.Slot slot(BuildRepository.Build b, Double minute) {
+        ArenaSetup.Slot s = new ArenaSetup.Slot();
         s.team = 0;
         s.build = b;
         s.minute = minute;
@@ -803,7 +803,7 @@ public class EffectTestService {
      * cached like the defensive ones.
      */
     public Arena.Input fighter(BuildRepository.Build build, Double minute, Variant v, String brain) {
-        ArenaModel.Slot s = slotFor(build, minute, v == null ? new Variant() : v);
+        ArenaSetup.Slot s = slotFor(build, minute, v == null ? new Variant() : v);
         s.brain = brain;
         return buildInput(s);
     }
@@ -813,7 +813,7 @@ public class EffectTestService {
         FighterBuilder.Combatant c = new FighterBuilder.Combatant();
         c.build = build;
         c.minute = minute;
-        ArenaModel.Slot s = noItems(build, combat.levelStart(c));
+        ArenaSetup.Slot s = noItems(build, combat.levelStart(c));
         s.brain = brain;
         return buildInput(s);
     }
@@ -827,24 +827,24 @@ public class EffectTestService {
     }
 
     /** The build's slot held as the variant says. */
-    private ArenaModel.Slot slotFor(BuildRepository.Build build, Double minute, Variant v) {
+    private ArenaSetup.Slot slotFor(BuildRepository.Build build, Double minute, Variant v) {
         String kind = v.kind == null ? "build" : v.kind;
         switch (kind) {
             case "build":
                 return slot(build, minute);
             case "sem": {
-                ArenaModel.Slot s = slot(build, minute);
+                ArenaSetup.Slot s = slot(build, minute);
                 s.excludeItems = Set.of(item(v).id);
                 return s;
             }
             case "so_status": {
-                ArenaModel.Slot s = slot(build, minute);
+                ArenaSetup.Slot s = slot(build, minute);
                 ItemDef it = item(v);
                 s.replaceItems = Map.of(it.id, flatOnly(it));
                 return s;
             }
             case "ouro": {
-                ArenaModel.Slot s = slot(build, minute);
+                ArenaSetup.Slot s = slot(build, minute);
                 ItemDef it = item(v);
                 s.replaceItems = Map.of(it.id, pureStats(it, v.mix == null ? MIXES.get(0) : v.mix));
                 return s;
@@ -869,8 +869,8 @@ public class EffectTestService {
     }
 
     /** The reference's slot: the same champion at the first minute of the level, with no items and the build's runes. */
-    private ArenaModel.Slot noItems(BuildRepository.Build build, double minute) {
-        ArenaModel.Slot s = slot(build, minute);
+    private ArenaSetup.Slot noItems(BuildRepository.Build build, double minute) {
+        ArenaSetup.Slot s = slot(build, minute);
         FighterBuilder.Combatant c = new FighterBuilder.Combatant();
         c.build = build;
         c.minute = minute;
@@ -980,15 +980,15 @@ public class EffectTestService {
         return m;
     }
 
-    private static ArenaModel.Slot edited(BuildRepository.Build build, double minute, Map<Long, com.ornnplanner.engine.Model.ItemEdit> edits) {
-        ArenaModel.Slot s = slot(build, minute);
+    private static ArenaSetup.Slot edited(BuildRepository.Build build, double minute, Map<Long, com.ornnplanner.engine.Model.ItemEdit> edits) {
+        ArenaSetup.Slot s = slot(build, minute);
         s.edits = edits.isEmpty() ? null : edits;
         return s;
     }
 
     /** The build at a minute, held as {@code edits} says, in its champion's slot of a saved arena scenario. */
     public Measures savedScenario(long id, BuildRepository.Build build, double minute, Map<Long, com.ornnplanner.engine.Model.ItemEdit> edits) {
-        ArenaModel.Scenario sc = arena.find(id);
+        ArenaSetup.Scenario sc = arena.find(id);
         int slot = -1;
         for (int k = 0; k < sc.fighters.size() && slot < 0; k++) {
             Long b = sc.fighters.get(k).buildId;
@@ -999,7 +999,7 @@ public class EffectTestService {
         if (slot < 0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "O cenário não tem esse campeão.");
         }
-        ArenaModel.Slot s = sc.fighters.get(slot);
+        ArenaSetup.Slot s = sc.fighters.get(slot);
         s.buildId = null;
         s.build = build;
         s.minute = minute;

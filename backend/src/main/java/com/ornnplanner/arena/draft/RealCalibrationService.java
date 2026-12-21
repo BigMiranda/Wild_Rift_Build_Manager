@@ -13,6 +13,7 @@ import com.ornnplanner.publico.PublicMode;
 import com.ornnplanner.repo.BuildRepository;
 import com.ornnplanner.seed.RuneCatalog;
 import com.ornnplanner.service.PlannerService;
+import com.ornnplanner.arena.ArenaSetup;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Profile;
 import org.springframework.core.io.Resource;
@@ -53,7 +54,7 @@ import java.util.concurrent.atomic.AtomicLong;
 @Profile("!" + PublicMode.PROFILE)
 public class RealCalibrationService {
 
-    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final ObjectMapper JSON = com.ornnplanner.seed.NucleoJson.mapper();
     static final int SEEDS = 3;
     static final double DURATION = 40;
     static final double CENTER = 5000;
@@ -599,7 +600,7 @@ public class RealCalibrationService {
     // ------------------------------------------------------------------ the fight
 
     /** The team fight of a real match at its end; `without` leaves one item of one player out (key, item id). */
-    ArenaModel.Scenario scenario(Ready r, int seed, String withoutKey, Long withoutItem) {
+    ArenaSetup.Scenario scenario(Ready r, int seed, String withoutKey, Long withoutItem) {
         return scenario(r, seed, END, r.players, withoutKey, withoutItem, 0);
     }
 
@@ -607,11 +608,11 @@ public class RealCalibrationService {
      * One fight of a variant's stage among some of the match's players (all of them, or a lane's); `part` tells the
      * stage's fights apart. At the end the players hold their read items; earlier, {@link #itemsAt} (EST).
      */
-    ArenaModel.Scenario scenario(Ready r, int seed, Stage stage, List<Player> who, String withoutKey, Long withoutItem, int part) {
+    ArenaSetup.Scenario scenario(Ready r, int seed, Stage stage, List<Player> who, String withoutKey, Long withoutItem, int part) {
         boolean end = stage.isEnd();
         double minute = stage.lanes ? Math.min(r.minute, Double.isNaN(stage.minute) ? lanesMinute() : stage.minute)
                 : Math.max(1, r.minute * stage.at);
-        ArenaModel.Scenario sc = new ArenaModel.Scenario();
+        ArenaSetup.Scenario sc = new ArenaSetup.Scenario();
         if (precautionOff()) {
             sc.precaution = false;
         }
@@ -629,7 +630,7 @@ public class RealCalibrationService {
             }
             b.xpPerMin = XP_PER_MIN * p.xpFactor;
             b.matchEnd = null;
-            ArenaModel.Slot s = new ArenaModel.Slot();
+            ArenaSetup.Slot s = new ArenaSetup.Slot();
             s.team = p.team;
             s.build = b;
             s.minute = minute;

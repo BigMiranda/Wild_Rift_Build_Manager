@@ -232,7 +232,7 @@ class MatchTest {
 
     @Test
     void theMatchIsDeterministic() throws Exception {
-        ObjectMapper json = new ObjectMapper();
+        ObjectMapper json = com.ornnplanner.seed.NucleoJson.mapper();
         String a = json.writeValueAsString(five(new Simple()).run(900).timeline);
         String b = json.writeValueAsString(five(new Simple()).run(900).timeline);
         assertEquals(a, b);

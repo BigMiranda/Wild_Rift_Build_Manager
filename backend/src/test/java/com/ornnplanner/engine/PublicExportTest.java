@@ -10,6 +10,7 @@ import com.ornnplanner.arena.guide.GuideService;
 import com.ornnplanner.publico.PublicExporter;
 import com.ornnplanner.repo.BuildRepository;
 import com.ornnplanner.service.PlannerService;
+import com.ornnplanner.arena.ArenaSetup;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.web.server.LocalServerPort;
@@ -87,14 +88,14 @@ class PublicExportTest {
         r.add("planner.db-path", exported::toString);
     }
 
-    private static ArenaModel.Scenario scenario(String name, long buildId) {
-        ArenaModel.Scenario sc = new ArenaModel.Scenario();
+    private static ArenaSetup.Scenario scenario(String name, long buildId) {
+        ArenaSetup.Scenario sc = new ArenaSetup.Scenario();
         sc.name = name;
         sc.duration = 20;
-        ArenaModel.Slot me = new ArenaModel.Slot();
+        ArenaSetup.Slot me = new ArenaSetup.Slot();
         me.team = 0;
         me.buildId = buildId;
-        ArenaModel.Slot dummy = new ArenaModel.Slot();
+        ArenaSetup.Slot dummy = new ArenaSetup.Slot();
         dummy.team = 1;
         dummy.dummy = new ArenaModel.Dummy();
         sc.fighters = new ArrayList<>(List.of(me, dummy));
@@ -120,7 +121,7 @@ class PublicExportTest {
     @LocalServerPort
     int port;
 
-    private final ObjectMapper json = new ObjectMapper();
+    private final ObjectMapper json = com.ornnplanner.seed.NucleoJson.mapper();
 
     private JsonNode get(String path) throws Exception {
         HttpResponse<String> r = PublicTestSupport.call(port, "GET", path, null, "X-Forwarded-For", "203.0.113.20");

@@ -51,7 +51,7 @@ class RealCalibrationReportTest {
         out.put("segundos", Math.round((System.nanoTime() - t0) / 1e9));
         Path p = Paths.get(System.getProperty("calib.out", "target/calib/" + set + ".json"));
         Files.createDirectories(p.toAbsolutePath().getParent());
-        new ObjectMapper().enable(SerializationFeature.INDENT_OUTPUT).writeValue(p.toFile(), out);
+        com.ornnplanner.seed.NucleoJson.mapper().enable(SerializationFeature.INDENT_OUTPUT).writeValue(p.toFile(), out);
         System.out.println("calibração " + set + ": " + out.get("partidas") + " partidas em " + out.get("segundos") + " s -> " + p);
         System.out.println("parcelas: " + out.get("parcelas"));
         System.out.println("régua: " + out.get("regua"));

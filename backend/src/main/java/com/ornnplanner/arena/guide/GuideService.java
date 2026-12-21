@@ -31,7 +31,7 @@ import java.util.Map;
 @Service
 public class GuideService implements com.ornnplanner.arena.ArenaService.GuideReader {
 
-    private static final ObjectMapper JSON = new ObjectMapper().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+    private static final ObjectMapper JSON = com.ornnplanner.seed.NucleoJson.mapper().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
     /** A guide as the screens see it. */
     public static class View {

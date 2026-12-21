@@ -9,6 +9,7 @@ import com.ornnplanner.arena.fight.CombatCatalog;
 import com.ornnplanner.arena.fight.FighterBuilder;
 import com.ornnplanner.arena.fight.ItemEffect;
 import com.ornnplanner.arena.fight.Fighter;
+import com.ornnplanner.arena.fight.Triggered;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.springframework.core.io.ClassPathResource;
@@ -35,7 +36,7 @@ class ArenaTest {
     @BeforeAll
     @SuppressWarnings("unchecked")
     static void load() throws Exception {
-        catalog = new CombatCatalog(new ClassPathResource("seed/combate_7_3h.yml"));
+        catalog = new CombatCatalog(com.ornnplanner.seed.SeedYaml.load(new ClassPathResource("seed/combate_7_3h.yml")));
         try (InputStream in = new ClassPathResource("seed/kits_7_3h.yml").getInputStream()) {
             Map<String, Object> root = new Yaml().load(in);
             kits = (Map<String, Object>) root.get("campeoes");
@@ -177,8 +178,8 @@ class ArenaTest {
         assertTrue(r.fighters.get(0).damageBySource.get("Hemorragia") > 0);
     }
 
-    private static FighterBuilder.Triggered trigger(String key, String mode, Map<String, Object> spec, Map<String, Double> delta) {
-        FighterBuilder.Triggered t = new FighterBuilder.Triggered();
+    private static Triggered trigger(String key, String mode, Map<String, Object> spec, Map<String, Double> delta) {
+        Triggered t = new Triggered();
         t.key = key;
         t.source = key.contains("|") ? key.substring(0, key.indexOf('|')) : key;
         t.effect = key.contains("|") ? key.substring(key.indexOf('|') + 1) : key;
@@ -304,9 +305,9 @@ class ArenaTest {
 
     // ------------------------------------------------------------------ stats over the fight ("photos")
 
-    private static com.ornnplanner.arena.fight.FighterBuilder.Triggered trigger(String source, String effect,
+    private static com.ornnplanner.arena.fight.Triggered trigger(String source, String effect,
             java.util.Map<String, Object> spec, String stat, double amount) {
-        com.ornnplanner.arena.fight.FighterBuilder.Triggered t = new com.ornnplanner.arena.fight.FighterBuilder.Triggered();
+        com.ornnplanner.arena.fight.Triggered t = new com.ornnplanner.arena.fight.Triggered();
         t.key = effect.equals(source) ? source : source + "|" + effect;
         t.source = source;
         t.effect = effect;

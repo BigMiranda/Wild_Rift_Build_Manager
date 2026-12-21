@@ -23,7 +23,7 @@ public class CommunityGuides {
     public static final String APPROVED = "aprovada";
     public static final String REJECTED = "recusada";
 
-    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final ObjectMapper JSON = com.ornnplanner.seed.NucleoJson.mapper();
 
     /** A community guide: a build the visitors shared, its votes and its basic effectiveness. */
     public static class Guide {

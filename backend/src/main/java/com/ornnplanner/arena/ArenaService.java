@@ -3,8 +3,8 @@ package com.ornnplanner.arena;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.ornnplanner.arena.ArenaModel.Scenario;
-import com.ornnplanner.arena.ArenaModel.Slot;
+import com.ornnplanner.arena.ArenaSetup.Scenario;
+import com.ornnplanner.arena.ArenaSetup.Slot;
 import com.ornnplanner.arena.ai.NeuralPolicy;
 import com.ornnplanner.arena.ai.PolicyRepository;
 import com.ornnplanner.arena.ai.TacticalPolicy;
@@ -68,7 +68,7 @@ public class ArenaService {
     private final Map<String, Object> map = new LinkedHashMap<>();
     private final com.ornnplanner.arena.rift.RiftMap rift;
     private final com.ornnplanner.arena.rift.RiftRules rules;
-    private static final ObjectMapper JSON = new ObjectMapper()
+    private static final ObjectMapper JSON = com.ornnplanner.seed.NucleoJson.mapper()
             .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
     @SuppressWarnings("unchecked")
@@ -140,8 +140,8 @@ public class ArenaService {
         this.combos = combos;
         this.auto = auto;
         this.planner = planner;
-        this.rift = com.ornnplanner.arena.rift.RiftMap.load(riftFile);
-        this.rules = com.ornnplanner.arena.rift.RiftRules.load(rulesFile);
+        this.rift = new com.ornnplanner.arena.rift.RiftMap(com.ornnplanner.seed.SeedYaml.load(riftFile));
+        this.rules = new com.ornnplanner.arena.rift.RiftRules(com.ornnplanner.seed.SeedYaml.load(rulesFile));
         try (InputStream in = kitsFile.getInputStream()) {
             Map<String, Object> root = new Yaml().load(in);
             kits.putAll((Map<String, Object>) root.get("campeoes"));
@@ -403,8 +403,8 @@ public class ArenaService {
     }
 
     /** What the automatic brain would pick for each slot that has it, without running the fight. */
-    public List<AutoBrain.Choice> autoChoices(Scenario sc) {
-        List<AutoBrain.Choice> out = new ArrayList<>();
+    public List<BrainChoice> autoChoices(Scenario sc) {
+        List<BrainChoice> out = new ArrayList<>();
         for (Arena.Input in : prepare(sc)) {
             if (in.autoChoice != null) {
                 out.add(in.autoChoice);

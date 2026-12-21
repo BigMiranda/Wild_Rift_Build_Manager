@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Rodada 36: the Arena's fight core, alone. The app compiles these same sources with its own (backend/pom.xml,
+  build-helper add-source); this module compiles them with no dependency at all, which is what proves the core needs
+  no Spring, JDBC, Jackson or YAML, and (profile `navegador`) compiles them to JavaScript with TeaVM.
+
+    cd backend && ./mvnw -f ../nucleo/pom.xml compile                         # the core alone, no dependency
+    cd backend && ./mvnw -f ../nucleo/pom.xml process-classes -Pnavegador     # + nucleo/target/navegador/nucleo.js
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.ornnplanner</groupId>
+    <artifactId>nucleo</artifactId>
+    <version>0.1.0</version>
+    <packaging>jar</packaging>
+
+    <properties>
+        <maven.compiler.release>11</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <teavm.version>0.14.1</teavm.version>
+        <!-- The browser's build is WebAssembly GC (docs/rodada-36.md: TeaVM's JavaScript target writes x += a - b as
+             x + a - b, other bits, and runs 13 to 17 times Java's time). -Dnucleo.alvo=JAVASCRIPT -Dnucleo.arquivo=nucleo.js
+             -Dnucleo.minificar=false gives the readable JavaScript, to look at what TeaVM wrote. -->
+        <nucleo.arquivo>nucleo.wasm</nucleo.arquivo>
+        <nucleo.minificar>true</nucleo.minificar>
+        <nucleo.otimizacao>ADVANCED</nucleo.otimizacao>
+        <nucleo.alvo>WEBASSEMBLY_GC</nucleo.alvo>
+    </properties>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.10.1</version>
+            </plugin>
+        </plugins>
+    </build>
+
+    <profiles>
+        <!--
+          The core in the browser: TeaVM (a build dependency only, asked by the user for this module, Rodada 36) compiles
+          it with src/navegador/java (the worker's entry, com.ornnplanner.nucleo.navegador.Motor) into
+          target/navegador/nucleo.js. TeaVM 0.14.1 is the last that runs on Java 11.
+        -->
+        <profile>
+            <id>navegador</id>
+            <dependencies>
+                <dependency>
+                    <groupId>org.teavm</groupId>
+                    <artifactId>teavm-classlib</artifactId>
+                    <version>${teavm.version}</version>
+                    <scope>provided</scope>
+                </dependency>
+                <dependency>
+                    <groupId>org.teavm</groupId>
+                    <artifactId>teavm-jso</artifactId>
+                    <version>${teavm.version}</version>
+                    <scope>provided</scope>
+                </dependency>
+            </dependencies>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>build-helper-maven-plugin</artifactId>
+                        <version>3.6.1</version>
+                        <executions>
+                            <execution>
+                                <id>navegador</id>
+                                <phase>generate-sources</phase>
+                                <goals>
+                                    <goal>add-source</goal>
+                                </goals>
+                                <configuration>
+                                    <sources>
+                                        <source>src/navegador/java</source>
+                                    </sources>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <!-- TeaVM's loader of the .wasm, beside it (org/teavm/backend/wasm/wasm-gc-module-runtime.js) -->
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-dependency-plugin</artifactId>
+                        <version>3.1.1</version>
+                        <executions>
+                            <execution>
+                                <id>runtime-wasm</id>
+                                <phase>process-classes</phase>
+                                <goals>
+                                    <goal>unpack</goal>
+                                </goals>
+                                <configuration>
+                                    <artifactItems>
+                                        <artifactItem>
+                                            <groupId>org.teavm</groupId>
+                                            <artifactId>teavm-core</artifactId>
+                                            <version>${teavm.version}</version>
+                                            <includes>org/teavm/backend/wasm/wasm-gc-module-runtime.js</includes>
+                                            <outputDirectory>${project.build.directory}/navegador</outputDirectory>
+                                        </artifactItem>
+                                    </artifactItems>
+                                    <overWriteReleases>true</overWriteReleases>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.teavm</groupId>
+                        <artifactId>teavm-maven-plugin</artifactId>
+                        <version>${teavm.version}</version>
+                        <executions>
+                            <execution>
+                                <id>navegador</id>
+                                <phase>process-classes</phase>
+                                <goals>
+                                    <goal>compile</goal>
+                                </goals>
+                                <configuration>
+                                    <mainClass>com.ornnplanner.nucleo.navegador.Motor</mainClass>
+                                    <targetDirectory>${project.build.directory}/navegador</targetDirectory>
+                                    <targetFileName>${nucleo.arquivo}</targetFileName>
+                                    <targetType>${nucleo.alvo}</targetType>
+                                    <minifying>${nucleo.minificar}</minifying>
+                                    <optimizationLevel>${nucleo.otimizacao}</optimizationLevel>
+                                    <debugInformationGenerated>false</debugInformationGenerated>
+                                    <sourceMapsGenerated>false</sourceMapsGenerated>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
+</project>

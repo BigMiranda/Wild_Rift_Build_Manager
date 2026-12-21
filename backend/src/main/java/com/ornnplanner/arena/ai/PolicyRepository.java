@@ -197,7 +197,7 @@ public class PolicyRepository {
         }
     }
 
-    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final ObjectMapper JSON = com.ornnplanner.seed.NucleoJson.mapper();
     private static final String COLUMNS = "id, champion, objective, version, fitness, better_vs_script, winrate, winrate_script, "
             + "better_vs_tactical, better_vs_previous, accepted, generations, population, seed, scenario, obs_schema, actions, created_at, "
             + "chain_id, chain_round, team_plan, parent_id, level, guidelines, wins_scenario, game_patch, arena_rules";

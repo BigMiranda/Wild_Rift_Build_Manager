@@ -19,7 +19,7 @@ import java.util.Optional;
 @Repository
 public class AtlasRepository {
 
-    static final ObjectMapper JSON = new ObjectMapper().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+    static final ObjectMapper JSON = com.ornnplanner.seed.NucleoJson.mapper().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
     private final JdbcTemplate jdbc;
 
     public AtlasRepository(JdbcTemplate jdbc) {

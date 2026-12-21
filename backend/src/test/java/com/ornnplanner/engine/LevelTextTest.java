@@ -29,7 +29,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class LevelTextTest {
 
     static final File FIXTURE = new File("../frontend/test/texto-por-nivel.json");
-    static final ObjectMapper JSON = new ObjectMapper().enable(SerializationFeature.INDENT_OUTPUT);
+    static final ObjectMapper JSON = com.ornnplanner.seed.NucleoJson.mapper().enable(SerializationFeature.INDENT_OUTPUT);
     static final Pattern MARKER = Pattern.compile("\\{nível\\}");
     /** A title, not a number. */
     static final String HEADER = "Atributos da Torre Evolutiva H-28G ({nível})";

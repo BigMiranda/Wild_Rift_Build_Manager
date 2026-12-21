@@ -25,7 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class GuideChampionConditionTest {
 
-    private static final ObjectMapper JSON = new ObjectMapper().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+    private static final ObjectMapper JSON = com.ornnplanner.seed.NucleoJson.mapper().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
     static final File FIXTURE = new File("../frontend/test/guia-campeoes.json");
     private static final String[] CHAMPS = {"Darius", "Garen", "Soraka", "Aatrox", "Lux", "Yuumi", "Jinx", "Malphite", "Zed", "Ornn"};
     private static final String[] TYPES = {"adversario_campeao", "inimigos_campeao", "aliado_campeao", "grupo", "inimigos_grupo", "aliados_grupo"};

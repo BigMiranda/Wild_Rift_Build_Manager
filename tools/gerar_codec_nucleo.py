@@ -1,0 +1,193 @@
+"""Rodada 36: writes nucleo/.../nucleo/FightCodec.java, the fight core's reading and writing of its types as a plain tree
+(maps, lists, numbers, texts), from the compiled classes' public fields (javap). Run after changing a field of a type
+that goes into a fight or comes out of one:
+
+    cd backend && ./mvnw -f ../nucleo/pom.xml compile && cd .. && python tools/gerar_codec_nucleo.py
+
+The backend test FightCodecTest fails when a public field is missing from the codec (FightCodec.FIELDS).
+"""
+import os
+import re
+import subprocess
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CLASSES = os.path.join(ROOT, 'nucleo', 'target', 'classes')
+OUT = os.path.join(ROOT, 'nucleo', 'src', 'main', 'java', 'com', 'ornnplanner', 'nucleo', 'FightCodec.java')
+
+ROOTS = ['com.ornnplanner.arena.Arena$Input', 'com.ornnplanner.arena.ArenaModel$Action',
+         'com.ornnplanner.arena.ArenaModel$Result', 'com.ornnplanner.arena.ArenaModel$RiftOptions',
+         'com.ornnplanner.arena.ArenaModel$ObjectiveBuffs', 'com.ornnplanner.arena.ArenaModel$SafeZone',
+         'com.ornnplanner.arena.ArenaModel$TeamPlan', 'com.ornnplanner.arena.ArenaModel$Guideline']
+# written by hand in FightCodecBase (no public no-arg constructor, or an interface)
+MANUAL = {'com.ornnplanner.arena.ai.Policy': 'Policy', 'com.ornnplanner.arena.fight.ItemEffect': 'ItemEffect'}
+TREE = 'TREE'
+
+
+def javap(cls):
+    out = subprocess.check_output(['javap', '-public', '-cp', CLASSES, cls], text=True)
+    fields = []
+    ctor = False
+    simple = cls.rsplit('.', 1)[1]
+    for line in out.splitlines():
+        line = line.strip()
+        if '(' in line:
+            if re.match(r'public [\w.$]+\(\)', line) and line.split('(')[0].split()[-1].replace('$', '.').endswith(simple.replace('$', '.')):
+                ctor = True
+            continue
+        m = re.match(r'public (final )?([\w.$<>, \[\]?]+) (\w+);$', line)
+        if not m or ' static ' in ' ' + line + ' ':
+            continue
+        if line.startswith('public static'):
+            continue
+        fields.append((m.group(3), m.group(2), bool(m.group(1))))
+    return fields, ctor
+
+
+def split_args(s):
+    out, depth, cur = [], 0, ''
+    for c in s:
+        if c == '<':
+            depth += 1
+        elif c == '>':
+            depth -= 1
+        if c == ',' and depth == 0:
+            out.append(cur.strip())
+            cur = ''
+        else:
+            cur += c
+    out.append(cur.strip())
+    return out
+
+
+def jtype(t):
+    """The Java source spelling of a javap type."""
+    return t.replace('$', '.')
+
+
+def method_name(cls):
+    return re.sub(r'^com\.ornnplanner\.[\w.]*?\.(?=[A-Z])', '', cls).replace('$', '').replace('.', '')
+
+
+known = {}
+queue = list(ROOTS)
+
+
+def need(t):
+    if t.startswith('com.ornnplanner') and t not in MANUAL and t not in known and t not in queue:
+        queue.append(t)
+
+
+def enc(t, x, depth=0):
+    v = 'v%d' % depth
+    if t in ('double', 'int', 'boolean', 'java.lang.Double', 'java.lang.Integer', 'java.lang.Boolean', 'java.lang.String'):
+        return x
+    if t in ('long',):
+        return 'String.valueOf(%s)' % x
+    if t == 'java.lang.Long':
+        return 'lngText(%s)' % x
+    if t == 'double[]':
+        return 'dblList(%s)' % x
+    if t == 'int[]':
+        return 'intList(%s)' % x
+    if t == 'double[][]':
+        return 'list(%s == null ? null : java.util.Arrays.asList(%s), %s -> dblList(%s))' % (x, x, v, v)
+    if t in ('java.lang.Object', 'java.util.Map<java.lang.String, java.lang.Object>',
+             'java.util.List<java.util.Map<java.lang.String, java.lang.Object>>'):
+        return x
+    m = re.match(r'java\.util\.List<(.*)>$', t)
+    if m:
+        return 'list(%s, %s -> %s)' % (x, v, enc(m.group(1), v, depth + 1))
+    m = re.match(r'java\.util\.Map<java\.lang\.String, (.*)>$', t)
+    if m:
+        return 'map(%s, %s -> %s)' % (x, v, enc(m.group(1), v, depth + 1))
+    if t in MANUAL:
+        return 'enc%s(%s)' % (MANUAL[t], x)
+    if t.startswith('com.ornnplanner'):
+        need(t)
+        return 'enc%s(%s)' % (method_name(t), x)
+    raise SystemExit('no encoding for ' + t)
+
+
+def dec(t, x, depth=0):
+    v = 'v%d' % depth
+    simple = {'double': 'dbl', 'int': 'intv', 'boolean': 'bool', 'long': 'lng', 'java.lang.Double': 'dblOrNull',
+              'java.lang.Integer': 'intOrNull', 'java.lang.Boolean': 'boolOrNull', 'java.lang.Long': 'lngOrNull',
+              'java.lang.String': 'str', 'double[]': 'dblArray', 'int[]': 'intArray', 'double[][]': 'dblMatrix',
+              'java.lang.Object': 'tree', 'java.util.Map<java.lang.String, java.lang.Object>': 'treeMap',
+              'java.util.List<java.util.Map<java.lang.String, java.lang.Object>>': 'treeMaps'}
+    if t in simple:
+        return '%s(%s)' % (simple[t], x)
+    m = re.match(r'java\.util\.List<(.*)>$', t)
+    if m:
+        return 'toList(%s, %s -> %s)' % (x, v, dec(m.group(1), v, depth + 1))
+    m = re.match(r'java\.util\.Map<java\.lang\.String, (.*)>$', t)
+    if m:
+        return 'toMap(%s, %s -> %s)' % (x, v, dec(m.group(1), v, depth + 1))
+    if t in MANUAL:
+        return 'dec%s(%s)' % (MANUAL[t], x)
+    if t.startswith('com.ornnplanner'):
+        need(t)
+        return 'dec%s(%s)' % (method_name(t), x)
+    raise SystemExit('no decoding for ' + t)
+
+
+body = []
+fields_table = []
+while queue:
+    cls = queue.pop(0)
+    fields, ctor = javap(cls)
+    known[cls] = fields
+    name = method_name(cls)
+    jt = jtype(cls)
+    fields_table.append('        FIELDS.put("%s", java.util.List.of(%s));' % (jt, ', '.join('"%s"' % f[0] for f in fields)))
+    e = ['    public static Map<String, Object> enc%s(%s x) {' % (name, jt),
+         '        if (x == null) {', '            return null;', '        }',
+         '        Map<String, Object> m = new LinkedHashMap<>();']
+    for f, t, final in fields:
+        e.append('        m.put("%s", %s);' % (f, enc(t, 'x.' + f)))
+    e += ['        return m;', '    }', '']
+    d = ['    @SuppressWarnings("unchecked")',
+         '    public static %s dec%s(Object o) {' % (jt, name),
+         '        if (o == null) {', '            return null;', '        }',
+         '        Map<String, Object> m = (Map<String, Object>) o;',
+         '        %s x = new %s();' % (jt, jt)]
+    for f, t, final in fields:
+        if final:
+            raise SystemExit('final field %s.%s: write it by hand' % (cls, f))
+        d.append('        if (m.containsKey("%s")) {' % f)
+        if t == 'com.ornnplanner.arena.ai.Policy' and cls == 'com.ornnplanner.arena.Arena$Input':
+            # the brains read the fighter's own priority list (not a copy): decoded after it, they get it back
+            d.append('            x.%s = decPolicy(m.get("%s"), x.priority);' % (f, f))
+        else:
+            d.append('            x.%s = %s;' % (f, dec(t, 'm.get("%s")' % f)))
+        d.append('        }')
+    d += ['        return x;', '    }', '']
+    body += e + d
+
+src = '''package com.ornnplanner.nucleo;
+
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * GENERATED by tools/gerar_codec_nucleo.py from the compiled classes' public fields: do not edit by hand.
+ * The fight core's types as a plain tree (maps, lists, numbers, texts) and back; every field is written, null included,
+ * so a read gives the same object (a missing field keeps its default).
+ */
+@SuppressWarnings({"unchecked", "rawtypes"})
+public final class FightCodec extends FightCodecBase {
+    private FightCodec() {
+    }
+
+    /** The fields each type writes, for the test that fails when a public field is missing. */
+    public static final Map<String, List<String>> FIELDS = new LinkedHashMap<>();
+
+    static {
+''' + '\n'.join(fields_table) + '''
+    }
+
+''' + '\n'.join(body).rstrip() + '\n}\n'
+open(OUT, 'w', encoding='utf-8', newline='\n').write(src)
+print('wrote', OUT, len(known), 'types')

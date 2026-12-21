@@ -38,7 +38,7 @@ class SkillLevelTest {
         r.add("planner.project-root", () -> root.toString());
     }
 
-    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final ObjectMapper JSON = com.ornnplanner.seed.NucleoJson.mapper();
 
     @Autowired
     ArenaService arena;
@@ -73,10 +73,10 @@ class SkillLevelTest {
     }
 
     private ArenaModel.Result mirror(long build, String blue, String red, long seed) {
-        ArenaModel.Scenario sc = new ArenaModel.Scenario();
+        ArenaSetup.Scenario sc = new ArenaSetup.Scenario();
         sc.duration = 20;
         for (int t = 0; t < 2; t++) {
-            ArenaModel.Slot s = new ArenaModel.Slot();
+            ArenaSetup.Slot s = new ArenaSetup.Slot();
             s.team = t;
             s.buildId = build;
             s.minute = 12.0;

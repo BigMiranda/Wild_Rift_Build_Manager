@@ -29,7 +29,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @SpringBootTest(properties = {"server.port=0"})
 class TriggerOneShotDeltaTest {
 
-    static final ObjectMapper JSON = new ObjectMapper();
+    static final ObjectMapper JSON = com.ornnplanner.seed.NucleoJson.mapper();
 
     @DynamicPropertySource
     static void props(DynamicPropertyRegistry r) throws IOException {
@@ -59,13 +59,13 @@ class TriggerOneShotDeltaTest {
             planner.itemViews().stream().filter(i -> name.equals(i.name)).forEach(i -> c.holdItems.add(i.id));
         }
         FighterBuilder.ArenaBuild ab = builder.arenaBuild(c, Set.of());
-        FighterBuilder.Triggered corredeira = ab.triggers.stream()
+        Triggered corredeira = ab.triggers.stream()
                 .filter(t -> "Cajado Aquafluxo|Corredeira".equals(t.key)).findFirst().orElse(null);
         assertNotNull(corredeira, "Corredeira is a trigger of the build: " + ab.triggers.stream().map(t -> t.key).collect(java.util.stream.Collectors.joining(", ")));
         Map<String, Double> d = corredeira.delta;
         assertTrue(d.getOrDefault("Ability Power", 0.0) >= 40 - 1e-6, "its own AP: " + d);
         assertTrue(d.getOrDefault("Ability Haste", 0.0) > 0, "its own haste: " + d);
-        for (String oneShot : FighterBuilder.ONE_SHOT) {
+        for (String oneShot : Triggered.ONE_SHOT) {
             assertFalse(d.containsKey(oneShot), oneShot + " is not Corredeira's: " + d);
         }
     }

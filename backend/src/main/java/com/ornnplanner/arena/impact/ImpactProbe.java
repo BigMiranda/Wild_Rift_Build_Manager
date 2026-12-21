@@ -19,6 +19,7 @@ import com.ornnplanner.engine.Model;
 import com.ornnplanner.repo.BuildRepository;
 import com.ornnplanner.seed.ChampionCatalog;
 import com.ornnplanner.service.PlannerService;
+import com.ornnplanner.arena.ArenaSetup;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 
@@ -38,7 +39,7 @@ import java.util.concurrent.Callable;
 @Service
 public class ImpactProbe {
 
-    private static final ObjectMapper JSON = new ObjectMapper().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+    private static final ObjectMapper JSON = com.ornnplanner.seed.NucleoJson.mapper().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
     private final ChampionCatalog champions;
     private final CampaignService campaign;
@@ -289,15 +290,15 @@ public class ImpactProbe {
         if (t == null) {
             throw new IllegalArgumentException("sem build");
         }
-        ArenaModel.Slot me = new ArenaModel.Slot();
+        ArenaSetup.Slot me = new ArenaSetup.Slot();
         me.team = team;
         me.build = copy(t.build);
         me.minute = minute;
         me.brain = brain;
-        ArenaModel.Slot dummy = new ArenaModel.Slot();
+        ArenaSetup.Slot dummy = new ArenaSetup.Slot();
         dummy.team = 1 - team;
         dummy.dummy = new ArenaModel.Dummy();
-        ArenaModel.Scenario sc = new ArenaModel.Scenario();
+        ArenaSetup.Scenario sc = new ArenaSetup.Scenario();
         sc.fighters = team == 0 ? List.of(me, dummy) : List.of(dummy, me);
         return arena.prepareSlots(sc).get(team == 0 ? 0 : 1);
     }

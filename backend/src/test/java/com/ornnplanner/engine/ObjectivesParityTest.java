@@ -23,10 +23,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ObjectivesParityTest {
 
     static final File FIXTURE = new File("../frontend/test/objetivos-paridade.json");
-    static final ObjectMapper JSON = new ObjectMapper().enable(SerializationFeature.INDENT_OUTPUT);
+    static final ObjectMapper JSON = com.ornnplanner.seed.NucleoJson.mapper().enable(SerializationFeature.INDENT_OUTPUT);
 
     static Map<String, Object> rules() {
-        return RiftRules.load(new ClassPathResource("seed/objetivos_7_3d.yml")).map("objetivos");
+        return new RiftRules(com.ornnplanner.seed.SeedYaml.load(new ClassPathResource("seed/objetivos_7_3d.yml"))).map("objetivos");
     }
 
     static Map<String, Double> stats(double ad, double ap, double armor, double mr, double hp) {

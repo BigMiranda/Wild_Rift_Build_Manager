@@ -10,6 +10,7 @@ import com.ornnplanner.arena.progressao.ProgressionModel;
 import com.ornnplanner.arena.progressao.ProgressionService;
 import com.ornnplanner.learn.Samples;
 import com.ornnplanner.repo.BuildRepository;
+import com.ornnplanner.arena.ArenaSetup;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.core.io.Resource;
@@ -35,7 +36,7 @@ import java.util.Map;
 @Service
 public class SituationService {
 
-    private static final ObjectMapper JSON = new ObjectMapper().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+    private static final ObjectMapper JSON = com.ornnplanner.seed.NucleoJson.mapper().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
     /** One player of the live game as the situation reads it. */
     public static class Player {
@@ -322,7 +323,7 @@ public class SituationService {
 
     /** One local fight: the near champions on the full map, the ally with the style; the ally's outcome. */
     Map<String, Double> fight(Request r, List<Integer> near, String style, double duration, double minute, int s) {
-        ArenaModel.Scenario sc = new ArenaModel.Scenario();
+        ArenaSetup.Scenario sc = new ArenaSetup.Scenario();
         sc.duration = duration;
         sc.rift = new ArenaModel.RiftOptions();
         sc.rift.minute = minute;
@@ -336,7 +337,7 @@ public class SituationService {
         List<Player> who = new ArrayList<>();
         for (int i : near) {
             Player p = r.players.get(i);
-            ArenaModel.Slot slot = new ArenaModel.Slot();
+            ArenaSetup.Slot slot = new ArenaSetup.Slot();
             slot.team = p.team;
             BuildRepository.Build b = JSON.convertValue(league.base(p.champion), BuildRepository.Build.class);
             b.id = null;

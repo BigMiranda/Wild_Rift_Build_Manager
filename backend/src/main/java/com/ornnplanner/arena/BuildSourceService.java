@@ -30,7 +30,7 @@ import java.util.Map;
 @Profile("!" + PublicMode.PROFILE)
 public class BuildSourceService {
 
-    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final ObjectMapper JSON = com.ornnplanner.seed.NucleoJson.mapper();
     /** The most real matches and Discovery ranked kits listed. */
     static final int MAX_MATCHES = 40;
     static final int MAX_RANKED = 5;

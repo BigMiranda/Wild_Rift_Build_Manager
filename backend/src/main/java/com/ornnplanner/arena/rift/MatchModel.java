@@ -1,6 +1,7 @@
 package com.ornnplanner.arena.rift;
 
 import com.ornnplanner.arena.ArenaModel;
+import com.ornnplanner.arena.ArenaSetup;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -84,7 +85,7 @@ public final class MatchModel {
         public double y;
         public double seconds;
         public String text;
-        public ArenaModel.Scenario scenario;
+        public ArenaSetup.Scenario scenario;
     }
 
     /** How a champion ended, against what its build assumes. */

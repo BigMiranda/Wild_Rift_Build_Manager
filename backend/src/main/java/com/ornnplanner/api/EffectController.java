@@ -3,6 +3,7 @@ package com.ornnplanner.api;
 import com.ornnplanner.arena.ArenaModel;
 import com.ornnplanner.arena.EffectModel;
 import com.ornnplanner.arena.EffectTestService;
+import com.ornnplanner.arena.ArenaSetup;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -105,7 +106,7 @@ public class EffectController {
 
     /** The arena scenario of the first job, to open the fight in the Arena. */
     @PostMapping("/scenario")
-    public ArenaModel.Scenario scenario(@RequestBody EffectModel.Request req) {
+    public ArenaSetup.Scenario scenario(@RequestBody EffectModel.Request req) {
         return guard.run(() -> effect.scenario(req, req.jobs.isEmpty() ? new EffectModel.Job() : req.jobs.get(0)));
     }
 }

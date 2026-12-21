@@ -36,7 +36,7 @@ import java.util.TreeSet;
 @Profile("!" + PublicMode.PROFILE)
 public class SiteController {
 
-    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final ObjectMapper JSON = com.ornnplanner.seed.NucleoJson.mapper();
     /** Bytes of one build's precomputed files (timelines, effectiveness, abilities at the key minutes): 95 KB measured. */
     static final long BYTES_PER_BUILD = 100_000;
     /** The catalog, the icons and the page itself (6,5 MB measured). */

@@ -46,7 +46,7 @@ class GuideProofReportTest {
         Map<String, Object> out = campaign.proof(champion, null);
         Path file = Paths.get(System.getProperty("guide.proof.out", "target/guias/prova.json"));
         Files.createDirectories(file.toAbsolutePath().getParent());
-        new ObjectMapper().enable(SerializationFeature.INDENT_OUTPUT).writeValue(file.toFile(), out);
+        com.ornnplanner.seed.NucleoJson.mapper().enable(SerializationFeature.INDENT_OUTPUT).writeValue(file.toFile(), out);
         System.out.println("PROVA " + champion + ": passou=" + out.get("passou") + " em " + (System.nanoTime() - t0) / 1e9 + " s");
         System.out.println("PONTOS " + out.get("pontos"));
         System.out.println("RAMOS " + out.get("ramos"));
@@ -55,7 +55,7 @@ class GuideProofReportTest {
             Map<String, Object> fallback = campaign.build(champion, 1, null, true);
             fallback.remove("base");
             Path f2 = Paths.get(System.getProperty("guide.proof.fallback", "target/guias/reserva.json"));
-            new ObjectMapper().enable(SerializationFeature.INDENT_OUTPUT).writeValue(f2.toFile(), fallback);
+            com.ornnplanner.seed.NucleoJson.mapper().enable(SerializationFeature.INDENT_OUTPUT).writeValue(f2.toFile(), fallback);
             System.out.println("RESERVA " + champion + ": " + ((com.ornnplanner.arena.guide.GuideService.View) fallback.get("guia")).saidas.size() + " saídas");
         }
     }
