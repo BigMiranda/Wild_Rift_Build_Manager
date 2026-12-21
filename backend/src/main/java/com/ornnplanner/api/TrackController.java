@@ -2,6 +2,7 @@ package com.ornnplanner.api;
 
 import com.ornnplanner.arena.track.TrackModel;
 import com.ornnplanner.arena.track.TrackService;
+import com.ornnplanner.arena.track.TrunkService;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -31,10 +32,44 @@ public class TrackController {
         public String arquetipo;
     }
 
-    private final TrackService tracks;
+    public static class TrunkRequest {
+        public List<String> campeoes = new ArrayList<>();
+        /** Measure the simulator's suggestion beside each trunk (slow: about a minute per champion). */
+        public boolean sugestao = true;
+        /** Redo the champions whose track did not change. */
+        public boolean forcar;
+    }
 
-    public TrackController(TrackService tracks) {
+    private final TrackService tracks;
+    private final TrunkService trunks;
+
+    public TrackController(TrackService tracks, TrunkService trunks) {
         this.tracks = tracks;
+        this.trunks = trunks;
+    }
+
+    /** "Troncos pelo trilho": the job and every champion's trunks. */
+    @GetMapping("/troncos")
+    public Map<String, Object> trunks() {
+        return trunks.view();
+    }
+
+    @PostMapping("/troncos")
+    public TrunkService.Job startTrunks(@RequestBody(required = false) TrunkRequest body) {
+        TrunkRequest r = body == null ? new TrunkRequest() : body;
+        return trunks.start(r.campeoes, r.sugestao, r.forcar);
+    }
+
+    @PostMapping("/troncos/parar")
+    public TrunkService.Job stopTrunks() {
+        trunks.cancel();
+        return trunks.job();
+    }
+
+    /** The hash of every track's aggregates (the daily routine redoes the trunks when it changes). */
+    @GetMapping("/troncos/hash")
+    public Map<String, Object> trunkHash() {
+        return Map.of("hash", trunks.allHash(), "tarefa", trunks.job());
     }
 
     @GetMapping

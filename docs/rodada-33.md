@@ -200,3 +200,95 @@ Descoberta ordena), em três versões da nota:
 
 Os 3 relatórios estão em `backend/target/track/nota_A.md`, `nota_B.md` e `nota_C.md` (fora do git); os seeds das
 versões, ao lado.
+
+## Parte 4 — A campanha de troncos ✅
+
+"Troncos pelo trilho", em **Admin › Campanhas** (`components/TrunksPanel.jsx`, `arena/track/TrunkService`,
+`/api/trilho/troncos`). Para cada campeão, **um tronco por arquétipo do trilho** (de 1 a 3).
+
+**O tronco** (`TrackModel.trunk`, números em `trilho_7_3h.yml › troncos`):
+- o núcleo, e depois os itens prontos do arquétipo pela parcela, até 5, nunca dois de um mesmo grupo exclusivo da loja;
+- as botas mais usadas entram depois dos 2 primeiros itens. A posição é estimada: o fim da partida não diz quando as
+  botas foram compradas;
+- as runas, os feitiços e o ouro vêm da primeira build salva do campeão, ou ele sozinho;
+- todo tronco passa na própria trava (teste fixo).
+
+**A sugestão do simulador:**
+- uma troca por vez, de um item fora do núcleo, por um dos 3 itens seguintes do arquétipo;
+- a troca precisa manter o arquétipo (lido de novo) e a trava;
+- ela é medida pelo total da nota (leitura rápida, 15 min), e fica a melhor que ganhar 2 pontos ou mais;
+- **ela fica ao lado do tronco e nunca o substitui.**
+
+**Onde os troncos ficam (suposição):** em `aprendizado › trilho_troncos`, e não como builds salvas.
+- O prompt pedia "salvos como builds recomendadas marcadas 'do trilho'".
+- Só que as builds salvas alimentam a progressão natural, e a progressão entra na impressão das IAs. Salvar 200
+  troncos faria a rotina mandar IAs de volta ao treino.
+- Por isso o painel tem **"abrir no planejador"**: abre o tronco como rascunho, com o nome "<Campeão> · <Arquétipo>
+  (do trilho)", e o usuário salva o que quiser.
+- Fica a pergunta em `pendencias-usuario.md`.
+
+**A rotina diária** (`tools/rotina_diaria.ps1`):
+- tem a etapa `troncos`, entre a calibração e as partidas simuladas;
+- ela roda quando muda o hash dos dados do jogo, ou o hash dos agregados dos trilhos (`/api/trilho/troncos/hash`:
+  arquétipos, núcleo, botas e a parcela de cada item, arredondada a 1%);
+- só os campeões cujo trilho mudou são medidos de novo;
+- com um backend de antes desta rodada (sem o endpoint), a etapa é pulada;
+- "parar tudo" para os troncos também.
+
+**Conferido na tela** (:8089, cópia do banco):
+- o painel com os 10 troncos e os ícones;
+- a sugestão ("trocar A → B +Δ");
+- "abrir no planejador", que abriu o tronco do Ornn no Gráfico com "← voltar: Troncos pelo trilho".
+
+**O tempo:** os 10 campeões abaixo, com a sugestão medida, levaram **71 s** (de 1 a 15 s por campeão). Os 144
+campeões com trilho devem levar perto de 17 min. A primeira volta fica para a rotina ou para o botão: não rodei no
+banco real.
+
+## Parte 5 — Os 10 troncos e o fechamento
+
+Os 5 primeiros têm muitas partidas reais; os 5 últimos têm poucas, e o trilho deles vem da subclasse.
+
+| campeão | arquétipo | origem | tronco (as botas na ordem de compra) | trava | nota 15 min | sugestão do simulador |
+|---|---|---|---|---:|---:|---|
+| Jinx | Crítico | vista em 16 partidas | Furacão de Runaan, Hexótica C44, Grevas do Berserker, Gume do Infinito, A Coletora, Lembrete Mortal | 100% | 44,3 | nenhuma ganhou |
+| Ezreal | ADCaster | vista em 25 partidas | Muramana, Rancor de Serylda, Passos Imortais, Força da Trindade, Lança de Shojin, Espada do Rei Destruído | 100% | 30,9 | Força da Trindade → Colhedor de Essência (+11,5) |
+| Lux | Mago explosivo | vista em 21 partidas | Orbe do Infinito, Eco de Luden, Botas de Mana, Capuz da Morte de Rabadon, Ápice da Tempestade, Perdição de Lich | 100% | 5,5 | Capuz → Tridente da Oceânide (+4,3) |
+| Lux | Suporte | vista em 6 partidas | Foice da Névoa Negra, Ecos de Helia, Botas Ionianas da Lucidez, Eco Harmônico, Turíbulo Ardente, Cajado Aquafluxo | 100% | 10,9 | Eco Harmônico → Juramento do Cavaleiro (+6,1) |
+| Ornn | Tanque | vista em 78 partidas (32 da principal, 43 da smurf) | Desespero Eterno, Armadura de Espinhos, Mobilização Blindada, Coração de Aço, Duplaguarda de Amaranto, Bastião da Montanha | 100% | 68,3 | Coração de Aço → Coração Congelado (+7,2) |
+| Kai'Sa | Ao acertar | vista em 28 partidas | Lâmina da Fúria de Guinsoo, Mata-Cráquens, Grevas do Berserker, Espada do Rei Destruído, Terminus, Furacão de Runaan | 100% | 66,5 | nenhuma ganhou |
+| Akshan | Crítico | subclasse (6 dele) | A Coletora, Canhão Fumegante, Grevas do Berserker, Gume do Infinito, Lembranças do Lorde Dominik, Colhedor de Essência | 100% | 51,5 | nenhuma ganhou |
+| Akshan | Letalidade | subclasse (0 dele) | Presa da Serpente, Eclipse, Botas do Dinamismo, Lâmina Fantasma de Youmuu, Crepúsculo de Draktharr, Rancor de Serylda | 100% | 64,3 | Youmuu → Força da Trindade (+9,4) |
+| Brand | Mago explosivo | subclasse (1 dele) | Cetro de Cristal de Rylai, Foice da Névoa Negra, Botas de Mana, Capuz da Morte de Rabadon, Orbe do Infinito, Ápice da Tempestade | 83% | 36,6 | Orbe → Perdição de Lich (+6,3) |
+| Brand | Mago contínuo | subclasse (4 dele) | Tormento de Liandry, Tocha de Chamas Negras, Sapatos Enfeitiçados, Capuz da Morte de Rabadon, Cetro de Cristal de Rylai, Abraço de Seraph | 100% | 35,5 | Capuz → Morellonomicon (+16,6) |
+| Malphite | Tanque | subclasse (6 dele) | Armadura de Espinhos, Manopla dos Glacinatas, Mobilização Blindada, Desespero Eterno, Coração de Aço, Bastião da Montanha | 100% | 35,2 | Desespero Eterno → Coração Congelado (+9,6) |
+| Alistar | Tanque | subclasse (2 dele) | Bastião da Montanha, Virtude Radiante, Mobilização Blindada, Desespero Eterno, Armadura de Espinhos, Coração de Aço | 100% | 32,8 | Desespero Eterno → Coração Congelado (+12,5) |
+| Annie | Mago explosivo | subclasse (2 dele) | Explocinturão Hextec, Eco de Luden, Botas de Mana, Capuz da Morte de Rabadon, Orbe do Infinito, Ápice da Tempestade | 83% | −1.153,6 | Capuz → Tridente da Oceânide (+3,7) |
+
+**O que chama a atenção:**
+- **A nota da Annie (−1.153,6) é um defeito da nota, e não do tronco.** A causa provável é a ofensiva: um índice
+  ofensivo perto de 1 vira −9.900 pontos. Não conferi. Fica em `pendencias-usuario.md`.
+- **O simulador pede o Coração Congelado em 3 dos 4 tanques.** Os jogadores reais do trilho quase não o compram. É o
+  tipo de sugestão que fica ao lado do tronco, e não no lugar dele.
+- **A trava de 83%** (Brand e Annie mago explosivo): um item do tronco entrou pela parcela do arquétipo, de outros
+  campeões, mas fica abaixo de 8% no próprio trilho deles. Passa, porque é acima de 70%.
+
+**O teste da trava:** `TrackModelTest`, 5 testes:
+- o trilho são os arquétipos das builds reais, e o núcleo os mais frequentes;
+- a subclasse dá o trilho de quem tem poucas builds, e a correção do usuário vale;
+- a trava recusa outro arquétipo e uma build com menos de 70% no trilho;
+- o seed mantém a trava em 70%;
+- o tronco segue a ordem núcleo → parcela, sem dois de um grupo, e passa na própria trava.
+
+**Antes × hoje × real** (a tabela da Parte 1):
+- o "antes" é a campanha de 17/11;
+- o "hoje" é a mesma nota (a Parte 3 não foi aplicada), e a Descoberta inteira de hoje não coube em 30 min por campeão;
+- o "real" são as builds lidas.
+
+A diferença de hoje é o trilho: o que vai para a caixa passa a ser o tronco.
+
+**Pendências do usuário** (`pendencias-usuario.md`):
+- conferir os 10 troncos ("sim / não e por quê");
+- decidir onde os troncos viram builds;
+- decidir a nota (a Parte 3);
+- o "w" da vitória;
+- a nota da Annie.

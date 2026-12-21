@@ -31,3 +31,18 @@ itens_minimos: 3
 minimo_subclasse: 8
 # O dano principal: físico ou mágico quando a parte dele no dano do perfil passa disto; senão, misto.
 dano_dominante: 0.6
+
+# A campanha "Troncos pelo trilho" (Parte 4): um tronco por arquétipo do trilho de cada campeão.
+#   O tronco: o núcleo, e depois os itens prontos do arquétipo pela parcela (sem dois de um mesmo grupo exclusivo da
+#   loja), até `itens` itens; as botas mais usadas entram depois de `posicao_botas` itens (EST: a ordem real das botas
+#   não é lida do fim da partida).
+#   A sugestão do simulador: uma troca por vez, de um item fora do núcleo por um dos `candidatos` itens seguintes do
+#   arquétipo, que mantenha o arquétipo e a trava; a melhor, se ganhar pelo menos `margem` pontos no total da nota
+#   (nota_builds, leitura rápida, no `minuto`). Fica ao lado do tronco e nunca o substitui.
+troncos:
+  itens: 5
+  posicao_botas: 2
+  sugestao:
+    minuto: 15
+    candidatos: 3
+    margem: 2.0

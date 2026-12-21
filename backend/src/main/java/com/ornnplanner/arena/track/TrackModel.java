@@ -41,6 +41,12 @@ public final class TrackModel {
         public int minSubclass = 8;
         /** A champion whose physical (or magic) part of the damage passes this is "fisico" (or "magico"); else "misto". */
         public double damageShare = 0.6;
+        /** The trunk (part 4): finished items without the boots, and how many come before the boots. */
+        public int trunkItems = 5;
+        public int bootsAfter = 2;
+        public double suggestMinute = 15;
+        public int suggestCandidates = 3;
+        public double suggestMargin = 2.0;
 
         @SuppressWarnings("unchecked")
         public static Settings of(Map<String, Object> root) {
@@ -58,6 +64,13 @@ public final class TrackModel {
             s.minItems = (int) num(root.get("itens_minimos"), s.minItems);
             s.minSubclass = (int) num(root.get("minimo_subclasse"), s.minSubclass);
             s.damageShare = num(root.get("dano_dominante"), s.damageShare);
+            Map<String, Object> trunk = (Map<String, Object>) root.getOrDefault("troncos", Map.of());
+            s.trunkItems = (int) num(trunk.get("itens"), s.trunkItems);
+            s.bootsAfter = (int) num(trunk.get("posicao_botas"), s.bootsAfter);
+            Map<String, Object> sug = (Map<String, Object>) trunk.getOrDefault("sugestao", Map.of());
+            s.suggestMinute = num(sug.get("minuto"), s.suggestMinute);
+            s.suggestCandidates = (int) num(sug.get("candidatos"), s.suggestCandidates);
+            s.suggestMargin = num(sug.get("margem"), s.suggestMargin);
             return s;
         }
 
@@ -295,6 +308,65 @@ public final class TrackModel {
                 break;
             }
         }
+    }
+
+    /**
+     * The trunk of a lane (part 4): the core, then the lane's finished items by share, never two of one exclusive group
+     * ({@code groups}: item -> its groups), up to {@code s.trunkItems}; the lane's boots after {@code s.bootsAfter} items.
+     */
+    public static List<String> trunk(Lane l, Set<String> boots, Set<String> parts, Map<String, List<String>> groups, Settings s) {
+        List<String> items = new ArrayList<>();
+        Set<String> taken = new LinkedHashSet<>();
+        for (String c : l.core) {
+            if (fits(c, items, taken, groups)) {
+                items.add(c);
+                taken.addAll(groups.getOrDefault(c, List.of()));
+            }
+        }
+        for (ItemShare i : l.items) {
+            if (items.size() >= s.trunkItems) {
+                break;
+            }
+            if (!i.boots && !parts.contains(i.name) && fits(i.name, items, taken, groups)) {
+                items.add(i.name);
+                taken.addAll(groups.getOrDefault(i.name, List.of()));
+            }
+        }
+        if (l.boots != null) {
+            items.add(Math.min(s.bootsAfter, items.size()), l.boots);
+        }
+        return items;
+    }
+
+    /** The finished candidates a slot of the trunk may swap to: the lane's next items by share that fit the rest. */
+    public static List<String> candidates(Lane l, List<String> trunk, int slot, Set<String> boots, Set<String> parts,
+            Map<String, List<String>> groups, Settings s) {
+        List<String> rest = new ArrayList<>(trunk);
+        rest.remove(slot);
+        Set<String> taken = new LinkedHashSet<>();
+        rest.forEach(n -> taken.addAll(groups.getOrDefault(n, List.of())));
+        List<String> out = new ArrayList<>();
+        for (ItemShare i : l.items) {
+            if (out.size() >= s.suggestCandidates) {
+                break;
+            }
+            if (!i.boots && !parts.contains(i.name) && !trunk.contains(i.name) && fits(i.name, rest, taken, groups)) {
+                out.add(i.name);
+            }
+        }
+        return out;
+    }
+
+    private static boolean fits(String item, List<String> items, Set<String> taken, Map<String, List<String>> groups) {
+        if (items.contains(item)) {
+            return false;
+        }
+        for (String g : groups.getOrDefault(item, List.of())) {
+            if (taken.contains(g)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** The lock: the build's archetype is on the track and at least {@code s.lock} of its items are on that lane. */

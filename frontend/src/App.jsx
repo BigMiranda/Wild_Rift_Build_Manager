@@ -271,7 +271,7 @@ function Shell({ meta, items, reload, error, settingsBox }) {
       {pane('admin/catalogo', () => <Admin meta={meta} items={items} onChanged={reload} />)}
       {pane('admin/fichas', () => <KitsReview />)}
       {pane('admin/efetividade', () => <Effectiveness items={items} />)}
-      {pane('admin/campanhas', () => <Campaigns />)}
+      {pane('admin/campanhas', () => <Campaigns items={items} />)}
       {pane('admin/trilhos', () => <Tracks items={items} />)}
       {pane('admin/aprendizado', () => <Learned />)}
       {pane('admin/patches', () => <PatchImpact />)}

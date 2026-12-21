@@ -112,4 +112,19 @@ class TrackModelTest {
             assertTrue(s.maxArchetypes >= 1 && s.maxArchetypes <= 3);
         }
     }
+
+    @Test
+    void theTrunkIsTheCoreThenTheLaneByShareWithTheBootsAfterTwoAndNoTwoOfAGroup() {
+        TrackModel.Settings s = settings();
+        TrackModel.Track a = TrackModel.tracks(pool(), List.of(c("A", "Atirador", "Atirador")), Map.of(), BOOTS, Set.of(), s).get("A");
+        TrackModel.Lane crit = a.lanes.get(0);
+        List<String> trunk = TrackModel.trunk(crit, BOOTS, Set.of(), Map.of(), s);
+        assertEquals(List.of("gume", "lembrete", "botas", "furacao", "coletora", "anjo"), trunk);
+        assertTrue(TrackModel.check(a, "critico", trunk, s).ok, "a trunk always passes its own lock");
+        // the shop's exclusive groups: never two of one
+        List<String> grouped = TrackModel.trunk(crit, BOOTS, Set.of(), Map.of("furacao", List.of("g"), "coletora", List.of("g")), s);
+        assertFalse(grouped.contains("furacao") && grouped.contains("coletora"));
+        // the simulator's candidates for a slot outside the core: the lane's next items that fit
+        assertEquals(List.of(), TrackModel.candidates(crit, trunk, 5, BOOTS, Set.of(), Map.of(), s), "no item of the lane is left out");
+    }
 }

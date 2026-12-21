@@ -128,6 +128,11 @@ function Test-Wanted([string]$name) {
 
 $lanes = 'Barão', 'Selva', 'Meio', 'Dragão', 'Suporte'
 
+# Rodada 33: the trunks' state and the hash of the tracks (null on a backend from before the round)
+function Get-TrunkHash {
+    try { return Invoke-Api GET 'trilho/troncos/hash' $null 300 } catch { return $null }
+}
+
 function Start-Next {
     $left = Get-MinutesLeft
     if ($left -le $FolgaMinutos) { return }
@@ -169,6 +174,12 @@ function Start-Next {
         # it has no stop: only with time to spare
         $j = Invoke-Api POST 'partidas-importadas/calibracao' @{ conjunto = 'ajuste' }
         $script:job = @{ name = 'calibracao'; id = $j.id; text = 'calibração com as partidas reais' }
+    } elseif ((-not $So -or $So -contains 'troncos') -and -not $script:failed['troncos'] -and
+              ($trunks = Get-TrunkHash) -and $state.feitos['troncos'] -ne "$hash|$($trunks.hash)") {
+        # Rodada 33: the trunks by the track, again when the real matches change an item's frequency (only the
+        # champions whose track changed are measured again)
+        Invoke-Api POST 'trilho/troncos' @{ sugestao = $true } 300 | Out-Null
+        $script:job = @{ name = 'troncos'; text = 'troncos pelo trilho' }
     } elseif ((-not $So -or $So -contains 'partidas') -and -not $script:failed['partidas']) {
         $d = (Invoke-Api GET 'vitoria' $null 120).dados
         $n = [int]$d.partidas_simuladas
@@ -234,6 +245,16 @@ function Update-Job {
             if ($s.state -eq 'pronto') { $script:job = $null; Set-Done 'calibracao' }
             elseif ($s.state -eq 'erro') { $script:job = $null; Set-Failed 'calibracao' $s.error }
         }
+        'troncos' {
+            $s = Get-TrunkHash
+            if (-not $s) { $script:job = $null; Set-Failed 'troncos' 'o backend não respondeu'; return }
+            $j.text = "troncos pelo trilho: $($s.tarefa.done) de $($s.tarefa.total)"
+            if (-not $s.tarefa.running) {
+                $script:job = $null
+                if ($s.tarefa.state -eq 'erro') { Set-Failed 'troncos' $s.tarefa.error }
+                elseif ($s.tarefa.state -eq 'pronto') { $state.feitos['troncos'] = "$hash|$($s.hash)"; Write-Log 'troncos: pronto' }
+            }
+        }
         'partidas' {
             $s = (Invoke-Api GET 'vitoria' $null 120).geracao
             if (-not $s.running) {
@@ -277,6 +298,7 @@ function Stop-Jobs {
             Invoke-Api POST "$path/lotes/$($l.id)/parar" | Out-Null
         }
     }
+    if ((Get-TrunkHash).tarefa.running) { Invoke-Api POST 'trilho/troncos/parar' | Out-Null }
     $script:items = $false
 }
 
@@ -289,6 +311,7 @@ function Get-Running {
     }
     if ((Invoke-Api GET 'draft/tabelas').running) { $out += 'tabelas' }
     if ((Invoke-Api GET 'vitoria' $null 120).geracao.running) { $out += 'partidas' }
+    if ((Get-TrunkHash).tarefa.running) { $out += 'troncos' }
     if ((Invoke-Api POST 'partidas-reais/relatorios/itens-simulados/parar').running) { $out += 'itens' }
     return $out
 }

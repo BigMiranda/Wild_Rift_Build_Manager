@@ -6,6 +6,7 @@ import { useTask } from '../tasks.js';
 import Help from '../components/Help.jsx';
 import { KitIcons } from './Discovery.jsx';
 import AiCampaign from '../components/AiCampaign.jsx';
+import TrunksPanel from '../components/TrunksPanel.jsx';
 
 /** Rodada 21: which AI each side played with in a matchup (the automatic brain's choice at the first minute). */
 const brainText = (choices) => {
@@ -16,7 +17,7 @@ const brainText = (choices) => {
 const duration = (s) => (s >= 3600 ? `${n1(s / 3600)} h` : mmss(s / 60));
 
 /** Admin › Campanhas: the build discovery for a list of champions or all of them, in a resumable queue. */
-export default function Campaigns() {
+export default function Campaigns({ items }) {
   const [champions, setChampions] = useState([]);
   const [form, setForm] = useState({ name: '', all: false, units: [], budget: 'completo', objective: 'melhores', runes: true, order: true, skipLowConfidence: true, saved: true, matchups: true, priority: 0 });
   const [estimate, setEstimate] = useState(null);
@@ -166,6 +167,7 @@ export default function Campaigns() {
           )}
         </section>
       )}
+      <TrunksPanel items={items} />
       <AiCampaign />
     </div>
   );
