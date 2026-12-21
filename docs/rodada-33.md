@@ -292,3 +292,6 @@ A diferença de hoje é o trilho: o que vai para a caixa passa a ser o tronco.
 - decidir a nota (a Parte 3);
 - o "w" da vitória;
 - a nota da Annie.
+
+**A suíte inteira no fechamento:** `./mvnw test` deu 787 testes, 0 falhas e 33 pulados (os opt-in). `npm run build`
+passou limpo, e `npm test` deu 68 testes, 0 falhas.
