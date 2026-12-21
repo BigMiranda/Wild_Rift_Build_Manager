@@ -13,7 +13,8 @@
     "build:estatico": "vite build --mode estatico",
     "dev:estatico": "vite --mode estatico",
     "test": "node --test \"test/*.test.mjs\"",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "motor": "node ../tools/copiar_motor.mjs"
   },
   "dependencies": {
     "react": "^18.3.1",
