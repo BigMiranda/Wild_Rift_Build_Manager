@@ -393,6 +393,17 @@ Backend: Spring Boot 2.7 (web + jdbc), Java 11, package `com.ornnplanner`. **No 
   `care.byReason`); an ability's heal or shield on an ally fires the "ao_curar_aliado" items, and `aliado_tambem: true`
   gives the ally their stats (Turíbulo). Calibration variants `B_fora` / `B_fora_sem` (lane trades at minutes 3, 6, 9;
   `sem_precaucao`).
+- Rodada 33 (`docs/rodada-33.md`): the archetype's track, `arena/track/`. `TrackModel` (pure) + `TrackService`: each champion's
+  1-3 archetypes from its real builds (`partida_importada_jogador.medidas.equipamento`, 8+), else its subclass's with the
+  same main damage, else its class's; the user's correction (`aprendizado › trilho_correcoes`, Admin › Trilhos,
+  `pages/Tracks.jsx`) wins; items by frequency (own builds weigh 3), the core = the 2 most frequent finished items, the
+  lock (`TrackModel.check`: the archetype on the track and 70% of the items, `TrackModelTest`); seed `trilho_7_3h.yml`,
+  `/api/trilho` (local only). "Troncos pelo trilho" (`TrunkService`, `components/TrunksPanel.jsx` in Admin › Campanhas):
+  one trunk per archetype and the simulator's suggestion beside it (one swap inside the archetype by the note), kept in
+  `aprendizado › trilho_troncos` (never saved builds: they feed the progression and the AIs' imprints), redone by the
+  daily routine's `troncos` step when the tracks' hash changes. The tank pull measured (`TrackBiasReportTest`,
+  `-Dtrack.report=`): the race, the defensive floor and the p20; the note's `equipe` part (`BuildScore.TEAM`) is in the
+  code at weight 0 (measured, not applied).
 - The guide screen (Build › Guias, `pages/Guides.jsx`, `guides.css`): a guide is a document with its tree edited in place
   (`components/guide/`: `GuideCanvas`, `GuideMenus`, `MatchReader`, `useGuideDoc` = autosave and undo). `guideTree.js` is pure
   (edits, the path followed, the layout; `npm test`): a decision of several ways is a chain of conditions of one subject linked by
