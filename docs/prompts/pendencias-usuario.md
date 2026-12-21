@@ -5,7 +5,7 @@ resultado; o próximo prompt que precisar do número lê daqui.
 
 | desde | o que medir | onde no jogo | por quê | entra em |
 |---|---|---|---|---|
-| 12/12/2026 | Dá para ter os dois itens juntos? (b) Couraça do Defunto e Lâmina Fantasma de Youmuu (Embalo); (c) Rancor de Serylda e Cetro de Cristal de Rylai (Gélido). O par (a), Véu e Limiar, foi respondido em 21/12: não dá | Loja, numa partida (Treino serve): compre um e tente o outro | dividem o nome de uma passiva e não estão no mesmo grupo `exclusivo`. Não foi aplicado: passivas de mesmo nome podem acumular | `loja_7_3h.yml` › `exclusivo` dos quatro itens; `docs/patches/7.3h.md`, "Medidas do usuário de 21/12" |
+| 21/12/2026 | A medida da Rek'Sai (VdA 0,99 no nível 15) foi com a página de runas padrão ou sem runas? | só a resposta | aplicada como página padrão (0,99 − Lenda 0,02 = 0,97); sem runas, volta a 0,99 | `campeoes_7_3h.yml` › Rek'Sai `nv15.VdA` |
 
 ## Decisões de interface
 

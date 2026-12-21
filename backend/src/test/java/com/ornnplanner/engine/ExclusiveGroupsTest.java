@@ -147,6 +147,13 @@ class ExclusiveGroupsTest {
     }
 
     @Test
+    void theDeadMansPlateAndYoumuuShareMomentum() {
+        List<Model.Violation> v = stepOf(planner.calculate(build("Couraça do Defunto", "Lâmina Fantasma de Youmuu")), "Lâmina Fantasma de Youmuu").violations;
+        assertEquals(1, v.size(), v.toString());
+        assertEquals("Embalo", v.get(0).group);
+    }
+
+    @Test
     void onlyTheFirstBrasaBurns() {
         com.ornnplanner.arena.fight.FighterBuilder.Combatant one = new com.ornnplanner.arena.fight.FighterBuilder.Combatant();
         one.build = build(AEGIS, "Brasa de Bami");

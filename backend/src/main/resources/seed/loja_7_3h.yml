@@ -434,6 +434,8 @@ itens:
     - Cota de Malha
     - Couraça Lunar Alada
     - Cristal de Rubi
+    exclusivo:   # conferida pelo usuário em 21/12/2026: com um, a loja não vende o outro
+    - Embalo
   Força da Natureza:
     custo: 2800
     secao: aprimorado
@@ -2080,6 +2082,8 @@ itens:
     receita:
     - Punhal Serrilhado
     - Martelo de Guerra de Caulfield
+    exclusivo:   # conferida pelo usuário em 21/12/2026: com um, a loja não vende o outro
+    - Embalo
   Crepúsculo de Draktharr:
     custo: 3000
     secao: aprimorado

@@ -142,8 +142,13 @@ public class SlowEstimator {
                 held.add(c.itemName);
             }
         }
+        // two items with a passive of the same name: only the first bought applies it (the game's rule, user 21/12/2026)
+        Set<String> passives = new LinkedHashSet<>();
         for (String name : held) {
             Map<String, Object> rule = map(items.get(name));
+            if (rule.get("passiva") != null && !passives.add(String.valueOf(rule.get("passiva")))) {
+                continue;
+            }
             if (!rule.isEmpty() && !(ranged && Boolean.TRUE.equals(rule.get("so_corpo_a_corpo")))) {
                 source(out, name, "item", rule, p, casts);
             }

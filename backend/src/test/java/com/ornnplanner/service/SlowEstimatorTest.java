@@ -74,6 +74,13 @@ class SlowEstimatorTest {
         rylai = slows.estimate(point(1, 0, "Cetro de Cristal de Rylai"), kit, new int[] {1, 0, 0, 0}, Set.of(), false, true);
         assertNotNull(source(rylai, "Cetro"));
         assertEquals(100 * 0.30 * 0.75 / 9, source(rylai, "Cetro").value, 1e-9);
+        // Gélido twice (Serylda and Rylai): only the first bought applies it
+        SlowEstimate both = slows.estimate(point(1, 0, "Rancor de Serylda", "Cetro de Cristal de Rylai"), kit, new int[] {1, 0, 0, 0}, Set.of(), false, true);
+        assertNotNull(source(both, "Rancor"));
+        assertNull(source(both, "Cetro"));
+        both = slows.estimate(point(1, 0, "Cetro de Cristal de Rylai", "Rancor de Serylda"), kit, new int[] {1, 0, 0, 0}, Set.of(), false, true);
+        assertNotNull(source(both, "Cetro"));
+        assertNull(source(both, "Rancor"));
         // melee-only items are dropped for ranged champions
         assertNull(source(slows.estimate(point(1, 0, "Couraça do Defunto"), kit, new int[] {1, 0, 0, 0}, Set.of(), true, true),
                 "Couraça"));
