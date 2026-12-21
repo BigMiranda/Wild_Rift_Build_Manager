@@ -1,0 +1,63 @@
+# Rodada 35: os níveis do jogador, como limitações por cima de qualquer cérebro (as regras táticas, uma IA da liga, um
+# plano de jogo). Uma IA só; cada nível só tira dela. Todos os números são EST (estimativa) até a prova da ordem
+# (docs/rodada-35.md, Parte 2) e a âncora no real (Parte 3).
+#
+# reacao      segundos que uma ameaça tem de estar lá antes de o lutador reagir a ela (o desvio, a fuga)
+# distracao   chance de uma decisão se perder (o lutador fica parado naquele passo: ataca e lança atrasado)
+# mira_graus  as habilidades que miram saem até tantos graus fora
+# erro_mira   chance de a habilidade sair larga (3 vezes o desvio, no mínimo 20 graus)
+# visao       chance de não ver uma ameaça que vem (o desvio não é oferecido naquele passo)
+# disciplina  chance de uma decisão largar o plano de jogo (trocar sem a janela, perseguir)
+# recursos    chance de uma decisão poder gastar o que o plano guarda (a recarga da fuga)
+#
+# "dificil" sem limitação nenhuma é a luta de hoje, exatamente (o teste confere).
+padrao: dificil
+niveis:
+  dificil:
+    nome: difícil
+    reacao: 0
+    mira_graus: 0
+    erro_mira: 0
+    visao: 0
+    disciplina: 0
+    recursos: 0
+    distracao: 0
+  medio:
+    nome: médio
+    reacao: 0.25
+    mira_graus: 8
+    erro_mira: 0.1
+    visao: 0.25
+    disciplina: 0.15
+    recursos: 0.1
+    distracao: 0.08
+  facil:
+    nome: fácil
+    reacao: 0.5
+    mira_graus: 15
+    erro_mira: 0.25
+    visao: 0.5
+    disciplina: 0.35
+    recursos: 0.25
+    distracao: 0.2
+# Parte 4: a dificuldade de uma saída = a queda da efetividade do difícil para o fácil, nas mesmas lutas e sementes,
+# sobre a queda média da classe. Estrelas: razão 0 = 0 estrelas, razão 2 = 5 (EST).
+dificuldade:
+  razao_zero: 0.0
+  razao_cinco: 2.0
+  concordancia_minima: 0.8
+# A conferência com o usuário (Parte 4): pares "mais difícil > mais fácil" que ele conhece. Ele aumenta ou corrige a
+# lista (docs/prompts/pendencias-usuario.md). Sem 80% de acordo, a dificuldade não vai para o site.
+conferencia:
+  campeoes:
+    - [Lee Sin, Garen]
+    - [Lee Sin, Malphite]
+    - [Lee Sin, Annie]
+    - [Riven, Garen]
+    - [Riven, Malphite]
+    - [Riven, Annie]
+    - [Yasuo, Garen]
+    - [Yasuo, Malphite]
+    - [Yasuo, Annie]
+  planos:
+    - [punir_recurso, trocar_recuar]

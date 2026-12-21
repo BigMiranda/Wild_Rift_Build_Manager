@@ -75,6 +75,14 @@ public class ArenaService {
     /** Rodada 28: the game plans (set by Spring; null in a hand-made service, where no slot asks for a plan). */
     private com.ornnplanner.arena.style.PlanCatalog plans;
 
+    /** Rodada 35: the players' levels (null in a hand-made service, where no slot asks for one). */
+    private SkillLevels levels;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void setLevels(SkillLevels levels) {
+        this.levels = levels;
+    }
+
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     void setPlans(com.ornnplanner.arena.style.PlanCatalog plans) {
         this.plans = plans;
@@ -688,6 +696,13 @@ public class ArenaService {
             }
             if (slot.style != null && com.ornnplanner.arena.ai.Observation.STYLES.contains(slot.style)) {
                 in.style = slot.style;
+            }
+            if (slot.skill != null && !slot.skill.isBlank()) {
+                SkillLevel lv = levels == null ? null : levels.get(slot.skill);
+                if (lv == null) {
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Nível desconhecido: " + slot.skill + ".");
+                }
+                in.skill = lv.withSeed(SkillLevels.fighterSeed(slot.skillSeed, sc.fighters.indexOf(slot)));
             }
             in.delivery = slot.delivery;
             in.guide = guideWhen;

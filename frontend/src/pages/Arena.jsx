@@ -1351,6 +1351,19 @@ function choiceText(c, name) {
  * Rodada 28, part 6: a guide of the build's champion for the slot: read against the other side's champions (its
  * conditions, the pre-match block's page and spells); with no plan chosen, the page's plan.
  */
+/** Rodada 35: the player's level, limitations over the brain (none = hard, the fight of today). */
+function SkillSelect({ value, onChange }) {
+  return (
+    <label className="inline" title={t('lv.levelTitle')}>{t('lv.level')}
+      <select value={value} onChange={(e) => onChange(e.target.value)}>
+        <option value="">{t('lv.none')}</option>
+        <option value="medio">{t('lv.medio')}</option>
+        <option value="facil">{t('lv.facil')}</option>
+      </select>
+    </label>
+  );
+}
+
 function GuideSelect({ unit, value, exit, onChange, onExit }) {
   const [list, setList] = useState(null);
   useEffect(() => {
@@ -1470,6 +1483,7 @@ function FighterSlot({ index, slot, builds, names, fighters, planned, stats, onC
           </select>
         </label>
         {brain !== 'script' && <PlanSelect value={slot.plan ?? ''} onChange={(plan) => onChange({ plan: plan || null })} />}
+        {brain !== 'script' && <SkillSelect value={slot.skill ?? ''} onChange={(skill) => onChange({ skill: skill || null })} />}
         {(build?.unitCode || slot.build?.unitCode) && <GuideSelect unit={build?.unitCode ?? slot.build?.unitCode} value={slot.guideId} exit={slot.guideExit}
           onChange={(guideId) => onChange({ guideId, guideExit: null })} onExit={(guideExit) => onChange({ guideExit })} />}
         {brain !== 'script' && brainOrders > 0 && (

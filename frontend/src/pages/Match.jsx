@@ -162,6 +162,7 @@ export default function Match() {
   const [limit, setLimit] = useState(saved?.limit ?? 20);
   const [seed, setSeed] = useState(saved?.seed ?? 1);
   const [macroPick, setMacroPick] = useState(saved?.macros ?? ['script', 'script']);
+  const [skills, setSkills] = useState(saved?.skills ?? ['', '']);
   const [macros, setMacros] = useState([]);
   const [result, setResult] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -198,11 +199,11 @@ export default function Match() {
   }, []);
   useEffect(() => {
     try {
-      localStorage.setItem(STORE, JSON.stringify({ picks, limit, seed, macros: macroPick, inline }));
+      localStorage.setItem(STORE, JSON.stringify({ picks, limit, seed, macros: macroPick, inline, skills }));
     } catch {
       /* session only */
     }
-  }, [picks, limit, seed, macroPick, inline]);
+  }, [picks, limit, seed, macroPick, inline, skills]);
   useEffect(() => {
     if (!playing || !result) return undefined;
     timer.current = setInterval(() => setSecond((s) => {
@@ -230,9 +231,9 @@ export default function Match() {
         const team = i < SEATS ? 0 : 1;
         if (String(id).startsWith('inline:')) {
           const s = inline?.seats.find((x) => `inline:${x.jogador}` === id);
-          return s ? { build: s.build, team, role: s.role, brain: defaultBrain('partida') } : null;
+          return s ? { build: s.build, team, role: s.role, brain: defaultBrain('partida'), skill: skills[team] || null } : null;
         }
-        return { buildId: Number(id), team, brain: defaultBrain('partida') };
+        return { buildId: Number(id), team, brain: defaultBrain('partida'), skill: skills[team] || null };
       }).filter(Boolean);
       const known = (m) => (m === 'script' || macros.some((x) => `macro:${x.id}` === m && current(x, meta)) ? m : 'script');
       const r = await api.post('/api/match/run', { slots, limit, seed, macroBlue: known(macroPick[0]), macroRed: known(macroPick[1]) });
@@ -291,6 +292,13 @@ export default function Match() {
                   {macros.filter((m) => current(m, meta)).map((m) => (
                     <option key={m.id} value={`macro:${m.id}`}>{t('match.macro.version', { v: m.version, w: Math.round(m.winrate * 100) })}</option>
                   ))}
+                </select>
+              </label>
+              <label className="inline" style={{ display: 'flex', marginTop: 6 }} title={t('lv.levelTitle')}>{t('lv.level')}
+                <select value={skills[team] ?? ''} onChange={(e) => setSkills(skills.map((v, x) => (x === team ? e.target.value : v)))}>
+                  <option value="">{t('lv.none')}</option>
+                  <option value="medio">{t('lv.medio')}</option>
+                  <option value="facil">{t('lv.facil')}</option>
                 </select>
               </label>
             </div>

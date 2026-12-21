@@ -55,6 +55,10 @@ public final class ArenaModel {
         public Long guideId;
         /** Rodada 34, part 7: the exit of the guide to use, by id (null = the guide picks by the match: its best exit). */
         public String guideExit;
+        /** Rodada 35: the player's level (niveis_ia_<patch>.yml; null = no limitation, the fight of today). */
+        public String skill;
+        /** Rodada 35: the seed of the level's draws (each fighter gets its own from it and its place). */
+        public long skillSeed = 1;
         /** Second at which a delayed status turns on (source -> s), instead of its own conditions. */
         public Map<String, Double> activations = new LinkedHashMap<>();
         /**

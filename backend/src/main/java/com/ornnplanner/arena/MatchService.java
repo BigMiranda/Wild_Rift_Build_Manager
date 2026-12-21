@@ -712,6 +712,8 @@ public class MatchService {
             s.matchSteps = prefix(seat, done);
             s.matchLevel = level;
             s.brain = slots.get(seat).brain != null ? slots.get(seat).brain : com.ornnplanner.arena.BrainDefaults.of("partida");
+            s.skill = slots.get(seat).skill;
+            s.skillSeed = seat + 1;
             return s;
         }
 
@@ -820,6 +822,10 @@ public class MatchService {
                 slot.startHealth = Math.max(0.05, s.hp);
                 sc.fighters.add(slot);
                 Arena.Input in = input(s.index, s.steps, s.level, minute).copy();
+                if (in.skill != null) {
+                    // Rodada 35: each fight draws its own limitations (the seat and the moment: deterministic)
+                    in.skill = in.skill.withSeed(SkillLevels.fighterSeed(in.skill.seed, (int) Math.round(minute * 240)));
+                }
                 in.x = s.x;
                 in.y = s.y;
                 in.startHealth = slot.startHealth;

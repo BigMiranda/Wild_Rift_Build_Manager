@@ -417,6 +417,10 @@ Backend: Spring Boot 2.7 (web + jdbc), Java 11, package `com.ornnplanner`. **No 
   `-Dguide.proof=<db>`) gates the campaign for the others (`aprendizado › guias_prova`); a failed proof gives fallback
   guides (style exits, no branches). Real match tab "Guias" (`GET /api/partidas-reais/{id}/guias`); applications report
   `por_saida`.
+- Rodada 35 (`docs/rodada-35.md`, partial): players' levels as limitations over any brain (`arena/SkillLevel`,
+  `SkillLevels`, seed `niveis_ia_7_3h.yml`: reaction to a threat, distraction, aim, vision, discipline, resources), drawn by
+  `Arena.unit` from the fighter's seed (`ArenaModel.Slot.skill` / `skillSeed`, `MatchModel.Slot.skill`); `dificil` limits
+  nothing (the fight of today). The order holds for aimed kits only; `SkillLevelTest` (`-Dlevels.report=true` for the order).
 - The guide screen (Build › Guias, `pages/Guides.jsx`, `guides.css`): a guide is a document with its tree edited in place
   (`components/guide/`: `GuideCanvas`, `GuideMenus`, `MatchReader`, `useGuideDoc` = autosave and undo). `guideTree.js` is pure
   (edits, the path followed, the layout; `npm test`): a decision of several ways is a chain of conditions of one subject linked by

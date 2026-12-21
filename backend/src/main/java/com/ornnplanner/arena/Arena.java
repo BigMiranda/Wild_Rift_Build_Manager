@@ -91,6 +91,8 @@ public class Arena {
         public double y;
         public Integer target;
         public boolean autoAbilities = true;
+        /** Rodada 35: the player's level, limitations over the brain (null or none() = the fight of today). */
+        public SkillLevel skill;
         public List<String> priority = new ArrayList<>(List.of("R", "3", "1", "2"));
         /** Decides when the timeline leaves the champion free (null = the scripted autopilot with {@link #priority}). */
         public Policy policy;
@@ -163,6 +165,7 @@ public class Arena {
             c.y = y;
             c.target = target;
             c.autoAbilities = autoAbilities;
+            c.skill = skill;
             c.priority = priority;
             c.policy = policy;
             c.team = team;
@@ -200,6 +203,10 @@ public class Arena {
         /** The last action of a policy that decides at intervals, and when it decides again. */
         int lastAction = -1;
         double nextDecision;
+        /** Rodada 35: the draws of the level's limitations so far (the index of the next one). */
+        long levelDraws;
+        /** Rodada 35: since when the current threat is there (NaN = none), for the level's reaction time. */
+        double skillThreatSince = Double.NaN;
         /** Last action logged (learned policies). */
         int loggedAction = -1;
         /** Item actives and spells a policy can use, in the order of the build (see ActionSpace.ACTIVE). */
@@ -1739,17 +1746,27 @@ public class Arena {
      */
     private int decide(Turn turn, boolean first) {
         U u = turn.u;
+        SkillLevel lv = level(u);
         double interval = u.policy.interval();
-        if (first && interval > 0 && u.lastAction >= 0 && now < u.nextDecision - 1e-9 && turn.valid(u.lastAction)) {
+        double hold = interval;
+        if (first && hold > 0 && u.lastAction >= 0 && now < u.nextDecision - 1e-9 && turn.valid(u.lastAction)) {
             return u.lastAction;
         }
-        Policy.Decision d = u.in.plan == null ? u.policy.decide(turn.obs, turn) : planDecide(turn);
+        if (lv != null && lv.distraction > 0 && levelDraw(u) < lv.distraction && turn.valid(ActionSpace.IDLE)) {
+            count(u, "nivel:distraido");
+            return ActionSpace.IDLE;
+        }
+        boolean loose = lv != null && u.in.plan != null && lv.discipline > 0 && levelDraw(u) < lv.discipline;
+        if (loose) {
+            count(u, "nivel:largou_o_plano");
+        }
+        Policy.Decision d = u.in.plan == null || loose ? u.policy.decide(turn.obs, turn) : planDecide(turn);
         if (d.tag != null) {
             count(u, "diretriz:" + d.tag);
         }
-        if (interval > 0) {
+        if (hold > 0) {
             u.lastAction = d.action;
-            u.nextDecision = now + interval;
+            u.nextDecision = now + hold;
         }
         if (recordFrames && d.scores != null && d.action != u.loggedAction) {
             u.loggedAction = d.action;
@@ -1801,13 +1818,19 @@ public class Arena {
             u.planAt = now;
             planWindow(u, p, turn.target);
         }
+        // Rodada 35: a lapse of the level's resources spends what the plan keeps for the escape
+        SkillLevel lv = level(u);
+        boolean spend = lv != null && lv.resources > 0 && levelDraw(u) < lv.resources;
+        if (spend) {
+            count(u, "nivel:gastou_a_reserva");
+        }
         if (u.planOpen) {
             if (com.ornnplanner.arena.style.GamePlan.POKE.equals(p.resource) && !u.planCornered) {
-                return u.policy.decide(turn.obs, a -> turn.valid(a) && pokeAllows(u, p, a) && !keptForEscape(u, p, a));
+                return u.policy.decide(turn.obs, a -> turn.valid(a) && pokeAllows(u, p, a) && (spend || !keptForEscape(u, p, a)));
             }
             return u.policy.decide(turn.obs, turn);
         }
-        Policy.Decision d = u.policy.decide(turn.obs, a -> turn.valid(a) && !offensive(u, a) && !keptForEscape(u, p, a));
+        Policy.Decision d = u.policy.decide(turn.obs, a -> turn.valid(a) && !offensive(u, a) && (spend || !keptForEscape(u, p, a)));
         if (d.action == ActionSpace.IDLE && turn.target != null && turn.valid(ActionSpace.RETREAT)) {
             U t = turn.target;
             double keep = t.attackRange() + u.radius() + t.radius() + p.backMargin;
@@ -2579,10 +2602,38 @@ public class Arena {
         }
 
         /** The skillshot coming at the champion (see {@link Arena#threat}), computed once per step. */
+        /** Rodada 35: whether the level sees this turn's threat (drawn once per turn; always without a level). */
+        private Boolean seen;
+
+        boolean seen() {
+            if (seen == null) {
+                SkillLevel lv = level(u);
+                if (lv != null && lv.reaction > 0) {
+                    // the reaction time: a threat is answered only after it has been there that long
+                    if (Double.isNaN(u.skillThreatSince)) {
+                        u.skillThreatSince = now;
+                    }
+                    if (now - u.skillThreatSince < lv.reaction - 1e-9) {
+                        count(u, "nivel:reagindo");
+                        seen = false;
+                        return false;
+                    }
+                }
+                seen = lv == null || lv.blind <= 0 || levelDraw(u) >= lv.blind;
+                if (!seen) {
+                    count(u, "nivel:nao_viu");
+                }
+            }
+            return seen;
+        }
+
         double[] threat() {
             if (!threatKnown) {
                 threatKnown = true;
                 threat = Arena.this.threat(u);
+                if (threat == null) {
+                    u.skillThreatSince = Double.NaN;
+                }
             }
             return threat;
         }
@@ -2608,7 +2659,7 @@ public class Arena {
                     return true;
                 }
                 if (action == ActionSpace.DODGE) {
-                    return threat() != null;
+                    return threat() != null && seen();
                 }
                 return action == ActionSpace.FLASH_AWAY && target != null && activeUsable(u, "Flash", null);
             }
@@ -4059,6 +4110,20 @@ public class Arena {
         boolean strong = spendResource(u, slot);
         if (strong) {
             u.buffs.put("fortalecido:" + slot, new double[] {1, now + 30});
+        }
+        // Rodada 35: the level's aim: the aimed abilities leave a few degrees off, sometimes wide
+        SkillLevel lv = level(u);
+        if (lv != null && (lv.aimDegrees > 0 || lv.miss > 0) && AIMED.contains(shape)) {
+            double deg = (2 * levelDraw(u) - 1) * lv.aimDegrees;
+            if (lv.miss > 0 && levelDraw(u) < lv.miss) {
+                deg = Math.signum(deg == 0 ? 1 : deg) * Math.max(3 * lv.aimDegrees, 20);
+                count(u, "nivel:mira_larga");
+            }
+            double a = Math.toRadians(deg);
+            double vx = tx - u.x;
+            double vy = ty - u.y;
+            tx = u.x + vx * Math.cos(a) - vy * Math.sin(a);
+            ty = u.y + vx * Math.sin(a) + vy * Math.cos(a);
         }
         u.facing = Math.atan2(ty - u.y, tx - u.x);
         double castTime = num(ab.get("conjuracao"), 0);
@@ -8379,6 +8444,17 @@ public class Arena {
                 count(u, "em_alcance", DT);
             }
         }
+    }
+
+    /** Rodada 35: a fighter's level when it limits something (null = none: the fight of today). */
+    private static SkillLevel level(U u) {
+        SkillLevel lv = u.in.skill;
+        return lv == null || lv.none() ? null : lv;
+    }
+
+    /** Rodada 35: the fighter's next draw of its level (deterministic: its seed and its counter). */
+    private static double levelDraw(U u) {
+        return unit(u.in.skill.seed, u.levelDraws++);
     }
 
     /** A number in [0, 1) from a seed and an index (splitmix64): the same everywhere, in any thread. */

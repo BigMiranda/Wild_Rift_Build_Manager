@@ -25,6 +25,8 @@ public final class MatchModel {
         public Long guideId;
         /** Rodada 34: the guide's exit by id (null = the best exit of this match's reading). */
         public String guideExit;
+        /** Rodada 35: the player's level in the fights (niveis_ia_<patch>.yml; null = no limitation). */
+        public String skill;
         /**
          * Rodada 14: how it plays the lane phase, a key of {@code estilos_rota} in macro_&lt;patch&gt;.yml (null = padrao):
          * trocas_curtas, trocas_longas, recuado, pressao, roaming, ganks, visao.
