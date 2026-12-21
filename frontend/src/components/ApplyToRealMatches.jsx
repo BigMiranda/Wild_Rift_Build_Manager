@@ -174,6 +174,16 @@ function ApplicationResult({ r }) {
   return (
     <div className="wi-result">
       <p className="warn small">{r.aviso}</p>
+      {r.por_saida?.length > 0 && (
+        <table className="data small">
+          <caption className="l">{t('ap.byExit')}</caption>
+          <thead><tr><th className="l">{t('ap.exit')}</th><th>{t('ap.exitMatches')}</th><th>Δ {t('wi.m.vida')}</th></tr></thead>
+          <tbody>{r.por_saida.map((x) => (
+            <tr key={x.saida}><td className="l">{x.saida}</td><td>{x.partidas}</td>
+              <td>{signed('lado.vida', x.delta?.media)} <span className="muted">{fmtIc('lado.vida', x.delta)}</span></td></tr>
+          ))}</tbody>
+        </table>
+      )}
       <table className="data rm-table small">
         <thead><tr><th>{t('ap.match')}</th><th>{t('ap.real')}</th><th>{t('ap.applied')}</th><th>Δ {t('wi.m.vida')}</th><th>Δ {t('wi.m.vitoria')}</th></tr></thead>
         <tbody>

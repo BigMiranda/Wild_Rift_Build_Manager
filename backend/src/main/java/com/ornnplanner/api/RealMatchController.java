@@ -192,6 +192,16 @@ public class RealMatchController {
         }
     }
 
+    /** Rodada 34, part 7: what each player's champion guide gives in this match. */
+    @GetMapping("/{id}/guias")
+    public List<Map<String, Object>> guides(@PathVariable long id) {
+        try {
+            return whatIf.guideReadings(id);
+        } catch (IllegalArgumentException e) {
+            throw bad(e);
+        }
+    }
+
     @GetMapping("/{id}/e-se")
     public List<Map<String, Object>> whatIfList(@PathVariable long id) {
         return whatIf.list(id);

@@ -342,6 +342,9 @@ public class ApplicationService {
     Map<String, Object> result(Request q, Map<Long, RealCalibrationService.Ready> reals, Map<Long, WhatIfService.Resolved> readings,
                                Map<Long, String> errors, Map<String, Map<String, Map<String, Map<String, Double>>>> done) {
         List<Map<String, Object>> perMatch = new ArrayList<>();
+        // Rodada 34, part 7: by the guide's exit of each match (in how many it was the one, and its delta)
+        Map<String, List<Double>> byExit = new LinkedHashMap<>();
+        Map<String, Integer> exitCount = new LinkedHashMap<>();
         List<Double> means = new ArrayList<>();
         List<Double> wins = new ArrayList<>();
         int better = 0;
@@ -373,9 +376,17 @@ public class ApplicationService {
             }
             pm.put("delta", delta);
             Object m = ((Map<String, Object>) delta.get(crit)).get("media");
+            WhatIfService.Resolved read = readings.get(e.getKey());
+            String exit = read == null ? null : read.saida;
+            if (exit != null) {
+                exitCount.merge(exit, 1, Integer::sum);
+            }
             if (m instanceof Number) {
                 double v = ((Number) m).doubleValue();
                 means.add(v);
+                if (exit != null) {
+                    byExit.computeIfAbsent(exit, k -> new ArrayList<>()).add(v);
+                }
                 if (v > 0) {
                     better++;
                 }
@@ -396,6 +407,15 @@ public class ApplicationService {
         out.put("delta", WhatIfService.summary(means));
         out.put("delta_vitoria", WhatIfService.summary(wins));
         out.put("por_partida", perMatch);
+        List<Map<String, Object>> exits = new ArrayList<>();
+        exitCount.forEach((k, n) -> {
+            Map<String, Object> x = new LinkedHashMap<>();
+            x.put("saida", k);
+            x.put("partidas", n);
+            x.put("delta", WhatIfService.summary(byExit.getOrDefault(k, List.of())));
+            exits.add(x);
+        });
+        out.put("por_saida", exits);
         List<Map<String, Object>> skipped = new ArrayList<>();
         errors.forEach((k, v) -> skipped.add(Map.of("partida", k, "motivo", v)));
         out.put("puladas", skipped);

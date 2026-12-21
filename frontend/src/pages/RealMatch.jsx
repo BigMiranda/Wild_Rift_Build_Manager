@@ -11,6 +11,7 @@ import { MatchPaths } from '../components/PathEditor.jsx';
 import OpenIn from '../components/OpenIn.jsx';
 import ProposalsPanel from '../components/ProposalsPanel.jsx';
 import WhatIfPanel from '../components/WhatIfPanel.jsx';
+import GuideReadings from '../components/GuideReadings.jsx';
 import { GameBoard, GameItems, GameRunes, GameStats, ItemDetail, useBoard } from '../components/MatchBoard.jsx';
 import ReadingFix from '../components/ReadingFix.jsx';
 import { numberCases } from '../readingCheck.js';
@@ -135,7 +136,7 @@ function PotentialChart({ m, players }) {
 }
 
 // placar / dados / itens copy the game's end screens; equipamento is where the reading is corrected
-export const TABS = ['placar', 'dados', 'itens', 'runas', 'graficos', 'dano', 'analises', 'propostas', 'simular', 'anotacoes', 'equipamento'];
+export const TABS = ['placar', 'dados', 'itens', 'runas', 'graficos', 'dano', 'analises', 'propostas', 'guias', 'simular', 'anotacoes', 'equipamento'];
 
 const num = (v) => (v == null ? '—' : Number(v).toLocaleString('pt-BR', { maximumFractionDigits: 1 }));
 const short = (v) => (v == null ? '—' : Math.abs(v) >= 1000 ? `${(v / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}k` : num(v));
@@ -397,6 +398,7 @@ export default function RealMatch({ id: routeId }) {
         {tab === 'anotacoes' && <MatchForm id={id} form={m.anotacao} champs={champs} cat={cat} onSaved={reload} open />}
         {tab === 'analises' && <Analyses m={m} />}
         {tab === 'propostas' && <ProposalsPanel m={m} onApply={(v) => { setWhatIfSeed(v); setTab('simular'); }} />}
+        {tab === 'guias' && <GuideReadings m={m} onApply={(v) => { setWhatIfSeed(v); setTab('simular'); }} />}
         {tab === 'simular' && <WhatIfPanel m={m} cat={cat} seed={whatIfSeed} onUsePath={reload} />}
       </section>
       {item && <ItemDetail m={m} k={item.k} name={item.name} cat={cat} onClose={() => setItem(null)} />}

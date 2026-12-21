@@ -1351,7 +1351,7 @@ function choiceText(c, name) {
  * Rodada 28, part 6: a guide of the build's champion for the slot: read against the other side's champions (its
  * conditions, the pre-match block's page and spells); with no plan chosen, the page's plan.
  */
-function GuideSelect({ unit, value, onChange }) {
+function GuideSelect({ unit, value, exit, onChange, onExit }) {
   const [list, setList] = useState(null);
   useEffect(() => {
     if (!unit || PUBLIC) return undefined;
@@ -1366,6 +1366,17 @@ function GuideSelect({ unit, value, onChange }) {
         <option value="">{t('arena.guideNone')}</option>
         {(list ?? []).map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
       </select>
+      {/* Rodada 34, part 7: one of the guide's exits, or the guide picks by the opponent */}
+      {(() => {
+        const exits = (list ?? []).find((g) => g.id === value)?.saidas ?? [];
+        if (!exits.length) return null;
+        return (
+          <select value={exit ?? ''} aria-label={t('arena.guideExit')} onChange={(e) => onExit(e.target.value || null)}>
+            <option value="">{t('arena.guideExitAuto')}</option>
+            {exits.map((x) => <option key={x.id} value={x.id}>{x.nome}{x.nota_ia != null ? ` · ${String(x.nota_ia).replace('.', ',')} ★` : ''}</option>)}
+          </select>
+        );
+      })()}
     </label>
   );
 }
@@ -1459,7 +1470,8 @@ function FighterSlot({ index, slot, builds, names, fighters, planned, stats, onC
           </select>
         </label>
         {brain !== 'script' && <PlanSelect value={slot.plan ?? ''} onChange={(plan) => onChange({ plan: plan || null })} />}
-        {(build?.unitCode || slot.build?.unitCode) && <GuideSelect unit={build?.unitCode ?? slot.build?.unitCode} value={slot.guideId} onChange={(guideId) => onChange({ guideId })} />}
+        {(build?.unitCode || slot.build?.unitCode) && <GuideSelect unit={build?.unitCode ?? slot.build?.unitCode} value={slot.guideId} exit={slot.guideExit}
+          onChange={(guideId) => onChange({ guideId, guideExit: null })} onExit={(guideExit) => onChange({ guideExit })} />}
         {brain !== 'script' && brainOrders > 0 && (
           <button className="link" title={t('arena.toTimelineTitle')} onClick={onToTimeline}>{t('arena.toTimeline', { n: brainOrders })}</button>
         )}

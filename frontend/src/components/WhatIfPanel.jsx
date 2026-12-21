@@ -29,7 +29,7 @@ export default function WhatIfPanel({ m, cat, seed: initial, onUsePath }) {
   const [sementes, setSementes] = useState(6);
   const [minutos, setMinutos] = useState('6 10 15');
   const [jogador, setJogador] = useState(m.meu ?? 'a1');
-  const [changes, setChanges] = useState(initial ?? {});
+  const [changes, setChanges] = useState(initial?.variantes ?? initial ?? {});
   const [open, setOpen] = useState(null);
   const [estimate, setEstimate] = useState(null);
   const [list, setList] = useState([]);
@@ -40,7 +40,16 @@ export default function WhatIfPanel({ m, cat, seed: initial, onUsePath }) {
   const [codes, setCodes] = useState({});
   const [guides, setGuides] = useState({});
 
-  useEffect(() => { if (initial) setChanges(initial); }, [initial]);
+  useEffect(() => {
+    if (!initial) return;
+    // Rodada 34, part 7: a seed may also bring the mode, the minutes and the player (a guide's lane comparison)
+    if (initial.variantes) {
+      setChanges(initial.variantes);
+      if (initial.modo) setModo(initial.modo);
+      if (initial.minutos) setMinutos(initial.minutos.join(' '));
+      if (initial.jogador) setJogador(initial.jogador);
+    } else setChanges(initial);
+  }, [initial]);
   useEffect(() => {
     api.get('/api/builds').then(setBuilds).catch(() => {});
     api.get('/api/champions').then((cs) => setCodes(Object.fromEntries(cs.map((c) => [c.nome, c.code ?? c.codigo])))).catch(() => {});

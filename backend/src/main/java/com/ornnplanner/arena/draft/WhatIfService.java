@@ -65,6 +65,8 @@ public class WhatIfService {
         public List<String> feiticos;
         public Long build;
         public Long guia;
+        /** Rodada 34: one of the guide's exits by id (null = the one its reading gives first). */
+        public String saida;
     }
 
     public static class Request {
@@ -123,6 +125,47 @@ public class WhatIfService {
         public String fonte;
         /** A guide's reading: the conditions of the branch read (empty = its core). */
         public List<String> quando;
+        /** Rodada 34: the guide's exit played (its name and id; null = a guide without exits). */
+        public String saida;
+        @com.fasterxml.jackson.annotation.JsonProperty("saida_id")
+        public String saidaId;
+    }
+
+    /**
+     * Rodada 34, part 7: what each player's champion guide gives in this match: the champion's AI guide, else its newest
+     * guide, read against the match's real opponents (the exit of the reading, or the branch of a guide without exits),
+     * beside the build played. A player whose champion has no guide is listed without one.
+     */
+    public List<Map<String, Object>> guideReadings(long matchId) {
+        RealCalibrationService.Ready r = calibration.match(matchId);
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (RealCalibrationService.Player p : r.players) {
+            Map<String, Object> row = new LinkedHashMap<>();
+            row.put("jogador", p.key);
+            row.put("campeao", p.champion);
+            row.put("build_real", p.itemNames);
+            BuildRepository.Build base = open.of(r, p, null);
+            GuideService.View g = null;
+            for (GuideService.View v : guides.list(base.unitCode)) {
+                if (g == null || "ia".equals(v.origem) && !"ia".equals(g.origem)) {
+                    g = v;
+                }
+            }
+            if (g != null) {
+                row.put("guia", Map.of("id", g.id, "nome", g.name, "origem", g.origem == null ? "usuario" : g.origem));
+                Change c = new Change();
+                c.guia = g.id;
+                Map<String, Resolved> described = new LinkedHashMap<>();
+                try {
+                    variant(r, Map.of(p.key, c), described);
+                    row.put("leitura", described.get(p.key));
+                } catch (IllegalArgumentException e) {
+                    row.put("erro", e.getMessage());
+                }
+            }
+            out.add(row);
+        }
+        return out;
     }
 
     /** The match with the variants on its players (a copy: the calibration's match is untouched). */
@@ -213,6 +256,30 @@ public class WhatIfService {
             ctx.rota = open.laneOf(r.id, q.key);
             ctx.minuto = r.minute;
             ctx.ouro = q.gold == null ? 0 : q.gold;
+            if (g.saidas != null && !g.saidas.isEmpty()) {
+                // Rodada 34: a guide with exits plays the exit asked, else the first of its reading in this match
+                com.ornnplanner.arena.guide.Guide.Context gctx = guides.context(ctx);
+                List<Map<String, Object>> ex = guides.exitsIn(g, gctx);
+                String id = c.saida != null ? c.saida : ex.isEmpty() ? g.saidas.get(0).id : String.valueOf(ex.get(0).get("id"));
+                com.ornnplanner.arena.guide.Guide.Exit exit = g.saidas.stream().filter(x -> x.id.equals(id)).findFirst()
+                        .orElseThrow(() -> new IllegalArgumentException("A guia " + g.name + " não tem a saída " + id + "."));
+                items = finals(exit.itens, byId, byName);
+                if (exit.runePage != null) {
+                    q.page = exit.runePage;
+                }
+                if (exit.feiticos != null && !exit.feiticos.isEmpty()) {
+                    q.spells = new ArrayList<>(exit.feiticos);
+                }
+                d.fonte = "guia " + g.name + " · " + exit.nome;
+                d.saida = exit.nome;
+                d.saidaId = exit.id;
+                d.quando = new ArrayList<>();
+                for (Map<String, Object> row : ex) {
+                    if (id.equals(String.valueOf(row.get("id"))) && row.get("contexto") != null) {
+                        d.quando.add(String.valueOf(row.get("contexto")));
+                    }
+                }
+            } else {
             GuideService.View reduced = guides.reduce(g, ctx);
             BuildRepository.Build base = open.of(r, q, null);
             List<Map<String, Object>> walks = guides.linear(reduced, base);
@@ -248,6 +315,7 @@ public class WhatIfService {
                     d.quando = new ArrayList<>((List<String>) path.getOrDefault("quando", List.of()));
                     break;
                 }
+            }
             }
         }
         if (c.itens != null) {
