@@ -1,5 +1,7 @@
 package com.ornnplanner.arena.discovery;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ornnplanner.arena.ArenaService;
@@ -107,7 +109,7 @@ public class DiscoveryService {
         // the known builds (saved and meta) go through the same battery, and the best one is confirmed
         int known = 0;
         try {
-            BuildRepository.Build base = base(r);
+            BuildData.Build base = base(r);
             known = known(base).size() + repo.metaBuilds(base.unitCode).size();
         } catch (ResponseStatusException ex) {
             // no build yet: the estimate leaves them out
@@ -139,7 +141,7 @@ public class DiscoveryService {
     /** A discovery run alone is kept in build_discovery too (no campaign), by patch, champion and configuration. */
     private void keep(DiscoveryModel.Request r, DiscoveryModel.Job j) {
         try {
-            BuildRepository.Build base = base(r);
+            BuildData.Build base = base(r);
             com.ornnplanner.repo.DiscoveryRepository.DiscoveryRow row = new com.ornnplanner.repo.DiscoveryRepository.DiscoveryRow();
             row.patch = runes.catalog().patch;
             row.unitCode = base.unitCode;
@@ -184,7 +186,7 @@ public class DiscoveryService {
 
     // ------------------------------------------------------------------ the run
 
-    BuildRepository.Build base(DiscoveryModel.Request r) {
+    BuildData.Build base(DiscoveryModel.Request r) {
         if (r.build != null) {
             return r.build;
         }
@@ -198,7 +200,7 @@ public class DiscoveryService {
     /** The whole discovery on the calling thread (the job and the tests). */
     public DiscoveryModel.Result run(DiscoveryModel.Request r, DiscoveryModel.Job job) {
         long t0 = System.nanoTime();
-        BuildRepository.Build base = base(r);
+        BuildData.Build base = base(r);
         DiscoveryModel.Budget budget = r.custom != null ? r.custom : DiscoveryModel.Budget.of(r.budget);
         budget.search.seed = r.seed;
         DiscoveryModel.Result res = new DiscoveryModel.Result();
@@ -234,7 +236,7 @@ public class DiscoveryService {
         }
         // the seeds: the champion's saved builds (part 4b) as kits
         List<Funnel.Kit> seeds = new ArrayList<>();
-        for (BuildRepository.Build b : known(base)) {
+        for (BuildData.Build b : known(base)) {
             Funnel.Kit k = ev.kitOf(b);
             if (k != null) {
                 if (r.seedsFromSaved) {
@@ -354,7 +356,7 @@ public class DiscoveryService {
         }
         int finalists = Math.min(res.ranked.size(), DiscoveryModel.COMPLETE.equals(r.budget) ? 3 : 1);
         RuneSearch.Shape shape = RuneSearch.Shape.of(runes.catalog());
-        BuildRepository.RunePage bestPage = null;
+        BuildData.RunePage bestPage = null;
         for (int i = 0; i < finalists && !ev.stopped(); i++) {
             DiscoveryModel.KitView v = res.ranked.get(i);
             finish(r, ev, v, b, res, shape, job, i, finalists);
@@ -365,7 +367,7 @@ public class DiscoveryService {
         // items again with the best page: a rune may change which item is worth most
         if (bestPage != null && !ev.stopped() && !res.ranked.get(0).runeChanges.isEmpty()) {
             stage(job, "itens com as runas", 0, 1);
-            BuildRepository.Build base2 = copy(ev.base, BuildRepository.Build.class);
+            BuildData.Build base2 = copy(ev.base, BuildData.Build.class);
             base2.runePage = bestPage;
             Evaluator ev2 = new Evaluator(this, base2, r, job);
             ev2.screen.putAll(ev.screen);
@@ -403,7 +405,7 @@ public class DiscoveryService {
     void finish(DiscoveryModel.Request r, Evaluator ev, DiscoveryModel.KitView v, DiscoveryModel.Budget b, DiscoveryModel.Result res,
                 RuneSearch.Shape shape, DiscoveryModel.Job job, int i, int n) {
         Funnel.Kit k = new Funnel.Kit(v.items, v.boots);
-        BuildRepository.Build b0 = ev.build(k);
+        BuildData.Build b0 = ev.build(k);
         if (v.runePage != null) {
             b0.runePage = v.runePage;
         }
@@ -411,7 +413,7 @@ public class DiscoveryService {
             stage(job, "runas", i, n);
             double meanWeight = scorer.versatilityWeight("runas");
             RuneSearch.Outcome o = RuneSearch.search(b0.runePage, shape, page -> {
-                BuildRepository.Build bp = copy(b0, BuildRepository.Build.class);
+                BuildData.Build bp = copy(b0, BuildData.Build.class);
                 bp.runePage = page;
                 List<Double> points = new ArrayList<>();
                 scorer.score(bp, QUICK_MINUTE, BuildScore.Options.single()).readings.forEach(x -> points.add(x.points));
@@ -596,15 +598,15 @@ public class DiscoveryService {
     }
 
     /** A kit's build with its own rune page and purchase order (a published kit after finish). */
-    static BuildRepository.Build finished(Evaluator ev, DiscoveryModel.KitView v) {
-        BuildRepository.Build b = ev.build(new Funnel.Kit(v.items, v.boots));
+    static BuildData.Build finished(Evaluator ev, DiscoveryModel.KitView v) {
+        BuildData.Build b = ev.build(new Funnel.Kit(v.items, v.boots));
         if (v.runePage != null) {
             b.runePage = v.runePage;
         }
         if (v.order != null && !v.order.isEmpty()) {
             b.steps = new ArrayList<>();
             for (long id : v.order) {
-                b.steps.add(new BuildRepository.Step(id, true));
+                b.steps.add(new BuildData.Step(id, true));
             }
         }
         return b;
@@ -625,11 +627,11 @@ public class DiscoveryService {
 
     /** Rodada 13: a saved build measured as it is saved (its runes, its order, its gold and XP pace). */
     void asSaved(DiscoveryModel.KitView k, Evaluator ev) {
-        BuildRepository.Build b = builds.findBuild(k.buildId).orElse(null);
+        BuildData.Build b = builds.findBuild(k.buildId).orElse(null);
         if (b == null) {
             return;
         }
-        BuildRepository.Build c = copy(b, BuildRepository.Build.class);
+        BuildData.Build c = copy(b, BuildData.Build.class);
         c.matchEnd = null;
         Funnel.Eval e = ev.eval(c, null);
         k.finalScore = e.score;
@@ -638,7 +640,7 @@ public class DiscoveryService {
         k.goldPerMin = b.goldPerMin;
         k.xpPerMin = b.xpPerMin;
         k.order = new ArrayList<>();
-        for (BuildRepository.Step st : b.steps) {
+        for (BuildData.Step st : b.steps) {
             if (st.itemId != null) {
                 k.order.add(st.itemId);
             }
@@ -731,7 +733,7 @@ public class DiscoveryService {
             remeasure(v, ev);
             done.putIfAbsent(v.items + "|" + v.boots, v);
         }
-        BuildRepository.RunePage page = res.standard == null || !"busca".equals(res.standard.runesFrom) ? null : res.standard.runePage;
+        BuildData.RunePage page = res.standard == null || !"busca".equals(res.standard.runesFrom) ? null : res.standard.runePage;
         all.addAll(todo);
         for (DiscoveryModel.KitView v : all) {
             if ("busca".equals(v.runesFrom)) {
@@ -1030,12 +1032,12 @@ public class DiscoveryService {
     }
 
     /** Whether a champion plays support (Rodada 13): a support lane, or a saved or meta build of it with a support item. */
-    boolean supportCapable(BuildRepository.Build base, java.util.Set<Long> support) {
+    boolean supportCapable(BuildData.Build base, java.util.Set<Long> support) {
         ChampionProfiles.Profile p = profiles.of(scorer.championOf(base));
         if (p != null && p.lanes.contains("Suporte")) {
             return true;
         }
-        for (BuildRepository.Build b : known(base)) {
+        for (BuildData.Build b : known(base)) {
             if (b.steps.stream().anyMatch(st -> st.itemId != null && support.contains(st.itemId))) {
                 return true;
             }
@@ -1048,11 +1050,11 @@ public class DiscoveryService {
      * base build's times the YAML's {@code suporte} shares.
      */
     @SuppressWarnings("unchecked")
-    double[] supportPace(BuildRepository.Build base, java.util.Set<Long> support) {
+    double[] supportPace(BuildData.Build base, java.util.Set<Long> support) {
         double g = 0;
         double x = 0;
         int n = 0;
-        for (BuildRepository.Build b : known(base)) {
+        for (BuildData.Build b : known(base)) {
             if (b.steps.stream().anyMatch(st -> st.itemId != null && support.contains(st.itemId))) {
                 g += b.goldPerMin;
                 x += b.xpPerMin;
@@ -1098,9 +1100,9 @@ public class DiscoveryService {
     }
 
     /** The champion's other saved builds (known builds: seeds and the novelty's references). */
-    List<BuildRepository.Build> known(BuildRepository.Build base) {
-        List<BuildRepository.Build> out = new ArrayList<>();
-        for (BuildRepository.Build s : builds.findBuildSummaries()) {
+    List<BuildData.Build> known(BuildData.Build base) {
+        List<BuildData.Build> out = new ArrayList<>();
+        for (BuildData.Build s : builds.findBuildSummaries()) {
             if (base.unitCode != null && base.unitCode.equals(s.unitCode)) {
                 builds.findBuild(s.id).ifPresent(out::add);
             }
@@ -1128,7 +1130,7 @@ public class DiscoveryService {
     /** The funnel's evaluator on the real game: kits become builds by the planner, scores come from the class score. */
     static final class Evaluator implements Funnel.Evaluator {
         final DiscoveryService s;
-        final BuildRepository.Build base;
+        final BuildData.Build base;
         final DiscoveryModel.Request r;
         final DiscoveryModel.Job job;
         final Map<Long, Model.ItemDef> items;
@@ -1150,7 +1152,7 @@ public class DiscoveryService {
         int fullCount;
         int quickCount;
 
-        Evaluator(DiscoveryService s, BuildRepository.Build base, DiscoveryModel.Request r, DiscoveryModel.Job job) {
+        Evaluator(DiscoveryService s, BuildData.Build base, DiscoveryModel.Request r, DiscoveryModel.Job job) {
             this.s = s;
             this.base = base;
             this.r = r;
@@ -1182,7 +1184,7 @@ public class DiscoveryService {
             ChampionProfiles.Profile p = s.profiles.of(s.scorer.championOf(base));
             double phys = p == null || p.physical + p.magic <= 0 ? 0.5 : p.physical / (p.physical + p.magic);
             Map<String, Double> prices = s.planner.referenceData().statPrices;
-            BuildRepository.Build empty = copy(base, BuildRepository.Build.class);
+            BuildData.Build empty = copy(base, BuildData.Build.class);
             empty.steps = new ArrayList<>();
             empty.id = null;
             List<PlannerService.ItemView> views = s.planner.itemViews();
@@ -1219,8 +1221,8 @@ public class DiscoveryService {
         }
 
         /** A kit as a build: the base build (champion, runes, spells, gold) with the kit's items in a sensible order. */
-        BuildRepository.Build build(Funnel.Kit k) {
-            BuildRepository.Build b = copy(base, BuildRepository.Build.class);
+        BuildData.Build build(Funnel.Kit k) {
+            BuildData.Build b = copy(base, BuildData.Build.class);
             b.id = null;
             b.name = base.name + " · descoberta";
             b.matchEnd = null;
@@ -1231,7 +1233,7 @@ public class DiscoveryService {
             }
             b.steps = new ArrayList<>();
             for (long id : order(k)) {
-                b.steps.add(new BuildRepository.Step(id, true));
+                b.steps.add(new BuildData.Step(id, true));
             }
             return b;
         }
@@ -1291,10 +1293,10 @@ public class DiscoveryService {
         }
 
         /** A saved build's kit: its finished items (at most five) and its final boots. */
-        Funnel.Kit kitOf(BuildRepository.Build b) {
+        Funnel.Kit kitOf(BuildData.Build b) {
             List<Long> its = new ArrayList<>();
             Long bt = null;
-            for (BuildRepository.Step st : b.steps) {
+            for (BuildData.Step st : b.steps) {
                 if (st.itemId == null || st.moment() || st.sell()) {
                     continue;
                 }
@@ -1408,7 +1410,7 @@ public class DiscoveryService {
         }
 
         /** The robust score as the funnel's reading: the total, each scenario-minute's points and the niche. */
-        Funnel.Eval eval(BuildRepository.Build b, BuildScore.Options o) {
+        Funnel.Eval eval(BuildData.Build b, BuildScore.Options o) {
             BuildScore.Robust rob = s.scorer.robust(b, null, o);
             Funnel.Eval e = new Funnel.Eval();
             e.score = rob.total;
@@ -1440,7 +1442,7 @@ public class DiscoveryService {
         }
 
         /** One niche coordinate, binned. */
-        String axis(String axis, BuildRepository.Build b, String archetype, Double durability) {
+        String axis(String axis, BuildData.Build b, String archetype, Double durability) {
             switch (axis) {
                 case "arquetipo":
                     return archetype == null ? "?" : archetype;
@@ -1453,7 +1455,7 @@ public class DiscoveryService {
                     double phys = 0;
                     double mag = 0;
                     Map<String, Double> prices = s.planner.referenceData().statPrices;
-                    for (BuildRepository.Step st : b.steps) {
+                    for (BuildData.Step st : b.steps) {
                         Model.ItemDef d = items.get(st.itemId);
                         if (d == null) {
                             continue;
@@ -1477,7 +1479,7 @@ public class DiscoveryService {
                 case "passivas": {
                     int with = 0;
                     int n = 0;
-                    for (BuildRepository.Step st : b.steps) {
+                    for (BuildData.Step st : b.steps) {
                         Model.ItemDef d = items.get(st.itemId);
                         if (d != null && !d.boots()) {
                             n++;

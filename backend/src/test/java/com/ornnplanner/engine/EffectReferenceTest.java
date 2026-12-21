@@ -1,5 +1,7 @@
 package com.ornnplanner.engine;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.ornnplanner.arena.ArenaModel;
 import com.ornnplanner.arena.EffectModel;
 import com.ornnplanner.arena.EffectTestService;
@@ -47,20 +49,20 @@ class EffectReferenceTest {
         planner.itemViews().forEach(i -> ids.put(i.name, i.id));
     }
 
-    private BuildRepository.Build build(String... items) {
-        BuildRepository.Build b = new BuildRepository.Build();
+    private BuildData.Build build(String... items) {
+        BuildData.Build b = new BuildData.Build();
         b.name = "teste";
         b.unitCode = "ORNN";
         b.goldPerMin = 1200;
         b.xpPerMin = 800;
         b.steps = new ArrayList<>();
         for (String i : items) {
-            b.steps.add(new BuildRepository.Step(ids.get(i), true));
+            b.steps.add(new BuildData.Step(ids.get(i), true));
         }
         return b;
     }
 
-    private EffectModel.Outcome run(BuildRepository.Build b, double minute, EffectModel.Test test, String key) {
+    private EffectModel.Outcome run(BuildData.Build b, double minute, EffectModel.Test test, String key) {
         EffectModel.Request req = new EffectModel.Request();
         req.build = b;
         req.minute = minute;
@@ -76,7 +78,7 @@ class EffectReferenceTest {
     /** 🎯 The same build at two minutes of one level, against a fixed preset: the same reference; the build changes. */
     @Test
     void twoMinutesOfOneLevelHaveTheSameReference() {
-        BuildRepository.Build b = build("Coração de Aço", "Égide de Fogo Solar", "Armadura de Espinhos");
+        BuildData.Build b = build("Coração de Aço", "Égide de Fogo Solar", "Armadura de Espinhos");
         EffectModel.Outcome early = run(b, 19, null, "atirador_alimentado");
         EffectModel.Outcome late = run(b, 26, null, "atirador_alimentado");
         System.out.printf("reference %.2f s / %.2f s; build %.2f s / %.2f s%n", early.reference.timeToDeath, late.reference.timeToDeath,
@@ -89,7 +91,7 @@ class EffectReferenceTest {
     /** The attacker of a scenario does not depend on the minute, unless the scenario says so. */
     @Test
     void attackersAreFixedUnlessTheScenarioGrows() {
-        BuildRepository.Build b = build("Coração de Aço");
+        BuildData.Build b = build("Coração de Aço");
         EffectModel.Request at = new EffectModel.Request();
         at.build = b;
         EffectModel.Job job = new EffectModel.Job();
@@ -115,14 +117,14 @@ class EffectReferenceTest {
     /** With nowhere to run, more health is a little more time: never the walk to the wall (2.8 s against 20.8 s). */
     @Test
     void theBuildNeverRunsToTheWall() {
-        BuildRepository.Build b = build();
+        BuildData.Build b = build();
         EffectModel.Outcome o = run(b, 20, null, "atirador_alimentado");
         System.out.printf("no items against the fed marksman: %.2f s with %.0f health%n", o.reference.timeToDeath, o.reference.maxHealth);
         assertTrue(o.reference.died);
         assertTrue(o.reference.timeToDeath < 6, "dead where the fight is, in " + o.reference.timeToDeath + " s");
     }
 
-    private EffectModel.Outcome withMode(BuildRepository.Build b, String test, String mode, Long without) {
+    private EffectModel.Outcome withMode(BuildData.Build b, String test, String mode, Long without) {
         EffectModel.Request req = new EffectModel.Request();
         req.build = b;
         req.minute = 26.0;
@@ -146,7 +148,7 @@ class EffectReferenceTest {
     void aPureArmorItemIsNeverNegativeWithFixedBehavior() {
         for (String armor : List.of("Cota de Malha")) {
             for (String others : List.of("Coração de Aço", "Égide de Fogo Solar", "Armadura de Espinhos")) {
-                BuildRepository.Build b = build(others, armor);
+                BuildData.Build b = build(others, armor);
                 for (String test : List.of("critico", "anti_tanque_fisico", "atirador_alimentado", "verdadeiro")) {
                     double with = withMode(b, test, EffectModel.FIXED, null).build.durability;
                     double without = withMode(b, test, EffectModel.FIXED, ids.get(armor)).build.durability;
@@ -160,7 +162,7 @@ class EffectReferenceTest {
     /** The modes answer differently and each repeats itself: the mean of starts runs the fight from several places. */
     @Test
     void readingModesRepeat() {
-        BuildRepository.Build b = build("Coração de Aço", "Égide de Fogo Solar");
+        BuildData.Build b = build("Coração de Aço", "Égide de Fogo Solar");
         for (String mode : EffectModel.READ_MODES) {
             EffectModel.Outcome once = withMode(b, "atirador_alimentado", mode, null);
             EffectModel.Outcome again = withMode(b, "atirador_alimentado", mode, null);
@@ -172,7 +174,7 @@ class EffectReferenceTest {
     /** 🎯 The mage presets kill a late game tank with no magic resist items in less than 60 s. */
     @Test
     void magesKillATankWithoutMagicResist() {
-        BuildRepository.Build b = build("Botas Galvanizadas de Aço", "Coração de Aço", "Égide de Fogo Solar", "Armadura de Espinhos",
+        BuildData.Build b = build("Botas Galvanizadas de Aço", "Coração de Aço", "Égide de Fogo Solar", "Armadura de Espinhos",
                 "Presságio de Randuin", "Coração Congelado");
         b.goldPerMin = 3000;
         for (String mage : List.of("liandry", "cajado_vazio", "pdh_1000_cajado")) {

@@ -1,5 +1,7 @@
 package com.ornnplanner.arena.purpose;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ornnplanner.arena.ArenaModel;
@@ -135,7 +137,7 @@ public class UserCaseService {
         Player me = rep.allies.get(0);
         Map<String, Object> mine = (Map<String, Object>) ((List<Object>) c.get("aliado")).get(0);
         List<Long> fixed = ids((List<Object>) c.getOrDefault("fixo", List.of()), byName, rep);
-        BuildRepository.Build base = base(me.champion, (List<Object>) mine.getOrDefault("runas", List.of()), mine);
+        BuildData.Build base = base(me.champion, (List<Object>) mine.getOrDefault("runas", List.of()), mine);
         // the two biggest threats: the enemies with the most gold (the screenshot's)
         List<Map<String, Object>> enemyRows = (List<Map<String, Object>>) (List<?>) c.get("inimigo");
         List<Integer> order = new ArrayList<>();
@@ -250,7 +252,7 @@ public class UserCaseService {
     }
 
     /** The measures of one set of the champion's items. */
-    Map<String, Double> measure(Player me, BuildRepository.Build base, List<Long> items, Report rep, List<Integer> threats, double minute,
+    Map<String, Double> measure(Player me, BuildData.Build base, List<Long> items, Report rep, List<Integer> threats, double minute,
                                 int seeds, boolean later, int[] fights) {
         double vivo = 0;
         double segura = 0;
@@ -332,10 +334,10 @@ public class UserCaseService {
         }
     }
 
-    private ArenaSetup.Slot slot(Player p, BuildRepository.Build base, List<Long> items, int team, double minute, double x, double y) {
+    private ArenaSetup.Slot slot(Player p, BuildData.Build base, List<Long> items, int team, double minute, double x, double y) {
         ArenaSetup.Slot s = new ArenaSetup.Slot();
         s.team = team;
-        BuildRepository.Build b = base != null ? base : JSON.convertValue(league.base(p.champion), BuildRepository.Build.class);
+        BuildData.Build b = base != null ? base : JSON.convertValue(league.base(p.champion), BuildData.Build.class);
         b.id = null;
         s.build = b;
         s.minute = minute;
@@ -347,7 +349,7 @@ public class UserCaseService {
     }
 
     /** The search in the free slots: tier-3 boots x pairs of the shop's items that serve the champion's purpose best. */
-    private List<Candidate> search(Player me, BuildRepository.Build base, List<Long> fixed, Report rep, List<Integer> threats, double minute, Settings set) {
+    private List<Candidate> search(Player me, BuildData.Build base, List<Long> fixed, Report rep, List<Integer> threats, double minute, Settings set) {
         String purpose = "linha_de_frente_que_inicia";
         PurposeModel.Champion c = purposes.champion(me.champion);
         Map<Long, Model.ItemDef> items = planner.referenceData().items;
@@ -494,12 +496,12 @@ public class UserCaseService {
         return best == null ? "Garen" : best;
     }
 
-    private BuildRepository.Build base(String champion, List<Object> runeNames, Map<String, Object> row) {
-        BuildRepository.Build b = JSON.convertValue(league.base(champion), BuildRepository.Build.class);
+    private BuildData.Build base(String champion, List<Object> runeNames, Map<String, Object> row) {
+        BuildData.Build b = JSON.convertValue(league.base(champion), BuildData.Build.class);
         b.id = null;
         b.name = champion + " (caso)";
         if (!runeNames.isEmpty()) {
-            BuildRepository.RunePage page = new BuildRepository.RunePage();
+            BuildData.RunePage page = new BuildData.RunePage();
             List<String> names = new ArrayList<>();
             for (Object o : runeNames) {
                 names.add(runeName(String.valueOf(o)));

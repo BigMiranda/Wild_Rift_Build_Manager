@@ -144,6 +144,38 @@ O que precisa ir para o núcleo, em ordem:
    "visto por" e as comparações rápidas.
 3. **O `DraftModel`**, com as tabelas do draft exportadas.
 
+### Passo 2a ✅ (21/12): a linha do tempo no núcleo
+
+O que a aba Build calcula (`POST /api/calculate`) agora roda com o mesmo código no app e no navegador:
+
+- **Os dados da build** (`Build`, `Step`, `RunePage`, `ChampionSetup`, `ItemSetup`...) saíram do `BuildRepository` para o
+  núcleo, em `engine/BuildData`. As taxas antigas de runa (um número só) continuam lidas como um período desde 0:00, agora
+  por um `setRates` comum, sem anotação do Jackson (`BuildDataJsonTest`).
+- **Os catálogos** que montam a linha do tempo têm a regra no núcleo, construída a partir dos mapas das sementes:
+  `RuneBook`, `ItemEffectBook`, `ChampionBook`, `ShopRulesBook`, `SlowBook` (e o `EffectSpec` inteiro). No app,
+  `RuneCatalog`, `ItemEffectCatalog`, `ChampionCatalog`, `ShopRules` e `SlowEstimator` só leem os arquivos e herdam deles;
+  nenhuma chamada mudou.
+- **O navegador não tem `java.text.Normalizer`.** O código de campeão e o nome do ícone de runa tiram os acentos por
+  `nucleo/Plain`, uma tabela gerada das decomposições do Unicode. O `PlainTest` compara com o JDK em todos os nomes e
+  textos das sementes.
+- **A montagem** (`PlannerService.input`, os efeitos dos itens, a lentidão) é `engine/BuildTimeline`. O `PlannerService`
+  só lê o banco e chama a montagem.
+- **No navegador**: `nucleo/Planejador` recebe a árvore de dados (as sementes, os itens, a forja, a tabela de XP, os
+  preços, as unidades) e devolve a linha do tempo. O `Motor` exporta `nucleoPlanejador` e `nucleoLinhaDoTempo`. O
+  `PlannerCodec` é gerado pelo mesmo `tools/gerar_codec_nucleo.py planejador`; ali os ids saem como números, porque as
+  telas comparam ids com `===`.
+- **Paridade** (`PlannerParityTest`): 24 builds, de campeões diferentes, com runas, taxas e ordens de habilidade. Os
+  resultados batem texto a texto com o app na JVM e no `nucleo.wasm` em Node (`tools/planejador_paridade.mjs`). O JSON do
+  núcleo traz todos os valores do JSON do app (o núcleo escreve a mais só os nulos e os campos que o app omite). No Node,
+  cada build leva cerca de 30 ms, e a carga dos dados, 88 ms.
+
+- **A exportação**: `GET /api/caixa/planejador` (só local) escreve a árvore. O `tools/exportar_caixa.py` grava a resposta
+  como veio, sem arredondar, em `dados/planejador.json`. O worker da caixa busca esse arquivo uma vez, no primeiro
+  cálculo (`motor.linhaDoTempo(build)`; `motorWorker.test.mjs` confere com os casos do `PlannerParityTest`).
+
+Falta, para fechar o passo 2: responder `POST /api/calculate` pelo motor no adaptador do `api.js` e montar as telas da
+aba Build na caixa.
+
 ### A ordem
 
 1. o inventário dos painéis, neste documento;

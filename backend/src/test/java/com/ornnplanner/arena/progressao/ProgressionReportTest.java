@@ -1,5 +1,7 @@
 package com.ornnplanner.arena.progressao;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.ornnplanner.engine.Model;
 import com.ornnplanner.repo.BuildRepository;
 import com.ornnplanner.service.PlannerService;
@@ -100,7 +102,7 @@ class ProgressionReportTest {
         ProgressionModel m = progression.model();
         ProgressionModel.Trajectory t = m.known().stream().filter(x -> "Ornn".equals(x.champion) && x.items.size() >= 5)
                 .findFirst().orElseThrow();
-        BuildRepository.Build b = new BuildRepository.Build();
+        BuildData.Build b = new BuildData.Build();
         b.unitCode = "ORNN";
         b.name = "relógio";
         b.goldPerMin = 700;
@@ -108,7 +110,7 @@ class ProgressionReportTest {
         b.assumeHalfItems = true;
         b.assumeSmallItems = true;
         for (Long id : t.items) {
-            b.steps.add(new BuildRepository.Step(id, true));
+            b.steps.add(new BuildData.Step(id, true));
         }
         Model.TimelineResult r = planner.calculate(b);
         List<Double> planned = new ArrayList<>();

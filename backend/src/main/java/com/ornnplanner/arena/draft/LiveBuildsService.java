@@ -1,5 +1,7 @@
 package com.ornnplanner.arena.draft;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.ornnplanner.arena.Arena;
 import com.ornnplanner.arena.ArenaModel;
 import com.ornnplanner.arena.ArenaService;
@@ -204,7 +206,7 @@ public class LiveBuildsService {
 
     /** A champion holding exactly these items at a minute (its standard build's level clock and runes). */
     Arena.Input fighter(String champion, LiveGameModel.Player p, List<Long> hold, double minute, int team) {
-        BuildRepository.Build b = encounter.buildOf(champion, p);
+        BuildData.Build b = encounter.buildOf(champion, p);
         ArenaSetup.Slot me = new ArenaSetup.Slot();
         me.team = team;
         me.build = b;
@@ -320,17 +322,17 @@ public class LiveBuildsService {
     }
 
     private double durability(LiveGameModel.Player p, List<Long> extra, double minute, List<String> tests) {
-        BuildRepository.Build b = LiveGameRepository.copy(encounter.buildOf(p.champion, p));
+        BuildData.Build b = LiveGameRepository.copy(encounter.buildOf(p.champion, p));
         b.id = null;
         b.steps = new ArrayList<>();
         for (Long id : p.items) {
-            b.steps.add(new BuildRepository.Step(id, true));
+            b.steps.add(new BuildData.Step(id, true));
         }
         for (Long id : p.components) {
-            b.steps.add(new BuildRepository.Step(id, true));
+            b.steps.add(new BuildData.Step(id, true));
         }
         for (Long id : extra) {
-            b.steps.add(new BuildRepository.Step(id, true));
+            b.steps.add(new BuildData.Step(id, true));
         }
         b.goldPerMin = 1e6;   // everything held at the minute; the level keeps the build's clock
         double s = 0;

@@ -1,5 +1,7 @@
 package com.ornnplanner.api;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.ornnplanner.arena.purpose.RealCaseModel;
 import com.ornnplanner.arena.purpose.RealCaseService;
 import com.ornnplanner.publico.PublicMode;
@@ -37,7 +39,7 @@ public class RealCaseController {
 
     public static class Start {
         public Long buildId;
-        public BuildRepository.Build build;
+        public BuildData.Build build;
         public String proposito;
         public String rota;
         public String orcamento = "rapido";
@@ -46,7 +48,7 @@ public class RealCaseController {
 
     @PostMapping
     public RealCaseService.Job start(@RequestBody Start s) {
-        BuildRepository.Build b = s.build != null ? s.build : s.buildId == null ? null : builds.findBuild(s.buildId).orElse(null);
+        BuildData.Build b = s.build != null ? s.build : s.buildId == null ? null : builds.findBuild(s.buildId).orElse(null);
         if (b == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Escolha uma build.");
         }

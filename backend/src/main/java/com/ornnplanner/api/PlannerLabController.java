@@ -1,5 +1,7 @@
 package com.ornnplanner.api;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.ornnplanner.arena.PlannerLabService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -44,7 +46,7 @@ public class PlannerLabController {
 
     /** A build (the planner's draft, saved or not) at a minute. */
     public static class EffectRequest {
-        public com.ornnplanner.repo.BuildRepository.Build build;
+        public BuildData.Build build;
         public Double minute;
     }
 
@@ -59,7 +61,7 @@ public class PlannerLabController {
 
     /** A build at a minute against a target ragdoll (null = the lab's). */
     public static class AbilityRequest {
-        public com.ornnplanner.repo.BuildRepository.Build build;
+        public BuildData.Build build;
         public Long buildId;
         public Double minute;
         public com.ornnplanner.arena.ArenaModel.Dummy target;

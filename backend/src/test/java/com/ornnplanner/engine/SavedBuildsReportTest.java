@@ -1,5 +1,7 @@
 package com.ornnplanner.engine;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.ornnplanner.engine.Model.MinutePoint;
 import com.ornnplanner.engine.Model.TimelineResult;
 import com.ornnplanner.engine.Model.TimelineStep;
@@ -54,8 +56,8 @@ class SavedBuildsReportTest {
     @Test
     void writesEveryBuildTimeline() throws IOException {
         StringBuilder out = new StringBuilder();
-        for (BuildRepository.Build summary : builds.findBuildSummaries()) {
-            BuildRepository.Build b = builds.findBuild(summary.id).orElseThrow();
+        for (BuildData.Build summary : builds.findBuildSummaries()) {
+            BuildData.Build b = builds.findBuild(summary.id).orElseThrow();
             TimelineResult r = planner.calculate(b);
             out.append(String.format(Locale.ROOT, "## %d %s (%s)%n", b.id, b.name, r.unitName));
             for (TimelineStep s : r.steps) {

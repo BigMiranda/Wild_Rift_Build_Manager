@@ -1,5 +1,7 @@
 package com.ornnplanner.api;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.ornnplanner.arena.fight.BuildArchetypes;
 import com.ornnplanner.repo.BuildRepository;
 import com.ornnplanner.seed.ReferenceSeeder;
@@ -21,7 +23,7 @@ public class ArchetypeController {
 
     /** A build (saved or the planner's draft) at a minute. */
     public static class Request {
-        public BuildRepository.Build build;
+        public BuildData.Build build;
         public Double minute;
     }
 
@@ -39,7 +41,7 @@ public class ArchetypeController {
     @GetMapping
     public Map<Long, BuildArchetypes.Archetype> all(@RequestParam(required = false) Double minute) {
         Map<Long, BuildArchetypes.Archetype> out = new LinkedHashMap<>();
-        for (BuildRepository.Build s : builds.findBuildSummaries()) {
+        for (BuildData.Build s : builds.findBuildSummaries()) {
             if (ReferenceSeeder.RAGDOLL.equals(s.unitCode)) {
                 continue;
             }

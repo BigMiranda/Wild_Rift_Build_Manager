@@ -480,6 +480,14 @@ Backend: Spring Boot 2.7 (web + jdbc), Java 11, package `com.ornnplanner`. **No 
   old pre-match block (`pre_partida`) is read as the top of the tree (`Guide.absorbPre` in `GuideService.view` =
   `guideTree.absorbPre` on open; ids `pre1`, `pre1r`, `pre1f`); `Guide.preMatch` / `reducePre` stay for views posted
   with a block. Part 2 (the box running the app's own screens) is planned in the same doc.
+  Part 2, step 2a: the planner's timeline is in the core. `engine/BuildData` holds a build's data (moved out of
+  `BuildRepository`); `seed/RuneBook`, `ItemEffectBook`, `ChampionBook`, `ShopRulesBook`, `EffectSpec` and
+  `service/SlowBook` are the rules built from seed maps (the app's `RuneCatalog`, `ItemEffectCatalog`, `ChampionCatalog`,
+  `ShopRules` and `SlowEstimator` read the files and extend them); `engine/BuildTimeline` is the assembly
+  `PlannerService.calculate` calls; accents come off by `nucleo/Plain` (no `Normalizer` in the browser). In the browser:
+  `nucleo/Planejador` + `Motor`'s `nucleoPlanejador` / `nucleoLinhaDoTempo`, JSON by the generated `nucleo/PlannerCodec`
+  (`python tools/gerar_codec_nucleo.py planejador`; ids as numbers). `PlannerParityTest`: the app, the core and the
+  `nucleo.wasm` in Node (`tools/planejador_paridade.mjs`) give the same timelines.
 - `arena/impact/` — Impacto do patch (Admin › Patches › Impacto, `api/PatchImpactController` `/api/impacto-patch`, seed
   `impacto_patch_7_3h.yml`, table `impacto_patch`, local only): `PatchSeeds` (a patch's file of each versioned seed, else
   the newest older one), `SeedDiff` (changed leaves by champion / item / rune / spell / system, `fonte*` and `marcador`

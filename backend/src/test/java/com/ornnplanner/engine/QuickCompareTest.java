@@ -1,5 +1,7 @@
 package com.ornnplanner.engine;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.ornnplanner.arena.QuickCompareService;
 import com.ornnplanner.arena.QuickCompareService.Card;
 import com.ornnplanner.repo.BuildRepository;
@@ -45,20 +47,20 @@ class QuickCompareTest {
         planner.itemViews().forEach(i -> ids.put(i.name, i.id));
     }
 
-    private BuildRepository.Build build(double gold, String... items) {
-        BuildRepository.Build b = new BuildRepository.Build();
+    private BuildData.Build build(double gold, String... items) {
+        BuildData.Build b = new BuildData.Build();
         b.name = "teste";
         b.unitCode = "ORNN";
         b.goldPerMin = gold;
         b.xpPerMin = 700;
         b.steps = new ArrayList<>();
         for (String i : items) {
-            b.steps.add(new BuildRepository.Step(ids.get(i), true));
+            b.steps.add(new BuildData.Step(ids.get(i), true));
         }
         return b;
     }
 
-    private QuickCompareService.Request ask(BuildRepository.Build b, Integer slot, String... candidates) {
+    private QuickCompareService.Request ask(BuildData.Build b, Integer slot, String... candidates) {
         QuickCompareService.Request r = new QuickCompareService.Request();
         r.build = b;
         r.slot = slot;

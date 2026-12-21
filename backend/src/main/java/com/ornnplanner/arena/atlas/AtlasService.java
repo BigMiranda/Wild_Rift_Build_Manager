@@ -1,5 +1,7 @@
 package com.ornnplanner.arena.atlas;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.ornnplanner.arena.Arena;
 import com.ornnplanner.arena.ArenaModel;
 import com.ornnplanner.arena.ArenaService;
@@ -268,8 +270,8 @@ public class AtlasService {
     // ------------------------------------------------------------------ the measures
 
     AtlasModel.Result execute(long id, AtlasModel.Config c) {
-        BuildRepository.Build baseA = campaign.standardBuild(c.a);
-        BuildRepository.Build baseB = campaign.standardBuild(c.b);
+        BuildData.Build baseA = campaign.standardBuild(c.a);
+        BuildData.Build baseB = campaign.standardBuild(c.b);
         AtlasModel.Result res = new AtlasModel.Result();
         for (double minute : c.minutes) {
             if (cancel) {
@@ -280,7 +282,7 @@ public class AtlasService {
         return res;
     }
 
-    private AtlasModel.MinuteResult minute(long id, AtlasModel.Config c, BuildRepository.Build baseA, BuildRepository.Build baseB, double minute) {
+    private AtlasModel.MinuteResult minute(long id, AtlasModel.Config c, BuildData.Build baseA, BuildData.Build baseB, double minute) {
         long t0 = System.nanoTime();
         AtlasModel.MinuteResult mr = new AtlasModel.MinuteResult();
         mr.minute = minute;
@@ -340,7 +342,7 @@ public class AtlasService {
      * The brain of each side for the whole minute. The automatic one is picked once, on the two bases facing each other
      * (the conditions never change who fights with which AI), so every measure of the run uses the same AI.
      */
-    void brains(AtlasModel.Config c, AtlasModel.MinuteResult mr, BuildRepository.Build baseA, BuildRepository.Build baseB) {
+    void brains(AtlasModel.Config c, AtlasModel.MinuteResult mr, BuildData.Build baseA, BuildData.Build baseB) {
         String brain = c.brain == null || c.brain.isBlank() ? ArenaService.STAND : c.brain;
         if (!com.ornnplanner.arena.AutoBrain.AUTO.equals(brain)) {
             mr.brainA = brain;
@@ -564,7 +566,7 @@ public class AtlasService {
         return b == null ? ArenaService.STAND : b;
     }
 
-    private AtlasModel.Side side(BuildRepository.Build base, AtlasModel.Config c) {
+    private AtlasModel.Side side(BuildData.Build base, AtlasModel.Config c) {
         AtlasModel.Side s = new AtlasModel.Side();
         s.unit = base.unitCode;
         FighterBuilder.Combatant cb = new FighterBuilder.Combatant();
@@ -799,8 +801,8 @@ public class AtlasService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Essa execução não terminou.");
         }
         AtlasModel.Config c = run.config;
-        BuildRepository.Build baseA = campaign.standardBuild(c.a);
-        BuildRepository.Build baseB = campaign.standardBuild(c.b);
+        BuildData.Build baseA = campaign.standardBuild(c.a);
+        BuildData.Build baseB = campaign.standardBuild(c.b);
         for (AtlasModel.MinuteResult mr : run.result.minutes) {
             Fights f = new Fights(c, baseA, baseB, mr.minute, mr);
             List<String> poolA = top(mr, "A", c.top2d, false);
@@ -814,8 +816,8 @@ public class AtlasService {
     /** The fights of one minute: each side's sets prepared once, the fights in parallel by batches. */
     private final class Fights {
         final AtlasModel.Config c;
-        final BuildRepository.Build baseA;
-        final BuildRepository.Build baseB;
+        final BuildData.Build baseA;
+        final BuildData.Build baseB;
         final double minute;
         final AtlasModel.MinuteResult mr;
         final Map<String, AtlasModel.Condition> byKey = new LinkedHashMap<>();
@@ -824,7 +826,7 @@ public class AtlasService {
         /** The base and the single conditions of each side: every pair across the sides reuses them, never dropped. */
         private final Map<String, Arena.Input> kept = new LinkedHashMap<>();
 
-        Fights(AtlasModel.Config c, BuildRepository.Build baseA, BuildRepository.Build baseB, double minute, AtlasModel.MinuteResult mr) {
+        Fights(AtlasModel.Config c, BuildData.Build baseA, BuildData.Build baseB, double minute, AtlasModel.MinuteResult mr) {
             this.c = c;
             this.baseA = baseA;
             this.baseB = baseB;
@@ -1006,8 +1008,8 @@ public class AtlasService {
             }
             prime(mr);
             AtlasModel.Config c = run.config;
-            BuildRepository.Build baseA = campaign.standardBuild(c.a);
-            BuildRepository.Build baseB = campaign.standardBuild(c.b);
+            BuildData.Build baseA = campaign.standardBuild(c.a);
+            BuildData.Build baseB = campaign.standardBuild(c.b);
             String side = "B".equals(q.side) ? "B" : "A";
             AtlasModel.Fixed[] p = joint(mr, q.a, q.b, 0, new AtlasModel.SideGuide(), new AtlasModel.SideGuide());
             AtlasModel.Fixed mine = copy("A".equals(side) ? p[0] : p[1]);
@@ -1125,7 +1127,7 @@ public class AtlasService {
     }
 
     /** A side's real race (its view) of its build against the other's, over the improvement's starts; kept as a sample. */
-    private double real(AtlasModel.Config c, AtlasModel.MinuteResult mr, BuildRepository.Build baseA, BuildRepository.Build baseB,
+    private double real(AtlasModel.Config c, AtlasModel.MinuteResult mr, BuildData.Build baseA, BuildData.Build baseB,
                         String side, AtlasModel.Fixed mine, AtlasModel.Fixed theirs, List<AtlasModel.BuildSample> fought) {
         AtlasModel.BuildSample s = sample(side, mine, theirs);
         ArenaSetup.Scenario sc = new ArenaSetup.Scenario();
@@ -1147,8 +1149,8 @@ public class AtlasService {
 
 
     /** A side's slot: its base build at the minute, holding exactly the conditions' items, runes and spell swapped in. */
-    ArenaSetup.Slot slot(BuildRepository.Build base, double minute, List<AtlasModel.Condition> conds, int team, String brain) {
-        BuildRepository.Build b = AtlasRepository.read(AtlasRepository.write(base), BuildRepository.Build.class);
+    ArenaSetup.Slot slot(BuildData.Build base, double minute, List<AtlasModel.Condition> conds, int team, String brain) {
+        BuildData.Build b = AtlasRepository.read(AtlasRepository.write(base), BuildData.Build.class);
         b.id = null;
         ArenaSetup.Slot s = new ArenaSetup.Slot();
         s.team = team;
@@ -1184,15 +1186,15 @@ public class AtlasService {
         return s;
     }
 
-    private static BuildRepository.RunePage page(BuildRepository.Build b) {
+    private static BuildData.RunePage page(BuildData.Build b) {
         if (b.runePage == null) {
-            b.runePage = new BuildRepository.RunePage();
+            b.runePage = new BuildData.RunePage();
         }
         return b.runePage;
     }
 
     /** A rune in its row of the primary tree, or in the secondary slot (its tree becomes the secondary). */
-    static void swapRune(BuildRepository.RunePage p, AtlasModel.Condition c) {
+    static void swapRune(BuildData.RunePage p, AtlasModel.Condition c) {
         if (c.tree != null && c.tree.equals(p.primary) && c.row != null && c.row >= 1) {
             while (p.primaryRunes.size() < c.row) {
                 p.primaryRunes.add(null);
@@ -1205,7 +1207,7 @@ public class AtlasService {
     }
 
     /** The spell takes the place of the one that is not Flash (or is added). */
-    static void swapSpell(BuildRepository.Build b, String spell) {
+    static void swapSpell(BuildData.Build b, String spell) {
         List<String> s = new ArrayList<>(b.spells == null ? List.of() : b.spells);
         int i = -1;
         for (int k = 0; k < s.size(); k++) {
@@ -1228,8 +1230,8 @@ public class AtlasService {
      * (where the guide works), with close sizes on both sides and sometimes a keystone, a rune or a spell swapped; then
      * the model of whole builds is fitted on them. Returns the fights.
      */
-    private int measureBuilds(long id, AtlasModel.Config c, AtlasModel.MinuteResult mr, BuildRepository.Build baseA,
-                              BuildRepository.Build baseB, String tag) {
+    private int measureBuilds(long id, AtlasModel.Config c, AtlasModel.MinuteResult mr, BuildData.Build baseA,
+                              BuildData.Build baseB, String tag) {
         Random rng = new Random(c.seed * 131 + (long) (mr.minute * 100) + 7);
         prime(mr);
         AtlasModel.BuildModel keep = mr.model;
@@ -1265,8 +1267,8 @@ public class AtlasService {
     }
 
     /** Fights the samples (each its real race, the mean over the run's starts). Returns the fights. */
-    private int fight(long id, AtlasModel.Config c, AtlasModel.MinuteResult mr, BuildRepository.Build baseA,
-                      BuildRepository.Build baseB, List<AtlasModel.BuildSample> todo, String stage) {
+    private int fight(long id, AtlasModel.Config c, AtlasModel.MinuteResult mr, BuildData.Build baseA,
+                      BuildData.Build baseB, List<AtlasModel.BuildSample> todo, String stage) {
         int fights = 0;
         for (int from = 0; from < todo.size() && !cancel; from += BATCH) {
             List<AtlasModel.BuildSample> batch = todo.subList(from, Math.min(todo.size(), from + BATCH));
@@ -1308,8 +1310,8 @@ public class AtlasService {
      * rune page), predicts them with the current model, fights them, records how far the prediction was, and fits the
      * model again with them. Returns the fights.
      */
-    private int refine(long id, AtlasModel.Config c, AtlasModel.MinuteResult mr, BuildRepository.Build baseA,
-                       BuildRepository.Build baseB, String tag) {
+    private int refine(long id, AtlasModel.Config c, AtlasModel.MinuteResult mr, BuildData.Build baseA,
+                       BuildData.Build baseB, String tag) {
         if (mr.model == null || c.refineRounds <= 0 || c.refineBuilds <= 0) {
             return 0;
         }
@@ -1786,8 +1788,8 @@ public class AtlasService {
         runner.submit(() -> {
             String error = null;
             try {
-                BuildRepository.Build baseA = campaign.standardBuild(c.a);
-                BuildRepository.Build baseB = campaign.standardBuild(c.b);
+                BuildData.Build baseA = campaign.standardBuild(c.a);
+                BuildData.Build baseB = campaign.standardBuild(c.b);
                 for (AtlasModel.MinuteResult mr : run.result.minutes) {
                     if (cancel) {
                         break;
@@ -2516,7 +2518,7 @@ public class AtlasService {
     }
 
     /** A side holding its fixed items (real ones, with their stats), keystone, runes and spell. */
-    private ArenaSetup.Slot fixedSlot(BuildRepository.Build base, AtlasModel.MinuteResult mr, AtlasModel.Fixed f, int team) {
+    private ArenaSetup.Slot fixedSlot(BuildData.Build base, AtlasModel.MinuteResult mr, AtlasModel.Fixed f, int team) {
         List<AtlasModel.Condition> swaps = new ArrayList<>();
         if (f.keystone != null) {
             AtlasModel.Condition k = new AtlasModel.Condition();

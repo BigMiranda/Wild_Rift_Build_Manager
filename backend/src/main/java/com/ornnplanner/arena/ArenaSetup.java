@@ -1,5 +1,7 @@
 package com.ornnplanner.arena;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.ornnplanner.arena.ArenaModel.Action;
@@ -85,7 +87,7 @@ public final class ArenaSetup {
          * {@link #buildId}: read from a request, never written back (so it is never stored with a scenario).
          */
         @com.fasterxml.jackson.annotation.JsonProperty(access = com.fasterxml.jackson.annotation.JsonProperty.Access.WRITE_ONLY)
-        public com.ornnplanner.repo.BuildRepository.Build build;
+        public BuildData.Build build;
         /**
          * Items of the build held as other items (original id -> a synthetic item: only its flat stats, or the same gold
          * in pure stats), for the effectiveness reports; never stored.

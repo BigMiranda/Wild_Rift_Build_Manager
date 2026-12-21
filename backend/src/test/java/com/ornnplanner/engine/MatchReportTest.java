@@ -1,5 +1,7 @@
 package com.ornnplanner.engine;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.ornnplanner.arena.MatchService;
 import com.ornnplanner.arena.rift.MatchModel;
 import com.ornnplanner.repo.BuildRepository;
@@ -41,7 +43,7 @@ class MatchReportTest {
     BuildRepository builds;
 
     private MatchModel.Request request(long seed) {
-        List<BuildRepository.Build> all = builds.findBuildSummaries();
+        List<BuildData.Build> all = builds.findBuildSummaries();
         List<Long> ids = new ArrayList<>();
         for (String code : List.of("RUMBLE", "ORNN", "RENEKTON", "DARIUS", "ORNN")) {
             all.stream().filter(b -> code.equals(b.unitCode) && !ids.contains(b.id)).findFirst().ifPresent(b -> ids.add(b.id));

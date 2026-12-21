@@ -1,5 +1,7 @@
 package com.ornnplanner.engine;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ornnplanner.arena.MatchService;
 import com.ornnplanner.arena.rift.MacroPolicy;
@@ -63,14 +65,14 @@ class MatchForkTest {
         long folder = builds.insertFolder("Bifurcação");
         List<Long> saved = new ArrayList<>();
         for (String[] t : team) {
-            BuildRepository.Build b = new BuildRepository.Build();
+            BuildData.Build b = new BuildData.Build();
             b.folderId = folder;
             b.name = t[0] + " " + t[1];
             b.unitCode = t[0];
             b.goldPerMin = 700;
             b.xpPerMin = 700;
-            b.steps = new ArrayList<>(List.of(new BuildRepository.Step(ids.get(t[1]), true),
-                    new BuildRepository.Step(ids.get("Égide de Fogo Solar".equals(t[1]) ? "Coração de Aço" : "Égide de Fogo Solar"), true)));
+            b.steps = new ArrayList<>(List.of(new BuildData.Step(ids.get(t[1]), true),
+                    new BuildData.Step(ids.get("Égide de Fogo Solar".equals(t[1]) ? "Coração de Aço" : "Égide de Fogo Solar"), true)));
             saved.add(builds.insertBuild(b));
         }
         for (int side = 0; side < 2; side++) {

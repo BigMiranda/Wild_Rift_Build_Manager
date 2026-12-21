@@ -1,5 +1,7 @@
 package com.ornnplanner.api;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.ornnplanner.arena.purpose.PurposeModel;
 import com.ornnplanner.arena.purpose.PurposeService;
 import com.ornnplanner.repo.BuildRepository;
@@ -42,7 +44,7 @@ public class PurposeController {
 
     public static class CoherenceRequest {
         public Long buildId;
-        public BuildRepository.Build build;
+        public BuildData.Build build;
         /** null = the champion's purpose the build serves best. */
         public String proposito;
         /** Response groups the match asks for (vida, armadura, rm, resposta...). */
@@ -53,7 +55,7 @@ public class PurposeController {
 
     @PostMapping("/coerencia")
     public Map<String, Object> coherence(@RequestBody CoherenceRequest r) {
-        BuildRepository.Build b = r.build != null ? r.build
+        BuildData.Build b = r.build != null ? r.build
                 : r.buildId == null ? null : builds.findBuild(r.buildId).orElse(null);
         if (b == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Escolha uma build.");

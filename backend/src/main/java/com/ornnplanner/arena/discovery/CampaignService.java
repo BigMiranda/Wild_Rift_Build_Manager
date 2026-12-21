@@ -1,5 +1,7 @@
 package com.ornnplanner.arena.discovery;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ornnplanner.arena.Arena;
@@ -358,7 +360,7 @@ public class CampaignService {
         Request r = read(row.config, Request.class);
         ChampionResult res = row.result == null ? new ChampionResult() : read(row.result, ChampionResult.class);
         try {
-            BuildRepository.Build base = base(row.unitCode, res);
+            BuildData.Build base = base(row.unitCode, res);
             int step = Math.max(0, STEPS.indexOf(row.step));
             for (; step < STEPS.size() - 1 && interrupt == null; step++) {
                 row.step = STEPS.get(step);
@@ -408,30 +410,30 @@ public class CampaignService {
     }
 
     /** The champion's base: its first saved build (runes, spells, gold), else a synthetic one with the champion alone. */
-    BuildRepository.Build base(String unit, ChampionResult res) {
-        for (BuildRepository.Build b : builds.findBuildSummaries()) {
+    BuildData.Build base(String unit, ChampionResult res) {
+        for (BuildData.Build b : builds.findBuildSummaries()) {
             if (unit.equals(b.unitCode)) {
                 return builds.findBuild(b.id).orElseThrow();
             }
         }
         res.syntheticBase = true;
-        BuildRepository.Build b = new BuildRepository.Build();
+        BuildData.Build b = new BuildData.Build();
         b.name = nameOf(unit);
         b.unitCode = unit;
         b.goldPerMin = 700;
         b.xpPerMin = 700;
-        b.runePage = new BuildRepository.RunePage();
+        b.runePage = new BuildData.RunePage();
         return b;
     }
 
     /** Step 1: every saved build of the champion through the robust score. */
     List<Map<String, Object>> saved(String unit) {
         List<Map<String, Object>> out = new ArrayList<>();
-        for (BuildRepository.Build s : builds.findBuildSummaries()) {
+        for (BuildData.Build s : builds.findBuildSummaries()) {
             if (!unit.equals(s.unitCode) || interrupt != null) {
                 continue;
             }
-            BuildRepository.Build b = builds.findBuild(s.id).orElse(null);
+            BuildData.Build b = builds.findBuild(s.id).orElse(null);
             if (b == null || b.steps.isEmpty()) {
                 continue;
             }
@@ -452,21 +454,21 @@ public class CampaignService {
      * champions sharing a lane with saved builds), with the automatic brain, at 10, 15 and 20 minutes: the share of
      * health left, mine minus theirs.
      */
-    List<Map<String, Object>> matchups(BuildRepository.Build base, DiscoveryModel.KitView standard) {
-        BuildRepository.Build mine = DiscoveryService.copy(base, BuildRepository.Build.class);
+    List<Map<String, Object>> matchups(BuildData.Build base, DiscoveryModel.KitView standard) {
+        BuildData.Build mine = DiscoveryService.copy(base, BuildData.Build.class);
         mine.id = null;
         mine.steps = new ArrayList<>();
         for (long id : standard.order) {
-            mine.steps.add(new BuildRepository.Step(id, true));
+            mine.steps.add(new BuildData.Step(id, true));
         }
         if (standard.runePage != null) {
             mine.runePage = standard.runePage;
         }
         String me = scorer.championOf(mine);
-        List<BuildRepository.Build> rivals = new ArrayList<>(scorer.representatives(me));
+        List<BuildData.Build> rivals = new ArrayList<>(scorer.representatives(me));
         ChampionProfiles.Profile p = profiles.of(me);
         if (p != null) {
-            for (BuildRepository.Build s : builds.findBuildSummaries()) {
+            for (BuildData.Build s : builds.findBuildSummaries()) {
                 String other = scorer.championOf(s);
                 ChampionProfiles.Profile q = profiles.of(other);
                 boolean lane = q != null && q.lanes.stream().anyMatch(p.lanes::contains);
@@ -476,7 +478,7 @@ public class CampaignService {
             }
         }
         List<Map<String, Object>> out = new ArrayList<>();
-        for (BuildRepository.Build rival : rivals) {
+        for (BuildData.Build rival : rivals) {
             if (interrupt != null) {
                 break;
             }
@@ -508,7 +510,7 @@ public class CampaignService {
      * Rodada 14: the standard and the best kits of the ranking against every threat scenario (efetividade's group
      * "ameaca"), at the team fights' minute: for each one, the kit that does best. The guide branches on them.
      */
-    List<Threat> threats(BuildRepository.Build base, DiscoveryModel.Result d) {
+    List<Threat> threats(BuildData.Build base, DiscoveryModel.Result d) {
         List<com.ornnplanner.arena.EffectModel.Test> tests = new ArrayList<>();
         effect.presets().forEach((k, t) -> {
             if ("ameaca".equals(t.group)) {
@@ -582,9 +584,9 @@ public class CampaignService {
      * (roaming, ganks, vision) need the other lanes and are not measured here.
      */
     @SuppressWarnings("unchecked")
-    List<LaneStyles> laneStyles(BuildRepository.Build base, DiscoveryModel.KitView standard) {
+    List<LaneStyles> laneStyles(BuildData.Build base, DiscoveryModel.KitView standard) {
         List<LaneStyles> out = new ArrayList<>();
-        BuildRepository.Build mine = kitBuild(base, standard, standard);
+        BuildData.Build mine = kitBuild(base, standard, standard);
         String me = scorer.championOf(mine);
         ChampionProfiles.Profile p = profiles.of(me);
         if (p == null || !match.playable(me)) {
@@ -595,9 +597,9 @@ public class CampaignService {
         ((List<Object>) macro.getOrDefault("estilos_avaliados", List.of("padrao"))).forEach(o -> styles.add(String.valueOf(o)));
         double xpGold = com.ornnplanner.arena.rift.RiftRules.value(((Map<String, Object>) macro.getOrDefault("dois_tempos", Map.of())).get("ouro_por_xp"), 0.6);
         String role = match.roleOf(me);
-        List<BuildRepository.Build> rivals = new ArrayList<>();
+        List<BuildData.Build> rivals = new ArrayList<>();
         java.util.Set<String> seen = new java.util.HashSet<>();
-        for (BuildRepository.Build s : builds.findBuildSummaries()) {
+        for (BuildData.Build s : builds.findBuildSummaries()) {
             String other = scorer.championOf(s);
             ChampionProfiles.Profile q = profiles.of(other);
             if (q == null || other.equals(me) || !match.playable(other) || q.lanes.stream().noneMatch(p.lanes::contains)
@@ -619,13 +621,13 @@ public class CampaignService {
             if (prior == null || prior.discovery == null || prior.discovery.standard == null) {
                 continue;
             }
-            BuildRepository.Build b = kitBuild(base(unit, new ChampionResult()), prior.discovery.standard, prior.discovery.standard);
+            BuildData.Build b = kitBuild(base(unit, new ChampionResult()), prior.discovery.standard, prior.discovery.standard);
             b.name = "padrão da campanha";
             seen.add(other);
             rivals.add(b);
         }
         com.ornnplanner.arena.rift.MacroPolicy script = match.scripted();
-        for (BuildRepository.Build rival : rivals) {
+        for (BuildData.Build rival : rivals) {
             if (interrupt != null) {
                 break;
             }
@@ -663,11 +665,11 @@ public class CampaignService {
      * Rodada 16 (the interaction atlas): the champion's base build for an analysis (its first saved build, else a
      * synthetic one) with the latest campaign's standard kit and rune page, when there is one.
      */
-    public BuildRepository.Build standardBuild(String unit) {
-        BuildRepository.Build base = base(unit, new ChampionResult());
+    public BuildData.Build standardBuild(String unit) {
+        BuildData.Build base = base(unit, new ChampionResult());
         ChampionResult latest = latest(unit);
         if (latest != null && latest.discovery != null && latest.discovery.standard != null) {
-            BuildRepository.Build b = kitBuild(base, latest.discovery.standard, latest.discovery.standard);
+            BuildData.Build b = kitBuild(base, latest.discovery.standard, latest.discovery.standard);
             b.name = "padrão da campanha";
             return b;
         }
@@ -676,8 +678,8 @@ public class CampaignService {
 
     /** A champion's known builds for the patch impact: the standard and the best of a campaign of any patch. */
     public static class Known {
-        public BuildRepository.Build standard;
-        public BuildRepository.Build best;
+        public BuildData.Build standard;
+        public BuildData.Build best;
         /** The campaign's patch (null = no finished campaign: the base build, possibly without purchases). */
         public String patch;
         public boolean syntheticBase;
@@ -691,7 +693,7 @@ public class CampaignService {
     public Known known(String unit) {
         Known k = new Known();
         ChampionResult probe = new ChampionResult();
-        BuildRepository.Build base = base(unit, probe);
+        BuildData.Build base = base(unit, probe);
         k.syntheticBase = probe.syntheticBase;
         DiscoveryRow r = repo.latestDoneAnyPatch(unit);
         ChampionResult res = r == null || r.result == null ? null : read(r.result, ChampionResult.class);
@@ -710,8 +712,8 @@ public class CampaignService {
         return k;
     }
 
-    static BuildRepository.Build kitBuild(BuildRepository.Build base, DiscoveryModel.KitView k, DiscoveryModel.KitView standard) {
-        BuildRepository.Build b = DiscoveryService.copy(base, BuildRepository.Build.class);
+    static BuildData.Build kitBuild(BuildData.Build base, DiscoveryModel.KitView k, DiscoveryModel.KitView standard) {
+        BuildData.Build b = DiscoveryService.copy(base, BuildData.Build.class);
         b.id = null;
         b.steps = new ArrayList<>();
         List<Long> order = k.order != null && !k.order.isEmpty() ? k.order : new ArrayList<>(k.items);
@@ -719,7 +721,7 @@ public class CampaignService {
             order.add(k.boots);
         }
         for (long id : order) {
-            b.steps.add(new BuildRepository.Step(id, true));
+            b.steps.add(new BuildData.Step(id, true));
         }
         if (k.runePage != null) {
             b.runePage = k.runePage;
@@ -729,12 +731,12 @@ public class CampaignService {
         return b;
     }
 
-    double duel(BuildRepository.Build a, BuildRepository.Build b, double minute) {
+    double duel(BuildData.Build a, BuildData.Build b, double minute) {
         return duel(a, b, minute, null);
     }
 
     /** The duel; {@code used} (when given) gets each side's automatic brain choice: kind, owner, version. */
-    double duel(BuildRepository.Build a, BuildRepository.Build b, double minute, List<Map<String, Object>> used) {
+    double duel(BuildData.Build a, BuildData.Build b, double minute, List<Map<String, Object>> used) {
         ArenaSetup.Slot sa = new ArenaSetup.Slot();
         sa.team = 0;
         sa.build = a;

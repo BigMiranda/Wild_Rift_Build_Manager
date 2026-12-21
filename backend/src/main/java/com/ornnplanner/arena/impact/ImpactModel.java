@@ -1,5 +1,7 @@
 package com.ornnplanner.arena.impact;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.ornnplanner.repo.BuildRepository;
 
 import java.util.ArrayList;
@@ -185,9 +187,9 @@ public final class ImpactModel {
         public String champion;
         public String unit;
         /** The standard build (the newest campaign's, else the progression's most likely). */
-        public BuildRepository.Build build;
+        public BuildData.Build build;
         /** The best known build (the newest campaign's best ranked; else the standard). */
-        public BuildRepository.Build best;
+        public BuildData.Build best;
         /** campanha <patch> | progressao | salva */
         public String source;
     }

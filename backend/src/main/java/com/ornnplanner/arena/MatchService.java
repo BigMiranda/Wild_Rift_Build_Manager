@@ -1,5 +1,7 @@
 package com.ornnplanner.arena;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ornnplanner.arena.ArenaSetup.Scenario;
@@ -51,7 +53,7 @@ public class MatchService {
      * builds, the lane opponent by role) and becomes the build's order, by the planner's timeline. Gold and enemy items
      * are not known at the draft: those conditions read as false (no live re-reading during the match).
      */
-    private void guides(List<MatchModel.Slot> slots, List<BuildRepository.Build> chosen, List<String> roles, List<String> names) {
+    private void guides(List<MatchModel.Slot> slots, List<BuildData.Build> chosen, List<String> roles, List<String> names) {
         for (int i = 0; i < slots.size(); i++) {
             MatchModel.Slot s = slots.get(i);
             if (s.guideId == null) {
@@ -93,7 +95,7 @@ public class MatchService {
                 }
             }
             if (!r.order.isEmpty() || r.runePage != null || r.spells != null) {
-                BuildRepository.Build b = r.order.isEmpty() ? chosen.get(i) : guides.withOrderPublic(chosen.get(i), r.order);
+                BuildData.Build b = r.order.isEmpty() ? chosen.get(i) : guides.withOrderPublic(chosen.get(i), r.order);
                 if (r.runePage != null) {
                     b.runePage = r.runePage;
                 }
@@ -106,7 +108,7 @@ public class MatchService {
             // Rodada 28, part 6: a seat with no lane style plays its page's plan (the likeliest style with that keystone)
             com.ornnplanner.arena.style.StyleService st = styles.getIfAvailable();
             if (s.style == null && st != null) {
-                BuildRepository.Build b = chosen.get(i);
+                BuildData.Build b = chosen.get(i);
                 String champion = names.get(i);
                 com.ornnplanner.arena.style.StyleService.Style style = b.runePage == null ? null
                         : st.withKeystone(champion, b.runePage.keystone, m.lane);
@@ -166,7 +168,7 @@ public class MatchService {
      */
     public final class Draft {
         final List<MatchModel.Slot> slots;
-        final List<BuildRepository.Build> chosen;
+        final List<BuildData.Build> chosen;
         final List<String> roles;
         final List<String> names;
         final List<String> left;
@@ -176,13 +178,13 @@ public class MatchService {
         final Model.ReferenceData ref = planner.referenceData();
         final Map<String, Arena.Input> inputs = new java.util.concurrent.ConcurrentHashMap<>();
 
-        Draft(List<MatchModel.Slot> slots, List<BuildRepository.Build> chosen, List<String> roles, List<String> names, List<String> left) {
+        Draft(List<MatchModel.Slot> slots, List<BuildData.Build> chosen, List<String> roles, List<String> names, List<String> left) {
             this.slots = slots;
             this.chosen = chosen;
             this.roles = roles;
             this.names = names;
             this.left = left;
-            for (BuildRepository.Build b : chosen) {
+            for (BuildData.Build b : chosen) {
                 steps.add(planner.calculate(b).steps);
             }
         }
@@ -271,11 +273,11 @@ public class MatchService {
     public Draft draft(MatchModel.Request req) {
         List<MatchModel.Slot> slots = new ArrayList<>();
         List<String> left = new ArrayList<>();
-        List<BuildRepository.Build> chosen = new ArrayList<>();
+        List<BuildData.Build> chosen = new ArrayList<>();
         List<String> names = new ArrayList<>();
         List<String> warned = new ArrayList<>();
         for (MatchModel.Slot s : req.slots) {
-            BuildRepository.Build b;
+            BuildData.Build b;
             com.ornnplanner.arena.fight.FighterBuilder.Combatant c = new com.ornnplanner.arena.fight.FighterBuilder.Combatant();
             if (s.build != null) {
                 // Rodada 29: a build not saved (a real match's player)
@@ -359,7 +361,7 @@ public class MatchService {
                       Fork fork, boolean sample) {
         long start = System.nanoTime();
         List<MatchModel.Slot> slots = d.slots;
-        List<BuildRepository.Build> chosen = d.chosen;
+        List<BuildData.Build> chosen = d.chosen;
         List<String> roles = d.roles;
         List<String> names = d.names;
         Live world = new Live(d);
@@ -448,7 +450,7 @@ public class MatchService {
      * Rodada 14: a draft of builds that need not be saved (the campaign's kits), each with its champion, team, role and
      * lane style; no guide. The champions must be playable (sheet A or B).
      */
-    public Draft draftOf(List<BuildRepository.Build> chosen, List<String> names, List<Integer> teams, List<String> roles, List<String> styles) {
+    public Draft draftOf(List<BuildData.Build> chosen, List<String> names, List<Integer> teams, List<String> roles, List<String> styles) {
         List<MatchModel.Slot> slots = new ArrayList<>();
         for (int i = 0; i < chosen.size(); i++) {
             MatchModel.Slot s = new MatchModel.Slot();
@@ -510,7 +512,7 @@ public class MatchService {
     private final class Live implements Match.World {
         final List<MatchModel.Slot> slots;
         /** Rodada 22: this match's own lists (a guide read again changes its seat's build in this match only). */
-        final List<BuildRepository.Build> chosen;
+        final List<BuildData.Build> chosen;
         final List<List<Model.TimelineStep>> steps;
         final Model.ReferenceData ref;
         final Map<String, Arena.Input> inputs;
@@ -582,7 +584,7 @@ public class MatchService {
          * False when the new timeline would undo a purchase (the old build stays).
          */
         private boolean reorder(int seat, com.ornnplanner.arena.rift.Match.Seat me, List<Long> wanted) {
-            BuildRepository.Build current = chosen.get(seat);
+            BuildData.Build current = chosen.get(seat);
             List<Long> bought = new ArrayList<>();
             for (int i = 0; i < me.steps && i < steps.get(seat).size(); i++) {
                 Model.TimelineStep st = steps.get(seat).get(i);
@@ -601,7 +603,7 @@ public class MatchService {
             if (order.equals(now)) {
                 return true;
             }
-            BuildRepository.Build b = guides.withOrderPublic(current, order);
+            BuildData.Build b = guides.withOrderPublic(current, order);
             b.name = current.name;
             List<Model.TimelineStep> again = planner.calculate(b).steps;
             if (again.size() < me.steps) {
@@ -647,7 +649,7 @@ public class MatchService {
                     ctx.goldDiff = me.gold - seats.get(k).gold;
                 }
             }
-            BuildRepository.Build current = chosen.get(seat);
+            BuildData.Build current = chosen.get(seat);
             List<Long> bought = new ArrayList<>();
             for (int i = 0; i < me.steps && i < steps.get(seat).size(); i++) {
                 Model.TimelineStep st = steps.get(seat).get(i);
@@ -672,7 +674,7 @@ public class MatchService {
             if (order.equals(now) || order.size() < bought.size()) {
                 return;
             }
-            BuildRepository.Build b = guides.withOrderPublic(current, order);
+            BuildData.Build b = guides.withOrderPublic(current, order);
             b.name = current.name;
             List<Model.TimelineStep> again = planner.calculate(b).steps;
             if (again.size() < me.steps) {

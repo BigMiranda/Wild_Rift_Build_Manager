@@ -1,5 +1,7 @@
 package com.ornnplanner.publico;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ornnplanner.repo.BuildRepository;
@@ -31,7 +33,7 @@ public class CommunityGuides {
         public String fingerprint;
         public String unitCode;
         public String patch;
-        public BuildRepository.Build build;
+        public BuildData.Build build;
         public int votes;
         public Double score;
         public String grade;
@@ -58,7 +60,7 @@ public class CommunityGuides {
             g.unitCode = rs.getString("unit_code");
             g.patch = rs.getString("patch");
             try {
-                g.build = JSON.readValue(rs.getString("build"), BuildRepository.Build.class);
+                g.build = JSON.readValue(rs.getString("build"), BuildData.Build.class);
             } catch (JsonProcessingException e) {
                 g.build = null;
             }

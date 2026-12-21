@@ -1,5 +1,7 @@
 package com.ornnplanner.arena.guide;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
@@ -49,7 +51,7 @@ class GuidePreMatchTest {
     static Guide.PreMatch line(Guide.Condition c, String keystone, String... spells) {
         Guide.PreMatch p = new Guide.PreMatch();
         p.cond = c;
-        p.runePage = new BuildRepository.RunePage();
+        p.runePage = new BuildData.RunePage();
         p.runePage.keystone = keystone;
         p.spells = new ArrayList<>(List.of(spells));
         return p;
@@ -292,7 +294,7 @@ class GuidePreMatchTest {
             List<Guide.Node> after = List.of(GuideGraphTest.item(7));
             List<Guide.Node> tree = Guide.absorbPre(after, block);
             List<Guide.Node> path = Guide.read(tree, ctx);
-            BuildRepository.RunePage page = Guide.pageOn(path);
+            BuildData.RunePage page = Guide.pageOn(path);
             Guide.PreMatch taken = Guide.preMatch(block, ctx);
             assertEquals(c.get("taken"), page == null ? null : page.keystone);
             assertEquals(taken == null ? null : taken.spells, Guide.spellsOn(path));

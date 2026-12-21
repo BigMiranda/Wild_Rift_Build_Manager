@@ -1,5 +1,7 @@
 package com.ornnplanner.arena.draft;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.ornnplanner.arena.Arena;
 import com.ornnplanner.arena.ArenaModel;
 import com.ornnplanner.arena.ArenaService;
@@ -364,7 +366,7 @@ public class DraftTablesService {
 
     /** A champion's fighter at a minute: the campaign's standard build, or the progression's most likely one. */
     public Arena.Input prepare(String champion, double minute, int team) {
-        BuildRepository.Build b = buildOf(champion);
+        BuildData.Build b = buildOf(champion);
         ArenaSetup.Slot me = new ArenaSetup.Slot();
         me.team = team;
         me.build = b;
@@ -378,18 +380,18 @@ public class DraftTablesService {
         return arena.prepareSlots(sc).get(team == 0 ? 0 : 1);
     }
 
-    private final Map<String, BuildRepository.Build> builds = new ConcurrentHashMap<>();
+    private final Map<String, BuildData.Build> builds = new ConcurrentHashMap<>();
 
     /** The build a champion plays in the tables (cached for the job). */
-    BuildRepository.Build buildOf(String champion) {
+    BuildData.Build buildOf(String champion) {
         return builds.computeIfAbsent(champion, c -> {
-            BuildRepository.Build b = campaign.standardBuild(unitOf(c));
+            BuildData.Build b = campaign.standardBuild(unitOf(c));
             if (b.steps == null || b.steps.isEmpty()) {
                 b.steps = new ArrayList<>();
                 ProgressionService.Answer a = progression.answer(c, List.of(), List.of(), List.of(), null, 1);
                 if (!a.continuations.isEmpty()) {
                     for (ProgressionService.Step s : a.continuations.get(0).steps) {
-                        b.steps.add(new BuildRepository.Step(s.itemId, true));
+                        b.steps.add(new BuildData.Step(s.itemId, true));
                     }
                 }
             }
@@ -704,7 +706,7 @@ public class DraftTablesService {
                 diff[i] = fb[i] - fr[i];
             }
             xs.add(diff);
-            List<BuildRepository.Build> chosen = new ArrayList<>();
+            List<BuildData.Build> chosen = new ArrayList<>();
             List<String> names = new ArrayList<>();
             List<Integer> teams = new ArrayList<>();
             List<String> allRoles = new ArrayList<>();
@@ -811,13 +813,13 @@ public class DraftTablesService {
     }
 
     /** A champion's build for the match calibration: its standard page and spells with the progression's most likely items. */
-    public BuildRepository.Build progressionBuild(String champion) {
-        BuildRepository.Build b = LiveGameRepository.copy(campaign.standardBuild(unitOf(champion)));
+    public BuildData.Build progressionBuild(String champion) {
+        BuildData.Build b = LiveGameRepository.copy(campaign.standardBuild(unitOf(champion)));
         ProgressionService.Answer a = progression.answer(champion, List.of(), List.of(), List.of(), null, 1);
         if (!a.continuations.isEmpty()) {
             b.steps = new ArrayList<>();
             for (ProgressionService.Step st : a.continuations.get(0).steps) {
-                b.steps.add(new BuildRepository.Step(st.itemId, true));
+                b.steps.add(new BuildData.Step(st.itemId, true));
             }
         }
         return b;

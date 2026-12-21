@@ -1,5 +1,7 @@
 package com.ornnplanner.arena.atlas;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.ornnplanner.arena.fight.CombatCatalog;
 import com.ornnplanner.engine.Model.ItemDef;
 import com.ornnplanner.engine.Model.ItemEdit;
@@ -48,7 +50,7 @@ public class AtlasCatalog {
     }
 
     /** The conditions of a side whose base build is {@code base}, from the sources asked. */
-    public List<AtlasModel.Condition> conditions(BuildRepository.Build base, List<String> sources) {
+    public List<AtlasModel.Condition> conditions(BuildData.Build base, List<String> sources) {
         List<AtlasModel.Condition> out = new ArrayList<>();
         if (sources.contains("status")) {
             out.addAll(stats());
@@ -56,7 +58,7 @@ public class AtlasCatalog {
         if (sources.contains("passiva")) {
             out.addAll(passives());
         }
-        BuildRepository.RunePage page = base.runePage == null ? new BuildRepository.RunePage() : base.runePage;
+        BuildData.RunePage page = base.runePage == null ? new BuildData.RunePage() : base.runePage;
         RuneCatalog.CatalogDto rc = runes.catalog();
         if (sources.contains("fundamental")) {
             for (RuneCatalog.Rune k : rc.keystones) {

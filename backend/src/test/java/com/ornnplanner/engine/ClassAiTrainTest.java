@@ -1,5 +1,7 @@
 package com.ornnplanner.engine;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.ornnplanner.arena.ArenaModel;
 import com.ornnplanner.arena.ArenaService;
 import com.ornnplanner.arena.ArenaTrainingService;
@@ -93,7 +95,7 @@ class ClassAiTrainTest {
     private long draft(String unit, List<String> items) {
         Map<String, Long> ids = new LinkedHashMap<>();
         planner.itemViews().forEach(i -> ids.put(i.name, i.id));
-        BuildRepository.Build b = new BuildRepository.Build();
+        BuildData.Build b = new BuildData.Build();
         b.name = "IA de classe " + unit;
         b.unitCode = unit;
         b.goldPerMin = 1000;
@@ -104,7 +106,7 @@ class ClassAiTrainTest {
             if (id == null) {
                 throw new IllegalStateException("item sem id: " + i);
             }
-            b.steps.add(new BuildRepository.Step(id, true));
+            b.steps.add(new BuildData.Step(id, true));
         }
         b.folderId = builds.findBuildSummaries().get(0).folderId;
         return builds.insertBuild(b);

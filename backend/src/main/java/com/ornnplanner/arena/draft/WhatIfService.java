@@ -1,5 +1,7 @@
 package com.ornnplanner.arena.draft;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ornnplanner.arena.ArenaService;
@@ -144,7 +146,7 @@ public class WhatIfService {
             row.put("jogador", p.key);
             row.put("campeao", p.champion);
             row.put("build_real", p.itemNames);
-            BuildRepository.Build base = open.of(r, p, null);
+            BuildData.Build base = open.of(r, p, null);
             GuideService.View g = null;
             for (GuideService.View v : guides.list(base.unitCode)) {
                 if (g == null || "ia".equals(v.origem) && !"ia".equals(g.origem)) {
@@ -227,9 +229,9 @@ public class WhatIfService {
         Resolved d = new Resolved();
         List<Long> items = null;
         if (c.build != null) {
-            BuildRepository.Build b = builds.findBuild(c.build).orElseThrow(() -> new IllegalArgumentException("Build " + c.build + " não existe."));
+            BuildData.Build b = builds.findBuild(c.build).orElseThrow(() -> new IllegalArgumentException("Build " + c.build + " não existe."));
             List<Long> steps = new ArrayList<>();
-            for (BuildRepository.Step s : b.steps) {
+            for (BuildData.Step s : b.steps) {
                 if (s.kind == null && s.itemId != null) {
                     steps.add(s.itemId);
                 }
@@ -281,7 +283,7 @@ public class WhatIfService {
                 }
             } else {
             GuideService.View reduced = guides.reduce(g, ctx);
-            BuildRepository.Build base = open.of(r, q, null);
+            BuildData.Build base = open.of(r, q, null);
             List<Map<String, Object>> walks = guides.linear(reduced, base);
             if (walks.isEmpty()) {
                 throw new IllegalArgumentException("A guia " + g.name + " não tem itens nesta partida.");
@@ -292,7 +294,7 @@ public class WhatIfService {
                 order.add(((Number) o).longValue());
             }
             items = finals(order, byId, byName);
-            BuildRepository.Build built = (BuildRepository.Build) walk.get("build");
+            BuildData.Build built = (BuildData.Build) walk.get("build");
             if (built != null && built.runePage != null) {
                 q.page = built.runePage;
             }
@@ -378,7 +380,7 @@ public class WhatIfService {
     }
 
     /** A page's runes as the reading lists them: the keystone, the primary rows, the secondary rune. */
-    static List<String> runeNames(BuildRepository.RunePage page) {
+    static List<String> runeNames(BuildData.RunePage page) {
         if (page == null) {
             return null;
         }

@@ -1,5 +1,7 @@
 package com.ornnplanner.engine;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.ornnplanner.arena.calc.CalculatorService;
 import com.ornnplanner.repo.BuildRepository;
 import org.junit.jupiter.api.Test;
@@ -42,7 +44,7 @@ class OrderCutReportTest {
     @Test
     void report() {
         String name = System.getProperty("order.build", "Big Carry v1");
-        BuildRepository.Build b = builds.findBuild(builds.findBuildSummaries().stream().filter(x -> x.name.equals(name)).findFirst()
+        BuildData.Build b = builds.findBuild(builds.findBuildSummaries().stream().filter(x -> x.name.equals(name)).findFirst()
                 .orElseThrow().id).orElseThrow();
         List<Long> items = Arrays.stream(System.getProperty("order.items").split(",")).map(Long::valueOf).collect(Collectors.toList());
         long boots = Long.parseLong(System.getProperty("order.boots"));

@@ -1,5 +1,7 @@
 package com.ornnplanner.engine;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.ornnplanner.arena.GoldSearch;
 import com.ornnplanner.arena.PassiveValueService;
 import com.ornnplanner.arena.PassiveValueService.PassiveValue;
@@ -48,20 +50,20 @@ class PassiveValueTest {
         planner.itemViews().forEach(i -> ids.put(i.name, i.id));
     }
 
-    private BuildRepository.Build build(String name, String... items) {
-        BuildRepository.Build b = new BuildRepository.Build();
+    private BuildData.Build build(String name, String... items) {
+        BuildData.Build b = new BuildData.Build();
         b.name = name;
         b.unitCode = "ORNN";
         b.goldPerMin = 1000;
         b.xpPerMin = 700;
         b.steps = new ArrayList<>();
         for (String i : items) {
-            b.steps.add(new BuildRepository.Step(ids.get(i), true));
+            b.steps.add(new BuildData.Step(ids.get(i), true));
         }
         return b;
     }
 
-    private Map<String, PassiveValue> estimate(BuildRepository.Build b, String item, double minute) {
+    private Map<String, PassiveValue> estimate(BuildData.Build b, String item, double minute) {
         PassiveValueService.EstimateRequest q = new PassiveValueService.EstimateRequest();
         q.build = b;
         q.minutes = List.of(minute);
@@ -74,7 +76,7 @@ class PassiveValueTest {
         return out;
     }
 
-    private Reading measure(BuildRepository.Build b, String item, String passive, double minute, String test) {
+    private Reading measure(BuildData.Build b, String item, String passive, double minute, String test) {
         PassiveValueService.MeasureRequest q = new PassiveValueService.MeasureRequest();
         q.build = b;
         q.scenario.kind = "teste";

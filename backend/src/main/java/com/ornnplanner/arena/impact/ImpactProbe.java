@@ -1,5 +1,7 @@
 package com.ornnplanner.arena.impact;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ornnplanner.arena.Arena;
@@ -105,7 +107,7 @@ public class ImpactProbe {
                 ProgressionService.Answer a = progression.answer(c, List.of(), List.of(), List.of(), null, 1);
                 if (!a.continuations.isEmpty()) {
                     for (ProgressionService.Step s : a.continuations.get(0).steps) {
-                        t.build.steps.add(new BuildRepository.Step(s.itemId, true));
+                        t.build.steps.add(new BuildData.Step(s.itemId, true));
                     }
                 }
                 t.build.name = "progressão";
@@ -189,7 +191,7 @@ public class ImpactProbe {
     }
 
     /** The basic report's scenarios (as the robust score reads them): each one's weight and raw measures. */
-    List<ImpactModel.DefensiveReading> defensive(BuildRepository.Build build, double minute) {
+    List<ImpactModel.DefensiveReading> defensive(BuildData.Build build, double minute) {
         EffectModel.Report rep = effect.report("basico");
         EffectModel.Request req = new EffectModel.Request();
         req.build = build;
@@ -215,7 +217,7 @@ public class ImpactProbe {
     }
 
     /** The offensive report's targets: each one's weight and raw measures. */
-    List<ImpactModel.OffensiveReading> offensive(BuildRepository.Build build, double minute) {
+    List<ImpactModel.OffensiveReading> offensive(BuildData.Build build, double minute) {
         List<OffenseModel.Entry> targets = offense.report().targets;
         OffenseModel.Request req = new OffenseModel.Request();
         req.build = build;
@@ -241,7 +243,7 @@ public class ImpactProbe {
     }
 
     /** Each ability's raw damage and cooldown at the minute (the rank the build has then), against the lab's ragdoll. */
-    List<ImpactModel.Ability> abilities(BuildRepository.Build build, double minute) {
+    List<ImpactModel.Ability> abilities(BuildData.Build build, double minute) {
         List<ImpactModel.Ability> out = new ArrayList<>();
         for (Map<String, Object> m : arena.abilityValues(build, minute, null)) {
             Object slot = m.get("slot");
@@ -348,8 +350,8 @@ public class ImpactProbe {
     }
 
     /** The build buys the item, or an item made from it. */
-    private static boolean holds(BuildRepository.Build b, long id, Model.ReferenceData ref) {
-        for (BuildRepository.Step s : b.steps == null ? List.<BuildRepository.Step>of() : b.steps) {
+    private static boolean holds(BuildData.Build b, long id, Model.ReferenceData ref) {
+        for (BuildData.Step s : b.steps == null ? List.<BuildData.Step>of() : b.steps) {
             if (s.itemId != null && contains(s.itemId, id, ref, 0)) {
                 return true;
             }
@@ -373,7 +375,7 @@ public class ImpactProbe {
         return false;
     }
 
-    static BuildRepository.Build copy(BuildRepository.Build b) {
-        return b == null ? null : JSON.convertValue(b, BuildRepository.Build.class);
+    static BuildData.Build copy(BuildData.Build b) {
+        return b == null ? null : JSON.convertValue(b, BuildData.Build.class);
     }
 }

@@ -1,5 +1,7 @@
 package com.ornnplanner.engine;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.ornnplanner.arena.discovery.DiscoveryModel;
@@ -47,7 +49,7 @@ class DiscoveryReportTest {
         }
         ObjectMapper json = com.ornnplanner.seed.NucleoJson.mapper().enable(SerializationFeature.INDENT_OUTPUT);
         for (String name : System.getProperty("discovery.builds", "Big Carry v1").split(",")) {
-            BuildRepository.Build b = builds.findBuildSummaries().stream().filter(x -> x.name.equals(name.trim())).findFirst().orElseThrow();
+            BuildData.Build b = builds.findBuildSummaries().stream().filter(x -> x.name.equals(name.trim())).findFirst().orElseThrow();
             DiscoveryModel.Request r = new DiscoveryModel.Request();
             r.buildId = b.id;
             r.budget = budget;

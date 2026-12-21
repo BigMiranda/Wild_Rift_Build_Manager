@@ -1,5 +1,7 @@
 package com.ornnplanner.api;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.ornnplanner.arena.calc.BuildScore;
 import com.ornnplanner.repo.BuildRepository;
 import org.springframework.http.HttpStatus;
@@ -20,7 +22,7 @@ public class ScoreController {
     /** A build (saved or the draft), a minute (null = robust over the YAML's minutes) and an optional reference build. */
     public static class Request {
         public Long buildId;
-        public BuildRepository.Build build;
+        public BuildData.Build build;
         public Double minute;
         public Long referenceBuildId;
     }
@@ -40,14 +42,14 @@ public class ScoreController {
 
     @PostMapping
     public Object score(@RequestBody Request req) {
-        BuildRepository.Build b = req.build != null ? req.build : find(req.buildId);
+        BuildData.Build b = req.build != null ? req.build : find(req.buildId);
         if (req.minute != null) {
             return scorer.score(b, req.minute);
         }
         return scorer.robust(b, req.referenceBuildId == null ? null : find(req.referenceBuildId));
     }
 
-    private BuildRepository.Build find(Long id) {
+    private BuildData.Build find(Long id) {
         if (id == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Escolha uma build.");
         }

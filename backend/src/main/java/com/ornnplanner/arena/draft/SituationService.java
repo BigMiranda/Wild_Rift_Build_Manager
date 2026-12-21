@@ -1,5 +1,7 @@
 package com.ornnplanner.arena.draft;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ornnplanner.arena.Arena;
@@ -339,7 +341,7 @@ public class SituationService {
             Player p = r.players.get(i);
             ArenaSetup.Slot slot = new ArenaSetup.Slot();
             slot.team = p.team;
-            BuildRepository.Build b = JSON.convertValue(league.base(p.champion), BuildRepository.Build.class);
+            BuildData.Build b = JSON.convertValue(league.base(p.champion), BuildData.Build.class);
             b.id = null;
             if (p.noFlash && b.spells != null) {
                 b.spells = new ArrayList<>(b.spells);

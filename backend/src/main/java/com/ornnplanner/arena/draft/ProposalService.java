@@ -1,5 +1,7 @@
 package com.ornnplanner.arena.draft;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ornnplanner.arena.progressao.ProgressionModel;
@@ -394,8 +396,8 @@ public class ProposalService {
                 }
             }
         }
-        for (BuildRepository.Build s : builds.findBuildSummaries()) {
-            BuildRepository.Build b = builds.findBuild(s.id).orElse(null);
+        for (BuildData.Build s : builds.findBuildSummaries()) {
+            BuildData.Build b = builds.findBuild(s.id).orElse(null);
             if (b == null || b.unitCode == null || b.runePage == null || !champion.equalsIgnoreCase(progression.nameOf(b.unitCode))) {
                 continue;
             }

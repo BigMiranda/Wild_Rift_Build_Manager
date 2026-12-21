@@ -1,5 +1,7 @@
 package com.ornnplanner.arena.draft;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ornnplanner.arena.guide.GuideService;
@@ -86,7 +88,7 @@ public class ApplicationService {
         }
         Map<String, Object> out = new LinkedHashMap<>();
         if (q.build != null) {
-            BuildRepository.Build b = builds.findBuild(q.build).orElseThrow(() -> new IllegalArgumentException("Build " + q.build + " não existe."));
+            BuildData.Build b = builds.findBuild(q.build).orElseThrow(() -> new IllegalArgumentException("Build " + q.build + " não existe."));
             out.put("tipo", "build");
             out.put("id", b.id);
             out.put("nome", b.name);

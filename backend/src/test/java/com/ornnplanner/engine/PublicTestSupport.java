@@ -1,5 +1,7 @@
 package com.ornnplanner.engine;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.ornnplanner.OrnnPlannerApplication;
 import com.ornnplanner.publico.PublicApi;
 import com.ornnplanner.repo.BuildRepository;
@@ -46,8 +48,8 @@ final class PublicTestSupport {
     }
 
     /** A build of Ornn with a few items, in a folder. */
-    static BuildRepository.Build build(PlannerService planner, long folderId, String name, String... items) {
-        BuildRepository.Build b = new BuildRepository.Build();
+    static BuildData.Build build(PlannerService planner, long folderId, String name, String... items) {
+        BuildData.Build b = new BuildData.Build();
         b.folderId = folderId;
         b.name = name;
         b.unitCode = "ORNN";
@@ -55,7 +57,7 @@ final class PublicTestSupport {
         b.xpPerMin = 700;
         for (String i : items) {
             long id = planner.itemViews().stream().filter(v -> v.name.equals(i)).findFirst().orElseThrow().id;
-            b.steps.add(new BuildRepository.Step(id, true));
+            b.steps.add(new BuildData.Step(id, true));
         }
         return b;
     }

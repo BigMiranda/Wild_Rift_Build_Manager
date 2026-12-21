@@ -1,5 +1,7 @@
 package com.ornnplanner.arena.track;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ornnplanner.arena.calc.BuildScore;
@@ -52,7 +54,7 @@ public class TrunkService {
         public int ownBuilds;
         public List<String> items = new ArrayList<>();
         public List<String> core = new ArrayList<>();
-        public BuildRepository.Build build;
+        public BuildData.Build build;
         public TrackModel.Check lock;
         public Double total;
         /** The simulator's suggestion (null when none passed the margin, or not measured). */
@@ -273,7 +275,7 @@ public class TrunkService {
             }
         }
         Map<String, String> names = archetypes.names();
-        BuildRepository.Build base = base(t.champion);
+        BuildData.Build base = base(t.champion);
         Champion c = new Champion();
         c.champion = t.champion;
         c.hash = hash;
@@ -298,7 +300,7 @@ public class TrunkService {
         return c;
     }
 
-    private void suggest(TrackModel.Track t, TrackModel.Lane l, Trunk k, BuildRepository.Build base, Set<String> boots, Set<String> parts,
+    private void suggest(TrackModel.Track t, TrackModel.Lane l, Trunk k, BuildData.Build base, Set<String> boots, Set<String> parts,
                          Map<String, List<String>> groups, Map<String, Model.ItemDef> byName, TrackModel.Settings s) {
         BuildScore.Score mine = score.score(k.build, s.suggestMinute, BuildScore.Options.quick());
         k.total = mine.total;
@@ -315,7 +317,7 @@ public class TrunkService {
                 if (!TrackModel.check(t, l.archetype, swapped, s).ok) {
                     continue;
                 }
-                BuildRepository.Build b = with(base, swapped, byName, k.build.name);
+                BuildData.Build b = with(base, swapped, byName, k.build.name);
                 BuildArchetypes.Archetype a = archetypes.of(b, null);
                 if (a == null || !l.archetype.equals(a.key)) {
                     continue;
@@ -341,24 +343,24 @@ public class TrunkService {
     }
 
     /** The champion's base: its first saved build (runes, spells, gold), else the champion alone. */
-    private BuildRepository.Build base(String champion) {
+    private BuildData.Build base(String champion) {
         String unit = league.unitOf(champion);
-        for (BuildRepository.Build b : builds.findBuildSummaries()) {
+        for (BuildData.Build b : builds.findBuildSummaries()) {
             if (unit.equals(b.unitCode)) {
-                return JSON.convertValue(builds.findBuild(b.id).orElseThrow(), BuildRepository.Build.class);
+                return JSON.convertValue(builds.findBuild(b.id).orElseThrow(), BuildData.Build.class);
             }
         }
-        BuildRepository.Build b = new BuildRepository.Build();
+        BuildData.Build b = new BuildData.Build();
         b.name = champion;
         b.unitCode = unit;
         b.goldPerMin = 700;
         b.xpPerMin = 700;
-        b.runePage = new BuildRepository.RunePage();
+        b.runePage = new BuildData.RunePage();
         return b;
     }
 
-    private static BuildRepository.Build with(BuildRepository.Build base, List<String> items, Map<String, Model.ItemDef> byName, String name) {
-        BuildRepository.Build b = JSON.convertValue(base, BuildRepository.Build.class);
+    private static BuildData.Build with(BuildData.Build base, List<String> items, Map<String, Model.ItemDef> byName, String name) {
+        BuildData.Build b = JSON.convertValue(base, BuildData.Build.class);
         b.id = null;
         b.name = name;
         b.note = null;
@@ -366,7 +368,7 @@ public class TrunkService {
         for (String it : items) {
             Model.ItemDef d = byName.get(it);
             if (d != null) {
-                b.steps.add(new BuildRepository.Step(d.id, true));
+                b.steps.add(new BuildData.Step(d.id, true));
             }
         }
         return b;

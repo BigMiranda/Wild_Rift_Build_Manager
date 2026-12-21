@@ -1,5 +1,7 @@
 package com.ornnplanner.arena.guide;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.ornnplanner.arena.ArenaModel;
 import com.ornnplanner.arena.ArenaService;
 import com.ornnplanner.repo.BuildRepository;
@@ -58,7 +60,7 @@ class GuideArenaProfileTest {
     }
 
     private long build(long folder, String unit, List<String> items, Map<String, Long> ids) {
-        BuildRepository.Build b = new BuildRepository.Build();
+        BuildData.Build b = new BuildData.Build();
         b.folderId = folder;
         b.name = unit + " de teste";
         b.unitCode = unit;
@@ -66,7 +68,7 @@ class GuideArenaProfileTest {
         b.xpPerMin = 500;
         b.steps = new ArrayList<>();
         for (String n : items) {
-            b.steps.add(new BuildRepository.Step(ids.get(n), true));
+            b.steps.add(new BuildData.Step(ids.get(n), true));
         }
         return builds.insertBuild(b);
     }

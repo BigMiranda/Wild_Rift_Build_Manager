@@ -1,5 +1,7 @@
 package com.ornnplanner.arena.progressao;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ornnplanner.arena.fight.ChampionProfiles;
@@ -262,13 +264,13 @@ public class ProgressionService {
             }
         }
         // the saved builds
-        for (BuildRepository.Build s : builds.findBuildSummaries()) {
-            BuildRepository.Build b = builds.findBuild(s.id).orElse(null);
+        for (BuildData.Build s : builds.findBuildSummaries()) {
+            BuildData.Build b = builds.findBuild(s.id).orElse(null);
             if (b == null || b.unitCode == null) {
                 continue;
             }
             List<Long> seq = new ArrayList<>();
-            for (BuildRepository.Step st : b.steps) {
+            for (BuildData.Step st : b.steps) {
                 if (st.itemId != null && !st.sell() && items.containsKey(st.itemId) && !seq.contains(st.itemId)) {
                     seq.add(st.itemId);
                 }

@@ -49,3 +49,17 @@ test('the worker fights as Java does', { skip: !ready && 'sem nucleo.wasm ou sem
   const guia = [{ id: 'a', kind: 'decisao', itemId: 1 }];
   assert.deepEqual((await call('lerGuia', { guia, partida: { enemies: [] } })).resposta.decisoes.map((n) => n.id), ['a']);
 });
+
+// Rodada 38: the planner in the worker, on the builds the backend's PlannerParityTest wrote (target/planejador-paridade)
+const plan = path.join(root, 'backend', 'target', 'planejador-paridade');
+const planReady = fs.existsSync(wasm) && fs.existsSync(runtime) && fs.existsSync(path.join(plan, 'builds.json'));
+
+test('the worker gives the app\'s timelines', { skip: !planReady && 'sem nucleo.wasm ou sem os casos do PlannerParityTest' }, async () => {
+  const call = await worker();
+  await call('iniciar', { wasmUrl: wasm, runtimeUrl: pathToFileURL(runtime).href, planejadorUrl: path.join(plan, 'planejador.json') });
+  const casos = JSON.parse(fs.readFileSync(path.join(plan, 'builds.json'), 'utf8'));
+  for (const c of casos.slice(0, 4)) {
+    const { resposta } = await call('linhaDoTempo', { build: c.build });
+    assert.deepEqual(resposta, JSON.parse(c.esperado), c.nome);
+  }
+});

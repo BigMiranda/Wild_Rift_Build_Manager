@@ -1,5 +1,7 @@
 package com.ornnplanner.arena.winprob;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -110,7 +112,7 @@ public class ForkService {
         /** Successive elimination off (every option gets every seed). */
         public boolean noElimination;
         /** Builds of their own for some champions (by name); the others play the progression's. */
-        public Map<String, BuildRepository.Build> builds = new LinkedHashMap<>();
+        public Map<String, BuildData.Build> builds = new LinkedHashMap<>();
     }
 
     /** One copy as played. */
@@ -423,7 +425,7 @@ public class ForkService {
     // ------------------------------------------------------------------ the first item
 
     /** Where a build's first finished (not boots) item starts: its index in the order and the timeline steps before it. */
-    public int[] firstItem(BuildRepository.Build b) {
+    public int[] firstItem(BuildData.Build b) {
         Model.ReferenceData ref = planner.referenceData();
         int pos = -1;
         for (int i = 0; i < b.steps.size(); i++) {
@@ -547,9 +549,9 @@ public class ForkService {
         if (core.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A guia não tem itens no núcleo.");
         }
-        BuildRepository.Build base = com.ornnplanner.arena.draft.LiveGameRepository.copy(wp.buildOf(champion));
+        BuildData.Build base = com.ornnplanner.arena.draft.LiveGameRepository.copy(wp.buildOf(champion));
         base.steps = new ArrayList<>();
-        core.forEach(id -> base.steps.add(new BuildRepository.Step(id, true)));
+        core.forEach(id -> base.steps.add(new BuildData.Step(id, true)));
         List<Model.TimelineStep> timeline = planner.calculate(base).steps;
         Map<String, Object> c = wp.section("bifurcacao");
         int drafts = (int) WinProbabilityService.num(c, "drafts_por_ramo", 3);
@@ -777,7 +779,7 @@ public class ForkService {
                 opponents.get(key).add(o);
             }
         }
-        BuildRepository.Build base = wp.buildOf(champion);
+        BuildData.Build base = wp.buildOf(champion);
         int[] first = firstItem(base);
         if (first == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, champion + ": a build da progressão não tem item lendário.");
@@ -942,10 +944,10 @@ public class ForkService {
     int healthTerms(String champion, List<String> keys) {
         Object kits = arena.kits().get("campeoes");
         int n = countKeys(kits instanceof Map ? ((Map<String, Object>) kits).get(champion) : null, keys);
-        BuildRepository.Build b = wp.buildOf(champion);
+        BuildData.Build b = wp.buildOf(champion);
         if (b != null) {
             Map<Long, Model.ItemDef> items = planner.referenceData().items;
-            for (BuildRepository.Step s : b.steps) {
+            for (BuildData.Step s : b.steps) {
                 Model.ItemDef d = s.itemId == null ? null : items.get(s.itemId);
                 if (d != null) {
                     n += countKeys(combat.effects(d.name), keys);

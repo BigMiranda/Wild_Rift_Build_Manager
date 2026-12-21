@@ -1,5 +1,7 @@
 package com.ornnplanner.arena.draft;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ornnplanner.arena.ArenaModel;
 import com.ornnplanner.arena.ArenaService;
@@ -83,7 +85,7 @@ class BuildSourceTest {
         assertEquals("derrota", enemy.get("resultado"), "the enemy side lost");
         assertEquals(false, enemy.get("voce"));
 
-        BuildRepository.Build b = sources.build("Ornn", "partida", id, "a1", null);
+        BuildData.Build b = sources.build("Ornn", "partida", id, "a1", null);
         assertNull(b.id);
         assertTrue(b.note.contains("Da partida " + id), b.note);
         assertEquals(saved, builds.findBuildSummaries().size(), "nothing saved");
@@ -129,7 +131,7 @@ class BuildSourceTest {
         assertEquals(List.of("Coração de Aço", "Botas Galvanizadas de Aço", "Égide de Fogo Solar"), kits.get(0).get("itens"));
         assertEquals(72L, kits.get(0).get("nota"));
 
-        BuildRepository.Build b = sources.build("Ornn", "descoberta", null, null, "padrao");
+        BuildData.Build b = sources.build("Ornn", "descoberta", null, null, "padrao");
         assertNull(b.id);
         List<Long> order = new ArrayList<>();
         b.steps.forEach(s -> order.add(s.itemId));
@@ -159,7 +161,7 @@ class BuildSourceTest {
     void theNaturalProgressionsBuildsAreOffered() {
         List<Map<String, Object>> prog = (List<Map<String, Object>>) sources.options("Ornn").get("progressao");
         for (int i = 0; i < prog.size(); i++) {
-            BuildRepository.Build b = sources.build("Ornn", "progressao", null, null, String.valueOf(i));
+            BuildData.Build b = sources.build("Ornn", "progressao", null, null, String.valueOf(i));
             assertNull(b.id);
             assertEquals(((List<Object>) prog.get(i).get("itens")).size(), b.steps.size());
             assertTrue(b.name.contains("progressão natural " + (i + 1)), b.name);

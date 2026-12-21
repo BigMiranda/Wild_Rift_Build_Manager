@@ -1,5 +1,7 @@
 package com.ornnplanner.arena;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.ornnplanner.arena.ArenaModel.Combo;
 import com.ornnplanner.arena.ArenaModel.Dummy;
 import com.ornnplanner.arena.ArenaSetup.Scenario;
@@ -35,7 +37,7 @@ public class PlannerLabService {
     public static class Request {
         public Long buildId;
         /** The build itself, instead of {@link #buildId} (the public version's builds live in the visitor's browser). */
-        public BuildRepository.Build build;
+        public BuildData.Build build;
         public Double minute;
         public Dummy dummy = new Dummy();
         public Long comboId;
@@ -149,7 +151,7 @@ public class PlannerLabService {
 
     /** The saved scenarios with this build's champion (and its slots there), and the champion's library combos. */
     public Map<String, Object> testOptions(long buildId) {
-        BuildRepository.Build mine = builds.findBuild(buildId).orElseThrow(() -> new ResponseStatusException(
+        BuildData.Build mine = builds.findBuild(buildId).orElseThrow(() -> new ResponseStatusException(
                 HttpStatus.NOT_FOUND, "Build " + buildId + " não existe."));
         Map<Long, String> units = new LinkedHashMap<>();
         List<Map<String, Object>> scenarios = new ArrayList<>();
@@ -205,7 +207,7 @@ public class PlannerLabService {
 
     private TestResult testScenario(TestRequest req) {
         Scenario sc = arena.find(req.scenarioId);
-        BuildRepository.Build mine = builds.findBuild(req.buildId).orElseThrow();
+        BuildData.Build mine = builds.findBuild(req.buildId).orElseThrow();
         Integer slot = req.slot;
         if (slot == null) {
             for (int k = 0; k < sc.fighters.size() && slot == null; k++) {
@@ -292,13 +294,13 @@ public class PlannerLabService {
     }
 
     /** What each item and rune effect of the build is worth at the minute (the planner's passives tab). */
-    public List<Map<String, Object>> effectValues(BuildRepository.Build build, Double minute) {
+    public List<Map<String, Object>> effectValues(BuildData.Build build, Double minute) {
         return arena.effectValues(build, minute);
     }
 
     /** The champion's passive and abilities with the build's stats (the planner's "Campeão: passiva e habilidades"). */
     public List<Map<String, Object>> abilityValues(com.ornnplanner.api.PlannerLabController.AbilityRequest req) {
-        BuildRepository.Build b = req.build;
+        BuildData.Build b = req.build;
         if (b == null && req.buildId != null) {
             b = builds.findBuild(req.buildId).orElse(null);
         }
@@ -313,7 +315,7 @@ public class PlannerLabService {
     private static final com.fasterxml.jackson.databind.ObjectMapper KEY_JSON = new com.fasterxml.jackson.databind.ObjectMapper();
 
     /** The content of a build that is not saved here, as a cache key (SHA-256 of it without id and dates). */
-    private static String inlineKey(BuildRepository.Build b) {
+    private static String inlineKey(BuildData.Build b) {
         try {
             com.fasterxml.jackson.databind.node.ObjectNode tree = KEY_JSON.valueToTree(b);
             tree.remove(java.util.List.of("id", "createdAt", "updatedAt"));
@@ -360,7 +362,7 @@ public class PlannerLabService {
         if (req.buildId == null && req.build == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Salve a build para usar este painel.");
         }
-        BuildRepository.Build b = req.build != null ? req.build : builds.findBuild(req.buildId).orElseThrow(() -> new ResponseStatusException(
+        BuildData.Build b = req.build != null ? req.build : builds.findBuild(req.buildId).orElseThrow(() -> new ResponseStatusException(
                 HttpStatus.NOT_FOUND, "Build " + req.buildId + " não existe."));
         List<SeenBy.Applied> fx = req.effects == null ? List.of() : req.effects;
         double share = req.physicalShare == null ? 0.5 : req.physicalShare;
@@ -414,7 +416,7 @@ public class PlannerLabService {
      * The build's starting stats at a minute (without some items: null = all of them), cached by the build's last save:
      * the effects only change the arithmetic on top of them.
      */
-    SeenBy.Base base(BuildRepository.Build b, Double minute, Set<Long> without) {
+    SeenBy.Base base(BuildData.Build b, Double minute, Set<Long> without) {
         // a saved build is keyed by its last save; one sent whole (not saved here) by its content
         boolean saved = b.id != null && b.updatedAt != null && builds.findBuild(b.id).map(x -> b.updatedAt.equals(x.updatedAt)).orElse(false);
         String key = (saved ? b.id + "|" + b.updatedAt : "inline|" + inlineKey(b)) + "|" + minute + "|"
@@ -433,7 +435,7 @@ public class PlannerLabService {
     }
 
     /** Minute by minute (1, 2, ... until the end of the build's match, at most 30): the starting stats. */
-    private Map<Double, SeenBy.Base> series(BuildRepository.Build b) {
+    private Map<Double, SeenBy.Base> series(BuildData.Build b) {
         Map<Double, SeenBy.Base> out = new LinkedHashMap<>();
         double end = b.matchEnd != null ? b.matchEnd : 20;
         for (int m = 1; m <= Math.min(30, (int) Math.ceil(end)); m++) {

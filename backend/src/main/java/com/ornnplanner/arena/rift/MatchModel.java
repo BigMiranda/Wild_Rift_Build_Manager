@@ -1,5 +1,7 @@
 package com.ornnplanner.arena.rift;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.ornnplanner.arena.ArenaModel;
 import com.ornnplanner.arena.ArenaSetup;
 
@@ -37,7 +39,7 @@ public final class MatchModel {
          * Rodada 29, part 3: a build that is not saved (a real match's player), used instead of {@link #buildId}; it
          * plays as the campaign's builds do (Rodada 14).
          */
-        public com.ornnplanner.repo.BuildRepository.Build build;
+        public BuildData.Build build;
     }
 
     public static class Request {

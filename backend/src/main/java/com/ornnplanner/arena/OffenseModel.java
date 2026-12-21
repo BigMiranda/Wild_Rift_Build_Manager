@@ -1,5 +1,7 @@
 package com.ornnplanner.arena;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.ornnplanner.repo.BuildRepository;
 
 import java.util.ArrayList;
@@ -94,7 +96,7 @@ public final class OffenseModel {
     /** A batch of runs of one build at one minute. */
     public static class Request {
         public Long buildId;
-        public BuildRepository.Build build;
+        public BuildData.Build build;
         public Double minute;
         public List<Job> jobs = new ArrayList<>();
         /** como_joga (one start) | largadas (the mean of several starts: distance, side and the dashes' seed). */

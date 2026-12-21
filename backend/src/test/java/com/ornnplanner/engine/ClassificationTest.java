@@ -1,5 +1,7 @@
 package com.ornnplanner.engine;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.ornnplanner.arena.fight.BuildArchetypes;
 import com.ornnplanner.arena.fight.ChampionProfiles;
 import com.ornnplanner.repo.BuildRepository;
@@ -52,8 +54,8 @@ class ClassificationTest {
         planner.itemViews().forEach(i -> ids.put(i.name, i.id));
     }
 
-    private BuildRepository.Build build(String unit, String... items) {
-        BuildRepository.Build b = new BuildRepository.Build();
+    private BuildData.Build build(String unit, String... items) {
+        BuildData.Build b = new BuildData.Build();
         b.name = "teste";
         b.unitCode = unit;
         b.goldPerMin = 3000;
@@ -61,7 +63,7 @@ class ClassificationTest {
         b.steps = new ArrayList<>();
         for (String i : items) {
             assertNotNull(ids.get(i), i);
-            b.steps.add(new BuildRepository.Step(ids.get(i), true));
+            b.steps.add(new BuildData.Step(ids.get(i), true));
         }
         return b;
     }

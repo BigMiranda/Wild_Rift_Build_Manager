@@ -1,5 +1,7 @@
 package com.ornnplanner.arena.calc;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.ornnplanner.arena.Arena;
 import com.ornnplanner.arena.ArenaModel;
 import com.ornnplanner.arena.ArenaService;
@@ -168,14 +170,14 @@ public class BuildScore {
     // ------------------------------------------------------------------ weights
 
     /** The champion's main class (the first of its official ones, or the suggested one); Especialista when unknown. */
-    public String classOf(BuildRepository.Build b) {
+    public String classOf(BuildData.Build b) {
         FighterBuilder.Combatant c = new FighterBuilder.Combatant();
         c.build = b;
         List<String> cs = profiles.classesOf(arena.championOf(c));
         return cs.isEmpty() ? "Especialista" : cs.get(0);
     }
 
-    public String championOf(BuildRepository.Build b) {
+    public String championOf(BuildData.Build b) {
         FighterBuilder.Combatant c = new FighterBuilder.Combatant();
         c.build = b;
         return arena.championOf(c);
@@ -230,13 +232,13 @@ public class BuildScore {
 
     /** The score of a build at a minute. */
     @SuppressWarnings("unchecked")
-    public Score score(BuildRepository.Build build, double minute) {
+    public Score score(BuildData.Build build, double minute) {
         return score(build, minute, null);
     }
 
     /** The score with a reading's options (null = the YAML's). */
     @SuppressWarnings("unchecked")
-    public Score score(BuildRepository.Build build, double minute, Options o) {
+    public Score score(BuildData.Build build, double minute, Options o) {
         Score s = new Score();
         s.minute = minute;
         s.champion = championOf(build);
@@ -302,7 +304,7 @@ public class BuildScore {
     }
 
     @SuppressWarnings("unchecked")
-    private void defensive(BuildRepository.Build build, double minute, String mode, Integer starts, int limit, Score s) {
+    private void defensive(BuildData.Build build, double minute, String mode, Integer starts, int limit, Score s) {
         EffectModel.Report rep = effect.report(String.valueOf(rules.getOrDefault("relatorio_defensivo", "basico")));
         if (limit > 0 && rep.tests.size() > limit) {
             rep.tests = new ArrayList<>(rep.tests.subList(0, limit));
@@ -358,7 +360,7 @@ public class BuildScore {
      * reading: the carry's time alive, its damage, the control and the enemy damage cut, against the reference.
      */
     @SuppressWarnings("unchecked")
-    private void support(BuildRepository.Build build, double minute, Map<String, Object> sup, Integer starts, Score s) {
+    private void support(BuildData.Build build, double minute, Map<String, Object> sup, Integer starts, Score s) {
         EffectModel.Report rep = effect.report(String.valueOf(sup.getOrDefault("relatorio", "suporte")));
         Map<String, Object> w = (Map<String, Object>) sup.getOrDefault("pesos", Map.of());
         Map<String, Object> util = (Map<String, Object>) rules.getOrDefault("utilidade", Map.of());
@@ -413,7 +415,7 @@ public class BuildScore {
      * scenario a race reading against the reference, and the utility reading from the same fights.
      */
     @SuppressWarnings("unchecked")
-    private void race(BuildRepository.Build build, double minute, Integer starts, int limit, Score s) {
+    private void race(BuildData.Build build, double minute, Integer starts, int limit, Score s) {
         Map<String, Object> cfg = (Map<String, Object>) rules.getOrDefault("corrida", Map.of());
         EffectModel.Report rep = effect.report(String.valueOf(cfg.getOrDefault("relatorio", "corrida")));
         if (limit > 0 && rep.tests.size() > limit) {
@@ -470,7 +472,7 @@ public class BuildScore {
      * read like the offensive index: twice the reference's share = 50 points.
      */
     @SuppressWarnings("unchecked")
-    private void team(BuildRepository.Build build, double minute, Integer starts, Score s) {
+    private void team(BuildData.Build build, double minute, Integer starts, Score s) {
         Map<String, Object> cfg = (Map<String, Object>) rules.getOrDefault("equipe", Map.of());
         List<Object> keys = (List<Object>) cfg.getOrDefault("cenarios", List.of("luta_de_equipe"));
         EffectModel.Request req = new EffectModel.Request();
@@ -533,7 +535,7 @@ public class BuildScore {
      * saved build.
      */
     @SuppressWarnings("unchecked")
-    private void duels(BuildRepository.Build build, double minute, Score s) {
+    private void duels(BuildData.Build build, double minute, Score s) {
         Map<String, Object> cfg = (Map<String, Object>) rules.getOrDefault("duelos", Map.of());
         double duration = num(cfg.get("duracao"), 45);
         com.ornnplanner.arena.purpose.RealCaseService rc = cases == null ? null : cases.getIfAvailable();
@@ -569,7 +571,7 @@ public class BuildScore {
                 return;
             }
         }
-        for (BuildRepository.Build rival : representatives(champion)) {
+        for (BuildData.Build rival : representatives(champion)) {
             ArenaSetup.Slot me = slot(build, minute, 0);
             ArenaSetup.Slot them = slot(rival, minute, 1);
             ArenaSetup.Scenario sc = new ArenaSetup.Scenario();
@@ -595,10 +597,10 @@ public class BuildScore {
 
     /** The first saved build of each other champion with a sheet of quality A or B, one per class. */
     @SuppressWarnings("unchecked")
-    public List<BuildRepository.Build> representatives(String except) {
+    public List<BuildData.Build> representatives(String except) {
         Map<String, Object> kits = (Map<String, Object>) arena.kits().getOrDefault("campeoes", Map.of());
-        Map<String, BuildRepository.Build> byClass = new LinkedHashMap<>();
-        for (BuildRepository.Build b : builds.findBuildSummaries()) {
+        Map<String, BuildData.Build> byClass = new LinkedHashMap<>();
+        for (BuildData.Build b : builds.findBuildSummaries()) {
             String champ = championOf(b);
             Object kit = kits.get(champ);
             Object q = kit instanceof Map ? ((Map<String, Object>) kit).get("qualidade") : null;
@@ -614,7 +616,7 @@ public class BuildScore {
         return new ArrayList<>(byClass.values());
     }
 
-    private static ArenaSetup.Slot slot(BuildRepository.Build b, double minute, int team) {
+    private static ArenaSetup.Slot slot(BuildData.Build b, double minute, int team) {
         ArenaSetup.Slot s = new ArenaSetup.Slot();
         s.team = team;
         s.build = b;
@@ -695,7 +697,7 @@ public class BuildScore {
 
     /** The minutes of the robust score: the YAML's, with "fim" as the build's last purchase (or its match end). */
     @SuppressWarnings("unchecked")
-    public List<double[]> minutes(BuildRepository.Build b) {
+    public List<double[]> minutes(BuildData.Build b) {
         List<Object> raw = (List<Object>) rules.getOrDefault("minutos", List.of(10, 15, 20, "fim"));
         List<Object> ws = (List<Object>) rules.getOrDefault("pesos_minuto", List.of());
         List<double[]> out = new ArrayList<>();
@@ -715,7 +717,7 @@ public class BuildScore {
     }
 
     /** The build's end: its match end, else its last purchase. */
-    public double end(BuildRepository.Build b) {
+    public double end(BuildData.Build b) {
         if (b.matchEnd != null) {
             return b.matchEnd;
         }
@@ -730,11 +732,11 @@ public class BuildScore {
     }
 
     /** The robust score over the minutes; with a reference build, the share of scenario-minutes it beats it. */
-    public Robust robust(BuildRepository.Build b, BuildRepository.Build reference) {
+    public Robust robust(BuildData.Build b, BuildData.Build reference) {
         return robust(b, reference, null);
     }
 
-    public Robust robust(BuildRepository.Build b, BuildRepository.Build reference, Options o) {
+    public Robust robust(BuildData.Build b, BuildData.Build reference, Options o) {
         Robust r = new Robust();
         double sum = 0;
         double w = 0;

@@ -24,8 +24,8 @@ import java.util.TreeMap;
 @org.springframework.context.annotation.Profile("!" + com.ornnplanner.publico.PublicMode.PROFILE)   // never writes there
 public class ReferenceSeeder implements ApplicationRunner {
 
-    public static final String ORNN = "ORNN";
-    public static final String RAGDOLL = "RAGDOLL";
+    public static final String ORNN = com.ornnplanner.engine.BuildTimeline.ORNN;
+    public static final String RAGDOLL = com.ornnplanner.engine.BuildTimeline.RAGDOLL;
 
     /**
      * Cumulative XP to reach each level. ESTIMATE: Wild Rift has no reliable public table; these are the first

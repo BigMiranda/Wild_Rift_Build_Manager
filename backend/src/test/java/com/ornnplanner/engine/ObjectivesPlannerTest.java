@@ -1,5 +1,7 @@
 package com.ornnplanner.engine;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.ornnplanner.arena.ArenaModel;
 import com.ornnplanner.repo.BuildRepository;
 import com.ornnplanner.service.PlannerService;
@@ -34,16 +36,16 @@ class ObjectivesPlannerTest {
     @Autowired
     PlannerService planner;
 
-    private BuildRepository.Build build(ArenaModel.ObjectiveBuffs o) {
+    private BuildData.Build build(ArenaModel.ObjectiveBuffs o) {
         Map<String, Long> ids = new LinkedHashMap<>();
         planner.itemViews().forEach(i -> ids.put(i.name, i.id));
-        BuildRepository.Build b = new BuildRepository.Build();
+        BuildData.Build b = new BuildData.Build();
         b.name = "teste";
         b.unitCode = "ORNN";
         b.goldPerMin = 900;
         b.xpPerMin = 700;
-        b.steps = new ArrayList<>(List.of(new BuildRepository.Step(ids.get("Coração de Aço"), true),
-                new BuildRepository.Step(ids.get("Armadura de Espinhos"), true)));
+        b.steps = new ArrayList<>(List.of(new BuildData.Step(ids.get("Coração de Aço"), true),
+                new BuildData.Step(ids.get("Armadura de Espinhos"), true)));
         b.objectives = o;
         return b;
     }

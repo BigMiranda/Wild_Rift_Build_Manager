@@ -1,5 +1,7 @@
 package com.ornnplanner.arena.winprob;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -62,7 +64,7 @@ public class WinProbabilityService {
     private volatile Map<String, Object> current;
     private volatile WinModel inUse;
     private volatile WinModel reduced;
-    private final Map<String, BuildRepository.Build> builds = new ConcurrentHashMap<>();
+    private final Map<String, BuildData.Build> builds = new ConcurrentHashMap<>();
 
     /** The generation job, read by the screen. */
     public static class Status {
@@ -187,7 +189,7 @@ public class WinProbabilityService {
     }
 
     /** The progression's build of a champion (Rodada 19), made once. */
-    public BuildRepository.Build buildOf(String champion) {
+    public BuildData.Build buildOf(String champion) {
         return builds.computeIfAbsent(champion, tables::progressionBuild);
     }
 
@@ -248,8 +250,8 @@ public class WinProbabilityService {
     }
 
     /** As above, some champions with a build of their own (a guide's core, for instance). */
-    public MatchService.Draft draftOf(Pick p, Map<String, BuildRepository.Build> own) {
-        List<BuildRepository.Build> chosen = new ArrayList<>();
+    public MatchService.Draft draftOf(Pick p, Map<String, BuildData.Build> own) {
+        List<BuildData.Build> chosen = new ArrayList<>();
         List<String> styles = new ArrayList<>();
         for (String n : p.names) {
             chosen.add(own.containsKey(n) ? own.get(n) : buildOf(n));

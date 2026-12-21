@@ -1,5 +1,7 @@
 package com.ornnplanner.arena.draft;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -88,8 +90,8 @@ public class LiveGameRepository {
     }
 
     /** A deep copy of a build (through JSON), to change it without touching the original. */
-    public static com.ornnplanner.repo.BuildRepository.Build copy(com.ornnplanner.repo.BuildRepository.Build b) {
-        return JSON.convertValue(b, com.ornnplanner.repo.BuildRepository.Build.class);
+    public static BuildData.Build copy(BuildData.Build b) {
+        return JSON.convertValue(b, BuildData.Build.class);
     }
 
     static LiveGameModel.Game read(String s) {

@@ -1,5 +1,7 @@
 package com.ornnplanner.arena.purpose;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ornnplanner.arena.ArenaModel;
@@ -133,9 +135,9 @@ public class RealCaseService {
      * Rodada 34: the game plan a build's fights play (a guide exit's), by the build object (a weak map: a build forgotten
      * by its caller goes away). A build without one fights as before, with the same cache key.
      */
-    private final Map<BuildRepository.Build, String> plans = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+    private final Map<BuildData.Build, String> plans = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
 
-    public BuildRepository.Build withPlan(BuildRepository.Build b, String plan) {
+    public BuildData.Build withPlan(BuildData.Build b, String plan) {
         if (plan != null && !plan.isBlank()) {
             plans.put(b, plan);
         }
@@ -255,7 +257,7 @@ public class RealCaseService {
 
     // ------------------------------------------------------------------ running
 
-    public Job start(BuildRepository.Build build, String purpose, String lane, String budget, long seed) {
+    public Job start(BuildData.Build build, String purpose, String lane, String budget, long seed) {
         Job j = new Job();
         j.id = ids.incrementAndGet();
         jobs.put(j.id, j);
@@ -291,7 +293,7 @@ public class RealCaseService {
     }
 
     /** The build on its real cases (see the class). {@code purpose} null = the champion's purpose the build serves best. */
-    public Report measure(BuildRepository.Build build, String purpose, String lane, String budgetName, long seed, Progress progress,
+    public Report measure(BuildData.Build build, String purpose, String lane, String budgetName, long seed, Progress progress,
                           BooleanSupplier stop) {
         Report r = measure(build, purpose, lane, budget(budgetName), seed, progress, stop);
         r.budget = budgetName == null ? "rapido" : budgetName;
@@ -299,7 +301,7 @@ public class RealCaseService {
     }
 
     /** The same with a budget given (the tests', the guide's matrix). */
-    public Report measure(BuildRepository.Build build, String purpose, String lane, RealCaseModel.Budget budget, long seed,
+    public Report measure(BuildData.Build build, String purpose, String lane, RealCaseModel.Budget budget, long seed,
                           Progress progress, BooleanSupplier stop) {
         return measure(k -> build, build, purpose, lane, budget, seed, null, null, progress, stop);
     }
@@ -309,10 +311,10 @@ public class RealCaseService {
      * or a candidate), on the presence given ({@code presence} null = the meta's; a draft narrows it). {@code reference}
      * names the champion and the purpose.
      */
-    public Report measure(java.util.function.Function<RealCaseModel.Case, BuildRepository.Build> builds, BuildRepository.Build reference,
+    public Report measure(java.util.function.Function<RealCaseModel.Case, BuildData.Build> builds, BuildData.Build reference,
                           String purpose, String lane, RealCaseModel.Budget budget, long seed, Map<String, Map<String, Double>> presence,
                           java.util.Set<Long> exclude, Progress progress, BooleanSupplier stop) {
-        BuildRepository.Build build = reference;
+        BuildData.Build build = reference;
         long t0 = System.nanoTime();
         String champion = purposes.championOf(build.unitCode);
         if (champion == null) {
@@ -353,7 +355,7 @@ public class RealCaseService {
                 if (stop != null && stop.getAsBoolean()) {
                     return;
                 }
-                BuildRepository.Build b = builds.apply(cases.get(idx));
+                BuildData.Build b = builds.apply(cases.get(idx));
                 out[idx] = cached(b, champion, rep.lane, cases.get(idx), vict, exclude);
                 out[idx].build = b.name;
                 int d = done.incrementAndGet();
@@ -411,7 +413,7 @@ public class RealCaseService {
     }
 
     /** A case's fight from the cache, or fought and kept. */
-    Cell cached(BuildRepository.Build build, String champion, String lane, RealCaseModel.Case k, Map<String, Double> victory,
+    Cell cached(BuildData.Build build, String champion, String lane, RealCaseModel.Case k, Map<String, Double> victory,
                 java.util.Set<Long> exclude) {
         String key = null;
         if (jdbc != null) {
@@ -483,7 +485,7 @@ public class RealCaseService {
 
     /** One case fought: the scenario of the league's bout with the build in the player's slot. */
     @SuppressWarnings("unchecked")
-    Cell fight(BuildRepository.Build build, String champion, String lane, RealCaseModel.Case k, Map<String, Double> victory,
+    Cell fight(BuildData.Build build, String champion, String lane, RealCaseModel.Case k, Map<String, Double> victory,
                java.util.Set<Long> exclude) {
         Cell c = new Cell();
         c.kase = k;
@@ -573,8 +575,8 @@ public class RealCaseService {
 
     /** The build at a pace: its gold and XP per minute x the seed's factors. */
     @SuppressWarnings("unchecked")
-    BuildRepository.Build paced(BuildRepository.Build build, String pace) {
-        BuildRepository.Build b = JSON.convertValue(build, BuildRepository.Build.class);
+    BuildData.Build paced(BuildData.Build build, String pace) {
+        BuildData.Build b = JSON.convertValue(build, BuildData.Build.class);
         b.id = null;
         Map<String, Object> p = (Map<String, Object>) ((Map<String, Object>) seed.getOrDefault("ritmos", Map.of())).get(pace);
         if (p != null) {

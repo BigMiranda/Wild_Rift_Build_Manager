@@ -1,5 +1,7 @@
 package com.ornnplanner.arena.purpose;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -41,7 +43,7 @@ public class GuideAssemblyService {
 
     public static class Request {
         public Long buildId;
-        public BuildRepository.Build build;
+        public BuildData.Build build;
         /** descoberta | calculadora | ordens */
         public String fonte = "descoberta";
         public Long jobId;
@@ -137,7 +139,7 @@ public class GuideAssemblyService {
 
     /** The assembly (see the class), the job updated as it goes. */
     public void run(Request r, Job j) {
-        BuildRepository.Build base = r.build != null ? r.build : r.buildId == null ? null : builds.findBuild(r.buildId).orElse(null);
+        BuildData.Build base = r.build != null ? r.build : r.buildId == null ? null : builds.findBuild(r.buildId).orElse(null);
         if (base == null) {
             throw new IllegalArgumentException("Escolha uma build.");
         }
@@ -184,7 +186,7 @@ public class GuideAssemblyService {
         }
         for (int c = 0; c < cands.size() && !j.stop; c++) {
             j.stage = c == 0 ? "núcleo" : "ramos (" + c + " de " + (cands.size() - 1) + ")";
-            BuildRepository.Build b = guides.withOrderPublic(base, cands.get(c).order);
+            BuildData.Build b = guides.withOrderPublic(base, cands.get(c).order);
             b.name = cands.get(c).label;
             final int done0 = j.done;
             RealCaseService.Report rep = cases.measure(k -> b, b, null, lane, budget, r.semente, presence, null,
@@ -200,7 +202,7 @@ public class GuideAssemblyService {
     }
 
     /** The guide so far, reduced to the draft when there is one. */
-    private void publish(Request r, BuildRepository.Build base, List<GuideAssembly.Candidate> cands, List<GuideAssembly.CaseScores> scored, Job j,
+    private void publish(Request r, BuildData.Build base, List<GuideAssembly.Candidate> cands, List<GuideAssembly.CaseScores> scored, Job j,
                          Recipe recipe) {
         GuideAssembly.Result res = GuideAssembly.assemble(cands, scored, 3, 0.1, 4);
         GuideService.View v = new GuideService.View();
@@ -234,7 +236,7 @@ public class GuideAssemblyService {
         }
 
         /** The item responses (boots, items) as candidates: the core's order with the response's item in; at most 3. */
-        int addItemCandidates(List<GuideAssembly.Candidate> cands, BuildRepository.Build base) {
+        int addItemCandidates(List<GuideAssembly.Candidate> cands, BuildData.Build base) {
             com.ornnplanner.arena.style.ResponseService rs = responses.getIfAvailable();
             if (rs == null || cands.isEmpty() || lines.isEmpty()) {
                 return 0;
@@ -248,7 +250,7 @@ public class GuideAssemblyService {
                     continue;
                 }
                 com.ornnplanner.arena.ArenaSetup.Slot slot = new com.ornnplanner.arena.ArenaSetup.Slot();
-                slot.build = JSON.convertValue(base, BuildRepository.Build.class);
+                slot.build = JSON.convertValue(base, BuildData.Build.class);
                 slot.holdItems = new ArrayList<>(cands.get(0).order);
                 if (rs.apply(x, slot) == null || !seen.add(slot.holdItems.toString())) {
                     continue;
@@ -268,7 +270,7 @@ public class GuideAssemblyService {
          * between {@code minSupport} and 1 - minSupport of the cases' weight, the biggest Δ first, one per profile, at
          * most {@code room}. The recipe measured them (Δ over its threshold, 3 points): the reason goes in the note.
          */
-        List<Guide.PreMatch> preMatch(BuildRepository.Build base, List<GuideAssembly.CaseScores> cases, double minSupport, int room) {
+        List<Guide.PreMatch> preMatch(BuildData.Build base, List<GuideAssembly.CaseScores> cases, double minSupport, int room) {
             List<Guide.PreMatch> out = new ArrayList<>();
             com.ornnplanner.arena.style.ResponseService rs = responses.getIfAvailable();
             if (rs == null || room <= 0) {
@@ -297,9 +299,9 @@ public class GuideAssemblyService {
                     continue;
                 }
                 com.ornnplanner.arena.ArenaSetup.Slot slot = new com.ornnplanner.arena.ArenaSetup.Slot();
-                slot.build = JSON.convertValue(base, BuildRepository.Build.class);
+                slot.build = JSON.convertValue(base, BuildData.Build.class);
                 if (slot.build.runePage == null) {
-                    slot.build.runePage = new BuildRepository.RunePage();
+                    slot.build.runePage = new BuildData.RunePage();
                 }
                 rs.apply(x, slot);
                 Guide.PreMatch p = new Guide.PreMatch();
@@ -316,7 +318,7 @@ public class GuideAssemblyService {
     }
 
     /** The recipe of the champion's group (empty in the public version, without styles or a written recipe). */
-    Recipe recipe(String champion, BuildRepository.Build base) {
+    Recipe recipe(String champion, BuildData.Build base) {
         Recipe out = new Recipe();
         out.champion = champion;
         com.ornnplanner.arena.style.ResponseService rs = responses.getIfAvailable();
@@ -359,7 +361,7 @@ public class GuideAssemblyService {
     }
 
     /** The candidates of the source, the core (the natural standard build) first, without repeats. */
-    List<GuideAssembly.Candidate> candidates(Request r, BuildRepository.Build base) {
+    List<GuideAssembly.Candidate> candidates(Request r, BuildData.Build base) {
         Map<Long, Model.ItemDef> items = planner.referenceData().items;
         Set<Long> boots = new LinkedHashSet<>();
         items.values().forEach(d -> {
@@ -424,7 +426,7 @@ public class GuideAssemblyService {
         return out;
     }
 
-    private DiscoveryModel.Result discoveryResult(Request r, BuildRepository.Build base) {
+    private DiscoveryModel.Result discoveryResult(Request r, BuildData.Build base) {
         if (r.jobId != null) {
             DiscoveryModel.Job dj = discovery.job(r.jobId);
             return dj == null ? null : dj.result;

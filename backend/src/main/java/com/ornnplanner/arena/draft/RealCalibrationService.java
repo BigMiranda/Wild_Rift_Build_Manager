@@ -1,5 +1,7 @@
 package com.ornnplanner.arena.draft;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ornnplanner.arena.ArenaModel;
@@ -191,7 +193,7 @@ public class RealCalibrationService {
         public String cls;
         public List<Long> items = new ArrayList<>();
         public List<String> itemNames = new ArrayList<>();
-        public BuildRepository.RunePage page;
+        public BuildData.RunePage page;
         public List<String> spells = new ArrayList<>();
         public double xpFactor = 1;
         /** Rodada 25: the player's gold and experience in the match (null = not read), the ruler's baselines. */
@@ -500,7 +502,7 @@ public class RealCalibrationService {
      * The synthetic items of the stacks a player holds in a fight at this share of the match (the amount grows from 0 at
      * the start to the read one at the end, EST), and the build's item setup with those stacks' modeled effects off.
      */
-    static List<Model.ItemDef> stackedItems(Player p, List<Long> held, double share, BuildRepository.Build b) {
+    static List<Model.ItemDef> stackedItems(Player p, List<Long> held, double share, BuildData.Build b) {
         List<Model.ItemDef> out = new ArrayList<>();
         for (Stacked st : p.stacked) {
             if (!held.contains(st.itemId)) {
@@ -622,7 +624,7 @@ public class RealCalibrationService {
         int[] front = new int[2];
         int[] back = new int[2];
         for (Player p : who) {
-            BuildRepository.Build b = JSON.convertValue(league.base(p.champion), BuildRepository.Build.class);
+            BuildData.Build b = JSON.convertValue(league.base(p.champion), BuildData.Build.class);
             b.id = null;
             b.runePage = p.page;
             if (!p.spells.isEmpty()) {
@@ -963,7 +965,7 @@ public class RealCalibrationService {
     }
 
     /** Rodada 29, part 4: a rune page from rune names, as the reading's (the "e se" variants). */
-    BuildRepository.RunePage pageOf(List<String> runeNames) {
+    BuildData.RunePage pageOf(List<String> runeNames) {
         RuneCatalog.CatalogDto cat = runes.catalog();
         return RealCalibrationModel.runePage(runeNames, cat.keystones, cat.runes);
     }

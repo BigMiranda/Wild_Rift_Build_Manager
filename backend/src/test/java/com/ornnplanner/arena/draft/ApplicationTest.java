@@ -1,5 +1,7 @@
 package com.ornnplanner.arena.draft;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.ornnplanner.arena.progressao.ProgressionService;
 import com.ornnplanner.repo.BuildRepository;
 import org.junit.jupiter.api.Test;
@@ -62,7 +64,7 @@ class ApplicationTest {
     long ornnBuild() {
         Map<String, Long> ids = new java.util.LinkedHashMap<>();
         planner.itemViews().forEach(i -> ids.put(i.name, i.id));
-        BuildRepository.Build b = new BuildRepository.Build();
+        BuildData.Build b = new BuildData.Build();
         b.folderId = builds.insertFolder("Aplicação");
         b.name = "Ornn aplicado";
         b.unitCode = "ORNN";
@@ -70,7 +72,7 @@ class ApplicationTest {
         b.xpPerMin = 500;
         b.steps = new ArrayList<>();
         for (String n : List.of("Coração de Aço", "Força da Natureza", "Passos de Mercúrio")) {
-            b.steps.add(new BuildRepository.Step(ids.get(n), true));
+            b.steps.add(new BuildData.Step(ids.get(n), true));
         }
         return builds.insertBuild(b);
     }

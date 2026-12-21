@@ -1,5 +1,7 @@
 package com.ornnplanner.engine;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.ornnplanner.arena.BuildDeltaService;
 import com.ornnplanner.arena.BuildDeltaService.Change;
 import com.ornnplanner.arena.BuildDeltaService.Delta;
@@ -51,15 +53,15 @@ class BuildDeltaTest {
         planner.itemViews().forEach(i -> ids.put(i.name, i.id));
     }
 
-    private BuildRepository.Build build(String... items) {
-        BuildRepository.Build b = new BuildRepository.Build();
+    private BuildData.Build build(String... items) {
+        BuildData.Build b = new BuildData.Build();
         b.name = "teste";
         b.unitCode = "ORNN";
         b.goldPerMin = 700;
         b.xpPerMin = 700;
         b.steps = new ArrayList<>();
         for (String i : items) {
-            b.steps.add(new BuildRepository.Step(ids.get(i), true));
+            b.steps.add(new BuildData.Step(ids.get(i), true));
         }
         return b;
     }
@@ -71,7 +73,7 @@ class BuildDeltaTest {
     /** Ornn's Living Forge reads every item's stats: swapping one changes the gold of the forge, outside the item. */
     @Test
     void swappingAnItemThatFeedsTheForgeChangesTheOthers() {
-        BuildRepository.Build b = build("Coração Congelado", "Presságio de Randuin", "Armadura de Espinhos");
+        BuildData.Build b = build("Coração Congelado", "Presságio de Randuin", "Armadura de Espinhos");
         Delta d = deltas.delta(b, Change.item(1, ids.get("Manto da Meia-noite"), null), 25.0);
         Source forge = d.sources.stream().filter(s -> "forge".equals(s.kind)).findFirst().orElse(null);
         assertNotNull(forge, "the forge's gold changed");
@@ -85,7 +87,7 @@ class BuildDeltaTest {
     /** The whole build's change is the sum of its sources, and own + others. */
     @Test
     void theWholeDeltaIsTheSumOfTheSources() {
-        BuildRepository.Build b = build("Coração Congelado", "Presságio de Randuin", "Armadura de Espinhos");
+        BuildData.Build b = build("Coração Congelado", "Presságio de Randuin", "Armadura de Espinhos");
         Delta d = deltas.delta(b, Change.item(0, ids.get("Couraça do Defunto"), null), 22.0);
         double sum = d.sources.stream().mapToDouble(s -> s.delta).sum();
         assertEquals(d.goldDelta, sum, 1e-6);
@@ -99,7 +101,7 @@ class BuildDeltaTest {
     /** An evolved candidate holds the evolved form's stats; its card names the base form, and the base the evolved. */
     @Test
     void anEvolvedCandidateAddsTheEvolvedStats() {
-        BuildRepository.Build b = build("Coração Congelado", "Armadura de Espinhos");
+        BuildData.Build b = build("Coração Congelado", "Armadura de Espinhos");
         QuickCompareService.Request q = new QuickCompareService.Request();
         q.build = b;
         q.slot = 1;
@@ -135,8 +137,8 @@ class BuildDeltaTest {
      */
     @Test
     void theRuneComparisonUsesTheSameSwap() {
-        BuildRepository.Build b = build("Coração Congelado", "Presságio de Randuin");
-        b.runePage = new BuildRepository.RunePage();
+        BuildData.Build b = build("Coração Congelado", "Presságio de Randuin");
+        b.runePage = new BuildData.RunePage();
         b.runePage.primary = "Determinação";
         b.runePage.secondary = "Dominação";
         b.runePage.primaryRunes = new ArrayList<>(java.util.Arrays.asList(null, null, null));
@@ -144,7 +146,7 @@ class BuildDeltaTest {
         assertEquals(0, same.goldDelta, 1e-9);
         assertTrue(same.statsDelta.isEmpty());
 
-        BuildRepository.RunePage other = new BuildRepository.RunePage();
+        BuildData.RunePage other = new BuildData.RunePage();
         other.primary = "Determinação";
         other.secondary = "Dominação";
         other.keystone = "Suserano do Gelo";
@@ -168,7 +170,7 @@ class BuildDeltaTest {
      */
     @Test
     void everyComparatorGivesTheSameNumberForTheSameSwap() {
-        BuildRepository.Build b = build("Coração Congelado", "Presságio de Randuin", "Armadura de Espinhos");
+        BuildData.Build b = build("Coração Congelado", "Presságio de Randuin", "Armadura de Espinhos");
         long candidate = ids.get("Manto da Meia-noite");
         QuickCompareService.Request q = new QuickCompareService.Request();
         q.build = b;

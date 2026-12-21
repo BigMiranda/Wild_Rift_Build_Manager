@@ -1,5 +1,7 @@
 package com.ornnplanner.engine;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.ornnplanner.arena.AiResultRepository;
 import com.ornnplanner.arena.AiResultRepository.Row;
 import com.ornnplanner.arena.ArenaModel;
@@ -67,13 +69,13 @@ class AutoBrainTest {
         planner.itemViews().forEach(i -> ids.put(i.name, i.id));
     }
 
-    private BuildRepository.Build build(String unit, String item) {
-        BuildRepository.Build b = new BuildRepository.Build();
+    private BuildData.Build build(String unit, String item) {
+        BuildData.Build b = new BuildData.Build();
         b.name = unit;
         b.unitCode = unit;
         b.goldPerMin = 1500;
         b.xpPerMin = 800;
-        b.steps = new ArrayList<>(List.of(new BuildRepository.Step(ids.get(item), true)));
+        b.steps = new ArrayList<>(List.of(new BuildData.Step(ids.get(item), true)));
         return b;
     }
 

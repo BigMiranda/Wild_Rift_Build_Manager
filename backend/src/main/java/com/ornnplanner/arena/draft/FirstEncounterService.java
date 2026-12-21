@@ -1,5 +1,7 @@
 package com.ornnplanner.arena.draft;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.ornnplanner.arena.Arena;
 import com.ornnplanner.arena.ArenaModel;
 import com.ornnplanner.arena.ArenaService;
@@ -164,13 +166,13 @@ public class FirstEncounterService {
     }
 
     /** A player's build for the encounter: the standard one, with the runes and spells the user told. */
-    BuildRepository.Build buildOf(String champion, LiveGameModel.Player p) {
-        BuildRepository.Build base = tables.buildOf(champion);
-        BuildRepository.Build b = LiveGameRepository.copy(base);
+    BuildData.Build buildOf(String champion, LiveGameModel.Player p) {
+        BuildData.Build base = tables.buildOf(champion);
+        BuildData.Build b = LiveGameRepository.copy(base);
         b.id = null;
         if (p != null && p.runes != null && p.runes.keystone != null) {
             if (b.runePage == null) {
-                b.runePage = new BuildRepository.RunePage();
+                b.runePage = new BuildData.RunePage();
             }
             b.runePage.keystone = p.runes.keystone;
             if (p.runes.primary != null) {
@@ -189,7 +191,7 @@ public class FirstEncounterService {
     }
 
     /** The fighter of a champion holding one start, at a level and minute (brain: auto). */
-    Arena.Input prepare(BuildRepository.Build b, long start, int level, double minute, int team) {
+    Arena.Input prepare(BuildData.Build b, long start, int level, double minute, int team) {
         ArenaSetup.Slot me = new ArenaSetup.Slot();
         me.team = team;
         me.build = b;
@@ -284,7 +286,7 @@ public class FirstEncounterService {
 
         // prepare: the ally per start and level (auto), its styles by brain; the rivals per start and level
         long p0 = System.nanoTime();
-        BuildRepository.Build myBuild = buildOf(me.champion, me);
+        BuildData.Build myBuild = buildOf(me.champion, me);
         Map<String, Arena.Input> ally = new LinkedHashMap<>();
         Map<String, Arena.Input> enemy = new LinkedHashMap<>();
         Map<Integer, Double> minuteOf = new LinkedHashMap<>();
@@ -308,7 +310,7 @@ public class FirstEncounterService {
                 }
             }
             for (String champ : r.rivals) {
-                BuildRepository.Build eb = buildOf(champ, rival != null && champ.equals(rival.champion) ? rival : null);
+                BuildData.Build eb = buildOf(champ, rival != null && champ.equals(rival.champion) ? rival : null);
                 for (Start s : r.enemyStarts) {
                     enemy.put(champ + "|" + s.itemId + "|" + lv, prepare(eb, s.itemId, lv, minute, 1));
                 }

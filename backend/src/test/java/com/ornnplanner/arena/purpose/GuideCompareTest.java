@@ -1,5 +1,7 @@
 package com.ornnplanner.arena.purpose;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.ornnplanner.arena.guide.Guide;
 import com.ornnplanner.arena.guide.GuideService;
 import com.ornnplanner.repo.BuildRepository;
@@ -94,7 +96,7 @@ class GuideCompareTest {
         GuideService.View a = guide("A: Coração de Aço padrão", null);
         GuideService.View b = guide("B: A + matar antes", path("Coração de Aço", "Passos de Mercúrio", "Égide de Fogo Solar", "Armadura de Espinhos", "Desespero Eterno", "Força da Natureza"));
         GuideService.View c = guide("C: A + escudo proporcional à Vida", path("Coração de Aço", "Mobilização Blindada", "Rookern Lamúrico", "Desespero Eterno", "Força da Natureza", "Armadura de Espinhos"));
-        BuildRepository.Build base = new BuildRepository.Build();
+        BuildData.Build base = new BuildData.Build();
         base.unitCode = "ORNN";
         base.name = "Ornn (base das guias)";
         base.goldPerMin = 650;

@@ -1,5 +1,7 @@
 package com.ornnplanner.arena.style;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ornnplanner.arena.ArenaModel;
@@ -217,7 +219,7 @@ public class ResponseService {
         if (c == null) {
             return null;
         }
-        BuildRepository.Build b = me.build;
+        BuildData.Build b = me.build;
         if (c.keystone != null) {
             b.runePage.keystone = c.keystone;
         }

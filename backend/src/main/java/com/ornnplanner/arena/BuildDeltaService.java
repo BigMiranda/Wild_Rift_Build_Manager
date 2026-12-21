@@ -1,5 +1,7 @@
 package com.ornnplanner.arena;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ornnplanner.engine.Model.ItemContribution;
@@ -40,7 +42,7 @@ public class BuildDeltaService {
         public Long itemId;
         /** New purchase: right after this game minute; null = after the last purchase. */
         public Double atMinute;
-        public BuildRepository.RunePage runePage;
+        public BuildData.RunePage runePage;
         /** The build's purchases replaced by these items, in this order. */
         public List<Long> order;
 
@@ -52,7 +54,7 @@ public class BuildDeltaService {
             return c;
         }
 
-        public static Change runes(BuildRepository.RunePage page) {
+        public static Change runes(BuildData.RunePage page) {
             Change c = new Change();
             c.runePage = page;
             return c;
@@ -118,32 +120,32 @@ public class BuildDeltaService {
     }
 
     /** The build with the change applied (a copy; the build given is not touched). */
-    public BuildRepository.Build apply(BuildRepository.Build build, Change change) {
+    public BuildData.Build apply(BuildData.Build build, Change change) {
         if (change == null) {
             return copy(build);
         }
         if (change.itemId != null) {
             return planner.withItem(build, change.slot, change.itemId, change.atMinute);
         }
-        BuildRepository.Build b = copy(build);
+        BuildData.Build b = copy(build);
         if (change.runePage != null) {
-            b.runePage = JSON.convertValue(change.runePage, BuildRepository.RunePage.class);
+            b.runePage = JSON.convertValue(change.runePage, BuildData.RunePage.class);
         }
         if (change.order != null) {
             b.steps = new ArrayList<>();
             for (Long id : change.order) {
-                b.steps.add(new BuildRepository.Step(id, true));
+                b.steps.add(new BuildData.Step(id, true));
             }
         }
         return b;
     }
 
     /** The change of the whole build at {@code minute} (null = the last purchase of either timeline). */
-    public Delta delta(BuildRepository.Build build, Change change, Double minute) {
+    public Delta delta(BuildData.Build build, Change change, Double minute) {
         if (build == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Escolha uma build.");
         }
-        BuildRepository.Build after = apply(build, change);
+        BuildData.Build after = apply(build, change);
         TimelineResult before = planner.calculate(build);
         TimelineResult now = planner.calculate(after);
         double at = minute != null ? minute : Math.max(lastPurchase(before), lastPurchase(now));
@@ -157,7 +159,7 @@ public class BuildDeltaService {
     }
 
     /** Two timelines already run: the change from {@code before} to {@code after} at a minute. */
-    public Delta compare(TimelineResult before, TimelineResult after, double minute, Change change, BuildRepository.Build build) {
+    public Delta compare(TimelineResult before, TimelineResult after, double minute, Change change, BuildData.Build build) {
         MinutePoint p0 = point(before, minute);
         MinutePoint p1 = point(after, minute);
         Delta d = new Delta();
@@ -321,8 +323,8 @@ public class BuildDeltaService {
         return b;
     }
 
-    private static BuildRepository.Build copy(BuildRepository.Build build) {
-        BuildRepository.Build b = JSON.convertValue(build, BuildRepository.Build.class);
+    private static BuildData.Build copy(BuildData.Build build) {
+        BuildData.Build b = JSON.convertValue(build, BuildData.Build.class);
         b.name = build.name;
         return b;
     }

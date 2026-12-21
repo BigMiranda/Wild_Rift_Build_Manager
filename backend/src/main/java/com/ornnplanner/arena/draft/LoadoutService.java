@@ -1,5 +1,7 @@
 package com.ornnplanner.arena.draft;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.ornnplanner.arena.discovery.CampaignService;
 import com.ornnplanner.arena.fight.ChampionProfiles;
 import com.ornnplanner.repo.BuildRepository;
@@ -44,7 +46,7 @@ public class LoadoutService {
         public Pick weighted;
         public Pick robust;
         /** The champion's standard page and spells (campaign, else its first saved build). */
-        public BuildRepository.RunePage standardPage;
+        public BuildData.RunePage standardPage;
         public List<String> standardSpells = new ArrayList<>();
         public String source = "EST";
     }
@@ -83,7 +85,7 @@ public class LoadoutService {
                 }
             }
         }
-        BuildRepository.Build std = campaign.standardBuild(tables.unitOf(p.champion));
+        BuildData.Build std = campaign.standardBuild(tables.unitOf(p.champion));
         Result r = recommend(catalog.section("carregamento"), lanes, std.spells, std.runePage == null ? null : std.runePage.keystone,
                 profiles.classesOf(p.champion));
         r.champion = p.champion;

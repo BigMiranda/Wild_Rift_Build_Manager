@@ -5,6 +5,9 @@ that goes into a fight or comes out of one:
     cd backend && ./mvnw -f ../nucleo/pom.xml compile && cd .. && python tools/gerar_codec_nucleo.py
 
 The backend test FightCodecTest fails when a public field is missing from the codec (FightCodec.FIELDS).
+
+Rodada 38: `python tools/gerar_codec_nucleo.py planejador` writes PlannerCodec.java the same way, for the planner's
+types (a saved build in, its timeline out), which the browser's Build tab sends to the core.
 """
 import os
 import re
@@ -13,12 +16,18 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CLASSES = os.path.join(ROOT, 'nucleo', 'target', 'classes')
-OUT = os.path.join(ROOT, 'nucleo', 'src', 'main', 'java', 'com', 'ornnplanner', 'nucleo', 'FightCodec.java')
+PLANNER = len(sys.argv) > 1 and sys.argv[1] == 'planejador'
+CODEC = 'PlannerCodec' if PLANNER else 'FightCodec'
+OUT = os.path.join(ROOT, 'nucleo', 'src', 'main', 'java', 'com', 'ornnplanner', 'nucleo', CODEC + '.java')
 
 ROOTS = ['com.ornnplanner.arena.Arena$Input', 'com.ornnplanner.arena.ArenaModel$Action',
          'com.ornnplanner.arena.ArenaModel$Result', 'com.ornnplanner.arena.ArenaModel$RiftOptions',
          'com.ornnplanner.arena.ArenaModel$ObjectiveBuffs', 'com.ornnplanner.arena.ArenaModel$SafeZone',
          'com.ornnplanner.arena.ArenaModel$TeamPlan', 'com.ornnplanner.arena.ArenaModel$Guideline']
+if PLANNER:
+    ROOTS = ['com.ornnplanner.engine.BuildData$Build', 'com.ornnplanner.engine.Model$TimelineResult',
+             'com.ornnplanner.engine.Model$ItemDef', 'com.ornnplanner.engine.Model$UnitProfile',
+             'com.ornnplanner.engine.Model$ForgeTier']
 # written by hand in FightCodecBase (no public no-arg constructor, or an interface)
 MANUAL = {'com.ornnplanner.arena.ai.Policy': 'Policy', 'com.ornnplanner.arena.fight.ItemEffect': 'ItemEffect'}
 TREE = 'TREE'
@@ -42,6 +51,17 @@ def javap(cls):
             continue
         fields.append((m.group(3), m.group(2), bool(m.group(1))))
     return fields, ctor
+
+
+_enums = {}
+
+
+def is_enum(cls):
+    """Rodada 38: an enum is written as its name (the timeline's reference scopes)."""
+    if cls not in _enums:
+        out = subprocess.check_output(['javap', '-public', '-cp', CLASSES, cls], text=True)
+        _enums[cls] = 'extends java.lang.Enum<' in out
+    return _enums[cls]
 
 
 def split_args(s):
@@ -83,9 +103,10 @@ def enc(t, x, depth=0):
     if t in ('double', 'int', 'boolean', 'java.lang.Double', 'java.lang.Integer', 'java.lang.Boolean', 'java.lang.String'):
         return x
     if t in ('long',):
-        return 'String.valueOf(%s)' % x
+        # the planner's ids are numbers on the screens (an item id is compared with ===): written as numbers there
+        return '(Object) Long.valueOf(%s)' % x if PLANNER else 'String.valueOf(%s)' % x
     if t == 'java.lang.Long':
-        return 'lngText(%s)' % x
+        return '(Object) %s' % x if PLANNER else 'lngText(%s)' % x
     if t == 'double[]':
         return 'dblList(%s)' % x
     if t == 'int[]':
@@ -101,8 +122,16 @@ def enc(t, x, depth=0):
     m = re.match(r'java\.util\.Map<java\.lang\.String, (.*)>$', t)
     if m:
         return 'map(%s, %s -> %s)' % (x, v, enc(m.group(1), v, depth + 1))
+    m = re.match(r'java\.util\.(?:Tree)?Map<java\.lang\.(Long|Integer), (.*)>$', t)
+    if m:
+        return 'keyedMap(%s, %s -> %s)' % (x, v, enc(m.group(2), v, depth + 1))
+    m = re.match(r'java\.util\.Set<(.*)>$', t)
+    if m:
+        return 'list(%s == null ? null : new java.util.ArrayList<>(%s), %s -> %s)' % (x, x, v, enc(m.group(1), v, depth + 1))
     if t in MANUAL:
         return 'enc%s(%s)' % (MANUAL[t], x)
+    if t.startswith('com.ornnplanner') and is_enum(t):
+        return '(%s == null ? null : %s.name())' % (x, x)
     if t.startswith('com.ornnplanner'):
         need(t)
         return 'enc%s(%s)' % (method_name(t), x)
@@ -124,8 +153,17 @@ def dec(t, x, depth=0):
     m = re.match(r'java\.util\.Map<java\.lang\.String, (.*)>$', t)
     if m:
         return 'toMap(%s, %s -> %s)' % (x, v, dec(m.group(1), v, depth + 1))
+    m = re.match(r'java\.util\.(Tree)?Map<java\.lang\.(Long|Integer), (.*)>$', t)
+    if m:
+        return '%s(%s, %s, %s -> %s)' % ('toKeyedTree' if m.group(1) else 'toKeyedMap', x,
+                                        'true' if m.group(2) == 'Long' else 'false', v, dec(m.group(3), v, depth + 1))
+    m = re.match(r'java\.util\.Set<(.*)>$', t)
+    if m:
+        return 'toSet(%s, %s -> %s)' % (x, v, dec(m.group(1), v, depth + 1))
     if t in MANUAL:
         return 'dec%s(%s)' % (MANUAL[t], x)
+    if t.startswith('com.ornnplanner') and is_enum(t):
+        return '(%s == null ? null : %s.valueOf(String.valueOf(%s)))' % (x, jtype(t), x)
     if t.startswith('com.ornnplanner'):
         need(t)
         return 'dec%s(%s)' % (method_name(t), x)
@@ -153,10 +191,17 @@ while queue:
          '        Map<String, Object> m = (Map<String, Object>) o;',
          '        %s x = new %s();' % (jt, jt)]
     for f, t, final in fields:
-        if final:
+        if final and not re.match(r'java\.util\.(List|Map|Set)<', t):
             raise SystemExit('final field %s.%s: write it by hand' % (cls, f))
         d.append('        if (m.containsKey("%s")) {' % f)
-        if t == 'com.ornnplanner.arena.ai.Policy' and cls == 'com.ornnplanner.arena.Arena$Input':
+        if final:
+            # a final collection is filled in place (Rodada 38: the timeline's attribution)
+            d.append('            x.%s.clear();' % f)
+            d.append('            if (m.get("%s") != null) {' % f)
+            d.append('                x.%s.%s(%s);' % (f, 'putAll' if t.startswith('java.util.Map') else 'addAll',
+                                                    dec(t, 'm.get("%s")' % f)))
+            d.append('            }')
+        elif t == 'com.ornnplanner.arena.ai.Policy' and cls == 'com.ornnplanner.arena.Arena$Input':
             # the brains read the fighter's own priority list (not a copy): decoded after it, they get it back
             d.append('            x.%s = decPolicy(m.get("%s"), x.priority);' % (f, f))
         else:
@@ -177,8 +222,8 @@ import java.util.Map;
  * so a read gives the same object (a missing field keeps its default).
  */
 @SuppressWarnings({"unchecked", "rawtypes"})
-public final class FightCodec extends FightCodecBase {
-    private FightCodec() {
+public final class ''' + CODEC + ''' extends FightCodecBase {
+    private ''' + CODEC + '''() {
     }
 
     /** The fields each type writes, for the test that fails when a public field is missing. */

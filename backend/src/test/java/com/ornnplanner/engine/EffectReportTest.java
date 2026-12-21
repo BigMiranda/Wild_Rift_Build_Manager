@@ -1,5 +1,7 @@
 package com.ornnplanner.engine;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.ornnplanner.arena.EffectModel;
 import com.ornnplanner.arena.EffectTestService;
 import com.ornnplanner.arena.PassiveValueService;
@@ -65,7 +67,7 @@ class EffectReportTest {
     void reports() throws IOException {
         String names = System.getProperty("effect.builds", "Big Carry v1,Soldado v8,Manopla dos Glacinatas");
         Map<String, Long> ids = new LinkedHashMap<>();
-        for (BuildRepository.Build b : builds.findBuildSummaries()) {
+        for (BuildData.Build b : builds.findBuildSummaries()) {
             ids.put(b.name, b.id);
         }
         Map<String, Long> itemIds = new LinkedHashMap<>();
@@ -107,8 +109,8 @@ class EffectReportTest {
             }
         }
         line("campeões %d, por classe %s, divergentes %d", profiles.all().size(), byClass, divergent);
-        for (BuildRepository.Build s : builds.findBuildSummaries()) {
-            BuildRepository.Build b = builds.findBuild(s.id).orElseThrow();
+        for (BuildData.Build s : builds.findBuildSummaries()) {
+            BuildData.Build b = builds.findBuild(s.id).orElseThrow();
             try {
                 com.ornnplanner.arena.fight.BuildArchetypes.Archetype a = archetypes.of(b, null);
                 StringBuilder sh = new StringBuilder();
@@ -331,7 +333,7 @@ class EffectReportTest {
     }
 
     private void candidates(EffectModel.Request base, Map<String, Long> itemIds) {
-        BuildRepository.Build b = builds.findBuild(base.buildId).orElseThrow();
+        BuildData.Build b = builds.findBuild(base.buildId).orElseThrow();
         Integer slot = null;
         for (int i = 0; i < b.steps.size(); i++) {
             if (!b.steps.get(i).moment() && itemIds.get("Armadura de Espinhos").equals(b.steps.get(i).itemId)) {

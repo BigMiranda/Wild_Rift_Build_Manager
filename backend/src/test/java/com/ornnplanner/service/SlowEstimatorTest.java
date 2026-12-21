@@ -22,7 +22,7 @@ class SlowEstimatorTest {
 
     @SuppressWarnings("unchecked")
     private Map<String, Object> ornn() throws Exception {
-        java.lang.reflect.Method m = SlowEstimator.class.getDeclaredMethod("abilities", String.class);
+        java.lang.reflect.Method m = SlowBook.class.getDeclaredMethod("abilities", String.class);
         m.setAccessible(true);
         return (Map<String, Object>) m.invoke(slows, "Ornn");
     }

@@ -1,5 +1,7 @@
 package com.ornnplanner.arena.purpose;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.ornnplanner.arena.fight.CombatCatalog;
 import com.ornnplanner.arena.guide.Guide;
 import com.ornnplanner.arena.guide.GuideAssembly;
@@ -178,11 +180,11 @@ public class GuideMeasureService {
     /** The builds of a guide's paths, by the decisions a case reads (cached by path). */
     final class Paths {
         final GuideService.View g;
-        final BuildRepository.Build base;
+        final BuildData.Build base;
         final List<GuideGraph.Walk> walks;
-        final Map<String, BuildRepository.Build> byKey = new ConcurrentHashMap<>();
+        final Map<String, BuildData.Build> byKey = new ConcurrentHashMap<>();
 
-        Paths(GuideService.View g, BuildRepository.Build base) {
+        Paths(GuideService.View g, BuildData.Build base) {
             this.g = g;
             this.base = base;
             this.walks = GuideGraph.walks(g.nodes);
@@ -209,11 +211,11 @@ public class GuideMeasureService {
             return "caminho";
         }
 
-        BuildRepository.Build of(List<Guide.Node> path) {
+        BuildData.Build of(List<Guide.Node> path) {
             String label = label(path);
             return byKey.computeIfAbsent(label, k -> {
                 List<Long> order = new ArrayList<>();
-                BuildRepository.RunePage page = null;
+                BuildData.RunePage page = null;
                 for (Guide.Node n : path) {
                     if ("runas".equals(n.decision)) {
                         page = n.runePage;
@@ -225,7 +227,7 @@ public class GuideMeasureService {
                         }
                     }
                 }
-                BuildRepository.Build b = guides.withOrderPublic(base, order);
+                BuildData.Build b = guides.withOrderPublic(base, order);
                 if (page != null) {
                     b.runePage = page;
                 }
@@ -237,7 +239,7 @@ public class GuideMeasureService {
             });
         }
 
-        BuildRepository.Build core() {
+        BuildData.Build core() {
             if (g.saidas != null && !g.saidas.isEmpty()) {
                 return exit(g.saidas.get(0).id);   // Rodada 34: the first exit stands for the core
             }
@@ -245,10 +247,10 @@ public class GuideMeasureService {
         }
 
         /** Rodada 34: an exit's build (its order, page and spells), cached by its id. */
-        BuildRepository.Build exit(String id) {
+        BuildData.Build exit(String id) {
             Guide.Exit e = g.saidas.stream().filter(x -> x.id.equals(id)).findFirst().orElse(g.saidas.get(0));
             return byKey.computeIfAbsent("saída: " + e.id, k -> {
-                BuildRepository.Build b = guides.withOrderPublic(base, e.itens);
+                BuildData.Build b = guides.withOrderPublic(base, e.itens);
                 if (e.runePage != null) {
                     b.runePage = e.runePage;
                 }
@@ -264,14 +266,14 @@ public class GuideMeasureService {
          * Rodada 28, part 6: a path's build with the pre-match line the case takes (its page and spells; null = the
          * build's own), cached by both; the line goes in the label ("· pré-partida: ...").
          */
-        BuildRepository.Build of(List<Guide.Node> path, Guide.PreMatch pm) {
-            BuildRepository.Build b = of(path);
+        BuildData.Build of(List<Guide.Node> path, Guide.PreMatch pm) {
+            BuildData.Build b = of(path);
             if (pm == null) {
                 return b;
             }
             String label = b.name + " · pré-partida: " + (pm.cond == null ? "sempre" : Guide.describe(pm.cond));
             return byKey.computeIfAbsent(label, k -> {
-                BuildRepository.Build x = guides.withOrderPublic(b, orderOf(b));
+                BuildData.Build x = guides.withOrderPublic(b, orderOf(b));
                 if (pm.runePage != null) {
                     x.runePage = pm.runePage;
                 }
@@ -283,7 +285,7 @@ public class GuideMeasureService {
             });
         }
 
-        private List<Long> orderOf(BuildRepository.Build b) {
+        private List<Long> orderOf(BuildData.Build b) {
             List<Long> out = new ArrayList<>();
             b.steps.forEach(st -> out.add(st.itemId));
             return out;
@@ -291,7 +293,7 @@ public class GuideMeasureService {
     }
 
     /** The guide's matrix on the real cases (see the class). With {@code coverage}, the core is fought on every case too. */
-    public Matrix matrix(GuideService.View g, BuildRepository.Build base, String purpose, String lane, RealCaseModel.Budget budget,
+    public Matrix matrix(GuideService.View g, BuildData.Build base, String purpose, String lane, RealCaseModel.Budget budget,
                          long seed, boolean coverage, Job job) {
         long t0 = System.nanoTime();
         Matrix m = new Matrix();
@@ -344,7 +346,7 @@ public class GuideMeasureService {
             if (job != null) {
                 job.stage = "o núcleo nos mesmos casos";
             }
-            BuildRepository.Build core = paths.core();
+            BuildData.Build core = paths.core();
             final int done0 = job == null ? 0 : job.done;
             RealCaseService.Report coreRep = cases.measure(k -> core, base, purpose, ln, budget, seed, null, null, (d, t) -> {
                 if (job != null) {
@@ -417,7 +419,7 @@ public class GuideMeasureService {
     }
 
     /** Guides of a champion on the same cases and seeds: notes, robustness, where each wins and where they differ. */
-    public Comparison compare(List<GuideService.View> gs, BuildRepository.Build base, RealCaseModel.Budget budget, long seed, Job job) {
+    public Comparison compare(List<GuideService.View> gs, BuildData.Build base, RealCaseModel.Budget budget, long seed, Job job) {
         long t0 = System.nanoTime();
         Comparison c = new Comparison();
         Map<String, Map<String, Double>> scores = new LinkedHashMap<>();
@@ -471,7 +473,7 @@ public class GuideMeasureService {
 
     // ------------------------------------------------------------------ the report (part 5)
 
-    public GuideReport report(GuideService.View g, BuildRepository.Build base, RealCaseModel.Budget budget, String budgetName, long seed, Job job) {
+    public GuideReport report(GuideService.View g, BuildData.Build base, RealCaseModel.Budget budget, String budgetName, long seed, Job job) {
         long t0 = System.nanoTime();
         GuideReport out = new GuideReport();
         out.guide = g.name;
@@ -551,7 +553,7 @@ public class GuideMeasureService {
         out.sections.add(s2);
         // 3. items' weak points (the core's path)
         Section s3 = new Section("Pontos fracos de itens");
-        BuildRepository.Build core = new Paths(g, base).core();
+        BuildData.Build core = new Paths(g, base).core();
         List<Model.ItemDef> path = new ArrayList<>();
         core.steps.forEach(st -> {
             Model.ItemDef d = st.itemId == null ? null : planner.referenceData().items.get(st.itemId);
@@ -598,7 +600,7 @@ public class GuideMeasureService {
             s4.sentences.add(fill(tpl.get("constancia_item"), Map.of("fonte_passiva", d.name, "recarga", n0(cd), "com", n0(withAll),
                     "sem", n0(without), "delta", signed(withAll - without))) + src(String.format(Locale.ROOT, "casos reais de %s", String.join(" e ", cb.types))));
         }
-        BuildRepository.RunePage page = core.runePage;
+        BuildData.RunePage page = core.runePage;
         if (page != null) {
             List<String> runes = new ArrayList<>();
             if (page.keystone != null) {
@@ -858,7 +860,7 @@ public class GuideMeasureService {
         if (guideId != null) {
             return guides.get(guideId);
         }
-        BuildRepository.Build b = builds.findBuild(buildId).orElseThrow(() -> new IllegalArgumentException("Build " + buildId + " não existe."));
+        BuildData.Build b = builds.findBuild(buildId).orElseThrow(() -> new IllegalArgumentException("Build " + buildId + " não existe."));
         GuideService.View v = new GuideService.View();
         v.unitCode = b.unitCode;
         v.name = b.name;

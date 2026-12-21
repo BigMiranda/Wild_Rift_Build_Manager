@@ -1,5 +1,7 @@
 package com.ornnplanner.arena.calc;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ornnplanner.arena.Arena;
@@ -42,7 +44,7 @@ public class CalculatorService {
         /** The build that gives the champion, runes, spells, gold and experience. */
         public long buildId;
         /** The same, not saved (the discovery's kits): wins over {@link #buildId}. */
-        public BuildRepository.Build build;
+        public BuildData.Build build;
         /** Only these boots (empty = every boots of tier 2 and 3). */
         public List<Long> boots = new ArrayList<>();
         /** Prune the branches whose start is clearly worse than the weakest start of the champion's saved builds (part 4b). */
@@ -99,7 +101,7 @@ public class CalculatorService {
         public List<String> names = new ArrayList<>();
         public List<StepView> steps = new ArrayList<>();
         /** The page of runes searched for this order (part 4), null when the runes were not searched. */
-        public BuildRepository.RunePage runePage;
+        public BuildData.RunePage runePage;
         public double score;
         public double[] curve;
         /** Alternatives: the whole build against the best order at the last minute ({@link BuildDeltaService}). */
@@ -346,9 +348,9 @@ public class CalculatorService {
     /** The search, on the calling thread (the tests and the job). */
     public Answer compute(Request r, Job j) {
         long t0 = System.nanoTime();
-        BuildRepository.Build base = r.build != null ? r.build
+        BuildData.Build base = r.build != null ? r.build
                 : builds.findBuild(r.buildId).orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Build não existe."));
-        BuildRepository.Build rival = r.opponentBuildId == null ? null : builds.findBuild(r.opponentBuildId).orElse(null);
+        BuildData.Build rival = r.opponentBuildId == null ? null : builds.findBuild(r.opponentBuildId).orElse(null);
         double[] minutes = r.minutes.stream().mapToDouble(Double::doubleValue).toArray();
         Side ours = new Side(base, r.goldPerMin, 0);
         Oracle oracle = rival != null ? new DuelOracle(r, j, ours, new Side(rival, null, 1), rival) : new TargetOracle(r, j, ours);
@@ -419,18 +421,18 @@ public class CalculatorService {
      * purchases in the space; a prefix of one or two steps scoring clearly below the weakest of those starts is cut
      * before any measure is spent on its later items.
      */
-    private BuildSearch.DepthListener startPruner(Oracle oracle, BuildSearch.Space sp, BuildRepository.Build base, double[] minutes, Answer a) {
+    private BuildSearch.DepthListener startPruner(Oracle oracle, BuildSearch.Space sp, BuildData.Build base, double[] minutes, Answer a) {
         double[] bound = {Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY};
-        for (BuildRepository.Build saved : builds.findBuildSummaries()) {
+        for (BuildData.Build saved : builds.findBuildSummaries()) {
             if (base.unitCode == null || !base.unitCode.equals(saved.unitCode) || oracle.stopped()) {
                 continue;
             }
-            BuildRepository.Build full = builds.findBuild(saved.id).orElse(null);
+            BuildData.Build full = builds.findBuild(saved.id).orElse(null);
             if (full == null) {
                 continue;
             }
             List<Long> prefix = new ArrayList<>();
-            for (BuildRepository.Step st : full.steps) {
+            for (BuildData.Step st : full.steps) {
                 if (st.itemId == null || st.moment() || st.sell() || !sp.kinds.containsKey(st.itemId) || prefix.contains(st.itemId)) {
                     continue;
                 }
@@ -462,7 +464,7 @@ public class CalculatorService {
         com.ornnplanner.arena.discovery.RuneSearch.Outcome o = com.ornnplanner.arena.discovery.RuneSearch.search(side.base.runePage, shape, page -> {
             List<Double> points = new ArrayList<>();
             for (double m : at) {
-                BuildRepository.Build b = side.order(order);
+                BuildData.Build b = side.order(order);
                 b.runePage = page;
                 scorer.score(b, m).readings.forEach(x -> points.add(x.points));
             }
@@ -490,7 +492,7 @@ public class CalculatorService {
         }
     }
 
-    private void tree(Request r, Job j, Side ours, Side theirs, BuildRepository.Build base, BuildRepository.Build rival, Answer a) {
+    private void tree(Request r, Job j, Side ours, Side theirs, BuildData.Build base, BuildData.Build rival, Answer a) {
         double[] minutes = Arrays.copyOf(r.minutes.stream().mapToDouble(Double::doubleValue).toArray(), Math.min(3, r.minutes.size()));
         DuelOracle mine = new DuelOracle(r, j, ours, theirs, rival);
         DuelOracle other = new DuelOracle(r, j, theirs, ours, base);
@@ -569,7 +571,7 @@ public class CalculatorService {
 
     /** A side: its build, and what its timelines say. */
     private final class Side {
-        final BuildRepository.Build base;
+        final BuildData.Build base;
         final Double gold;
         final int team;
         final Map<String, Model.TimelineResult> timelines = new java.util.concurrent.ConcurrentHashMap<>();
@@ -577,20 +579,20 @@ public class CalculatorService {
         final Set<Long> stacking;
         final Set<Long> support = planner.supportItems();
 
-        Side(BuildRepository.Build base, Double gold, int team) {
+        Side(BuildData.Build base, Double gold, int team) {
             this.stacking = planner.timedItems(base);
             this.base = base;
             this.gold = gold;
             this.team = team;
         }
 
-        BuildRepository.Build order(List<Long> order) {
-            BuildRepository.Build b = JSON.convertValue(base, BuildRepository.Build.class);
+        BuildData.Build order(List<Long> order) {
+            BuildData.Build b = JSON.convertValue(base, BuildData.Build.class);
             b.id = null;
             b.name = base.name;
             b.steps = new ArrayList<>();
             for (long id : order) {
-                b.steps.add(new BuildRepository.Step(id, true));
+                b.steps.add(new BuildData.Step(id, true));
             }
             if (gold != null) {
                 b.goldPerMin = gold;
@@ -848,7 +850,7 @@ public class CalculatorService {
         final Side theirs;
         final List<Long> theirOrder = new ArrayList<>();
 
-        DuelOracle(Request r, Job job, Side ours, Side theirs, BuildRepository.Build rival) {
+        DuelOracle(Request r, Job job, Side ours, Side theirs, BuildData.Build rival) {
             super(r, job, ours);
             this.theirs = theirs;
             rival.steps.forEach(s -> {

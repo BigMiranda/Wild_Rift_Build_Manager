@@ -1,5 +1,7 @@
 package com.ornnplanner.publico;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -139,8 +141,8 @@ public class PublicExporter {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "Nenhuma pasta marcada como pública: marque ao menos uma em Builds (🌐) antes de exportar.");
         }
-        List<BuildRepository.Build> publicBuilds = new ArrayList<>();
-        for (BuildRepository.Build s : builds.findBuildSummaries()) {
+        List<BuildData.Build> publicBuilds = new ArrayList<>();
+        for (BuildData.Build s : builds.findBuildSummaries()) {
             if (folderIds.contains(s.folderId)) {
                 builds.findBuild(s.id).ifPresent(publicBuilds::add);
             }
@@ -220,10 +222,10 @@ public class PublicExporter {
     }
 
     /** [build id, minute, report JSON] of the basic report at each public build's last purchase. */
-    private List<Object[]> basicEffects(List<BuildRepository.Build> list) {
+    private List<Object[]> basicEffects(List<BuildData.Build> list) {
         List<Object[]> out = new ArrayList<>();
         EffectModel.Report report = effect.report("basico");
-        for (BuildRepository.Build b : list) {
+        for (BuildData.Build b : list) {
             if (ReferenceSeeder.RAGDOLL.equals(b.unitCode) || report.tests.isEmpty()) {
                 continue;
             }
@@ -334,12 +336,12 @@ public class PublicExporter {
     }
 
     /** What the private builds are called (Rodada 11.b, part 1): every build of the summary, the public ones with items. */
-    private PublicScrubber scrubber(List<BuildRepository.Build> publicBuilds, Set<Long> publicIds) {
-        Map<Long, BuildRepository.Build> full = new LinkedHashMap<>();
+    private PublicScrubber scrubber(List<BuildData.Build> publicBuilds, Set<Long> publicIds) {
+        Map<Long, BuildData.Build> full = new LinkedHashMap<>();
         publicBuilds.forEach(b -> full.put(b.id, b));
         List<PublicScrubber.BuildRef> all = new ArrayList<>();
-        for (BuildRepository.Build s : builds.findBuildSummaries()) {
-            BuildRepository.Build b = full.getOrDefault(s.id, s);
+        for (BuildData.Build s : builds.findBuildSummaries()) {
+            BuildData.Build b = full.getOrDefault(s.id, s);
             List<Long> items = new ArrayList<>();
             if (b.steps != null) {
                 b.steps.stream().filter(x -> x.itemId != null).forEach(x -> items.add(x.itemId));

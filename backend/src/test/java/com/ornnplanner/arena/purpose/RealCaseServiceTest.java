@@ -1,5 +1,7 @@
 package com.ornnplanner.arena.purpose;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.ornnplanner.repo.BuildRepository;
 import com.ornnplanner.service.PlannerService;
 import org.junit.jupiter.api.Test;
@@ -32,8 +34,8 @@ class RealCaseServiceTest {
     @Autowired
     PlannerService planner;
 
-    static BuildRepository.Build ornn(PlannerService planner) {
-        BuildRepository.Build b = new BuildRepository.Build();
+    static BuildData.Build ornn(PlannerService planner) {
+        BuildData.Build b = new BuildData.Build();
         b.name = "Ornn caso real";
         b.unitCode = "ORNN";
         b.goldPerMin = 650;
@@ -41,7 +43,7 @@ class RealCaseServiceTest {
         b.steps = new ArrayList<>();
         for (String n : List.of("Coração de Aço", "Passos de Mercúrio", "Égide de Fogo Solar", "Armadura de Espinhos")) {
             long id = planner.itemViews().stream().filter(i -> n.equals(i.name)).findFirst().orElseThrow().id;
-            b.steps.add(new BuildRepository.Step(id, true));
+            b.steps.add(new BuildData.Step(id, true));
         }
         return b;
     }
@@ -53,7 +55,7 @@ class RealCaseServiceTest {
         b.minutes = List.of(14.0);
         b.types = List.of("rota", "equipe");
         b.paces = List.of("padrao", "atras");
-        BuildRepository.Build build = ornn(planner);
+        BuildData.Build build = ornn(planner);
         RealCaseService.Report one = cases.measure(build, "linha_de_frente_que_inicia", "Barão", b, 5, null, null);
         RealCaseService.Report two = cases.measure(build, "linha_de_frente_que_inicia", "Barão", b, 5, null, null);
         assertEquals(8, one.fights);

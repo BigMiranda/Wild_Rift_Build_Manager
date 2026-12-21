@@ -1,5 +1,7 @@
 package com.ornnplanner.arena;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.ornnplanner.arena.EffectModel.Measures;
 import com.ornnplanner.arena.fight.CombatCatalog;
 import com.ornnplanner.arena.fight.FighterBuilder;
@@ -73,7 +75,7 @@ public class PassiveValueService {
 
     public static class EstimateRequest {
         public Long buildId;
-        public BuildRepository.Build build;
+        public BuildData.Build build;
         public List<Double> minutes = new ArrayList<>();
     }
 
@@ -94,7 +96,7 @@ public class PassiveValueService {
 
     public static class MeasureRequest {
         public Long buildId;
-        public BuildRepository.Build build;
+        public BuildData.Build build;
         public Scenario scenario = new Scenario();
         public List<Job> jobs = new ArrayList<>();
     }
@@ -150,7 +152,7 @@ public class PassiveValueService {
         }
     }
 
-    private BuildRepository.Build buildOf(BuildRepository.Build build, Long id) {
+    private BuildData.Build buildOf(BuildData.Build build, Long id) {
         if (build != null) {
             return build;
         }
@@ -164,7 +166,7 @@ public class PassiveValueService {
 
     /** The passives of the items held at each minute, estimated by the numbers of that moment. */
     public List<Sample> estimate(EstimateRequest req) {
-        BuildRepository.Build b = buildOf(req.build, req.buildId);
+        BuildData.Build b = buildOf(req.build, req.buildId);
         TimelineResult r = planner.calculate(b);
         if (r.series.isEmpty()) {
             return List.of();
@@ -179,7 +181,7 @@ public class PassiveValueService {
         return ArenaService.parallel(runs);
     }
 
-    private Sample sample(BuildRepository.Build b, String key, TimelineResult r, double minute, Map<Long, ItemDef> items,
+    private Sample sample(BuildData.Build b, String key, TimelineResult r, double minute, Map<Long, ItemDef> items,
                           Map<String, Double> prices) {
         Sample s = new Sample();
         s.minute = minute;
@@ -389,7 +391,7 @@ public class PassiveValueService {
 
     /** A batch of passives: each its fights, in parallel, cached by build, minute, scenario and passive. */
     public List<Reading> measure(MeasureRequest req) {
-        BuildRepository.Build b = buildOf(req.build, req.buildId);
+        BuildData.Build b = buildOf(req.build, req.buildId);
         Scenario sc = req.scenario == null ? new Scenario() : req.scenario;
         String key = EffectTestService.hash(EffectTestService.write(b)) + "|" + sc.kind + "|" + sc.key + "|" + sc.id + "|" + sc.readMode;
         if (readings.size() > 20000) {
@@ -410,7 +412,7 @@ public class PassiveValueService {
         return ArenaService.parallel(runs);
     }
 
-    private Reading read(BuildRepository.Build b, Scenario sc, Job j) {
+    private Reading read(BuildData.Build b, Scenario sc, Job j) {
         Map<Long, ItemEdit> none = Map.of();
         ItemEdit offOnly = new ItemEdit();
         offOnly.off.add(j.passive);
@@ -455,7 +457,7 @@ public class PassiveValueService {
      * {durability, damage dealt net of the attackers' healing} of the build in the scenario. The attackers never die, so
      * cutting their healing changes no time to die: it shows as more damage that stays dealt.
      */
-    private double[] score(BuildRepository.Build b, Scenario sc, double minute, Map<Long, ItemEdit> edits) {
+    private double[] score(BuildData.Build b, Scenario sc, double minute, Map<Long, ItemEdit> edits) {
         String kind = sc.kind == null ? "basico" : sc.kind;
         if ("arena".equals(kind)) {
             if (sc.id == null) {
@@ -489,7 +491,7 @@ public class PassiveValueService {
     }
 
     /** All the gold in the damage stat the build leans on. */
-    private Map<String, Double> damageBasket(BuildRepository.Build b, double minute) {
+    private Map<String, Double> damageBasket(BuildData.Build b, double minute) {
         MinutePoint p = point(planner.calculate(b), minute);
         boolean ap = p.total.getOrDefault(Stats.ABILITY_POWER, 0.0) > p.total.getOrDefault(Stats.ATTACK_DAMAGE, 0.0);
         return Map.of(ap ? Stats.ABILITY_POWER : Stats.ATTACK_DAMAGE, 1.0);

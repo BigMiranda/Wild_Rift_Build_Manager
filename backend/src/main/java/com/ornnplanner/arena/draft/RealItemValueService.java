@@ -1,5 +1,7 @@
 package com.ornnplanner.arena.draft;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ornnplanner.arena.league.LeagueService;
@@ -314,7 +316,7 @@ public class RealItemValueService {
                 String.class, matchId, key.substring(0, 1), Integer.parseInt(key.substring(1)));
         Damage damage = damageOf(medidas == null ? Map.of() : JSON.readValue(medidas, new TypeReference<Map<String, Object>>() { }));
 
-        BuildRepository.Build b = JSON.convertValue(league.base(p.champion), BuildRepository.Build.class);
+        BuildData.Build b = JSON.convertValue(league.base(p.champion), BuildData.Build.class);
         b.id = null;
         b.runePage = p.page;
         if (!p.spells.isEmpty()) {

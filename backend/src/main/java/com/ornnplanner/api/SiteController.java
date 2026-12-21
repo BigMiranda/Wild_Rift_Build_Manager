@@ -1,5 +1,7 @@
 package com.ornnplanner.api;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ornnplanner.arena.ArenaService;
@@ -99,7 +101,7 @@ public class SiteController {
                 c.put("champion", r.champion);
             }
         }
-        for (BuildRepository.Build b : builds.findBuildSummaries()) {
+        for (BuildData.Build b : builds.findBuildSummaries()) {
             if (open.contains(b.folderId) && !com.ornnplanner.seed.ReferenceSeeder.RAGDOLL.equals(b.unitCode)) {
                 Map<String, Object> c = by.computeIfAbsent(b.unitCode, u -> entry(u));
                 c.put("publicBuilds", ((Integer) c.get("publicBuilds")) + 1);

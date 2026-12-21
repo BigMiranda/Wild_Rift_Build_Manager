@@ -1,5 +1,7 @@
 package com.ornnplanner.publico;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.MapperFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -73,7 +75,7 @@ public class CommunityService {
         public String anonId;
         /** The box "Compartilhar minhas builds" was on. */
         public boolean consent;
-        public BuildRepository.Build build;
+        public BuildData.Build build;
         /** The public guide the build came from, if any. */
         public Long guideId;
     }
@@ -83,7 +85,7 @@ public class CommunityService {
         public String fingerprint;
         public String unitCode;
         public String patch;
-        public BuildRepository.Build build;
+        public BuildData.Build build;
         public Long guideId;
         public int votes;
         public Double score;
@@ -193,7 +195,7 @@ public class CommunityService {
         if (!within("anon:" + anon, perAnonPerHour) || !within("ip:" + (ip == null ? "?" : ip), perIpPerHour)) {
             throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "Muitos envios nesta hora: tente mais tarde.");
         }
-        BuildRepository.Build b = only(s.build);
+        BuildData.Build b = only(s.build);
         String data = canonical(b);
         if (data.getBytes(StandardCharsets.UTF_8).length > maxBytes) {
             throw new ResponseStatusException(HttpStatus.PAYLOAD_TOO_LARGE, "Build grande demais.");
@@ -254,8 +256,8 @@ public class CommunityService {
     }
 
     /** Only the build: champion, purchases and their order, runes, spells, pace and end of match. No name, note or ids. */
-    static BuildRepository.Build only(BuildRepository.Build in) {
-        BuildRepository.Build b = new BuildRepository.Build();
+    static BuildData.Build only(BuildData.Build in) {
+        BuildData.Build b = new BuildData.Build();
         b.unitCode = in.unitCode;
         b.goldPerMin = in.goldPerMin;
         b.xpPerMin = in.xpPerMin;
@@ -273,7 +275,7 @@ public class CommunityService {
     }
 
     /** The shop's rules on the build: a champion that exists, items that exist, no purchase the game refuses. */
-    private Model.TimelineResult validate(BuildRepository.Build b) {
+    private Model.TimelineResult validate(BuildData.Build b) {
         if (b.unitCode == null || ReferenceSeeder.RAGDOLL.equals(b.unitCode) || reference.findUnit(b.unitCode).isEmpty()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Campeão inválido.");
         }
@@ -296,9 +298,9 @@ public class CommunityService {
     }
 
     /** Builds alike: the same champion with the same items, in any order (pace, runes and order apart). */
-    static String groupKey(BuildRepository.Build b) {
+    static String groupKey(BuildData.Build b) {
         TreeSet<Long> items = new TreeSet<>();
-        for (BuildRepository.Step s : b.steps) {
+        for (BuildData.Step s : b.steps) {
             if (!s.moment() && !s.sell() && s.itemId != null) {
                 items.add(s.itemId);
             }
@@ -306,7 +308,7 @@ public class CommunityService {
         return b.unitCode + ":" + items;
     }
 
-    static String canonical(BuildRepository.Build b) {
+    static String canonical(BuildData.Build b) {
         try {
             return CANON.writeValueAsString(b);
         } catch (JsonProcessingException e) {
@@ -368,7 +370,7 @@ public class CommunityService {
     /** The basic effectiveness of a shared build at its last purchase, written in its row (null = it could not run). */
     private Double measure(String fingerprint, String data, String patch) {
         try {
-            BuildRepository.Build b = CANON.readValue(data, BuildRepository.Build.class);
+            BuildData.Build b = CANON.readValue(data, BuildData.Build.class);
             Model.TimelineResult t = planner.calculate(b);
             double minute = Math.round(t.steps.get(t.steps.size() - 1).minute * 100) / 100.0;
             EffectModel.Report report = effect.report("basico");
@@ -414,7 +416,7 @@ public class CommunityService {
             c.unitCode = rs.getString("unit_code");
             c.patch = rs.getString("patch");
             try {
-                c.build = CANON.readValue(rs.getString("data"), BuildRepository.Build.class);
+                c.build = CANON.readValue(rs.getString("data"), BuildData.Build.class);
             } catch (JsonProcessingException e) {
                 c.build = null;
             }

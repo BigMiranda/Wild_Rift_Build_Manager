@@ -12,6 +12,7 @@ O que sai em <saida> (padrão frontend/public-caixa/):
                                habilidades), o trilho (só contagens), a guia e as saídas (a build, a linha do tempo de
                                compras, os status minuto a minuto e a entrada da Arena aos 15 min, com a IA escolhida)
   dados/sementes.json          o que o núcleo da luta lê uma vez (catálogo de combate, mapa, níveis de jogador)
+  dados/planejador.json        o que o planejador do núcleo lê (sementes, itens, forja, XP, preços, unidades), Rodada 38
   img/                         retratos, ícones de itens, runas e feitiços
 
 Privacidade: das partidas reais só saem contagens (quantas builds, a parte de cada item e a página de runas mais
@@ -303,6 +304,8 @@ def exportar(app, banco, saida, so=None, arena=True):
     sementes = json.loads(app.pedir('GET', '/api/caixa/sementes', bruto=True)) if arena else None
     if sementes:
         out.json('dados/sementes.json', sementes)
+    # Rodada 38: the planner's data, as the server wrote it (never rounded: the browser computes the app's timelines)
+    out.gravar('dados/planejador.json', app.pedir('GET', '/api/caixa/planejador', bruto=True))
 
     # the enemy cards: the most played champion of the class whose trunk passes the lock
     reais = collections.Counter({n: t.get('builds', 0) for n, t in trilhos.items() if t.get('origin') == 'reais'})

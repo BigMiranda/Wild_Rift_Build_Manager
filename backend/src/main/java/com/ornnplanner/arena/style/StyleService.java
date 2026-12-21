@@ -1,5 +1,7 @@
 package com.ornnplanner.arena.style;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ornnplanner.arena.ArenaService;
 import com.ornnplanner.arena.fight.ChampionProfiles;
@@ -318,11 +320,11 @@ public class StyleService {
         if (p != null) {
             unit = p.code;
         }
-        for (BuildRepository.Build s : builds.findBuildSummaries()) {
+        for (BuildData.Build s : builds.findBuildSummaries()) {
             if (unit == null || !unit.equals(s.unitCode)) {
                 continue;
             }
-            BuildRepository.Build b = builds.findBuild(s.id).orElse(null);
+            BuildData.Build b = builds.findBuild(s.id).orElse(null);
             if (b != null && b.runePage != null) {
                 count(keystones, sources, b.runePage.keystone, "builds");
                 count(seconds, null, b.runePage.secondaryRune, null);

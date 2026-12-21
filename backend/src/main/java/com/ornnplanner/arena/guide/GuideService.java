@@ -1,5 +1,7 @@
 package com.ornnplanner.arena.guide;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -65,7 +67,7 @@ public class GuideService implements com.ornnplanner.arena.ArenaService.GuideRea
     /** A match to read a guide against: builds (saved) of the enemies, the lane opponent among them, gold and minute. */
     public static class Match {
         public Long buildId;
-        public BuildRepository.Build build;
+        public BuildData.Build build;
         public List<Long> enemies = new ArrayList<>();
         public Long laneOpponent;
         public double goldDiff;
@@ -82,7 +84,7 @@ public class GuideService implements com.ornnplanner.arena.ArenaService.GuideRea
     public static class Reading {
         public List<Guide.Node> decisions = new ArrayList<>();
         public List<Long> order = new ArrayList<>();
-        public BuildRepository.RunePage runePage;
+        public BuildData.RunePage runePage;
         public Guide.Context context;
         /** Rodada 28, part 6: the pre-match line taken (null = none) and its spells (null = the build's). */
         public Guide.PreMatch preMatch;
@@ -289,7 +291,7 @@ public class GuideService implements com.ornnplanner.arena.ArenaService.GuideRea
     // ------------------------------------------------------------------ reading
 
     /** One enemy from a saved build: champion, class, the build's archetype, its damage and finished items. */
-    public Guide.Enemy enemy(BuildRepository.Build b) {
+    public Guide.Enemy enemy(BuildData.Build b) {
         Guide.Enemy e = new Guide.Enemy();
         e.champion = scorer.championOf(b);
         e.championClass = scorer.classOf(b);
@@ -300,7 +302,7 @@ public class GuideService implements com.ornnplanner.arena.ArenaService.GuideRea
         Map<String, Double> prices = planner.referenceData().statPrices;
         double phys = 0;
         double mag = 0;
-        for (BuildRepository.Step st : b.steps) {
+        for (BuildData.Step st : b.steps) {
             Model.ItemDef d = st.itemId == null ? null : items.get(st.itemId);
             if (d == null) {
                 continue;
@@ -369,7 +371,7 @@ public class GuideService implements com.ornnplanner.arena.ArenaService.GuideRea
     public Guide.Context context(Match m) {
         Guide.Context ctx = new Guide.Context();
         for (long id : m.enemies) {
-            BuildRepository.Build b = find(id);
+            BuildData.Build b = find(id);
             Guide.Enemy e = enemy(b);
             ctx.enemies.add(e);
             if (m.laneOpponent != null && m.laneOpponent == id) {
@@ -424,12 +426,12 @@ public class GuideService implements com.ornnplanner.arena.ArenaService.GuideRea
      * planner's timeline reaches with the ones before (so "a partir dos 10 min" turns when the build gets there).
      */
     public Reading resolve(View g, Match m) {
-        BuildRepository.Build base = m.build != null ? m.build : find(m.buildId);
+        BuildData.Build base = m.build != null ? m.build : find(m.buildId);
         return resolve(g, base, context(m));
     }
 
     /** A guide read in a context already made (the simulated match's, live: Rodada 22). */
-    public Reading resolve(View g, BuildRepository.Build base, Guide.Context ctx) {
+    public Reading resolve(View g, BuildData.Build base, Guide.Context ctx) {
         Reading r = new Reading();
         r.context = ctx;
         if (ctx.profiles == null) {
@@ -454,7 +456,7 @@ public class GuideService implements com.ornnplanner.arena.ArenaService.GuideRea
         }
         double start = ctx.minute;
         for (int guard = 0; guard < 20; guard++) {
-            BuildRepository.Build b = withOrder(base, r.order);
+            BuildData.Build b = withOrder(base, r.order);
             ctx.minute = Math.max(start, lastMinute(b));
             List<Guide.Node> path = Guide.read(g.nodes, ctx);
             List<Long> buys = new ArrayList<>();
@@ -635,11 +637,11 @@ public class GuideService implements com.ornnplanner.arena.ArenaService.GuideRea
      * Rodada 22: the linear builds of a guide, one per path (the "build completa daquele caminho"): the conditions taken,
      * its weight, its order (called builds expanded) and the build itself on the base, to compare or save.
      */
-    public List<Map<String, Object>> linear(View g, BuildRepository.Build base) {
+    public List<Map<String, Object>> linear(View g, BuildData.Build base) {
         List<Map<String, Object>> out = new ArrayList<>();
         for (GuideGraph.Walk w : GuideGraph.walks(g.nodes)) {
             List<Long> order = new ArrayList<>();
-            BuildRepository.RunePage page = null;
+            BuildData.RunePage page = null;
             for (Guide.Node n : w.steps) {
                 if ("runas".equals(n.decision)) {
                     page = n.runePage;
@@ -658,7 +660,7 @@ public class GuideService implements com.ornnplanner.arena.ArenaService.GuideRea
             row.put("peso", w.weight);
             row.put("ordem", order);
             if (base != null) {
-                BuildRepository.Build b = withOrder(base, order);
+                BuildData.Build b = withOrder(base, order);
                 if (page != null) {
                     b.runePage = page;
                 }
@@ -674,7 +676,7 @@ public class GuideService implements com.ornnplanner.arena.ArenaService.GuideRea
         return out;
     }
 
-    public BuildRepository.Build withOrderPublic(BuildRepository.Build base, List<Long> order) {
+    public BuildData.Build withOrderPublic(BuildData.Build base, List<Long> order) {
         return withOrder(base, order);
     }
 
@@ -684,13 +686,13 @@ public class GuideService implements com.ornnplanner.arena.ArenaService.GuideRea
      * page (the champion's likeliest style with that keystone; null in the public version or with no such style).
      */
     @Override
-    public com.ornnplanner.arena.ArenaService.GuideRead read(long guideId, BuildRepository.Build base, String champion,
+    public com.ornnplanner.arena.ArenaService.GuideRead read(long guideId, BuildData.Build base, String champion,
                                                              List<String> enemies, String laneOpponent, List<String> allies) {
         return read(guideId, base, champion, enemies, laneOpponent, allies, Double.NaN, null);
     }
 
     @Override
-    public com.ornnplanner.arena.ArenaService.GuideRead read(long guideId, BuildRepository.Build base, String champion,
+    public com.ornnplanner.arena.ArenaService.GuideRead read(long guideId, BuildData.Build base, String champion,
                                                              List<String> enemies, String laneOpponent, List<String> allies,
                                                              double minute, String exitId) {
         View g = get(guideId);
@@ -702,7 +704,7 @@ public class GuideService implements com.ornnplanner.arena.ArenaService.GuideRea
         Reading r = resolve(g, base, ctx);
         com.ornnplanner.arena.ArenaService.GuideRead out = new com.ornnplanner.arena.ArenaService.GuideRead();
         if (r.order.isEmpty()) {
-            out.build = JSON.convertValue(base, BuildRepository.Build.class);
+            out.build = JSON.convertValue(base, BuildData.Build.class);
             out.build.id = null;
         } else {
             out.build = withOrder(base, r.order);
@@ -769,17 +771,17 @@ public class GuideService implements com.ornnplanner.arena.ArenaService.GuideRea
     }
 
     /** The base build with this order (and nothing else changed). */
-    BuildRepository.Build withOrder(BuildRepository.Build base, List<Long> order) {
-        BuildRepository.Build b = JSON.convertValue(base, BuildRepository.Build.class);
+    BuildData.Build withOrder(BuildData.Build base, List<Long> order) {
+        BuildData.Build b = JSON.convertValue(base, BuildData.Build.class);
         b.id = null;
         b.steps = new ArrayList<>();
         for (long id : order) {
-            b.steps.add(new BuildRepository.Step(id, true));
+            b.steps.add(new BuildData.Step(id, true));
         }
         return b;
     }
 
-    private double lastMinute(BuildRepository.Build b) {
+    private double lastMinute(BuildData.Build b) {
         if (b.steps.isEmpty()) {
             return 0;
         }
@@ -796,7 +798,7 @@ public class GuideService implements com.ornnplanner.arena.ArenaService.GuideRea
      * A guide's worth: each path through its conditions becomes a build (its decisions in order, its page of runes), the
      * robust class score measures it, and the paths weigh by the frequency of their conditions in the scenarios.
      */
-    public Evaluation evaluate(View g, BuildRepository.Build base) {
+    public Evaluation evaluate(View g, BuildData.Build base) {
         Evaluation ev = new Evaluation();
         double sum = 0;
         double w = 0;
@@ -820,7 +822,7 @@ public class GuideService implements com.ornnplanner.arena.ArenaService.GuideRea
             Guide.PreMatch pm = (Guide.PreMatch) line[0];
             double lw = (Double) line[1];
             List<Long> order = new ArrayList<>();
-            BuildRepository.RunePage page = null;
+            BuildData.RunePage page = null;
             for (Guide.Node n : p.decisions) {
                 if ("runas".equals(n.decision)) {
                     page = n.runePage;
@@ -832,7 +834,7 @@ public class GuideService implements com.ornnplanner.arena.ArenaService.GuideRea
                     }
                 }
             }
-            BuildRepository.Build b = withOrder(base, order);
+            BuildData.Build b = withOrder(base, order);
             if (pm != null && pm.runePage != null) {
                 b.runePage = pm.runePage;
             }
@@ -1135,7 +1137,7 @@ public class GuideService implements com.ornnplanner.arena.ArenaService.GuideRea
         return out;
     }
 
-    private BuildRepository.Build find(Long id) {
+    private BuildData.Build find(Long id) {
         if (id == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Escolha uma build.");
         }

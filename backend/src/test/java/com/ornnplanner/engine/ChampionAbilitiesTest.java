@@ -1,5 +1,7 @@
 package com.ornnplanner.engine;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.ornnplanner.arena.ArenaModel;
 import com.ornnplanner.arena.ArenaService;
 import com.ornnplanner.repo.BuildRepository;
@@ -49,15 +51,15 @@ class ChampionAbilitiesTest {
     }
 
     /** Ornn with tank items and no runes (no damage amplifier between the sheet and the hit). */
-    private BuildRepository.Build ornn() {
-        BuildRepository.Build b = new BuildRepository.Build();
+    private BuildData.Build ornn() {
+        BuildData.Build b = new BuildData.Build();
         b.name = "teste";
         b.unitCode = "ORNN";
         b.goldPerMin = 700;
         b.xpPerMin = 700;
         b.steps = new ArrayList<>();
         for (String i : List.of("Coração Congelado", "Presságio de Randuin", "Armadura de Espinhos")) {
-            b.steps.add(new BuildRepository.Step(ids.get(i), true));
+            b.steps.add(new BuildData.Step(ids.get(i), true));
         }
         b.spells = new ArrayList<>();
         return b;
@@ -77,7 +79,7 @@ class ChampionAbilitiesTest {
 
     @Test
     void theReadingIsTheArenasDamageAgainstTheRagdoll() {
-        BuildRepository.Build b = ornn();
+        BuildData.Build b = ornn();
         double minute = 18;
         List<Map<String, Object>> read = arena.abilityValues(b, minute, target());
         Map<String, Object> q = slot(read, "1");

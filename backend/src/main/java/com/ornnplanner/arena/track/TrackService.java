@@ -1,5 +1,7 @@
 package com.ornnplanner.arena.track;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -164,17 +166,17 @@ public class TrackService {
         String unit = league.unitOf(champion);
         String key = unit + "|" + String.join(",", items);
         return archetypeOf.computeIfAbsent(key, k -> {
-            BuildRepository.Build b = new BuildRepository.Build();
+            BuildData.Build b = new BuildData.Build();
             b.name = champion;
             b.unitCode = unit;
             b.goldPerMin = 700;
             b.xpPerMin = 700;
-            b.runePage = new BuildRepository.RunePage();
+            b.runePage = new BuildData.RunePage();
             b.steps = new ArrayList<>();
             for (String it : items) {
                 Model.ItemDef d = byName.get(it);
                 if (d != null) {
-                    b.steps.add(new BuildRepository.Step(d.id, true));
+                    b.steps.add(new BuildData.Step(d.id, true));
                 }
             }
             try {

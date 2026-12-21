@@ -1,5 +1,7 @@
 package com.ornnplanner.arena.fight;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.ornnplanner.engine.Model.ItemContribution;
 import com.ornnplanner.engine.Model.ItemDef;
 import com.ornnplanner.engine.Model.MinutePoint;
@@ -67,7 +69,7 @@ public class BuildArchetypes {
     }
 
     /** The build at a minute (null = its end of match, else its last purchase). */
-    public Archetype of(BuildRepository.Build build, Double minute) {
+    public Archetype of(BuildData.Build build, Double minute) {
         FighterBuilder.Combatant c = new FighterBuilder.Combatant();
         c.build = build;
         c.minute = minute;

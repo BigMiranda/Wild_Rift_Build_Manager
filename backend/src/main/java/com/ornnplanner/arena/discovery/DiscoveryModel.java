@@ -1,5 +1,7 @@
 package com.ornnplanner.arena.discovery;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.ornnplanner.repo.BuildRepository;
 
 import java.util.ArrayList;
@@ -21,7 +23,7 @@ public final class DiscoveryModel {
     /** What a discovery asks: the build that gives champion, runes, spells and gold; the budget; the search's knobs. */
     public static class Request {
         public Long buildId;
-        public BuildRepository.Build build;
+        public BuildData.Build build;
         /** rapido (minutes) | completo (hours, a campaign). */
         public String budget = QUICK;
         /**
@@ -131,7 +133,7 @@ public final class DiscoveryModel {
         /** Distance to the closest known build (part 5): 1 = shares nothing, 0 = the same. */
         public Double novelty;
         public String closestKnown;
-        public BuildRepository.RunePage runePage;
+        public BuildData.RunePage runePage;
         /** Versatility (part 4b): the worst and the low percentile over the scenarios, and the mixed score. */
         public Double worst;
         public Double versatile;

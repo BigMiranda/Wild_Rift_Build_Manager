@@ -1,5 +1,7 @@
 package com.ornnplanner.arena.purpose;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.ornnplanner.arena.BuildDeltaService;
 import com.ornnplanner.arena.fight.BuildArchetypes;
 import com.ornnplanner.arena.fight.ChampionProfiles;
@@ -158,7 +160,7 @@ public class PurposeService {
             return out;
         }
         Map<Long, Model.ItemDef> items = planner.referenceData().items;
-        for (BuildRepository.Build s : builds.findBuildSummaries()) {
+        for (BuildData.Build s : builds.findBuildSummaries()) {
             if (p.code.equalsIgnoreCase(s.unitCode)) {
                 builds.findBuild(s.id).ifPresent(b -> {
                     List<Model.ItemDef> defs = new ArrayList<>();
@@ -268,7 +270,7 @@ public class PurposeService {
      * The coherence of a build with a purpose (null = the champion's purpose it serves best). With {@code synergy}, each
      * item's gold in the other items and runes is measured (one timeline per item, no fight).
      */
-    public PurposeModel.Coherence coherence(BuildRepository.Build b, String purpose, Set<String> context, boolean synergy) {
+    public PurposeModel.Coherence coherence(BuildData.Build b, String purpose, Set<String> context, boolean synergy) {
         String champion = championOf(b.unitCode);
         PurposeModel.Champion c = champion(champion);
         if (c == null) {
@@ -300,7 +302,7 @@ public class PurposeService {
     }
 
     /** What each item adds to the others (gold of the other sources it changes), at the build's last purchase. */
-    Map<Long, Double> synergy(BuildRepository.Build b, List<PurposeModel.Item> order) {
+    Map<Long, Double> synergy(BuildData.Build b, List<PurposeModel.Item> order) {
         Map<Long, Double> out = new LinkedHashMap<>();
         List<Long> all = new ArrayList<>();
         b.steps.forEach(s -> {

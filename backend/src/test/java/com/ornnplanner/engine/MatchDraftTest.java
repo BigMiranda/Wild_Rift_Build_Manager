@@ -1,5 +1,7 @@
 package com.ornnplanner.engine;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.ornnplanner.arena.MatchService;
 import com.ornnplanner.arena.rift.MacroPolicy;
 import com.ornnplanner.arena.rift.MatchModel;
@@ -61,14 +63,14 @@ class MatchDraftTest {
         List<Long> saved = new ArrayList<>();
         long folder = builds.insertFolder("Partida");
         for (String[] t : team) {
-            BuildRepository.Build b = new BuildRepository.Build();
+            BuildData.Build b = new BuildData.Build();
             b.folderId = folder;
             b.name = t[0] + " " + t[1];
             b.unitCode = t[0];
             b.goldPerMin = 700;
             b.xpPerMin = 700;
-            b.steps = new ArrayList<>(List.of(new BuildRepository.Step(ids.get(t[1]), true),
-                    new BuildRepository.Step(ids.get("Coração de Aço"), true)));
+            b.steps = new ArrayList<>(List.of(new BuildData.Step(ids.get(t[1]), true),
+                    new BuildData.Step(ids.get("Coração de Aço"), true)));
             saved.add(builds.insertBuild(b));
         }
         for (int side = 0; side < 2; side++) {

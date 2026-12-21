@@ -1,5 +1,7 @@
 package com.ornnplanner.engine;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.ornnplanner.arena.calc.BuildSearch;
 import com.ornnplanner.arena.discovery.RuneSearch;
 import com.ornnplanner.repo.BuildRepository;
@@ -35,7 +37,7 @@ class RuneSearchTest {
     void theCoordinateSearchFindsASeparableBest() {
         // K2 + tree B (B12, B22) + A23 as the secondary is the best; each part adds on its own
         Map<String, Double> worth = Map.of("K2", 5.0, "B", 3.0, "B12", 2.0, "B22", 2.0, "A23", 1.5, "A12", 0.5);
-        BuildRepository.RunePage start = new BuildRepository.RunePage();
+        BuildData.RunePage start = new BuildData.RunePage();
         start.keystone = "K1";
         start.primary = "A";
         RuneSearch.Outcome o = RuneSearch.search(start, shape(), p -> {

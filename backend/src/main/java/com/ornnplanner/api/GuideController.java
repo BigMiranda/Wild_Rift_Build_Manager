@@ -1,5 +1,7 @@
 package com.ornnplanner.api;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.ornnplanner.arena.guide.GuideService;
 import com.ornnplanner.repo.BuildRepository;
 import org.springframework.http.HttpStatus;
@@ -70,12 +72,12 @@ public class GuideController {
     public static class Evaluate {
         public GuideService.View guide;
         public Long buildId;
-        public BuildRepository.Build build;
+        public BuildData.Build build;
     }
 
     @PostMapping("/evaluate")
     public GuideService.Evaluation evaluate(@RequestBody Evaluate e) {
-        BuildRepository.Build b = e.build != null ? e.build : builds.findBuild(e.buildId == null ? -1 : e.buildId)
+        BuildData.Build b = e.build != null ? e.build : builds.findBuild(e.buildId == null ? -1 : e.buildId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Escolha uma build."));
         return guides.evaluate(e.guide, b);
     }
@@ -121,7 +123,7 @@ public class GuideController {
     /** Rodada 22: one linear build per path of the guide (on the given build, when there is one), to compare or save. */
     @PostMapping("/caminhos")
     public java.util.List<java.util.Map<String, Object>> linear(@RequestBody Evaluate e) {
-        BuildRepository.Build b = e.build != null ? e.build : e.buildId == null ? null : builds.findBuild(e.buildId).orElse(null);
+        BuildData.Build b = e.build != null ? e.build : e.buildId == null ? null : builds.findBuild(e.buildId).orElse(null);
         return guides.linear(e.guide, b);
     }
 }

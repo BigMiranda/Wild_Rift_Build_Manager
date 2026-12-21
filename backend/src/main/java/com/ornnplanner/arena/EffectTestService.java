@@ -1,5 +1,7 @@
 package com.ornnplanner.arena;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -375,7 +377,7 @@ public class EffectTestService {
         return out;
     }
 
-    private BuildRepository.Build buildOf(Request req) {
+    private BuildData.Build buildOf(Request req) {
         if (req.build != null) {
             return req.build;
         }
@@ -386,7 +388,7 @@ public class EffectTestService {
                 "Build " + req.buildId + " não existe."));
     }
 
-    private FighterBuilder.Combatant combatant(Request req, BuildRepository.Build b) {
+    private FighterBuilder.Combatant combatant(Request req, BuildData.Build b) {
         FighterBuilder.Combatant c = new FighterBuilder.Combatant();
         c.build = b != null ? b : buildOf(req);
         c.minute = req.minute;
@@ -397,7 +399,7 @@ public class EffectTestService {
 
     /** Runs a batch: every job's fight and its reference, the ones not cached in parallel. */
     public List<Outcome> evaluate(Request req) {
-        BuildRepository.Build build = buildOf(req);
+        BuildData.Build build = buildOf(req);
         build.objectives = req.objectives;
         String buildKey = hash(write(build)) + "@" + req.minute;
         Reference ref = req.reference == null ? new Reference() : req.reference;
@@ -440,7 +442,7 @@ public class EffectTestService {
                     o.held = holds(candidate(build, v), req.minute, v.candidateId);
                 }
                 List<String> refKeys = new ArrayList<>();
-                for (BuildRepository.Build rb : referenceBuilds(build, ref)) {
+                for (BuildData.Build rb : referenceBuilds(build, ref)) {
                     boolean own = rb == build;
                     for (int k = 0; k < offsets.length; k++) {
                         double[] at0 = offsets[k];
@@ -498,7 +500,7 @@ public class EffectTestService {
     }
 
     /** The decisions of the build as it is in each scenario of a batch (fixed behavior), the ones not recorded yet in parallel. */
-    private Map<String, List<Action>> record(BuildRepository.Build build, Request req, double at, String buildKey, String mode) {
+    private Map<String, List<Action>> record(BuildData.Build build, Request req, double at, String buildKey, String mode) {
         Map<String, List<Action>> mine = new java.util.HashMap<>();
         if (!EffectModel.FIXED.equals(mode)) {
             return mine;
@@ -578,7 +580,7 @@ public class EffectTestService {
 
     /** The arena scenario of one job (to open the fight in the Arena): the build as it is, with frames. */
     public ArenaSetup.Scenario scenario(Request req, Job job) {
-        BuildRepository.Build build = buildOf(req);
+        BuildData.Build build = buildOf(req);
         Test test = scaled(testOf(job), combat.minuteOf(combatant(req, build)));
         ArenaSetup.Scenario sc = new ArenaSetup.Scenario();
         sc.name = "Efetividade: " + build.name + " × " + test.name;
@@ -789,7 +791,7 @@ public class EffectTestService {
         });
     }
 
-    private static ArenaSetup.Slot slot(BuildRepository.Build b, Double minute) {
+    private static ArenaSetup.Slot slot(BuildData.Build b, Double minute) {
         ArenaSetup.Slot s = new ArenaSetup.Slot();
         s.team = 0;
         s.build = b;
@@ -802,14 +804,14 @@ public class EffectTestService {
      * The build's fighter held as the variant says, with a brain (the offensive tests: the build attacks), prepared and
      * cached like the defensive ones.
      */
-    public Arena.Input fighter(BuildRepository.Build build, Double minute, Variant v, String brain) {
+    public Arena.Input fighter(BuildData.Build build, Double minute, Variant v, String brain) {
         ArenaSetup.Slot s = slotFor(build, minute, v == null ? new Variant() : v);
         s.brain = brain;
         return buildInput(s);
     }
 
     /** The reference's fighter: the same champion at the first minute of the level, with no items and the build's runes. */
-    public Arena.Input referenceFighter(BuildRepository.Build build, Double minute, String brain) {
+    public Arena.Input referenceFighter(BuildData.Build build, Double minute, String brain) {
         FighterBuilder.Combatant c = new FighterBuilder.Combatant();
         c.build = build;
         c.minute = minute;
@@ -819,7 +821,7 @@ public class EffectTestService {
     }
 
     /** The minute of the reference (the first of the build's level at the minute). */
-    public double referenceMinute(BuildRepository.Build build, Double minute) {
+    public double referenceMinute(BuildData.Build build, Double minute) {
         FighterBuilder.Combatant c = new FighterBuilder.Combatant();
         c.build = build;
         c.minute = minute;
@@ -827,7 +829,7 @@ public class EffectTestService {
     }
 
     /** The build's slot held as the variant says. */
-    private ArenaSetup.Slot slotFor(BuildRepository.Build build, Double minute, Variant v) {
+    private ArenaSetup.Slot slotFor(BuildData.Build build, Double minute, Variant v) {
         String kind = v.kind == null ? "build" : v.kind;
         switch (kind) {
             case "build":
@@ -857,11 +859,11 @@ public class EffectTestService {
     }
 
     /** The build with the candidate item in the purchase at the slot (the timeline and the shop's rules recomputed). */
-    private BuildRepository.Build candidate(BuildRepository.Build build, Variant v) {
+    private BuildData.Build candidate(BuildData.Build build, Variant v) {
         return planner.withItem(build, v.slot, v.candidateId, v.atMinute);
     }
 
-    private boolean holds(BuildRepository.Build b, Double minute, Long itemId) {
+    private boolean holds(BuildData.Build b, Double minute, Long itemId) {
         FighterBuilder.Combatant c = new FighterBuilder.Combatant();
         c.build = b;
         c.minute = minute;
@@ -869,7 +871,7 @@ public class EffectTestService {
     }
 
     /** The reference's slot: the same champion at the first minute of the level, with no items and the build's runes. */
-    private ArenaSetup.Slot noItems(BuildRepository.Build build, double minute) {
+    private ArenaSetup.Slot noItems(BuildData.Build build, double minute) {
         ArenaSetup.Slot s = slot(build, minute);
         FighterBuilder.Combatant c = new FighterBuilder.Combatant();
         c.build = build;
@@ -885,7 +887,7 @@ public class EffectTestService {
     }
 
     /** The builds the reference runs (the build itself stands for "the same champion without items"). */
-    private List<BuildRepository.Build> referenceBuilds(BuildRepository.Build build, Reference ref) {
+    private List<BuildData.Build> referenceBuilds(BuildData.Build build, Reference ref) {
         String kind = ref.kind == null ? "proprio" : ref.kind;
         if ("build".equals(kind) && ref.build != null) {
             return List.of(ref.build);
@@ -895,8 +897,8 @@ public class EffectTestService {
                     HttpStatus.BAD_REQUEST, "Build " + ref.buildId + " não existe.")));
         }
         if ("pasta".equals(kind) && ref.folderId != null) {
-            List<BuildRepository.Build> out = new ArrayList<>();
-            for (BuildRepository.Build s : builds.findBuildSummaries()) {
+            List<BuildData.Build> out = new ArrayList<>();
+            for (BuildData.Build s : builds.findBuildSummaries()) {
                 if (s.folderId == ref.folderId) {
                     builds.findBuild(s.id).ifPresent(out::add);
                 }
@@ -950,7 +952,7 @@ public class EffectTestService {
     }
 
     /** The build at a minute with items held differently, in a scenario (preset key or "u:<id>"), by a reading mode, cached. */
-    public Measures fightWith(BuildRepository.Build build, double minute, String testKey, Map<Long, com.ornnplanner.engine.Model.ItemEdit> edits,
+    public Measures fightWith(BuildData.Build build, double minute, String testKey, Map<Long, com.ornnplanner.engine.Model.ItemEdit> edits,
                               String readMode) {
         Job job = new Job();
         job.testKey = testKey;
@@ -980,14 +982,14 @@ public class EffectTestService {
         return m;
     }
 
-    private static ArenaSetup.Slot edited(BuildRepository.Build build, double minute, Map<Long, com.ornnplanner.engine.Model.ItemEdit> edits) {
+    private static ArenaSetup.Slot edited(BuildData.Build build, double minute, Map<Long, com.ornnplanner.engine.Model.ItemEdit> edits) {
         ArenaSetup.Slot s = slot(build, minute);
         s.edits = edits.isEmpty() ? null : edits;
         return s;
     }
 
     /** The build at a minute, held as {@code edits} says, in its champion's slot of a saved arena scenario. */
-    public Measures savedScenario(long id, BuildRepository.Build build, double minute, Map<Long, com.ornnplanner.engine.Model.ItemEdit> edits) {
+    public Measures savedScenario(long id, BuildData.Build build, double minute, Map<Long, com.ornnplanner.engine.Model.ItemEdit> edits) {
         ArenaSetup.Scenario sc = arena.find(id);
         int slot = -1;
         for (int k = 0; k < sc.fighters.size() && slot < 0; k++) {

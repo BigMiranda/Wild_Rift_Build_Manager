@@ -280,4 +280,48 @@ public class FightCodecBase {
         }
         return out;
     }
+
+    // ------------------------------------------------------------------ Rodada 38: the planner's maps by number, sets
+
+    /** A map keyed by numbers (item ids, levels) as a tree: the keys written as texts, in the map's order. */
+    public static <K, T> Map<String, Object> keyedMap(Map<K, T> m, Function<T, Object> f) {
+        if (m == null) {
+            return null;
+        }
+        Map<String, Object> out = new LinkedHashMap<>();
+        for (Map.Entry<K, T> e : m.entrySet()) {
+            out.put(String.valueOf(e.getKey()), f.apply(e.getValue()));
+        }
+        return out;
+    }
+
+    /** Back: the keys read as longs or as ints. */
+    public static <K, T> Map<K, T> toKeyedMap(Object v, boolean longKeys, Function<Object, T> f) {
+        return v == null ? null : fill(new LinkedHashMap<>(), v, longKeys, f);
+    }
+
+    /** The same into a sorted map (the XP table). */
+    public static <K, T> java.util.TreeMap<K, T> toKeyedTree(Object v, boolean longKeys, Function<Object, T> f) {
+        return v == null ? null : fill(new java.util.TreeMap<>(), v, longKeys, f);
+    }
+
+    private static <K, T, M extends Map<K, T>> M fill(M out, Object v, boolean longKeys, Function<Object, T> f) {
+        for (Map.Entry<String, Object> e : ((Map<String, Object>) v).entrySet()) {
+            Object key = longKeys ? (Object) Long.valueOf(Long.parseLong(e.getKey())) : (Object) Integer.valueOf(Integer.parseInt(e.getKey()));
+            out.put((K) key, f.apply(e.getValue()));
+        }
+        return out;
+    }
+
+    /** A set is written as a list; read back in the list's order. */
+    public static <T> java.util.Set<T> toSet(Object v, Function<Object, T> f) {
+        if (v == null) {
+            return null;
+        }
+        java.util.Set<T> out = new java.util.LinkedHashSet<>();
+        for (Object x : (List<Object>) v) {
+            out.add(f.apply(x));
+        }
+        return out;
+    }
 }

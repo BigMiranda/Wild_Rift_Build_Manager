@@ -1,5 +1,7 @@
 package com.ornnplanner.arena.draft;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.ornnplanner.repo.BuildRepository;
 import com.ornnplanner.seed.RuneCatalog;
 import org.junit.jupiter.api.Test;
@@ -52,7 +54,7 @@ class RealCalibrationModelTest {
         List<RuneCatalog.Rune> keystones = List.of(rune("Aperto dos Mortos-Vivos", null, 0));
         List<RuneCatalog.Rune> runes = List.of(rune("Demolir", "Determinação", 1), rune("Ventos Revigorantes", "Determinação", 2),
                 rune("Crescimento Excessivo", "Determinação", 3), rune("Brutal", "Precisão", 1));
-        BuildRepository.RunePage p = RealCalibrationModel.runePage(
+        BuildData.RunePage p = RealCalibrationModel.runePage(
                 Arrays.asList("Aperto dos Mortos-Vivos", "Crescimento Excessivo", "Demolir", "Brutal", "Ventos Revigorantes"), keystones, runes);
         assertEquals("Aperto dos Mortos-Vivos", p.keystone);
         assertEquals("Determinação", p.primary);
@@ -60,7 +62,7 @@ class RealCalibrationModelTest {
         assertEquals("Precisão", p.secondary);
         assertEquals("Brutal", p.secondaryRune);
         // an unsure rune (null) and an unknown name are left out
-        BuildRepository.RunePage q = RealCalibrationModel.runePage(Arrays.asList(null, "Demolir", "Xyz", null, "Brutal"), keystones, runes);
+        BuildData.RunePage q = RealCalibrationModel.runePage(Arrays.asList(null, "Demolir", "Xyz", null, "Brutal"), keystones, runes);
         assertNull(q.keystone);
         assertEquals(Arrays.asList("Demolir", null, null), q.primaryRunes);
     }

@@ -1,5 +1,7 @@
 package com.ornnplanner.arena;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.ornnplanner.arena.OffenseModel.Entry;
 import com.ornnplanner.arena.OffenseModel.Job;
 import com.ornnplanner.arena.OffenseModel.Measures;
@@ -362,7 +364,7 @@ public class OffenseTestService {
         return out;
     }
 
-    private BuildRepository.Build buildOf(Request req) {
+    private BuildData.Build buildOf(Request req) {
         if (req.build != null) {
             return req.build;
         }
@@ -375,7 +377,7 @@ public class OffenseTestService {
 
     /** Runs a batch: every job's fights and the reference's, the ones not cached in parallel. */
     public List<Outcome> evaluate(Request req) {
-        BuildRepository.Build build = buildOf(req);
+        BuildData.Build build = buildOf(req);
         String buildKey = EffectTestService.hash(EffectTestService.write(build)) + "@" + req.minute;
         String mode = req.readMode == null || req.readMode.isBlank() ? EffectModel.AS_PLAYED : req.readMode;
         double[][] at = starts(mode, req.starts);
@@ -571,7 +573,7 @@ public class OffenseTestService {
      * The offensive index of a build at a minute over the report's targets, weighted (what the class score of the
      * calculator and the discovery read). Null when nothing ran.
      */
-    public Double reportIndex(BuildRepository.Build build, double minute, List<Entry> targets, String readMode) {
+    public Double reportIndex(BuildData.Build build, double minute, List<Entry> targets, String readMode) {
         Request req = new Request();
         req.build = build;
         req.minute = minute;

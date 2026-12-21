@@ -1,5 +1,7 @@
 package com.ornnplanner.arena.purpose;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.ornnplanner.arena.guide.GuideService;
@@ -51,7 +53,7 @@ class GuideReportTest {
         long id = Long.getLong("guide.build", 56L);
         String budget = System.getProperty("guide.budget", "padrao");
         GuideService.View g = measure.guideOrBuild(null, id);
-        BuildRepository.Build base = builds.findBuild(id).orElseThrow();
+        BuildData.Build base = builds.findBuild(id).orElseThrow();
         GuideMeasureService.GuideReport rep = measure.report(g, base, cases.budget(budget), budget, 1, null);
         StringBuilder sb = new StringBuilder("# Relatório de " + rep.guide + " (" + rep.champion + ")\n");
         sb.append(String.format(java.util.Locale.ROOT, "nota %.1f, P20 %.1f, %d lutas, %.0f s%n", rep.matrix.note, rep.matrix.p20,

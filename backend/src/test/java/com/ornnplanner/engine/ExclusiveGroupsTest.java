@@ -1,5 +1,7 @@
 package com.ornnplanner.engine;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.ornnplanner.arena.atlas.AtlasCatalog;
 import com.ornnplanner.arena.atlas.AtlasModel;
 import com.ornnplanner.arena.fight.CombatCatalog;
@@ -60,15 +62,15 @@ class ExclusiveGroupsTest {
         planner.itemViews().forEach(i -> ids.put(i.name, i.id));
     }
 
-    private BuildRepository.Build build(String... items) {
-        BuildRepository.Build b = new BuildRepository.Build();
+    private BuildData.Build build(String... items) {
+        BuildData.Build b = new BuildData.Build();
         b.name = "dois de Imolar";
         b.unitCode = "ORNN";
         b.goldPerMin = 800;
         b.xpPerMin = 700;
         b.steps = new ArrayList<>();
         for (String i : items) {
-            b.steps.add(new BuildRepository.Step(ids.get(i), true));
+            b.steps.add(new BuildData.Step(ids.get(i), true));
         }
         return b;
     }
@@ -118,10 +120,10 @@ class ExclusiveGroupsTest {
     /** A saved build holding both still opens, whole and unchanged, with the rule's warning on the second. */
     @Test
     void aSavedBuildWithBothOpensWithTheWarning() {
-        BuildRepository.Build b = build(AEGIS, HOLLOW);
+        BuildData.Build b = build(AEGIS, HOLLOW);
         b.folderId = builds.insertFolder("Pasta");
         long id = builds.insertBuild(b);
-        BuildRepository.Build saved = builds.findBuild(id).orElseThrow();
+        BuildData.Build saved = builds.findBuild(id).orElseThrow();
         assertEquals(List.of(ids.get(AEGIS), ids.get(HOLLOW)), saved.steps.stream().map(s -> s.itemId).collect(java.util.stream.Collectors.toList()));
         Model.TimelineResult t = planner.calculate(saved);
         assertTrue(t.ignored.isEmpty());

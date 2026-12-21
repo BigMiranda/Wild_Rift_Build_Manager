@@ -1,5 +1,7 @@
 package com.ornnplanner.arena.style;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ornnplanner.arena.ArenaModel;
@@ -328,9 +330,9 @@ public class ThreatProfileService {
         }
         ArenaSetup.Scenario sc = league.scenario(b, brain);
         ArenaSetup.Slot me = sc.fighters.get(0);
-        BuildRepository.Build build = JSON.convertValue(me.build, BuildRepository.Build.class);
+        BuildData.Build build = JSON.convertValue(me.build, BuildData.Build.class);
         if (build.runePage == null) {
-            build.runePage = new BuildRepository.RunePage();
+            build.runePage = new BuildData.RunePage();
         }
         if (sp.style.keystone != null) {
             build.runePage.keystone = sp.style.keystone;
@@ -411,11 +413,11 @@ public class ThreatProfileService {
      */
     Map<String, Double> scoreBuild(Spec sp) {
         long t0 = System.nanoTime();
-        BuildRepository.Build b = JSON.convertValue(league.base(sp.champion), BuildRepository.Build.class);
+        BuildData.Build b = JSON.convertValue(league.base(sp.champion), BuildData.Build.class);
         b.id = null;
         b.name = sp.champion + " · " + sp.style.name;
         if (b.runePage == null) {
-            b.runePage = new BuildRepository.RunePage();
+            b.runePage = new BuildData.RunePage();
         }
         if (sp.style.keystone != null) {
             b.runePage.keystone = sp.style.keystone;
@@ -428,7 +430,7 @@ public class ThreatProfileService {
                 archetypeOf(sp.style.purpose));
         b.steps = new ArrayList<>();
         for (Long id : items) {
-            BuildRepository.Step st = new BuildRepository.Step();
+            BuildData.Step st = new BuildData.Step();
             st.itemId = id;
             b.steps.add(st);
         }
@@ -963,12 +965,12 @@ public class ThreatProfileService {
         out.probability.put("meta_rotas", laneShare);
         // the saved builds of the champion, read by purpose
         Map<String, Integer> byPurpose = new java.util.TreeMap<>();
-        for (BuildRepository.Build s : builds.findBuildSummaries()) {
+        for (BuildData.Build s : builds.findBuildSummaries()) {
             if (prof.code == null || !prof.code.equals(s.unitCode)) {
                 continue;
             }
             try {
-                BuildRepository.Build b = builds.findBuild(s.id).orElse(null);
+                BuildData.Build b = builds.findBuild(s.id).orElse(null);
                 com.ornnplanner.arena.purpose.PurposeModel.Coherence c = b == null || b.steps.isEmpty() ? null
                         : purposes.coherence(b, null, java.util.Set.of(), false);
                 if (c != null && c.purpose != null) {

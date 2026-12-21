@@ -1,5 +1,7 @@
 package com.ornnplanner.engine;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.ornnplanner.arena.guide.Guide;
 import com.ornnplanner.arena.guide.GuideService;
 import com.ornnplanner.repo.BuildRepository;
@@ -103,19 +105,19 @@ class GuideTest {
     /** "From 10 min" turns when the planner's timeline gets there: the order a guide gives in a match. */
     @Test
     void aGuideBecomesAnOrderInAMatch() {
-        BuildRepository.Build me = new BuildRepository.Build();
+        BuildData.Build me = new BuildData.Build();
         me.name = "eu";
         me.unitCode = "ORNN";
         me.goldPerMin = 700;
         me.xpPerMin = 700;
         me.folderId = builds.findFolders().get(0).id;
-        BuildRepository.Build mage = new BuildRepository.Build();
+        BuildData.Build mage = new BuildData.Build();
         mage.name = "mago";
         mage.unitCode = "ORNN";
         mage.goldPerMin = 700;
         mage.xpPerMin = 700;
         mage.folderId = me.folderId;
-        mage.steps = new ArrayList<>(List.of(new BuildRepository.Step(id("Cajado do Vazio"), true)));
+        mage.steps = new ArrayList<>(List.of(new BuildData.Step(id("Cajado do Vazio"), true)));
         long mageId = builds.insertBuild(mage);
         GuideService.View g = new GuideService.View();
         g.unitCode = "ORNN";

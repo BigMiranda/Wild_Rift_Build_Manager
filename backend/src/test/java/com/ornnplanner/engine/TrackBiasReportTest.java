@@ -1,5 +1,7 @@
 package com.ornnplanner.engine;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ornnplanner.arena.calc.BuildScore;
@@ -96,28 +98,28 @@ class TrackBiasReportTest {
     }
 
     /** The champion's base build: its first saved one (runes, spells, gold), else the campaign's synthetic one. */
-    private BuildRepository.Build base(String unit, String champion) {
-        for (BuildRepository.Build b : builds.findBuildSummaries()) {
+    private BuildData.Build base(String unit, String champion) {
+        for (BuildData.Build b : builds.findBuildSummaries()) {
             if (unit.equals(b.unitCode)) {
-                BuildRepository.Build full = builds.findBuild(b.id).orElseThrow();
-                return JSON.convertValue(full, BuildRepository.Build.class);
+                BuildData.Build full = builds.findBuild(b.id).orElseThrow();
+                return JSON.convertValue(full, BuildData.Build.class);
             }
         }
-        BuildRepository.Build b = new BuildRepository.Build();
+        BuildData.Build b = new BuildData.Build();
         b.name = champion;
         b.unitCode = unit;
         b.goldPerMin = 700;
         b.xpPerMin = 700;
-        b.runePage = new BuildRepository.RunePage();
+        b.runePage = new BuildData.RunePage();
         return b;
     }
 
-    private BuildRepository.Build with(BuildRepository.Build base, List<Long> items) {
-        BuildRepository.Build b = JSON.convertValue(base, BuildRepository.Build.class);
+    private BuildData.Build with(BuildData.Build base, List<Long> items) {
+        BuildData.Build b = JSON.convertValue(base, BuildData.Build.class);
         b.id = null;
         b.steps = new ArrayList<>();
         for (Long id : items) {
-            b.steps.add(new BuildRepository.Step(id, true));
+            b.steps.add(new BuildData.Step(id, true));
         }
         return b;
     }
@@ -125,7 +127,7 @@ class TrackBiasReportTest {
     private final Map<Long, Boolean> defensive = new HashMap<>();
 
     /** An item is defensive when most of its stat gold goes to the defense family (classificacao_*.yml). */
-    private boolean defensive(BuildRepository.Build base, long id) {
+    private boolean defensive(BuildData.Build base, long id) {
         return defensive.computeIfAbsent(id, k -> {
             BuildArchetypes.Archetype a = archetypes.of(with(base, List.of(k)), null);
             return a != null && a.shares.getOrDefault("defesa", 0.0) > 0.5;
@@ -193,7 +195,7 @@ class TrackBiasReportTest {
             if (unit == null || cls == null) {
                 continue;
             }
-            BuildRepository.Build base = base(unit, champion);
+            BuildData.Build base = base(unit, champion);
             Tally[] t = byClass.computeIfAbsent(cls, k -> new Tally[] {new Tally(), new Tally(), new Tally()});
             // the real side: frequencies and archetypes
             Map<Long, Integer> freq = new HashMap<>();
@@ -278,12 +280,12 @@ class TrackBiasReportTest {
             if (done++ >= notes) {
                 break;
             }
-            BuildRepository.Build base = base(c[1], c[0]);
+            BuildData.Build base = base(c[1], c[0]);
             List<Long> commonest = commonest(real.get(c[0]));
             for (Object[] pair : new Object[][] {{"real mais comum", commonest}, {"campanha (" + c[2] + ")", campaignFirst(c[1], campaign)}}) {
                 @SuppressWarnings("unchecked")
                 List<Long> items = (List<Long>) pair[1];
-                BuildRepository.Build b = with(base, items);
+                BuildData.Build b = with(base, items);
                 BuildScore.Score s = score.score(b, 15, BuildScore.Options.quick());
                 StringBuilder parts = new StringBuilder();
                 for (String p : BuildScore.PARTS) {
@@ -353,7 +355,7 @@ class TrackBiasReportTest {
         examples.forEach(this::line);
     }
 
-    private String add(Tally t, BuildRepository.Build base, List<Long> items, boolean rarely, Set<Long> common, Map<Long, Integer> freq) {
+    private String add(Tally t, BuildData.Build base, List<Long> items, boolean rarely, Set<Long> common, Map<Long, Integer> freq) {
         BuildArchetypes.Archetype a = archetypes.of(with(base, items), null);
         String key = a == null ? "?" : a.key;
         t.builds++;
@@ -421,7 +423,7 @@ class TrackBiasReportTest {
     }
 
     /** Today's Discovery, quick budget, from the champion's base: its first place. */
-    private List<Long> discoveryToday(BuildRepository.Build base) {
+    private List<Long> discoveryToday(BuildData.Build base) {
         DiscoveryModel.Request r = new DiscoveryModel.Request();
         r.build = base;
         r.budget = DiscoveryModel.QUICK;

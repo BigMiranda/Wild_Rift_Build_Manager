@@ -1,5 +1,7 @@
 package com.ornnplanner.api;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.ornnplanner.arena.BuildSourceService;
 import com.ornnplanner.publico.PublicMode;
 import com.ornnplanner.repo.BuildRepository;
@@ -35,7 +37,7 @@ public class BuildSourceController {
 
     /** fonte=partida (partida, jogador), descoberta (id: padrao, ranqueada:i, nicho:...) or progressao (id: 0..2). */
     @GetMapping("/build")
-    public BuildRepository.Build build(@RequestParam String campeao, @RequestParam String fonte,
+    public BuildData.Build build(@RequestParam String campeao, @RequestParam String fonte,
                                        @RequestParam(required = false) Long partida,
                                        @RequestParam(required = false) String jogador,
                                        @RequestParam(required = false) String id) {

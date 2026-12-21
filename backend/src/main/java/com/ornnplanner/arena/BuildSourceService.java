@@ -1,5 +1,7 @@
 package com.ornnplanner.arena;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ornnplanner.arena.draft.RealMatchOpenService;
 import com.ornnplanner.arena.league.LeagueService;
@@ -67,27 +69,27 @@ public class BuildSourceService {
 
     /** The build of one option ({@code fonte}: partida with partida + jogador, descoberta or progressao with id). */
     @SuppressWarnings("unchecked")
-    public BuildRepository.Build build(String champion, String source, Long match, String player, String id) {
+    public BuildData.Build build(String champion, String source, Long match, String player, String id) {
         String name = progression.nameOf(champion);
         if ("partida".equals(source)) {
             if (match == null || player == null) {
                 throw new IllegalArgumentException("Informe a partida e o jogador.");
             }
-            return (BuildRepository.Build) realMatches.build(match, player).get("build");
+            return (BuildData.Build) realMatches.build(match, player).get("build");
         }
         if ("descoberta".equals(source)) {
             Map<String, Object> kit = kits(name).get(id);
             if (kit == null) {
                 throw new IllegalArgumentException("Esta build da Descoberta não existe mais: " + id);
             }
-            BuildRepository.Build b = base(name);
+            BuildData.Build b = base(name);
             b.name = name + " · Descoberta · " + kitLabel(id, kit);
             b.note = "Da Descoberta de " + name + " (" + kitLabel(id, kit) + "), não salva.";
             for (Long item : ids(kit.get("order"))) {
-                b.steps.add(new BuildRepository.Step(item, true));
+                b.steps.add(new BuildData.Step(item, true));
             }
             if (kit.get("runePage") instanceof Map) {
-                b.runePage = JSON.convertValue(kit.get("runePage"), BuildRepository.RunePage.class);
+                b.runePage = JSON.convertValue(kit.get("runePage"), BuildData.RunePage.class);
             }
             if (kit.get("goldPerMin") instanceof Number) {
                 b.goldPerMin = Math.round(((Number) kit.get("goldPerMin")).doubleValue());
@@ -103,11 +105,11 @@ public class BuildSourceService {
             if (k < 0 || k >= cs.size()) {
                 throw new IllegalArgumentException("Sem progressão natural " + (k + 1) + " para " + name + ".");
             }
-            BuildRepository.Build b = base(name);
+            BuildData.Build b = base(name);
             b.name = name + " · progressão natural " + (k + 1);
             b.note = "A " + (k + 1) + "ª build mais provável da progressão natural de " + name + " (Rodada 19), não salva.";
             for (ProgressionService.Step s : cs.get(k).steps) {
-                b.steps.add(new BuildRepository.Step(s.itemId, true));
+                b.steps.add(new BuildData.Step(s.itemId, true));
             }
             return b;
         }
@@ -268,8 +270,8 @@ public class BuildSourceService {
     // ------------------------------------------------------------------ helpers
 
     /** The champion's base build, copied: runes, spells, gold and experience, with no purchases. */
-    private BuildRepository.Build base(String champion) {
-        BuildRepository.Build b = JSON.convertValue(league.base(champion), BuildRepository.Build.class);
+    private BuildData.Build base(String champion) {
+        BuildData.Build b = JSON.convertValue(league.base(champion), BuildData.Build.class);
         b.id = null;
         b.steps = new ArrayList<>();
         return b;

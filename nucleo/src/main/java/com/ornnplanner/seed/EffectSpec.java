@@ -296,7 +296,7 @@ public final class EffectSpec {
 
     private static String fmt(double v) {
         return Math.abs(v - Math.rint(v)) < 1e-6 ? String.valueOf((long) Math.rint(v))
-                : String.format(java.util.Locale.ROOT, "%.2f", v).replaceAll("0+$", "").replace('.', ',');
+                : com.ornnplanner.nucleo.Fmt.fixed(2, v).replaceAll("0+$", "").replace('.', ',');
     }
 
     static double num(Object o) {

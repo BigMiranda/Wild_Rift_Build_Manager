@@ -1,5 +1,7 @@
 package com.ornnplanner.arena.draft;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.ornnplanner.repo.BuildRepository;
 import com.ornnplanner.seed.RuneCatalog;
 
@@ -156,8 +158,8 @@ public final class RealCalibrationModel {
      * the other runes is the primary one, each in its row; the rune of another tree is the secondary. Unknown names
      * are left out.
      */
-    public static BuildRepository.RunePage runePage(List<String> names, List<RuneCatalog.Rune> keystones, List<RuneCatalog.Rune> runes) {
-        BuildRepository.RunePage p = new BuildRepository.RunePage();
+    public static BuildData.RunePage runePage(List<String> names, List<RuneCatalog.Rune> keystones, List<RuneCatalog.Rune> runes) {
+        BuildData.RunePage p = new BuildData.RunePage();
         if (names == null || names.isEmpty()) {
             return p;
         }

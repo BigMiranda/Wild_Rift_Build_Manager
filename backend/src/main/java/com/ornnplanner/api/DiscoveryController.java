@@ -1,5 +1,7 @@
 package com.ornnplanner.api;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.ornnplanner.arena.discovery.DiscoveryModel;
 import com.ornnplanner.arena.discovery.DiscoveryService;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -20,7 +22,7 @@ public class DiscoveryController {
         public Long baseBuildId;
         public String name;
         public java.util.List<Long> order = new java.util.ArrayList<>();
-        public com.ornnplanner.repo.BuildRepository.RunePage runePage;
+        public BuildData.RunePage runePage;
     }
 
     private final DiscoveryService discovery;
@@ -32,14 +34,14 @@ public class DiscoveryController {
     }
 
     @PostMapping("/save")
-    public com.ornnplanner.repo.BuildRepository.Build save(@RequestBody Save s) {
-        com.ornnplanner.repo.BuildRepository.Build b = builds.findBuild(s.baseBuildId == null ? -1 : s.baseBuildId)
+    public BuildData.Build save(@RequestBody Save s) {
+        BuildData.Build b = builds.findBuild(s.baseBuildId == null ? -1 : s.baseBuildId)
                 .orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.BAD_REQUEST, "Build não existe."));
         b.id = null;
         b.name = b.name + " · " + (s.name == null || s.name.isBlank() ? "descoberta" : s.name);
         b.steps = new java.util.ArrayList<>();
         for (long id : s.order) {
-            b.steps.add(new com.ornnplanner.repo.BuildRepository.Step(id, true));
+            b.steps.add(new BuildData.Step(id, true));
         }
         if (s.runePage != null) {
             b.runePage = s.runePage;

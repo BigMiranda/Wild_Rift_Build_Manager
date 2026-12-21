@@ -1,5 +1,7 @@
 package com.ornnplanner.api;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.ornnplanner.arena.guide.GuideService;
 import com.ornnplanner.arena.purpose.GuideMeasureService;
 import com.ornnplanner.arena.purpose.RealCaseService;
@@ -49,7 +51,7 @@ public class GuideMeasureController {
         public List<Long> buildIdsAsGuides = new ArrayList<>();
         /** The build that gives the pace, runes and spells (null = the guide's champion's first saved build). */
         public Long baseBuildId;
-        public BuildRepository.Build base;
+        public BuildData.Build base;
         public String orcamento = "rapido";
         public long semente = 1;
     }
@@ -61,13 +63,13 @@ public class GuideMeasureController {
         return measure.guideOrBuild(r.guideId, r.buildIdAsGuide);
     }
 
-    private BuildRepository.Build base(Request r, GuideService.View g) {
+    private BuildData.Build base(Request r, GuideService.View g) {
         if (r.base != null) {
             return r.base;
         }
         Long id = r.baseBuildId != null ? r.baseBuildId : r.buildIdAsGuide;
         if (id == null) {
-            for (BuildRepository.Build s : builds.findBuildSummaries()) {
+            for (BuildData.Build s : builds.findBuildSummaries()) {
                 if (g.unitCode != null && g.unitCode.equals(s.unitCode)) {
                     id = s.id;
                     break;
@@ -83,14 +85,14 @@ public class GuideMeasureController {
     @PostMapping("/relatorio")
     public GuideMeasureService.Job report(@RequestBody Request r) {
         GuideService.View g = guide(r);
-        BuildRepository.Build b = base(r, g);
+        BuildData.Build b = base(r, g);
         return measure.start(j -> measure.report(g, b, cases.budget(r.orcamento), r.orcamento, r.semente, j));
     }
 
     @PostMapping("/nota")
     public GuideMeasureService.Job note(@RequestBody Request r) {
         GuideService.View g = guide(r);
-        BuildRepository.Build b = base(r, g);
+        BuildData.Build b = base(r, g);
         return measure.start(j -> measure.matrix(g, b, null, null, cases.budget(r.orcamento), r.semente, true, j));
     }
 
@@ -98,7 +100,7 @@ public class GuideMeasureController {
     @PostMapping("/saidas/medir")
     public GuideMeasureService.Job measureExits(@RequestBody Request r) {
         GuideService.View g = guide(r);
-        BuildRepository.Build b = base(r, g);
+        BuildData.Build b = base(r, g);
         String asked = r.orcamento == null || "rapido".equals(r.orcamento) ? null : r.orcamento;
         return measure.start(j -> exits.measureGuide(g, b, exits.budget(asked), r.semente, j));
     }
@@ -114,7 +116,7 @@ public class GuideMeasureController {
         if (gs.size() < 2) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Escolha ao menos duas guias.");
         }
-        BuildRepository.Build b = base(r, gs.get(0));
+        BuildData.Build b = base(r, gs.get(0));
         return measure.start(j -> measure.compare(gs, b, cases.budget(r.orcamento), r.semente, j));
     }
 

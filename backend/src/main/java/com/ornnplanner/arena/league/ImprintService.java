@@ -1,5 +1,7 @@
 package com.ornnplanner.arena.league;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.ornnplanner.arena.AutoBrain;
 import com.ornnplanner.arena.impact.PatchSeeds;
 import com.ornnplanner.repo.BuildRepository;
@@ -199,7 +201,7 @@ public class ImprintService {
                     l.items.add(n);
                 }
             });
-            BuildRepository.Build base = league.base(champion);
+            BuildData.Build base = league.base(champion);
             if (base.runePage != null) {
                 add(l.runes, base.runePage.keystone);
                 if (base.runePage.primaryRunes != null) {

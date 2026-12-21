@@ -1,12 +1,14 @@
 package com.ornnplanner.arena.fight;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.ornnplanner.engine.Model.ItemContribution;
 import com.ornnplanner.engine.Model.MinutePoint;
 import com.ornnplanner.engine.Model.PassivePart;
 import com.ornnplanner.engine.Model.TimelineResult;
 import com.ornnplanner.engine.Stats;
 import com.ornnplanner.repo.BuildRepository;
-import com.ornnplanner.repo.BuildRepository.Build;
+import com.ornnplanner.engine.BuildData.Build;
 import com.ornnplanner.seed.ChampionCatalog;
 import com.ornnplanner.service.PlannerService;
 import org.springframework.http.HttpStatus;
@@ -210,7 +212,7 @@ public class FighterBuilder {
                 out.add(triggered(key, name, e.name, "item", on != null ? on : e.defaultOn, id, e.conditionalStatCodes()));
             }
             Boolean purchase = null;
-            for (BuildRepository.Step s : b.steps == null ? List.<BuildRepository.Step>of() : b.steps) {
+            for (BuildData.Step s : b.steps == null ? List.<BuildData.Step>of() : b.steps) {
                 if (!s.moment() && id.equals(s.itemId)) {
                     purchase = s.includeConditional;
                 }
@@ -303,10 +305,10 @@ public class FighterBuilder {
     private Build variant(Build original, List<Triggered> all, Triggered onlyOn, java.util.Set<String> formsOff) {
         Build b = JSON.convertValue(original, Build.class);
         if (b.itemSetup == null) {
-            b.itemSetup = new BuildRepository.ItemSetup();
+            b.itemSetup = new BuildData.ItemSetup();
         }
         if (b.championSetup == null) {
-            b.championSetup = new BuildRepository.ChampionSetup();
+            b.championSetup = new BuildData.ChampionSetup();
         }
         b.itemSetup.conditional = b.itemSetup.conditional == null ? new LinkedHashMap<>() : b.itemSetup.conditional;
         b.itemSetup.options = b.itemSetup.options == null ? new LinkedHashMap<>() : b.itemSetup.options;
@@ -349,7 +351,7 @@ public class FighterBuilder {
                 b.itemSetup.conditional.put(t.key, on);
                 break;
             case "loja":
-                for (BuildRepository.Step s : b.steps == null ? List.<BuildRepository.Step>of() : b.steps) {
+                for (BuildData.Step s : b.steps == null ? List.<BuildData.Step>of() : b.steps) {
                     if (!s.moment() && t.itemId.equals(s.itemId)) {
                         s.includeConditional = on;
                     }
@@ -451,7 +453,7 @@ public class FighterBuilder {
         Build b = JSON.convertValue(original, Build.class);
         java.util.Set<String> names = catalog.activations().keySet();
         if (b.steps != null) {
-            for (BuildRepository.Step s : b.steps) {
+            for (BuildData.Step s : b.steps) {
                 if (!s.moment() && s.itemId != null) {
                     String name = itemName(s.itemId);
                     if (name != null && names.contains(name)) {
@@ -469,7 +471,7 @@ public class FighterBuilder {
             }
         }
         if (b.championSetup == null) {
-            b.championSetup = new BuildRepository.ChampionSetup();
+            b.championSetup = new BuildData.ChampionSetup();
             for (String n : names) {
                 b.championSetup.conditional.put(n, true);
             }
@@ -542,7 +544,7 @@ public class FighterBuilder {
         }
         if (champ != null) {
             f.abilities = AbilityParser.abilities(champ, r.level);
-            com.ornnplanner.repo.BuildRepository.ChampionSetup setup = b.championSetup;
+            BuildData.ChampionSetup setup = b.championSetup;
             f.ranks = ChampionCatalog.ranks(setup == null ? null : setup.skillOrder, setup == null ? null : setup.skillLevels, r.level);
             Map<String, Object> status = (Map<String, Object>) champ.get("status");
             if (status != null) {
@@ -589,7 +591,7 @@ public class FighterBuilder {
             return 0;
         }
         List<double[]> periods = new ArrayList<>();
-        for (BuildRepository.RatePeriod p : b.runePage.rates.get(rune)) {
+        for (BuildData.RatePeriod p : b.runePage.rates.get(rune)) {
             periods.add(new double[] {p.start, p.perMinute});
         }
         return runes.stacksAt(rune, periods, minute);

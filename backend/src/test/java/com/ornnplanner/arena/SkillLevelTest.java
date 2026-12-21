@@ -1,5 +1,7 @@
 package com.ornnplanner.arena;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ornnplanner.repo.BuildRepository;
 import org.junit.jupiter.api.Test;
@@ -58,7 +60,7 @@ class SkillLevelTest {
         return made.computeIfAbsent(unit + items, k -> {
             Map<String, Long> ids = new LinkedHashMap<>();
             planner.itemViews().forEach(i -> ids.put(i.name, i.id));
-            BuildRepository.Build b = new BuildRepository.Build();
+            BuildData.Build b = new BuildData.Build();
             b.folderId = builds.insertFolder("Níveis " + unit);
             b.name = unit + " de teste";
             b.unitCode = unit;
@@ -66,7 +68,7 @@ class SkillLevelTest {
             b.xpPerMin = 550;
             b.steps = new ArrayList<>();
             for (String n : items) {
-                b.steps.add(new BuildRepository.Step(ids.get(n), true));
+                b.steps.add(new BuildData.Step(ids.get(n), true));
             }
             return builds.insertBuild(b);
         });

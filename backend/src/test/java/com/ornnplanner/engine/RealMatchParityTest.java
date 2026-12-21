@@ -1,5 +1,7 @@
 package com.ornnplanner.engine;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.ornnplanner.arena.ArenaModel;
 import com.ornnplanner.arena.fight.FighterBuilder;
 import com.ornnplanner.repo.BuildRepository;
@@ -41,8 +43,8 @@ class RealMatchParityTest {
     @Autowired
     PlannerService planner;
 
-    private static BuildRepository.RatePeriod rate(double perMinute) {
-        BuildRepository.RatePeriod p = new BuildRepository.RatePeriod();
+    private static BuildData.RatePeriod rate(double perMinute) {
+        BuildData.RatePeriod p = new BuildData.RatePeriod();
         p.perMinute = perMinute;
         return p;
     }
@@ -55,13 +57,13 @@ class RealMatchParityTest {
         for (String n : List.of("Armadura de Espinhos", "Égide de Fogo Solar", "Placa Gargolítica", "Mobilização Blindada")) {
             items.add(ids.get(n));
         }
-        BuildRepository.Build b = new BuildRepository.Build();
+        BuildData.Build b = new BuildData.Build();
         b.name = "Ornn 14:20 (print 13)";
         b.unitCode = "ORNN";
         b.goldPerMin = 700;
         b.xpPerMin = 700;
         b.steps = new ArrayList<>();
-        BuildRepository.RunePage page = new BuildRepository.RunePage();
+        BuildData.RunePage page = new BuildData.RunePage();
         page.primary = "Determinação";
         page.secondary = "Dominação";
         page.keystone = "Aperto dos Mortos-Vivos";

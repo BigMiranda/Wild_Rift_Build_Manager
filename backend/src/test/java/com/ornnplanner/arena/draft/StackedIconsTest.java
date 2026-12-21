@@ -1,5 +1,7 @@
 package com.ornnplanner.arena.draft;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.ornnplanner.engine.Model;
 import com.ornnplanner.engine.Stats;
 import com.ornnplanner.repo.BuildRepository;
@@ -84,9 +86,9 @@ class StackedIconsTest {
         s.amount = 900;
         s.effectKey = "Coração de Aço|Consumo Colossal";
         p.stacked.add(s);
-        BuildRepository.Build b = new BuildRepository.Build();
-        b.itemSetup = new BuildRepository.ItemSetup();
-        b.itemSetup.rates.put(s.effectKey, new ArrayList<>(List.of(new BuildRepository.RatePeriod())));
+        BuildData.Build b = new BuildData.Build();
+        b.itemSetup = new BuildData.ItemSetup();
+        b.itemSetup.rates.put(s.effectKey, new ArrayList<>(List.of(new BuildData.RatePeriod())));
         List<Model.ItemDef> end = RealCalibrationService.stackedItems(p, List.of(17L, 3L), 1, b);
         assertEquals(1, end.size());
         assertEquals(900, end.get(0).stats.get(0).value, 1e-9);

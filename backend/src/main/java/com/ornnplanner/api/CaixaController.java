@@ -7,7 +7,9 @@ import com.ornnplanner.arena.Arena;
 import com.ornnplanner.nucleo.FightCodec;
 import com.ornnplanner.nucleo.Json;
 import com.ornnplanner.publico.PublicMode;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Profile;
+import org.springframework.core.io.Resource;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -32,10 +34,48 @@ public class CaixaController {
 
     private final ArenaService arena;
     private final SkillLevels levels;
+    private final com.ornnplanner.service.PlannerService planner;
+    private final com.ornnplanner.repo.ReferenceRepository reference;
+    private final Map<String, org.springframework.core.io.Resource> plannerSeeds = new LinkedHashMap<>();
 
-    public CaixaController(ArenaService arena, SkillLevels levels) {
+    public CaixaController(ArenaService arena, SkillLevels levels, com.ornnplanner.service.PlannerService planner,
+                           com.ornnplanner.repo.ReferenceRepository reference,
+                           @Value("${planner.seed.runes:classpath:seed/runas_7_3h.yml}") Resource runes,
+                           @Value("${planner.seed.spells:classpath:seed/feiticos_7_3h.yml}") Resource spells,
+                           @Value("${planner.seed.prices}") Resource prices,
+                           @Value("${planner.seed.champions:classpath:seed/campeoes_7_3h.yml}") Resource champions,
+                           @Value("${planner.seed.itemEffects:classpath:seed/efeitos_itens_7_3h.yml}") Resource itemEffects,
+                           @Value("${planner.seed.shopRules:classpath:seed/regras_loja.yml}") Resource shopRules,
+                           @Value("${planner.seed.kits:classpath:seed/kits_7_3h.yml}") Resource kits,
+                           @Value("${planner.seed.slows:classpath:seed/lentidao_7_3f.yml}") Resource slows,
+                           @Value("${planner.seed.objectives:classpath:seed/objetivos_7_3d.yml}") Resource objectives) {
         this.arena = arena;
         this.levels = levels;
+        this.planner = planner;
+        this.reference = reference;
+        plannerSeeds.put("runas", runes);
+        plannerSeeds.put("feiticos", spells);
+        plannerSeeds.put("precos", prices);
+        plannerSeeds.put("campeoes", champions);
+        plannerSeeds.put("efeitos_itens", itemEffects);
+        plannerSeeds.put("regras_loja", shopRules);
+        plannerSeeds.put("kits", kits);
+        plannerSeeds.put("lentidao", slows);
+        plannerSeeds.put("objetivos", objectives);
+    }
+
+    /**
+     * Rodada 38: the planner's data for the browser ({@code nucleoPlanejador}): the seeds it reads, the shop's items,
+     * the Living Forge, the XP table, the gold prices and the units, as the app holds them now.
+     */
+    @GetMapping(value = "/planejador", produces = MediaType.APPLICATION_JSON_VALUE)
+    public String plannerTree() {
+        Map<String, Object> seeds = new LinkedHashMap<>();
+        plannerSeeds.forEach((k, r) -> seeds.put(k, com.ornnplanner.seed.SeedYaml.load(r)));
+        seeds.put("retratos", new LinkedHashMap<String, Object>(com.ornnplanner.seed.ChampionCatalog.icons()));
+        Map<String, com.ornnplanner.engine.Model.UnitProfile> units = new LinkedHashMap<>();
+        reference.findUnits().forEach(u -> units.put(u.code, u));
+        return Json.write(com.ornnplanner.nucleo.Planejador.tree(seeds, planner.referenceData(), units), true);
     }
 
     /** {catalogo, mapa} (what nucleoSementes takes) and {niveis}: the players' levels, each as the core reads it. */

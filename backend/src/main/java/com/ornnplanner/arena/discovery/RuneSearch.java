@@ -1,5 +1,7 @@
 package com.ornnplanner.arena.discovery;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.ornnplanner.repo.BuildRepository;
 import com.ornnplanner.seed.RuneCatalog;
 
@@ -57,7 +59,7 @@ public final class RuneSearch {
 
     /** What the search did: the page, its score, and how many pages it measured. */
     public static final class Outcome {
-        public BuildRepository.RunePage page;
+        public BuildData.RunePage page;
         public double score;
         public double start;
         public int measured;
@@ -71,8 +73,8 @@ public final class RuneSearch {
     }
 
     /** A valid page from any page: the primary tree's rows filled, the secondary from another tree. */
-    public static BuildRepository.RunePage complete(BuildRepository.RunePage p0, Shape s) {
-        BuildRepository.RunePage p = copy(p0);
+    public static BuildData.RunePage complete(BuildData.RunePage p0, Shape s) {
+        BuildData.RunePage p = copy(p0);
         if (p.keystone == null && !s.keystones.isEmpty()) {
             p.keystone = s.keystones.get(0);
         }
@@ -97,11 +99,11 @@ public final class RuneSearch {
     }
 
     /** Coordinate by coordinate until no change improves the score (at most {@code maxPasses} passes). */
-    public static Outcome search(BuildRepository.RunePage start, Shape s, ToDoubleFunction<BuildRepository.RunePage> score,
+    public static Outcome search(BuildData.RunePage start, Shape s, ToDoubleFunction<BuildData.RunePage> score,
                                  int maxPasses, java.util.function.BooleanSupplier stopped) {
         Outcome o = new Outcome();
         Map<String, Double> cache = new LinkedHashMap<>();
-        BuildRepository.RunePage best = complete(start, s);
+        BuildData.RunePage best = complete(start, s);
         double bestScore = measure(best, score, cache, o);
         o.start = bestScore;
         boolean improved = true;
@@ -110,15 +112,15 @@ public final class RuneSearch {
             o.passes++;
             // the keystone, then the primary tree (its rows reset to the first of each, the secondary moved if it
             // clashes), each page made from the best so far
-            List<BuildRepository.RunePage> ahead = new ArrayList<>();
+            List<BuildData.RunePage> ahead = new ArrayList<>();
             for (String k : s.keystones) {
-                BuildRepository.RunePage p = copy(best);
+                BuildData.RunePage p = copy(best);
                 p.keystone = k;
                 ahead.add(p);
             }
             for (String t : s.trees.keySet()) {
                 if (!t.equals(best.primary)) {
-                    BuildRepository.RunePage p = copy(best);
+                    BuildData.RunePage p = copy(best);
                     p.primary = t;
                     p.primaryRunes = new ArrayList<>();
                     ahead.add(complete(p, s));
@@ -126,7 +128,7 @@ public final class RuneSearch {
             }
             prefetch(ahead, score, cache, stopped);
             for (String k : s.keystones) {
-                BuildRepository.RunePage p = copy(best);
+                BuildData.RunePage p = copy(best);
                 p.keystone = k;
                 double v = measure(p, score, cache, o);
                 if (v > bestScore + 1e-9) {
@@ -140,7 +142,7 @@ public final class RuneSearch {
                 if (stopped.getAsBoolean() || t.equals(best.primary)) {
                     continue;
                 }
-                BuildRepository.RunePage p = copy(best);
+                BuildData.RunePage p = copy(best);
                 p.primary = t;
                 p.primaryRunes = new ArrayList<>();
                 p = complete(p, s);
@@ -155,15 +157,15 @@ public final class RuneSearch {
             // each row of the primary tree, then the secondary rune, with the tree the coordinate above left
             int rowIndex = 0;
             for (Map.Entry<Integer, List<String>> row : s.trees.get(best.primary).entrySet()) {
-                List<BuildRepository.RunePage> rowPages = new ArrayList<>();
+                List<BuildData.RunePage> rowPages = new ArrayList<>();
                 for (String rune : row.getValue()) {
-                    BuildRepository.RunePage p = copy(best);
+                    BuildData.RunePage p = copy(best);
                     p.primaryRunes.set(rowIndex, rune);
                     rowPages.add(p);
                 }
                 prefetch(rowPages, score, cache, stopped);
                 for (String rune : row.getValue()) {
-                    BuildRepository.RunePage p = copy(best);
+                    BuildData.RunePage p = copy(best);
                     p.primaryRunes.set(rowIndex, rune);
                     double v = measure(p, score, cache, o);
                     if (v > bestScore + 1e-9) {
@@ -175,16 +177,16 @@ public final class RuneSearch {
                 }
                 rowIndex++;
             }
-            List<BuildRepository.RunePage> second = new ArrayList<>();
+            List<BuildData.RunePage> second = new ArrayList<>();
             for (String rune : s.others(best.primary)) {
-                BuildRepository.RunePage p = copy(best);
+                BuildData.RunePage p = copy(best);
                 p.secondaryRune = rune;
                 p.secondary = s.treeOf(rune);
                 second.add(p);
             }
             prefetch(second, score, cache, stopped);
             for (String rune : s.others(best.primary)) {
-                BuildRepository.RunePage p = copy(best);
+                BuildData.RunePage p = copy(best);
                 p.secondaryRune = rune;
                 p.secondary = s.treeOf(rune);
                 double v = measure(p, score, cache, o);
@@ -201,11 +203,11 @@ public final class RuneSearch {
         return o;
     }
 
-    private static String key(BuildRepository.RunePage p) {
+    private static String key(BuildData.RunePage p) {
         return p.keystone + "|" + p.primary + "|" + p.primaryRunes + "|" + p.secondaryRune;
     }
 
-    private static double measure(BuildRepository.RunePage p, ToDoubleFunction<BuildRepository.RunePage> score,
+    private static double measure(BuildData.RunePage p, ToDoubleFunction<BuildData.RunePage> score,
                                   Map<String, Double> cache, Outcome o) {
         String key = key(p);
         Double ahead = cache.get(key);
@@ -225,10 +227,10 @@ public final class RuneSearch {
      * then reads them in its own order, so the search takes the same steps as one page at a time; the score must be safe
      * to call from several threads.
      */
-    private static void prefetch(List<BuildRepository.RunePage> pages, ToDoubleFunction<BuildRepository.RunePage> score,
+    private static void prefetch(List<BuildData.RunePage> pages, ToDoubleFunction<BuildData.RunePage> score,
                                  Map<String, Double> cache, java.util.function.BooleanSupplier stopped) {
-        Map<String, BuildRepository.RunePage> todo = new LinkedHashMap<>();
-        for (BuildRepository.RunePage p : pages) {
+        Map<String, BuildData.RunePage> todo = new LinkedHashMap<>();
+        for (BuildData.RunePage p : pages) {
             String key = key(p);
             if (!cache.containsKey(key)) {
                 todo.putIfAbsent(key, p);
@@ -247,7 +249,7 @@ public final class RuneSearch {
         }
     }
 
-    private static String describe(BuildRepository.RunePage a, BuildRepository.RunePage b) {
+    private static String describe(BuildData.RunePage a, BuildData.RunePage b) {
         List<String> d = new ArrayList<>();
         if (!java.util.Objects.equals(a.keystone, b.keystone)) {
             d.add(a.keystone + " → " + b.keystone);
@@ -266,8 +268,8 @@ public final class RuneSearch {
         return String.join(", ", d);
     }
 
-    public static BuildRepository.RunePage copy(BuildRepository.RunePage p) {
-        BuildRepository.RunePage c = new BuildRepository.RunePage();
+    public static BuildData.RunePage copy(BuildData.RunePage p) {
+        BuildData.RunePage c = new BuildData.RunePage();
         if (p == null) {
             return c;
         }

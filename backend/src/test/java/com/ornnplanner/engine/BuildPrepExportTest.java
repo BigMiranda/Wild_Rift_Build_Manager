@@ -1,8 +1,10 @@
 package com.ornnplanner.engine;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.ornnplanner.repo.BuildRepository;
-import com.ornnplanner.repo.BuildRepository.Build;
-import com.ornnplanner.repo.BuildRepository.RunePage;
+import com.ornnplanner.engine.BuildData.Build;
+import com.ornnplanner.engine.BuildData.RunePage;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.core.io.ClassPathResource;
@@ -68,7 +70,7 @@ class BuildPrepExportTest {
         BuildRepository repo = repo(dir);
         long folder = repo.insertFolder("Pasta");
         Build b = build(folder, "alvo", "Aftershock", List.of("Flash"));
-        b.championSetup = new BuildRepository.ChampionSetup();
+        b.championSetup = new BuildData.ChampionSetup();
         b.championSetup.skillLevels = List.of("1", "2", "3", "1", "R", "1", "1", "2", "R", "2", "2", "3", "R", "3", "3");
         b.championSetup.options.put("Efeito", 2);
         long target = repo.insertBuild(b);
@@ -91,20 +93,20 @@ class BuildPrepExportTest {
         BuildRepository repo = repo(dir);
         long folder = repo.insertFolder("Pasta");
         Build b = build(folder, "alvo", "Aftershock", List.of());
-        b.itemSetup = new BuildRepository.ItemSetup();
+        b.itemSetup = new BuildData.ItemSetup();
         b.itemSetup.conditional.put("Égide|Escudo", false);
         b.itemSetup.conditional.put("Outro|Efeito", false);
-        BuildRepository.RatePeriod period = new BuildRepository.RatePeriod();
+        BuildData.RatePeriod period = new BuildData.RatePeriod();
         period.perMinute = 2;
         b.itemSetup.rates.put("Égide|Acúmulos", List.of(period));
         long target = repo.insertBuild(b);
 
-        BuildRepository.ItemSetup patch = new BuildRepository.ItemSetup();
+        BuildData.ItemSetup patch = new BuildData.ItemSetup();
         patch.conditional.put("Égide|Escudo", true);
         patch.options.put("Égide|Escudo", 3);
         patch.rates.put("Égide|Acúmulos", null);
         assertTrue(repo.mergeItemSetup(target, patch));
-        BuildRepository.ItemSetup after = repo.findBuild(target).orElseThrow().itemSetup;
+        BuildData.ItemSetup after = repo.findBuild(target).orElseThrow().itemSetup;
         assertEquals(Boolean.TRUE, after.conditional.get("Égide|Escudo"));
         assertEquals(Integer.valueOf(3), after.options.get("Égide|Escudo"));
         assertEquals(Boolean.FALSE, after.conditional.get("Outro|Efeito"));

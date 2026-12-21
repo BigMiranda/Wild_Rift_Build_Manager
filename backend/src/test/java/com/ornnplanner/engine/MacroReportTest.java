@@ -1,5 +1,7 @@
 package com.ornnplanner.engine;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.ornnplanner.arena.MacroTraining;
 import com.ornnplanner.arena.MatchService;
 import com.ornnplanner.arena.ai.Network;
@@ -50,11 +52,11 @@ class MacroReportTest {
 
     /** Five saved builds by name (the first match of each), the same five on both sides. */
     private MatchService.Draft draft(List<String> names) {
-        List<BuildRepository.Build> all = builds.findBuildSummaries();
+        List<BuildData.Build> all = builds.findBuildSummaries();
         MatchModel.Request req = new MatchModel.Request();
         for (int side = 0; side < 2; side++) {
             for (String n : names) {
-                BuildRepository.Build b = all.stream().filter(x -> n.equals(x.name)).findFirst()
+                BuildData.Build b = all.stream().filter(x -> n.equals(x.name)).findFirst()
                         .orElseThrow(() -> new IllegalStateException("no build " + n));
                 MatchModel.Slot s = new MatchModel.Slot();
                 s.buildId = b.id;

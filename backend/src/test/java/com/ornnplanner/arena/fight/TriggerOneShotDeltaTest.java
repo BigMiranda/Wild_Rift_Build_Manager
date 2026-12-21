@@ -1,5 +1,7 @@
 package com.ornnplanner.arena.fight;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ornnplanner.arena.league.LeagueService;
 import com.ornnplanner.repo.BuildRepository;
@@ -51,7 +53,7 @@ class TriggerOneShotDeltaTest {
     @Test
     void corredeiraGivesItsStatsButNotTheHealsItsAbilityPowerRaises() {
         FighterBuilder.Combatant c = new FighterBuilder.Combatant();
-        c.build = JSON.convertValue(league.base("Yuumi"), BuildRepository.Build.class);
+        c.build = JSON.convertValue(league.base("Yuumi"), BuildData.Build.class);
         c.build.id = null;
         c.minute = 18.0;
         c.holdItems = new ArrayList<>();

@@ -1,5 +1,7 @@
 package com.ornnplanner.engine;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.ornnplanner.arena.MacroTraining;
 import com.ornnplanner.arena.MatchService;
 import com.ornnplanner.arena.ai.Network;
@@ -63,14 +65,14 @@ class MacroTrainingTest {
         long folder = builds.insertFolder("Treino");
         MatchModel.Request req = new MatchModel.Request();
         for (String unit : List.of("RUMBLE", "ORNN", "RENEKTON", "DARIUS", "ORNN")) {
-            BuildRepository.Build b = new BuildRepository.Build();
+            BuildData.Build b = new BuildData.Build();
             b.folderId = folder;
             b.name = unit;
             b.unitCode = unit;
             b.goldPerMin = 700;
             b.xpPerMin = 700;
-            b.steps = new ArrayList<>(List.of(new BuildRepository.Step(ids.get("Cutelo Negro"), true),
-                    new BuildRepository.Step(ids.get("Coração de Aço"), true)));
+            b.steps = new ArrayList<>(List.of(new BuildData.Step(ids.get("Cutelo Negro"), true),
+                    new BuildData.Step(ids.get("Coração de Aço"), true)));
             long id = builds.insertBuild(b);
             this.ids.add(id);
             for (int side = 0; side < 2; side++) {

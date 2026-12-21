@@ -1,5 +1,7 @@
 package com.ornnplanner.arena;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.ornnplanner.repo.BuildRepository;
 
 import java.util.ArrayList;
@@ -163,7 +165,7 @@ public final class EffectModel {
         public String kind = "proprio";
         public Long buildId;
         /** The reference build itself, instead of {@link #buildId} (a build kept in the public version's browser). */
-        public BuildRepository.Build build;
+        public BuildData.Build build;
         public Long folderId;
     }
 
@@ -190,7 +192,7 @@ public final class EffectModel {
     public static class Request {
         public Long buildId;
         /** The planner's draft, instead of {@link #buildId}. */
-        public BuildRepository.Build build;
+        public BuildData.Build build;
         public Double minute;
         public Reference reference;
         public List<Job> jobs = new ArrayList<>();

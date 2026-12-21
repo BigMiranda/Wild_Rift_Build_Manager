@@ -1,5 +1,7 @@
 package com.ornnplanner.arena.draft;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ornnplanner.arena.ArenaModel;
 import com.ornnplanner.arena.league.LeagueService;
@@ -77,7 +79,7 @@ public class RealMatchOpenService {
         if (saved != null && UserPathService.differences((Map<String, Object>) saved.get("caminho"), paths.gearOf(matchId, key)).isEmpty()) {
             path = (Map<String, Object>) saved.get("caminho");
         }
-        BuildRepository.Build b = of(r, p, path);
+        BuildData.Build b = of(r, p, path);
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("build", b);
         out.put("caminho", path != null ? "usuario" : "partida");
@@ -87,9 +89,9 @@ public class RealMatchOpenService {
 
     /** The build of a player: the given path (null = the estimated order, no minutes) over the champion's base. */
     @SuppressWarnings("unchecked")
-    BuildRepository.Build of(RealCalibrationService.Ready r, RealCalibrationService.Player p, Map<String, Object> path) {
-        BuildRepository.Build base = JSON.convertValue(league.base(p.champion), BuildRepository.Build.class);
-        BuildRepository.Build b = new BuildRepository.Build();
+    BuildData.Build of(RealCalibrationService.Ready r, RealCalibrationService.Player p, Map<String, Object> path) {
+        BuildData.Build base = JSON.convertValue(league.base(p.champion), BuildData.Build.class);
+        BuildData.Build b = new BuildData.Build();
         b.id = null;
         b.folderId = folder();
         b.unitCode = base.unitCode;
@@ -113,8 +115,8 @@ public class RealMatchOpenService {
             for (Object o : (List<Object>) path.getOrDefault("itens", List.of())) {
                 Map<String, Object> step = (Map<String, Object>) o;
                 if (step.get("minuto") instanceof Number) {
-                    BuildRepository.Step m = new BuildRepository.Step();
-                    m.kind = BuildRepository.Step.MOMENT;
+                    BuildData.Step m = new BuildData.Step();
+                    m.kind = BuildData.Step.MOMENT;
                     m.atMinute = ((Number) step.get("minuto")).doubleValue();
                     m.includeConditional = true;
                     b.steps.add(m);
@@ -122,17 +124,17 @@ public class RealMatchOpenService {
                 for (Object c : (List<Object>) step.getOrDefault("componentes", List.of())) {
                     Long id = ids.get(String.valueOf(c));
                     if (id != null) {
-                        b.steps.add(new BuildRepository.Step(id, true));
+                        b.steps.add(new BuildData.Step(id, true));
                     }
                 }
                 Long id = ids.get(String.valueOf(step.get("nome")));
                 if (id != null) {
-                    b.steps.add(new BuildRepository.Step(id, true));
+                    b.steps.add(new BuildData.Step(id, true));
                 }
             }
             if (path.get("habilidades") instanceof List && !((List<Object>) path.get("habilidades")).isEmpty()) {
-                BuildRepository.ChampionSetup cs = b.championSetup != null ? JSON.convertValue(b.championSetup, BuildRepository.ChampionSetup.class)
-                        : new BuildRepository.ChampionSetup();
+                BuildData.ChampionSetup cs = b.championSetup != null ? JSON.convertValue(b.championSetup, BuildData.ChampionSetup.class)
+                        : new BuildData.ChampionSetup();
                 List<String> levels = new ArrayList<>();
                 for (Object x : (List<Object>) path.get("habilidades")) {
                     levels.add(String.valueOf(x));
@@ -143,7 +145,7 @@ public class RealMatchOpenService {
         } else {
             // the match's order (its slots), not the progression's: what the player really bought first comes first
             for (Long id : p.path != null ? p.path : calibration.matchOrder(r, p)) {
-                b.steps.add(new BuildRepository.Step(id, true));
+                b.steps.add(new BuildData.Step(id, true));
             }
         }
         stackRates(b, p);
@@ -155,15 +157,15 @@ public class RealMatchOpenService {
      * health gained): the stacks per minute held that reach the read amount at the match's end. The rate is EST: a
      * stack's worth is taken at the health halfway through its growth.
      */
-    void stackRates(BuildRepository.Build b, RealCalibrationService.Player p) {
+    void stackRates(BuildData.Build b, RealCalibrationService.Player p) {
         for (RealCalibrationService.Stacked st : p.stacked) {
             Double rate = stackRate(b, st);
             if (rate == null) {
                 continue;
             }
-            BuildRepository.ItemSetup setup = b.itemSetup == null ? new BuildRepository.ItemSetup()
-                    : JSON.convertValue(b.itemSetup, BuildRepository.ItemSetup.class);
-            BuildRepository.RatePeriod period = new BuildRepository.RatePeriod();
+            BuildData.ItemSetup setup = b.itemSetup == null ? new BuildData.ItemSetup()
+                    : JSON.convertValue(b.itemSetup, BuildData.ItemSetup.class);
+            BuildData.RatePeriod period = new BuildData.RatePeriod();
             period.perMinute = Math.round(rate * 100) / 100.0;
             setup.rates.put(st.effectKey, new ArrayList<>(List.of(period)));
             b.itemSetup = setup;
@@ -171,7 +173,7 @@ public class RealMatchOpenService {
     }
 
     /** Stacks per minute held that give `st.amount` of its stat by the build's match end; null = not an effect with a rate. */
-    Double stackRate(BuildRepository.Build b, RealCalibrationService.Stacked st) {
+    Double stackRate(BuildData.Build b, RealCalibrationService.Stacked st) {
         if (st.effectKey == null || b.matchEnd == null) {
             return null;
         }
@@ -181,7 +183,7 @@ public class RealMatchOpenService {
         if (f == null) {
             return null;
         }
-        BuildRepository.Build plain = JSON.convertValue(b, BuildRepository.Build.class);
+        BuildData.Build plain = JSON.convertValue(b, BuildData.Build.class);
         if (plain.itemSetup != null && plain.itemSetup.rates != null) {
             plain.itemSetup.rates.remove(st.effectKey);
         }
@@ -231,14 +233,14 @@ public class RealMatchOpenService {
                 if (p.stacked.isEmpty()) {
                     continue;
                 }
-                BuildRepository.Build b;
+                BuildData.Build b;
                 try {
                     b = of(r, p, null);
                 } catch (RuntimeException e) {
                     continue;
                 }
                 for (RealCalibrationService.Stacked st : p.stacked) {
-                    List<BuildRepository.RatePeriod> rate = b.itemSetup == null ? null : b.itemSetup.rates.get(st.effectKey);
+                    List<BuildData.RatePeriod> rate = b.itemSetup == null ? null : b.itemSetup.rates.get(st.effectKey);
                     if (rate != null && !rate.isEmpty()) {
                         by.computeIfAbsent(st.effectKey, k -> new ArrayList<>()).add(rate.get(0).perMinute);
                     }

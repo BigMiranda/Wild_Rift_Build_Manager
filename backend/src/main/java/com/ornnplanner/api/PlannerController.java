@@ -1,12 +1,14 @@
 package com.ornnplanner.api;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.ornnplanner.engine.GoldPricing.PriceTable;
 import com.ornnplanner.engine.Model.TimelineResult;
 import com.ornnplanner.engine.Model.UnitProfile;
 import com.ornnplanner.engine.Stats;
 import com.ornnplanner.engine.TimelineEngine;
 import com.ornnplanner.repo.BuildRepository;
-import com.ornnplanner.repo.BuildRepository.Build;
+import com.ornnplanner.engine.BuildData.Build;
 import com.ornnplanner.repo.BuildRepository.Folder;
 import com.ornnplanner.repo.ReferenceRepository;
 import com.ornnplanner.seed.CatalogImporter;
@@ -185,7 +187,7 @@ public class PlannerController {
     public static class PrepExport {
         public List<Long> buildIds;
         /** Null = the targets keep theirs. */
-        public BuildRepository.RunePage runePage;
+        public BuildData.RunePage runePage;
         public List<String> spells;
     }
 
@@ -252,7 +254,7 @@ public class PlannerController {
     /** Item effect choices copied to other builds (the open one's item effects): merged by "item|effect" key. */
     public static class ItemSetupExport {
         public List<Long> buildIds;
-        public BuildRepository.ItemSetup itemSetup;
+        public BuildData.ItemSetup itemSetup;
     }
 
     @PutMapping("/builds/item-setup")
@@ -305,7 +307,7 @@ public class PlannerController {
         if (b.goldPerMin <= 0 || b.xpPerMin < 0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Ouro/min deve ser > 0 e XP/min >= 0.");
         }
-        for (com.ornnplanner.repo.BuildRepository.Step s : b.steps) {
+        for (BuildData.Step s : b.steps) {
             if (!s.moment() && s.itemId == null) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Compra sem item.");
             }

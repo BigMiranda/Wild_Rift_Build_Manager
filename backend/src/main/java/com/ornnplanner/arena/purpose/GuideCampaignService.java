@@ -1,5 +1,7 @@
 package com.ornnplanner.arena.purpose;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ornnplanner.arena.guide.ExitQualities;
@@ -221,7 +223,7 @@ public class GuideCampaignService {
         Set<String> seen = new LinkedHashSet<>();
         for (int i = 0; i < ks.size() && i < r.trunks; i++) {
             TrunkService.Trunk k = ks.get(i);
-            BuildRepository.Build b = k.build;
+            BuildData.Build b = k.build;
             List<Long> items = new ArrayList<>();
             b.steps.forEach(st -> {
                 if (st.itemId != null && !items.contains(st.itemId)) {
@@ -302,10 +304,10 @@ public class GuideCampaignService {
     }
 
     /** An exit from a trunk, with a style's page (null = the trunk's own) and a style's purpose and plan. */
-    private Guide.Exit exitOf(TrunkService.Trunk k, BuildRepository.Build b, List<Long> items, StyleService.Style page, StyleService.Style play) {
+    private Guide.Exit exitOf(TrunkService.Trunk k, BuildData.Build b, List<Long> items, StyleService.Style page, StyleService.Style play) {
         Guide.Exit e = new Guide.Exit();
         e.itens = new ArrayList<>(items);
-        e.runePage = b.runePage == null ? new BuildRepository.RunePage() : JSON.convertValue(b.runePage, BuildRepository.RunePage.class);
+        e.runePage = b.runePage == null ? new BuildData.RunePage() : JSON.convertValue(b.runePage, BuildData.RunePage.class);
         if (page != null && page.keystone != null) {
             e.runePage.keystone = page.keystone;
             if (page.secondary != null) {
@@ -470,7 +472,7 @@ public class GuideCampaignService {
         if (ks.isEmpty()) {
             throw new IllegalStateException(champion + " não tem trilho (Rodada 33): sem troncos, sem guia.");
         }
-        BuildRepository.Build base = ks.get(0).build;
+        BuildData.Build base = ks.get(0).build;
         List<Guide.Exit> cand = candidates(champion, ks, r);
         RealCaseModel.Budget budget = cases.budget(r.budget);
         ExitQualities.Rules qr = exits.rules();
@@ -627,8 +629,8 @@ public class GuideCampaignService {
     // ------------------------------------------------------------------ the proof (part 6)
 
     /** The guide's build for a case: the exit its reading gives first. */
-    private BuildRepository.Build exitFor(GuideService.View g, BuildRepository.Build base, RealCaseModel.Case k, String lane,
-                                          Map<String, BuildRepository.Build> cache) {
+    private BuildData.Build exitFor(GuideService.View g, BuildData.Build base, RealCaseModel.Case k, String lane,
+                                          Map<String, BuildData.Build> cache) {
         Guide.Context ctx = measure.context(k, lane);
         List<Map<String, Object>> ex = guides.exitsIn(g, ctx);
         String id = ex.isEmpty() ? g.saidas.get(0).id : String.valueOf(ex.get(0).get("id"));
@@ -645,19 +647,19 @@ public class GuideCampaignService {
         Rules r = rules();
         Map<String, Object> built = build(champion, r.trainSeed, j);
         GuideService.View g = (GuideService.View) built.get("guia");
-        BuildRepository.Build base = (BuildRepository.Build) built.get("base");
+        BuildData.Build base = (BuildData.Build) built.get("base");
         RealCaseModel.Budget budget = cases.budget(r.budget);
         String lane = cases.laneOf(champion);
         if (j != null) {
             j.stage = champion + ": a guia nas partidas da prova";
         }
-        Map<String, BuildRepository.Build> cache = new ConcurrentHashMap<>();
+        Map<String, BuildData.Build> cache = new ConcurrentHashMap<>();
         RealCaseService.Report guideRep = cases.measure(k -> exitFor(g, base, k, lane, cache), base, null, lane, budget, r.testSeed,
                 null, null, (d, t) -> { }, () -> j != null && j.stop);
         if (j != null) {
             j.stage = champion + ": a saída principal sozinha nas mesmas partidas";
         }
-        BuildRepository.Build mainBuild = exits.buildOf(base, g.saidas.get(0));
+        BuildData.Build mainBuild = exits.buildOf(base, g.saidas.get(0));
         RealCaseService.Report mainRep = cases.measure(k -> mainBuild, base, null, lane, budget, r.testSeed, null, null,
                 (d, t) -> { }, () -> j != null && j.stop);
         Map<String, Double> mainScore = new HashMap<>();

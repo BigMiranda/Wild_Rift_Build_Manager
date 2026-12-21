@@ -1,5 +1,7 @@
 package com.ornnplanner.arena;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -95,14 +97,14 @@ public class ArenaService {
     /** Rodada 28, part 6: a guide read for an Arena slot (set by Spring; null in a hand-made service). */
     public interface GuideReader {
         /** The build the guide gives against these enemies (champion names; lane opponent among them) and its plan. */
-        GuideRead read(long guideId, BuildRepository.Build base, String champion, List<String> enemies, String laneOpponent,
+        GuideRead read(long guideId, BuildData.Build base, String champion, List<String> enemies, String laneOpponent,
                        List<String> allies);
 
         /**
          * Rodada 34: the same with the fight's minute (an exit's rules give the plan of the minute) and an exit asked by id
          * (null = the best exit of this match, by its note in context).
          */
-        default GuideRead read(long guideId, BuildRepository.Build base, String champion, List<String> enemies, String laneOpponent,
+        default GuideRead read(long guideId, BuildData.Build base, String champion, List<String> enemies, String laneOpponent,
                                List<String> allies, double minute, String exitId) {
             return read(guideId, base, champion, enemies, laneOpponent, allies);
         }
@@ -110,7 +112,7 @@ public class ArenaService {
 
     /** What a guide gives an Arena slot. */
     public static class GuideRead {
-        public BuildRepository.Build build;
+        public BuildData.Build build;
         public String plan;
         /** The branch read, in words (for the result's notes). */
         public List<String> when = new ArrayList<>();
@@ -308,8 +310,8 @@ public class ArenaService {
      * A build at a moment of a whole match: only its first purchases, all held, at the level the match says. The planner
      * makes the fighter, with gold to spare and the experience of that level at the minute.
      */
-    private BuildRepository.Build matchBuild(BuildRepository.Build b, Slot slot) {
-        BuildRepository.Build copy = JSON.convertValue(b, BuildRepository.Build.class);
+    private BuildData.Build matchBuild(BuildData.Build b, Slot slot) {
+        BuildData.Build copy = JSON.convertValue(b, BuildData.Build.class);
         copy.id = null;
         copy.steps = new ArrayList<>(b.steps.subList(0, Math.min(b.steps.size(), slot.matchSteps)));
         double minute = slot.minute == null ? 10 : Math.max(1, slot.minute);
@@ -324,7 +326,7 @@ public class ArenaService {
      * Rodada 28, part 6: a slot's guide read against the scenario's other side: their champions, the lane opponent the
      * one in the same place on its side (else the first). Ragdolls are not champions and are left out.
      */
-    private GuideRead readGuide(Scenario sc, Slot slot, BuildRepository.Build base) {
+    private GuideRead readGuide(Scenario sc, Slot slot, BuildData.Build base) {
         List<String> enemies = new ArrayList<>();
         List<String> allies = new ArrayList<>();
         int mine = 0;
@@ -425,7 +427,7 @@ public class ArenaService {
      * What each item and rune effect of a build (saved or not) is worth at a minute, by the fight's own formulas: a
      * zero-second fight against the ragdoll ({@link Arena#withEffectValues}).
      */
-    public List<Map<String, Object>> effectValues(BuildRepository.Build build, Double minute) {
+    public List<Map<String, Object>> effectValues(BuildData.Build build, Double minute) {
         Scenario sc = new Scenario();
         Slot me = new Slot();
         me.team = 0;
@@ -450,7 +452,7 @@ public class ArenaService {
      * The champion's passive and abilities of a build at a minute, by the fight's own formulas and against a target
      * (a ragdoll; null = the lab's, 10000 health and 100 / 100): a zero-second fight ({@link Arena#withAbilityValues}).
      */
-    public List<Map<String, Object>> abilityValues(BuildRepository.Build build, Double minute, ArenaModel.Dummy target) {
+    public List<Map<String, Object>> abilityValues(BuildData.Build build, Double minute, ArenaModel.Dummy target) {
         Scenario sc = new Scenario();
         Slot me = new Slot();
         me.team = 0;
@@ -464,7 +466,7 @@ public class ArenaService {
     }
 
     /** The stats a build (saved or not) starts a fight with at a minute: the zero-second run of {@link SeenBy}. */
-    public SeenBy.Base startBase(BuildRepository.Build build, Double minute) {
+    public SeenBy.Base startBase(BuildData.Build build, Double minute) {
         Slot me = new Slot();
         me.team = 0;
         me.build = build;
@@ -644,7 +646,7 @@ public class ArenaService {
             if (slot.buildId == null && slot.build == null) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Escolha uma build para cada campeão.");
             }
-            BuildRepository.Build found = slot.build != null ? slot.build : builds.findBuild(slot.buildId).orElseThrow(
+            BuildData.Build found = slot.build != null ? slot.build : builds.findBuild(slot.buildId).orElseThrow(
                     () -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Build " + slot.buildId + " não existe."));
             String guidePlan = null;
             String guideWhen = null;
@@ -657,7 +659,7 @@ public class ArenaService {
                 }
             }
             boolean guided = found != slot.build && slot.guideId != null;
-            BuildRepository.Build build = slot.matchSteps != null ? matchBuild(found, slot) : found;
+            BuildData.Build build = slot.matchSteps != null ? matchBuild(found, slot) : found;
             FighterBuilder.Combatant c = new FighterBuilder.Combatant();
             c.buildId = slot.matchSteps != null || guided ? null : slot.buildId;
             c.build = slot.matchSteps != null ? build : guided ? found : slot.build;
@@ -827,7 +829,7 @@ public class ArenaService {
     }
 
     /** The same for a build that is not saved here (the public version's builds live in the visitor's browser). */
-    public Arena.Input labInput(BuildRepository.Build build, Double minute, java.util.Set<Long> without) {
+    public Arena.Input labInput(BuildData.Build build, Double minute, java.util.Set<Long> without) {
         Scenario sc = new Scenario();
         Slot me = new Slot();
         me.team = 0;
@@ -867,9 +869,9 @@ public class ArenaService {
         if (d.wearBuildId == null) {
             return itemsDummy(d);
         }
-        BuildRepository.Build worn = builds.findBuild(d.wearBuildId).orElseThrow(() -> new ResponseStatusException(
+        BuildData.Build worn = builds.findBuild(d.wearBuildId).orElseThrow(() -> new ResponseStatusException(
                 HttpStatus.BAD_REQUEST, "Build " + d.wearBuildId + " não existe."));
-        BuildRepository.Build b = JSON.convertValue(worn, BuildRepository.Build.class);
+        BuildData.Build b = JSON.convertValue(worn, BuildData.Build.class);
         b.id = null;
         b.unitCode = com.ornnplanner.seed.ReferenceSeeder.RAGDOLL;
         b.championSetup = null;
@@ -912,7 +914,7 @@ public class ArenaService {
      * champion; then its other stats on top.
      */
     private Arena.Input itemsDummy(ArenaModel.Dummy d) {
-        BuildRepository.Build b = new BuildRepository.Build();
+        BuildData.Build b = new BuildData.Build();
         b.name = d.name == null ? "Boneco de pano" : d.name;
         b.unitCode = com.ornnplanner.seed.ReferenceSeeder.RAGDOLL;
         b.goldPerMin = 1e6;
@@ -921,7 +923,7 @@ public class ArenaService {
         b.steps = new ArrayList<>();
         for (Long id : d.items) {
             if (id != null) {
-                b.steps.add(new BuildRepository.Step(id, true));
+                b.steps.add(new BuildData.Step(id, true));
             }
         }
         b.ragdollStats = new LinkedHashMap<>();
@@ -959,8 +961,8 @@ public class ArenaService {
         return in;
     }
 
-    private static BuildRepository.RagdollStat ragdoll(double base) {
-        BuildRepository.RagdollStat s = new BuildRepository.RagdollStat();
+    private static BuildData.RagdollStat ragdoll(double base) {
+        BuildData.RagdollStat s = new BuildData.RagdollStat();
         s.base = base;
         s.growth = 0.0;
         return s;

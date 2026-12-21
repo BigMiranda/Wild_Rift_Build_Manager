@@ -1,5 +1,7 @@
 package com.ornnplanner.engine;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.ornnplanner.arena.ArenaService;
 import com.ornnplanner.arena.EffectModel;
 import com.ornnplanner.arena.OffenseModel;
@@ -48,20 +50,20 @@ class OffenseTestsTest {
         planner.itemViews().forEach(i -> ids.put(i.name, i.id));
     }
 
-    private BuildRepository.Build build(String unit, String... items) {
-        BuildRepository.Build b = new BuildRepository.Build();
+    private BuildData.Build build(String unit, String... items) {
+        BuildData.Build b = new BuildData.Build();
         b.name = "teste " + unit;
         b.unitCode = unit;
         b.goldPerMin = 800;
         b.xpPerMin = 700;
         b.steps = new ArrayList<>();
         for (String i : items) {
-            b.steps.add(new BuildRepository.Step(ids.get(i), true));
+            b.steps.add(new BuildData.Step(ids.get(i), true));
         }
         return b;
     }
 
-    private OffenseModel.Outcome run(BuildRepository.Build b, String target, EffectModel.Variant v) {
+    private OffenseModel.Outcome run(BuildData.Build b, String target, EffectModel.Variant v) {
         OffenseModel.Request req = new OffenseModel.Request();
         req.build = b;
         req.minute = 20.0;
@@ -84,7 +86,7 @@ class OffenseTestsTest {
     /** Percent armor penetration is worth more against much resistance than against a fragile target (same gold in AD). */
     @Test
     void penetrationMattersMoreAgainstResistance() {
-        BuildRepository.Build b = build("DARIUS", "Serrespada Quimiopunk", "Rancor de Serylda");
+        BuildData.Build b = build("DARIUS", "Serrespada Quimiopunk", "Rancor de Serylda");
         long serylda = ids.get("Rancor de Serylda");
         EffectModel.Variant ad = variant("ouro", serylda);
         ad.mix = offense.mixes().get(0);
@@ -98,7 +100,7 @@ class OffenseTestsTest {
     /** Grievous Wounds raise the index against much healing and not against a fragile target. */
     @Test
     void grievousWoundsMatterAgainstHealing() {
-        BuildRepository.Build b = build("DARIUS", "Serrespada Quimiopunk");
+        BuildData.Build b = build("DARIUS", "Serrespada Quimiopunk");
         long saw = ids.get("Serrespada Quimiopunk");
         double heal = run(b, "cura_alta", null).index / run(b, "cura_alta", variant("so_status", saw)).index;
         double fragile = run(b, "fragil", null).index / run(b, "fragil", variant("so_status", saw)).index;
@@ -111,7 +113,7 @@ class OffenseTestsTest {
     /** Against the dodging targets, aimed abilities miss more than attacks with a target. */
     @Test
     void aimedAbilitiesMissMoreThanTargetedAttacks() {
-        BuildRepository.Build b = build("ORNN", "Égide de Fogo Solar");
+        BuildData.Build b = build("ORNN", "Égide de Fogo Solar");
         OffenseModel.Request req = new OffenseModel.Request();
         req.build = b;
         req.minute = 12.0;
@@ -140,7 +142,7 @@ class OffenseTestsTest {
     @Test
     void itIsDeterministic() {
         OffenseModel.Target t = offense.presets().get("esquiva_avancos");
-        BuildRepository.Build b = build("VAYNE", "Gume do Infinito");
+        BuildData.Build b = build("VAYNE", "Gume do Infinito");
         OffenseModel.Request req = new OffenseModel.Request();
         req.build = b;
         req.minute = 15.0;
@@ -159,11 +161,11 @@ class OffenseTestsTest {
     @Test
     @org.junit.jupiter.api.condition.EnabledIfSystemProperty(named = "offense.report", matches = "true")
     void calibrationReport() {
-        Map<String, BuildRepository.Build> cases = new LinkedHashMap<>();
+        Map<String, BuildData.Build> cases = new LinkedHashMap<>();
         cases.put("Vayne 15:00", build("VAYNE", "Gume do Infinito", "Lembranças do Lorde Dominik"));
         cases.put("Darius 15:00", build("DARIUS", "Serrespada Quimiopunk", "Rancor de Serylda"));
         cases.put("Ornn 15:00", build("ORNN", "Égide de Fogo Solar", "Armadura de Espinhos"));
-        for (Map.Entry<String, BuildRepository.Build> c : cases.entrySet()) {
+        for (Map.Entry<String, BuildData.Build> c : cases.entrySet()) {
             OffenseModel.Request req = new OffenseModel.Request();
             req.build = c.getValue();
             req.minute = 15.0;

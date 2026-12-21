@@ -1,5 +1,7 @@
 package com.ornnplanner.arena.winprob;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import org.junit.jupiter.api.Test;
@@ -53,7 +55,7 @@ class WinProbReportTest {
      * core's next one.
      */
     long guideFor(String champion) {
-        com.ornnplanner.repo.BuildRepository.Build b = service.buildOf(champion);
+        BuildData.Build b = service.buildOf(champion);
         int[] first = forks.firstItem(b);
         java.util.List<Map<String, Object>> cands = forks.firstItemCandidates(champion, 4);
         long alt = -1;

@@ -1,5 +1,7 @@
 package com.ornnplanner.arena.purpose;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.ornnplanner.arena.guide.ExitQualities;
 import com.ornnplanner.arena.guide.Guide;
 import com.ornnplanner.arena.guide.GuideService;
@@ -43,8 +45,8 @@ public class ExitMeasureService {
     }
 
     /** An exit's build: the base with the exit's order, page and spells. */
-    public BuildRepository.Build buildOf(BuildRepository.Build base, Guide.Exit e) {
-        BuildRepository.Build b = e.itens == null || e.itens.isEmpty() ? guides.withOrderPublic(base, orderOf(base))
+    public BuildData.Build buildOf(BuildData.Build base, Guide.Exit e) {
+        BuildData.Build b = e.itens == null || e.itens.isEmpty() ? guides.withOrderPublic(base, orderOf(base))
                 : guides.withOrderPublic(base, e.itens);
         if (e.runePage != null) {
             b.runePage = e.runePage;
@@ -58,7 +60,7 @@ public class ExitMeasureService {
         return cases.withPlan(b, byRule != null ? byRule : e.plano);
     }
 
-    private static List<Long> orderOf(BuildRepository.Build b) {
+    private static List<Long> orderOf(BuildData.Build b) {
         List<Long> out = new ArrayList<>();
         b.steps.forEach(s -> {
             if (s.itemId != null && !s.sell() && !out.contains(s.itemId)) {
@@ -69,7 +71,7 @@ public class ExitMeasureService {
     }
 
     /** One exit's qualities from its fights (no saving). */
-    public Map<String, Object> measure(Guide.Exit e, BuildRepository.Build base, RealCaseModel.Budget budget, long seed,
+    public Map<String, Object> measure(Guide.Exit e, BuildData.Build base, RealCaseModel.Budget budget, long seed,
                                        RealCaseService.Progress progress, java.util.function.BooleanSupplier stop) {
         RealCaseService.Report r = cases.measure(buildOf(base, e), e.proposito, null, budget, seed, progress, stop);
         Map<String, Object> q = ExitQualities.of(fights(r), guides.profileReader(), rules());
@@ -116,7 +118,7 @@ public class ExitMeasureService {
      * Every exit of a guide measured, in order; the guide is saved with them when it has exits of its own. The job
      * shows the exit being measured and the fights done.
      */
-    public Map<String, Object> measureGuide(GuideService.View g, BuildRepository.Build base, RealCaseModel.Budget budget, long seed,
+    public Map<String, Object> measureGuide(GuideService.View g, BuildData.Build base, RealCaseModel.Budget budget, long seed,
                                             GuideMeasureService.Job j) {
         long t0 = System.nanoTime();
         boolean own = g.saidas != null && !g.saidas.isEmpty();

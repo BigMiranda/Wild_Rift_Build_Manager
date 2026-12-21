@@ -1,5 +1,7 @@
 package com.ornnplanner.engine;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.ornnplanner.arena.ArenaModel;
 import com.ornnplanner.arena.ArenaService;
 import com.ornnplanner.arena.ArenaTrainingService;
@@ -86,14 +88,14 @@ class AutoTrainReportTest {
     private long draft(String unit, String... items) {
         Map<String, Long> ids = new LinkedHashMap<>();
         planner.itemViews().forEach(i -> ids.put(i.name, i.id));
-        BuildRepository.Build b = new BuildRepository.Build();
+        BuildData.Build b = new BuildData.Build();
         b.name = "Relatório " + unit;
         b.unitCode = unit;
         b.goldPerMin = 1000;
         b.xpPerMin = 650;
         b.steps = new ArrayList<>();
         for (String i : items) {
-            b.steps.add(new BuildRepository.Step(ids.get(i), true));
+            b.steps.add(new BuildData.Step(ids.get(i), true));
         }
         b.folderId = builds.findBuildSummaries().get(0).folderId;
         return builds.insertBuild(b);

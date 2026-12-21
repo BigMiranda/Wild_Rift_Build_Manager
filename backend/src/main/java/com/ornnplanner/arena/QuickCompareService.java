@@ -1,5 +1,7 @@
 package com.ornnplanner.arena;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -47,7 +49,7 @@ public class QuickCompareService {
     /** A question: a build, the purchase compared (or a new one), the candidates and how to read them. */
     public static class Request {
         public Long buildId;
-        public BuildRepository.Build build;
+        public BuildData.Build build;
         /** Index in the build's steps of the purchase compared; null = a new purchase. */
         public Integer slot;
         /** New purchase: right after this game minute; null = after the last purchase. */
@@ -136,7 +138,7 @@ public class QuickCompareService {
     /** A change asked of {@link BuildDeltaService}: the build (or a saved one), the change and the minute. */
     public static class DeltaRequest {
         public Long buildId;
-        public BuildRepository.Build build;
+        public BuildData.Build build;
         public BuildDeltaService.Change change;
         public Double minute;
     }
@@ -149,7 +151,7 @@ public class QuickCompareService {
         return deltas.delta(buildOf(r), req.change, req.minute);
     }
 
-    private BuildRepository.Build buildOf(Request req) {
+    private BuildData.Build buildOf(Request req) {
         if (req.build != null) {
             return req.build;
         }
@@ -163,7 +165,7 @@ public class QuickCompareService {
     /** The candidates side by side: the one already in the slot first. */
     public Result compare(Request req) {
         long t0 = System.nanoTime();
-        BuildRepository.Build build = buildOf(req);
+        BuildData.Build build = buildOf(req);
         Map<Long, ItemDef> items = planner.referenceData().items;
         Set<Long> ids = new LinkedHashSet<>();
         Long current = currentItem(build, req.slot);
@@ -243,7 +245,7 @@ public class QuickCompareService {
 
     /** Every upgraded item of the shop in the slot, by the shop's rules: one timeline each (the candidates' picker). */
     public Map<Long, Fit> fits(Request req) {
-        BuildRepository.Build build = buildOf(req);
+        BuildData.Build build = buildOf(req);
         Long current = currentItem(build, req.slot);
         TimelineResult before = planner.calculate(build);
         List<ItemDef> list = new ArrayList<>();
@@ -283,7 +285,7 @@ public class QuickCompareService {
      */
     public Result suggest(Request req) {
         long t0 = System.nanoTime();
-        BuildRepository.Build build = buildOf(req);
+        BuildData.Build build = buildOf(req);
         Map<Long, ItemDef> items = planner.referenceData().items;
         Long current = currentItem(build, req.slot);
         ItemDef held = current == null ? null : items.get(current);
@@ -351,7 +353,7 @@ public class QuickCompareService {
         return it.tabs.stream().anyMatch(held.tabs::contains);
     }
 
-    private static Long currentItem(BuildRepository.Build build, Integer slot) {
+    private static Long currentItem(BuildData.Build build, Integer slot) {
         if (slot == null) {
             return null;
         }
@@ -366,7 +368,7 @@ public class QuickCompareService {
     private static final class Swap {
         long itemId;
         int slot;
-        BuildRepository.Build build;
+        BuildData.Build build;
         TimelineResult result;
         TimelineResult before;
         boolean inserted;
@@ -374,7 +376,7 @@ public class QuickCompareService {
         TimelineStep step;
     }
 
-    private Swap swap(BuildRepository.Build build, Integer slot, Double atMinute, long itemId, TimelineResult before) {
+    private Swap swap(BuildData.Build build, Integer slot, Double atMinute, long itemId, TimelineResult before) {
         Swap s = new Swap();
         s.itemId = itemId;
         s.before = before;
@@ -483,7 +485,7 @@ public class QuickCompareService {
         return best;
     }
 
-    private SeenBy.Base base(BuildRepository.Build b, double minute) {
+    private SeenBy.Base base(BuildData.Build b, double minute) {
         String key = write(b) + "@" + minute;
         if (bases.size() > CACHE) {
             bases.clear();
@@ -491,7 +493,7 @@ public class QuickCompareService {
         return bases.computeIfAbsent(key, k -> arena.startBase(b, minute));
     }
 
-    private List<Map<String, Object>> passives(BuildRepository.Build b, double minute, String item) {
+    private List<Map<String, Object>> passives(BuildData.Build b, double minute, String item) {
         String key = write(b) + "@" + minute;
         if (values.size() > CACHE) {
             values.clear();

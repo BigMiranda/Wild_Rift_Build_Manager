@@ -1,5 +1,7 @@
 package com.ornnplanner.arena.guide;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.ornnplanner.repo.BuildRepository;
 
 import java.util.ArrayList;
@@ -33,7 +35,7 @@ public final class Guide {
         public Long itemId;
         /** Rodada 22: the build a "build" decision calls (a saved build: its items not held yet come in from here). */
         public Long buildId;
-        public BuildRepository.RunePage runePage;
+        public BuildData.RunePage runePage;
         /** Rodada 38: the summoner spells a "feiticos" decision picks (left out of the JSON when there are none). */
         @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
         public List<String> spells;
@@ -53,7 +55,7 @@ public final class Guide {
         public String id;
         public String nome;
         public List<Long> itens = new ArrayList<>();
-        public BuildRepository.RunePage runePage;
+        public BuildData.RunePage runePage;
         public List<String> feiticos = new ArrayList<>();
         public String proposito;
         public String plano;
@@ -162,8 +164,8 @@ public final class Guide {
     }
 
     /** Rodada 38: the page of runes a path ends with (its last "runas" decision; null = none: the build's own). */
-    public static BuildRepository.RunePage pageOn(List<Node> path) {
-        BuildRepository.RunePage out = null;
+    public static BuildData.RunePage pageOn(List<Node> path) {
+        BuildData.RunePage out = null;
         for (Node n : path == null ? List.<Node>of() : path) {
             if ("runas".equals(n.decision) && n.runePage != null) {
                 out = n.runePage;
@@ -669,7 +671,7 @@ public final class Guide {
      */
     public static class PreMatch {
         public Condition cond;
-        public BuildRepository.RunePage runePage;
+        public BuildData.RunePage runePage;
         public List<String> spells;
         public String note;
     }

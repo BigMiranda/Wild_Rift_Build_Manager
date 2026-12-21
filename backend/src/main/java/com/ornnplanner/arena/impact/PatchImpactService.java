@@ -1,5 +1,7 @@
 package com.ornnplanner.arena.impact;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -340,15 +342,15 @@ public class PatchImpactService {
         }
         nameOfUnit.putIfAbsent(ReferenceSeeder.ORNN, "Ornn");
         List<ImpactModel.Usage> out = new ArrayList<>();
-        for (BuildRepository.Build s : builds.findBuildSummaries()) {
+        for (BuildData.Build s : builds.findBuildSummaries()) {
             String champ = nameOfUnit.get(s.unitCode);
-            BuildRepository.Build b = champ == null ? null : builds.findBuild(s.id).orElse(null);
+            BuildData.Build b = champ == null ? null : builds.findBuild(s.id).orElse(null);
             if (b == null || b.steps == null || b.steps.isEmpty()) {
                 continue;
             }
             List<Long> ids = new ArrayList<>();
-            for (BuildRepository.Step st : b.steps) {
-                if (st.itemId != null && !BuildRepository.Step.SELL.equals(st.kind)) {
+            for (BuildData.Step st : b.steps) {
+                if (st.itemId != null && !BuildData.Step.SELL.equals(st.kind)) {
                     ids.add(st.itemId);
                 }
             }
@@ -415,7 +417,7 @@ public class PatchImpactService {
             if (!rs.wasNull()) {
                 ids.add(boots);
             }
-            BuildRepository.RunePage page = new BuildRepository.RunePage();
+            BuildData.RunePage page = new BuildData.RunePage();
             page.keystone = rs.getString("keystone");
             out.add(new ImpactModel.Usage(champ, "meta", things(ids, page, null, ref)));
         });
@@ -423,7 +425,7 @@ public class PatchImpactService {
     }
 
     /** The names a build uses: its items and every component under them, its runes and spells. */
-    static Set<String> things(List<Long> items, BuildRepository.RunePage page, List<String> spells, Model.ReferenceData ref) {
+    static Set<String> things(List<Long> items, BuildData.RunePage page, List<String> spells, Model.ReferenceData ref) {
         Set<String> out = new TreeSet<>();
         for (Long id : items) {
             if (id != null) {

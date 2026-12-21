@@ -1,5 +1,7 @@
 package com.ornnplanner.engine;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.ornnplanner.arena.calc.BuildScore;
 import com.ornnplanner.repo.BuildRepository;
 import com.ornnplanner.service.PlannerService;
@@ -42,15 +44,15 @@ class BuildScoreTest {
         planner.itemViews().forEach(i -> ids.put(i.name, i.id));
     }
 
-    private BuildRepository.Build build(String unit, String... items) {
-        BuildRepository.Build b = new BuildRepository.Build();
+    private BuildData.Build build(String unit, String... items) {
+        BuildData.Build b = new BuildData.Build();
         b.name = "teste " + unit;
         b.unitCode = unit;
         b.goldPerMin = 800;
         b.xpPerMin = 700;
         b.steps = new ArrayList<>();
         for (String i : items) {
-            b.steps.add(new BuildRepository.Step(ids.get(i), true));
+            b.steps.add(new BuildData.Step(ids.get(i), true));
         }
         return b;
     }
@@ -103,7 +105,7 @@ class BuildScoreTest {
 
     @Test
     void theRobustScoreBeatsAReferenceSometimes() {
-        BuildRepository.Build a = build("ORNN", "Égide de Fogo Solar", "Armadura de Espinhos");
+        BuildData.Build a = build("ORNN", "Égide de Fogo Solar", "Armadura de Espinhos");
         BuildScore.Robust r = scorer.robust(a, build("ORNN", "Gume do Infinito"));
         assertTrue(r.minutes.size() >= 3);
         assertTrue(r.beatsReference != null && r.beatsReference > 50, "beats " + r.beatsReference);

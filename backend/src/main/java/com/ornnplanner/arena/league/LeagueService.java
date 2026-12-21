@@ -1,5 +1,7 @@
 package com.ornnplanner.arena.league;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ornnplanner.arena.Arena;
@@ -337,26 +339,26 @@ public class LeagueService {
 
     // ------------------------------------------------------------------ episodes
 
-    private final Map<String, BuildRepository.Build> bases = new ConcurrentHashMap<>();
+    private final Map<String, BuildData.Build> bases = new ConcurrentHashMap<>();
 
     /** A champion's base build (runes, spells, gold and experience): its first saved build, else a synthetic one. */
-    public BuildRepository.Build base(String champion) {
+    public BuildData.Build base(String champion) {
         return bases.computeIfAbsent(champion.toLowerCase(), k -> {
             String unit = unitOf(champion);
-            for (BuildRepository.Build b : builds.findBuildSummaries()) {
+            for (BuildData.Build b : builds.findBuildSummaries()) {
                 if (unit.equals(b.unitCode)) {
-                    BuildRepository.Build full = builds.findBuild(b.id).orElse(null);
+                    BuildData.Build full = builds.findBuild(b.id).orElse(null);
                     if (full != null) {
                         return full;
                     }
                 }
             }
-            BuildRepository.Build b = new BuildRepository.Build();
+            BuildData.Build b = new BuildData.Build();
             b.name = champion;
             b.unitCode = unit;
             b.goldPerMin = 700;
             b.xpPerMin = 700;
-            b.runePage = new BuildRepository.RunePage();
+            b.runePage = new BuildData.RunePage();
             return b;
         });
     }
@@ -388,7 +390,7 @@ public class LeagueService {
 
     /** A slot of a champion holding the bout's items, at its minute, with a brain. */
     public ArenaSetup.Slot slot(String champion, int team, Bout b, List<String> enemies, long sample, String brain) {
-        BuildRepository.Build base = JSON.convertValue(base(champion), BuildRepository.Build.class);
+        BuildData.Build base = JSON.convertValue(base(champion), BuildData.Build.class);
         base.id = null;
         ArenaSetup.Slot s = new ArenaSetup.Slot();
         s.team = team;
@@ -403,7 +405,7 @@ public class LeagueService {
     }
 
     /** Training: other summoner spells of the Rift (the second one; the first stays) and another keystone. */
-    private void vary(BuildRepository.Build b, Random rnd) {
+    private void vary(BuildData.Build b, Random rnd) {
         List<String> spells = new ArrayList<>();
         for (com.ornnplanner.seed.RuneCatalog.Spell sp : runes.catalog().spells) {
             if (sp.maps == null || sp.maps.contains("Rift")) {
@@ -425,7 +427,7 @@ public class LeagueService {
         List<com.ornnplanner.seed.RuneCatalog.Rune> keys = runes.catalog().keystones;
         if (!keys.isEmpty()) {
             if (b.runePage == null) {
-                b.runePage = new BuildRepository.RunePage();
+                b.runePage = new BuildData.RunePage();
             }
             b.runePage.keystone = keys.get(rnd.nextInt(keys.size())).name;
         }

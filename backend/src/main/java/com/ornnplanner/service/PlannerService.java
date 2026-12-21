@@ -1,18 +1,18 @@
 package com.ornnplanner.service;
 
+import com.ornnplanner.engine.BuildData;
+
 import com.ornnplanner.engine.GoldPricing;
 import com.ornnplanner.engine.GoldPricing.PriceTable;
 import com.ornnplanner.engine.GoldPricing.StatDef;
 import com.ornnplanner.engine.Model.EngineInput;
 import com.ornnplanner.engine.Model.ItemDef;
 import com.ornnplanner.engine.Model.ReferenceData;
-import com.ornnplanner.engine.Model.StatGrowth;
 import com.ornnplanner.engine.Model.TimelineResult;
 import com.ornnplanner.engine.Model.UnitProfile;
 import com.ornnplanner.engine.Stats;
 import com.ornnplanner.engine.TimelineEngine;
-import com.ornnplanner.repo.BuildRepository.Build;
-import com.ornnplanner.repo.BuildRepository.RagdollStat;
+import com.ornnplanner.engine.BuildData.Build;
 import com.ornnplanner.repo.CatalogRepository;
 import com.ornnplanner.repo.ReferenceRepository;
 import com.ornnplanner.seed.ReferenceSeeder;
@@ -44,6 +44,8 @@ public class PlannerService {
     private final SlowEstimator slows;
     /** Rodada 21: the "objetivos" section of objetivos_<patch>.yml (the drakes, souls, Elder, Hand of Baron). */
     private final Map<String, Object> objectiveRules;
+    /** Rodada 38: the assembly of a build's timeline, in the core (the browser runs the same). */
+    private final com.ornnplanner.engine.BuildTimeline timeline;
 
     public PlannerService(CatalogRepository catalog, ReferenceRepository reference,
                           com.ornnplanner.seed.RuneCatalog runes, com.ornnplanner.seed.ChampionCatalog champions,
@@ -59,6 +61,8 @@ public class PlannerService {
         this.runes = runes;
         this.champions = champions;
         this.itemEffects = itemEffects;
+        this.timeline = new com.ornnplanner.engine.BuildTimeline(runes, champions, itemEffects, shopRules, slows,
+                objectiveRules);
     }
 
     /** The shop's rules on when items can be bought (one check for every build assembly). */
@@ -148,7 +152,7 @@ public class PlannerService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Escolha um item.");
         }
         if (slot == null) {
-            b.steps.add(insertPosition(build, atMinute), new com.ornnplanner.repo.BuildRepository.Step(itemId, true));
+            b.steps.add(insertPosition(build, atMinute), new BuildData.Step(itemId, true));
             return b;
         }
         if (slot < 0 || slot >= b.steps.size() || b.steps.get(slot).moment() || b.steps.get(slot).sell()) {
@@ -191,21 +195,7 @@ public class PlannerService {
     }
 
     public TimelineResult calculate(Build build) {
-        ReferenceData ref = referenceData();
-        applyItemEffects(build, ref);
-        EngineInput in = input(build);
-        TimelineResult result = new TimelineEngine(ref).run(in);
-        if (!ReferenceSeeder.RAGDOLL.equals(in.unit.code)) {
-            slows.apply(build, in.unit.name, ranged(in.unit.code), result.series);
-        }
-        if (ReferenceSeeder.RAGDOLL.equals(in.unit.code)) {
-            boolean anyFilled = build.ragdollStats != null && build.ragdollStats.values().stream()
-                    .anyMatch(s -> s != null && (s.base != null || s.growth != null));
-            if (!anyFilled) {
-                result.warnings.add(0, "Boneco de pano sem status definidos: todos os campos em branco contam como 0.");
-            }
-        }
-        return result;
+        return timeline.calculate(build, referenceData(), resolveUnit(build));
     }
 
     /**
@@ -273,7 +263,7 @@ public class PlannerService {
         in.conditional = new ArrayList<>();
         for (Long id : items) {
             Boolean cond = null;
-            for (com.ornnplanner.repo.BuildRepository.Step s : build.steps == null ? List.<com.ornnplanner.repo.BuildRepository.Step>of() : build.steps) {
+            for (BuildData.Step s : build.steps == null ? List.<BuildData.Step>of() : build.steps) {
                 if (!s.moment() && id.equals(s.itemId)) {
                     cond = s.includeConditional;
                 }
@@ -345,21 +335,9 @@ public class PlannerService {
         return out;
     }
 
-    /** Engine input of a build: unit, gold / XP, purchases and moments, runes and champion effects. */
-    /** Rodada 21: the planner's objectives (the selector's, sent with the build) in the engine's terms; null = none. */
+    /** Rodada 21: the planner's objectives in the engine's terms; null = none (the core's {@code BuildTimeline}). */
     static com.ornnplanner.engine.ObjectiveRules.Objectives objectives(com.ornnplanner.arena.ArenaModel.ObjectiveBuffs b) {
-        if (b == null) {
-            return null;
-        }
-        com.ornnplanner.engine.ObjectiveRules.Objectives o = new com.ornnplanner.engine.ObjectiveRules.Objectives();
-        if (b.dragons != null) {
-            o.dragons.putAll(b.dragons);
-        }
-        o.soul = b.soul;
-        o.elder = b.elder;
-        o.baron = b.baron;
-        o.erosion = Math.max(0, b.erosion);
-        return o.any() ? o : null;
+        return com.ornnplanner.engine.BuildTimeline.objectives(b);
     }
 
     /** The objectives' rules (the "objetivos" section of the seed), for who mirrors them. */
@@ -367,172 +345,21 @@ public class PlannerService {
         return objectiveRules;
     }
 
+    /** Engine input of a build: unit, gold / XP, purchases and moments, runes and champion effects. */
     private EngineInput input(Build build) {
-        EngineInput in = new EngineInput();
-        in.sellRate = shopRules.sellRate;
-        in.bootSwapCredit = shopRules.bootSwapCredit;
-        in.bootSwapGivesBack = shopRules.bootSwapGivesBack;
-        in.shopRules = shopRules.check;
-        in.unit = resolveUnit(build);
-        in.goldPerMin = build.goldPerMin;
-        in.xpPerMin = build.xpPerMin;
-        in.objectives = objectives(build.objectives);
-        in.objectiveRules = objectiveRules;
-        in.assumeHalfItems = build.assumeHalfItems;
-        in.assumeSmallItems = build.assumeSmallItems;
-        in.matchEnd = build.matchEnd;
-        if (build.steps != null) {
-            for (int p = 0; p < build.steps.size(); p++) {
-                com.ornnplanner.repo.BuildRepository.Step s = build.steps.get(p);
-                if (s.moment()) {
-                    in.moments.add(new com.ornnplanner.engine.Model.Moment(p, s.atMinute, s.afterMinutes));
-                } else if (s.itemId != null) {
-                    in.itemIds.add(s.itemId);
-                    in.conditional.add(s.includeConditional);
-                    in.positions.add(p);
-                    in.sells.add(s.sell());
-                    in.sellWhen.add(s.sell() ? s.sellWhen : null);
-                    in.assume.add(s.assume);
-                }
-            }
-        }
-        if (build.runePage != null) {
-            long id = -1;
-            boolean ranged = ranged(in.unit.code);
-            for (String name : build.runePage.chosen()) {
-                Integer opt = build.runePage.options == null ? null : build.runePage.options.get(name);
-                if (runes.find(name).map(r -> r.option != null && r.option.periods != null).orElse(false)) {
-                    opt = null;   // an option by the minute (Inabalável): the build's steps or the rune's defaults
-                }
-                List<double[]> periods = new java.util.ArrayList<>();
-                if (build.runePage.rates != null && build.runePage.rates.get(name) != null) {
-                    for (com.ornnplanner.repo.BuildRepository.RatePeriod p : build.runePage.rates.get(name)) {
-                        periods.add(new double[] {p.start, p.perMinute});
-                    }
-                }
-                if (build.runePage.gold != null && build.runePage.gold.get(name) != null) {
-                    for (com.ornnplanner.repo.BuildRepository.GoldEvent g : build.runePage.gold.get(name)) {
-                        in.extraGold.add(new double[] {g.minute, g.gold});
-                    }
-                }
-                List<double[]> steps = null;
-                if (build.runePage.optionSteps != null && build.runePage.optionSteps.get(name) != null) {
-                    steps = new java.util.ArrayList<>();
-                    for (com.ornnplanner.repo.BuildRepository.OptionStep s : build.runePage.optionSteps.get(name)) {
-                        steps.add(new double[] {s.start, s.value, s.gap == null ? Double.NaN : s.gap});
-                    }
-                }
-                runes.toItem(name, opt, id--, periods, steps, ranged).ifPresent(item -> {
-                    in.runes.add(item);
-                    in.runeConditional.add(build.runePage.conditional == null
-                            || !Boolean.FALSE.equals(build.runePage.conditional.get(name)));
-                });
-            }
-        }
-        addChampionEffects(build, in);
-        in.ultCooldowns = ultCooldowns(build, in.unit.code);
-        return in;
+        return timeline.input(build, resolveUnit(build));
     }
 
     /** Items with modeled effects get the lines the build switched on (with its options and stack rates). */
     private void applyItemEffects(Build build, ReferenceData ref) {
-        com.ornnplanner.repo.BuildRepository.ItemSetup setup = build.itemSetup != null ? build.itemSetup
-                : new com.ornnplanner.repo.BuildRepository.ItemSetup();
-        Map<String, List<double[]>> rates = periods(setup.rates);
-        ref.items.replaceAll((id, item) -> itemEffects.apply(item, setup.options, setup.conditional, rates));
-        itemEffects.timing(ref.items);
-    }
-
-    private static Map<String, List<double[]>> periods(Map<String, List<com.ornnplanner.repo.BuildRepository.RatePeriod>> raw) {
-        Map<String, List<double[]>> rates = new java.util.LinkedHashMap<>();
-        if (raw != null) {
-            raw.forEach((name, list) -> {
-                List<double[]> periods = new ArrayList<>();
-                if (list != null) {
-                    for (com.ornnplanner.repo.BuildRepository.RatePeriod p : list) {
-                        periods.add(new double[] {p.start, p.perMinute});
-                    }
-                }
-                rates.put(name, periods);
-            });
-        }
-        return rates;
-    }
-
-    /**
-     * The champion's modeled passive / abilities, held from the start like the runes (ids after the runes'), with the
-     * build's skill order, options, conditional choices and stack rates.
-     */
-    private void addChampionEffects(Build build, EngineInput in) {
-        com.ornnplanner.repo.BuildRepository.ChampionSetup setup = build.championSetup != null ? build.championSetup
-                : new com.ornnplanner.repo.BuildRepository.ChampionSetup();
-        Map<String, List<double[]>> rates = periods(setup.rates);
-        long firstId = -1 - in.runes.size();
-        for (com.ornnplanner.seed.ChampionCatalog.EffectItem e : champions.toItems(in.unit.code, setup.skillOrder,
-                setup.skillLevels, setup.options, setup.conditional, rates, firstId)) {
-            in.runes.add(e.item);
-            in.runeConditional.add(e.conditional);
-        }
-    }
-
-    /** Whether the champion attacks from range (its sheet's {@code alcance_ataque} above 300; unknown = melee). */
-    private boolean ranged(String code) {
-        Object range = champions.find(code).map(c -> c.get("alcance_ataque")).orElse(null);
-        return range instanceof Number && ((Number) range).doubleValue() > 300;
-    }
-
-    /**
-     * The ultimate's base cooldown at each level 1..15 by the build's skill order (0 before it is learned), from the
-     * champion's sheet (its fourth ability, "Tempo de Recarga" by rank, else its "recarga"); null when not known.
-     */
-    @SuppressWarnings("unchecked")
-    private List<Double> ultCooldowns(Build build, String code) {
-        Map<String, Object> champion = champions.find(code).orElse(null);
-        List<Map<String, Object>> abilities = champion == null ? null
-                : (List<Map<String, Object>>) champion.get("habilidades");
-        if (abilities == null || abilities.size() < 4) {
-            return null;
-        }
-        Map<String, Object> r = abilities.get(3);
-        Map<String, Object> ranks = (Map<String, Object>) r.get("niveis");
-        List<Double> byRank = new ArrayList<>();
-        if (ranks != null && ranks.get("Tempo de Recarga") instanceof List) {
-            for (Object x : (List<Object>) ranks.get("Tempo de Recarga")) {
-                if (x instanceof Number) {
-                    byRank.add(((Number) x).doubleValue());
-                }
-            }
-        }
-        if (byRank.isEmpty() && r.get("recarga") instanceof Number) {
-            byRank.add(((Number) r.get("recarga")).doubleValue());
-        }
-        if (byRank.isEmpty()) {
-            return null;
-        }
-        com.ornnplanner.repo.BuildRepository.ChampionSetup setup = build.championSetup != null ? build.championSetup
-                : new com.ornnplanner.repo.BuildRepository.ChampionSetup();
-        List<Double> out = new ArrayList<>();
-        for (int level = 1; level <= 15; level++) {
-            int rank = com.ornnplanner.seed.ChampionCatalog.ranks(setup.skillOrder, setup.skillLevels, level)[3];
-            out.add(rank <= 0 ? 0.0 : byRank.get(Math.min(byRank.size(), rank) - 1));
-        }
-        return out;
+        timeline.applyItemEffects(build, ref);
     }
 
     private UnitProfile resolveUnit(Build build) {
         String code = build.unitCode == null ? ReferenceSeeder.ORNN : build.unitCode;
         UnitProfile unit = reference.findUnit(code)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unidade desconhecida: " + code));
-        if (ReferenceSeeder.RAGDOLL.equals(code)) {
-            unit.stats.clear();
-            for (String stat : Stats.UNIT_STATS) {
-                RagdollStat s = build.ragdollStats == null ? null : build.ragdollStats.get(stat);
-                double base = s == null || s.base == null ? 0 : s.base;
-                double growth = s == null || s.growth == null ? 0 : s.growth;
-                unit.stats.put(stat, new StatGrowth(base, growth));
-            }
-        }
-        return unit;
+        return com.ornnplanner.engine.BuildTimeline.unitOf(unit, build);
     }
 
     /** Whole catalog with the static (reference site) efficiency of each item. */
