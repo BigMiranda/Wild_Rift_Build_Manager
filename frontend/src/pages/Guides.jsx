@@ -7,9 +7,12 @@ import { useBuild } from '../buildContext.jsx';
 import { loadChampions } from '../championList.js';
 import { wayText } from '../guideWords.js';
 import {
-  addWay, choicesOf, choicesTo, countPaths, findNode, follow, goldOf, insertAt, listOf, moveStep, newCondition, newStep,
+  addWay, afterLoadout, choicesOf, choicesTo, countPaths, findNode, follow, goldOf, insertAt, listOf, loadoutOn, moveStep, newCondition, newStep,
   placeOf, removeFork, removeStep, removeWay, subjectOf, updateNode, varyStep, withIds,
 } from '../guideTree.js';
+import { emptyRunePage } from '../runes.js';
+import RuneEditor from '../components/RuneEditor.jsx';
+import SpellEditor from '../components/SpellEditor.jsx';
 import ItemIcon from '../components/ItemIcon.jsx';
 import { ChampionAvatar } from '../components/ChampionAvatar.jsx';
 import { useDrawer } from '../components/Drawer.jsx';
@@ -24,7 +27,7 @@ import ExitCards, { starsText } from '../components/guide/ExitCards.jsx';
 import GroupLibrary from '../components/guide/GroupLibrary.jsx';
 import { useGroups } from '../components/guide/GuideMenus.jsx';
 import {
-  ConditionPicker, Frequency, InsertMenu, ItemPicker, NoteField, PreMatchEditor, Row, SubjectList,
+  ConditionPicker, Frequency, InsertMenu, ItemPicker, NoteField, Row, SubjectList,
 } from '../components/guide/GuideMenus.jsx';
 import { useGuideDoc } from '../components/guide/useGuideDoc.js';
 import './guides.css';
@@ -145,8 +148,9 @@ export default function Guides() {
 function GuidePage({ guide, champion, unit, draft, items, itemsById, builds, list, itemName }) {
   const { doc, change, undo, redo, status, error } = guide;
   const { nodes } = doc;
-  const pre = doc.pre_partida;
   const drawer = useDrawer();
+  // Rodada 38: the runes or spells editor open over the page: { kind: 'runas' | 'feiticos', id } (a step) or { kind, addr, index } (a new one)
+  const [loadout, setLoadout] = useState(null);
   const [choice, setChoice] = useState({});
   const [collapsed, setCollapsed] = useState(() => new Set());
   const [menu, setMenu] = useState(null);      // what the canvas opened: { kind, key, box } and where in it ({ view, subject })
@@ -198,7 +202,28 @@ function GuidePage({ guide, champion, unit, draft, items, itemsById, builds, lis
     if (!menu) return null;
     const { box, view } = menu;
     if (menu.kind === 'pre') {
-      return { title: t('g.pre.title'), body: <PreMatchEditor lines={pre} draft={draft} items={items} itemName={itemName} readOnly={!editable} onChange={(p) => change({ pre_partida: p })} /> };
+      // Rodada 38: before the match is the top of the tree: runes, spells and decisions before the first purchase
+      if (view === 'cond') {
+        return {
+          title: t(`g.subj.${menu.subject}.ask`),
+          body: <>{back({ view: null })}<ConditionPicker subject={menu.subject} cond={null} items={items} onChange={(cond) => { const n = newCondition(cond); showWay(insertAt(nodes, null, afterLoadout(nodes), n), n.id, n.id); }} /></>,
+        };
+      }
+      return {
+        title: t('g.start'),
+        body: (
+          <>
+            <p className="gm-none">{t('g.preIntro')}</p>
+            {editable && (
+              <>
+                <Row icon={<Icon name="rune" />} label={t('g.addRunes')} help={draft.runePage?.keystone ? t('g.addRunesHelp', { name: draft.runePage.keystone }) : t('g.addRunesHelpNone')} onClick={() => { setMenu(null); setLoadout({ kind: 'runas', addr: null, index: 0 }); }} />
+                <Row icon={<Icon name="spell" />} label={t('g.addSpells')} help={t('g.addSpellsHelp')} onClick={() => { setMenu(null); setLoadout({ kind: 'feiticos', addr: null, index: 0 }); }} />
+                <section><h6>{t('g.preVary')}</h6><SubjectList onPick={(subject) => go({ view: 'cond', subject })} /></section>
+              </>
+            )}
+          </>
+        ),
+      };
     }
     if (menu.kind === 'add') {
       const index = Math.min(box.index, (listOf(nodes, box.addr) ?? []).length);
@@ -213,6 +238,7 @@ function GuidePage({ guide, champion, unit, draft, items, itemsById, builds, lis
         body: (
           <InsertMenu key={index} items={items} draft={draft} builds={ownBuilds} onSubject={(subject) => go({ view: 'cond', subject })}
             onItem={(it) => put(box.addr, index, newStep(it.id, kindOf(it)))}
+            onLoadout={(kind) => { setMenu(null); setLoadout({ kind, addr: box.addr, index }); }}
             onStep={(s) => {
               const n = { ...newStep(undefined, s.decision), ...s };
               setNodes(insertAt(nodes, box.addr, index, n));
@@ -237,11 +263,14 @@ function GuidePage({ guide, champion, unit, draft, items, itemsById, builds, lis
       const tip = n.decision === 'estilo';
       const bought = n.itemId != null;
       return {
-        title: tip ? t('g.addTip') : bought ? itemName(n.itemId) : n.decision === 'runas' ? n.runePage?.keystone : n.buildName ?? buildName(n.buildId),
+        title: tip ? t('g.addTip') : bought ? itemName(n.itemId) : n.decision === 'runas' ? n.runePage?.keystone ?? t('guide.runes')
+          : n.decision === 'feiticos' ? (n.spells ?? []).join(' + ') || t('g.spells') : n.buildName ?? buildName(n.buildId),
         body: (
           <>
             <NoteField key={n.id} value={n.note} placeholder={t(tip ? 'g.tipPh' : 'g.notePh')} label={t(tip ? 'g.addTip' : 'g.note')} onChange={(note) => change((d) => ({ nodes: updateNode(d.nodes, n.id, (x) => ({ ...x, note: note.trim() ? note : null })) }))} />
             {bought && <Row icon={<Icon name="swap" />} label={t('g.replace')} onClick={() => go({ view: 'swap' })} />}
+            {n.decision === 'runas' && <Row icon={<Icon name="rune" />} label={t('g.swapRunes')} onClick={() => { setMenu(null); setLoadout({ kind: 'runas', id: n.id }); }} />}
+            {n.decision === 'feiticos' && <Row icon={<Icon name="spell" />} label={t('g.swapSpells')} onClick={() => { setMenu(null); setLoadout({ kind: 'feiticos', id: n.id }); }} />}
             <Row icon={<Icon name="fork" />} label={t('g.varyStep')} help={t('g.varyStepHelp')} onClick={() => go({ view: 'vary', rest: false })} />
             {at.index < size - 1 && <Row icon={<Icon name="forkRest" />} label={t('g.varyRest')} help={t('g.varyRestHelp')} onClick={() => go({ view: 'vary', rest: true })} />}
             {at.index > 0 && <Row icon={<Icon name="up" />} label={t('g.up')} onClick={() => setNodes(moveStep(nodes, n.id, -1))} />}
@@ -274,6 +303,14 @@ function GuidePage({ guide, champion, unit, draft, items, itemsById, builds, lis
     const n = findNode(nodes, box.node?.id);
     if (!n) return null;
     const subject = subjectOf(n.cond);
+    // Rodada 38: a decision right at the start of this case, before any purchase ("depois, variar conforme…")
+    if (view === 'fork') return { title: t('g.wayFork'), body: <>{back({ view: null })}<SubjectList onPick={(s) => go({ view: 'forkCond', subject: s })} /></> };
+    if (view === 'forkCond') {
+      return {
+        title: t(`g.subj.${menu.subject}.ask`),
+        body: <>{back({ view: 'fork' })}<ConditionPicker subject={menu.subject} cond={null} items={items} onChange={(cond) => { const c = newCondition(cond); showWay(insertAt(nodes, { id: n.id, side: 'then' }, afterLoadout(n.then), c), c.id, c.id); }} /></>,
+      };
+    }
     return {
       title: wayText(n.cond, itemName),
       body: (
@@ -283,6 +320,7 @@ function GuidePage({ guide, champion, unit, draft, items, itemsById, builds, lis
             <NoteField key={n.id} value={n.note} placeholder={t('g.notePh')} label={t('g.note')} onChange={(note) => change((d) => ({ nodes: updateNode(d.nodes, n.id, (x) => ({ ...x, note: note.trim() ? note : null })) }))} />
           </section>
           <Frequency value={n.frequency} onChange={(frequency) => updateStep(n.id, { frequency })} />
+          <Row icon={<Icon name="fork" />} label={t('g.wayFork')} help={t('g.wayForkHelp')} onClick={() => go({ view: 'fork' })} />
           <Row icon={<Icon name="trash" />} label={t('g.removeWay')} danger onClick={() => { setNodes(removeWay(nodes, n.id)); setMenu(null); }} />
         </>
       ),
@@ -294,17 +332,18 @@ function GuidePage({ guide, champion, unit, draft, items, itemsById, builds, lis
   const path = follow(nodes, choice);
   const buys = path.steps.filter((n) => n.itemId != null || n.decision === 'build');
   const gold = goldOf(buys.filter((n) => n.itemId != null).map((n) => n.itemId), itemsById);
-  const runes = path.steps.filter((n) => n.decision === 'runas').at(-1)?.runePage ?? pre[0]?.runePage ?? draft.runePage;
+  const own = loadoutOn(path.steps);
+  const runes = own.page ?? draft.runePage;
+  const spells = own.spells ?? draft.spells ?? [];
   // Rodada 34: the exits the path followed arrives at, and a new exit from it (a leaf at the end of the path)
   const exitsOnPath = new Set(path.steps.filter((n) => n.decision === 'saida').map((n) => n.exit));
   const exitName = (id) => (doc.saidas ?? []).find((e) => e.id === id)?.nome || t('g34.unnamed');
   const newFromPath = () => {
     const id = `s${Date.now().toString(36)}`;
-    const start = pre.find((p) => !p.cond);
     const exit = {
       id, nome: path.when.length ? path.when.map((c) => wayText(c, itemName)).join(' · ') : (doc.name || t('g34.main')),
       itens: [...new Set(buys.filter((n) => n.itemId != null).map((n) => n.itemId))], runePage: runes ?? null,
-      feiticos: start?.spells ?? draft.spells ?? [], regras: [], qualidades: {}, origem: 'usuario',
+      feiticos: spells, regras: [], qualidades: {}, origem: 'usuario',
     };
     const leaf = { ...newStep(undefined, 'saida'), exit: id };
     const last = path.steps.at(-1);
@@ -321,10 +360,9 @@ function GuidePage({ guide, champion, unit, draft, items, itemsById, builds, lis
       const same = all.find((p) => p.build && JSON.stringify(p.ordem) === JSON.stringify([...new Set(buys.map((n) => n.itemId))])) ?? all.find((p) => p.build && bought(p.ordem));
       if (!same) return;
       const name = [doc.name || t('g.untitled'), ...path.when.map((c) => wayText(c, itemName))].join(' · ');
-      const start = pre.find((p) => !p.cond);
       // an open build with no gold yet: the pace the Discovery plans with
       const pace = { goldPerMin: Number(draft.goldPerMin) || 700, xpPerMin: Number(draft.xpPerMin) || 700 };
-      await api.post('/api/builds', { ...same.build, ...pace, id: null, name, folderId: draft.folderId, runePage: runes, spells: start?.spells ?? draft.spells });
+      await api.post('/api/builds', { ...same.build, ...pace, id: null, name, folderId: draft.folderId, runePage: runes, spells });
       setMsg(t('g.path.saved', { name }));
     } catch (e) {
       setMsg(e.message);
@@ -371,7 +409,8 @@ function GuidePage({ guide, champion, unit, draft, items, itemsById, builds, lis
       {matching && <MatchReader guide={doc} onAnswers={(a) => setChoice((c) => ({ ...c, ...choicesOf(nodes, a) }))} />}
       {editable && nodes.length === 0 && <p className="gm-none gd-hint">{t('g.hintEmpty')}</p>}
 
-      <GuideCanvas nodes={nodes} choice={choice} setChoice={setChoice} collapsed={collapsed} setCollapsed={setCollapsed} pre={pre} editable={editable}
+      <GuideCanvas nodes={nodes} choice={choice} setChoice={setChoice} collapsed={collapsed} setCollapsed={setCollapsed} editable={editable}
+        start={{ page: runes, spells, own: !!(own.page || own.spells) }}
         itemName={itemName} buildName={buildName} exitName={exitName} onOpen={setMenu} onClose={close} menu={open ? { key: menu.key, ...open } : null} />
 
       <footer className="gd-path">
@@ -397,9 +436,35 @@ function GuidePage({ guide, champion, unit, draft, items, itemsById, builds, lis
       <ExitCards doc={doc} onPath={exitsOnPath} editable={editable} unit={unit} drawer={drawer} change={change} itemName={itemName}
         onNewFromPath={newFromPath} canNewFromPath={buys.length > 0 && exitsOnPath.size === 0 && (doc.saidas ?? []).length < 10} />
       {msg && <p className="gm-none">{msg}</p>}
+      {loadout && (
+        <LoadoutEditor kind={loadout.kind}
+          value={loadout.id ? findNode(nodes, loadout.id)?.[loadout.kind === 'runas' ? 'runePage' : 'spells'] : loadout.kind === 'runas' ? runes ?? emptyRunePage() : spells}
+          onDone={(v) => {
+            const field = loadout.kind === 'runas' ? 'runePage' : 'spells';
+            const value = loadout.kind === 'runas' ? v : (v ?? []).filter(Boolean);
+            const empty = loadout.kind === 'runas' ? !value?.keystone : value.length === 0;
+            if (loadout.id) {
+              if (!empty) updateStep(loadout.id, { [field]: value });
+            } else if (!empty) {
+              setNodes(insertAt(nodes, loadout.addr, Math.min(loadout.index, (listOf(nodes, loadout.addr) ?? []).length), newStep(undefined, loadout.kind, { [field]: value })));
+            }
+            setLoadout(null);
+          }} />
+      )}
       {editable && nodes.length > 0 && <Tools {...{ guide: doc, draft, list, ownBuilds }} />}
     </div>
   );
+}
+
+/**
+ * Rodada 38: the game's runes or spells editor over the page, for a step of the guide; what is chosen is written when it
+ * closes (a page without keystone or no spell writes nothing).
+ */
+function LoadoutEditor({ kind, value, onDone }) {
+  const [v, setV] = useState(() => (kind === 'runas' ? JSON.parse(JSON.stringify(value ?? emptyRunePage())) : [...(value ?? [])]));
+  return kind === 'runas'
+    ? <RuneEditor page={v} onChange={setV} onClose={() => onDone(v)} />
+    : <SpellEditor spells={v} onChange={setV} onClose={() => onDone(v)} />;
 }
 
 /** The measures of the guide in the simulations, folded: they are read after the tree, not while writing it. */

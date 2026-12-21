@@ -101,6 +101,9 @@
 .gt-note { color: var(--g-soft) !important; font-size: 12.5px !important; line-height: 18px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .gdoc .gt-step.d-estilo { background: none; border-style: dashed; }
 .gdoc .gt-root { align-items: center; gap: 9px; height: 46px; padding: 7px 9px; background: none; border-style: dashed; }
+/* Rodada 38: where the shop starts on each path (the steps above it are the pre-match: runes, spells, decisions) */
+.gt-shop { font-size: 10.5px; line-height: 1; letter-spacing: .06em; text-transform: uppercase; color: var(--forja-brasa); pointer-events: none; white-space: nowrap; }
+.gdoc .gt-step.d-runas, .gdoc .gt-step.d-feiticos { border-style: dashed; }
 .gm-loadout { display: inline-flex; gap: 3px; flex: none; }
 .gm-loadout img { border-radius: 50%; }
 .gm-loadout img.spell { border-radius: 5px; }

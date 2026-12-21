@@ -474,6 +474,12 @@ Backend: Spring Boot 2.7 (web + jdbc), Java 11, package `com.ornnplanner`. **No 
   input) and `img/`, stable (only changed files), counts only; `tools/test_exportar_caixa.py` searches the export for every
   private name of the db. The forge theme `frontend/src/tema/forja.css` (charcoal, iron, ember, molten metal; AA pairs
   marked `par:` and checked by the test) is read by the box and by the local app (`styles.css` maps its variables to it).
+- Rodada 38 (`docs/rodada-38.md`): the guide decides before the first purchase. Runes and spells are steps of the tree
+  (`decision: 'runas'` with `runePage`, `'feiticos'` with `spells`; `Guide.pageOn` / `spellsOn` = `guideTree.loadoutOn`:
+  the last of each on the path wins), any fork can come before any item, and a way can open another fork at its start. The
+  old pre-match block (`pre_partida`) is read as the top of the tree (`Guide.absorbPre` in `GuideService.view` =
+  `guideTree.absorbPre` on open; ids `pre1`, `pre1r`, `pre1f`); `Guide.preMatch` / `reducePre` stay for views posted
+  with a block. Part 2 (the box running the app's own screens) is planned in the same doc.
 - `arena/impact/` — Impacto do patch (Admin › Patches › Impacto, `api/PatchImpactController` `/api/impacto-patch`, seed
   `impacto_patch_7_3h.yml`, table `impacto_patch`, local only): `PatchSeeds` (a patch's file of each versioned seed, else
   the newest older one), `SeedDiff` (changed leaves by champion / item / rune / spell / system, `fonte*` and `marcador`

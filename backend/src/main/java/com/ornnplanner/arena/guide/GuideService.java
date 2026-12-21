@@ -262,6 +262,9 @@ public class GuideService implements com.ornnplanner.arena.ArenaService.GuideRea
             } catch (Exception e) {
                 v.prePartida = new ArrayList<>();
             }
+            // Rodada 38: the old block becomes the top of the tree (saved like that the next time the guide is saved)
+            v.nodes = Guide.absorbPre(v.nodes, v.prePartida);
+            v.prePartida = new ArrayList<>();
         }
         if (g.saidas != null && !g.saidas.isBlank()) {
             try {
@@ -458,6 +461,10 @@ public class GuideService implements com.ornnplanner.arena.ArenaService.GuideRea
             for (Guide.Node n : path) {
                 if ("runas".equals(n.decision)) {
                     r.runePage = n.runePage;
+                } else if ("feiticos".equals(n.decision)) {
+                    if (n.spells != null && !n.spells.isEmpty()) {
+                        r.spells = new ArrayList<>(n.spells);   // Rodada 38: a spells step of the tree
+                    }
                 } else {
                     buys.addAll(itemsOf(n, buys));
                 }
@@ -655,6 +662,10 @@ public class GuideService implements com.ornnplanner.arena.ArenaService.GuideRea
                 if (page != null) {
                     b.runePage = page;
                 }
+                List<String> spells = Guide.spellsOn(w.steps);
+                if (spells != null) {
+                    b.spells = spells;
+                }
                 b.name = (g.name == null ? "Guia" : g.name) + (when.isEmpty() ? " (núcleo)" : " (" + String.join("; ", when) + ")");
                 row.put("build", b);
             }
@@ -830,6 +841,9 @@ public class GuideService implements com.ornnplanner.arena.ArenaService.GuideRea
             }
             if (page != null) {
                 b.runePage = page;
+            }
+            if (Guide.spellsOn(p.decisions) != null) {
+                b.spells = Guide.spellsOn(p.decisions);
             }
             double s = order.isEmpty() ? 0 : scorer.robust(b, null).total;
             List<String> choices = new ArrayList<>(p.choices);

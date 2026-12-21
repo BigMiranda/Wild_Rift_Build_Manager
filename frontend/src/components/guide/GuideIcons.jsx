@@ -15,6 +15,7 @@ const PATHS = {
   forkRest: 'M5 2v12M5 5c0 3 6 2 6 5v4',
   chevron: 'M6 4l4 4-4 4',
   rune: 'M8 2l5 6-5 6-5-6z',
+  spell: 'M2.5 8a2.5 2.5 0 105 0a2.5 2.5 0 10-5 0M8.5 8a2.5 2.5 0 105 0a2.5 2.5 0 10-5 0',
   text: 'M3 4h10M3 8h10M3 12h6',
   build: 'M3 3h4v4H3zM9 3h4v4H9zM3 9h4v4H3zM9 9h4v4H9z',
   search: 'M7 11.5a4.5 4.5 0 100-9 4.5 4.5 0 000 9zM10.5 10.5L14 14',

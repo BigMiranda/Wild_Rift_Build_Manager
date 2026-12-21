@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../../api.js';
+import { absorbPre } from '../../guideTree.js';
 
 const body = (d) => ({
   id: d.id ?? null, unitCode: d.unitCode, name: d.name, nodes: d.nodes, pre_partida: d.pre_partida ?? [], publico: !!d.publico,
@@ -67,7 +68,8 @@ export function useGuideDoc(onSaved) {
   /** Opens a guide (saved or just made); the one that was open is saved first. */
   const open = useCallback((g, { save = false } = {}) => {
     flush();
-    const d = g ? { ...g, nodes: g.nodes ?? [], pre_partida: g.pre_partida ?? [], ref: { id: g.id ?? null, key: ++opened } } : null;
+    // Rodada 38: an old pre-match block becomes the top of the tree (the server reads it the same way)
+    const d = g ? { ...g, nodes: absorbPre(g.nodes, g.pre_partida), pre_partida: [], ref: { id: g.id ?? null, key: ++opened } } : null;
     show(d);
     setHistory({ past: [], future: [] });
     setError(null);

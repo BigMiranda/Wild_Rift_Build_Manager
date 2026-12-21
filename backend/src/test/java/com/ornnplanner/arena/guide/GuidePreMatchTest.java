@@ -270,6 +270,48 @@ class GuidePreMatchTest {
         }
     }
 
+    /**
+     * Rodada 38: the old block as the top of the tree takes the same runes and spells as the block, in every case of the
+     * fixture; the new nodes' ids come from the line's place (the JS mirror gives the same ones).
+     */
+    @Test
+    @SuppressWarnings("unchecked")
+    void theOldBlockAsTheTopOfTheTreeTakesTheSameLine() {
+        for (Map<String, Object> c : cases()) {
+            List<Guide.PreMatch> block = (List<Guide.PreMatch>) c.get("block");
+            Map<String, Object> cx = (Map<String, Object>) c.get("ctx");
+            Guide.Context ctx = new Guide.Context();
+            ctx.enemies = (List<Guide.Enemy>) cx.get("enemies");
+            ctx.laneOpponent = ctx.enemies.get((Integer) cx.get("laneOpponent"));
+            ctx.allies = (List<Guide.Enemy>) cx.get("allies");
+            ctx.purpose = (String) cx.get("purpose");
+            ctx.style = (String) cx.get("style");
+            ctx.lane = (String) cx.get("lane");
+            ctx.goldDiff = ((Number) cx.get("goldDiff")).doubleValue();
+            ctx.minute = ((Number) cx.get("minute")).doubleValue();
+            List<Guide.Node> after = List.of(GuideGraphTest.item(7));
+            List<Guide.Node> tree = Guide.absorbPre(after, block);
+            List<Guide.Node> path = Guide.read(tree, ctx);
+            BuildRepository.RunePage page = Guide.pageOn(path);
+            Guide.PreMatch taken = Guide.preMatch(block, ctx);
+            assertEquals(c.get("taken"), page == null ? null : page.keystone);
+            assertEquals(taken == null ? null : taken.spells, Guide.spellsOn(path));
+            assertEquals(7L, path.get(path.size() - 1).itemId);   // what the tree had comes after, for every line
+        }
+        List<Guide.PreMatch> block = List.of(line(cond("ouro", "frente", null), "A", "Flash"), line(null, "B", "Flash", "Incendiar"),
+                line(cond("ouro", "atras", null), "C"));
+        List<Guide.Node> tree = Guide.absorbPre(List.of(), block);
+        assertEquals(1, tree.size());
+        assertEquals("pre1", tree.get(0).id);
+        assertEquals(List.of("pre1r", "pre1f"), List.of(tree.get(0).then.get(0).id, tree.get(0).then.get(1).id));
+        assertEquals(List.of("pre2r", "pre2f"), List.of(tree.get(0).otherwise.get(0).id, tree.get(0).otherwise.get(1).id));
+        assertEquals(2, tree.get(0).otherwise.size());   // the line after the one without a condition never ran
+        assertTrue(Guide.absorbPre(null, null).isEmpty());
+        // a spells step is its own kind of step
+        assertTrue(Guide.sameStep(tree.get(0).then.get(1), Guide.absorbPre(List.of(), block).get(0).then.get(1)));
+        assertFalse(Guide.sameStep(tree.get(0).then.get(1), tree.get(0).otherwise.get(1)));
+    }
+
     /** Random blocks against random contexts: the line each takes and the block each reduces to. */
     static List<Map<String, Object>> cases() {
         Random r = new Random(28_6);

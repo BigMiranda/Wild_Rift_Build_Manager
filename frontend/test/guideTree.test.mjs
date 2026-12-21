@@ -123,3 +123,36 @@ test('the drawing: nothing overlaps, every box is inside, and the path is number
   assert.ok(!folded.boxes.some((b) => b.kind === 'step' && b.node.itemId === 2));
   assert.equal(folded.boxes.find((b) => b.key === fork && b.kind === 'way').steps, 4);
 });
+
+// Rodada 38: decisions before the first purchase
+test('decisions before any purchase: runes and spells per way, a fork right at the start of a way, and the shop numbered after them', async () => {
+  const { afterLoadout, loadoutOn, isLoadout, isPurchase } = await import('../src/guideTree.js');
+  const { sameStep } = await import('../src/guideShape.js');
+  const runes = (k) => newStep(undefined, 'runas', { runePage: { keystone: k } });
+  const spells = (...s) => newStep(undefined, 'feiticos', { spells: s });
+  // the lane opponent's class, and inside the mage way, the enemies' damage, before the first item
+  const mage = newCondition(lane('Mago'), [runes('Aery'), spells('Flash', 'Barreira')]);
+  let tree = insertAt([item(1), item(2)], null, 0, mage);
+  const dmg = newCondition({ type: 'inimigos_dano', value: 'magico', count: 3 }, [spells('Flash', 'Purificar')]);
+  // "depois, variar conforme…": after the way's own runes and spells, so the nested way's spells refine them
+  assert.equal(afterLoadout(mage.then), 2);
+  assert.equal(afterLoadout([item(1)]), 0);
+  tree = insertAt(tree, { id: mage.id, side: 'then' }, afterLoadout(mage.then), dmg);
+  assert.equal(countPaths(tree), 3);
+  const ctx = { enemies: Array(3).fill({ damage: 'magico' }), laneOpponent: { champion: 'X', championClass: 'Mago' } };
+  const path = follow(tree, choicesOf(tree, { [mage.id]: true, [dmg.id]: true })).steps;
+  assert.deepEqual(path.map((n) => n.decision), ['runas', 'feiticos', 'feiticos', 'item', 'item']);
+  assert.deepEqual(loadoutOn(path), { page: { keystone: 'Aery' }, spells: ['Flash', 'Purificar'] });   // the last one of each wins
+  assert.deepEqual(read(tree, ctx).filter((x) => x != null), [1, 2]);
+  assert.ok(path.filter(isLoadout).length === 3 && path.filter(isPurchase).length === 2);
+  // the drawing numbers only the purchases: the first item is 1 on every way
+  const drawn = layoutTree(tree, { choice: choicesOf(tree, { [mage.id]: true, [dmg.id]: true }) });
+  const first = drawn.boxes.find((b) => b.kind === 'step' && b.order === 1);
+  assert.equal(first.node.itemId, 1);
+  assert.ok(drawn.boxes.filter((b) => b.kind === 'step' && isLoadout(b.node)).every((b) => b.order == null));
+  // nothing chosen: no loadout of its own (the build's)
+  assert.deepEqual(loadoutOn(follow(tree, {}).steps), { page: null, spells: null });
+  assert.ok(sameStep(spells('Flash', 'Barreira'), spells('Flash', 'Barreira')));
+  assert.ok(!sameStep(spells('Flash', 'Barreira'), spells('Flash', 'Purificar')));
+  assert.ok(!sameStep(spells('Flash'), runes('Flash')));
+});

@@ -11,7 +11,7 @@ import ItemIcon from '../ItemIcon.jsx';
 import Icon from './GuideIcons.jsx';
 import { SUBJECTS } from '../../guideTree.js';
 import {
-  archName, CLASSES, damageName, fullText, groupName, LANES, LANE_STYLES, MANY, MECHANICS, mechName, PURPOSES, purposeName, setGroups,
+  archName, CLASSES, damageName, groupName, LANES, LANE_STYLES, MANY, MECHANICS, mechName, PURPOSES, purposeName, setGroups,
   styleName, SUBCLASSES, valuesOf,
 } from '../../guideWords.js';
 
@@ -113,12 +113,14 @@ export function SubjectList({ query = '', onPick }) {
 }
 
 /** The "+" between two steps: a search over items, decisions and the rest, as one list. */
-export function InsertMenu({ items, draft, builds, onItem, onSubject, onStep }) {
+export function InsertMenu({ items, draft, builds, onItem, onSubject, onStep, onLoadout }) {
   const [query, setQuery] = useState('');
   const q = plain(query).trim();
   const keystone = draft?.runePage?.keystone;
+  // Rodada 38: runes and spells are steps of their own, any page and any pair (the editor opens on the open build's)
   const others = [
-    keystone && { key: 'runes', icon: <Icon name="rune" />, label: t('g.addRunes'), help: t('g.addRunesHelp', { name: keystone }), step: { decision: 'runas', runePage: draft.runePage } },
+    { key: 'runes', icon: <Icon name="rune" />, label: t('g.addRunes'), help: keystone ? t('g.addRunesHelp', { name: keystone }) : t('g.addRunesHelpNone'), loadout: 'runas' },
+    { key: 'spells', icon: <Icon name="spell" />, label: t('g.addSpells'), help: t('g.addSpellsHelp'), loadout: 'feiticos' },
     { key: 'tip', icon: <Icon name="text" />, label: t('g.addTip'), help: t('g.addTipHelp'), step: { decision: 'estilo', note: '' } },
     ...builds.map((b) => ({ key: `b${b.id}`, icon: <Icon name="build" />, label: t('g.callBuild', { name: b.name }), help: t('g.callBuildHelp'), step: { decision: 'build', buildId: b.id, buildName: b.name } })),
   ].filter((x) => x && (!q || plain(`${x.label} ${x.help}`).includes(q)));
@@ -131,7 +133,7 @@ export function InsertMenu({ items, draft, builds, onItem, onSubject, onStep }) 
       {decisions && <section><h6>{t('g.vary')}</h6><SubjectList query={query} onPick={onSubject} /></section>}
       {others.length > 0 && (
         <section><h6>{t('g.others')}</h6>
-          {others.slice(0, q ? 12 : 6).map((x) => <Row key={x.key} icon={x.icon} label={x.label} help={x.help} onClick={() => onStep(x.step)} />)}
+          {others.slice(0, q ? 12 : 7).map((x) => <Row key={x.key} icon={x.icon} label={x.label} help={x.help} onClick={() => (x.loadout ? onLoadout(x.loadout) : onStep(x.step))} />)}
         </section>
       )}
       {!found && !decisions && others.length === 0 && <p className="gm-none">{t('g.nothing')}</p>}
@@ -345,45 +347,5 @@ export function Loadout({ page, spells, size = 26 }) {
       {key && <img src={runeIcon(key)} alt={key.name} title={key.name} width={size} height={size} />}
       {(spells ?? []).map((s) => { const x = findSpell(s); return x ? <img key={s} className="spell" src={spellIcon(x)} alt={s} title={s} width={size} height={size} /> : null; })}
     </span>
-  );
-}
-
-/** Rodada 28's pre-match block, as lines read in order: the runes and spells the guide starts with. */
-export function PreMatchEditor({ lines, draft, items, itemName, onChange, readOnly }) {
-  const [edit, setEdit] = useState(null);       // { index, subject }
-  const set = (i, patch) => onChange(lines.map((p, k) => (k === i ? { ...p, ...patch } : p)));
-  const take = () => ({ runePage: draft.runePage, spells: draft.spells ?? [] });
-  if (edit) {
-    return (
-      <>
-        <button type="button" className="gm-link" onClick={() => setEdit(edit.subject && !lines[edit.index]?.cond ? { index: edit.index } : null)}><Icon name="back" /> {t('g.back')}</button>
-        {edit.subject
-          ? <ConditionPicker subject={edit.subject} cond={lines[edit.index]?.cond} items={items} onChange={(cond) => set(edit.index, { cond })} />
-          : <SubjectList onPick={(subject) => setEdit({ ...edit, subject })} />}
-      </>
-    );
-  }
-  return (
-    <>
-      <p className="gm-none">{lines.length ? t('g.pre.help') : t('g.pre.none')}</p>
-      {lines.map((p, i) => (
-        <div key={i} className="gm-pre">
-          <div className="gm-pre-head">
-            <Loadout page={p.runePage} spells={p.spells} />
-            <span><b>{p.cond ? fullText(p.cond, itemName) : t('g.pre.always')}</b><small>{[p.runePage?.keystone, ...(p.spells ?? [])].filter(Boolean).join(' · ')}</small>{p.note && <small>{p.note}</small>}</span>
-          </div>
-          {!readOnly && (
-            <div className="gm-actions">
-              <button type="button" onClick={() => setEdit({ index: i })}>{t('g.pre.change')}</button>
-              {p.cond && <button type="button" onClick={() => set(i, { cond: null })}>{t('g.pre.makeAlways')}</button>}
-              <button type="button" onClick={() => set(i, take())}>{t('g.pre.take')}</button>
-              {i > 0 && <button type="button" onClick={() => { const l = [...lines]; [l[i - 1], l[i]] = [l[i], l[i - 1]]; onChange(l); }}>{t('g.up')}</button>}
-              <button type="button" onClick={() => onChange(lines.filter((_, k) => k !== i))}>{t('g.remove')}</button>
-            </div>
-          )}
-        </div>
-      ))}
-      {!readOnly && <Row icon={<Icon name="plus" />} label={t('g.pre.add')} help={draft?.runePage?.keystone ?? undefined} onClick={() => onChange([...lines, { cond: null, ...take() }])} />}
-    </>
   );
 }

@@ -13,6 +13,7 @@ export function sameStep(a, b) {
       && JSON.stringify(a.runePage.primaryRunes ?? null) === JSON.stringify(b.runePage.primaryRunes ?? null)
       && (a.runePage.secondaryRune ?? null) === (b.runePage.secondaryRune ?? null);
   }
+  if (a.decision === 'feiticos') return !!a.spells && JSON.stringify(a.spells) === JSON.stringify(b.spells ?? null);
   if (a.decision === 'estilo') return (a.note ?? null) === (b.note ?? null);
   if (a.decision === 'build') return (a.buildId ?? null) === (b.buildId ?? null);
   if (a.decision === 'saida') return (a.exit ?? null) === (b.exit ?? null);
@@ -41,7 +42,7 @@ export function walks(nodes) {
   return out;
 }
 
-const key = (steps) => steps.map((n) => `${n.decision}:${n.itemId}:${n.buildId}:${n.runePage?.keystone ?? ''}`).join(',');
+const key = (steps) => steps.map((n) => `${n.decision}:${n.itemId}:${n.buildId}:${n.runePage?.keystone ?? ''}:${(n.spells ?? []).join('+')}`).join(',');
 
 /** { core, branches: [{ index, when, at, steps, replaced, rejoin, weight, path }] } */
 export function guideShape(nodes, describe = (c) => c?.type ?? '?') {

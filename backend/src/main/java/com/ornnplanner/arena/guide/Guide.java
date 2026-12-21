@@ -25,12 +25,18 @@ public final class Guide {
         public Condition cond;
         public List<Node> then = new ArrayList<>();
         public List<Node> otherwise = new ArrayList<>();
-        /** item | componente | bota | runas | estilo | build (Rodada 22: a build called, its items from here on) */
+        /**
+         * item | componente | bota | runas | feiticos | estilo | build (Rodada 22: a build called, its items from here on) |
+         * saida
+         */
         public String decision;
         public Long itemId;
         /** Rodada 22: the build a "build" decision calls (a saved build: its items not held yet come in from here). */
         public Long buildId;
         public BuildRepository.RunePage runePage;
+        /** Rodada 38: the summoner spells a "feiticos" decision picks (left out of the JSON when there are none). */
+        @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
+        public List<String> spells;
         public String note;
         /** How often this branch's condition holds in the scenarios (the evaluation's weight; null = even). */
         public Double frequency;
@@ -147,9 +153,39 @@ public final class Guide {
             if ("runas".equals(n.decision) && n.runePage != null) {
                 e.runePage = n.runePage;
             }
+            if ("feiticos".equals(n.decision) && n.spells != null && !n.spells.isEmpty()) {
+                e.feiticos = new ArrayList<>(n.spells);
+            }
         }
         e.origem = "usuario";
         return e;
+    }
+
+    /** Rodada 38: the page of runes a path ends with (its last "runas" decision; null = none: the build's own). */
+    public static BuildRepository.RunePage pageOn(List<Node> path) {
+        BuildRepository.RunePage out = null;
+        for (Node n : path == null ? List.<Node>of() : path) {
+            if ("runas".equals(n.decision) && n.runePage != null) {
+                out = n.runePage;
+            }
+        }
+        return out;
+    }
+
+    /** Rodada 38: the spells a path ends with (its last "feiticos" decision; null = none: the build's own). */
+    public static List<String> spellsOn(List<Node> path) {
+        List<String> out = null;
+        for (Node n : path == null ? List.<Node>of() : path) {
+            if ("feiticos".equals(n.decision) && n.spells != null && !n.spells.isEmpty()) {
+                out = new ArrayList<>(n.spells);
+            }
+        }
+        return out;
+    }
+
+    /** Rodada 38: whether a decision sets the loadout (runes or spells) instead of buying. */
+    public static boolean loadout(Node n) {
+        return n != null && ("runas".equals(n.decision) || "feiticos".equals(n.decision));
     }
 
     /**
@@ -673,6 +709,65 @@ public final class Guide {
         return out;
     }
 
+    /**
+     * Rodada 38: the old pre-match block as the top of the tree (mirror of guideTree.js › absorbPre). The block is read
+     * as before: its lines in order, the first that holds wins, a line without a condition always holds. As a tree, each
+     * line with a condition is a condition whose "sim" side sets its page and spells and whose "não" side goes on to the
+     * next line; the line without a condition (the first one) is the last "não"; the lines after it never ran and go.
+     * Everything the tree had comes after, for every line. The new nodes' ids come from the line's place, so the same
+     * block always gives the same ids.
+     */
+    public static List<Node> absorbPre(List<Node> nodes, List<PreMatch> block) {
+        List<Node> rest = nodes == null ? new ArrayList<>() : new ArrayList<>(nodes);
+        if (block == null || block.isEmpty()) {
+            return rest;
+        }
+        List<Node> top = new ArrayList<>();
+        List<Node> into = top;
+        int i = 0;
+        for (PreMatch p : block) {
+            i++;
+            if (p == null) {
+                continue;
+            }
+            List<Node> steps = loadoutSteps(p, "pre" + i);
+            if (p.cond == null) {
+                into.addAll(steps);
+                break;
+            }
+            Node c = new Node();
+            c.id = "pre" + i;
+            c.kind = "condicao";
+            c.cond = p.cond;
+            c.then = steps;
+            into.add(c);
+            into = c.otherwise;
+        }
+        top.addAll(rest);
+        return top;
+    }
+
+    private static List<Node> loadoutSteps(PreMatch p, String id) {
+        List<Node> out = new ArrayList<>();
+        if (p.runePage != null) {
+            Node r = new Node();
+            r.id = id + "r";
+            r.decision = "runas";
+            r.runePage = p.runePage;
+            r.note = p.note;
+            out.add(r);
+        }
+        if (p.spells != null && !p.spells.isEmpty()) {
+            Node s = new Node();
+            s.id = id + "f";
+            s.decision = "feiticos";
+            s.spells = new ArrayList<>(p.spells);
+            s.note = p.runePage == null ? p.note : null;
+            out.add(s);
+        }
+        return out;
+    }
+
     // ------------------------------------------------------------------ Rodada 22: the guide as a branched build
 
     /** What a condition is about: the ways of one decision on the tree screen are conditions of the same subject (guideTree.js, SUBJECTS). */
@@ -789,6 +884,9 @@ public final class Guide {
             return a.runePage != null && b.runePage != null && java.util.Objects.equals(a.runePage.keystone, b.runePage.keystone)
                     && java.util.Objects.equals(a.runePage.primaryRunes, b.runePage.primaryRunes)
                     && java.util.Objects.equals(a.runePage.secondaryRune, b.runePage.secondaryRune);
+        }
+        if ("feiticos".equals(a.decision)) {
+            return a.spells != null && java.util.Objects.equals(a.spells, b.spells);
         }
         if ("estilo".equals(a.decision)) {
             return java.util.Objects.equals(a.note, b.note);

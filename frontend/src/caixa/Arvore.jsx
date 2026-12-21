@@ -48,7 +48,11 @@ export default function Arvore({ nodes, escolha, setEscolha, onPasso, nomeSaida,
                     ? <><span className="cx-passo-glifo"><Icone nome="bandeira" /></span><span className="cx-passo-nome">{nomeSaida?.(n.exit) ?? n.exit}<small>a build pronta: abrir</small></span></>
                     : n.itemId != null
                       ? <><ItemIcone id={n.itemId} tam={30} legenda={false} /><span className="cx-passo-nome">{nomeItem(n.itemId)}</span></>
-                      : <span className="cx-passo-nome">{n.note ?? n.decision}</span>}
+                      : n.decision === 'runas'
+                        ? <span className="cx-passo-nome">{n.runePage?.keystone ?? 'Runas'}<small>runas</small></span>
+                        : n.decision === 'feiticos'
+                          ? <span className="cx-passo-nome">{(n.spells ?? []).join(' + ')}<small>feitiços</small></span>
+                          : <span className="cx-passo-nome">{n.note ?? n.decision}</span>}
                   {b.order && <span className="cx-ordem">{b.order}</span>}
                 </button>
               );

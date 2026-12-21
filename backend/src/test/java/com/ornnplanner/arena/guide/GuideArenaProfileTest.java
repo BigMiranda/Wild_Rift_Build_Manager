@@ -131,8 +131,9 @@ class GuideArenaProfileTest {
         ArenaModel.FighterStats vsPoker = fight(ornn, guide, poker);
         assertTrue(vsTrader.guide.contains("cutucada: não"), vsTrader.guide);
         assertTrue(vsPoker.guide.contains("cutucada: sim"), vsPoker.guide);
-        assertTrue(vsTrader.guide.contains("pré-partida"), vsTrader.guide);
-        assertTrue(!vsPoker.guide.contains("pré-partida"), vsPoker.guide);
+        // Rodada 38: the saved pre-match line is the top of the tree now, read as any condition
+        assertTrue(vsTrader.guide.contains("contato repetitivo: sim"), vsTrader.guide);
+        assertTrue(vsPoker.guide.contains("contato repetitivo: não"), vsPoker.guide);
         assertNotEquals(vsTrader.guide, vsPoker.guide);
         assertTrue(vsTrader.build.contains("guia"), vsTrader.build);
 

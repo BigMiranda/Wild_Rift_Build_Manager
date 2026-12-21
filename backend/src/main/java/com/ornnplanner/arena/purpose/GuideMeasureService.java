@@ -229,6 +229,9 @@ public class GuideMeasureService {
                 if (page != null) {
                     b.runePage = page;
                 }
+                if (Guide.spellsOn(path) != null) {
+                    b.spells = Guide.spellsOn(path);   // Rodada 38: a spells step of the tree
+                }
                 b.name = label;
                 return b;
             });

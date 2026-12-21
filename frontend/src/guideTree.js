@@ -27,6 +27,56 @@ export const newStep = (itemId, decision = 'item', extra = {}) => ({ id: newId()
 const isCond = (n) => n?.kind === 'condicao';
 /** Whether a step buys something (the runes and the play instructions do not). */
 export const isPurchase = (n) => !isCond(n) && (n.itemId != null || n.decision === 'build');
+/** Rodada 38: whether a step sets the loadout (runes or spells). */
+export const isLoadout = (n) => !isCond(n) && (n?.decision === 'runas' || n?.decision === 'feiticos');
+
+/**
+ * Rodada 38: where a decision "depois" goes in a list: after its leading runes, spells and play instructions, before its
+ * first purchase or fork. The last runes / spells on a path win, so a decision put there refines what the list set.
+ */
+export const afterLoadout = (list) => {
+  const i = (list ?? []).findIndex((n) => isCond(n) || isPurchase(n));
+  return i < 0 ? (list ?? []).length : i;
+};
+
+/** Rodada 38: the page and spells a path ends with (its last runes / spells steps; null = the build's own). */
+export function loadoutOn(steps) {
+  let page = null;
+  let spells = null;
+  (steps ?? []).forEach((n) => {
+    if (n.decision === 'runas' && n.runePage) page = n.runePage;
+    if (n.decision === 'feiticos' && n.spells?.length) spells = n.spells;
+  });
+  return { page, spells };
+}
+
+/**
+ * Rodada 38: the old pre-match block (`pre_partida`) as the top of the tree (mirror of Guide.absorbPre): each line with a
+ * condition is a condition whose "sim" side sets its runes and spells and whose "não" side goes on to the next line; the
+ * line without a condition (the first one) is the last "não"; what the tree had comes after. Ids from the line's place.
+ */
+export function absorbPre(nodes, block) {
+  const rest = [...(nodes ?? [])];
+  if (!block?.length) return rest;
+  const top = [];
+  let into = top;
+  for (let i = 0; i < block.length; i++) {
+    const p = block[i];
+    if (!p) continue;
+    const id = `pre${i + 1}`;
+    const steps = [];
+    if (p.runePage) steps.push({ id: `${id}r`, kind: 'decisao', decision: 'runas', runePage: p.runePage, note: p.note ?? null });
+    if (p.spells?.length) steps.push({ id: `${id}f`, kind: 'decisao', decision: 'feiticos', spells: [...p.spells], note: p.runePage ? null : p.note ?? null });
+    if (!p.cond) {
+      into.push(...steps);
+      break;
+    }
+    const c = { id, kind: 'condicao', cond: p.cond, then: steps, otherwise: [] };
+    into.push(c);
+    into = c.otherwise;
+  }
+  return [...top, ...rest];
+}
 
 /** The gold of an order of purchases: a component already bought is discounted from the item that uses it. */
 export function goldOf(ids, itemsById) {

@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { t } from '../../i18n.js';
 import { unzoom } from '../../zoom.js';
 import { findRune, runeIcon } from '../../runes.js';
@@ -17,6 +17,9 @@ function StepBody({ n, itemName, buildName, exitName }) {
     const r = findRune(n.runePage?.keystone);
     return <>{r ? <img className="gt-rune" src={runeIcon(r)} alt="" width="28" height="28" /> : <span className="gt-glyph"><Icon name="rune" /></span>}<span className="gt-name">{n.runePage?.keystone ?? t('guide.runes')}<small>{t('guide.runes')}</small></span></>;
   }
+  if (n.decision === 'feiticos') {
+    return <><Loadout spells={n.spells} size={26} /><span className="gt-name">{(n.spells ?? []).join(' + ') || t('g.spells')}<small>{t('g.spells')}</small></span></>;
+  }
   if (n.decision === 'estilo') return <><span className="gt-glyph"><Icon name="text" /></span><span className="gt-name tip">{t('g.addTip')}</span></>;
   if (n.decision === 'saida') return <><span className="gt-glyph"><Icon name="flag" /></span><span className="gt-name">{exitName?.(n.exit) ?? n.exit}<small>{t('g34.exit')}</small></span></>;
   if (n.decision === 'build') return <><span className="gt-glyph"><Icon name="build" /></span><span className="gt-name">{n.buildName ?? buildName(n.buildId)}<small>{t('guide.dec.build')}</small></span></>;
@@ -29,7 +32,7 @@ function StepBody({ n, itemName, buildName, exitName }) {
  * the "+" of a line adds there. `menu` is the open menu ({ key, body }), placed beside the box it belongs to.
  */
 export default function GuideCanvas({
-  nodes, choice, setChoice, collapsed, setCollapsed, pre = [], editable, itemName, buildName, exitName, onOpen, menu, onClose,
+  nodes, choice, setChoice, collapsed, setCollapsed, start = {}, editable, itemName, buildName, exitName, onOpen, menu, onClose,
 }) {
   const scroller = useRef(null);
   const menuRef = useRef(null);
@@ -140,7 +143,6 @@ export default function GuideCanvas({
   const open = (b) => onOpen({ ...b, key: `${b.kind}:${b.key}`, box: b });
   const at = (b) => ({ left: b.x - (b.w ?? 0) / 2, top: b.y, width: b.w, height: b.h });
   const count = (n) => (n === 0 ? t('g.steps0') : n === 1 ? t('g.steps1') : t('g.steps', { n }));
-  const first = pre[0];
 
   return (
     <div className="gt">
@@ -162,8 +164,8 @@ export default function GuideCanvas({
               </svg>
               <button type="button" className="gt-root" data-opens style={{ left: tree.w / 2 - SIZE.w / 2, top: -ROOT + 16, width: SIZE.w }}
                 onClick={() => onOpen({ kind: 'pre', key: 'pre' })}>
-                {first ? <Loadout page={first.runePage} spells={first.spells} size={24} /> : <span className="gt-glyph"><Icon name="rune" /></span>}
-                <span className="gt-name">{t('g.start')}<small>{first ? (pre.length === 1 ? first.runePage?.keystone : pre.length === 2 ? t('g.startMore1') : t('g.startMore', { n: pre.length - 1 })) : t('g.startNone')}</small></span>
+                {start.page || start.spells ? <Loadout page={start.page} spells={start.spells} size={24} /> : <span className="gt-glyph"><Icon name="rune" /></span>}
+                <span className="gt-name">{t('g.start')}<small>{start.own ? [start.page?.keystone, ...(start.spells ?? [])].filter(Boolean).join(' · ') : t('g.startNone')}</small></span>
               </button>
               {tree.boxes.map((b) => {
                 const key = `${b.kind}:${b.key}`;
@@ -203,11 +205,14 @@ export default function GuideCanvas({
                   );
                 }
                 return (
-                  <button key={key} type="button" data-opens={editable || undefined} tabIndex={editable ? 0 : -1}
+                  <Fragment key={key}>
+                  {b.order === 1 && <span className="gt-shop" style={{ left: b.x - SIZE.w / 2, top: b.y - 17 }}>{t('g.shopStarts')}</span>}
+                  <button type="button" data-opens={editable || undefined} tabIndex={editable ? 0 : -1}
                     className={`gt-step${b.on ? ' on' : ''}${isOpen ? ' open' : ''}${editable ? '' : ' still'} d-${b.node.decision ?? 'item'}`} style={at(b)} onClick={() => editable && open(b)}>
                     <span className="gt-step-main"><StepBody n={b.node} itemName={itemName} buildName={buildName} exitName={exitName} />{b.order && <span className="gt-order">{b.order}</span>}</span>
                     {b.node.note && <span className="gt-note">{b.node.note}</span>}
                   </button>
+                  </Fragment>
                 );
               })}
             </div>
