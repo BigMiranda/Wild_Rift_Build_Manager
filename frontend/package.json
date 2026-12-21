@@ -12,6 +12,8 @@
     "build:publico": "vite build --mode publico",
     "build:estatico": "vite build --mode estatico",
     "dev:estatico": "vite --mode estatico",
+    "build:caixa": "vite build --mode caixa",
+    "dev:caixa": "vite --mode caixa",
     "test": "node --test \"test/*.test.mjs\"",
     "preview": "vite preview",
     "motor": "node ../tools/copiar_motor.mjs"

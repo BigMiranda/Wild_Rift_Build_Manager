@@ -27,7 +27,11 @@ export function criarMotor({ wasmUrl, runtimeUrl, sementes = null, Worker: W = g
   const pending = new Map();
 
   function start() {
-    worker = new W(new URL('./motorWorker.js', import.meta.url), { type: 'module' });
+    // the literal `new Worker(new URL(...))` is what Vite bundles as a worker of its own (with lerGuia.js inside); a
+    // Worker given by the caller (the Node tests) gets the file's URL
+    worker = W === globalThis.Worker
+      ? new Worker(new URL('./motorWorker.js', import.meta.url), { type: 'module' })
+      : new W(new URL('./motor' + 'Worker.js', import.meta.url), { type: 'module' });
     worker.onmessage = (ev) => {
       const { id, progresso, ok, resposta, erro } = ev.data ?? {};
       const p = pending.get(id);

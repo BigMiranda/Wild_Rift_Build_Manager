@@ -373,6 +373,14 @@ public class ArenaService {
         return combat.championName(c);
     }
 
+    /** The seeds the fight core takes once (Rodada 37, the box's Arena): the combat catalog and the lane's map. */
+    public Map<String, Object> coreSeeds() {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("catalogo", catalog.tree());
+        m.put("mapa", map);
+        return m;
+    }
+
     /** The prepared champions of a scenario, for who keeps them apart and runs many fights on them. */
     public List<Arena.Input> prepareSlots(Scenario sc) {
         return prepare(sc);
