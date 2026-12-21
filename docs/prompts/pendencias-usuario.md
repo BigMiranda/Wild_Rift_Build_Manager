@@ -5,6 +5,7 @@ resultado; o próximo prompt que precisar do número lê daqui.
 
 | desde | o que medir | onde no jogo | por quê | entra em |
 |---|---|---|---|---|
+| 21/12/2026 | O tempo da Arena no celular: abrir a página da caixa (Rodada 37) no celular e rodar uma medida de saída | o navegador do celular, não o jogo | a Rodada 36 mediu só o desktop (uma luta de 30 s: ~40 ms; estimativa no celular, 120 a 200 ms) | `docs/rodada-36.md`, "As medidas" |
 | 21/12/2026 | A medida da Rek'Sai (VdA 0,99 no nível 15) foi com a página de runas padrão ou sem runas? | só a resposta | aplicada como página padrão (0,99 − Lenda 0,02 = 0,97); sem runas, volta a 0,99 | `campeoes_7_3h.yml` › Rek'Sai `nv15.VdA` |
 
 ## Decisões de interface

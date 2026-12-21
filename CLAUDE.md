@@ -34,6 +34,9 @@ cd frontend && npm run build:estatico         # the static site's page (VITE_STA
 python tools/publicar_site.py                 # the whole static site in site-publico/ (needs an export), Rodada 11.b
 cd frontend && npm test                       # node --test: the static file-name rule and the generated site
 python -m unittest tools/test_site_estatico.py
+cd backend && ./mvnw -f ../nucleo/pom.xml process-classes -Pnavegador   # the fight core for the browser (nucleo.wasm), Rodada 36
+cd frontend && npm run motor                  # copies it into frontend/public-caixa/motor/ (not versioned)
+cd backend && ./mvnw test -Dtest=NucleoBrowserParityTest -Dnucleo.node=<node 18+> -Dnucleo.report=true   # Java x browser
 ```
 
 The public version (Rodada 11, `docs/rodada-11.md`): Spring profile `publico` (`SPRING_PROFILES_ACTIVE=publico`) over the
@@ -436,6 +439,24 @@ Backend: Spring Boot 2.7 (web + jdbc), Java 11, package `com.ornnplanner`. **No 
   `docs/fichas/conferir-no-celular.md`. A number of a formula that the rank table does not have goes by `por_posto` (`valores` per
   rank, `fixo`, `mais_nv15`, `posto_de` = the rank of the R counts, `conferir`): `AbilityParser.seedRanks` = `abilityMath.js › seedRank`, fixture `texto-por-posto.json`, and
   `RankTextTest` fails on one that says nothing. `campo_por_acumulos` in a sheet is Mordekaiser's field.
+- Rodada 36 (`docs/rodada-36.md`): the fight core, `nucleo/` (its own `pom.xml`, Java 11, **no dependency**; the
+  backend compiles its sources through build-helper, same packages `com.ornnplanner.*`): the stats engine, the fight
+  and `arena/fight`, the brains, plans and levels, `RiftMap` / `RiftRules`. No Spring, Jackson, YAML or JDBC there
+  (`NucleoBoundaryTest`): the core's `@Omit` / `@Hidden` become Jackson's through `seed/NucleoJson` (use
+  `NucleoJson.mapper()`, never `new ObjectMapper()`), YAML is read by `seed/SeedYaml` and given as maps
+  (`new CombatCatalog(map)`, `new RiftMap(map)`; `seed/NucleoBeans`); `ArenaSetup.Slot` / `Scenario` (they carry a
+  saved build) stay in the backend. In the core the fight must give the same bits in the browser: math through
+  `nucleo/DetMath` (sin, cos, atan2, hypot, exp, tanh, integer pow, toRadians; never `Math.sin` & co.), numbers in texts
+  through `nucleo/Fmt` (never `String.format`), sums of doubles in order (no `DoubleStream.sum()`), `LinkedHashMap` /
+  `LinkedHashSet` only, `nucleo/SeedRandom` instead of `SplittableRandom`. The JSON of a fight: `nucleo/Pedido` (seeds,
+  inputs, actions, options), `nucleo/Json` (keeps number types), `nucleo/FightCodec` **generated** by
+  `tools/gerar_codec_nucleo.py` from the compiled core (run it after a field changes; `FightCodecTest` fails on a field
+  it lacks), `nucleo/Impressao` (64-bit fingerprints). The browser: TeaVM 0.14.1 (build only, profile `navegador`, the
+  user's exception) to **WebAssembly GC** (`nucleo.wasm`; its JavaScript target drops parentheses in `x += a - b`, so
+  it is not used), entry `nucleo/src/navegador/.../Motor.java`; `frontend/src/caixa/motor.js` (`lutar`, `lerGuia`,
+  `medirSaida` = `nucleo/MedidaSaida`; Web Worker `motorWorker.js`, progress, cancel by `AbortSignal`). Parity:
+  `NucleoBrowserParityTest` (the goldens and brain fights in Node), `GuideReadParityTest` (fixture
+  `frontend/test/guia-leitura.json`), `npm test`.
 - `arena/impact/` — Impacto do patch (Admin › Patches › Impacto, `api/PatchImpactController` `/api/impacto-patch`, seed
   `impacto_patch_7_3h.yml`, table `impacto_patch`, local only): `PatchSeeds` (a patch's file of each versioned seed, else
   the newest older one), `SeedDiff` (changed leaves by champion / item / rune / spell / system, `fonte*` and `marcador`

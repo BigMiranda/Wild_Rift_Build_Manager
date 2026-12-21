@@ -40,7 +40,7 @@ nesta fila se chamavam 24, 24b e 21e viraram 26, 26b e 27 (07/12/2026).
 | 17 | `prompt-rodada-33-trilho-do-arquetipo.md` (troncos pelo trilho; o viés para tanque medido) | partidas confirmadas | 13b | feito (commits d4ac34f a 58889d6; a nota nova não passou na conferência e não foi aplicada) |
 | 18 | `prompt-rodada-34-guias-no-centro.md` (saídas, estrelas, campeões com motivo, regras táticas, a prova do Ornn) | — | 17 | feito (commits cdf7574, 6d91d00, 71da425, ed80100, 6146b13 e o fechamento; a prova do Ornn não passou, 2 de 4) |
 | 19 | `prompt-rodada-35-niveis-das-ias.md` (níveis por limitação, a dificuldade das saídas) | — | 18 | parcial (o commit da Rodada 35: Partes 1, 2 e 5; a ordem não passou nos de corpo a corpo; Partes 3 e 4 pendentes) |
-| 20 | `prompt-rodada-36-motor-no-navegador.md` (o núcleo sem Spring, compilado para o navegador) | — | — | pendente (pode rodar em paralelo à 17–19) |
+| 20 | `prompt-rodada-36-motor-no-navegador.md` (o núcleo sem Spring, compilado para o navegador) | — | — | feito em 21/12 (`docs/rodada-36.md`: WebAssembly GC, 43 de 43 lutas iguais ao Java, 276 KB, 1,8× a 2,9× o tempo do Java; a Arena entra na caixa; o tempo no celular fica para medir) |
 | 21 | `prompt-rodada-37-caixa-no-github-pages.md` (a caixa no Pages deste repositório, no lugar do site estático; o visual da forja nos dois sites) | — | 17, 18 (19 e 20 se já tiverem passado) | pendente |
 
 ## Tarefa de preenchimento (quando sobra tempo e nada acima pode rodar)
