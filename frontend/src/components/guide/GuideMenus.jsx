@@ -4,14 +4,15 @@ import { CAIXA, PUBLIC } from '../../publicMode.js';
 import { t } from '../../i18n.js';
 import { TABS, DEFAULT_TAB } from '../../shopModel.js';
 import { ARCHETYPE_KEYS } from '../../archetypes.js';
-import { findRune, findSpell, runeIcon, spellIcon } from '../../runes.js';
+import { findSpell, pageSlots, runeIcon, spellIcon } from '../../runes.js';
 import { loadChampions } from '../../championList.js';
 import { ChampionAvatar } from '../ChampionAvatar.jsx';
 import ItemIcon from '../ItemIcon.jsx';
 import Icon from './GuideIcons.jsx';
 import { SUBJECTS } from '../../guideTree.js';
+import MinuteInput from '../MinuteInput.jsx';
 import {
-  archName, CLASSES, damageName, groupName, LANES, LANE_STYLES, MANY, MECHANICS, mechName, PURPOSES, purposeName, setGroups,
+  archName, CLASSES, DAMAGE_KINDS, damageName, groupName, LANES, LANE_STYLES, MANY, MECHANICS, mechName, PENETRATION, PURPOSES, purposeName, setGroups,
   styleName, SUBCLASSES, valuesOf,
 } from '../../guideWords.js';
 
@@ -113,12 +114,18 @@ export function SubjectList({ query = '', onPick }) {
 }
 
 /** The "+" between two steps: a search over items, decisions and the rest, as one list. */
-export function InsertMenu({ items, draft, builds, onItem, onSubject, onStep, onLoadout }) {
+export function InsertMenu({ items, draft, builds, empty, onItem, onSubject, onStep, onLoadout, onOpenBuild, onSell }) {
   const [query, setQuery] = useState('');
   const q = plain(query).trim();
   const keystone = draft?.runePage?.keystone;
   // Rodada 38: runes and spells are steps of their own, any page and any pair (the editor opens on the open build's)
+  // Rodada 39: the open build as it is on the screen (saved or not), first in an empty way
+  const here = onOpenBuild && (draft?.steps ?? []).some((x) => x.itemId != null)
+    ? { key: 'open', icon: <Icon name="build" />, label: t('g.useOpen'), help: t('g.useOpenHelp', { name: draft.name || t('g.untitled') }), run: onOpenBuild } : null;
   const others = [
+    !empty && here,
+    { key: 'moment', icon: <Icon name="clock" />, label: t('g.addMoment'), help: t('g.addMomentHelp'), step: { decision: 'momento', afterMinutes: 2 } },
+    onSell && { key: 'sell', icon: <Icon name="sell" />, label: t('g.addSell'), help: t('g.addSellHelp'), run: onSell },
     { key: 'runes', icon: <Icon name="rune" />, label: t('g.addRunes'), help: keystone ? t('g.addRunesHelp', { name: keystone }) : t('g.addRunesHelpNone'), loadout: 'runas' },
     { key: 'spells', icon: <Icon name="spell" />, label: t('g.addSpells'), help: t('g.addSpellsHelp'), loadout: 'feiticos' },
     { key: 'tip', icon: <Icon name="text" />, label: t('g.addTip'), help: t('g.addTipHelp'), step: { decision: 'estilo', note: '' } },
@@ -129,11 +136,12 @@ export function InsertMenu({ items, draft, builds, onItem, onSubject, onStep, on
   return (
     <>
       <Search value={query} onChange={setQuery} placeholder={t('g.search')} />
+      {empty && here && !q && <Row icon={here.icon} label={here.label} help={here.help} onClick={here.run} />}
       {found && <section><h6>{t('g.items')}</h6><ItemList items={items} query={query} onPick={onItem} /></section>}
       {decisions && <section><h6>{t('g.vary')}</h6><SubjectList query={query} onPick={onSubject} /></section>}
       {others.length > 0 && (
         <section><h6>{t('g.others')}</h6>
-          {others.slice(0, q ? 12 : 7).map((x) => <Row key={x.key} icon={x.icon} label={x.label} help={x.help} onClick={() => (x.loadout ? onLoadout(x.loadout) : onStep(x.step))} />)}
+          {others.slice(0, q ? 12 : 9).map((x) => <Row key={x.key} icon={x.icon} label={x.label} help={x.help} onClick={() => (x.run ? x.run() : x.loadout ? onLoadout(x.loadout) : onStep(x.step))} />)}
         </section>
       )}
       {!found && !decisions && others.length === 0 && <p className="gm-none">{t('g.nothing')}</p>}
@@ -161,12 +169,13 @@ export function ChampionSearch({ onPick, taken = [] }) {
 // the threat profiles' names (the seed's labels and damage types), asked once; the public version has none (the box's
 // is exported)
 let profilesPromise = null;
-function useProfiles() {
+/** key -> { nome, dica } */
+export function useProfiles() {
   const [p, setP] = useState({});
   useEffect(() => {
     if (PUBLIC && !CAIXA) return undefined;
     profilesPromise ??= api.get('/api/perfis-ameaca/seed')
-      .then((seed) => Object.fromEntries(Object.entries(seed.rotulos ?? {}).map(([k, v]) => [k, v?.nome ?? k])))
+      .then((seed) => Object.fromEntries(Object.entries(seed.rotulos ?? {}).map(([k, v]) => [k, { nome: v?.nome ?? k, dica: v?.dica ?? null }])))
       .catch(() => ({}));
     let live = true;
     profilesPromise.then((x) => live && setP(x));
@@ -179,7 +188,7 @@ function useProfiles() {
  * What a way asks, as choices to click: no field is empty and nothing has to be filled in. `cond` is the one being
  * edited (null = a new one: the first click makes it); kinds, mechanics and profiles take several, any of them.
  */
-export function ConditionPicker({ subject, cond, items, onChange }) {
+export function ConditionPicker({ subject, cond, items, onChange, onHelp }) {
   const profiles = useProfiles();
   const groups = useGroups();
   const [picking, setPicking] = useState(null);   // 'champion' | 'item' | { type } (a champion for a list of champions)
@@ -199,9 +208,23 @@ export function ConditionPicker({ subject, cond, items, onChange }) {
     onChange(base);
   };
   const on = (type, value) => cond?.type === type && (MANY.test(type) ? valuesOf(cond).includes(value) : cond.value === value);
+  const chips = (type, values, label = (x) => x) => (
+    <div className="gm-chips">{values.map((v) => <Chip key={v} on={on(type, v)} onClick={() => pick(type, v)}>{label(v)}</Chip>)}</div>
+  );
+  // Rodada 39: "o que é?" explains every value of a block, with champions as examples
+  const what = (title, type, values) => onHelp && (
+    <button type="button" className="gm-what" aria-label={t('gh.whatOf', { v: title })} onClick={() => onHelp({ title, type, values })}>{t('gh.what')}</button>
+  );
   const group = (title, type, values, label = (x) => x) => (
-    <section key={type}><h6>{title}</h6>
-      <div className="gm-chips">{values.map((v) => <Chip key={v} on={on(type, v)} onClick={() => pick(type, v)}>{label(v)}</Chip>)}</div>
+    <section key={type}><h6>{title}{what(title, type, values)}</h6>{chips(type, values, label)}</section>
+  );
+  /** "Tem": the mechanics, then penetration / resistance reduction and the damage types, all of the same condition. */
+  const has = (type) => (
+    <section key={type}><h6>{t('g.has')}{what(t('g.has'), type, [...MECHANICS, ...PENETRATION, ...DAMAGE_KINDS])}</h6>
+      {chips(type, MECHANICS, mechName)}
+      <div className="gm-sub"><h6>{t('g.hasPen')}</h6>{chips(type, PENETRATION, mechName)}</div>
+      <div className="gm-sub"><h6>{t('g.hasDamage')}</h6>{chips(type, DAMAGE_KINDS, (v) => t(`g.dmg.${v}`))}</div>
+      <p className="gm-none">{t('g.hasAny')}</p>
     </section>
   );
   const howMany = (n) => {
@@ -260,8 +283,8 @@ export function ConditionPicker({ subject, cond, items, onChange }) {
         <>
           {group(t('g.class'), 'adversario_rota', CLASSES)}
           {group(t('g.type'), 'adversario_subclasse', SUBCLASSES)}
-          {group(t('g.has'), 'adversario_mecanica', MECHANICS, mechName)}
-          {Object.keys(profiles).length > 0 && group(t('g.profile'), 'adversario_perfil', Object.keys(profiles), (k) => profiles[k])}
+          {has('adversario_mecanica')}
+          {Object.keys(profiles).length > 0 && group(t('g.profile'), 'adversario_perfil', Object.keys(profiles), (k) => profiles[k].nome)}
           {groups.length > 0 && group(t('g34.groups'), 'grupo', groups.map((g) => g.chave), groupName)}
           <ChampionList type="adversario_campeao" cond={cond} pick={pick} onAdd={() => setPicking({ type: 'adversario_campeao' })} />
         </>
@@ -276,10 +299,10 @@ export function ConditionPicker({ subject, cond, items, onChange }) {
           {group(t('g.damage'), `${p}_dano`, ['fisico', 'magico'], damageName)}
           {group(t('g.class'), `${p}_classe`, CLASSES)}
           {group(t('g.type'), `${p}_subclasse`, SUBCLASSES)}
-          {group(t('g.has'), `${p}_mecanica`, MECHANICS, mechName)}
+          {has(`${p}_mecanica`)}
           {p === 'inimigos' && (
             <>
-              {Object.keys(profiles).length > 0 && group(t('g.profile'), 'inimigos_perfil', Object.keys(profiles), (k) => profiles[k])}
+              {Object.keys(profiles).length > 0 && group(t('g.profile'), 'inimigos_perfil', Object.keys(profiles), (k) => profiles[k].nome)}
               {group(t('g.archetype'), 'inimigos_arquetipo', ARCHETYPE_KEYS, archName)}
               <Row icon={<Icon name="search" />} label={t('g.enemyItem')} on={cond?.type === 'item_adversario'} onClick={() => setPicking('item')} />
             </>
@@ -340,12 +363,32 @@ export function Frequency({ value, onChange }) {
   );
 }
 
-/** A page's keystone and spells as icons. */
-export function Loadout({ page, spells, size = 26 }) {
-  const key = findRune(page?.keystone);
+/** Rodada 39: a purchase moment as the planner's: an exact minute, or a time after the previous purchase. */
+export function MomentFields({ step, onChange }) {
+  const exact = step.atMinute != null;
+  const set = (v, asExact) => onChange(asExact ? { atMinute: v, afterMinutes: undefined } : { atMinute: undefined, afterMinutes: v });
+  return (
+    <section>
+      <div className="gm-chips">
+        <Chip on={exact} onClick={() => set(step.atMinute ?? 10, true)}>{t('moment.exact')}</Chip>
+        <Chip on={!exact} onClick={() => set(step.afterMinutes ?? 2, false)}>{t('moment.after')}</Chip>
+      </div>
+      <label className="gm-field">{t(exact ? 'moment.exactLabel' : 'moment.afterLabel')}
+        <MinuteInput key={String(exact)} value={exact ? step.atMinute : step.afterMinutes ?? 0} placeholder="9:30" onChange={(v) => v != null && set(v, exact)} />
+      </label>
+    </section>
+  );
+}
+
+/** A page's keystone and spells as icons; `all` adds the other four runes. */
+export function Loadout({ page, spells, size = 26, all = false }) {
+  const slots = pageSlots(page).filter((x) => x.rune && (all || x.key === 'keystone'));
   return (
     <span className="gm-loadout">
-      {key && <img src={runeIcon(key)} alt={key.name} title={key.name} width={size} height={size} />}
+      {slots.map(({ key, rune }) => {
+        const px = key === 'keystone' ? size : size - 4;
+        return <img key={key} className={key === 'secondary' ? 'second' : undefined} src={runeIcon(rune)} alt={rune.name} title={rune.name} width={px} height={px} />;
+      })}
       {(spells ?? []).map((s) => { const x = findSpell(s); return x ? <img key={s} className="spell" src={spellIcon(x)} alt={s} title={s} width={size} height={size} /> : null; })}
     </span>
   );

@@ -597,8 +597,25 @@ public class ResponseService {
 
     // ------------------------------------------------------------------ the recipe
 
+    /** Rodada 39: a lane phase's keys as the conditions compare them: its labels, then its damage type. */
+    public static List<String> keysOf(ThreatProfileModel.Phase lanes) {
+        List<String> out = new ArrayList<>();
+        if (lanes != null) {
+            lanes.labels.forEach(l -> out.add(l.key));
+            if (lanes.damageType != null) {
+                out.add(lanes.damageType);
+            }
+        }
+        return out;
+    }
+
     /** The opponent's profile keys: its lane labels and its damage type (part 2, likeliest style). */
     public List<String> profileOf(String opponent) {
+        // Rodada 39: the tag beside the portraits is this same profile, already computed: never a second time
+        ThreatProfileService.Tag tag = threats.tagIfFresh(opponent);
+        if (tag != null) {
+            return keysOf(tag.lanes);
+        }
         List<String> out = new ArrayList<>();
         try {
             ThreatProfileService.ChampionThreat ct = threats.profile(opponent);

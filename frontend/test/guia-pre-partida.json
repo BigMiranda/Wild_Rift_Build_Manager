@@ -103,6 +103,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "explosao", "sustento", "iniciador", "físico" ]
       }, {
         "champion" : "C1",
@@ -112,6 +113,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "explosao", "iniciador" ]
       }, {
         "champion" : "C2",
@@ -121,6 +123,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "explosao", "sustento", "físico" ]
       }, {
         "champion" : "C3",
@@ -130,6 +133,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "físico", "mágico" ]
       }, {
         "champion" : "C4",
@@ -139,6 +143,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "sustento", "físico" ]
       } ],
       "laneOpponent" : 4,
@@ -150,6 +155,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "físico" ]
       }, {
         "champion" : "C6",
@@ -159,6 +165,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "explosao", "iniciador", "mágico" ]
       }, {
         "champion" : "C7",
@@ -168,6 +175,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "iniciador", "físico", "mágico" ]
       }, {
         "champion" : "C8",
@@ -177,6 +185,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "explosao", "físico" ]
       } ],
       "purpose" : "anti_carregador",
@@ -244,6 +253,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo" ]
       }, {
         "champion" : "C1",
@@ -253,6 +263,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "sustento", "iniciador", "mágico" ]
       }, {
         "champion" : "C2",
@@ -262,6 +273,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada" ]
       }, {
         "champion" : "C3",
@@ -271,6 +283,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "explosao" ]
       }, {
         "champion" : "C4",
@@ -280,6 +293,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "explosao", "sustento", "iniciador" ]
       } ],
       "laneOpponent" : 4,
@@ -291,6 +305,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "iniciador" ]
       }, {
         "champion" : "C6",
@@ -300,6 +315,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "iniciador", "físico" ]
       }, {
         "champion" : "C7",
@@ -309,6 +325,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "explosao", "sustento", "físico" ]
       }, {
         "champion" : "C8",
@@ -318,6 +335,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "mágico" ]
       } ],
       "purpose" : "anti_carregador",
@@ -431,6 +449,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "sustento" ]
       }, {
         "champion" : "C1",
@@ -440,6 +459,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "mágico" ]
       }, {
         "champion" : "C2",
@@ -449,6 +469,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "explosao" ]
       }, {
         "champion" : "C3",
@@ -458,6 +479,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "iniciador" ]
       }, {
         "champion" : "C4",
@@ -467,6 +489,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "explosao" ]
       } ],
       "laneOpponent" : 2,
@@ -478,6 +501,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "cutucada" ]
       }, {
         "champion" : "C6",
@@ -487,6 +511,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "iniciador", "mágico" ]
       }, {
         "champion" : "C7",
@@ -496,6 +521,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "físico", "mágico" ]
       }, {
         "champion" : "C8",
@@ -505,6 +531,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "sustento", "físico" ]
       } ],
       "purpose" : "anti_carregador",
@@ -618,6 +645,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "mágico" ]
       }, {
         "champion" : "C1",
@@ -627,6 +655,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "iniciador" ]
       }, {
         "champion" : "C2",
@@ -636,6 +665,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "sustento", "mágico" ]
       }, {
         "champion" : "C3",
@@ -645,6 +675,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "iniciador", "físico" ]
       }, {
         "champion" : "C4",
@@ -654,6 +685,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "iniciador" ]
       } ],
       "laneOpponent" : 1,
@@ -665,6 +697,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "explosao", "sustento" ]
       }, {
         "champion" : "C6",
@@ -674,6 +707,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "cutucada", "físico" ]
       }, {
         "champion" : "C7",
@@ -683,6 +717,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "iniciador" ]
       }, {
         "champion" : "C8",
@@ -692,6 +727,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ ]
       } ],
       "purpose" : null,
@@ -798,6 +834,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "físico" ]
       }, {
         "champion" : "C1",
@@ -807,6 +844,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "explosao", "físico" ]
       }, {
         "champion" : "C2",
@@ -816,6 +854,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "iniciador" ]
       }, {
         "champion" : "C3",
@@ -825,6 +864,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "sustento", "iniciador" ]
       }, {
         "champion" : "C4",
@@ -834,6 +874,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "sustento", "mágico" ]
       } ],
       "laneOpponent" : 4,
@@ -845,6 +886,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "sustento" ]
       }, {
         "champion" : "C6",
@@ -854,6 +896,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "explosao", "mágico" ]
       }, {
         "champion" : "C7",
@@ -863,6 +906,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "iniciador" ]
       }, {
         "champion" : "C8",
@@ -872,6 +916,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "sustento" ]
       } ],
       "purpose" : "controle_e_protecao",
@@ -932,6 +977,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ ]
       }, {
         "champion" : "C1",
@@ -941,6 +987,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "sustento", "iniciador", "físico" ]
       }, {
         "champion" : "C2",
@@ -950,6 +997,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "cutucada" ]
       }, {
         "champion" : "C3",
@@ -959,6 +1007,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "físico", "mágico" ]
       }, {
         "champion" : "C4",
@@ -968,6 +1017,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "explosao" ]
       } ],
       "laneOpponent" : 2,
@@ -979,6 +1029,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ ]
       }, {
         "champion" : "C6",
@@ -988,6 +1039,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "cutucada", "explosao" ]
       }, {
         "champion" : "C7",
@@ -997,6 +1049,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada" ]
       }, {
         "champion" : "C8",
@@ -1006,6 +1059,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "sustento", "mágico" ]
       } ],
       "purpose" : null,
@@ -1043,6 +1097,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "explosao" ]
       }, {
         "champion" : "C1",
@@ -1052,6 +1107,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "iniciador", "mágico" ]
       }, {
         "champion" : "C2",
@@ -1061,6 +1117,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "sustento", "iniciador", "físico" ]
       }, {
         "champion" : "C3",
@@ -1070,6 +1127,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ ]
       }, {
         "champion" : "C4",
@@ -1079,6 +1137,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "explosao", "sustento" ]
       } ],
       "laneOpponent" : 3,
@@ -1090,6 +1149,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "cutucada", "explosao" ]
       }, {
         "champion" : "C6",
@@ -1099,6 +1159,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "sustento", "iniciador" ]
       }, {
         "champion" : "C7",
@@ -1108,6 +1169,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "cutucada", "sustento", "iniciador", "mágico" ]
       }, {
         "champion" : "C8",
@@ -1117,6 +1179,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "iniciador" ]
       } ],
       "purpose" : "controle_e_protecao",
@@ -1230,6 +1293,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "físico", "mágico" ]
       }, {
         "champion" : "C1",
@@ -1239,6 +1303,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "mágico" ]
       }, {
         "champion" : "C2",
@@ -1248,6 +1313,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo" ]
       }, {
         "champion" : "C3",
@@ -1257,6 +1323,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ ]
       }, {
         "champion" : "C4",
@@ -1266,6 +1333,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "explosao", "sustento", "iniciador" ]
       } ],
       "laneOpponent" : 4,
@@ -1305,6 +1373,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "físico" ]
       }, {
         "champion" : "C1",
@@ -1314,6 +1383,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "mágico" ]
       }, {
         "champion" : "C2",
@@ -1323,6 +1393,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "cutucada" ]
       }, {
         "champion" : "C3",
@@ -1332,6 +1403,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "sustento", "físico" ]
       }, {
         "champion" : "C4",
@@ -1341,6 +1413,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "sustento", "físico" ]
       } ],
       "laneOpponent" : 4,
@@ -1352,6 +1425,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ ]
       }, {
         "champion" : "C6",
@@ -1361,6 +1435,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo" ]
       }, {
         "champion" : "C7",
@@ -1370,6 +1445,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "físico" ]
       }, {
         "champion" : "C8",
@@ -1379,6 +1455,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "sustento", "iniciador", "físico" ]
       } ],
       "purpose" : null,
@@ -1492,6 +1569,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "explosao", "sustento", "iniciador", "físico" ]
       }, {
         "champion" : "C1",
@@ -1501,6 +1579,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "explosao" ]
       }, {
         "champion" : "C2",
@@ -1510,6 +1589,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "explosao" ]
       }, {
         "champion" : "C3",
@@ -1519,6 +1599,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "físico" ]
       }, {
         "champion" : "C4",
@@ -1528,6 +1609,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ ]
       } ],
       "laneOpponent" : 4,
@@ -1643,6 +1725,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo" ]
       }, {
         "champion" : "C1",
@@ -1652,6 +1735,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "explosao", "sustento", "mágico" ]
       }, {
         "champion" : "C2",
@@ -1661,6 +1745,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ ]
       }, {
         "champion" : "C3",
@@ -1670,6 +1755,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "cutucada", "iniciador", "físico", "mágico" ]
       }, {
         "champion" : "C4",
@@ -1679,6 +1765,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "explosao", "sustento", "físico", "mágico" ]
       } ],
       "laneOpponent" : 3,
@@ -1690,6 +1777,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "explosao", "iniciador", "físico" ]
       }, {
         "champion" : "C6",
@@ -1699,6 +1787,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "cutucada", "físico" ]
       }, {
         "champion" : "C7",
@@ -1708,6 +1797,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "físico", "mágico" ]
       }, {
         "champion" : "C8",
@@ -1717,6 +1807,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "sustento", "físico" ]
       } ],
       "purpose" : "controle_e_protecao",
@@ -1807,6 +1898,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "explosao" ]
       }, {
         "champion" : "C1",
@@ -1816,6 +1908,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ ]
       }, {
         "champion" : "C2",
@@ -1825,6 +1918,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada" ]
       }, {
         "champion" : "C3",
@@ -1834,6 +1928,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "explosao" ]
       }, {
         "champion" : "C4",
@@ -1843,6 +1938,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "explosao", "físico" ]
       } ],
       "laneOpponent" : 0,
@@ -1854,6 +1950,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "sustento" ]
       }, {
         "champion" : "C6",
@@ -1863,6 +1960,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "explosao", "físico" ]
       }, {
         "champion" : "C7",
@@ -1872,6 +1970,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "explosao", "mágico" ]
       }, {
         "champion" : "C8",
@@ -1881,6 +1980,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo" ]
       } ],
       "purpose" : "controle_e_protecao",
@@ -1994,6 +2094,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "sustento", "físico" ]
       }, {
         "champion" : "C1",
@@ -2003,6 +2104,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "cutucada", "explosao", "sustento", "iniciador", "mágico" ]
       }, {
         "champion" : "C2",
@@ -2012,6 +2114,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "físico" ]
       }, {
         "champion" : "C3",
@@ -2021,6 +2124,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "sustento", "iniciador", "mágico" ]
       }, {
         "champion" : "C4",
@@ -2030,6 +2134,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "iniciador" ]
       } ],
       "laneOpponent" : 0,
@@ -2041,6 +2146,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "explosao", "sustento" ]
       }, {
         "champion" : "C6",
@@ -2050,6 +2156,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ ]
       }, {
         "champion" : "C7",
@@ -2059,6 +2166,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "físico", "mágico" ]
       }, {
         "champion" : "C8",
@@ -2068,6 +2176,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "cutucada" ]
       } ],
       "purpose" : "controle_e_protecao",
@@ -2151,6 +2260,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "sustento" ]
       }, {
         "champion" : "C1",
@@ -2160,6 +2270,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "iniciador", "físico" ]
       }, {
         "champion" : "C2",
@@ -2169,6 +2280,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "físico" ]
       }, {
         "champion" : "C3",
@@ -2178,6 +2290,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "sustento" ]
       }, {
         "champion" : "C4",
@@ -2187,6 +2300,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "explosao", "iniciador" ]
       } ],
       "laneOpponent" : 0,
@@ -2198,6 +2312,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "explosao", "mágico" ]
       }, {
         "champion" : "C6",
@@ -2207,6 +2322,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "cutucada", "explosao", "iniciador" ]
       }, {
         "champion" : "C7",
@@ -2216,6 +2332,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "sustento", "físico" ]
       }, {
         "champion" : "C8",
@@ -2225,6 +2342,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "físico" ]
       } ],
       "purpose" : "controle_e_protecao",
@@ -2269,6 +2387,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "sustento", "físico", "mágico" ]
       }, {
         "champion" : "C1",
@@ -2278,6 +2397,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "mágico" ]
       }, {
         "champion" : "C2",
@@ -2287,6 +2407,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "sustento", "mágico" ]
       }, {
         "champion" : "C3",
@@ -2296,6 +2417,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ ]
       }, {
         "champion" : "C4",
@@ -2305,6 +2427,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "mágico" ]
       } ],
       "laneOpponent" : 2,
@@ -2316,6 +2439,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ ]
       }, {
         "champion" : "C6",
@@ -2325,6 +2449,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "físico", "mágico" ]
       }, {
         "champion" : "C7",
@@ -2334,6 +2459,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "sustento", "mágico" ]
       }, {
         "champion" : "C8",
@@ -2343,6 +2469,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ ]
       } ],
       "purpose" : "anti_carregador",
@@ -2426,6 +2553,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "mágico" ]
       }, {
         "champion" : "C1",
@@ -2435,6 +2563,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "explosao", "sustento", "mágico" ]
       }, {
         "champion" : "C2",
@@ -2444,6 +2573,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "cutucada", "iniciador", "físico" ]
       }, {
         "champion" : "C3",
@@ -2453,6 +2583,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "físico", "mágico" ]
       }, {
         "champion" : "C4",
@@ -2462,6 +2593,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "iniciador", "mágico" ]
       } ],
       "laneOpponent" : 2,
@@ -2473,6 +2605,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "cutucada", "explosao", "iniciador" ]
       }, {
         "champion" : "C6",
@@ -2482,6 +2615,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "sustento" ]
       }, {
         "champion" : "C7",
@@ -2491,6 +2625,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "sustento", "iniciador", "mágico" ]
       }, {
         "champion" : "C8",
@@ -2500,6 +2635,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "iniciador" ]
       } ],
       "purpose" : "controle_e_protecao",
@@ -2537,6 +2673,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "cutucada", "explosao", "sustento", "iniciador", "físico" ]
       }, {
         "champion" : "C1",
@@ -2546,6 +2683,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "mágico" ]
       }, {
         "champion" : "C2",
@@ -2555,6 +2693,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "sustento", "iniciador" ]
       }, {
         "champion" : "C3",
@@ -2564,6 +2703,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "explosao", "iniciador" ]
       }, {
         "champion" : "C4",
@@ -2573,6 +2713,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "iniciador", "físico", "mágico" ]
       } ],
       "laneOpponent" : 3,
@@ -2584,6 +2725,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "sustento", "físico" ]
       }, {
         "champion" : "C6",
@@ -2593,6 +2735,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "explosao", "iniciador" ]
       }, {
         "champion" : "C7",
@@ -2602,6 +2745,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "iniciador", "mágico" ]
       }, {
         "champion" : "C8",
@@ -2611,6 +2755,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "explosao" ]
       } ],
       "purpose" : null,
@@ -2648,6 +2793,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "explosao", "sustento" ]
       }, {
         "champion" : "C1",
@@ -2657,6 +2803,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "cutucada", "físico", "mágico" ]
       }, {
         "champion" : "C2",
@@ -2666,6 +2813,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "explosao", "físico", "mágico" ]
       }, {
         "champion" : "C3",
@@ -2675,6 +2823,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "explosao", "sustento", "iniciador", "físico" ]
       }, {
         "champion" : "C4",
@@ -2684,6 +2833,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "explosao", "mágico" ]
       } ],
       "laneOpponent" : 0,
@@ -2695,6 +2845,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "iniciador" ]
       }, {
         "champion" : "C6",
@@ -2704,6 +2855,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "iniciador", "físico", "mágico" ]
       }, {
         "champion" : "C7",
@@ -2713,6 +2865,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "explosao", "iniciador", "mágico" ]
       }, {
         "champion" : "C8",
@@ -2722,6 +2875,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada" ]
       } ],
       "purpose" : null,
@@ -2759,6 +2913,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "explosao", "sustento" ]
       }, {
         "champion" : "C1",
@@ -2768,6 +2923,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "explosao", "sustento", "iniciador", "mágico" ]
       }, {
         "champion" : "C2",
@@ -2777,6 +2933,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "físico" ]
       }, {
         "champion" : "C3",
@@ -2786,6 +2943,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "iniciador" ]
       }, {
         "champion" : "C4",
@@ -2795,6 +2953,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "sustento", "mágico" ]
       } ],
       "laneOpponent" : 2,
@@ -2806,6 +2965,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "sustento", "iniciador" ]
       }, {
         "champion" : "C6",
@@ -2815,6 +2975,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "cutucada" ]
       }, {
         "champion" : "C7",
@@ -2824,6 +2985,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "sustento", "iniciador", "físico" ]
       }, {
         "champion" : "C8",
@@ -2833,6 +2995,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "físico" ]
       } ],
       "purpose" : "anti_carregador",
@@ -2893,6 +3056,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "sustento", "mágico" ]
       }, {
         "champion" : "C1",
@@ -2902,6 +3066,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "sustento", "mágico" ]
       }, {
         "champion" : "C2",
@@ -2911,6 +3076,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "explosao", "mágico" ]
       }, {
         "champion" : "C3",
@@ -2920,6 +3086,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "iniciador" ]
       }, {
         "champion" : "C4",
@@ -2929,6 +3096,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "explosao", "iniciador", "físico" ]
       } ],
       "laneOpponent" : 3,
@@ -3044,6 +3212,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "sustento", "iniciador", "mágico" ]
       }, {
         "champion" : "C1",
@@ -3053,6 +3222,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "explosao", "físico" ]
       }, {
         "champion" : "C2",
@@ -3062,6 +3232,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "físico", "mágico" ]
       }, {
         "champion" : "C3",
@@ -3071,6 +3242,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "cutucada", "sustento", "físico" ]
       }, {
         "champion" : "C4",
@@ -3080,6 +3252,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "explosao", "iniciador", "físico" ]
       } ],
       "laneOpponent" : 4,
@@ -3091,6 +3264,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "sustento", "iniciador", "físico" ]
       }, {
         "champion" : "C6",
@@ -3100,6 +3274,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "explosao", "físico" ]
       }, {
         "champion" : "C7",
@@ -3109,6 +3284,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "sustento", "iniciador" ]
       }, {
         "champion" : "C8",
@@ -3118,6 +3294,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "sustento" ]
       } ],
       "purpose" : "controle_e_protecao",
@@ -3185,6 +3362,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "iniciador", "mágico" ]
       }, {
         "champion" : "C1",
@@ -3194,6 +3372,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "explosao", "físico" ]
       }, {
         "champion" : "C2",
@@ -3203,6 +3382,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "explosao", "sustento", "físico" ]
       }, {
         "champion" : "C3",
@@ -3212,6 +3392,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "sustento", "físico" ]
       }, {
         "champion" : "C4",
@@ -3221,6 +3402,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "explosao" ]
       } ],
       "laneOpponent" : 3,
@@ -3232,6 +3414,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "explosao", "iniciador" ]
       }, {
         "champion" : "C6",
@@ -3241,6 +3424,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo" ]
       }, {
         "champion" : "C7",
@@ -3250,6 +3434,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "explosao", "sustento", "mágico" ]
       }, {
         "champion" : "C8",
@@ -3259,6 +3444,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "mágico" ]
       } ],
       "purpose" : null,
@@ -3349,6 +3535,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "explosao" ]
       }, {
         "champion" : "C1",
@@ -3358,6 +3545,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "explosao" ]
       }, {
         "champion" : "C2",
@@ -3367,6 +3555,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "sustento", "físico", "mágico" ]
       }, {
         "champion" : "C3",
@@ -3376,6 +3565,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "explosao", "iniciador" ]
       }, {
         "champion" : "C4",
@@ -3385,6 +3575,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "mágico" ]
       } ],
       "laneOpponent" : 2,
@@ -3396,6 +3587,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "iniciador", "físico", "mágico" ]
       }, {
         "champion" : "C6",
@@ -3405,6 +3597,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "iniciador", "físico" ]
       }, {
         "champion" : "C7",
@@ -3414,6 +3607,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "sustento" ]
       }, {
         "champion" : "C8",
@@ -3423,6 +3617,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "sustento" ]
       } ],
       "purpose" : "anti_carregador",
@@ -3529,6 +3724,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "cutucada", "explosao", "sustento" ]
       }, {
         "champion" : "C1",
@@ -3538,6 +3734,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "sustento", "mágico" ]
       }, {
         "champion" : "C2",
@@ -3547,6 +3744,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "sustento", "iniciador" ]
       }, {
         "champion" : "C3",
@@ -3556,6 +3754,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "explosao", "físico" ]
       }, {
         "champion" : "C4",
@@ -3565,6 +3764,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "explosao", "iniciador" ]
       } ],
       "laneOpponent" : 3,
@@ -3634,6 +3834,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "explosao" ]
       }, {
         "champion" : "C1",
@@ -3643,6 +3844,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "explosao", "iniciador", "físico" ]
       }, {
         "champion" : "C2",
@@ -3652,6 +3854,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "iniciador" ]
       }, {
         "champion" : "C3",
@@ -3661,6 +3864,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "explosao", "sustento", "iniciador", "mágico" ]
       }, {
         "champion" : "C4",
@@ -3670,6 +3874,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "iniciador" ]
       } ],
       "laneOpponent" : 2,
@@ -3709,6 +3914,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "cutucada", "explosao", "físico", "mágico" ]
       }, {
         "champion" : "C1",
@@ -3718,6 +3924,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "sustento", "iniciador" ]
       }, {
         "champion" : "C2",
@@ -3727,6 +3934,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "explosao", "iniciador" ]
       }, {
         "champion" : "C3",
@@ -3736,6 +3944,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "mágico" ]
       }, {
         "champion" : "C4",
@@ -3745,6 +3954,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "explosao", "físico" ]
       } ],
       "laneOpponent" : 4,
@@ -3756,6 +3966,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "explosao", "iniciador", "físico" ]
       }, {
         "champion" : "C6",
@@ -3765,6 +3976,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "sustento", "mágico" ]
       }, {
         "champion" : "C7",
@@ -3774,6 +3986,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ ]
       }, {
         "champion" : "C8",
@@ -3783,6 +3996,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "cutucada", "físico" ]
       } ],
       "purpose" : "anti_carregador",
@@ -3827,6 +4041,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "explosao", "sustento", "iniciador" ]
       }, {
         "champion" : "C1",
@@ -3836,6 +4051,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "explosao", "físico" ]
       }, {
         "champion" : "C2",
@@ -3845,6 +4061,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "explosao", "físico" ]
       }, {
         "champion" : "C3",
@@ -3854,6 +4071,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "explosao", "iniciador", "mágico" ]
       }, {
         "champion" : "C4",
@@ -3863,6 +4081,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "explosao" ]
       } ],
       "laneOpponent" : 1,
@@ -3874,6 +4093,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "iniciador", "mágico" ]
       }, {
         "champion" : "C6",
@@ -3883,6 +4103,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "iniciador" ]
       }, {
         "champion" : "C7",
@@ -3892,6 +4113,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo" ]
       }, {
         "champion" : "C8",
@@ -3901,6 +4123,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "explosao", "iniciador" ]
       } ],
       "purpose" : "anti_carregador",
@@ -3945,6 +4168,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "explosao", "físico" ]
       }, {
         "champion" : "C1",
@@ -3954,6 +4178,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "explosao", "iniciador", "físico" ]
       }, {
         "champion" : "C2",
@@ -3963,6 +4188,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "físico" ]
       }, {
         "champion" : "C3",
@@ -3972,6 +4198,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "sustento", "iniciador", "físico" ]
       }, {
         "champion" : "C4",
@@ -3981,6 +4208,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "explosao", "sustento", "iniciador" ]
       } ],
       "laneOpponent" : 3,
@@ -3992,6 +4220,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ ]
       }, {
         "champion" : "C6",
@@ -4001,6 +4230,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "físico", "mágico" ]
       }, {
         "champion" : "C7",
@@ -4010,6 +4240,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "iniciador", "físico", "mágico" ]
       }, {
         "champion" : "C8",
@@ -4019,6 +4250,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "explosao", "sustento" ]
       } ],
       "purpose" : "anti_carregador",
@@ -4125,6 +4357,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "explosao", "sustento", "iniciador", "físico" ]
       }, {
         "champion" : "C1",
@@ -4134,6 +4367,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo" ]
       }, {
         "champion" : "C2",
@@ -4143,6 +4377,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "iniciador" ]
       }, {
         "champion" : "C3",
@@ -4152,6 +4387,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "iniciador", "físico", "mágico" ]
       }, {
         "champion" : "C4",
@@ -4161,6 +4397,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "sustento", "iniciador", "físico" ]
       } ],
       "laneOpponent" : 2,
@@ -4172,6 +4409,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "explosao" ]
       }, {
         "champion" : "C6",
@@ -4181,6 +4419,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "explosao", "iniciador", "físico", "mágico" ]
       }, {
         "champion" : "C7",
@@ -4190,6 +4429,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "explosao" ]
       }, {
         "champion" : "C8",
@@ -4199,6 +4439,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "iniciador", "físico", "mágico" ]
       } ],
       "purpose" : "anti_carregador",
@@ -4282,6 +4523,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "cutucada", "mágico" ]
       }, {
         "champion" : "C1",
@@ -4291,6 +4533,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "sustento" ]
       }, {
         "champion" : "C2",
@@ -4300,6 +4543,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "explosao" ]
       }, {
         "champion" : "C3",
@@ -4309,6 +4553,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ ]
       }, {
         "champion" : "C4",
@@ -4318,6 +4563,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "explosao", "físico", "mágico" ]
       } ],
       "laneOpponent" : 0,
@@ -4329,6 +4575,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo" ]
       }, {
         "champion" : "C6",
@@ -4338,6 +4585,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "explosao", "físico" ]
       }, {
         "champion" : "C7",
@@ -4347,6 +4595,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "iniciador", "físico" ]
       }, {
         "champion" : "C8",
@@ -4356,6 +4605,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "iniciador" ]
       } ],
       "purpose" : null,
@@ -4416,6 +4666,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "cutucada" ]
       }, {
         "champion" : "C1",
@@ -4425,6 +4676,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "explosao", "físico", "mágico" ]
       }, {
         "champion" : "C2",
@@ -4434,6 +4686,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "explosao", "sustento", "físico" ]
       }, {
         "champion" : "C3",
@@ -4443,6 +4696,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "sustento", "físico" ]
       }, {
         "champion" : "C4",
@@ -4452,6 +4706,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "iniciador", "físico" ]
       } ],
       "laneOpponent" : 0,
@@ -4463,6 +4718,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "explosao", "sustento" ]
       }, {
         "champion" : "C6",
@@ -4472,6 +4728,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "sustento" ]
       }, {
         "champion" : "C7",
@@ -4481,6 +4738,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada" ]
       }, {
         "champion" : "C8",
@@ -4490,6 +4748,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "sustento" ]
       } ],
       "purpose" : "anti_carregador",
@@ -4603,6 +4862,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "iniciador", "mágico" ]
       }, {
         "champion" : "C1",
@@ -4612,6 +4872,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "explosao" ]
       }, {
         "champion" : "C2",
@@ -4621,6 +4882,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "mágico" ]
       }, {
         "champion" : "C3",
@@ -4630,6 +4892,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "físico" ]
       }, {
         "champion" : "C4",
@@ -4639,6 +4902,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "cutucada" ]
       } ],
       "laneOpponent" : 0,
@@ -4650,6 +4914,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "cutucada", "sustento" ]
       }, {
         "champion" : "C6",
@@ -4659,6 +4924,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "sustento", "físico", "mágico" ]
       }, {
         "champion" : "C7",
@@ -4668,6 +4934,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "iniciador" ]
       }, {
         "champion" : "C8",
@@ -4677,6 +4944,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "cutucada", "físico", "mágico" ]
       } ],
       "purpose" : null,
@@ -4790,6 +5058,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "explosao", "iniciador" ]
       }, {
         "champion" : "C1",
@@ -4799,6 +5068,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "explosao", "sustento", "físico" ]
       }, {
         "champion" : "C2",
@@ -4808,6 +5078,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "sustento", "físico" ]
       }, {
         "champion" : "C3",
@@ -4817,6 +5088,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "sustento" ]
       }, {
         "champion" : "C4",
@@ -4826,6 +5098,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "explosao", "iniciador", "físico" ]
       } ],
       "laneOpponent" : 0,
@@ -4941,6 +5214,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "sustento", "físico" ]
       }, {
         "champion" : "C1",
@@ -4950,6 +5224,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "explosao", "iniciador", "físico" ]
       }, {
         "champion" : "C2",
@@ -4959,6 +5234,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ ]
       }, {
         "champion" : "C3",
@@ -4968,6 +5244,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "sustento" ]
       }, {
         "champion" : "C4",
@@ -4977,6 +5254,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "explosao", "iniciador", "mágico" ]
       } ],
       "laneOpponent" : 2,
@@ -5046,6 +5324,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "sustento", "físico" ]
       }, {
         "champion" : "C1",
@@ -5055,6 +5334,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada" ]
       }, {
         "champion" : "C2",
@@ -5064,6 +5344,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "cutucada", "físico" ]
       }, {
         "champion" : "C3",
@@ -5073,6 +5354,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "mágico" ]
       }, {
         "champion" : "C4",
@@ -5082,6 +5364,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "cutucada" ]
       } ],
       "laneOpponent" : 1,
@@ -5174,6 +5457,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "iniciador", "físico" ]
       }, {
         "champion" : "C1",
@@ -5183,6 +5467,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "sustento", "iniciador", "mágico" ]
       }, {
         "champion" : "C2",
@@ -5192,6 +5477,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "sustento" ]
       }, {
         "champion" : "C3",
@@ -5201,6 +5487,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "cutucada", "explosao" ]
       }, {
         "champion" : "C4",
@@ -5210,6 +5497,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "físico" ]
       } ],
       "laneOpponent" : 2,
@@ -5272,6 +5560,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "mágico" ]
       }, {
         "champion" : "C1",
@@ -5281,6 +5570,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada" ]
       }, {
         "champion" : "C2",
@@ -5290,6 +5580,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "explosao", "mágico" ]
       }, {
         "champion" : "C3",
@@ -5299,6 +5590,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "explosao", "sustento" ]
       }, {
         "champion" : "C4",
@@ -5308,6 +5600,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada" ]
       } ],
       "laneOpponent" : 1,
@@ -5319,6 +5612,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "explosao", "mágico" ]
       }, {
         "champion" : "C6",
@@ -5328,6 +5622,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "sustento", "iniciador" ]
       }, {
         "champion" : "C7",
@@ -5337,6 +5632,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "sustento", "físico", "mágico" ]
       }, {
         "champion" : "C8",
@@ -5346,6 +5642,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "físico" ]
       } ],
       "purpose" : null,
@@ -5406,6 +5703,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "sustento", "iniciador" ]
       }, {
         "champion" : "C1",
@@ -5415,6 +5713,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "sustento", "iniciador", "físico", "mágico" ]
       }, {
         "champion" : "C2",
@@ -5424,6 +5723,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "explosao", "iniciador", "físico", "mágico" ]
       }, {
         "champion" : "C3",
@@ -5433,6 +5733,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "sustento" ]
       }, {
         "champion" : "C4",
@@ -5442,6 +5743,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "explosao", "físico", "mágico" ]
       } ],
       "laneOpponent" : 2,
@@ -5511,6 +5813,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "iniciador", "mágico" ]
       }, {
         "champion" : "C1",
@@ -5520,6 +5823,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "iniciador", "mágico" ]
       }, {
         "champion" : "C2",
@@ -5529,6 +5833,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "mágico" ]
       }, {
         "champion" : "C3",
@@ -5538,6 +5843,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "cutucada", "explosao", "físico" ]
       }, {
         "champion" : "C4",
@@ -5547,6 +5853,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "cutucada", "explosao" ]
       } ],
       "laneOpponent" : 1,
@@ -5558,6 +5865,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "explosao" ]
       }, {
         "champion" : "C6",
@@ -5567,6 +5875,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "explosao", "sustento" ]
       }, {
         "champion" : "C7",
@@ -5576,6 +5885,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "físico" ]
       }, {
         "champion" : "C8",
@@ -5585,6 +5895,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "cutucada", "explosao" ]
       } ],
       "purpose" : "controle_e_protecao",
@@ -5645,6 +5956,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "sustento" ]
       }, {
         "champion" : "C1",
@@ -5654,6 +5966,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "iniciador", "mágico" ]
       }, {
         "champion" : "C2",
@@ -5663,6 +5976,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "cutucada", "mágico" ]
       }, {
         "champion" : "C3",
@@ -5672,6 +5986,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "iniciador" ]
       }, {
         "champion" : "C4",
@@ -5681,6 +5996,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "iniciador" ]
       } ],
       "laneOpponent" : 3,
@@ -5692,6 +6008,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada" ]
       }, {
         "champion" : "C6",
@@ -5701,6 +6018,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "explosao", "sustento", "iniciador" ]
       }, {
         "champion" : "C7",
@@ -5710,6 +6028,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "iniciador", "mágico" ]
       }, {
         "champion" : "C8",
@@ -5719,6 +6038,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "explosao" ]
       } ],
       "purpose" : "anti_carregador",
@@ -5763,6 +6083,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "sustento" ]
       }, {
         "champion" : "C1",
@@ -5772,6 +6093,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "sustento", "físico" ]
       }, {
         "champion" : "C2",
@@ -5781,6 +6103,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "sustento", "iniciador" ]
       }, {
         "champion" : "C3",
@@ -5790,6 +6113,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "explosao", "iniciador", "físico", "mágico" ]
       }, {
         "champion" : "C4",
@@ -5799,6 +6123,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "físico", "mágico" ]
       } ],
       "laneOpponent" : 4,
@@ -5810,6 +6135,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "sustento", "iniciador" ]
       }, {
         "champion" : "C6",
@@ -5819,6 +6145,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "físico", "mágico" ]
       }, {
         "champion" : "C7",
@@ -5828,6 +6155,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo" ]
       }, {
         "champion" : "C8",
@@ -5837,6 +6165,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "cutucada", "explosao", "iniciador" ]
       } ],
       "purpose" : null,
@@ -5943,6 +6272,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "explosao", "sustento", "físico", "mágico" ]
       }, {
         "champion" : "C1",
@@ -5952,6 +6282,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "sustento" ]
       }, {
         "champion" : "C2",
@@ -5961,6 +6292,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "físico", "mágico" ]
       }, {
         "champion" : "C3",
@@ -5970,6 +6302,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "sustento", "iniciador", "físico" ]
       }, {
         "champion" : "C4",
@@ -5979,6 +6312,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "cutucada" ]
       } ],
       "laneOpponent" : 4,
@@ -5990,6 +6324,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "explosao", "físico" ]
       }, {
         "champion" : "C6",
@@ -5999,6 +6334,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "cutucada", "explosao", "sustento", "iniciador", "físico", "mágico" ]
       }, {
         "champion" : "C7",
@@ -6008,6 +6344,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "sustento", "mágico" ]
       }, {
         "champion" : "C8",
@@ -6017,6 +6354,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "explosao" ]
       } ],
       "purpose" : "controle_e_protecao",
@@ -6054,6 +6392,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "iniciador", "físico" ]
       }, {
         "champion" : "C1",
@@ -6063,6 +6402,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "físico", "mágico" ]
       }, {
         "champion" : "C2",
@@ -6072,6 +6412,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "explosao", "iniciador", "físico" ]
       }, {
         "champion" : "C3",
@@ -6081,6 +6422,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "explosao", "sustento", "físico" ]
       }, {
         "champion" : "C4",
@@ -6090,6 +6432,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "explosao", "mágico" ]
       } ],
       "laneOpponent" : 2,
@@ -6205,6 +6548,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "sustento" ]
       }, {
         "champion" : "C1",
@@ -6214,6 +6558,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "explosao" ]
       }, {
         "champion" : "C2",
@@ -6223,6 +6568,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "iniciador", "mágico" ]
       }, {
         "champion" : "C3",
@@ -6232,6 +6578,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "cutucada", "sustento", "físico" ]
       }, {
         "champion" : "C4",
@@ -6241,6 +6588,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "sustento", "iniciador" ]
       } ],
       "laneOpponent" : 4,
@@ -6252,6 +6600,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "iniciador" ]
       }, {
         "champion" : "C6",
@@ -6261,6 +6610,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "iniciador" ]
       }, {
         "champion" : "C7",
@@ -6270,6 +6620,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "cutucada", "mágico" ]
       }, {
         "champion" : "C8",
@@ -6279,6 +6630,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "explosao", "mágico" ]
       } ],
       "purpose" : "anti_carregador",
@@ -6346,6 +6698,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "iniciador", "físico", "mágico" ]
       }, {
         "champion" : "C1",
@@ -6355,6 +6708,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "sustento", "mágico" ]
       }, {
         "champion" : "C2",
@@ -6364,6 +6718,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "iniciador" ]
       }, {
         "champion" : "C3",
@@ -6373,6 +6728,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "cutucada", "explosao", "mágico" ]
       }, {
         "champion" : "C4",
@@ -6382,6 +6738,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "iniciador", "mágico" ]
       } ],
       "laneOpponent" : 1,
@@ -6393,6 +6750,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "sustento" ]
       }, {
         "champion" : "C6",
@@ -6402,6 +6760,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo" ]
       }, {
         "champion" : "C7",
@@ -6411,6 +6770,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "cutucada", "explosao", "físico" ]
       }, {
         "champion" : "C8",
@@ -6420,6 +6780,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ ]
       } ],
       "purpose" : "anti_carregador",
@@ -6464,6 +6825,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "cutucada", "explosao", "sustento", "mágico" ]
       }, {
         "champion" : "C1",
@@ -6473,6 +6835,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "físico" ]
       }, {
         "champion" : "C2",
@@ -6482,6 +6845,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "sustento", "mágico" ]
       }, {
         "champion" : "C3",
@@ -6491,6 +6855,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "sustento", "mágico" ]
       }, {
         "champion" : "C4",
@@ -6500,6 +6865,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "explosao", "iniciador", "físico" ]
       } ],
       "laneOpponent" : 4,
@@ -6511,6 +6877,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "físico" ]
       }, {
         "champion" : "C6",
@@ -6520,6 +6887,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "mágico" ]
       }, {
         "champion" : "C7",
@@ -6529,6 +6897,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ ]
       }, {
         "champion" : "C8",
@@ -6538,6 +6907,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "iniciador", "mágico" ]
       } ],
       "purpose" : "anti_carregador",
@@ -6598,6 +6968,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "iniciador", "físico", "mágico" ]
       }, {
         "champion" : "C1",
@@ -6607,6 +6978,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "cutucada", "físico" ]
       }, {
         "champion" : "C2",
@@ -6616,6 +6988,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "cutucada", "iniciador" ]
       }, {
         "champion" : "C3",
@@ -6625,6 +6998,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "explosao" ]
       }, {
         "champion" : "C4",
@@ -6634,6 +7008,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "iniciador" ]
       } ],
       "laneOpponent" : 0,
@@ -6749,6 +7124,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "explosao", "sustento" ]
       }, {
         "champion" : "C1",
@@ -6758,6 +7134,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "cutucada", "explosao", "iniciador" ]
       }, {
         "champion" : "C2",
@@ -6767,6 +7144,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada" ]
       }, {
         "champion" : "C3",
@@ -6776,6 +7154,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "sustento", "iniciador" ]
       }, {
         "champion" : "C4",
@@ -6785,6 +7164,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "físico", "mágico" ]
       } ],
       "laneOpponent" : 1,
@@ -6796,6 +7176,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "cutucada", "explosao", "sustento", "mágico" ]
       }, {
         "champion" : "C6",
@@ -6805,6 +7186,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "cutucada", "explosao" ]
       }, {
         "champion" : "C7",
@@ -6814,6 +7196,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "sustento", "iniciador", "mágico" ]
       }, {
         "champion" : "C8",
@@ -6823,6 +7206,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "sustento", "mágico" ]
       } ],
       "purpose" : "controle_e_protecao",
@@ -6860,6 +7244,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "físico" ]
       }, {
         "champion" : "C1",
@@ -6869,6 +7254,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "explosao", "sustento", "físico" ]
       }, {
         "champion" : "C2",
@@ -6878,6 +7264,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "cutucada", "mágico" ]
       }, {
         "champion" : "C3",
@@ -6887,6 +7274,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "sustento", "físico" ]
       }, {
         "champion" : "C4",
@@ -6896,6 +7284,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "mágico" ]
       } ],
       "laneOpponent" : 2,
@@ -6935,6 +7324,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "explosao" ]
       }, {
         "champion" : "C1",
@@ -6944,6 +7334,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "explosao", "mágico" ]
       }, {
         "champion" : "C2",
@@ -6953,6 +7344,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "explosao" ]
       }, {
         "champion" : "C3",
@@ -6962,6 +7354,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "cutucada", "explosao", "iniciador" ]
       }, {
         "champion" : "C4",
@@ -6971,6 +7364,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "iniciador", "físico", "mágico" ]
       } ],
       "laneOpponent" : 1,
@@ -7017,6 +7411,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "iniciador" ]
       }, {
         "champion" : "C1",
@@ -7026,6 +7421,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ ]
       }, {
         "champion" : "C2",
@@ -7035,6 +7431,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "explosao", "iniciador", "físico" ]
       }, {
         "champion" : "C3",
@@ -7044,6 +7441,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "sustento", "físico" ]
       }, {
         "champion" : "C4",
@@ -7053,6 +7451,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "explosao", "sustento", "iniciador" ]
       } ],
       "laneOpponent" : 0,
@@ -7064,6 +7463,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "físico" ]
       }, {
         "champion" : "C6",
@@ -7073,6 +7473,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "explosao" ]
       }, {
         "champion" : "C7",
@@ -7082,6 +7483,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "sustento" ]
       }, {
         "champion" : "C8",
@@ -7091,6 +7493,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "mágico" ]
       } ],
       "purpose" : "anti_carregador",
@@ -7158,6 +7561,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "iniciador" ]
       }, {
         "champion" : "C1",
@@ -7167,6 +7571,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "sustento", "iniciador" ]
       }, {
         "champion" : "C2",
@@ -7176,6 +7581,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "mágico" ]
       }, {
         "champion" : "C3",
@@ -7185,6 +7591,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "explosao", "sustento" ]
       }, {
         "champion" : "C4",
@@ -7194,6 +7601,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo" ]
       } ],
       "laneOpponent" : 1,
@@ -7205,6 +7613,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "sustento", "iniciador", "mágico" ]
       }, {
         "champion" : "C6",
@@ -7214,6 +7623,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "explosao", "físico" ]
       }, {
         "champion" : "C7",
@@ -7223,6 +7633,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "mágico" ]
       }, {
         "champion" : "C8",
@@ -7232,6 +7643,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "sustento", "iniciador" ]
       } ],
       "purpose" : "anti_carregador",
@@ -7299,6 +7711,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "iniciador", "físico" ]
       }, {
         "champion" : "C1",
@@ -7308,6 +7721,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "cutucada" ]
       }, {
         "champion" : "C2",
@@ -7317,6 +7731,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "sustento" ]
       }, {
         "champion" : "C3",
@@ -7326,6 +7741,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "sustento", "iniciador", "físico" ]
       }, {
         "champion" : "C4",
@@ -7335,6 +7751,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "explosao", "mágico" ]
       } ],
       "laneOpponent" : 1,
@@ -7346,6 +7763,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "físico" ]
       }, {
         "champion" : "C6",
@@ -7355,6 +7773,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "cutucada", "iniciador", "mágico" ]
       }, {
         "champion" : "C7",
@@ -7364,6 +7783,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "cutucada", "explosao", "físico", "mágico" ]
       }, {
         "champion" : "C8",
@@ -7373,6 +7793,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "sustento", "iniciador" ]
       } ],
       "purpose" : "controle_e_protecao",
@@ -7486,6 +7907,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "explosao", "sustento", "físico", "mágico" ]
       }, {
         "champion" : "C1",
@@ -7495,6 +7917,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "explosao", "mágico" ]
       }, {
         "champion" : "C2",
@@ -7504,6 +7927,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "iniciador", "mágico" ]
       }, {
         "champion" : "C3",
@@ -7513,6 +7937,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "explosao", "físico", "mágico" ]
       }, {
         "champion" : "C4",
@@ -7522,6 +7947,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "mágico" ]
       } ],
       "laneOpponent" : 2,
@@ -7533,6 +7959,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "explosao", "físico" ]
       }, {
         "champion" : "C6",
@@ -7542,6 +7969,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "sustento", "físico" ]
       }, {
         "champion" : "C7",
@@ -7551,6 +7979,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "iniciador" ]
       }, {
         "champion" : "C8",
@@ -7560,6 +7989,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "explosao", "mágico" ]
       } ],
       "purpose" : null,
@@ -7643,6 +8073,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "sustento", "mágico" ]
       }, {
         "champion" : "C1",
@@ -7652,6 +8083,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ ]
       }, {
         "champion" : "C2",
@@ -7661,6 +8093,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "físico" ]
       }, {
         "champion" : "C3",
@@ -7670,6 +8103,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "explosao", "físico" ]
       }, {
         "champion" : "C4",
@@ -7679,6 +8113,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "mágico" ]
       } ],
       "laneOpponent" : 2,
@@ -7748,6 +8183,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "físico", "mágico" ]
       }, {
         "champion" : "C1",
@@ -7757,6 +8193,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "iniciador" ]
       }, {
         "champion" : "C2",
@@ -7766,6 +8203,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "cutucada", "explosao", "iniciador", "físico" ]
       }, {
         "champion" : "C3",
@@ -7775,6 +8213,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "explosao", "iniciador" ]
       }, {
         "champion" : "C4",
@@ -7784,6 +8223,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "sustento" ]
       } ],
       "laneOpponent" : 0,
@@ -7795,6 +8235,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "físico" ]
       }, {
         "champion" : "C6",
@@ -7804,6 +8245,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo" ]
       }, {
         "champion" : "C7",
@@ -7813,6 +8255,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "sustento", "mágico" ]
       }, {
         "champion" : "C8",
@@ -7822,6 +8265,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "físico", "mágico" ]
       } ],
       "purpose" : null,
@@ -7882,6 +8326,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "explosao", "físico", "mágico" ]
       }, {
         "champion" : "C1",
@@ -7891,6 +8336,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "explosao", "iniciador" ]
       }, {
         "champion" : "C2",
@@ -7900,6 +8346,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "iniciador" ]
       }, {
         "champion" : "C3",
@@ -7909,6 +8356,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "sustento", "mágico" ]
       }, {
         "champion" : "C4",
@@ -7918,6 +8366,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "explosao", "iniciador", "mágico" ]
       } ],
       "laneOpponent" : 1,
@@ -7929,6 +8378,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "físico" ]
       }, {
         "champion" : "C6",
@@ -7938,6 +8388,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "iniciador" ]
       }, {
         "champion" : "C7",
@@ -7947,6 +8398,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "sustento", "iniciador" ]
       }, {
         "champion" : "C8",
@@ -7956,6 +8408,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "iniciador" ]
       } ],
       "purpose" : "anti_carregador",
@@ -8000,6 +8453,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "iniciador" ]
       }, {
         "champion" : "C1",
@@ -8009,6 +8463,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "mágico" ]
       }, {
         "champion" : "C2",
@@ -8018,6 +8473,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "cutucada", "explosao", "físico", "mágico" ]
       }, {
         "champion" : "C3",
@@ -8027,6 +8483,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "sustento", "iniciador" ]
       }, {
         "champion" : "C4",
@@ -8036,6 +8493,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "sustento" ]
       } ],
       "laneOpponent" : 4,
@@ -8047,6 +8505,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "cutucada" ]
       }, {
         "champion" : "C6",
@@ -8056,6 +8515,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "sustento", "físico", "mágico" ]
       }, {
         "champion" : "C7",
@@ -8065,6 +8525,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "explosao", "sustento", "iniciador", "mágico" ]
       }, {
         "champion" : "C8",
@@ -8074,6 +8535,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "explosao", "físico" ]
       } ],
       "purpose" : "anti_carregador",
@@ -8141,6 +8603,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "mágico" ]
       }, {
         "champion" : "C1",
@@ -8150,6 +8613,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "cutucada", "explosao", "mágico" ]
       }, {
         "champion" : "C2",
@@ -8159,6 +8623,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "iniciador", "mágico" ]
       }, {
         "champion" : "C3",
@@ -8168,6 +8633,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "sustento" ]
       }, {
         "champion" : "C4",
@@ -8177,6 +8643,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "físico" ]
       } ],
       "laneOpponent" : 1,
@@ -8188,6 +8655,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "iniciador", "físico", "mágico" ]
       }, {
         "champion" : "C6",
@@ -8197,6 +8665,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "iniciador", "físico" ]
       }, {
         "champion" : "C7",
@@ -8206,6 +8675,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "sustento", "mágico" ]
       }, {
         "champion" : "C8",
@@ -8215,6 +8685,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo" ]
       } ],
       "purpose" : "controle_e_protecao",
@@ -8328,6 +8799,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ ]
       }, {
         "champion" : "C1",
@@ -8337,6 +8809,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada", "sustento" ]
       }, {
         "champion" : "C2",
@@ -8346,6 +8819,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "cutucada" ]
       }, {
         "champion" : "C3",
@@ -8355,6 +8829,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "explosao", "sustento", "iniciador" ]
       }, {
         "champion" : "C4",
@@ -8364,6 +8839,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "cutucada", "explosao", "físico" ]
       } ],
       "laneOpponent" : 4,
@@ -8375,6 +8851,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "mágico" ]
       }, {
         "champion" : "C6",
@@ -8384,6 +8861,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "cura" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "físico" ]
       }, {
         "champion" : "C7",
@@ -8393,6 +8871,7 @@
         "damage" : "magico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "contato_repetitivo", "cutucada", "iniciador", "físico" ]
       }, {
         "champion" : "C8",
@@ -8402,6 +8881,7 @@
         "damage" : "fisico",
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
+        "attributes" : [ ],
         "profile" : [ "sustento", "físico", "mágico" ]
       } ],
       "purpose" : null,

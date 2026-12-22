@@ -48,7 +48,7 @@ class GuideAnswersParityTest {
                 c.value = r.nextBoolean() ? "Vanguarda" : "Assassino,Especialista";
                 break;
             case "inimigos_mecanica":
-                c.value = r.nextBoolean() ? "cura" : "projeteis";
+                c.value = r.nextBoolean() ? "cura,pen_pct" : "projeteis,red_fixa";   // Rodada 39: a mechanic or an attribute
                 break;
             default:
                 c.value = "C" + r.nextInt(12) + (r.nextBoolean() ? ",C" + r.nextInt(12) : "");
@@ -85,6 +85,7 @@ class GuideAnswersParityTest {
         Map<String, Guide.Enemy> byName = new LinkedHashMap<>();
         for (int i = 0; i < 12; i++) {
             Guide.Enemy e = GuidePreMatchTest.randomEnemy(r, i);
+            e.attributes = new ArrayList<>(i % 3 == 0 ? List.of("pen_pct") : i % 3 == 1 ? List.of("red_fixa", "dano_fisico") : List.of());
             byName.put(e.champion, e);
         }
         Map<String, Guide.Group> groups = new LinkedHashMap<>();

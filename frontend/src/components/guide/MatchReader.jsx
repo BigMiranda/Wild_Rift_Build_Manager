@@ -11,13 +11,14 @@ const EMPTY = { opponent: [null], enemies: [null, null, null, null], allies: [nu
  * "Ler numa partida": the champions of a match, and the guide answers each of its conditions with them (the server reads
  * them as the simulated match does). `onAnswers` gets condition id -> yes / no; what is not told yet is left out.
  */
-export default function MatchReader({ guide, onAnswers }) {
+export default function MatchReader({ guide, onAnswers, onChampions }) {
   const [match, setMatch] = useState(EMPTY);
   const [slot, setSlot] = useState(null);   // [row, index]
   const [error, setError] = useState(null);
   const give = useRef(onAnswers);
   give.current = onAnswers;
   const all = Object.values(match).flat().filter(Boolean);
+  useEffect(() => { onChampions?.(all); }, [JSON.stringify(match)]); // eslint-disable-line react-hooks/exhaustive-deps
   const key = JSON.stringify([match, guide.nodes]);
   useEffect(() => {
     if (!all.length) return undefined;

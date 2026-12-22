@@ -146,6 +146,12 @@ public class DiscoveryRepository {
         return jdbc.query(sql, (rs, n) -> row(rs), args);
     }
 
+    /** Rodada 39: a champion's finished rows, in the order of {@link #discoveries} (the results are large: only its own). */
+    public List<DiscoveryRow> doneOf(String unitCode) {
+        return jdbc.query("SELECT * FROM build_discovery WHERE unit_code = ? AND status = 'feito' ORDER BY priority DESC, id",
+                (rs, n) -> row(rs), unitCode);
+    }
+
     public DiscoveryRow discovery(long id) {
         List<DiscoveryRow> l = jdbc.query("SELECT * FROM build_discovery WHERE id = ?", (rs, n) -> row(rs), id);
         return l.isEmpty() ? null : l.get(0);

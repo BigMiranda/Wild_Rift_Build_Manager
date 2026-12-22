@@ -29,7 +29,7 @@ public final class Guide {
         public List<Node> otherwise = new ArrayList<>();
         /**
          * item | componente | bota | runas | feiticos | estilo | build (Rodada 22: a build called, its items from here on) |
-         * saida
+         * saida | momento | venda | ajustes (Rodada 39)
          */
         public String decision;
         public Long itemId;
@@ -44,6 +44,30 @@ public final class Guide {
         public Double frequency;
         /** Rodada 34: a "saida" decision points to one of the guide's exits by its id (a leaf of the tree). */
         public String exit;
+        /**
+         * Rodada 39: a "momento" decision, as the planner's purchase moment ({@link BuildData.Step}): what comes after it
+         * waits for an exact game minute, or for so many minutes after the previous purchase (one of the two).
+         */
+        @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
+        public Double atMinute;
+        @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
+        public Double afterMinutes;
+        /** Rodada 39: a "venda" decision sells one held copy of this item ({@link #itemId} stays empty: nothing is bought). */
+        @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
+        public Long sells;
+        @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
+        public String sellWhen;
+        /** Rodada 39: a purchase's own choices in the build it came from (null = the defaults). */
+        @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
+        public Boolean includeConditional;
+        @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
+        public String assume;
+        /**
+         * Rodada 39: an "ajustes" decision carries the rest of an edited build put in the guide: {nome, goldPerMin,
+         * xpPerMin, assumeHalfItems, assumeSmallItems, championSetup, itemSetup, matchEnd}. The last one on a path holds.
+         */
+        @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
+        public java.util.Map<String, Object> setup;
     }
 
     /**
@@ -228,6 +252,12 @@ public final class Guide {
         /** Rodada 22: its mechanics (vulnerabilities and punishments of the counter-mechanics, linha_de_frente, split). */
         public List<String> mechanics = new ArrayList<>();
         /**
+         * Rodada 39: penetration, resistance reduction and damage types (pen_pct, pen_fixa, red_pct, red_fixa, dano_fisico,
+         * dano_magico: the counter-mechanics seed's `atributos`). The "tem" conditions read them beside the mechanics; the
+         * automatic assembly of guides does not.
+         */
+        public List<String> attributes = new ArrayList<>();
+        /**
          * Rodada 28, part 6: its threat profile in the lane (the labels' keys and the damage type's), as the recipe reads
          * it. Null = not read yet: {@link #profileOf} asks the context's reader the first time a condition needs it.
          */
@@ -329,9 +359,9 @@ public final class Guide {
             case "adversario_subclasse":
                 return ctx.laneOpponent != null && anyOf(ctx.laneOpponent.subclasses, c.value);
             case "inimigos_mecanica":
-                return ctx.enemies.stream().filter(e -> anyOf(e.mechanics, c.value)).count() >= need;
+                return ctx.enemies.stream().filter(e -> has(e, c.value)).count() >= need;
             case "adversario_mecanica":
-                return ctx.laneOpponent != null && anyOf(ctx.laneOpponent.mechanics, c.value);
+                return ctx.laneOpponent != null && has(ctx.laneOpponent, c.value);
             case "adversario_perfil":
                 return ctx.laneOpponent != null && anyOf(profileOf(ctx.laneOpponent, ctx), c.value);
             case "inimigos_perfil":
@@ -343,7 +373,7 @@ public final class Guide {
             case "aliados_dano":
                 return allies(ctx).filter(e -> eq(e.damage, c.value)).count() >= need;
             case "aliados_mecanica":
-                return allies(ctx).filter(e -> anyOf(e.mechanics, c.value)).count() >= need;
+                return allies(ctx).filter(e -> has(e, c.value)).count() >= need;
             case "adversario_campeao":
                 return ctx.laneOpponent != null && anyOf(one(ctx.laneOpponent.champion), c.value);
             case "inimigos_campeao":
@@ -365,6 +395,11 @@ public final class Guide {
             default:
                 return false;
         }
+    }
+
+    /** Whether a champion has one of the mechanics or attributes of a list separated by commas. */
+    private static boolean has(Enemy e, String list) {
+        return anyOf(e.mechanics, list) || anyOf(e.attributes, list);
     }
 
     private static java.util.stream.Stream<Enemy> allies(Context ctx) {
@@ -549,9 +584,9 @@ public final class Guide {
             case "adversario_subclasse":
                 return "adversário de rota " + String.join(" ou ", c.value == null ? new String[0] : c.value.split(","));
             case "inimigos_mecanica":
-                return n + "inimigos com " + String.join(" ou ", c.value == null ? new String[0] : c.value.split(","));
+                return n + "inimigos com " + hasWords(c.value);
             case "adversario_mecanica":
-                return "adversário de rota com " + String.join(" ou ", c.value == null ? new String[0] : c.value.split(","));
+                return "adversário de rota com " + hasWords(c.value);
             case "adversario_perfil":
                 return "adversário de rota com perfil " + profileWords(c.value);
             case "inimigos_perfil":
@@ -563,7 +598,7 @@ public final class Guide {
             case "aliados_dano":
                 return n + "aliados com dano " + ("magico".equals(c.value) ? "mágico" : "físico") + " alto";
             case "aliados_mecanica":
-                return n + "aliados com " + String.join(" ou ", c.value == null ? new String[0] : c.value.split(","));
+                return n + "aliados com " + hasWords(c.value);
             case "proposito":
                 return "propósito " + (c.value == null ? "?" : c.value.replace('_', ' '));
             case "estilo":
@@ -585,6 +620,18 @@ public final class Guide {
             default:
                 return c.type;
         }
+    }
+
+    /** Rodada 39: the attributes in words (the mechanics keep their keys, as the readings have always written them). */
+    private static final java.util.Map<String, String> ATTRIBUTES = java.util.Map.of("pen_pct", "penetração em %", "pen_fixa", "penetração fixa",
+            "red_pct", "redução de resistência em %", "red_fixa", "redução de resistência fixa", "dano_fisico", "dano físico", "dano_magico", "dano mágico");
+
+    private static String hasWords(String value) {
+        List<String> out = new ArrayList<>();
+        for (String k : value == null ? new String[0] : value.split(",")) {
+            out.add(ATTRIBUTES.getOrDefault(k.trim(), k));
+        }
+        return String.join(" ou ", out);
     }
 
     private static List<String> list(String v) {
@@ -898,6 +945,15 @@ public final class Guide {
         }
         if ("saida".equals(a.decision)) {
             return java.util.Objects.equals(a.exit, b.exit);
+        }
+        if ("momento".equals(a.decision)) {
+            return java.util.Objects.equals(a.atMinute, b.atMinute) && java.util.Objects.equals(a.afterMinutes, b.afterMinutes);
+        }
+        if ("venda".equals(a.decision)) {
+            return java.util.Objects.equals(a.sells, b.sells);
+        }
+        if ("ajustes".equals(a.decision)) {
+            return java.util.Objects.equals(a.setup, b.setup);
         }
         return java.util.Objects.equals(a.itemId, b.itemId);
     }

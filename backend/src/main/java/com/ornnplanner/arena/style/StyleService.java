@@ -330,8 +330,8 @@ public class StyleService {
                 count(seconds, null, b.runePage.secondaryRune, null);
             }
         }
-        for (DiscoveryRepository.DiscoveryRow row : discovery.discoveries(null)) {
-            if (!"feito".equals(row.status) || row.result == null || unit == null || !unit.equals(row.unitCode)) {
+        for (DiscoveryRepository.DiscoveryRow row : unit == null ? List.<DiscoveryRepository.DiscoveryRow>of() : discovery.doneOf(unit)) {
+            if (row.result == null) {
                 continue;
             }
             try {

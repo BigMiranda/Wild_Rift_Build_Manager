@@ -208,7 +208,9 @@ public final class GuideGraph {
         StringBuilder sb = new StringBuilder();
         for (Guide.Node n : steps) {
             sb.append(n.decision).append(':').append(n.itemId).append(':').append(n.buildId)
-                    .append(':').append(n.runePage == null ? "" : n.runePage.keystone).append(',');
+                    .append(':').append(n.runePage == null ? "" : n.runePage.keystone)
+                    .append(':').append(n.sells == null ? "" : n.sells).append(':').append(n.atMinute == null ? "" : n.atMinute)
+                    .append(':').append(n.afterMinutes == null ? "" : n.afterMinutes).append(',');
         }
         return sb.toString();
     }

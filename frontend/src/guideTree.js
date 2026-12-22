@@ -30,12 +30,16 @@ export const isPurchase = (n) => !isCond(n) && (n.itemId != null || n.decision =
 /** Rodada 38: whether a step sets the loadout (runes or spells). */
 export const isLoadout = (n) => !isCond(n) && (n?.decision === 'runas' || n?.decision === 'feiticos');
 
+/** Rodada 39: a purchase moment ("wait until 9:30") or a sale: steps of the shop that buy nothing. */
+export const isMoment = (n) => !isCond(n) && n?.decision === 'momento';
+export const isSale = (n) => !isCond(n) && n?.decision === 'venda';
+
 /**
  * Rodada 38: where a decision "depois" goes in a list: after its leading runes, spells and play instructions, before its
  * first purchase or fork. The last runes / spells on a path win, so a decision put there refines what the list set.
  */
 export const afterLoadout = (list) => {
-  const i = (list ?? []).findIndex((n) => isCond(n) || isPurchase(n));
+  const i = (list ?? []).findIndex((n) => isCond(n) || isPurchase(n) || isMoment(n) || isSale(n));
   return i < 0 ? (list ?? []).length : i;
 };
 
@@ -249,6 +253,108 @@ export function follow(nodes, choice) {
   return { steps, when };
 }
 
+// ---------------------------------------------------------------- Rodada 39: a path as a build, and a build as steps
+
+/** The decisions on the way to a place of the tree (`addr`, `index`), the forks before it by the way followed; null = no such place. */
+export function stepsTo(nodes, addr, index, choice) {
+  const walk = (list, id, side) => {
+    if ((addr?.id ?? null) === id && (addr?.side ?? null) === side) return follow(list.slice(0, index), choice).steps;
+    for (let i = 0; i < list.length; i++) {
+      const n = list[i];
+      if (!isCond(n)) continue;
+      const got = walk(n.then ?? [], n.id, 'then') ?? walk(n.otherwise ?? [], n.id, 'otherwise');
+      if (got) return [...follow(list.slice(0, i), choice).steps, ...got];
+    }
+    return null;
+  };
+  return walk(nodes ?? [], null, null);
+}
+
+/** What an "ajustes" step carries of an edited build, besides its items, runes and spells. */
+const SETUP = ['goldPerMin', 'xpPerMin', 'assumeHalfItems', 'assumeSmallItems', 'championSetup', 'itemSetup', 'matchEnd'];
+
+/**
+ * The path followed as a build over `base` (the open one): purchases, moments and sales in order, the path's last runes,
+ * spells and adjustments. A finished item already held is not bought again (a fork that rejoins may repeat it);
+ * components may. `whole(id)` says whether an item is a finished one, `called` is build id -> its steps (a "build" step
+ * buys the ones still missing).
+ */
+export function buildOfPath(base, steps, { whole = () => true, called = new Map() } = {}) {
+  const out = [];
+  let held = [];
+  let setup = null;
+  const buy = (step, once) => {
+    if (step.itemId == null || (held.includes(step.itemId) && once)) return;
+    held.push(step.itemId);
+    out.push({ includeConditional: true, ...step });
+  };
+  (steps ?? []).forEach((n) => {
+    if (isMoment(n)) {
+      out.push({ kind: 'moment', atMinute: n.atMinute ?? null, afterMinutes: n.atMinute == null ? n.afterMinutes ?? 0 : null });
+    } else if (isSale(n)) {
+      held = held.filter((x) => x !== n.sells);
+      out.push({ kind: 'sell', itemId: n.sells, includeConditional: true, ...(n.sellWhen ? { sellWhen: n.sellWhen } : {}) });
+    } else if (n.decision === 'build') {
+      (called.get(n.buildId) ?? []).filter((s) => !s.kind || s.kind === 'item').forEach((s) => buy({ itemId: s.itemId }, true));
+    } else if (n.decision === 'ajustes') {
+      setup = n.setup ?? setup;
+    } else if (n.itemId != null) {
+      buy({ itemId: n.itemId, ...(n.includeConditional != null ? { includeConditional: n.includeConditional } : {}), ...(n.assume ? { assume: n.assume } : {}) },
+        whole(n.itemId));
+    }
+  });
+  const { page, spells } = loadoutOn(steps);
+  const own = Object.fromEntries(SETUP.filter((k) => setup?.[k] != null).map((k) => [k, setup[k]]));
+  return { ...base, ...own, steps: out, runePage: page ?? base?.runePage ?? null, spells: spells ?? base?.spells ?? [] };
+}
+
+/**
+ * A build as steps of a guide: its runes, spells and adjustments, then its sequence (moments and sales too), nothing
+ * left pointing to the build: the guide keeps it even if it was never saved. `before` is what the path already did there:
+ * what it bought is not repeated, and after a purchase the runes and spells are not written again.
+ */
+export function stepsOfBuild(build, { before = [], kindOf = () => 'item' } = {}) {
+  const copy = (v) => (v == null ? v : JSON.parse(JSON.stringify(v)));
+  const out = [];
+  const started = before.some((n) => isPurchase(n));
+  if (!started) {
+    if (build.runePage?.keystone) out.push(newStep(undefined, 'runas', { runePage: copy(build.runePage) }));
+    const spells = (build.spells ?? []).filter(Boolean);
+    if (spells.length) out.push(newStep(undefined, 'feiticos', { spells }));
+  }
+  const setup = Object.fromEntries(SETUP.filter((k) => build[k] != null && build[k] !== '').map((k) => [k, copy(build[k])]));
+  out.push(newStep(undefined, 'ajustes', { setup: { nome: build.name ?? '', ...setup } }));
+  const bought = before.filter((n) => n.itemId != null).map((n) => n.itemId);
+  (build.steps ?? []).forEach((s) => {
+    if (s.kind === 'moment') {
+      out.push(newStep(undefined, 'momento', s.atMinute != null ? { atMinute: s.atMinute } : { afterMinutes: s.afterMinutes ?? 0 }));
+    } else if (s.kind === 'sell') {
+      out.push(newStep(undefined, 'venda', { sells: s.itemId, ...(s.sellWhen ? { sellWhen: s.sellWhen } : {}) }));
+    } else if (s.itemId != null) {
+      const i = bought.indexOf(s.itemId);
+      if (i >= 0) {
+        bought.splice(i, 1);
+        return;
+      }
+      out.push(newStep(s.itemId, kindOf(s.itemId), { ...(s.includeConditional === false ? { includeConditional: false } : {}), ...(s.assume ? { assume: s.assume } : {}) }));
+    }
+  });
+  return out;
+}
+
+/**
+ * A whole build as one more way of the guide: when `cond` holds the match follows it from the start, and everything the
+ * guide had is "nos outros casos" (one more way of the fork when the guide is a single fork on the same subject).
+ */
+export function branchWithBuild(nodes, cond, steps) {
+  if (nodes?.length === 1 && isCond(nodes[0]) && subjectOf(nodes[0].cond) === subjectOf(cond)) {
+    const out = addWay(nodes, nodes[0].id, cond);
+    return { nodes: updateNode(out.nodes, out.id, (n) => ({ ...n, then: steps })), fork: nodes[0].id, id: out.id };
+  }
+  const made = newCondition(cond, steps, nodes ?? []);
+  return { nodes: [made], fork: made.id, id: made.id };
+}
+
 /** The choices that put a way on the path: its own, and the ones of every fork above it. */
 export function choicesTo(nodes, forkId, way) {
   const out = { [forkId]: way };
@@ -299,10 +405,13 @@ const countSteps = (nodes) => (nodes ?? []).reduce((s, n) => s + (isCond(n) ? co
 
 // ---------------------------------------------------------------- the drawing
 
-export const SIZE = { w: 208, step: 46, note: 18, way: 34, head: 26, gap: 40, col: 28, split: 34, merge: 34, tail: 36, line: 30 };
+export const SIZE = { w: 224, step: 46, note: 18, runes: 28, way: 34, head: 26, gap: 40, col: 28, split: 34, merge: 34, tail: 36, line: 30, wayLine: 22 };
+
+/** The names of a page's runes besides the keystone: three of the primary tree and one of the secondary. */
+export const minorRunes = (page) => [...(page?.primaryRunes ?? []), page?.secondaryRune].filter(Boolean);
 
 /** How many lines a text takes in a card (an estimate by its length; the card cuts what is over). */
-const lines = (text, max) => (text ? Math.min(max, Math.ceil(String(text).length / SIZE.line)) : 0);
+const lines = (text, max, per = SIZE.line) => (text ? Math.min(max, Math.ceil(String(text).length / per)) : 0);
 
 /**
  * The places of everything on the canvas, top to bottom: { w, h, boxes, edges }. A box is { kind: 'step' | 'head' |
@@ -322,10 +431,11 @@ export function layoutTree(nodes, { choice = {}, collapsed = new Set(), wayText 
     ways.push({ key: `${fork.id}:else`, way: 'else', node: null, list: chain.at(-1).otherwise ?? [], addr: { id: chain.at(-1).id, side: 'otherwise' } });
     return ways.map((w) => ({
       ...w, followed: w.way === way, folded: collapsed.has(w.key),
-      h: SIZE.way + (lines(wayText(w.node?.cond ?? null, fork), 2) > 1 ? 16 : 0) + SIZE.note * lines(w.node?.note, 2),
+      h: SIZE.way + (lines(wayText(w.node?.cond ?? null, fork), 2, SIZE.wayLine) > 1 ? 16 : 0) + SIZE.note * lines(w.node?.note, 2),
     }));
   };
-  const stepHeight = (n) => SIZE.step + (n.note ? 2 + SIZE.note * lines(n.note, 3) : 0);
+  // Rodada 39: a rune page shows its other four runes under the keystone
+  const stepHeight = (n) => SIZE.step + (n.runePage && minorRunes(n.runePage).length ? SIZE.runes : 0) + (n.note ? 2 + SIZE.note * lines(n.note, 3) : 0);
 
   const widthOf = (list) => (list ?? []).reduce((w, n) => Math.max(w, isCond(n)
     ? waysOf(n).reduce((s, x) => s + (x.folded ? SIZE.w : widthOf(x.list)) + SIZE.col, -SIZE.col) : SIZE.w), SIZE.w);

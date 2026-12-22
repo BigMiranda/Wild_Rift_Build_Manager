@@ -115,3 +115,44 @@ punicoes:
     # EST: as fichas ainda não têm um campo de "bloqueia projéteis" (parede de vento, escudo que intercepta, giro que
     # destrói projéteis). Quando tiverem, troque por `campo: ficha.<campo>`.
     le: {campo: por_campeao, campeoes: [Yasuo, Braum, Samira]}
+
+# Rodada 39: o que um campeão "tem", só para as condições das guias (o bloco "Penetração e tipo de dano" do "Tem"). Não
+# entram no risco de contra-escolha do draft nem na montagem automática de guias. `le` é uma lista: basta uma fonte.
+#   habilidade.texto       o texto de uma habilidade ou da passiva casa com a expressão
+#   build.status           a build provável tem um item com um destes status
+#   build.efeito           como acima
+#   perfil.fisico / perfil.magico   a parte do dano do kit deste tipo (ChampionProfiles)
+# O dano verdadeiro já é a punição `dano_verdadeiro`. Limiares EST.
+atributos:
+  pen_pct:
+    nome: penetração em %
+    nome_en: "% penetration"
+    le:
+      - {campo: habilidade.texto, expressao: "\\d+% (?:da Taxa de Crítico como |de )Penetração (?:de Armadura|Mágica)"}
+      - {campo: build.status, status: ["% Armor Penetration", "% Magic Penetration"]}
+  pen_fixa:
+    nome: penetração fixa
+    nome_en: flat penetration
+    le:
+      - {campo: build.status, status: ["Armor Penetration", "Magic Penetration"]}
+  red_pct:
+    nome: redução de resistência em %
+    nome_en: "% resistance reduction"
+    le:
+      - {campo: habilidade.texto, expressao: "(?:reduzi\\w*|reduz|fragment\\w*|roubam?|removendo)[^.]*?(?:Armadura|Resistência Mágica)[^.]*?\\d+(?:,\\d+)?%|(?:Armadura|Resistência Mágica)[^.]{0,40}(?:reduzidas?|fragmentadas?) em \\d+%|(?:fragmenta|roubam?|removendo) \\d+(?:,\\d+)?% de (?:Armadura|Resistência Mágica)"}
+      - {campo: build.efeito, tipo: reduz_resistencia}
+  red_fixa:
+    nome: redução de resistência fixa
+    nome_en: flat resistance reduction
+    le:
+      - {campo: habilidade.texto, expressao: "[Ff]ragmenta (?:até )?\\d+ de (?:Armadura|Resistência Mágica)|[Ff]ragmenta a (?:Armadura|Resistência Mágica)[^.%]*? em \\d+ por|rouba pelo menos [\\d,–]+ de Armadura"}
+  dano_fisico:
+    nome: dano físico (AD)
+    nome_en: physical damage (AD)
+    le:
+      - {campo: perfil.fisico, minimo: 0.33}
+  dano_magico:
+    nome: dano mágico (AP)
+    nome_en: magic damage (AP)
+    le:
+      - {campo: perfil.magico, minimo: 0.33}

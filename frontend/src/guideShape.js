@@ -17,6 +17,10 @@ export function sameStep(a, b) {
   if (a.decision === 'estilo') return (a.note ?? null) === (b.note ?? null);
   if (a.decision === 'build') return (a.buildId ?? null) === (b.buildId ?? null);
   if (a.decision === 'saida') return (a.exit ?? null) === (b.exit ?? null);
+  // Rodada 39: moments, sales and an edited build's adjustments
+  if (a.decision === 'momento') return (a.atMinute ?? null) === (b.atMinute ?? null) && (a.afterMinutes ?? null) === (b.afterMinutes ?? null);
+  if (a.decision === 'venda') return (a.sells ?? null) === (b.sells ?? null);
+  if (a.decision === 'ajustes') return JSON.stringify(a.setup ?? null) === JSON.stringify(b.setup ?? null);
   return (a.itemId ?? null) === (b.itemId ?? null);
 }
 
@@ -42,7 +46,7 @@ export function walks(nodes) {
   return out;
 }
 
-const key = (steps) => steps.map((n) => `${n.decision}:${n.itemId}:${n.buildId}:${n.runePage?.keystone ?? ''}:${(n.spells ?? []).join('+')}`).join(',');
+const key = (steps) => steps.map((n) => `${n.decision}:${n.itemId}:${n.buildId}:${n.runePage?.keystone ?? ''}:${(n.spells ?? []).join('+')}:${n.sells ?? ''}:${n.atMinute ?? ''}:${n.afterMinutes ?? ''}`).join(',');
 
 /** { core, branches: [{ index, when, at, steps, replaced, rejoin, weight, path }] } */
 export function guideShape(nodes, describe = (c) => c?.type ?? '?') {
@@ -77,6 +81,9 @@ const eq = (a, b) => a != null && b != null && low(a) === low(b);
 /** Whether one of a list's entries is in a list separated by commas (mirror of Guide.anyOf). */
 const anyOf = (list, csv) => !!list && csv != null && String(csv).split(',').some((w) => list.some((s) => eq(s, w)));
 
+/** Whether a champion has one of the mechanics or attributes (Rodada 39) of a list separated by commas (mirror of Guide.has). */
+const has = (e, csv) => anyOf(e.mechanics, csv) || anyOf(e.attributes, csv);
+
 /** The conditions the draft decides (mirror of Guide.DRAFT). */
 export const DRAFT = new Set(['inimigos_classe', 'inimigos_dano', 'inimigos_subclasse', 'inimigos_mecanica', 'adversario_rota',
   'adversario_subclasse', 'adversario_mecanica', 'rota', 'estilo', 'adversario_perfil', 'inimigos_perfil', 'aliados_classe',
@@ -109,14 +116,14 @@ export function holds(c, ctx) {
     case 'item_adversario': return c.itemId != null && enemies.some((e) => (e.items ?? []).includes(c.itemId));
     case 'inimigos_subclasse': return count((e) => anyOf(e.subclasses, c.value));
     case 'adversario_subclasse': return !!lo && anyOf(lo.subclasses, c.value);
-    case 'inimigos_mecanica': return count((e) => anyOf(e.mechanics, c.value));
-    case 'adversario_mecanica': return !!lo && anyOf(lo.mechanics, c.value);
+    case 'inimigos_mecanica': return count((e) => has(e, c.value));
+    case 'adversario_mecanica': return !!lo && has(lo, c.value);
     case 'adversario_perfil': return !!lo && anyOf(lo.profile ?? [], c.value);
     case 'inimigos_perfil': return count((e) => anyOf(e.profile ?? [], c.value));
     case 'aliados_classe': return mine((e) => eq(e.championClass, c.value));
     case 'aliados_subclasse': return mine((e) => anyOf(e.subclasses, c.value));
     case 'aliados_dano': return mine((e) => eq(e.damage, c.value));
-    case 'aliados_mecanica': return mine((e) => anyOf(e.mechanics, c.value));
+    case 'aliados_mecanica': return mine((e) => has(e, c.value));
     case 'proposito': return eq(ctx.purpose, c.value);
     case 'estilo': return eq(ctx.style, c.value);
     case 'rota': return eq(ctx.lane, c.value);

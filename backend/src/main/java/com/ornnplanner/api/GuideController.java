@@ -25,10 +25,21 @@ public class GuideController {
 
     private final GuideService guides;
     private final BuildRepository builds;
+    private final com.ornnplanner.arena.guide.ChampionExamples examples;
 
-    public GuideController(GuideService guides, BuildRepository builds) {
+    public GuideController(GuideService guides, BuildRepository builds, com.ornnplanner.arena.guide.ChampionExamples examples) {
         this.guides = guides;
         this.builds = builds;
+        this.examples = examples;
+    }
+
+    /**
+     * Rodada 39: every champion as the guides' conditions read it, with where each trait comes from and a preview of a
+     * common build (what a condition's explanation shows). Exported to the box as it is: only counts of real matches.
+     */
+    @GetMapping("/exemplos")
+    public List<com.ornnplanner.arena.guide.ChampionExamples.Example> examples() {
+        return examples.all();
     }
 
     @GetMapping

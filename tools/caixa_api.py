@@ -16,6 +16,7 @@ O que sai:
 Nada de datas: o mesmo banco dá os mesmos bytes. Ids das coisas do site: estáveis pelo nome (crc32), nunca repetidos.
 """
 import json
+import time
 import os
 import sys
 import urllib.parse
@@ -104,6 +105,22 @@ def guia_de_saida(codigo, nome, s, gid):
             'publico': True, 'saidas': [saida], 'origem': 'trilho', 'nota_ia': None, 'nota_usuario': None}
 
 
+def copiar_exemplos(app, api, espera=5, tentativas=60):
+    """
+    Rodada 39: os campeões de exemplo das explicações da guia. O app calcula os perfis de ameaça em segundo plano depois
+    de ligar e, até terminar, responde sem eles: esta exportação espera, para o site não sair sem os perfis.
+    """
+    url = '/api/guides/exemplos'
+    for _ in range(tentativas):
+        valor = app.get(url)
+        if any(x.get('perfil') for x in valor):
+            break
+        time.sleep(espera)
+    else:
+        print(f'    {url}: sem os perfis de ameaça (o app não terminou de calcular)')
+    api.gravar(url, valor)
+
+
 def exportar_api(app, out, campeoes, por_campeao):
     """`por_campeao`: código -> (nome, [(saída, build)]) dos troncos publicados (exportar_caixa.exportar)."""
     api = Api(app, out)
@@ -111,6 +128,7 @@ def exportar_api(app, out, campeoes, por_campeao):
     print('respostas da API das telas do app...')
     for url in GLOBAIS:
         api.copiar(url, opcional=True)
+    copiar_exemplos(app, api)
     api.gravar('/api/partidas-reais/acumulos/taxas', {})   # real matches never go to the site
     # Rodada 38, step 3: the Arena's lists. The AIs are the ones the box plays (dados/cerebros.json), with only what the
     # screen shows of each (never the training scenario, which names builds)

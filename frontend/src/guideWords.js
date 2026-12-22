@@ -5,7 +5,10 @@ import { subjectOf } from './guideTree.js';
 export const CLASSES = ['Tanque', 'Lutador', 'Assassino', 'Atirador', 'Mago', 'Controlador'];
 /** The wiki's subclasses, as the champions' seed has them. */
 export const SUBCLASSES = ['Vanguarda', 'Guardião', 'Colosso', 'Mergulhador', 'Escaramuçador', 'Artilharia', 'Explosivo', 'Mago de Batalha', 'Encantador', 'Captor'];
-export const MECHANICS = ['cura', 'escudos', 'linha_de_frente', 'linha_sem_fuga', 'saltos_curtos', 'projeteis', 'dano_pct_vida', 'dano_verdadeiro', 'item_feridas', 'item_corta_escudo', 'item_de_lentidao', 'anula_projetil', 'split'];
+export const MECHANICS = ['cura', 'escudos', 'linha_de_frente', 'linha_sem_fuga', 'saltos_curtos', 'projeteis', 'dano_pct_vida', 'item_feridas', 'item_corta_escudo', 'item_de_lentidao', 'anula_projetil', 'split'];
+/** Rodada 39: what a champion "tem" besides the mechanics: penetration, resistance reduction, damage types. */
+export const PENETRATION = ['pen_pct', 'pen_fixa', 'red_pct', 'red_fixa'];
+export const DAMAGE_KINDS = ['dano_fisico', 'dano_magico', 'dano_verdadeiro'];
 export const PURPOSES = ['controle_e_protecao', 'anti_carregador', 'linha_de_frente_que_inicia', 'dano_sustentado_ataques', 'rajada', 'dano_continuo_habilidades', 'duelista_lateral'];
 /** The lane styles of a match (macro_<patch>.yml, estilos_rota): what a seat's style is compared with. */
 export const LANE_STYLES = ['padrao', 'trocas_curtas', 'trocas_longas', 'recuado', 'pressao', 'roaming', 'ganks', 'visao'];

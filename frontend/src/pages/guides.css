@@ -27,7 +27,9 @@
 .gd-bar .gd-tool { padding: 5px; line-height: 0; }
 .gm-link { display: inline-flex; align-items: center; gap: 4px; color: var(--g-soft) !important; font-size: 13px !important; }
 .gd-title { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
-.gd-title > div { flex: 1; min-width: 0; }
+.gd-title { flex-wrap: wrap; }
+.gd-title > div { flex: 1 1 420px; min-width: 0; }
+.gd-title > .gd-acts { flex: 0 1 auto; display: flex; flex-wrap: wrap; gap: 8px; }
 .gd-title h2, .gd-title .gd-name { font-size: 30px; font-weight: 650; letter-spacing: -.02em; line-height: 1.2; margin: 0; color: var(--g-text); }
 .gd-title h2 span { color: var(--g-faint); font-weight: 500; }
 .gd-title .gd-name { width: 100%; background: none; border: 0; padding: 0; outline: 0; }
@@ -100,13 +102,57 @@
 .gt-order { flex: none; align-self: flex-start; font-size: 11px; line-height: 1; color: var(--g-faint); font-variant-numeric: tabular-nums; }
 .gt-note { color: var(--g-soft) !important; font-size: 12.5px !important; line-height: 18px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .gdoc .gt-step.d-estilo { background: none; border-style: dashed; }
-.gdoc .gt-root { align-items: center; gap: 9px; height: 46px; padding: 7px 9px; background: none; border-style: dashed; }
+.gdoc .gt-root { flex-direction: column; justify-content: space-between; align-items: flex-start; height: 74px; padding: 6px 9px 7px; background: none; border-style: dashed; }
 /* Rodada 38: where the shop starts on each path (the steps above it are the pre-match: runes, spells, decisions) */
 .gt-shop { font-size: 10.5px; line-height: 1; letter-spacing: .06em; text-transform: uppercase; color: var(--forja-brasa); pointer-events: none; white-space: nowrap; }
 .gdoc .gt-step.d-runas, .gdoc .gt-step.d-feiticos { border-style: dashed; }
 .gm-loadout { display: inline-flex; gap: 3px; flex: none; }
 .gm-loadout img { border-radius: 50%; }
 .gm-loadout img.spell { border-radius: 5px; }
+.gm-loadout { align-items: center; }
+/* Rodada 39: the whole page: a gap before the secondary tree's rune, and before the spells */
+.gm-loadout img.second, .gt-runes img.second { margin-left: 6px; }
+.gm-loadout img:not(.spell) + img.spell { margin-left: 8px; }
+.gt-root .gt-name { flex: none; width: 100%; line-height: 1.25; }
+.gt-runes { display: flex; gap: 4px; padding-left: 37px; height: 26px; align-items: center; }
+.gt-runes img { border-radius: 50%; }
+.gdoc .gt-step.d-momento, .gdoc .gt-step.d-ajustes { border-style: dashed; background: none; }
+.gdoc .gt-step.d-venda .item-icon, .gd-sold .item-icon { filter: grayscale(.8); opacity: .75; }
+.gd-when { align-self: center; padding: 1px 6px; border-left: 2px solid var(--forja-brasa); color: var(--g-soft); font-size: 12px; line-height: 1.5 !important; font-variant-numeric: tabular-nums; }
+.gd-said { margin: 0 0 12px; font-size: 13.5px; color: var(--g-soft); }
+.gd-said a { color: var(--forja-brasa); }
+.gm-field { display: grid; gap: 4px; margin-top: 8px; font-size: 12.5px; color: var(--g-soft); }
+.gm-field input { padding: 6px 9px; }
+.gm-sub { margin-top: 9px; }
+.gt-menu section > .gm-none { margin-top: 7px; font-size: 12px; }
+.gt-menu h6 { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.gdoc .gm-what { font-size: 12px; font-weight: 400; color: var(--g-soft); text-decoration: underline; text-underline-offset: 2px; padding: 0 2px; }
+
+/* Rodada 39: a condition explained, in the side drawer (outside .gdoc: the theme's own colors) */
+.gh { font-size: 14px; line-height: 1.5; color: var(--forja-cinzas); }
+.gh small, .gh .gm-none { color: var(--forja-cinzas-2); font-size: 12.5px; }
+.gh dl { margin: 0 0 16px; display: grid; gap: 10px; }
+.gh dt { font-weight: 600; }
+.gh dd { margin: 2px 0 0; color: var(--forja-cinzas-2); }
+.gh h4 { margin: 18px 0 4px; font-size: 14px; font-weight: 600; }
+.gh ul { list-style: none; margin: 0; padding: 0; }
+.gh-champ { display: flex; gap: 12px; padding: 14px 0; border-top: 1px solid rgba(255, 255, 255, .1); }
+.gh-champ > div { min-width: 0; flex: 1; }
+.gh-champ em { font-style: normal; font-size: 12px; margin-left: 8px; color: var(--forja-brasa); }
+.gh-champ small { display: block; }
+.gh-why { margin: 6px 0 0 !important; display: grid; gap: 4px; font-size: 13px; color: var(--forja-cinzas-2); }
+.gh-why li { display: flex; gap: 7px; align-items: flex-start; }
+.gh-why b { font-weight: 600; color: var(--forja-cinzas); }
+.gh-build { margin-top: 10px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; justify-items: start; }
+.gh .gm-loadout { flex-wrap: wrap; }
+/* on a narrow phone the explanation needs the width (vw is zoomed there: 80vw is about 92% of the screen) */
+@media (max-width: 600px) { .drawer:has(.gh) { width: 80vw; } }
+.gh-items { display: flex; flex-wrap: wrap; gap: 4px; }
+.gh-values button { display: grid; gap: 3px; width: 100%; padding: 11px 6px; text-align: left; background: none; border: 0; border-top: 1px solid rgba(255, 255, 255, .1); border-radius: 0; color: inherit; font: inherit; cursor: pointer; text-transform: none; letter-spacing: 0; }
+.gh-values button:hover { background: var(--forja-ferro-3); }
+.gh-values b { font-weight: 600; }
+.gh-values span { color: var(--forja-cinzas-2); font-size: 13px; }
+.gh-some { display: flex; align-items: center; gap: 4px; margin-top: 3px; }
 
 .gdoc .gt-head { display: flex; align-items: center; justify-content: center; gap: 7px; font-size: 12.5px; color: var(--g-soft); background: var(--g-bg); padding: 0 8px; white-space: nowrap; }
 .gdoc .gt-head:disabled { opacity: 1; }
@@ -218,6 +264,8 @@
 @media (max-width: 700px) {
   .gdoc { padding-top: 22px; border-radius: 0; margin: 0 -10px; }
   .gd-title { flex-wrap: wrap; }
+  .gd-title > div { flex-basis: calc(100% - 60px); }
+  .gd-title > .gd-acts { flex-basis: 100%; }
   .gd-title h2, .gd-title .gd-name { font-size: 24px; }
   .gd-path { flex-direction: column; align-items: stretch; gap: 6px; }
   .gd-path-side small { white-space: nowrap; }

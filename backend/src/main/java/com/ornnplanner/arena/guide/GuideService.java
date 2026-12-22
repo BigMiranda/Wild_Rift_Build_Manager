@@ -84,6 +84,8 @@ public class GuideService implements com.ornnplanner.arena.ArenaService.GuideRea
     public static class Reading {
         public List<Guide.Node> decisions = new ArrayList<>();
         public List<Long> order = new ArrayList<>();
+        /** Rodada 39: the same order as a build's sequence, with the guide's purchase moments and sales in their places. */
+        public List<BuildData.Step> steps = new ArrayList<>();
         public BuildData.RunePage runePage;
         public Guide.Context context;
         /** Rodada 28, part 6: the pre-match line taken (null = none) and its spells (null = the build's). */
@@ -300,12 +302,16 @@ public class GuideService implements com.ornnplanner.arena.ArenaService.GuideRea
         e.archetype = a == null ? null : a.key;
         Map<Long, Model.ItemDef> items = planner.referenceData().items;
         Map<String, Double> prices = planner.referenceData().statPrices;
+        List<Model.ItemDef> worn = new ArrayList<>();
         double phys = 0;
         double mag = 0;
         for (BuildData.Step st : b.steps) {
             Model.ItemDef d = st.itemId == null ? null : items.get(st.itemId);
             if (d == null) {
                 continue;
+            }
+            if (!st.sell()) {
+                worn.add(d);
             }
             if ("aprimorado".equals(d.section) && !d.boots()) {
                 e.items.add(d.id);
@@ -321,7 +327,28 @@ public class GuideService implements com.ornnplanner.arena.ArenaService.GuideRea
         }
         e.damage = phys + mag < 1 ? null : phys > 2 * mag ? "fisico" : mag > 2 * phys ? "magico" : "misto";
         e.mechanics = mechanics(e.champion);
+        e.attributes = attributes(e.champion, worn);
         return e;
+    }
+
+    /**
+     * Rodada 39: what a champion has for the "tem" conditions besides its mechanics (penetration, resistance reduction,
+     * damage types), with the given items, or with its likely build's when there are none.
+     */
+    private List<String> attributes(String champion, List<Model.ItemDef> worn) {
+        com.ornnplanner.arena.draft.CounterMechanics cm = counter == null || champion == null ? null : counter.getIfAvailable();
+        if (cm == null) {
+            return new ArrayList<>();
+        }
+        try {
+            if (worn != null && !worn.isEmpty()) {
+                return new ArrayList<>(cm.attributesWith(champion, worn));
+            }
+            com.ornnplanner.arena.draft.CounterMechanics.Traits t = cm.traits().get(champion);
+            return t == null ? new ArrayList<>() : new ArrayList<>(t.attributes);
+        } catch (RuntimeException ex) {
+            return new ArrayList<>();   // no catalog in hand: nothing known
+        }
     }
 
     /** Rodada 22: the counter-mechanics (Rodada 20.b), absent in hand-built services. */
@@ -456,7 +483,7 @@ public class GuideService implements com.ornnplanner.arena.ArenaService.GuideRea
         }
         double start = ctx.minute;
         for (int guard = 0; guard < 20; guard++) {
-            BuildData.Build b = withOrder(base, r.order);
+            BuildData.Build b = withSteps(base, r.steps);
             ctx.minute = Math.max(start, lastMinute(b));
             List<Guide.Node> path = Guide.read(g.nodes, ctx);
             List<Long> buys = new ArrayList<>();
@@ -475,6 +502,7 @@ public class GuideService implements com.ornnplanner.arena.ArenaService.GuideRea
                 r.decisions = path;
                 break;
             }
+            r.steps.addAll(leg(path, r.order.size()));
             r.order.add(buys.get(r.order.size()));
             r.decisions = path;
         }
@@ -517,6 +545,104 @@ public class GuideService implements com.ornnplanner.arena.ArenaService.GuideRea
     }
 
     /**
+     * Rodada 39: the steps of the {@code k}-th purchase of a path: the moments and sales written right before it, and the
+     * purchase itself (with its own choices, when it came from an edited build).
+     */
+    private List<BuildData.Step> leg(List<Guide.Node> path, int k) {
+        List<BuildData.Step> before = new ArrayList<>();
+        List<Long> buys = new ArrayList<>();
+        for (Guide.Node n : path) {
+            if (stepOf(n) != null) {
+                before.add(stepOf(n));
+                continue;
+            }
+            for (Long id : itemsOf(n, buys)) {
+                if (buys.size() == k) {
+                    before.add(purchase(n, id));
+                    return before;
+                }
+                buys.add(id);
+                before.clear();
+            }
+        }
+        return before;
+    }
+
+    private static BuildData.Step purchase(Guide.Node n, long id) {
+        BuildData.Step s = new BuildData.Step(id, !Boolean.FALSE.equals(n.includeConditional));
+        s.assume = n.assume;
+        return s;
+    }
+
+    /** A "momento" or "venda" decision as a step of a build's sequence (null = the decision is neither). */
+    private static BuildData.Step stepOf(Guide.Node n) {
+        BuildData.Step s = new BuildData.Step();
+        if ("momento".equals(n.decision)) {
+            s.kind = BuildData.Step.MOMENT;
+            s.atMinute = n.atMinute;
+            s.afterMinutes = n.atMinute == null && n.afterMinutes == null ? Double.valueOf(0) : n.afterMinutes;
+            return s;
+        }
+        if ("venda".equals(n.decision) && n.sells != null) {
+            s.kind = BuildData.Step.SELL;
+            s.itemId = n.sells;
+            s.sellWhen = n.sellWhen;
+            return s;
+        }
+        return null;
+    }
+
+    /** Rodada 39: a path as a build's sequence: every purchase once, the moments and sales in their places. */
+    List<BuildData.Step> stepsOf(List<Guide.Node> path) {
+        List<BuildData.Step> out = new ArrayList<>();
+        List<Long> order = new ArrayList<>();
+        for (Guide.Node n : path) {
+            BuildData.Step own = stepOf(n);
+            if (own != null) {
+                out.add(own);
+                continue;
+            }
+            for (Long id : itemsOf(n, order)) {
+                if (!order.contains(id)) {
+                    order.add(id);
+                    out.add(purchase(n, id));
+                }
+            }
+        }
+        return out;
+    }
+
+    /**
+     * The base build with this sequence (its id gone, nothing else changed). A sequence with no moment, sale or choice of
+     * its own is {@link #withOrder}'s.
+     */
+    public BuildData.Build withSteps(BuildData.Build base, List<BuildData.Step> steps) {
+        BuildData.Build b = JSON.convertValue(base, BuildData.Build.class);
+        b.id = null;
+        b.steps = new ArrayList<>(steps);
+        return b;
+    }
+
+    /** The champion's and the items' choices of the path's last "ajustes" decision, on a build made from it. */
+    private static void adjust(BuildData.Build b, List<Guide.Node> path) {
+        Map<String, Object> setup = null;
+        for (Guide.Node n : path) {
+            if ("ajustes".equals(n.decision) && n.setup != null) {
+                setup = n.setup;
+            }
+        }
+        if (setup == null) {
+            return;
+        }
+        if (setup.get("championSetup") != null) {
+            b.championSetup = JSON.convertValue(setup.get("championSetup"), BuildData.ChampionSetup.class);
+        }
+        if (setup.get("itemSetup") != null) {
+            b.itemSetup = JSON.convertValue(setup.get("itemSetup"), BuildData.ItemSetup.class);
+        }
+    }
+
+    /**
      * The items a decision buys: its item, or (Rodada 22) the items of the build it calls that are not bought yet, in
      * that build's order.
      */
@@ -548,6 +674,7 @@ public class GuideService implements com.ornnplanner.arena.ArenaService.GuideRea
             e.damage = p.physical + p.magic < 1e-9 ? null : p.physical > 2 * p.magic ? "fisico" : p.magic > 2 * p.physical ? "magico" : "misto";
         }
         e.mechanics = mechanics(champion);
+        e.attributes = attributes(champion, null);
         return e;
     }
 
@@ -670,7 +797,8 @@ public class GuideService implements com.ornnplanner.arena.ArenaService.GuideRea
             row.put("peso", w.weight);
             row.put("ordem", order);
             if (base != null) {
-                BuildData.Build b = withOrder(base, order);
+                BuildData.Build b = withSteps(base, stepsOf(w.steps));
+                adjust(b, w.steps);
                 if (page != null) {
                     b.runePage = page;
                 }
@@ -717,7 +845,8 @@ public class GuideService implements com.ornnplanner.arena.ArenaService.GuideRea
             out.build = JSON.convertValue(base, BuildData.Build.class);
             out.build.id = null;
         } else {
-            out.build = withOrder(base, r.order);
+            out.build = withSteps(base, r.steps);
+            adjust(out.build, r.decisions);
         }
         out.build.name = base.name + " (guia " + g.name + ")";
         if (r.runePage != null) {
@@ -844,7 +973,8 @@ public class GuideService implements com.ornnplanner.arena.ArenaService.GuideRea
                     }
                 }
             }
-            BuildData.Build b = withOrder(base, order);
+            BuildData.Build b = withSteps(base, stepsOf(p.decisions));
+            adjust(b, p.decisions);
             if (pm != null && pm.runePage != null) {
                 b.runePage = pm.runePage;
             }

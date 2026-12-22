@@ -823,6 +823,13 @@ public class ThreatProfileService {
         return out;
     }
 
+    /** Rodada 39: a champion's tag when it is cached and still fresh (null otherwise: nothing is computed). */
+    Tag tagIfFresh(String champion) {
+        ChampionProfiles.Profile prof = champion == null ? null : profiles.of(champion);
+        Object[] hit = prof == null ? null : tagCache.get(prof.name);
+        return hit != null && System.currentTimeMillis() - (long) hit[1] < TAG_TTL_MS ? (Tag) hit[2] : null;
+    }
+
     /** The champions with a fight kept in this patch, in name order. */
     public List<String> profiled() {
         return jdbc.queryForList("SELECT DISTINCT campeao FROM perfil_luta WHERE patch = ? ORDER BY campeao", String.class, patch);

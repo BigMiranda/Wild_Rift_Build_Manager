@@ -42,6 +42,28 @@ public class CounterMechanics {
     public static class Traits {
         public Set<String> vulnerabilities = new LinkedHashSet<>();
         public Set<String> punishments = new LinkedHashSet<>();
+        /** Rodada 39: what it has for the guides' conditions only (penetration, resistance reduction, damage types). */
+        @com.fasterxml.jackson.annotation.JsonIgnore
+        public Set<String> attributes = new LinkedHashSet<>();
+        /** Rodada 39: where each key above was read from (the examples of a guide's condition). */
+        @com.fasterxml.jackson.annotation.JsonIgnore
+        public Map<String, List<Evidence>> evidence = new LinkedHashMap<>();
+    }
+
+    /** Rodada 39: one place a trait was read from: an ability ("habilidade"), an item of the likely build ("item"), the
+     * attack or the kit as a whole ("kit"), or the seed's own list ("lista"). */
+    public static class Evidence {
+        public String onde;
+        public String nome;
+        public Long itemId;
+        public String texto;
+
+        Evidence(String onde, String nome, Long itemId, String texto) {
+            this.onde = onde;
+            this.nome = nome;
+            this.itemId = itemId;
+            this.texto = texto;
+        }
     }
 
     /** One vulnerability of the seed: the punishments that answer it and its weight. */
@@ -63,7 +85,10 @@ public class CounterMechanics {
     private final Map<String, Object> seed;
     private final Map<String, Vulnerability> vulnerabilities = new LinkedHashMap<>();
     private final Map<String, Map<String, Object>> punishments = new LinkedHashMap<>();
+    /** Rodada 39: the seed's `atributos`: key -> its sources (any of them). */
+    private final Map<String, List<Map<String, Object>>> attributes = new LinkedHashMap<>();
     private final ChampionProfiles profiles;
+    private final com.ornnplanner.seed.ChampionCatalog champions;
     private final Map<String, Object> kits;
     private final CombatCatalog combat;
     private final PlannerService planner;
@@ -74,13 +99,15 @@ public class CounterMechanics {
     @SuppressWarnings("unchecked")
     public CounterMechanics(@Value("${planner.seed.counter:classpath:seed/contra_mecanicas_7_3f.yml}") Resource file,
                             @Value("${planner.seed.kits:classpath:seed/kits_7_3h.yml}") Resource kitsFile,
-                            ChampionProfiles profiles, CombatCatalog combat, PlannerService planner, @Lazy ProgressionService progression) {
+                            ChampionProfiles profiles, CombatCatalog combat, PlannerService planner, @Lazy ProgressionService progression,
+                            com.ornnplanner.seed.ChampionCatalog champions) {
         try (InputStream in = file.getInputStream(); InputStream k = kitsFile.getInputStream()) {
             this.seed = new Yaml().load(in);
             this.kits = (Map<String, Object>) ((Map<String, Object>) new Yaml().load(k)).getOrDefault("campeoes", Map.of());
         } catch (IOException e) {
             throw new IllegalStateException("Cannot read seed file " + file, e);
         }
+        this.champions = champions;
         this.profiles = profiles;
         this.combat = combat;
         this.planner = planner;
@@ -92,6 +119,7 @@ public class CounterMechanics {
     public CounterMechanics(Map<String, Object> seed, Map<String, Traits> traits) {
         this.seed = seed;
         this.kits = Map.of();
+        this.champions = null;
         this.profiles = null;
         this.combat = null;
         this.planner = null;
@@ -114,6 +142,47 @@ public class CounterMechanics {
             vulnerabilities.put(k, x);
         });
         ((Map<String, Object>) seed.getOrDefault("punicoes", Map.of())).forEach((k, v) -> punishments.put(k, (Map<String, Object>) v));
+        ((Map<String, Object>) seed.getOrDefault("atributos", Map.of())).forEach((k, v) ->
+                attributes.put(k, (List<Map<String, Object>>) ((Map<String, Object>) v).get("le")));
+    }
+
+    /** Rodada 39: the attributes of a champion with these items (its own build, instead of the likely one). */
+    @SuppressWarnings("unchecked")
+    public Set<String> attributesWith(String champion, Collection<Model.ItemDef> build) {
+        Set<String> out = new LinkedHashSet<>();
+        ChampionProfiles.Profile p = profiles == null ? null : profiles.of(champion);
+        if (p == null) {
+            return out;
+        }
+        Map<String, Object> kit = (Map<String, Object>) kits.get(p.name);
+        // what the kit alone gives never changes: only the item sources are read again for each build
+        Set<String> own = kitAttributes.computeIfAbsent(p.name, n -> held(p, kit, List.of()));
+        attributes.forEach((k, sources) -> {
+            if (own.contains(k) || sources.stream().filter(le -> String.valueOf(le.get("campo")).startsWith("build."))
+                    .anyMatch(le -> !evidence(le, p, kit, Map.of(), build).isEmpty())) {
+                out.add(k);
+            }
+        });
+        return out;
+    }
+
+    private final Map<String, Set<String>> kitAttributes = new java.util.concurrent.ConcurrentHashMap<>();
+
+    private Set<String> held(ChampionProfiles.Profile p, Map<String, Object> kit, Collection<Model.ItemDef> build) {
+        Set<String> out = new LinkedHashSet<>();
+        attributes.forEach((k, sources) -> {
+            if (sources.stream().anyMatch(le -> !evidence(le, p, kit, shares(p), build).isEmpty())) {
+                out.add(k);
+            }
+        });
+        return out;
+    }
+
+    private static Map<String, Double> shares(ChampionProfiles.Profile p) {
+        Map<String, Double> f = new LinkedHashMap<>();
+        f.put("perfil.fisico", p.physical);
+        f.put("perfil.magico", p.magic);
+        return f;
     }
 
     public Map<String, Vulnerability> vulnerabilities() {
@@ -250,76 +319,180 @@ public class CounterMechanics {
             fields.put("perfil.vida_alta_sem_escudo", p.healthLv15 >= healthBar && p.armorLv15 + p.magicResistLv15 <= resistBar
                     && p.shields == 0 ? 1.0 : 0.0);
             fields.put("ficha.dano_pct_vida", (double) healthShareTerms(kit));
+            fields.putAll(shares(p));
             Collection<Model.ItemDef> build = likelyBuild(p.name, items);
             Traits t = new Traits();
             for (Vulnerability v : vulnerabilities.values()) {
                 Map<String, Object> le = (Map<String, Object>) ((Map<String, Object>) ((Map<String, Object>) seed.get("vulnerabilidades")).get(v.key)).get("le");
-                if (passes(le, p, kit, fields, build)) {
+                List<Evidence> why = evidence(le, p, kit, fields, build);
+                if (!why.isEmpty()) {
                     t.vulnerabilities.add(v.key);
+                    t.evidence.put(v.key, why);
                 }
             }
             for (Map.Entry<String, Map<String, Object>> e : punishments.entrySet()) {
-                if (passes((Map<String, Object>) e.getValue().get("le"), p, kit, fields, build)) {
+                List<Evidence> why = evidence((Map<String, Object>) e.getValue().get("le"), p, kit, fields, build);
+                if (!why.isEmpty()) {
                     t.punishments.add(e.getKey());
+                    t.evidence.put(e.getKey(), why);
                 }
             }
+            attributes.forEach((k, sources) -> {
+                List<Evidence> why = new ArrayList<>();
+                sources.forEach(le -> why.addAll(evidence(le, p, kit, fields, build)));
+                if (!why.isEmpty()) {
+                    t.attributes.add(k);
+                    t.evidence.put(k, why);
+                }
+            });
             out.put(p.name, t);
         }
         return out;
     }
 
+    /**
+     * Where a field of the seed holds for a champion: the abilities, the items of the build, or the kit as a whole; empty
+     * when it does not hold.
+     */
     @SuppressWarnings("unchecked")
-    private boolean passes(Map<String, Object> le, ChampionProfiles.Profile p, Map<String, Object> kit, Map<String, Double> fields,
-                           Collection<Model.ItemDef> build) {
+    private List<Evidence> evidence(Map<String, Object> le, ChampionProfiles.Profile p, Map<String, Object> kit, Map<String, Double> fields,
+                                    Collection<Model.ItemDef> build) {
+        List<Evidence> out = new ArrayList<>();
         if (le == null) {
-            return false;
+            return out;
         }
         String field = String.valueOf(le.get("campo"));
         switch (field) {
             case "ficha.avancos_curtos":
-                return shortDashes(kit, num(le.get("alcance_max"), 450), num(le.get("recarga_max"), 8)) >= num(le.get("minimo"), 1);
+                if (shortDashes(kit, num(le.get("alcance_max"), 450), num(le.get("recarga_max"), 8)) >= num(le.get("minimo"), 1)) {
+                    sheetAbilities(kit).forEach((name, a) -> {
+                        if (shortDash(a, num(le.get("alcance_max"), 450), num(le.get("recarga_max"), 8))) {
+                            out.add(new Evidence("habilidade", name, null, null));
+                        }
+                    });
+                }
+                return out;
             case "ficha.ataque_projetil":
-                return kit != null && kit.get("velocidade_projetil") != null && p.attackRange >= num(le.get("alcance_min"), 450);
-            case "build.efeito": {
-                String type = String.valueOf(le.get("tipo"));
-                for (Model.ItemDef d : build) {
-                    for (Map<String, Object> e : combat.effects(d.name)) {
-                        if (type.equals(e.get("tipo"))) {
-                            return true;
-                        }
-                    }
+                if (kit != null && kit.get("velocidade_projetil") != null && p.attackRange >= num(le.get("alcance_min"), 450)) {
+                    out.add(new Evidence("kit", null, null, "ataque básico com projétil, alcance " + Math.round(p.attackRange)));
                 }
-                return false;
-            }
-            case "build.campo": {
+                return out;
+            case "build.efeito":
+                return ofItems(build, d -> combat.effects(d.name).stream().anyMatch(e -> String.valueOf(le.get("tipo")).equals(e.get("tipo"))));
+            case "build.campo":
                 // Rodada 22: the likely build has an item whose combat effect carries this field (vida_max_alvo...)
-                String key = String.valueOf(le.get("chave"));
-                for (Model.ItemDef d : build) {
-                    for (Map<String, Object> e : combat.effects(d.name)) {
-                        if (e.containsKey(key)) {
-                            return true;
-                        }
-                    }
-                }
-                return false;
-            }
+                return ofItems(build, d -> combat.effects(d.name).stream().anyMatch(e -> e.containsKey(String.valueOf(le.get("chave")))));
             case "build.texto": {
                 Pattern re = Pattern.compile(String.valueOf(le.get("expressao")));
-                for (Model.ItemDef d : build) {
-                    for (Model.PassiveText pt : d.passives) {
-                        if (pt.text != null && re.matcher(pt.text).find()) {
-                            return true;
+                return ofItems(build, d -> d.passives.stream().anyMatch(x -> x.text != null && re.matcher(x.text).find()));
+            }
+            case "build.status": {
+                List<Object> stats = (List<Object>) le.getOrDefault("status", List.of());
+                return ofItems(build, d -> d.stats.stream().anyMatch(l -> stats.contains(l.type)));
+            }
+            case "habilidade.texto": {
+                Pattern re = Pattern.compile(String.valueOf(le.get("expressao")));
+                texts(p).forEach((name, text) -> {
+                    for (String sentence : text.split("(?<=\\.)\\s+|\\R")) {
+                        if (re.matcher(sentence).find()) {
+                            out.add(new Evidence("habilidade", name, null, sentence.trim()));
+                            break;
                         }
                     }
-                }
-                return false;
+                });
+                return out;
             }
             case "por_campeao":
-                return ((List<Object>) le.getOrDefault("campeoes", List.of())).contains(p.name);
-            default:
+                if (((List<Object>) le.getOrDefault("campeoes", List.of())).contains(p.name)) {
+                    out.add(new Evidence("lista", null, null, null));
+                }
+                return out;
+            default: {
                 Double v = fields.get(field);
-                return v != null && v >= num(le.get("minimo"), 1);
+                if (v == null || v < num(le.get("minimo"), 1)) {
+                    return out;
+                }
+                if ("ficha.dano_pct_vida".equals(field)) {
+                    sheetAbilities(kit).forEach((name, a) -> {
+                        if (healthShareTerms(a) > 0) {
+                            out.add(new Evidence("habilidade", name, null, null));
+                        }
+                    });
+                } else if ("perfil.fisico".equals(field) || "perfil.magico".equals(field) || "perfil.dano_verdadeiro".equals(field)) {
+                    out.add(new Evidence("kit", null, null, Math.round(v * 100) + "% do dano do kit"));
+                } else if (WORDS.containsKey(field)) {
+                    // the profile read it from the texts: the abilities that say it (none found: the kit, as below)
+                    Pattern re = Pattern.compile(WORDS.get(field), Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
+                    texts(p).forEach((name, text) -> {
+                        for (String sentence : text.split("(?<=\\.)\\s+|\\R")) {
+                            if (re.matcher(sentence).find()) {
+                                out.add(new Evidence("habilidade", name, null, sentence.trim()));
+                                break;
+                            }
+                        }
+                    });
+                }
+                if (out.isEmpty()) {
+                    out.add(new Evidence("kit", null, null, null));
+                }
+                return out;
+            }
         }
+    }
+
+    /** The words the texts say each profile field with (only to show the sentence: the profile decides). */
+    private static final Map<String, String> WORDS = Map.of("perfil.curas", "\\bcura|(restaur|recuper)[^.;]{0,30}\\bvida", "perfil.escudos", "\\bescudo",
+            "perfil.lentidao", "lentidão");
+
+    private static List<Evidence> ofItems(Collection<Model.ItemDef> build, java.util.function.Predicate<Model.ItemDef> has) {
+        List<Evidence> out = new ArrayList<>();
+        for (Model.ItemDef d : build) {
+            if (has.test(d)) {
+                out.add(new Evidence("item", d.name, d.id, null));
+            }
+        }
+        return out;
+    }
+
+    /** A champion's passive and abilities: name -> text (none without the catalog). */
+    @SuppressWarnings("unchecked")
+    private Map<String, String> texts(ChampionProfiles.Profile p) {
+        Map<String, String> out = new LinkedHashMap<>();
+        Map<String, Object> c = champions == null ? null : champions.find(p.code).orElse(null);
+        if (c == null) {
+            return out;
+        }
+        List<Object> all = new ArrayList<>();
+        all.add(c.get("passiva"));
+        all.addAll((List<Object>) c.getOrDefault("habilidades", List.of()));
+        for (Object o : all) {
+            if (o instanceof Map && ((Map<String, Object>) o).get("texto") != null) {
+                out.put(String.valueOf(((Map<String, Object>) o).get("nome")), String.valueOf(((Map<String, Object>) o).get("texto")));
+            }
+        }
+        return out;
+    }
+
+    /** The kit sheet's abilities by name. */
+    @SuppressWarnings("unchecked")
+    private static Map<String, Map<String, Object>> sheetAbilities(Map<String, Object> kit) {
+        Map<String, Map<String, Object>> out = new LinkedHashMap<>();
+        if (kit != null && kit.get("habilidades") instanceof Map) {
+            ((Map<String, Object>) kit.get("habilidades")).forEach((slot, o) -> {
+                if (o instanceof Map) {
+                    Object name = ((Map<String, Object>) o).get("nome");
+                    out.put(name == null ? "habilidade " + slot : String.valueOf(name), (Map<String, Object>) o);
+                }
+            });
+        }
+        return out;
+    }
+
+    /** Rodada 39: the ids of a champion's likely build, in order. */
+    public List<Long> likelyItems(String champion) {
+        List<Long> out = new ArrayList<>();
+        likelyBuild(champion, planner.referenceData().items).forEach(d -> out.add(d.id));
+        return out;
     }
 
     /** The champion's likely build: the progression's most likely continuation from nothing (empty when it has none). */
@@ -355,22 +528,26 @@ public class CounterMechanics {
             if (!(o instanceof Map)) {
                 continue;
             }
-            Map<String, Object> a = (Map<String, Object>) o;
-            Object forma = a.get("forma");
-            boolean dash = "avanco".equals(forma) || "piscar".equals(forma) || a.get("salta") != null;
-            if (!dash || !(a.get("alcance") instanceof Number) || ((Number) a.get("alcance")).doubleValue() > maxRange) {
-                continue;
-            }
-            boolean recast = a.get("reconjurar") instanceof Map && ((Map<String, Object>) a.get("reconjurar")).get("versoes") instanceof List;
-            boolean reset = a.get("reinicia_ataque") != null;
-            Object cd = a.get("recarga");
-            double last = cd instanceof List && !((List<Object>) cd).isEmpty() ? num(((List<Object>) cd).get(((List<Object>) cd).size() - 1), 99)
-                    : num(cd, 99);
-            if (recast || reset || last <= maxCooldown) {
+            if (shortDash((Map<String, Object>) o, maxRange, maxCooldown)) {
                 n++;
             }
         }
         return n;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static boolean shortDash(Map<String, Object> a, double maxRange, double maxCooldown) {
+        Object forma = a.get("forma");
+        boolean dash = "avanco".equals(forma) || "piscar".equals(forma) || a.get("salta") != null;
+        if (!dash || !(a.get("alcance") instanceof Number) || ((Number) a.get("alcance")).doubleValue() > maxRange) {
+            return false;
+        }
+        boolean recast = a.get("reconjurar") instanceof Map && ((Map<String, Object>) a.get("reconjurar")).get("versoes") instanceof List;
+        boolean reset = a.get("reinicia_ataque") != null;
+        Object cd = a.get("recarga");
+        double last = cd instanceof List && !((List<Object>) cd).isEmpty() ? num(((List<Object>) cd).get(((List<Object>) cd).size() - 1), 99)
+                : num(cd, 99);
+        return recast || reset || last <= maxCooldown;
     }
 
     private static final Set<String> HEALTH_TERMS = Set.of("vida_max_alvo", "vida_atual_alvo", "vida_perdida_alvo");

@@ -508,6 +508,15 @@ Backend: Spring Boot 2.7 (web + jdbc), Java 11, package `com.ornnplanner`. **No 
   Step 6: the box's own screens are gone but the front door (`src/caixa/`: Campeões opens a champion's guides in
   `app.html` with its first site build, `indice.json › campeoes[].builds`; Sobre); old links go to the app's screens
   (`rotas.js › destinoAntigo`). A guide's export / import as a file in box mode is `guideFile.js`.
+- Rodada 39 (`docs/rodada-39.md`): the guide explains itself and trades builds with the app. "Tem" also reads penetration,
+  resistance reduction and damage type (`contra_mecanicas_7_3f.yml › atributos`, `CounterMechanics.attributesWith`,
+  `Guide.Enemy.attributes`, with the `Evidence` of each). Steps `momento` (`atMinute` / `afterMinutes`), `venda` (`sells`,
+  `sellWhen`) and `ajustes` (`setup`: pace, skill order, item / champion setup); `guideTree.buildOfPath` / `stepsOfBuild` /
+  `branchWithBuild` turn a path into the open build and the open (even unsaved) build into steps; the server reads them in
+  `GuideService.resolve` (the simulated match does not wait for moments). `GET /api/guides/exemplos` (`ChampionExamples`:
+  common build, page and spells per champion; the threat profiles only once `tagsIfReady`) feeds the explanations
+  (`conditionHelp.js`, `components/guide/ConditionHelp.jsx`), exported to the box by `caixa_api.copiar_exemplos`. Waiting
+  for the user: the power timing condition and the site's inbox (parts 5 and 6 of the doc).
 - `arena/impact/` — Impacto do patch (Admin › Patches › Impacto, `api/PatchImpactController` `/api/impacto-patch`, seed
   `impacto_patch_7_3h.yml`, table `impacto_patch`, local only): `PatchSeeds` (a patch's file of each versioned seed, else
   the newest older one), `SeedDiff` (changed leaves by champion / item / rune / spell / system, `fonte*` and `marcador`

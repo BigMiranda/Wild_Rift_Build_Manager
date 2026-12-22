@@ -1,14 +1,15 @@
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { t } from '../../i18n.js';
 import { unzoom } from '../../zoom.js';
-import { findRune, runeIcon } from '../../runes.js';
+import { mmss } from '../../format.js';
+import { findRune, pageSlots, runeIcon } from '../../runes.js';
 import { askText, wayText } from '../../guideWords.js';
-import { chainOf, choicesTo, edgePath, layoutTree, SIZE, subjectOf } from '../../guideTree.js';
+import { chainOf, choicesTo, edgePath, layoutTree, minorRunes, SIZE, subjectOf } from '../../guideTree.js';
 import ItemIcon from '../ItemIcon.jsx';
 import Icon from './GuideIcons.jsx';
 import { Loadout } from './GuideMenus.jsx';
 
-const ROOT = 62;      // the "before the match" card over the trunk
+const ROOT = 98;      // the "before the match" card over the trunk
 const PAD = 24;
 const ZOOMS = [0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.15, 1.3];
 
@@ -16,6 +17,15 @@ function StepBody({ n, itemName, buildName, exitName }) {
   if (n.decision === 'runas' || (n.itemId == null && n.runePage)) {
     const r = findRune(n.runePage?.keystone);
     return <>{r ? <img className="gt-rune" src={runeIcon(r)} alt="" width="28" height="28" /> : <span className="gt-glyph"><Icon name="rune" /></span>}<span className="gt-name">{n.runePage?.keystone ?? t('guide.runes')}<small>{t('guide.runes')}</small></span></>;
+  }
+  if (n.decision === 'momento') {
+    return <><span className="gt-glyph"><Icon name="clock" /></span><span className="gt-name">{momentText(n)}<small>{t('moment.title')}</small></span></>;
+  }
+  if (n.decision === 'venda') {
+    return <><ItemIcon id={n.sells} size={30} /><span className="gt-name">{t('g.sellName', { name: itemName(n.sells) })}<small>{t(n.sellWhen === 'afford' ? 'sell.whenAfford' : 'sell.whenAfter')}</small></span></>;
+  }
+  if (n.decision === 'ajustes') {
+    return <><span className="gt-glyph"><Icon name="build" /></span><span className="gt-name">{n.setup?.nome || t('g.setup')}<small>{t('g.setup')}</small></span></>;
   }
   if (n.decision === 'feiticos') {
     return <><Loadout spells={n.spells} size={26} /><span className="gt-name">{(n.spells ?? []).join(' + ') || t('g.spells')}<small>{t('g.spells')}</small></span></>;
@@ -26,13 +36,23 @@ function StepBody({ n, itemName, buildName, exitName }) {
   return <><ItemIcon id={n.itemId} size={30} /><span className="gt-name">{itemName(n.itemId)}</span></>;
 }
 
+/** A purchase moment in words: "às 9:30" / "2:00 depois da compra anterior". */
+export const momentText = (n) => (n.atMinute != null ? t('g.momentAt', { time: mmss(n.atMinute) }) : t('moment.afterRule', { time: mmss(n.afterMinutes ?? 0) }));
+
+/** Rodada 39: the runes under a keystone: three of the primary tree, then the secondary, each by its picture. */
+const MinorRunes = ({ page }) => (
+  <span className="gt-runes">
+    {pageSlots(page).slice(1).map(({ key, rune }) => rune && <img key={key} className={key === 'secondary' ? 'second' : undefined} src={runeIcon(rune)} alt={rune.name} title={rune.name} width="24" height="24" />)}
+  </span>
+);
+
 /**
  * The guide as a tree: purchases one under the other, each decision opening its ways side by side; the path followed is
  * lit and numbered. A click on a way follows it; a click on a step (or the "…" of a way) opens its menu (`onOpen`), and
  * the "+" of a line adds there. `menu` is the open menu ({ key, body }), placed beside the box it belongs to.
  */
 export default function GuideCanvas({
-  nodes, choice, setChoice, collapsed, setCollapsed, start = {}, editable, itemName, buildName, exitName, onOpen, menu, onClose,
+  nodes, choice, setChoice, collapsed, setCollapsed, start = {}, editable, itemName, buildName, exitName, onOpen, onHelp, menu, onClose,
 }) {
   const scroller = useRef(null);
   const menuRef = useRef(null);
@@ -114,13 +134,13 @@ export default function GuideCanvas({
   const fold = (key) => { const s = new Set(collapsed); if (!s.delete(key)) s.add(key); setCollapsed(s); };
 
   // ---------------------------------------------------------------- the menu, beside its box (a sheet on a phone)
-  const anchor = menu && (menu.key === 'pre' ? { x: tree.w / 2, y: -ROOT, w: SIZE.w, h: 44 } : tree.boxes.find((b) => `${b.kind}:${b.key}` === menu.key));
+  const anchor = menu && (menu.key === 'pre' ? { x: tree.w / 2, y: -ROOT, w: SIZE.w, h: ROOT - 18 } : tree.boxes.find((b) => `${b.kind}:${b.key}` === menu.key));
   useEffect(() => { if (menu && !anchor) onClose(); });
   useEffect(() => { menuRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, [menu?.key]);
   useEffect(() => {
     if (!menu) return undefined;
-    const away = (e) => { if (!menuRef.current?.contains(e.target) && !e.target.closest?.('[data-opens]')) onClose(); };
-    const esc = (e) => { if (e.key === 'Escape') onClose(); };
+    const away = (e) => { if (!menuRef.current?.contains(e.target) && !e.target.closest?.('[data-opens], .drawer, .drawer-scrim')) onClose(); };
+    const esc = (e) => { if (e.key === 'Escape' && !document.querySelector('.drawer')) onClose(); };
     window.addEventListener('pointerdown', away);
     window.addEventListener('keydown', esc);
     return () => { window.removeEventListener('pointerdown', away); window.removeEventListener('keydown', esc); };
@@ -164,8 +184,8 @@ export default function GuideCanvas({
               </svg>
               <button type="button" className="gt-root" data-opens style={{ left: tree.w / 2 - SIZE.w / 2, top: -ROOT + 16, width: SIZE.w }}
                 onClick={() => onOpen({ kind: 'pre', key: 'pre' })}>
-                {start.page || start.spells ? <Loadout page={start.page} spells={start.spells} size={24} /> : <span className="gt-glyph"><Icon name="rune" /></span>}
                 <span className="gt-name">{t('g.start')}<small>{start.own ? [start.page?.keystone, ...(start.spells ?? [])].filter(Boolean).join(' · ') : t('g.startNone')}</small></span>
+                {start.page?.keystone || start.spells?.length ? <Loadout page={start.page} spells={start.spells} size={26} all /> : <span className="gt-glyph"><Icon name="rune" /></span>}
               </button>
               {tree.boxes.map((b) => {
                 const key = `${b.kind}:${b.key}`;
@@ -197,6 +217,7 @@ export default function GuideCanvas({
                         <span className="gt-way-text">{text}</span>
                         {b.node?.note && <small className="gt-note">{b.node.note}</small>}
                       </button>
+                      {onHelp && <button type="button" className="gt-mini" aria-label={t('gh.whatOf', { v: text })} title={t('gh.open')} onClick={() => onHelp(b)}><Icon name="info" size={14} /></button>}
                       <button type="button" className="gt-mini" aria-expanded={!b.folded} title={b.folded ? `${t('g.unfold')} · ${count(b.steps)}` : t('g.fold')} aria-label={b.folded ? t('g.unfold') : t('g.fold')} onClick={() => fold(b.key)}>
                         {b.folded ? <span className="gt-count">{b.steps}</span> : <span className="gt-chev"><Icon name="chevron" size={12} /></span>}
                       </button>
@@ -210,6 +231,7 @@ export default function GuideCanvas({
                   <button type="button" data-opens={editable || undefined} tabIndex={editable ? 0 : -1}
                     className={`gt-step${b.on ? ' on' : ''}${isOpen ? ' open' : ''}${editable ? '' : ' still'} d-${b.node.decision ?? 'item'}`} style={at(b)} onClick={() => editable && open(b)}>
                     <span className="gt-step-main"><StepBody n={b.node} itemName={itemName} buildName={buildName} exitName={exitName} />{b.order && <span className="gt-order">{b.order}</span>}</span>
+                    {b.node.runePage && minorRunes(b.node.runePage).length > 0 && <MinorRunes page={b.node.runePage} />}
                     {b.node.note && <span className="gt-note">{b.node.note}</span>}
                   </button>
                   </Fragment>
