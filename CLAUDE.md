@@ -83,6 +83,8 @@ Opt-in tests, gated by system properties (skipped by default):
   the whole bank measured every few generations as a diagnostic; the way to show a recipe change helps before a campaign.
 - `-Daicamp.report=data/ornn-planner.db` (+ `-Daicamp.budget=rapido|completo -Daicamp.classes=Lutador -Daicamp.champions=3
   -Daicamp.share=0.5`) — `AiCampaignReportTest`: on a copy, the mass AI training campaign and its numbers.
+- `-Dpower.report=<copy of the db> -Dpower.out=<jsonl>` (+ `-Dpower.minutes=26 -Dpower.threads=15`; then `-Dpower.write=<seed file>`) —
+  `PowerCurveReportTest`: the power timing's fights (about 50 min for all; resumes) and the measured seed.
 - `-Ddraftbrain.db=data/ornn-planner.db` — `DraftBrainCostTest`: the draft tables' cost with the automatic brain against tactical_stand.
 - `-Darena.golden.write=true` — **re-records** the golden files in `src/test/resources/arena/`
   (`ArenaRegressionTest`: SHA-256 fingerprints of full fight results for ~35 scenarios; `ArenaPolicyMigrationTest`:
@@ -515,8 +517,13 @@ Backend: Spring Boot 2.7 (web + jdbc), Java 11, package `com.ornnplanner`. **No 
   `branchWithBuild` turn a path into the open build and the open (even unsaved) build into steps; the server reads them in
   `GuideService.resolve` (the simulated match does not wait for moments). `GET /api/guides/exemplos` (`ChampionExamples`:
   common build, page and spells per champion; the threat profiles only once `tagsIfReady`) feeds the explanations
-  (`conditionHelp.js`, `components/guide/ConditionHelp.jsx`), exported to the box by `caixa_api.copiar_exemplos`. Waiting
-  for the user: the power timing condition and the site's inbox (parts 5 and 6 of the doc).
+  (`conditionHelp.js`, `components/guide/ConditionHelp.jsx`), exported to the box by `caixa_api.copiar_exemplos`. Part 5,
+  the power timing: conditions `*_poder`, `meu_poder`, `se_demorar`, `meu_pico`; measured by `arena/style/PowerCurveService`
+  (fights, opt-in) and read by the pure `PowerCurveModel` (cuts in `poder_7_3h.yml`) into the generated
+  `poder_medido_7_3h.yml`, which `PowerCurveCatalog` serves; its agreement with real data is weak (the doc says how much). Part 6,
+  the site's inbox: the box sends guides and reports to the user's Google script (`inbox.js`, `SendInbox.jsx`); Admin ›
+  Recebidos (`inbox/InboxService`, `/api/recebidos`, local only) reads it with the key in `backend/data/chave-recebidos.txt`
+  (never in git, a log, an answer or the export); a stranger's guide passes `ReceivedGuide` and is saved private.
 - `arena/impact/` — Impacto do patch (Admin › Patches › Impacto, `api/PatchImpactController` `/api/impacto-patch`, seed
   `impacto_patch_7_3h.yml`, table `impacto_patch`, local only): `PatchSeeds` (a patch's file of each versioned seed, else
   the newest older one), `SeedDiff` (changed leaves by champion / item / rune / spell / system, `fonte*` and `marcador`

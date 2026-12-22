@@ -328,7 +328,24 @@ public class GuideService implements com.ornnplanner.arena.ArenaService.GuideRea
         e.damage = phys + mag < 1 ? null : phys > 2 * mag ? "fisico" : mag > 2 * phys ? "magico" : "misto";
         e.mechanics = mechanics(e.champion);
         e.attributes = attributes(e.champion, worn);
+        power(e);
         return e;
+    }
+
+    /** The power timing (measured: PowerCurveCatalog), absent in hand-built services. */
+    private com.ornnplanner.arena.style.PowerCurveCatalog powers;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    void setPowers(com.ornnplanner.arena.style.PowerCurveCatalog powers) {
+        this.powers = powers;
+    }
+
+    private void power(Guide.Enemy e) {
+        com.ornnplanner.arena.style.PowerCurveCatalog.Power p = powers == null ? null : powers.of(e.champion);
+        if (p != null) {
+            e.power = new ArrayList<>(p.keys);
+            e.late = p.tendencia;
+        }
     }
 
     /**
@@ -470,6 +487,7 @@ public class GuideService implements com.ornnplanner.arena.ArenaService.GuideRea
         if (ctx.purpose == null) {
             ctx.purpose = Guide.mainPurpose(g.nodes);
         }
+        me(g, ctx);
         // Rodada 28, part 6: the pre-match line first (a "runas" decision of the tree, when the path has one, comes after)
         Guide.PreMatch pm = Guide.preMatch(g.prePartida, ctx);
         if (pm != null) {
@@ -485,6 +503,8 @@ public class GuideService implements com.ornnplanner.arena.ArenaService.GuideRea
         for (int guard = 0; guard < 20; guard++) {
             BuildData.Build b = withSteps(base, r.steps);
             ctx.minute = Math.max(start, lastMinute(b));
+            ctx.level = levelAt(base.xpPerMin * ctx.minute);
+            ctx.done = finished(r.order);
             List<Guide.Node> path = Guide.read(g.nodes, ctx);
             List<Long> buys = new ArrayList<>();
             for (Guide.Node n : path) {
@@ -675,6 +695,7 @@ public class GuideService implements com.ornnplanner.arena.ArenaService.GuideRea
         }
         e.mechanics = mechanics(champion);
         e.attributes = attributes(champion, null);
+        power(e);
         return e;
     }
 
@@ -689,6 +710,8 @@ public class GuideService implements com.ornnplanner.arena.ArenaService.GuideRea
         /** The guide tree: my team without me (null = not known yet) and my purpose (null = not told). */
         public List<String> aliados;
         public String proposito;
+        /** My champion (null = the guide's). */
+        public String campeao;
     }
 
     public Guide.Context context(DraftContext d) {
@@ -696,6 +719,20 @@ public class GuideService implements com.ornnplanner.arena.ArenaService.GuideRea
         ctx.profiles = profileReader();
         ctx.groups = groups.map();
         return ctx;
+    }
+
+    /** The same for a guide: its champion is mine. */
+    public Guide.Context context(View g, DraftContext d) {
+        Guide.Context ctx = context(d);
+        me(g, ctx);
+        return ctx;
+    }
+
+    private void me(View g, Guide.Context ctx) {
+        if (ctx.me == null && g != null && g.unitCode != null) {
+            ctx.me = profiles.all().stream().filter(p -> g.unitCode.equals(p.code)).findFirst()
+                    .map(p -> enemyOfChampion(p.name)).orElse(null);
+        }
     }
 
     /** The draft's context with each champion as {@code enemyOf} reads it (the box's export gives the same ones). */
@@ -715,6 +752,9 @@ public class GuideService implements com.ornnplanner.arena.ArenaService.GuideRea
             ctx.allies = new ArrayList<>();
             d.aliados.forEach(c -> ctx.allies.add(enemyOf.apply(c)));
         }
+        if (d.campeao != null) {
+            ctx.me = enemyOf.apply(d.campeao);
+        }
         ctx.purpose = d.proposito;
         ctx.lane = d.rota;
         ctx.style = d.estilo;
@@ -730,7 +770,7 @@ public class GuideService implements com.ornnplanner.arena.ArenaService.GuideRea
         v.unitCode = g.unitCode;
         v.name = g.name;
         v.publico = g.publico;
-        Guide.Context ctx = context(d);
+        Guide.Context ctx = context(g, d);
         v.nodes = Guide.reduce(g.nodes, ctx, Guide.known(ctx));
         v.prePartida = Guide.reducePre(g.prePartida, ctx, Guide.known(ctx));
         return v;
@@ -738,7 +778,7 @@ public class GuideService implements com.ornnplanner.arena.ArenaService.GuideRea
 
     /** The guide tree: what each condition answers in a match (node id -> yes / no; what the draft does not tell is out). */
     public Map<String, Boolean> answers(View g, DraftContext d) {
-        return answers(g.nodes, context(d), d);
+        return answers(g.nodes, context(g, d), d);
     }
 
     /** The answers in a context made from a draft (mirror: {@code guideShape.draftAnswers}, the box's). */
@@ -918,6 +958,19 @@ public class GuideService implements com.ornnplanner.arena.ArenaService.GuideRea
             b.steps.add(new BuildData.Step(id, true));
         }
         return b;
+    }
+
+    private int levelAt(double xp) {
+        int level = 1;
+        for (Map.Entry<Integer, Double> e : planner.referenceData().xpTable.entrySet()) {
+            level = e.getValue() <= xp + 1e-9 ? Math.max(level, e.getKey()) : level;
+        }
+        return level;
+    }
+
+    /** The finished items of an order, without the boots. */
+    private int finished(List<Long> order) {
+        return (int) order.stream().map(planner.referenceData().items::get).filter(d -> d != null && "aprimorado".equals(d.section) && !d.boots()).count();
     }
 
     private double lastMinute(BuildData.Build b) {

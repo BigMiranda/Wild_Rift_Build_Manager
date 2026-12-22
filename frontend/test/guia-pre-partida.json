@@ -104,7 +104,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "explosao", "sustento", "iniciador", "físico" ]
+        "profile" : [ "contato_repetitivo", "explosao", "sustento", "iniciador", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C1",
         "championClass" : "Tanque",
@@ -114,7 +116,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "explosao", "iniciador" ]
+        "profile" : [ "contato_repetitivo", "explosao", "iniciador" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C2",
         "championClass" : "Tanque",
@@ -124,7 +128,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "explosao", "sustento", "físico" ]
+        "profile" : [ "explosao", "sustento", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C3",
         "championClass" : "Tanque",
@@ -134,7 +140,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "físico", "mágico" ]
+        "profile" : [ "físico", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C4",
         "championClass" : "Atirador",
@@ -144,7 +152,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "sustento", "físico" ]
+        "profile" : [ "sustento", "físico" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "laneOpponent" : 4,
       "allies" : [ {
@@ -156,7 +166,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "físico" ]
+        "profile" : [ "contato_repetitivo", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C6",
         "championClass" : "Tanque",
@@ -166,7 +178,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "explosao", "iniciador", "mágico" ]
+        "profile" : [ "explosao", "iniciador", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C7",
         "championClass" : "Tanque",
@@ -176,7 +190,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "iniciador", "físico", "mágico" ]
+        "profile" : [ "iniciador", "físico", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C8",
         "championClass" : "Tanque",
@@ -186,7 +202,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "explosao", "físico" ]
+        "profile" : [ "contato_repetitivo", "explosao", "físico" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "purpose" : "anti_carregador",
       "style" : "agressivo",
@@ -254,7 +272,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo" ]
+        "profile" : [ "contato_repetitivo" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C1",
         "championClass" : "Atirador",
@@ -264,7 +284,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "sustento", "iniciador", "mágico" ]
+        "profile" : [ "cutucada", "sustento", "iniciador", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C2",
         "championClass" : "Tanque",
@@ -274,7 +296,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada" ]
+        "profile" : [ "cutucada" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C3",
         "championClass" : "Atirador",
@@ -284,7 +308,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "explosao" ]
+        "profile" : [ "explosao" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C4",
         "championClass" : "Atirador",
@@ -294,7 +320,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "explosao", "sustento", "iniciador" ]
+        "profile" : [ "explosao", "sustento", "iniciador" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "laneOpponent" : 4,
       "allies" : [ {
@@ -306,7 +334,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "iniciador" ]
+        "profile" : [ "iniciador" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C6",
         "championClass" : "Tanque",
@@ -316,7 +346,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "iniciador", "físico" ]
+        "profile" : [ "cutucada", "iniciador", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C7",
         "championClass" : "Atirador",
@@ -326,7 +358,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "explosao", "sustento", "físico" ]
+        "profile" : [ "contato_repetitivo", "explosao", "sustento", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C8",
         "championClass" : "Atirador",
@@ -336,7 +370,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "mágico" ]
+        "profile" : [ "mágico" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "purpose" : "anti_carregador",
       "style" : "agressivo",
@@ -450,7 +486,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "sustento" ]
+        "profile" : [ "sustento" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C1",
         "championClass" : "Atirador",
@@ -460,7 +498,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "mágico" ]
+        "profile" : [ "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C2",
         "championClass" : "Tanque",
@@ -470,7 +510,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "explosao" ]
+        "profile" : [ "explosao" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C3",
         "championClass" : "Tanque",
@@ -480,7 +522,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "iniciador" ]
+        "profile" : [ "contato_repetitivo", "iniciador" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C4",
         "championClass" : "Atirador",
@@ -490,7 +534,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "explosao" ]
+        "profile" : [ "explosao" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "laneOpponent" : 2,
       "allies" : [ {
@@ -502,7 +548,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "cutucada" ]
+        "profile" : [ "contato_repetitivo", "cutucada" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C6",
         "championClass" : "Atirador",
@@ -512,7 +560,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "iniciador", "mágico" ]
+        "profile" : [ "iniciador", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C7",
         "championClass" : "Atirador",
@@ -522,7 +572,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "físico", "mágico" ]
+        "profile" : [ "físico", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C8",
         "championClass" : "Atirador",
@@ -532,7 +584,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "sustento", "físico" ]
+        "profile" : [ "sustento", "físico" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "purpose" : "anti_carregador",
       "style" : "agressivo",
@@ -646,7 +700,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "mágico" ]
+        "profile" : [ "contato_repetitivo", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C1",
         "championClass" : "Tanque",
@@ -656,7 +712,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "iniciador" ]
+        "profile" : [ "iniciador" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C2",
         "championClass" : "Atirador",
@@ -666,7 +724,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "sustento", "mágico" ]
+        "profile" : [ "contato_repetitivo", "sustento", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C3",
         "championClass" : "Atirador",
@@ -676,7 +736,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "iniciador", "físico" ]
+        "profile" : [ "contato_repetitivo", "iniciador", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C4",
         "championClass" : "Tanque",
@@ -686,7 +748,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "iniciador" ]
+        "profile" : [ "iniciador" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "laneOpponent" : 1,
       "allies" : [ {
@@ -698,7 +762,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "explosao", "sustento" ]
+        "profile" : [ "explosao", "sustento" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C6",
         "championClass" : "Atirador",
@@ -708,7 +774,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "cutucada", "físico" ]
+        "profile" : [ "contato_repetitivo", "cutucada", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C7",
         "championClass" : "Tanque",
@@ -718,7 +786,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "iniciador" ]
+        "profile" : [ "contato_repetitivo", "iniciador" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C8",
         "championClass" : "Atirador",
@@ -728,7 +798,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ ]
+        "profile" : [ ],
+        "power" : [ ],
+        "late" : null
       } ],
       "purpose" : null,
       "style" : "agressivo",
@@ -835,7 +907,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "físico" ]
+        "profile" : [ "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C1",
         "championClass" : "Atirador",
@@ -845,7 +919,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "explosao", "físico" ]
+        "profile" : [ "explosao", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C2",
         "championClass" : "Tanque",
@@ -855,7 +931,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "iniciador" ]
+        "profile" : [ "iniciador" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C3",
         "championClass" : "Tanque",
@@ -865,7 +943,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "sustento", "iniciador" ]
+        "profile" : [ "sustento", "iniciador" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C4",
         "championClass" : "Atirador",
@@ -875,7 +955,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "sustento", "mágico" ]
+        "profile" : [ "cutucada", "sustento", "mágico" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "laneOpponent" : 4,
       "allies" : [ {
@@ -887,7 +969,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "sustento" ]
+        "profile" : [ "contato_repetitivo", "sustento" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C6",
         "championClass" : "Tanque",
@@ -897,7 +981,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "explosao", "mágico" ]
+        "profile" : [ "cutucada", "explosao", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C7",
         "championClass" : "Atirador",
@@ -907,7 +993,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "iniciador" ]
+        "profile" : [ "iniciador" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C8",
         "championClass" : "Tanque",
@@ -917,7 +1005,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "sustento" ]
+        "profile" : [ "sustento" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "purpose" : "controle_e_protecao",
       "style" : "agressivo",
@@ -978,7 +1068,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ ]
+        "profile" : [ ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C1",
         "championClass" : "Atirador",
@@ -988,7 +1080,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "sustento", "iniciador", "físico" ]
+        "profile" : [ "contato_repetitivo", "sustento", "iniciador", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C2",
         "championClass" : "Tanque",
@@ -998,7 +1092,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "cutucada" ]
+        "profile" : [ "contato_repetitivo", "cutucada" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C3",
         "championClass" : "Tanque",
@@ -1008,7 +1104,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "físico", "mágico" ]
+        "profile" : [ "cutucada", "físico", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C4",
         "championClass" : "Tanque",
@@ -1018,7 +1116,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "explosao" ]
+        "profile" : [ "explosao" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "laneOpponent" : 2,
       "allies" : [ {
@@ -1030,7 +1130,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ ]
+        "profile" : [ ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C6",
         "championClass" : "Atirador",
@@ -1040,7 +1142,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "cutucada", "explosao" ]
+        "profile" : [ "contato_repetitivo", "cutucada", "explosao" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C7",
         "championClass" : "Atirador",
@@ -1050,7 +1154,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada" ]
+        "profile" : [ "cutucada" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C8",
         "championClass" : "Tanque",
@@ -1060,7 +1166,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "sustento", "mágico" ]
+        "profile" : [ "cutucada", "sustento", "mágico" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "purpose" : null,
       "style" : "agressivo",
@@ -1098,7 +1206,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "explosao" ]
+        "profile" : [ "explosao" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C1",
         "championClass" : "Tanque",
@@ -1108,7 +1218,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "iniciador", "mágico" ]
+        "profile" : [ "iniciador", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C2",
         "championClass" : "Atirador",
@@ -1118,7 +1230,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "sustento", "iniciador", "físico" ]
+        "profile" : [ "sustento", "iniciador", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C3",
         "championClass" : "Atirador",
@@ -1128,7 +1242,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ ]
+        "profile" : [ ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C4",
         "championClass" : "Atirador",
@@ -1138,7 +1254,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "explosao", "sustento" ]
+        "profile" : [ "explosao", "sustento" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "laneOpponent" : 3,
       "allies" : [ {
@@ -1150,7 +1268,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "cutucada", "explosao" ]
+        "profile" : [ "contato_repetitivo", "cutucada", "explosao" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C6",
         "championClass" : "Tanque",
@@ -1160,7 +1280,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "sustento", "iniciador" ]
+        "profile" : [ "sustento", "iniciador" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C7",
         "championClass" : "Atirador",
@@ -1170,7 +1292,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "cutucada", "sustento", "iniciador", "mágico" ]
+        "profile" : [ "contato_repetitivo", "cutucada", "sustento", "iniciador", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C8",
         "championClass" : "Atirador",
@@ -1180,7 +1304,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "iniciador" ]
+        "profile" : [ "contato_repetitivo", "iniciador" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "purpose" : "controle_e_protecao",
       "style" : "padrao",
@@ -1294,7 +1420,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "físico", "mágico" ]
+        "profile" : [ "cutucada", "físico", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C1",
         "championClass" : "Tanque",
@@ -1304,7 +1432,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "mágico" ]
+        "profile" : [ "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C2",
         "championClass" : "Atirador",
@@ -1314,7 +1444,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo" ]
+        "profile" : [ "contato_repetitivo" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C3",
         "championClass" : "Tanque",
@@ -1324,7 +1456,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ ]
+        "profile" : [ ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C4",
         "championClass" : "Tanque",
@@ -1334,7 +1468,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "explosao", "sustento", "iniciador" ]
+        "profile" : [ "explosao", "sustento", "iniciador" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "laneOpponent" : 4,
       "allies" : null,
@@ -1374,7 +1510,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "físico" ]
+        "profile" : [ "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C1",
         "championClass" : "Tanque",
@@ -1384,7 +1522,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "mágico" ]
+        "profile" : [ "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C2",
         "championClass" : "Tanque",
@@ -1394,7 +1534,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "cutucada" ]
+        "profile" : [ "contato_repetitivo", "cutucada" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C3",
         "championClass" : "Atirador",
@@ -1404,7 +1546,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "sustento", "físico" ]
+        "profile" : [ "sustento", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C4",
         "championClass" : "Tanque",
@@ -1414,7 +1558,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "sustento", "físico" ]
+        "profile" : [ "sustento", "físico" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "laneOpponent" : 4,
       "allies" : [ {
@@ -1426,7 +1572,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ ]
+        "profile" : [ ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C6",
         "championClass" : "Tanque",
@@ -1436,7 +1584,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo" ]
+        "profile" : [ "contato_repetitivo" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C7",
         "championClass" : "Tanque",
@@ -1446,7 +1596,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "físico" ]
+        "profile" : [ "contato_repetitivo", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C8",
         "championClass" : "Tanque",
@@ -1456,7 +1608,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "sustento", "iniciador", "físico" ]
+        "profile" : [ "sustento", "iniciador", "físico" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "purpose" : null,
       "style" : "padrao",
@@ -1570,7 +1724,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "explosao", "sustento", "iniciador", "físico" ]
+        "profile" : [ "contato_repetitivo", "explosao", "sustento", "iniciador", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C1",
         "championClass" : "Tanque",
@@ -1580,7 +1736,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "explosao" ]
+        "profile" : [ "cutucada", "explosao" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C2",
         "championClass" : "Atirador",
@@ -1590,7 +1748,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "explosao" ]
+        "profile" : [ "cutucada", "explosao" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C3",
         "championClass" : "Atirador",
@@ -1600,7 +1760,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "físico" ]
+        "profile" : [ "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C4",
         "championClass" : "Tanque",
@@ -1610,7 +1772,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ ]
+        "profile" : [ ],
+        "power" : [ ],
+        "late" : null
       } ],
       "laneOpponent" : 4,
       "allies" : null,
@@ -1726,7 +1890,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo" ]
+        "profile" : [ "contato_repetitivo" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C1",
         "championClass" : "Atirador",
@@ -1736,7 +1902,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "explosao", "sustento", "mágico" ]
+        "profile" : [ "cutucada", "explosao", "sustento", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C2",
         "championClass" : "Tanque",
@@ -1746,7 +1914,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ ]
+        "profile" : [ ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C3",
         "championClass" : "Atirador",
@@ -1756,7 +1926,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "cutucada", "iniciador", "físico", "mágico" ]
+        "profile" : [ "contato_repetitivo", "cutucada", "iniciador", "físico", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C4",
         "championClass" : "Tanque",
@@ -1766,7 +1938,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "explosao", "sustento", "físico", "mágico" ]
+        "profile" : [ "contato_repetitivo", "explosao", "sustento", "físico", "mágico" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "laneOpponent" : 3,
       "allies" : [ {
@@ -1778,7 +1952,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "explosao", "iniciador", "físico" ]
+        "profile" : [ "cutucada", "explosao", "iniciador", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C6",
         "championClass" : "Tanque",
@@ -1788,7 +1964,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "cutucada", "físico" ]
+        "profile" : [ "contato_repetitivo", "cutucada", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C7",
         "championClass" : "Atirador",
@@ -1798,7 +1976,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "físico", "mágico" ]
+        "profile" : [ "cutucada", "físico", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C8",
         "championClass" : "Tanque",
@@ -1808,7 +1988,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "sustento", "físico" ]
+        "profile" : [ "sustento", "físico" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "purpose" : "controle_e_protecao",
       "style" : "agressivo",
@@ -1899,7 +2081,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "explosao" ]
+        "profile" : [ "contato_repetitivo", "explosao" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C1",
         "championClass" : "Atirador",
@@ -1909,7 +2093,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ ]
+        "profile" : [ ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C2",
         "championClass" : "Atirador",
@@ -1919,7 +2105,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada" ]
+        "profile" : [ "cutucada" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C3",
         "championClass" : "Atirador",
@@ -1929,7 +2117,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "explosao" ]
+        "profile" : [ "contato_repetitivo", "explosao" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C4",
         "championClass" : "Tanque",
@@ -1939,7 +2129,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "explosao", "físico" ]
+        "profile" : [ "cutucada", "explosao", "físico" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "laneOpponent" : 0,
       "allies" : [ {
@@ -1951,7 +2143,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "sustento" ]
+        "profile" : [ "cutucada", "sustento" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C6",
         "championClass" : "Tanque",
@@ -1961,7 +2155,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "explosao", "físico" ]
+        "profile" : [ "explosao", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C7",
         "championClass" : "Atirador",
@@ -1971,7 +2167,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "explosao", "mágico" ]
+        "profile" : [ "explosao", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C8",
         "championClass" : "Tanque",
@@ -1981,7 +2179,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo" ]
+        "profile" : [ "contato_repetitivo" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "purpose" : "controle_e_protecao",
       "style" : "padrao",
@@ -2095,7 +2295,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "sustento", "físico" ]
+        "profile" : [ "cutucada", "sustento", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C1",
         "championClass" : "Tanque",
@@ -2105,7 +2307,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "cutucada", "explosao", "sustento", "iniciador", "mágico" ]
+        "profile" : [ "contato_repetitivo", "cutucada", "explosao", "sustento", "iniciador", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C2",
         "championClass" : "Atirador",
@@ -2115,7 +2319,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "físico" ]
+        "profile" : [ "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C3",
         "championClass" : "Atirador",
@@ -2125,7 +2331,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "sustento", "iniciador", "mágico" ]
+        "profile" : [ "contato_repetitivo", "sustento", "iniciador", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C4",
         "championClass" : "Tanque",
@@ -2135,7 +2343,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "iniciador" ]
+        "profile" : [ "cutucada", "iniciador" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "laneOpponent" : 0,
       "allies" : [ {
@@ -2147,7 +2357,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "explosao", "sustento" ]
+        "profile" : [ "contato_repetitivo", "explosao", "sustento" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C6",
         "championClass" : "Atirador",
@@ -2157,7 +2369,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ ]
+        "profile" : [ ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C7",
         "championClass" : "Tanque",
@@ -2167,7 +2381,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "físico", "mágico" ]
+        "profile" : [ "cutucada", "físico", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C8",
         "championClass" : "Atirador",
@@ -2177,7 +2393,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "cutucada" ]
+        "profile" : [ "contato_repetitivo", "cutucada" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "purpose" : "controle_e_protecao",
       "style" : "agressivo",
@@ -2261,7 +2479,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "sustento" ]
+        "profile" : [ "sustento" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C1",
         "championClass" : "Tanque",
@@ -2271,7 +2491,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "iniciador", "físico" ]
+        "profile" : [ "contato_repetitivo", "iniciador", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C2",
         "championClass" : "Atirador",
@@ -2281,7 +2503,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "físico" ]
+        "profile" : [ "cutucada", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C3",
         "championClass" : "Atirador",
@@ -2291,7 +2515,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "sustento" ]
+        "profile" : [ "sustento" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C4",
         "championClass" : "Tanque",
@@ -2301,7 +2527,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "explosao", "iniciador" ]
+        "profile" : [ "explosao", "iniciador" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "laneOpponent" : 0,
       "allies" : [ {
@@ -2313,7 +2541,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "explosao", "mágico" ]
+        "profile" : [ "cutucada", "explosao", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C6",
         "championClass" : "Atirador",
@@ -2323,7 +2553,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "cutucada", "explosao", "iniciador" ]
+        "profile" : [ "contato_repetitivo", "cutucada", "explosao", "iniciador" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C7",
         "championClass" : "Tanque",
@@ -2333,7 +2565,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "sustento", "físico" ]
+        "profile" : [ "cutucada", "sustento", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C8",
         "championClass" : "Tanque",
@@ -2343,7 +2577,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "físico" ]
+        "profile" : [ "físico" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "purpose" : "controle_e_protecao",
       "style" : "agressivo",
@@ -2388,7 +2624,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "sustento", "físico", "mágico" ]
+        "profile" : [ "contato_repetitivo", "sustento", "físico", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C1",
         "championClass" : "Atirador",
@@ -2398,7 +2636,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "mágico" ]
+        "profile" : [ "cutucada", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C2",
         "championClass" : "Atirador",
@@ -2408,7 +2648,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "sustento", "mágico" ]
+        "profile" : [ "sustento", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C3",
         "championClass" : "Atirador",
@@ -2418,7 +2660,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ ]
+        "profile" : [ ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C4",
         "championClass" : "Tanque",
@@ -2428,7 +2672,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "mágico" ]
+        "profile" : [ "contato_repetitivo", "mágico" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "laneOpponent" : 2,
       "allies" : [ {
@@ -2440,7 +2686,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ ]
+        "profile" : [ ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C6",
         "championClass" : "Tanque",
@@ -2450,7 +2698,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "físico", "mágico" ]
+        "profile" : [ "cutucada", "físico", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C7",
         "championClass" : "Tanque",
@@ -2460,7 +2710,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "sustento", "mágico" ]
+        "profile" : [ "contato_repetitivo", "sustento", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C8",
         "championClass" : "Tanque",
@@ -2470,7 +2722,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ ]
+        "profile" : [ ],
+        "power" : [ ],
+        "late" : null
       } ],
       "purpose" : "anti_carregador",
       "style" : "padrao",
@@ -2554,7 +2808,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "mágico" ]
+        "profile" : [ "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C1",
         "championClass" : "Atirador",
@@ -2564,7 +2820,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "explosao", "sustento", "mágico" ]
+        "profile" : [ "contato_repetitivo", "explosao", "sustento", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C2",
         "championClass" : "Atirador",
@@ -2574,7 +2832,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "cutucada", "iniciador", "físico" ]
+        "profile" : [ "contato_repetitivo", "cutucada", "iniciador", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C3",
         "championClass" : "Atirador",
@@ -2584,7 +2844,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "físico", "mágico" ]
+        "profile" : [ "físico", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C4",
         "championClass" : "Tanque",
@@ -2594,7 +2856,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "iniciador", "mágico" ]
+        "profile" : [ "contato_repetitivo", "iniciador", "mágico" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "laneOpponent" : 2,
       "allies" : [ {
@@ -2606,7 +2870,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "cutucada", "explosao", "iniciador" ]
+        "profile" : [ "contato_repetitivo", "cutucada", "explosao", "iniciador" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C6",
         "championClass" : "Tanque",
@@ -2616,7 +2882,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "sustento" ]
+        "profile" : [ "contato_repetitivo", "sustento" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C7",
         "championClass" : "Atirador",
@@ -2626,7 +2894,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "sustento", "iniciador", "mágico" ]
+        "profile" : [ "sustento", "iniciador", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C8",
         "championClass" : "Atirador",
@@ -2636,7 +2906,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "iniciador" ]
+        "profile" : [ "iniciador" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "purpose" : "controle_e_protecao",
       "style" : "padrao",
@@ -2674,7 +2946,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "cutucada", "explosao", "sustento", "iniciador", "físico" ]
+        "profile" : [ "contato_repetitivo", "cutucada", "explosao", "sustento", "iniciador", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C1",
         "championClass" : "Tanque",
@@ -2684,7 +2958,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "mágico" ]
+        "profile" : [ "cutucada", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C2",
         "championClass" : "Atirador",
@@ -2694,7 +2970,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "sustento", "iniciador" ]
+        "profile" : [ "sustento", "iniciador" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C3",
         "championClass" : "Tanque",
@@ -2704,7 +2982,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "explosao", "iniciador" ]
+        "profile" : [ "explosao", "iniciador" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C4",
         "championClass" : "Atirador",
@@ -2714,7 +2994,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "iniciador", "físico", "mágico" ]
+        "profile" : [ "iniciador", "físico", "mágico" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "laneOpponent" : 3,
       "allies" : [ {
@@ -2726,7 +3008,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "sustento", "físico" ]
+        "profile" : [ "cutucada", "sustento", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C6",
         "championClass" : "Tanque",
@@ -2736,7 +3020,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "explosao", "iniciador" ]
+        "profile" : [ "explosao", "iniciador" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C7",
         "championClass" : "Tanque",
@@ -2746,7 +3032,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "iniciador", "mágico" ]
+        "profile" : [ "iniciador", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C8",
         "championClass" : "Tanque",
@@ -2756,7 +3044,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "explosao" ]
+        "profile" : [ "explosao" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "purpose" : null,
       "style" : "agressivo",
@@ -2794,7 +3084,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "explosao", "sustento" ]
+        "profile" : [ "cutucada", "explosao", "sustento" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C1",
         "championClass" : "Tanque",
@@ -2804,7 +3096,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "cutucada", "físico", "mágico" ]
+        "profile" : [ "contato_repetitivo", "cutucada", "físico", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C2",
         "championClass" : "Tanque",
@@ -2814,7 +3108,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "explosao", "físico", "mágico" ]
+        "profile" : [ "explosao", "físico", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C3",
         "championClass" : "Tanque",
@@ -2824,7 +3120,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "explosao", "sustento", "iniciador", "físico" ]
+        "profile" : [ "explosao", "sustento", "iniciador", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C4",
         "championClass" : "Tanque",
@@ -2834,7 +3132,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "explosao", "mágico" ]
+        "profile" : [ "explosao", "mágico" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "laneOpponent" : 0,
       "allies" : [ {
@@ -2846,7 +3146,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "iniciador" ]
+        "profile" : [ "contato_repetitivo", "iniciador" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C6",
         "championClass" : "Atirador",
@@ -2856,7 +3158,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "iniciador", "físico", "mágico" ]
+        "profile" : [ "contato_repetitivo", "iniciador", "físico", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C7",
         "championClass" : "Tanque",
@@ -2866,7 +3170,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "explosao", "iniciador", "mágico" ]
+        "profile" : [ "contato_repetitivo", "explosao", "iniciador", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C8",
         "championClass" : "Atirador",
@@ -2876,7 +3182,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada" ]
+        "profile" : [ "cutucada" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "purpose" : null,
       "style" : "padrao",
@@ -2914,7 +3222,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "explosao", "sustento" ]
+        "profile" : [ "explosao", "sustento" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C1",
         "championClass" : "Tanque",
@@ -2924,7 +3234,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "explosao", "sustento", "iniciador", "mágico" ]
+        "profile" : [ "explosao", "sustento", "iniciador", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C2",
         "championClass" : "Atirador",
@@ -2934,7 +3246,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "físico" ]
+        "profile" : [ "cutucada", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C3",
         "championClass" : "Atirador",
@@ -2944,7 +3258,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "iniciador" ]
+        "profile" : [ "iniciador" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C4",
         "championClass" : "Atirador",
@@ -2954,7 +3270,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "sustento", "mágico" ]
+        "profile" : [ "sustento", "mágico" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "laneOpponent" : 2,
       "allies" : [ {
@@ -2966,7 +3284,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "sustento", "iniciador" ]
+        "profile" : [ "sustento", "iniciador" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C6",
         "championClass" : "Atirador",
@@ -2976,7 +3296,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "cutucada" ]
+        "profile" : [ "contato_repetitivo", "cutucada" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C7",
         "championClass" : "Atirador",
@@ -2986,7 +3308,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "sustento", "iniciador", "físico" ]
+        "profile" : [ "sustento", "iniciador", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C8",
         "championClass" : "Atirador",
@@ -2996,7 +3320,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "físico" ]
+        "profile" : [ "físico" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "purpose" : "anti_carregador",
       "style" : "padrao",
@@ -3057,7 +3383,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "sustento", "mágico" ]
+        "profile" : [ "contato_repetitivo", "sustento", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C1",
         "championClass" : "Atirador",
@@ -3067,7 +3395,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "sustento", "mágico" ]
+        "profile" : [ "cutucada", "sustento", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C2",
         "championClass" : "Tanque",
@@ -3077,7 +3407,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "explosao", "mágico" ]
+        "profile" : [ "contato_repetitivo", "explosao", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C3",
         "championClass" : "Atirador",
@@ -3087,7 +3419,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "iniciador" ]
+        "profile" : [ "cutucada", "iniciador" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C4",
         "championClass" : "Atirador",
@@ -3097,7 +3431,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "explosao", "iniciador", "físico" ]
+        "profile" : [ "cutucada", "explosao", "iniciador", "físico" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "laneOpponent" : 3,
       "allies" : null,
@@ -3213,7 +3549,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "sustento", "iniciador", "mágico" ]
+        "profile" : [ "cutucada", "sustento", "iniciador", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C1",
         "championClass" : "Tanque",
@@ -3223,7 +3561,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "explosao", "físico" ]
+        "profile" : [ "cutucada", "explosao", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C2",
         "championClass" : "Tanque",
@@ -3233,7 +3573,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "físico", "mágico" ]
+        "profile" : [ "cutucada", "físico", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C3",
         "championClass" : "Atirador",
@@ -3243,7 +3585,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "cutucada", "sustento", "físico" ]
+        "profile" : [ "contato_repetitivo", "cutucada", "sustento", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C4",
         "championClass" : "Tanque",
@@ -3253,7 +3597,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "explosao", "iniciador", "físico" ]
+        "profile" : [ "explosao", "iniciador", "físico" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "laneOpponent" : 4,
       "allies" : [ {
@@ -3265,7 +3611,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "sustento", "iniciador", "físico" ]
+        "profile" : [ "sustento", "iniciador", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C6",
         "championClass" : "Atirador",
@@ -3275,7 +3623,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "explosao", "físico" ]
+        "profile" : [ "contato_repetitivo", "explosao", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C7",
         "championClass" : "Tanque",
@@ -3285,7 +3635,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "sustento", "iniciador" ]
+        "profile" : [ "sustento", "iniciador" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C8",
         "championClass" : "Tanque",
@@ -3295,7 +3647,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "sustento" ]
+        "profile" : [ "sustento" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "purpose" : "controle_e_protecao",
       "style" : "agressivo",
@@ -3363,7 +3717,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "iniciador", "mágico" ]
+        "profile" : [ "iniciador", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C1",
         "championClass" : "Atirador",
@@ -3373,7 +3729,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "explosao", "físico" ]
+        "profile" : [ "cutucada", "explosao", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C2",
         "championClass" : "Atirador",
@@ -3383,7 +3741,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "explosao", "sustento", "físico" ]
+        "profile" : [ "contato_repetitivo", "explosao", "sustento", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C3",
         "championClass" : "Atirador",
@@ -3393,7 +3753,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "sustento", "físico" ]
+        "profile" : [ "sustento", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C4",
         "championClass" : "Atirador",
@@ -3403,7 +3765,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "explosao" ]
+        "profile" : [ "explosao" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "laneOpponent" : 3,
       "allies" : [ {
@@ -3415,7 +3779,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "explosao", "iniciador" ]
+        "profile" : [ "cutucada", "explosao", "iniciador" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C6",
         "championClass" : "Tanque",
@@ -3425,7 +3791,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo" ]
+        "profile" : [ "contato_repetitivo" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C7",
         "championClass" : "Atirador",
@@ -3435,7 +3803,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "explosao", "sustento", "mágico" ]
+        "profile" : [ "cutucada", "explosao", "sustento", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C8",
         "championClass" : "Atirador",
@@ -3445,7 +3815,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "mágico" ]
+        "profile" : [ "cutucada", "mágico" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "purpose" : null,
       "style" : "padrao",
@@ -3536,7 +3908,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "explosao" ]
+        "profile" : [ "explosao" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C1",
         "championClass" : "Atirador",
@@ -3546,7 +3920,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "explosao" ]
+        "profile" : [ "cutucada", "explosao" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C2",
         "championClass" : "Atirador",
@@ -3556,7 +3932,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "sustento", "físico", "mágico" ]
+        "profile" : [ "cutucada", "sustento", "físico", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C3",
         "championClass" : "Atirador",
@@ -3566,7 +3944,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "explosao", "iniciador" ]
+        "profile" : [ "explosao", "iniciador" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C4",
         "championClass" : "Tanque",
@@ -3576,7 +3956,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "mágico" ]
+        "profile" : [ "mágico" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "laneOpponent" : 2,
       "allies" : [ {
@@ -3588,7 +3970,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "iniciador", "físico", "mágico" ]
+        "profile" : [ "iniciador", "físico", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C6",
         "championClass" : "Atirador",
@@ -3598,7 +3982,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "iniciador", "físico" ]
+        "profile" : [ "iniciador", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C7",
         "championClass" : "Tanque",
@@ -3608,7 +3994,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "sustento" ]
+        "profile" : [ "sustento" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C8",
         "championClass" : "Tanque",
@@ -3618,7 +4006,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "sustento" ]
+        "profile" : [ "cutucada", "sustento" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "purpose" : "anti_carregador",
       "style" : "agressivo",
@@ -3725,7 +4115,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "cutucada", "explosao", "sustento" ]
+        "profile" : [ "contato_repetitivo", "cutucada", "explosao", "sustento" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C1",
         "championClass" : "Atirador",
@@ -3735,7 +4127,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "sustento", "mágico" ]
+        "profile" : [ "sustento", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C2",
         "championClass" : "Tanque",
@@ -3745,7 +4139,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "sustento", "iniciador" ]
+        "profile" : [ "cutucada", "sustento", "iniciador" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C3",
         "championClass" : "Atirador",
@@ -3755,7 +4151,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "explosao", "físico" ]
+        "profile" : [ "contato_repetitivo", "explosao", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C4",
         "championClass" : "Atirador",
@@ -3765,7 +4163,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "explosao", "iniciador" ]
+        "profile" : [ "explosao", "iniciador" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "laneOpponent" : 3,
       "allies" : null,
@@ -3835,7 +4235,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "explosao" ]
+        "profile" : [ "explosao" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C1",
         "championClass" : "Atirador",
@@ -3845,7 +4247,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "explosao", "iniciador", "físico" ]
+        "profile" : [ "contato_repetitivo", "explosao", "iniciador", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C2",
         "championClass" : "Atirador",
@@ -3855,7 +4259,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "iniciador" ]
+        "profile" : [ "iniciador" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C3",
         "championClass" : "Tanque",
@@ -3865,7 +4271,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "explosao", "sustento", "iniciador", "mágico" ]
+        "profile" : [ "contato_repetitivo", "explosao", "sustento", "iniciador", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C4",
         "championClass" : "Atirador",
@@ -3875,7 +4283,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "iniciador" ]
+        "profile" : [ "iniciador" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "laneOpponent" : 2,
       "allies" : null,
@@ -3915,7 +4325,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "cutucada", "explosao", "físico", "mágico" ]
+        "profile" : [ "contato_repetitivo", "cutucada", "explosao", "físico", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C1",
         "championClass" : "Atirador",
@@ -3925,7 +4337,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "sustento", "iniciador" ]
+        "profile" : [ "cutucada", "sustento", "iniciador" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C2",
         "championClass" : "Tanque",
@@ -3935,7 +4349,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "explosao", "iniciador" ]
+        "profile" : [ "explosao", "iniciador" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C3",
         "championClass" : "Tanque",
@@ -3945,7 +4361,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "mágico" ]
+        "profile" : [ "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C4",
         "championClass" : "Tanque",
@@ -3955,7 +4373,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "explosao", "físico" ]
+        "profile" : [ "explosao", "físico" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "laneOpponent" : 4,
       "allies" : [ {
@@ -3967,7 +4387,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "explosao", "iniciador", "físico" ]
+        "profile" : [ "explosao", "iniciador", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C6",
         "championClass" : "Tanque",
@@ -3977,7 +4399,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "sustento", "mágico" ]
+        "profile" : [ "sustento", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C7",
         "championClass" : "Tanque",
@@ -3987,7 +4411,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ ]
+        "profile" : [ ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C8",
         "championClass" : "Tanque",
@@ -3997,7 +4423,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "cutucada", "físico" ]
+        "profile" : [ "contato_repetitivo", "cutucada", "físico" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "purpose" : "anti_carregador",
       "style" : "agressivo",
@@ -4042,7 +4470,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "explosao", "sustento", "iniciador" ]
+        "profile" : [ "explosao", "sustento", "iniciador" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C1",
         "championClass" : "Atirador",
@@ -4052,7 +4482,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "explosao", "físico" ]
+        "profile" : [ "contato_repetitivo", "explosao", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C2",
         "championClass" : "Tanque",
@@ -4062,7 +4494,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "explosao", "físico" ]
+        "profile" : [ "explosao", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C3",
         "championClass" : "Tanque",
@@ -4072,7 +4506,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "explosao", "iniciador", "mágico" ]
+        "profile" : [ "explosao", "iniciador", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C4",
         "championClass" : "Tanque",
@@ -4082,7 +4518,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "explosao" ]
+        "profile" : [ "contato_repetitivo", "explosao" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "laneOpponent" : 1,
       "allies" : [ {
@@ -4094,7 +4532,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "iniciador", "mágico" ]
+        "profile" : [ "iniciador", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C6",
         "championClass" : "Tanque",
@@ -4104,7 +4544,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "iniciador" ]
+        "profile" : [ "iniciador" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C7",
         "championClass" : "Tanque",
@@ -4114,7 +4556,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo" ]
+        "profile" : [ "contato_repetitivo" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C8",
         "championClass" : "Tanque",
@@ -4124,7 +4568,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "explosao", "iniciador" ]
+        "profile" : [ "cutucada", "explosao", "iniciador" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "purpose" : "anti_carregador",
       "style" : "agressivo",
@@ -4169,7 +4615,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "explosao", "físico" ]
+        "profile" : [ "cutucada", "explosao", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C1",
         "championClass" : "Tanque",
@@ -4179,7 +4627,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "explosao", "iniciador", "físico" ]
+        "profile" : [ "cutucada", "explosao", "iniciador", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C2",
         "championClass" : "Tanque",
@@ -4189,7 +4639,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "físico" ]
+        "profile" : [ "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C3",
         "championClass" : "Atirador",
@@ -4199,7 +4651,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "sustento", "iniciador", "físico" ]
+        "profile" : [ "cutucada", "sustento", "iniciador", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C4",
         "championClass" : "Tanque",
@@ -4209,7 +4663,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "explosao", "sustento", "iniciador" ]
+        "profile" : [ "explosao", "sustento", "iniciador" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "laneOpponent" : 3,
       "allies" : [ {
@@ -4221,7 +4677,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ ]
+        "profile" : [ ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C6",
         "championClass" : "Tanque",
@@ -4231,7 +4689,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "físico", "mágico" ]
+        "profile" : [ "contato_repetitivo", "físico", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C7",
         "championClass" : "Atirador",
@@ -4241,7 +4701,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "iniciador", "físico", "mágico" ]
+        "profile" : [ "iniciador", "físico", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C8",
         "championClass" : "Tanque",
@@ -4251,7 +4713,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "explosao", "sustento" ]
+        "profile" : [ "cutucada", "explosao", "sustento" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "purpose" : "anti_carregador",
       "style" : "agressivo",
@@ -4358,7 +4822,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "explosao", "sustento", "iniciador", "físico" ]
+        "profile" : [ "cutucada", "explosao", "sustento", "iniciador", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C1",
         "championClass" : "Atirador",
@@ -4368,7 +4834,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo" ]
+        "profile" : [ "contato_repetitivo" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C2",
         "championClass" : "Atirador",
@@ -4378,7 +4846,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "iniciador" ]
+        "profile" : [ "iniciador" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C3",
         "championClass" : "Atirador",
@@ -4388,7 +4858,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "iniciador", "físico", "mágico" ]
+        "profile" : [ "contato_repetitivo", "iniciador", "físico", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C4",
         "championClass" : "Tanque",
@@ -4398,7 +4870,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "sustento", "iniciador", "físico" ]
+        "profile" : [ "sustento", "iniciador", "físico" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "laneOpponent" : 2,
       "allies" : [ {
@@ -4410,7 +4884,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "explosao" ]
+        "profile" : [ "explosao" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C6",
         "championClass" : "Atirador",
@@ -4420,7 +4896,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "explosao", "iniciador", "físico", "mágico" ]
+        "profile" : [ "contato_repetitivo", "explosao", "iniciador", "físico", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C7",
         "championClass" : "Tanque",
@@ -4430,7 +4908,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "explosao" ]
+        "profile" : [ "explosao" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C8",
         "championClass" : "Tanque",
@@ -4440,7 +4920,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "iniciador", "físico", "mágico" ]
+        "profile" : [ "cutucada", "iniciador", "físico", "mágico" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "purpose" : "anti_carregador",
       "style" : "agressivo",
@@ -4524,7 +5006,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "cutucada", "mágico" ]
+        "profile" : [ "contato_repetitivo", "cutucada", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C1",
         "championClass" : "Tanque",
@@ -4534,7 +5018,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "sustento" ]
+        "profile" : [ "sustento" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C2",
         "championClass" : "Tanque",
@@ -4544,7 +5030,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "explosao" ]
+        "profile" : [ "contato_repetitivo", "explosao" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C3",
         "championClass" : "Atirador",
@@ -4554,7 +5042,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ ]
+        "profile" : [ ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C4",
         "championClass" : "Atirador",
@@ -4564,7 +5054,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "explosao", "físico", "mágico" ]
+        "profile" : [ "cutucada", "explosao", "físico", "mágico" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "laneOpponent" : 0,
       "allies" : [ {
@@ -4576,7 +5068,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo" ]
+        "profile" : [ "contato_repetitivo" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C6",
         "championClass" : "Atirador",
@@ -4586,7 +5080,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "explosao", "físico" ]
+        "profile" : [ "contato_repetitivo", "explosao", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C7",
         "championClass" : "Tanque",
@@ -4596,7 +5092,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "iniciador", "físico" ]
+        "profile" : [ "cutucada", "iniciador", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C8",
         "championClass" : "Atirador",
@@ -4606,7 +5104,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "iniciador" ]
+        "profile" : [ "iniciador" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "purpose" : null,
       "style" : "agressivo",
@@ -4667,7 +5167,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "cutucada" ]
+        "profile" : [ "contato_repetitivo", "cutucada" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C1",
         "championClass" : "Atirador",
@@ -4677,7 +5179,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "explosao", "físico", "mágico" ]
+        "profile" : [ "contato_repetitivo", "explosao", "físico", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C2",
         "championClass" : "Atirador",
@@ -4687,7 +5191,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "explosao", "sustento", "físico" ]
+        "profile" : [ "cutucada", "explosao", "sustento", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C3",
         "championClass" : "Atirador",
@@ -4697,7 +5203,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "sustento", "físico" ]
+        "profile" : [ "contato_repetitivo", "sustento", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C4",
         "championClass" : "Atirador",
@@ -4707,7 +5215,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "iniciador", "físico" ]
+        "profile" : [ "iniciador", "físico" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "laneOpponent" : 0,
       "allies" : [ {
@@ -4719,7 +5229,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "explosao", "sustento" ]
+        "profile" : [ "explosao", "sustento" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C6",
         "championClass" : "Atirador",
@@ -4729,7 +5241,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "sustento" ]
+        "profile" : [ "cutucada", "sustento" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C7",
         "championClass" : "Tanque",
@@ -4739,7 +5253,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada" ]
+        "profile" : [ "cutucada" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C8",
         "championClass" : "Atirador",
@@ -4749,7 +5265,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "sustento" ]
+        "profile" : [ "contato_repetitivo", "sustento" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "purpose" : "anti_carregador",
       "style" : "padrao",
@@ -4863,7 +5381,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "iniciador", "mágico" ]
+        "profile" : [ "iniciador", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C1",
         "championClass" : "Atirador",
@@ -4873,7 +5393,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "explosao" ]
+        "profile" : [ "cutucada", "explosao" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C2",
         "championClass" : "Atirador",
@@ -4883,7 +5405,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "mágico" ]
+        "profile" : [ "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C3",
         "championClass" : "Tanque",
@@ -4893,7 +5417,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "físico" ]
+        "profile" : [ "cutucada", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C4",
         "championClass" : "Atirador",
@@ -4903,7 +5429,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "cutucada" ]
+        "profile" : [ "contato_repetitivo", "cutucada" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "laneOpponent" : 0,
       "allies" : [ {
@@ -4915,7 +5443,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "cutucada", "sustento" ]
+        "profile" : [ "contato_repetitivo", "cutucada", "sustento" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C6",
         "championClass" : "Tanque",
@@ -4925,7 +5455,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "sustento", "físico", "mágico" ]
+        "profile" : [ "contato_repetitivo", "sustento", "físico", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C7",
         "championClass" : "Tanque",
@@ -4935,7 +5467,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "iniciador" ]
+        "profile" : [ "contato_repetitivo", "iniciador" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C8",
         "championClass" : "Tanque",
@@ -4945,7 +5479,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "cutucada", "físico", "mágico" ]
+        "profile" : [ "contato_repetitivo", "cutucada", "físico", "mágico" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "purpose" : null,
       "style" : "agressivo",
@@ -5059,7 +5595,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "explosao", "iniciador" ]
+        "profile" : [ "explosao", "iniciador" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C1",
         "championClass" : "Tanque",
@@ -5069,7 +5607,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "explosao", "sustento", "físico" ]
+        "profile" : [ "explosao", "sustento", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C2",
         "championClass" : "Atirador",
@@ -5079,7 +5619,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "sustento", "físico" ]
+        "profile" : [ "cutucada", "sustento", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C3",
         "championClass" : "Tanque",
@@ -5089,7 +5631,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "sustento" ]
+        "profile" : [ "sustento" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C4",
         "championClass" : "Atirador",
@@ -5099,7 +5643,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "explosao", "iniciador", "físico" ]
+        "profile" : [ "explosao", "iniciador", "físico" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "laneOpponent" : 0,
       "allies" : null,
@@ -5215,7 +5761,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "sustento", "físico" ]
+        "profile" : [ "sustento", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C1",
         "championClass" : "Tanque",
@@ -5225,7 +5773,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "explosao", "iniciador", "físico" ]
+        "profile" : [ "contato_repetitivo", "explosao", "iniciador", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C2",
         "championClass" : "Tanque",
@@ -5235,7 +5785,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ ]
+        "profile" : [ ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C3",
         "championClass" : "Tanque",
@@ -5245,7 +5797,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "sustento" ]
+        "profile" : [ "sustento" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C4",
         "championClass" : "Tanque",
@@ -5255,7 +5809,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "explosao", "iniciador", "mágico" ]
+        "profile" : [ "explosao", "iniciador", "mágico" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "laneOpponent" : 2,
       "allies" : null,
@@ -5325,7 +5881,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "sustento", "físico" ]
+        "profile" : [ "cutucada", "sustento", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C1",
         "championClass" : "Atirador",
@@ -5335,7 +5893,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada" ]
+        "profile" : [ "cutucada" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C2",
         "championClass" : "Atirador",
@@ -5345,7 +5905,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "cutucada", "físico" ]
+        "profile" : [ "contato_repetitivo", "cutucada", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C3",
         "championClass" : "Tanque",
@@ -5355,7 +5917,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "mágico" ]
+        "profile" : [ "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C4",
         "championClass" : "Tanque",
@@ -5365,7 +5929,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "cutucada" ]
+        "profile" : [ "contato_repetitivo", "cutucada" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "laneOpponent" : 1,
       "allies" : null,
@@ -5458,7 +6024,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "iniciador", "físico" ]
+        "profile" : [ "iniciador", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C1",
         "championClass" : "Atirador",
@@ -5468,7 +6036,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "sustento", "iniciador", "mágico" ]
+        "profile" : [ "sustento", "iniciador", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C2",
         "championClass" : "Tanque",
@@ -5478,7 +6048,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "sustento" ]
+        "profile" : [ "cutucada", "sustento" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C3",
         "championClass" : "Tanque",
@@ -5488,7 +6060,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "cutucada", "explosao" ]
+        "profile" : [ "contato_repetitivo", "cutucada", "explosao" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C4",
         "championClass" : "Atirador",
@@ -5498,7 +6072,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "físico" ]
+        "profile" : [ "físico" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "laneOpponent" : 2,
       "allies" : null,
@@ -5561,7 +6137,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "mágico" ]
+        "profile" : [ "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C1",
         "championClass" : "Atirador",
@@ -5571,7 +6149,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada" ]
+        "profile" : [ "cutucada" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C2",
         "championClass" : "Tanque",
@@ -5581,7 +6161,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "explosao", "mágico" ]
+        "profile" : [ "cutucada", "explosao", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C3",
         "championClass" : "Atirador",
@@ -5591,7 +6173,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "explosao", "sustento" ]
+        "profile" : [ "explosao", "sustento" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C4",
         "championClass" : "Atirador",
@@ -5601,7 +6185,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada" ]
+        "profile" : [ "cutucada" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "laneOpponent" : 1,
       "allies" : [ {
@@ -5613,7 +6199,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "explosao", "mágico" ]
+        "profile" : [ "contato_repetitivo", "explosao", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C6",
         "championClass" : "Atirador",
@@ -5623,7 +6211,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "sustento", "iniciador" ]
+        "profile" : [ "sustento", "iniciador" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C7",
         "championClass" : "Atirador",
@@ -5633,7 +6223,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "sustento", "físico", "mágico" ]
+        "profile" : [ "contato_repetitivo", "sustento", "físico", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C8",
         "championClass" : "Atirador",
@@ -5643,7 +6235,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "físico" ]
+        "profile" : [ "cutucada", "físico" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "purpose" : null,
       "style" : "agressivo",
@@ -5704,7 +6298,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "sustento", "iniciador" ]
+        "profile" : [ "sustento", "iniciador" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C1",
         "championClass" : "Tanque",
@@ -5714,7 +6310,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "sustento", "iniciador", "físico", "mágico" ]
+        "profile" : [ "contato_repetitivo", "sustento", "iniciador", "físico", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C2",
         "championClass" : "Atirador",
@@ -5724,7 +6322,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "explosao", "iniciador", "físico", "mágico" ]
+        "profile" : [ "explosao", "iniciador", "físico", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C3",
         "championClass" : "Tanque",
@@ -5734,7 +6334,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "sustento" ]
+        "profile" : [ "cutucada", "sustento" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C4",
         "championClass" : "Atirador",
@@ -5744,7 +6346,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "explosao", "físico", "mágico" ]
+        "profile" : [ "explosao", "físico", "mágico" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "laneOpponent" : 2,
       "allies" : null,
@@ -5814,7 +6418,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "iniciador", "mágico" ]
+        "profile" : [ "contato_repetitivo", "iniciador", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C1",
         "championClass" : "Atirador",
@@ -5824,7 +6430,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "iniciador", "mágico" ]
+        "profile" : [ "iniciador", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C2",
         "championClass" : "Tanque",
@@ -5834,7 +6442,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "mágico" ]
+        "profile" : [ "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C3",
         "championClass" : "Tanque",
@@ -5844,7 +6454,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "cutucada", "explosao", "físico" ]
+        "profile" : [ "contato_repetitivo", "cutucada", "explosao", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C4",
         "championClass" : "Atirador",
@@ -5854,7 +6466,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "cutucada", "explosao" ]
+        "profile" : [ "contato_repetitivo", "cutucada", "explosao" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "laneOpponent" : 1,
       "allies" : [ {
@@ -5866,7 +6480,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "explosao" ]
+        "profile" : [ "explosao" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C6",
         "championClass" : "Tanque",
@@ -5876,7 +6492,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "explosao", "sustento" ]
+        "profile" : [ "cutucada", "explosao", "sustento" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C7",
         "championClass" : "Atirador",
@@ -5886,7 +6504,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "físico" ]
+        "profile" : [ "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C8",
         "championClass" : "Tanque",
@@ -5896,7 +6516,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "cutucada", "explosao" ]
+        "profile" : [ "contato_repetitivo", "cutucada", "explosao" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "purpose" : "controle_e_protecao",
       "style" : "padrao",
@@ -5957,7 +6579,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "sustento" ]
+        "profile" : [ "contato_repetitivo", "sustento" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C1",
         "championClass" : "Atirador",
@@ -5967,7 +6591,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "iniciador", "mágico" ]
+        "profile" : [ "contato_repetitivo", "iniciador", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C2",
         "championClass" : "Atirador",
@@ -5977,7 +6603,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "cutucada", "mágico" ]
+        "profile" : [ "contato_repetitivo", "cutucada", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C3",
         "championClass" : "Tanque",
@@ -5987,7 +6615,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "iniciador" ]
+        "profile" : [ "contato_repetitivo", "iniciador" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C4",
         "championClass" : "Tanque",
@@ -5997,7 +6627,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "iniciador" ]
+        "profile" : [ "iniciador" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "laneOpponent" : 3,
       "allies" : [ {
@@ -6009,7 +6641,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada" ]
+        "profile" : [ "cutucada" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C6",
         "championClass" : "Tanque",
@@ -6019,7 +6653,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "explosao", "sustento", "iniciador" ]
+        "profile" : [ "cutucada", "explosao", "sustento", "iniciador" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C7",
         "championClass" : "Atirador",
@@ -6029,7 +6665,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "iniciador", "mágico" ]
+        "profile" : [ "iniciador", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C8",
         "championClass" : "Tanque",
@@ -6039,7 +6677,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "explosao" ]
+        "profile" : [ "explosao" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "purpose" : "anti_carregador",
       "style" : "padrao",
@@ -6084,7 +6724,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "sustento" ]
+        "profile" : [ "sustento" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C1",
         "championClass" : "Tanque",
@@ -6094,7 +6736,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "sustento", "físico" ]
+        "profile" : [ "cutucada", "sustento", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C2",
         "championClass" : "Tanque",
@@ -6104,7 +6748,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "sustento", "iniciador" ]
+        "profile" : [ "contato_repetitivo", "sustento", "iniciador" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C3",
         "championClass" : "Atirador",
@@ -6114,7 +6760,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "explosao", "iniciador", "físico", "mágico" ]
+        "profile" : [ "explosao", "iniciador", "físico", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C4",
         "championClass" : "Tanque",
@@ -6124,7 +6772,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "físico", "mágico" ]
+        "profile" : [ "físico", "mágico" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "laneOpponent" : 4,
       "allies" : [ {
@@ -6136,7 +6786,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "sustento", "iniciador" ]
+        "profile" : [ "sustento", "iniciador" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C6",
         "championClass" : "Atirador",
@@ -6146,7 +6798,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "físico", "mágico" ]
+        "profile" : [ "cutucada", "físico", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C7",
         "championClass" : "Atirador",
@@ -6156,7 +6810,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo" ]
+        "profile" : [ "contato_repetitivo" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C8",
         "championClass" : "Atirador",
@@ -6166,7 +6822,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "cutucada", "explosao", "iniciador" ]
+        "profile" : [ "contato_repetitivo", "cutucada", "explosao", "iniciador" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "purpose" : null,
       "style" : "padrao",
@@ -6273,7 +6931,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "explosao", "sustento", "físico", "mágico" ]
+        "profile" : [ "explosao", "sustento", "físico", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C1",
         "championClass" : "Tanque",
@@ -6283,7 +6943,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "sustento" ]
+        "profile" : [ "sustento" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C2",
         "championClass" : "Atirador",
@@ -6293,7 +6955,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "físico", "mágico" ]
+        "profile" : [ "cutucada", "físico", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C3",
         "championClass" : "Tanque",
@@ -6303,7 +6967,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "sustento", "iniciador", "físico" ]
+        "profile" : [ "sustento", "iniciador", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C4",
         "championClass" : "Atirador",
@@ -6313,7 +6979,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "cutucada" ]
+        "profile" : [ "contato_repetitivo", "cutucada" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "laneOpponent" : 4,
       "allies" : [ {
@@ -6325,7 +6993,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "explosao", "físico" ]
+        "profile" : [ "explosao", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C6",
         "championClass" : "Atirador",
@@ -6335,7 +7005,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "cutucada", "explosao", "sustento", "iniciador", "físico", "mágico" ]
+        "profile" : [ "contato_repetitivo", "cutucada", "explosao", "sustento", "iniciador", "físico", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C7",
         "championClass" : "Atirador",
@@ -6345,7 +7017,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "sustento", "mágico" ]
+        "profile" : [ "sustento", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C8",
         "championClass" : "Atirador",
@@ -6355,7 +7029,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "explosao" ]
+        "profile" : [ "explosao" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "purpose" : "controle_e_protecao",
       "style" : "padrao",
@@ -6393,7 +7069,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "iniciador", "físico" ]
+        "profile" : [ "contato_repetitivo", "iniciador", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C1",
         "championClass" : "Tanque",
@@ -6403,7 +7081,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "físico", "mágico" ]
+        "profile" : [ "cutucada", "físico", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C2",
         "championClass" : "Tanque",
@@ -6413,7 +7093,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "explosao", "iniciador", "físico" ]
+        "profile" : [ "contato_repetitivo", "explosao", "iniciador", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C3",
         "championClass" : "Atirador",
@@ -6423,7 +7105,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "explosao", "sustento", "físico" ]
+        "profile" : [ "explosao", "sustento", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C4",
         "championClass" : "Atirador",
@@ -6433,7 +7117,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "explosao", "mágico" ]
+        "profile" : [ "explosao", "mágico" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "laneOpponent" : 2,
       "allies" : null,
@@ -6549,7 +7235,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "sustento" ]
+        "profile" : [ "sustento" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C1",
         "championClass" : "Tanque",
@@ -6559,7 +7247,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "explosao" ]
+        "profile" : [ "explosao" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C2",
         "championClass" : "Tanque",
@@ -6569,7 +7259,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "iniciador", "mágico" ]
+        "profile" : [ "cutucada", "iniciador", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C3",
         "championClass" : "Tanque",
@@ -6579,7 +7271,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "cutucada", "sustento", "físico" ]
+        "profile" : [ "contato_repetitivo", "cutucada", "sustento", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C4",
         "championClass" : "Tanque",
@@ -6589,7 +7283,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "sustento", "iniciador" ]
+        "profile" : [ "contato_repetitivo", "sustento", "iniciador" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "laneOpponent" : 4,
       "allies" : [ {
@@ -6601,7 +7297,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "iniciador" ]
+        "profile" : [ "cutucada", "iniciador" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C6",
         "championClass" : "Atirador",
@@ -6611,7 +7309,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "iniciador" ]
+        "profile" : [ "iniciador" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C7",
         "championClass" : "Atirador",
@@ -6621,7 +7321,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "cutucada", "mágico" ]
+        "profile" : [ "contato_repetitivo", "cutucada", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C8",
         "championClass" : "Tanque",
@@ -6631,7 +7333,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "explosao", "mágico" ]
+        "profile" : [ "contato_repetitivo", "explosao", "mágico" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "purpose" : "anti_carregador",
       "style" : "agressivo",
@@ -6699,7 +7403,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "iniciador", "físico", "mágico" ]
+        "profile" : [ "cutucada", "iniciador", "físico", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C1",
         "championClass" : "Atirador",
@@ -6709,7 +7415,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "sustento", "mágico" ]
+        "profile" : [ "sustento", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C2",
         "championClass" : "Tanque",
@@ -6719,7 +7427,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "iniciador" ]
+        "profile" : [ "iniciador" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C3",
         "championClass" : "Tanque",
@@ -6729,7 +7439,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "cutucada", "explosao", "mágico" ]
+        "profile" : [ "contato_repetitivo", "cutucada", "explosao", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C4",
         "championClass" : "Tanque",
@@ -6739,7 +7451,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "iniciador", "mágico" ]
+        "profile" : [ "iniciador", "mágico" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "laneOpponent" : 1,
       "allies" : [ {
@@ -6751,7 +7465,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "sustento" ]
+        "profile" : [ "cutucada", "sustento" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C6",
         "championClass" : "Tanque",
@@ -6761,7 +7477,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo" ]
+        "profile" : [ "contato_repetitivo" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C7",
         "championClass" : "Tanque",
@@ -6771,7 +7489,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "cutucada", "explosao", "físico" ]
+        "profile" : [ "contato_repetitivo", "cutucada", "explosao", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C8",
         "championClass" : "Atirador",
@@ -6781,7 +7501,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ ]
+        "profile" : [ ],
+        "power" : [ ],
+        "late" : null
       } ],
       "purpose" : "anti_carregador",
       "style" : "padrao",
@@ -6826,7 +7548,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "cutucada", "explosao", "sustento", "mágico" ]
+        "profile" : [ "contato_repetitivo", "cutucada", "explosao", "sustento", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C1",
         "championClass" : "Tanque",
@@ -6836,7 +7560,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "físico" ]
+        "profile" : [ "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C2",
         "championClass" : "Atirador",
@@ -6846,7 +7572,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "sustento", "mágico" ]
+        "profile" : [ "cutucada", "sustento", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C3",
         "championClass" : "Tanque",
@@ -6856,7 +7584,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "sustento", "mágico" ]
+        "profile" : [ "cutucada", "sustento", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C4",
         "championClass" : "Atirador",
@@ -6866,7 +7596,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "explosao", "iniciador", "físico" ]
+        "profile" : [ "explosao", "iniciador", "físico" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "laneOpponent" : 4,
       "allies" : [ {
@@ -6878,7 +7610,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "físico" ]
+        "profile" : [ "contato_repetitivo", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C6",
         "championClass" : "Atirador",
@@ -6888,7 +7622,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "mágico" ]
+        "profile" : [ "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C7",
         "championClass" : "Atirador",
@@ -6898,7 +7634,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ ]
+        "profile" : [ ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C8",
         "championClass" : "Atirador",
@@ -6908,7 +7646,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "iniciador", "mágico" ]
+        "profile" : [ "cutucada", "iniciador", "mágico" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "purpose" : "anti_carregador",
       "style" : "agressivo",
@@ -6969,7 +7709,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "iniciador", "físico", "mágico" ]
+        "profile" : [ "iniciador", "físico", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C1",
         "championClass" : "Tanque",
@@ -6979,7 +7721,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "cutucada", "físico" ]
+        "profile" : [ "contato_repetitivo", "cutucada", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C2",
         "championClass" : "Tanque",
@@ -6989,7 +7733,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "cutucada", "iniciador" ]
+        "profile" : [ "contato_repetitivo", "cutucada", "iniciador" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C3",
         "championClass" : "Atirador",
@@ -6999,7 +7745,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "explosao" ]
+        "profile" : [ "explosao" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C4",
         "championClass" : "Atirador",
@@ -7009,7 +7757,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "iniciador" ]
+        "profile" : [ "iniciador" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "laneOpponent" : 0,
       "allies" : null,
@@ -7125,7 +7875,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "explosao", "sustento" ]
+        "profile" : [ "explosao", "sustento" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C1",
         "championClass" : "Atirador",
@@ -7135,7 +7887,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "cutucada", "explosao", "iniciador" ]
+        "profile" : [ "contato_repetitivo", "cutucada", "explosao", "iniciador" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C2",
         "championClass" : "Atirador",
@@ -7145,7 +7899,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada" ]
+        "profile" : [ "cutucada" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C3",
         "championClass" : "Atirador",
@@ -7155,7 +7911,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "sustento", "iniciador" ]
+        "profile" : [ "sustento", "iniciador" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C4",
         "championClass" : "Atirador",
@@ -7165,7 +7923,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "físico", "mágico" ]
+        "profile" : [ "físico", "mágico" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "laneOpponent" : 1,
       "allies" : [ {
@@ -7177,7 +7937,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "cutucada", "explosao", "sustento", "mágico" ]
+        "profile" : [ "contato_repetitivo", "cutucada", "explosao", "sustento", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C6",
         "championClass" : "Tanque",
@@ -7187,7 +7949,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "cutucada", "explosao" ]
+        "profile" : [ "contato_repetitivo", "cutucada", "explosao" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C7",
         "championClass" : "Atirador",
@@ -7197,7 +7961,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "sustento", "iniciador", "mágico" ]
+        "profile" : [ "sustento", "iniciador", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C8",
         "championClass" : "Atirador",
@@ -7207,7 +7973,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "sustento", "mágico" ]
+        "profile" : [ "contato_repetitivo", "sustento", "mágico" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "purpose" : "controle_e_protecao",
       "style" : "agressivo",
@@ -7245,7 +8013,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "físico" ]
+        "profile" : [ "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C1",
         "championClass" : "Atirador",
@@ -7255,7 +8025,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "explosao", "sustento", "físico" ]
+        "profile" : [ "explosao", "sustento", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C2",
         "championClass" : "Tanque",
@@ -7265,7 +8037,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "cutucada", "mágico" ]
+        "profile" : [ "contato_repetitivo", "cutucada", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C3",
         "championClass" : "Atirador",
@@ -7275,7 +8049,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "sustento", "físico" ]
+        "profile" : [ "cutucada", "sustento", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C4",
         "championClass" : "Atirador",
@@ -7285,7 +8061,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "mágico" ]
+        "profile" : [ "cutucada", "mágico" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "laneOpponent" : 2,
       "allies" : null,
@@ -7325,7 +8103,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "explosao" ]
+        "profile" : [ "cutucada", "explosao" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C1",
         "championClass" : "Tanque",
@@ -7335,7 +8115,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "explosao", "mágico" ]
+        "profile" : [ "cutucada", "explosao", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C2",
         "championClass" : "Atirador",
@@ -7345,7 +8127,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "explosao" ]
+        "profile" : [ "contato_repetitivo", "explosao" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C3",
         "championClass" : "Atirador",
@@ -7355,7 +8139,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "cutucada", "explosao", "iniciador" ]
+        "profile" : [ "contato_repetitivo", "cutucada", "explosao", "iniciador" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C4",
         "championClass" : "Atirador",
@@ -7365,7 +8151,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "iniciador", "físico", "mágico" ]
+        "profile" : [ "iniciador", "físico", "mágico" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "laneOpponent" : 1,
       "allies" : null,
@@ -7412,7 +8200,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "iniciador" ]
+        "profile" : [ "iniciador" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C1",
         "championClass" : "Tanque",
@@ -7422,7 +8212,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ ]
+        "profile" : [ ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C2",
         "championClass" : "Tanque",
@@ -7432,7 +8224,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "explosao", "iniciador", "físico" ]
+        "profile" : [ "cutucada", "explosao", "iniciador", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C3",
         "championClass" : "Tanque",
@@ -7442,7 +8236,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "sustento", "físico" ]
+        "profile" : [ "sustento", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C4",
         "championClass" : "Atirador",
@@ -7452,7 +8248,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "explosao", "sustento", "iniciador" ]
+        "profile" : [ "contato_repetitivo", "explosao", "sustento", "iniciador" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "laneOpponent" : 0,
       "allies" : [ {
@@ -7464,7 +8262,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "físico" ]
+        "profile" : [ "contato_repetitivo", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C6",
         "championClass" : "Atirador",
@@ -7474,7 +8274,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "explosao" ]
+        "profile" : [ "contato_repetitivo", "explosao" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C7",
         "championClass" : "Tanque",
@@ -7484,7 +8286,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "sustento" ]
+        "profile" : [ "sustento" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C8",
         "championClass" : "Atirador",
@@ -7494,7 +8298,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "mágico" ]
+        "profile" : [ "mágico" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "purpose" : "anti_carregador",
       "style" : "agressivo",
@@ -7562,7 +8368,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "iniciador" ]
+        "profile" : [ "iniciador" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C1",
         "championClass" : "Atirador",
@@ -7572,7 +8380,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "sustento", "iniciador" ]
+        "profile" : [ "cutucada", "sustento", "iniciador" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C2",
         "championClass" : "Tanque",
@@ -7582,7 +8392,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "mágico" ]
+        "profile" : [ "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C3",
         "championClass" : "Atirador",
@@ -7592,7 +8404,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "explosao", "sustento" ]
+        "profile" : [ "explosao", "sustento" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C4",
         "championClass" : "Atirador",
@@ -7602,7 +8416,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo" ]
+        "profile" : [ "contato_repetitivo" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "laneOpponent" : 1,
       "allies" : [ {
@@ -7614,7 +8430,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "sustento", "iniciador", "mágico" ]
+        "profile" : [ "contato_repetitivo", "sustento", "iniciador", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C6",
         "championClass" : "Tanque",
@@ -7624,7 +8442,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "explosao", "físico" ]
+        "profile" : [ "contato_repetitivo", "explosao", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C7",
         "championClass" : "Atirador",
@@ -7634,7 +8454,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "mágico" ]
+        "profile" : [ "contato_repetitivo", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C8",
         "championClass" : "Atirador",
@@ -7644,7 +8466,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "sustento", "iniciador" ]
+        "profile" : [ "sustento", "iniciador" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "purpose" : "anti_carregador",
       "style" : "agressivo",
@@ -7712,7 +8536,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "iniciador", "físico" ]
+        "profile" : [ "cutucada", "iniciador", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C1",
         "championClass" : "Tanque",
@@ -7722,7 +8548,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "cutucada" ]
+        "profile" : [ "contato_repetitivo", "cutucada" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C2",
         "championClass" : "Atirador",
@@ -7732,7 +8560,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "sustento" ]
+        "profile" : [ "contato_repetitivo", "sustento" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C3",
         "championClass" : "Atirador",
@@ -7742,7 +8572,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "sustento", "iniciador", "físico" ]
+        "profile" : [ "cutucada", "sustento", "iniciador", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C4",
         "championClass" : "Tanque",
@@ -7752,7 +8584,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "explosao", "mágico" ]
+        "profile" : [ "cutucada", "explosao", "mágico" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "laneOpponent" : 1,
       "allies" : [ {
@@ -7764,7 +8598,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "físico" ]
+        "profile" : [ "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C6",
         "championClass" : "Atirador",
@@ -7774,7 +8610,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "cutucada", "iniciador", "mágico" ]
+        "profile" : [ "contato_repetitivo", "cutucada", "iniciador", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C7",
         "championClass" : "Atirador",
@@ -7784,7 +8622,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "cutucada", "explosao", "físico", "mágico" ]
+        "profile" : [ "contato_repetitivo", "cutucada", "explosao", "físico", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C8",
         "championClass" : "Atirador",
@@ -7794,7 +8634,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "sustento", "iniciador" ]
+        "profile" : [ "cutucada", "sustento", "iniciador" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "purpose" : "controle_e_protecao",
       "style" : "padrao",
@@ -7908,7 +8750,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "explosao", "sustento", "físico", "mágico" ]
+        "profile" : [ "explosao", "sustento", "físico", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C1",
         "championClass" : "Atirador",
@@ -7918,7 +8762,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "explosao", "mágico" ]
+        "profile" : [ "explosao", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C2",
         "championClass" : "Tanque",
@@ -7928,7 +8774,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "iniciador", "mágico" ]
+        "profile" : [ "contato_repetitivo", "iniciador", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C3",
         "championClass" : "Atirador",
@@ -7938,7 +8786,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "explosao", "físico", "mágico" ]
+        "profile" : [ "explosao", "físico", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C4",
         "championClass" : "Tanque",
@@ -7948,7 +8798,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "mágico" ]
+        "profile" : [ "cutucada", "mágico" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "laneOpponent" : 2,
       "allies" : [ {
@@ -7960,7 +8812,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "explosao", "físico" ]
+        "profile" : [ "explosao", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C6",
         "championClass" : "Atirador",
@@ -7970,7 +8824,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "sustento", "físico" ]
+        "profile" : [ "contato_repetitivo", "sustento", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C7",
         "championClass" : "Atirador",
@@ -7980,7 +8836,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "iniciador" ]
+        "profile" : [ "iniciador" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C8",
         "championClass" : "Tanque",
@@ -7990,7 +8848,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "explosao", "mágico" ]
+        "profile" : [ "explosao", "mágico" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "purpose" : null,
       "style" : "agressivo",
@@ -8074,7 +8934,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "sustento", "mágico" ]
+        "profile" : [ "sustento", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C1",
         "championClass" : "Atirador",
@@ -8084,7 +8946,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ ]
+        "profile" : [ ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C2",
         "championClass" : "Tanque",
@@ -8094,7 +8958,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "físico" ]
+        "profile" : [ "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C3",
         "championClass" : "Atirador",
@@ -8104,7 +8970,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "explosao", "físico" ]
+        "profile" : [ "explosao", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C4",
         "championClass" : "Atirador",
@@ -8114,7 +8982,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "mágico" ]
+        "profile" : [ "contato_repetitivo", "mágico" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "laneOpponent" : 2,
       "allies" : null,
@@ -8184,7 +9054,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "físico", "mágico" ]
+        "profile" : [ "físico", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C1",
         "championClass" : "Tanque",
@@ -8194,7 +9066,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "iniciador" ]
+        "profile" : [ "iniciador" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C2",
         "championClass" : "Tanque",
@@ -8204,7 +9078,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "cutucada", "explosao", "iniciador", "físico" ]
+        "profile" : [ "contato_repetitivo", "cutucada", "explosao", "iniciador", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C3",
         "championClass" : "Atirador",
@@ -8214,7 +9090,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "explosao", "iniciador" ]
+        "profile" : [ "explosao", "iniciador" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C4",
         "championClass" : "Atirador",
@@ -8224,7 +9102,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "sustento" ]
+        "profile" : [ "sustento" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "laneOpponent" : 0,
       "allies" : [ {
@@ -8236,7 +9116,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "físico" ]
+        "profile" : [ "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C6",
         "championClass" : "Atirador",
@@ -8246,7 +9128,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo" ]
+        "profile" : [ "contato_repetitivo" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C7",
         "championClass" : "Tanque",
@@ -8256,7 +9140,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "sustento", "mágico" ]
+        "profile" : [ "sustento", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C8",
         "championClass" : "Atirador",
@@ -8266,7 +9152,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "físico", "mágico" ]
+        "profile" : [ "físico", "mágico" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "purpose" : null,
       "style" : "agressivo",
@@ -8327,7 +9215,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "explosao", "físico", "mágico" ]
+        "profile" : [ "explosao", "físico", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C1",
         "championClass" : "Atirador",
@@ -8337,7 +9227,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "explosao", "iniciador" ]
+        "profile" : [ "explosao", "iniciador" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C2",
         "championClass" : "Tanque",
@@ -8347,7 +9239,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "iniciador" ]
+        "profile" : [ "cutucada", "iniciador" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C3",
         "championClass" : "Tanque",
@@ -8357,7 +9251,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "sustento", "mágico" ]
+        "profile" : [ "cutucada", "sustento", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C4",
         "championClass" : "Atirador",
@@ -8367,7 +9263,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "explosao", "iniciador", "mágico" ]
+        "profile" : [ "contato_repetitivo", "explosao", "iniciador", "mágico" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "laneOpponent" : 1,
       "allies" : [ {
@@ -8379,7 +9277,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "físico" ]
+        "profile" : [ "contato_repetitivo", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C6",
         "championClass" : "Atirador",
@@ -8389,7 +9289,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "iniciador" ]
+        "profile" : [ "cutucada", "iniciador" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C7",
         "championClass" : "Tanque",
@@ -8399,7 +9301,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "sustento", "iniciador" ]
+        "profile" : [ "sustento", "iniciador" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C8",
         "championClass" : "Atirador",
@@ -8409,7 +9313,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "iniciador" ]
+        "profile" : [ "cutucada", "iniciador" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "purpose" : "anti_carregador",
       "style" : "agressivo",
@@ -8454,7 +9360,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "iniciador" ]
+        "profile" : [ "iniciador" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C1",
         "championClass" : "Tanque",
@@ -8464,7 +9372,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "mágico" ]
+        "profile" : [ "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C2",
         "championClass" : "Atirador",
@@ -8474,7 +9384,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "cutucada", "explosao", "físico", "mágico" ]
+        "profile" : [ "contato_repetitivo", "cutucada", "explosao", "físico", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C3",
         "championClass" : "Atirador",
@@ -8484,7 +9396,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "sustento", "iniciador" ]
+        "profile" : [ "cutucada", "sustento", "iniciador" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C4",
         "championClass" : "Atirador",
@@ -8494,7 +9408,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "sustento" ]
+        "profile" : [ "sustento" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "laneOpponent" : 4,
       "allies" : [ {
@@ -8506,7 +9422,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "cutucada" ]
+        "profile" : [ "contato_repetitivo", "cutucada" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C6",
         "championClass" : "Tanque",
@@ -8516,7 +9434,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "sustento", "físico", "mágico" ]
+        "profile" : [ "contato_repetitivo", "sustento", "físico", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C7",
         "championClass" : "Tanque",
@@ -8526,7 +9446,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "explosao", "sustento", "iniciador", "mágico" ]
+        "profile" : [ "explosao", "sustento", "iniciador", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C8",
         "championClass" : "Tanque",
@@ -8536,7 +9458,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "explosao", "físico" ]
+        "profile" : [ "contato_repetitivo", "explosao", "físico" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "purpose" : "anti_carregador",
       "style" : "padrao",
@@ -8604,7 +9528,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "mágico" ]
+        "profile" : [ "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C1",
         "championClass" : "Tanque",
@@ -8614,7 +9540,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "cutucada", "explosao", "mágico" ]
+        "profile" : [ "contato_repetitivo", "cutucada", "explosao", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C2",
         "championClass" : "Atirador",
@@ -8624,7 +9552,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "iniciador", "mágico" ]
+        "profile" : [ "cutucada", "iniciador", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C3",
         "championClass" : "Tanque",
@@ -8634,7 +9564,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "sustento" ]
+        "profile" : [ "sustento" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C4",
         "championClass" : "Atirador",
@@ -8644,7 +9576,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "físico" ]
+        "profile" : [ "contato_repetitivo", "físico" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "laneOpponent" : 1,
       "allies" : [ {
@@ -8656,7 +9590,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "iniciador", "físico", "mágico" ]
+        "profile" : [ "contato_repetitivo", "iniciador", "físico", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C6",
         "championClass" : "Tanque",
@@ -8666,7 +9602,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "iniciador", "físico" ]
+        "profile" : [ "contato_repetitivo", "iniciador", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C7",
         "championClass" : "Atirador",
@@ -8676,7 +9614,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "sustento", "mágico" ]
+        "profile" : [ "sustento", "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C8",
         "championClass" : "Atirador",
@@ -8686,7 +9626,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo" ]
+        "profile" : [ "contato_repetitivo" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "purpose" : "controle_e_protecao",
       "style" : "padrao",
@@ -8800,7 +9742,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ ]
+        "profile" : [ ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C1",
         "championClass" : "Tanque",
@@ -8810,7 +9754,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada", "sustento" ]
+        "profile" : [ "cutucada", "sustento" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C2",
         "championClass" : "Tanque",
@@ -8820,7 +9766,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "cutucada" ]
+        "profile" : [ "cutucada" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C3",
         "championClass" : "Tanque",
@@ -8830,7 +9778,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "explosao", "sustento", "iniciador" ]
+        "profile" : [ "explosao", "sustento", "iniciador" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C4",
         "championClass" : "Tanque",
@@ -8840,7 +9790,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "cutucada", "explosao", "físico" ]
+        "profile" : [ "contato_repetitivo", "cutucada", "explosao", "físico" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "laneOpponent" : 4,
       "allies" : [ {
@@ -8852,7 +9804,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "mágico" ]
+        "profile" : [ "mágico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C6",
         "championClass" : "Tanque",
@@ -8862,7 +9816,9 @@
         "items" : [ ],
         "mechanics" : [ "cura" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "físico" ]
+        "profile" : [ "contato_repetitivo", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C7",
         "championClass" : "Tanque",
@@ -8872,7 +9828,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "contato_repetitivo", "cutucada", "iniciador", "físico" ]
+        "profile" : [ "contato_repetitivo", "cutucada", "iniciador", "físico" ],
+        "power" : [ ],
+        "late" : null
       }, {
         "champion" : "C8",
         "championClass" : "Tanque",
@@ -8882,7 +9840,9 @@
         "items" : [ ],
         "mechanics" : [ "projeteis" ],
         "attributes" : [ ],
-        "profile" : [ "sustento", "físico", "mágico" ]
+        "profile" : [ "sustento", "físico", "mágico" ],
+        "power" : [ ],
+        "late" : null
       } ],
       "purpose" : null,
       "style" : "agressivo",

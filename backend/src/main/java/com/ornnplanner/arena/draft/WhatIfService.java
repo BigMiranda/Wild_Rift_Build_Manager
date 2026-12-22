@@ -260,7 +260,7 @@ public class WhatIfService {
             ctx.ouro = q.gold == null ? 0 : q.gold;
             if (g.saidas != null && !g.saidas.isEmpty()) {
                 // Rodada 34: a guide with exits plays the exit asked, else the first of its reading in this match
-                com.ornnplanner.arena.guide.Guide.Context gctx = guides.context(ctx);
+                com.ornnplanner.arena.guide.Guide.Context gctx = guides.context(g, ctx);
                 List<Map<String, Object>> ex = guides.exitsIn(g, gctx);
                 String id = c.saida != null ? c.saida : ex.isEmpty() ? g.saidas.get(0).id : String.valueOf(ex.get(0).get("id"));
                 com.ornnplanner.arena.guide.Guide.Exit exit = g.saidas.stream().filter(x -> x.id.equals(id)).findFirst()

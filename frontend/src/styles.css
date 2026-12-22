@@ -2466,3 +2466,15 @@ td.wi-down { background: rgba(224, 96, 96, .12); }
 
 /* Rodada 38: the box's title goes back to its first page */
 .caixa-home { color: inherit; text-decoration: none; }
+
+/* Rodada 39: the site's inbox (SendInbox, Admin › Recebidos) */
+.rec-send { display: grid; gap: 12px; }
+.rec-send label { display: grid; gap: 6px; }
+.rec-send textarea { width: 100%; resize: vertical; }
+.rec-trap { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.rec-json { max-height: 320px; overflow: auto; font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.rec-list { list-style: none; margin: 14px 0 0; padding: 0; }
+.rec-list > li { border-top: 1px solid var(--border); }
+.rec-row { width: 100%; padding: 11px 6px; background: none; border: 0; color: inherit; text-align: left; font: inherit; overflow-wrap: anywhere; }
+.rec-item { padding: 4px 6px 18px; display: grid; gap: 12px; }
+.rec-text { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 75ch; margin: 0; }

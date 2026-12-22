@@ -5,7 +5,7 @@
 .gdoc {
   --g-bg: var(--forja-carvao); --g-card: var(--forja-ferro); --g-hover: var(--forja-ferro-3); --g-line: rgba(255, 255, 255, .1); --g-line-2: rgba(255, 255, 255, .17);
   --g-text: var(--forja-cinzas); --g-soft: var(--forja-cinzas-2); --g-faint: var(--forja-apagado); --g-ink: #E2D8CC;
-  --s-proposito: #b795d6; --s-estilo: #7fa9cf; --s-adversario: #d98c80; --s-inimigos: #d2a071; --s-aliados: #86b394; --s-momento: #cdb66d; --s-rota: #9b9a95; --s-outro: #9b9a95;
+  --s-proposito: #b795d6; --s-estilo: #7fa9cf; --s-adversario: #d98c80; --s-inimigos: #d2a071; --s-aliados: #86b394; --s-momento: #cdb66d; --s-poder: #c98fb0; --s-rota: #9b9a95; --s-outro: #9b9a95;
   background: var(--g-bg); color: var(--g-text); border-radius: 8px; padding: 28px clamp(14px, 4vw, 52px) 32px; line-height: 1.5;
   font-family: ui-sans-serif, 'Segoe UI Variable Text', 'Segoe UI', -apple-system, 'Helvetica Neue', sans-serif; min-height: 70vh;
 }
@@ -159,7 +159,7 @@
 .gdoc .gt-head.on { color: var(--g-text); }
 .gm-dot { flex: none; width: 8px; height: 8px; border-radius: 2px; background: var(--tone); }
 .s-proposito { --tone: var(--s-proposito); } .s-estilo { --tone: var(--s-estilo); } .s-adversario { --tone: var(--s-adversario); } .s-inimigos { --tone: var(--s-inimigos); }
-.s-aliados { --tone: var(--s-aliados); } .s-momento { --tone: var(--s-momento); } .s-rota { --tone: var(--s-rota); } .s-outro { --tone: var(--s-outro); }
+.s-aliados { --tone: var(--s-aliados); } .s-momento { --tone: var(--s-momento); } .s-poder { --tone: var(--s-poder); } .s-rota { --tone: var(--s-rota); } .s-outro { --tone: var(--s-outro); }
 .gt-way { display: flex; align-items: stretch; border-radius: 7px; background: color-mix(in srgb, var(--tone) 9%, var(--g-bg)); color: var(--g-soft); border: 1px solid transparent; }
 .gt-way.else { background: var(--g-card); }
 .gt-way.on { background: color-mix(in srgb, var(--tone) 25%, var(--g-bg)); color: var(--g-text); }

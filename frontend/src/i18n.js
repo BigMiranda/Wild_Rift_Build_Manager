@@ -6,6 +6,7 @@ import { EN29, PT29 } from './i18n-r29.js';
 import { ENL, PTL } from './i18n-leitura.js';
 import { ENG, PTG } from './i18n-guia.js';
 import { EN33, PT33 } from './i18n-r33.js';
+import { ENREC, PTREC } from './i18n-recebidos.js';
 import { EN34, PT34 } from './i18n-r34.js';
 import { EN35, PT35 } from './i18n-r35.js';
 
@@ -6699,6 +6700,8 @@ Object.assign(EN, ENG);
 Object.assign(PT, PTG);
 Object.assign(EN, EN33);
 Object.assign(PT, PT33);
+Object.assign(EN, ENREC);
+Object.assign(PT, PTREC);
 Object.assign(EN, EN34);
 Object.assign(PT, PT34);
 Object.assign(EN, EN35);

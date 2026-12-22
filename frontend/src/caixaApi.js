@@ -72,10 +72,11 @@ async function file(url) {
 
 /** A guide's conditions answered with a match's champions: each as the server reads it (exported), the same rule. */
 async function guideAnswers(body) {
-  const [enemies, groups] = await Promise.all([file('/api/caixa/inimigos'), file('/api/guides/grupos')]);
+  const [enemies, groups, champions] = await Promise.all([file('/api/caixa/inimigos'), file('/api/guides/grupos'), file('/api/champions')]);
+  const mine = (champions ?? []).find((c) => c.code === body?.guide?.unitCode)?.nome ?? null;
   const byName = new Map(enemies.map((e) => [e.champion, e]));
   const byKey = Object.fromEntries((groups ?? []).map((g) => [g.chave, g]));
-  return draftAnswers(body?.guide?.nodes, body?.draft, (n) => byName.get(n), byKey);
+  return draftAnswers(body?.guide?.nodes, { campeao: mine, ...body?.draft }, (n) => byName.get(n), byKey);
 }
 
 /**

@@ -5,7 +5,7 @@ import { t } from '../i18n.js';
 import { mmss, n1 } from '../format.js';
 import { useBuild } from '../buildContext.jsx';
 import { loadChampions } from '../championList.js';
-import { wayText } from '../guideWords.js';
+import { wayText, momentText } from '../guideWords.js';
 import {
   addWay, afterLoadout, branchWithBuild, buildOfPath, chainOf, choicesOf, choicesTo, countPaths, findNode, follow, goldOf, insertAt, listOf, loadoutOn, moveStep, newCondition, newStep,
   placeOf, removeFork, removeStep, removeWay, stepsOfBuild, stepsTo, subjectOf, updateNode, varyStep, withIds,
@@ -16,13 +16,16 @@ import SpellEditor from '../components/SpellEditor.jsx';
 import ItemIcon from '../components/ItemIcon.jsx';
 import { ChampionAvatar } from '../components/ChampionAvatar.jsx';
 import { useDrawer } from '../components/Drawer.jsx';
+import SendInbox from '../components/SendInbox.jsx';
+import { buildsCalled, guideData } from '../inbox.js';
 import HowToPlayCard from '../components/HowToPlayCard.jsx';
 import GuideAssemblyPanel, { ASSEMBLED_KEY } from '../components/GuideAssemblyPanel.jsx';
 import GuideMeasurePanel from '../components/GuideMeasurePanel.jsx';
 import ApplyToRealMatches from '../components/ApplyToRealMatches.jsx';
 import RouteLink from '../components/RouteLink.jsx';
-import GuideCanvas, { momentText } from '../components/guide/GuideCanvas.jsx';
-import { BlockHelp, loadExamples, WayHelp } from '../components/guide/ConditionHelp.jsx';
+import GuideCanvas from '../components/guide/GuideCanvas.jsx';
+import { BlockHelp, WayHelp } from '../components/guide/ConditionHelp.jsx';
+import { loadExamples } from '../guideExamples.js';
 import Icon from '../components/guide/GuideIcons.jsx';
 import MatchReader from '../components/guide/MatchReader.jsx';
 import ExitCards, { starsText } from '../components/guide/ExitCards.jsx';
@@ -241,7 +244,7 @@ function GuidePage({ guide, champion, unit, draft: openBuild, items, itemsById, 
       if (view === 'cond') {
         return {
           title: t(`g.subj.${menu.subject}.ask`),
-          body: <>{back({ view: null })}<ConditionPicker subject={menu.subject} cond={null} items={items} onHelp={helpBlock} onChange={(cond) => { const n = newCondition(cond); showWay(insertAt(nodes, null, afterLoadout(nodes), n), n.id, n.id); }} /></>,
+          body: <>{back({ view: null })}<ConditionPicker subject={menu.subject} cond={null} items={items} onHelp={helpBlock} unitCode={doc.unitCode} onChange={(cond) => { const n = newCondition(cond); showWay(insertAt(nodes, null, afterLoadout(nodes), n), n.id, n.id); }} /></>,
         };
       }
       // Rodada 39: a whole path made of the open build, chosen by a condition from the start
@@ -249,7 +252,7 @@ function GuidePage({ guide, champion, unit, draft: openBuild, items, itemsById, 
       if (view === 'branchCond') {
         return {
           title: t(`g.subj.${menu.subject}.ask`),
-          body: <>{back({ view: 'branch' })}<ConditionPicker subject={menu.subject} cond={null} items={items} onHelp={helpBlock} onChange={(cond) => { const out = branchWithBuild(nodes, cond, openSteps()); showWay(out.nodes, out.fork, out.id); }} /></>,
+          body: <>{back({ view: 'branch' })}<ConditionPicker subject={menu.subject} cond={null} items={items} onHelp={helpBlock} unitCode={doc.unitCode} onChange={(cond) => { const out = branchWithBuild(nodes, cond, openSteps()); showWay(out.nodes, out.fork, out.id); }} /></>,
         };
       }
       return {
@@ -274,7 +277,7 @@ function GuidePage({ guide, champion, unit, draft: openBuild, items, itemsById, 
       if (view === 'cond') {
         return {
           title: t(`g.subj.${menu.subject}.ask`),
-          body: <>{back({ view: null })}<ConditionPicker subject={menu.subject} cond={null} items={items} onHelp={helpBlock} onChange={(cond) => { const n = newCondition(cond); showWay(insertAt(nodes, box.addr, index, n), n.id, n.id); }} /></>,
+          body: <>{back({ view: null })}<ConditionPicker subject={menu.subject} cond={null} items={items} onHelp={helpBlock} unitCode={doc.unitCode} onChange={(cond) => { const n = newCondition(cond); showWay(insertAt(nodes, box.addr, index, n), n.id, n.id); }} /></>,
         };
       }
       const before = stepsTo(nodes, box.addr, index, choice) ?? [];
@@ -310,7 +313,7 @@ function GuidePage({ guide, champion, unit, draft: openBuild, items, itemsById, 
       if (view === 'cond') {
         return {
           title: t(`g.subj.${menu.subject}.ask`),
-          body: <>{back({ view: 'vary' })}<ConditionPicker subject={menu.subject} cond={null} items={items} onHelp={helpBlock} onChange={(cond) => { const out = varyStep(nodes, n.id, cond, menu.rest); showWay(out.nodes, out.id, out.id); }} /></>,
+          body: <>{back({ view: 'vary' })}<ConditionPicker subject={menu.subject} cond={null} items={items} onHelp={helpBlock} unitCode={doc.unitCode} onChange={(cond) => { const out = varyStep(nodes, n.id, cond, menu.rest); showWay(out.nodes, out.id, out.id); }} /></>,
         };
       }
       const tip = n.decision === 'estilo';
@@ -353,7 +356,7 @@ function GuidePage({ guide, champion, unit, draft: openBuild, items, itemsById, 
           title: t('g.moreWays'),
           body: (
             <>{back({ view: null })}
-              <ConditionPicker subject={subject} cond={null} items={items} onHelp={helpBlock} onChange={(cond) => {
+              <ConditionPicker subject={subject} cond={null} items={items} onHelp={helpBlock} unitCode={doc.unitCode} onChange={(cond) => {
                 const out = addWay(nodes, fork.id, cond);
                 const at = placeOf(nodes, fork.id);
                 const next = menu.withBuild ? updateNode(out.nodes, out.id, (n) => ({ ...n, then: openSteps(stepsTo(nodes, at.addr, at.index, choice) ?? []) })) : out.nodes;
@@ -382,14 +385,14 @@ function GuidePage({ guide, champion, unit, draft: openBuild, items, itemsById, 
     if (view === 'forkCond') {
       return {
         title: t(`g.subj.${menu.subject}.ask`),
-        body: <>{back({ view: 'fork' })}<ConditionPicker subject={menu.subject} cond={null} items={items} onHelp={helpBlock} onChange={(cond) => { const c = newCondition(cond); showWay(insertAt(nodes, { id: n.id, side: 'then' }, afterLoadout(n.then), c), c.id, c.id); }} /></>,
+        body: <>{back({ view: 'fork' })}<ConditionPicker subject={menu.subject} cond={null} items={items} onHelp={helpBlock} unitCode={doc.unitCode} onChange={(cond) => { const c = newCondition(cond); showWay(insertAt(nodes, { id: n.id, side: 'then' }, afterLoadout(n.then), c), c.id, c.id); }} /></>,
       };
     }
     return {
       title: wayText(n.cond, itemName),
       body: (
         <>
-          <ConditionPicker key={n.id} subject={subject} cond={n.cond} items={items} onHelp={helpBlock} onChange={(cond) => updateStep(n.id, { cond })} />
+          <ConditionPicker key={n.id} subject={subject} cond={n.cond} items={items} onHelp={helpBlock} unitCode={doc.unitCode} onChange={(cond) => updateStep(n.id, { cond })} />
           <section><h6>{t('g.note')}</h6>
             <NoteField key={n.id} value={n.note} placeholder={t('g.notePh')} label={t('g.note')} onChange={(note) => change((d) => ({ nodes: updateNode(d.nodes, n.id, (x) => ({ ...x, note: note.trim() ? note : null })) }))} />
           </section>
@@ -445,6 +448,17 @@ function GuidePage({ guide, champion, unit, draft: openBuild, items, itemsById, 
       setMsg(e.message);
     }
   };
+  /** Rodada 39 (the box): the guide goes for review, or is reported; nothing is sent before the button of the drawer. */
+  const sendGuide = (kind) => {
+    const about = t('rec.guideTitle', { champion, name: doc.name || t('g.untitled') });
+    const data = async () => {
+      const called = new Map(await Promise.all(buildsCalled(nodes).map(async (id) => [id, (await api.get(`/api/builds/${id}`)).steps ?? []])));
+      const guide = guideData({ ...doc, nodes }, called);
+      return kind === 'guia' ? guide : { alvo: 'guia', guia: guide };
+    };
+    setOptions(false);
+    drawer.open({ title: t(kind === 'guia' ? 'rec.recommend' : 'rec.reportGuide'), render: () => <SendInbox kind={kind} title={about} about={about} data={data} /> });
+  };
   /** The path becomes the app's open build (not saved); the guide stays on the screen. */
   const openPath = async () => {
     setMsg(null);
@@ -480,6 +494,8 @@ function GuidePage({ guide, champion, unit, draft: openBuild, items, itemsById, 
                     </button>
                   )}
                   {CAIXA && <Row icon={<Icon name="down" />} label={t('g.export')} help={t('g.exportHelp')} onClick={() => saveFile(guideFileName(doc), guideToFile({ ...doc, nodes }))} />}
+                  {CAIXA && nodes.length > 0 && <Row icon={<Icon name="up" />} label={t('rec.recommend')} help={t('rec.recommendHelp')} onClick={() => sendGuide('guia')} />}
+                  {CAIXA && nodes.length > 0 && <Row icon={<Icon name="search" />} label={t('rec.reportGuide')} help={t('rec.reportGuideHelp')} onClick={() => sendGuide('denuncia')} />}
                   <Row icon={<Icon name="copy" />} label={t('g.duplicate')} onClick={() => guide.open({ ...doc, id: null, publico: false, name: t('g.copyOf', { name: doc.name || t('g.untitled') }), nodes: withIds(nodes, true) }, { save: true })} />
                   {/* a press on the button keeps the focus, so the menu stays for the second one */}
                   <Row icon={<Icon name="trash" />} danger label={sure ? t('g.deleteSure') : t('g.delete')} onClick={() => (sure ? guide.remove().catch((e) => setMsg(e.message)) : setSure(true))} />

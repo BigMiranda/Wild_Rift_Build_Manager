@@ -1,9 +1,8 @@
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { t } from '../../i18n.js';
 import { unzoom } from '../../zoom.js';
-import { mmss } from '../../format.js';
 import { findRune, pageSlots, runeIcon } from '../../runes.js';
-import { askText, wayText } from '../../guideWords.js';
+import { askText, momentText, wayText } from '../../guideWords.js';
 import { chainOf, choicesTo, edgePath, layoutTree, minorRunes, SIZE, subjectOf } from '../../guideTree.js';
 import ItemIcon from '../ItemIcon.jsx';
 import Icon from './GuideIcons.jsx';
@@ -35,9 +34,6 @@ function StepBody({ n, itemName, buildName, exitName }) {
   if (n.decision === 'build') return <><span className="gt-glyph"><Icon name="build" /></span><span className="gt-name">{n.buildName ?? buildName(n.buildId)}<small>{t('guide.dec.build')}</small></span></>;
   return <><ItemIcon id={n.itemId} size={30} /><span className="gt-name">{itemName(n.itemId)}</span></>;
 }
-
-/** A purchase moment in words: "às 9:30" / "2:00 depois da compra anterior". */
-export const momentText = (n) => (n.atMinute != null ? t('g.momentAt', { time: mmss(n.atMinute) }) : t('moment.afterRule', { time: mmss(n.afterMinutes ?? 0) }));
 
 /** Rodada 39: the runes under a keystone: three of the primary tree, then the secondary, each by its picture. */
 const MinorRunes = ({ page }) => (

@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '../api.js';
+import { useDrawer } from '../components/Drawer.jsx';
+import SendInbox from '../components/SendInbox.jsx';
 import { t } from '../i18n.js';
 import { n0 } from '../format.js';
 import { ChampionAvatar } from '../components/ChampionAvatar.jsx';
@@ -567,36 +569,24 @@ function Detail({ row, code, mark, onMark, proof }) {
   );
 }
 
-/** The public repository where the box's visitors report a sheet's flaw (Rodada 38: an issue with a ready template). */
-const ISSUES = 'https://github.com/BigMiranda/Wild_Rift_Build_Manager_Public/issues/new';
-
 /**
- * Rodada 38, step 4: "relatar falha" in the box. It never writes to the app's files: it opens an issue in the public
- * repository, filled with the sheet and the visitor's own marks (🚩 and notes per ability), for the visitor to finish
- * and send from their GitHub account.
+ * "Relatar falha" in the box (Rodada 38; since Rodada 39 it goes to the site's inbox, no GitHub account needed): the
+ * visitor's marks and notes of the sheet start the text, and nothing is sent before the drawer's button.
  */
 function ReportFlaw({ row, mark }) {
+  const drawer = useDrawer();
   const notes = [];
-  if (mark?.nota || mark?.revisar) notes.push(`- ${t('kits.report.whole')}: ${mark?.nota || '🚩'}`);
+  if (mark?.nota || mark?.revisar) notes.push(`- ${t('kits.report.whole')}: ${mark?.nota || t('kits.report.describe')}`);
   Object.entries(mark?.habilidades ?? {}).forEach(([slot, h]) => {
-    if (h?.nota || h?.revisar) notes.push(`- ${slot}: ${h?.nota || '🚩'}`);
+    if (h?.nota || h?.revisar) notes.push(`- ${slot}: ${h?.nota || t('kits.report.describe')}`);
   });
-  const body = [
-    `**${t('kits.report.champion')}:** ${row.champion} (${t('kits.report.quality')} ${row.quality ?? '?'})`,
-    '',
-    `**${t('kits.report.wrong')}:**`,
-    notes.length ? notes.join('\n') : `- ${t('kits.report.describe')}`,
-    '',
-    `**${t('kits.report.game')}:**`,
-    `- ${t('kits.report.describe')}`,
-    '',
-    `<sub>${t('kits.report.footer')}</sub>`,
-  ].join('\n');
-  const href = `${ISSUES}?${new URLSearchParams({ title: t('kits.report.title', { champion: row.champion }), body, labels: 'ficha' })}`;
+  const about = t('rec.sheetTitle', { champion: row.champion });
+  const data = async () => ({ alvo: 'ficha', campeao: row.champion, qualidade: row.quality ?? null, marcas: mark ?? null });
   return (
-    <a className="button" href={href} target="_blank" rel="noopener noreferrer" title={t('kits.report.hint')}>
+    <button type="button" className="secondary" title={t('kits.report.hint')}
+      onClick={() => drawer.open({ title: t('kits.report.button'), render: () => <SendInbox kind="denuncia" title={about} about={about} data={data} start={notes.join('\n')} /> })}>
       ⚑ {t('kits.report.button')}
-    </a>
+    </button>
   );
 }
 

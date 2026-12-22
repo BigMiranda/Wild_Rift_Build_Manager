@@ -9,8 +9,8 @@ Pedido do usuário (22/12/2026), para a tela de guias do app e a do site (as dua
 | "Abrir esta build" ao lado de "Ler numa partida" | ✅ parte 3 |
 | Momentos de compra e ramo com a build aberta | ✅ parte 3 |
 | Explicações com exemplos de campeões | ✅ parte 4 |
-| Condição do tempo de poder do campeão | proposta, à espera do usuário (parte 5) |
-| Enviar guias e denúncias do site para revisão no app | proposta, à espera do usuário (parte 6) |
+| Condição do tempo de poder do campeão | ✅ parte 5 |
+| Enviar guias e denúncias do site para revisão no app | ✅ parte 6 |
 
 ## Parte 1 — penetração, redução e tipo de dano
 
@@ -57,63 +57,92 @@ cartão "Antes da partida" e o rodapé do caminho aceso mostram a página inteir
   outros. Agora leem só os dele (`DiscoveryRepository.doneOf`). O cálculo que roda depois de ligar o app passava de cinco
   minutos numa cópia do banco e caiu para menos de um.
 
-## Parte 5 — proposta: o tempo de poder
+## Parte 5 — o tempo de poder
 
-### As opções
+### Na guia
 
-| Opção | O que diz | Exemplo de plano na guia |
-|---|---|---|
-| Domina cedo, cai depois | forte na rota, perde força relativa com o tempo | itens de pressão, terminar antes do fim de jogo |
-| Forte o tempo todo | nunca fica muito atrás | a build padrão |
-| Forte no meio | melhor com 2 ou 3 itens | lutar pelos objetivos do meio |
-| Fraco cedo, forte no fim | precisa de itens e níveis | defesa cedo, segurar a partida empatada |
+| Opção | O que diz |
+|---|---|
+| Domina cedo, cai depois | forte no começo, perde força diante dos colegas de rota |
+| Forte o tempo todo | muda pouco e está na média da rota ou acima |
+| Forte no meio | melhor com 2 ou 3 itens |
+| Fraco cedo, forte no fim | ganha força diante dos colegas de rota |
 
-Para "forte no meio" e "forte no fim", a tela também diz **quando**: o item e o nível em que o campeão passa a ganhar
-mais da metade das lutas (por exemplo, "4º item e nível 13").
+Além da opção: **pico** (nível e itens), **precisa de vantagem** e **cresce com acúmulos**. Quem muda pouco e fica abaixo
+da média não recebe opção: a tela diz "Sem momento claro".
 
-A condição valeria para **o meu campeão**, **o adversário de rota**, **o meu time** e **o time inimigo**. E uma opção
-direta junto: **"se a partida demorar, quem ganha com isso: nós ou eles?"**, que é a pergunta que muda a compra.
+- Condições: `adversario_poder`, `inimigos_poder`, `aliados_poder`, `meu_poder`; `se_demorar` (nós, eles ou tanto faz: a
+  média da mudança dos dois times, com 3 ou mais campeões medidos de cada lado); `meu_pico` (nível **e** itens terminados;
+  começa no pico medido e pode ser mudado). O espelho do navegador é `guideShape.js`.
+- A explicação de cada condição mostra os campeões que se encaixam, o pico e se a medida é firme, razoável ou fraca.
 
-### De onde sairia
+### Como foi medido
 
-Do que se mede, não de opinião: o campeão contra os mesmos oponentes fixos, em vários minutos, com a build natural de
-cada minuto. O formato da curva dá a opção.
+`PowerCurveService` e `PowerCurveReportTest` (sob demanda, `-Dpower.report=<cópia do banco> -Dpower.out=<arquivo>`): 23.040
+lutas, 160 por campeão, sempre com o mesmo ouro e XP dos dois lados.
 
-O que já existe no banco e o que falta (cópia de 22/12):
+- **Cedo:** duelos de rota nos minutos 4,5 e 8, e a luta em equipe do minuto 5. **Meio:** equipe em 9 e 13. **Fim:** equipe
+  em 17 e 21. O campeão toma o lugar da rota dele num time fixo.
+- **Vantagem:** a luta do minuto 13 com 3 minutos de ouro e XP a mais e a menos.
+- A leitura (`PowerCurveModel`, cortes em `poder_7_3h.yml`) compara cada campeão com os colegas de rota nas mesmas lutas.
+  Os cortes são estimativas nossas (EST). O resultado fica em `poder_medido_7_3h.yml`, gerado por `-Dpower.write=<arquivo>`.
+- Os acúmulos por minuto de Veigar, Senna, Swain, Thresh e Kindred são EST.
 
-- **Duelos de rota nos minutos 4,5 e 8**, de 135 campeões. Mostram quem cresce dentro da rota: Darius vai de 52% para 85%
-  de vitórias, Ornn de 28% para 52%; Jayce cai de 63% para 38%, Sett de 65% para 42%.
-- **Partidas simuladas por duração** (6.524). Separam bem alguns: Galio vence 38% das curtas e 63% das longas, Veigar 33%
-  e 55%, Cho'Gath 47% e 58%; Yasuo cai de 94% para 77%, Draven de 67% para 52%. Mas só 39 campeões têm partidas
-  bastantes, e as simulações quase não passam de 23 minutos.
-- **Falta** medir o meio e o fim de jogo (minutos 13 e 18, e um tardio). A campanha dos perfis de ameaça já tem essas
-  fases escritas, mas nunca rodou com elas.
+### O quanto confiar
 
-Cuidado: duelo de rota não mede bem quem joga em equipe (Jinx e Vayne perdem quase todos os duelos medidos). Por isso o
-meio e o fim precisam ser lutas em equipe.
+- **A medida se repete:** dividindo as lutas ao meio, as duas metades concordam (correlação 0,84; estimada em 0,92 com
+  todas). Nenhum campeão troca de "cai" para "cresce" entre as metades.
+- **Com o jogo real a concordância é fraca.** A referência foi o LoL de PC (lolstats.gg, 26.24: vitórias em partidas curtas
+  e longas), que não é o Wild Rift. Contando todos os campeões listados lá, a direção bate em 20 de 41: igual
+  ao acaso. Só na mesma rota, 12 de 19 (AUC 0,58), mas esse recorte foi escolhido depois de ver o primeiro número. Erros
+  claros: Gragas e Hecarim aparecem crescendo, e no PC caem; Yuumi e Maokai, o contrário.
+- Por isso a opção é "o que a simulação mede", não um fato do jogo. A explicação da condição
+  avisa: "use como pista, não como certeza".
+- **Ficha incompleta.** Kayle aparecia dominando cedo porque a ficha não joga o que a passiva dela ganha por nível. Os casos
+  de `lacunas_que_mudam` (Kayle, Tristana, Senna, Kha'Zix) só recebem opção se já crescem sem essa parte; hoje, só Senna.
+  Aurelion Sol e Smolder crescem mesmo sem os acúmulos contarem. A ressalva aparece escrita. Ficha de qualidade D fica
+  sempre como medida fraca.
+- **Resultado:** 144 campeões; 28 dominam cedo, 33 fortes o tempo todo, 9 fortes no meio, 37 fortes no fim e 37 sem momento
+  claro.
 
-## Parte 6 — proposta: receber guias e denúncias do site
+### Achado: lutas no nível 5
 
-O site é só arquivos no GitHub Pages: ele não manda e-mail sozinho. Precisa de alguém do outro lado que receba.
+`LeagueService.base` monta uma build sem compras para quem não tem build salva. A linha do tempo dela acaba no minuto 3, e a
+luta usa **nível 5 em qualquer minuto**. Vale para cerca de 135 campeões em tudo o que usa essa base: banco de validação e
+treino das IAs, perfis de ameaça, respostas e casos reais. A calibração provavelmente também. A medição desta parte corrige
+isso só para si. **A correção geral não foi feita:** ela muda resultados antigos e pede refazer essas medidas.
 
-| Caminho | Visitante precisa de conta? | O que o usuário faz | Problema |
-|---|---|---|---|
-| **A. Script do Google** (recomendado) | não | cria a conta de e-mail e cola um script pronto nela | limites diários do Google |
-| B. Issues do GitHub | sim, do GitHub | nada | quase nenhum jogador tem conta |
-| C. Serviço de formulário + leitura do e-mail | não | cria conta no serviço e uma senha de aplicativo | a senha do e-mail fica no PC |
+## Parte 6 — receber guias e denúncias do site
 
-**Como seria o A:**
+O site é só arquivos no GitHub Pages: ele não manda e-mail sozinho. O usuário escolheu um **script do Google**, na conta
+dele, que guarda cada envio numa planilha e avisa por e-mail. As outras opções (issues do GitHub, serviço de formulário)
+ficaram de fora: a primeira pede conta do GitHub ao visitante, a segunda deixa a senha do e-mail no PC.
 
-1. No site, dois botões: "Enviar esta guia para revisão" e "Denunciar" (build troll, erro na ficha). O visitante vê o que
-   vai sair: a guia ou o ponto denunciado, um comentário e, se quiser, um apelido. Mais nada.
-2. O script guarda cada envio numa planilha da conta nova e avisa por e-mail.
-3. No app, a aba **Admin › Recebidos** lê a planilha, abre a guia proposta na própria tela de guias e oferece aprovar ou
-   recusar. Aprovar cria uma guia pública local; ela só vai ao site na publicação seguinte.
-4. Proteções: tamanho máximo, limite de envios, conferência do formato e nenhum envio publicado sem aprovação.
+**No site** (`frontend/src/inbox.js`, `components/SendInbox.jsx`):
 
-O usuário cria a conta e autoriza o script. A chave de leitura fica só no PC dele, fora do repositório.
+- No menu da guia, **Recomendar esta guia** e **Denunciar esta guia**. Em Fichas, **Relatar falha** vai para a mesma caixa,
+  com as marcações do visitante (antes abria uma issue no GitHub).
+- A gaveta diz o que vai sair e mostra o conteúdo inteiro. Nada sai antes do clique em "Enviar".
+- A guia vai sem número interno, data ou nota. Uma build chamada por ela só existe no navegador do visitante: os itens
+  dela entram como passos.
+
+**No app** (Admin › **Recebidos**, `inbox/InboxService`, `/api/recebidos`, só local):
+
+- Lista os envios, abre a guia desenhada e oferece aprovar, recusar ou voltar para novos.
+- **Aprovar uma guia salva uma cópia privada** nas guias do app. Publicar continua sendo uma escolha à parte.
+- O que chega é de desconhecidos. `ReceivedGuide` aceita só os campos de uma guia, com limites de tamanho e itens e campeão
+  do catálogo; notas, medidas, "pública" e autoria são descartadas; uma chamada a build do banco é recusada. Na tela, tudo
+  aparece como texto.
+- **A chave de leitura** fica em `backend/data/chave-recebidos.txt`, fora do Git. O usuário cola a chave ali. Ela só vai no
+  corpo do pedido ao script: nunca à tela, a um erro, ao export ou ao site.
+
+O endereço do script é público e está em `application.properties` e em `inbox.js`: por ele só se envia. O código do script
+está na conta do Google do usuário; ainda não há cópia dele aqui.
 
 ## Testes
 
 - Java: `ChampionExamplesTest`, `GuideAnswersParityTest` (condições com atributos).
 - Navegador: `test/guideBuild.test.mjs` (a build vai para a guia e volta igual; ramo com a build aberta; motivos).
+- Java: `InboxServiceTest` (a guia de um desconhecido, a aprovação, a chave que não sai). Navegador: `test/inbox.test.mjs`.
+- Java: `PowerCurveModelTest`, `GuidePowerTest`. Navegador: `test/guidePower.test.mjs`; as condições novas entram na fixture
+  `guia-respostas.json`.

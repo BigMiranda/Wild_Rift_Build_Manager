@@ -1,33 +1,18 @@
 import { useEffect, useState } from 'react';
-import { api } from '../../api.js';
-import { CAIXA, PUBLIC } from '../../publicMode.js';
 import { t } from '../../i18n.js';
+import { lastExamples, loadExamples } from '../../guideExamples.js';
 import { wayText } from '../../guideWords.js';
-import { examplesOf, explain, explainCond, fits, hasExamples, reasons } from '../../conditionHelp.js';
+import { examplesOf, explain, explainCond, fits, hasExamples, kindOfType, reasons } from '../../conditionHelp.js';
 import { ChampionAvatar } from '../ChampionAvatar.jsx';
 import ItemIcon from '../ItemIcon.jsx';
 import { Loadout, useProfiles } from './GuideMenus.jsx';
 
-// Rodada 39: the champions as examples, asked once when an explanation opens (the box reads the exported file)
-let promise = null;
-let last = null;   // the newest answer, shown while a fresher one comes
-/** Asks for them ahead (the first answer after the app starts takes some seconds); one that came without the threat
- * profiles, still being worked out, is asked again at the next explanation. */
-export function loadExamples() {
-  if (PUBLIC && !CAIXA) return Promise.resolve([]);
-  promise ??= api.get('/api/guides/exemplos').then((list) => {
-    if (!list.some((x) => x.perfil?.length)) promise = null;
-    last = list;
-    return list;
-  }).catch((e) => { promise = null; throw e; });
-  return promise;
-}
 function useExamples() {
-  const [state, setState] = useState({ list: last, error: null });
+  const [state, setState] = useState({ list: lastExamples(), error: null });
   useEffect(() => {
     let live = true;
     loadExamples().then((list) => live && setState({ list, error: null }))
-      .catch((e) => live && setState({ list: last ?? [], error: last ? null : e.message }));
+      .catch((e) => live && setState({ list: lastExamples() ?? [], error: lastExamples() ? null : e.message }));
     return () => { live = false; };
   }, []);
   return state;
@@ -98,6 +83,7 @@ export function WayHelp({ cond, chain, match = [], itemName }) {
       {cond
         ? <dl>{explainCond(cond, profiles, itemName).map((e) => <div key={e.value}><dt>{e.title}</dt>{e.text && <dd>{e.text}</dd>}</div>)}</dl>
         : <p>{t('gh.else')} {chain.map((n) => wayText(n.cond, itemName)).join(' · ')}.</p>}
+      {kindOfType(cond?.type) === 'poder' || cond?.type === 'se_demorar' || cond?.type === 'meu_pico' ? <p className="gm-none">{t('gh.powerNote')}</p> : null}
       {cond?.count > 1 && <p>{t('gh.count', { n: cond.count })}</p>}
       {cond && !hasExamples(cond) ? null : <Waiting state={state} />}
       {list && (cond ? hasExamples(cond) : chain.every((n) => hasExamples(n.cond))) && <Champions {...{ list, cond, match, profiles, itemName }} waiting={/_perfil$/.test(cond?.type ?? '') && !state.list.some((x) => x.perfil?.length)} />}
@@ -111,6 +97,7 @@ export function BlockHelp({ type, values, match, itemName, onOpen }) {
   const profiles = useProfiles();
   return (
     <div className="gh">
+      {kindOfType(type) === 'poder' || type === 'se_demorar' || type === 'meu_pico' ? <p className="gm-none">{t('gh.powerNote')}</p> : null}
       <Waiting state={state} />
       <ul className="gh-values">
         {values.map((v) => {

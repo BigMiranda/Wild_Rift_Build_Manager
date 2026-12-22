@@ -12,9 +12,11 @@ import Icon from './GuideIcons.jsx';
 import { SUBJECTS } from '../../guideTree.js';
 import MinuteInput from '../MinuteInput.jsx';
 import {
-  archName, CLASSES, DAMAGE_KINDS, damageName, groupName, LANES, LANE_STYLES, MANY, MECHANICS, mechName, PENETRATION, PURPOSES, purposeName, setGroups,
-  styleName, SUBCLASSES, valuesOf,
+  archName, CLASSES, DAMAGE_KINDS, damageName, groupName, LANES, LANE_STYLES, MANY, MECHANICS, mechName, PENETRATION, POWER_MARKS, POWER_PEAKS, POWER_SHAPES,
+  powerName, PURPOSES, purposeName, setGroups, styleName, SUBCLASSES, valuesOf, WHO_SCALES,
 } from '../../guideWords.js';
+import { powerText } from '../../conditionHelp.js';
+import { loadExamples } from '../../guideExamples.js';
 
 // Rodada 34, part 2: the library of champion groups, asked once (and again after an edit: reloadGroups)
 let groupsPromise = null;
@@ -188,8 +190,9 @@ export function useProfiles() {
  * What a way asks, as choices to click: no field is empty and nothing has to be filled in. `cond` is the one being
  * edited (null = a new one: the first click makes it); kinds, mechanics and profiles take several, any of them.
  */
-export function ConditionPicker({ subject, cond, items, onChange, onHelp }) {
+export function ConditionPicker({ subject, cond, items, onChange, onHelp, unitCode }) {
   const profiles = useProfiles();
+  const mine = usePower(subject === 'poder' || subject === 'momento' ? unitCode : null);
   const groups = useGroups();
   const [picking, setPicking] = useState(null);   // 'champion' | 'item' | { type } (a champion for a list of champions)
   const [minute, setMinute] = useState(cond?.type === 'minuto' ? cond.number ?? 10 : 10);
@@ -227,6 +230,14 @@ export function ConditionPicker({ subject, cond, items, onChange, onHelp }) {
       <p className="gm-none">{t('g.hasAny')}</p>
     </section>
   );
+  /** The power timing: the shape of the curve, the marks over it and how many items the peak takes. */
+  const power = (type, title = t('g.power')) => (
+    <section key={type}><h6>{title}{what(title, type, [...POWER_SHAPES, ...POWER_MARKS, ...POWER_PEAKS])}</h6>
+      {chips(type, POWER_SHAPES, powerName)}
+      <div className="gm-sub"><h6>{t('g.powerMarks')}</h6>{chips(type, POWER_MARKS, powerName)}</div>
+      <div className="gm-sub"><h6>{t('g.powerPeak')}</h6>{chips(type, POWER_PEAKS, (v) => t(`g.pow.short.${v}`))}</div>
+    </section>
+  );
   const howMany = (n) => {
     setCount(n);
     if (cond && cond.type !== 'item_adversario') onChange({ ...cond, count: n });
@@ -258,9 +269,22 @@ export function ConditionPicker({ subject, cond, items, onChange, onHelp }) {
       );
     case 'estilo': return group(t('g.subj.estilo'), 'estilo', LANE_STYLES, styleName);
     case 'rota': return group(t('g.subj.rota'), 'rota', LANES);
+    case 'poder': {
+      const w = powerText(mine);
+      return (
+        <>
+          <section><h6>{t('g.powerLate')}{what(t('g.powerLate'), 'se_demorar', WHO_SCALES)}</h6>{chips('se_demorar', WHO_SCALES, (v) => t(`g.late.${v}`))}
+            <p className="gm-none">{t('g.powerLateHelp')}</p>
+          </section>
+          {power('meu_poder', t('g.powerMine'))}
+          {w && <section><p className="gm-none">{t('g.powerMeasured', { v: [w.shape, w.peak].filter(Boolean).join(' · ') })}{w.note && ` ${t('g.pow.note')}: ${w.note}.`}</p></section>}
+        </>
+      );
+    }
     case 'momento':
       return (
         <>
+          <PeakFields cond={cond} mine={mine} onChange={onChange} />
           <section><h6>{t('g.gold')}</h6>
             <div className="gm-chips">
               <Chip on={on('ouro', 'frente')} onClick={() => pick('ouro', 'frente')}>{t('g.w.ahead')}</Chip>
@@ -285,6 +309,7 @@ export function ConditionPicker({ subject, cond, items, onChange, onHelp }) {
           {group(t('g.type'), 'adversario_subclasse', SUBCLASSES)}
           {has('adversario_mecanica')}
           {Object.keys(profiles).length > 0 && group(t('g.profile'), 'adversario_perfil', Object.keys(profiles), (k) => profiles[k].nome)}
+          {power('adversario_poder')}
           {groups.length > 0 && group(t('g34.groups'), 'grupo', groups.map((g) => g.chave), groupName)}
           <ChampionList type="adversario_campeao" cond={cond} pick={pick} onAdd={() => setPicking({ type: 'adversario_campeao' })} />
         </>
@@ -307,6 +332,7 @@ export function ConditionPicker({ subject, cond, items, onChange, onHelp }) {
               <Row icon={<Icon name="search" />} label={t('g.enemyItem')} on={cond?.type === 'item_adversario'} onClick={() => setPicking('item')} />
             </>
           )}
+          {power(`${p}_poder`)}
           {groups.length > 0 && group(t('g34.groups'), `${p}_grupo`, groups.map((g) => g.chave), groupName)}
           <ChampionList type={p === 'aliados' ? 'aliado_campeao' : 'inimigos_campeao'} cond={cond} pick={pick}
             onAdd={() => setPicking({ type: p === 'aliados' ? 'aliado_campeao' : 'inimigos_campeao' })} />
@@ -314,6 +340,36 @@ export function ConditionPicker({ subject, cond, items, onChange, onHelp }) {
       );
     }
   }
+}
+
+/** The guide's champion's measured power timing (null = not measured, or not asked). */
+function usePower(unitCode) {
+  const [p, setP] = useState(null);
+  useEffect(() => {
+    if (!unitCode) return undefined;
+    let live = true;
+    loadExamples().then((list) => live && setP(list.find((x) => x.codigo === unitCode)?.poder ?? null)).catch(() => {});
+    return () => { live = false; };
+  }, [unitCode]);
+  return p;
+}
+
+/** "Cheguei ao meu pico": a level and a number of finished items, both reached; it starts at the champion's measured peak. */
+function PeakFields({ cond, mine, onChange }) {
+  const on = cond?.type === 'meu_pico';
+  const [own, setOwn] = useState(on ? { number: cond.number ?? 1, count: cond.count ?? 0 } : null);
+  const v = own ?? { number: mine?.picoNivel ?? 13, count: mine?.picoItens ?? 4 };
+  const set = (patch) => { const next = { ...v, ...patch }; setOwn(next); if (on) onChange({ ...cond, ...next }); };
+  return (
+    <section><h6>{t('g.peak')}</h6>
+      <label className="gm-field">{t('g.peakLevel', { n: v.number })}
+        <input className="gm-range" type="range" min="1" max="15" value={v.number} onChange={(e) => set({ number: Number(e.target.value) })} /></label>
+      <label className="gm-field">{t(v.count === 1 ? 'g.peakItem' : 'g.peakItems', { n: v.count })}
+        <input className="gm-range" type="range" min="0" max="5" value={v.count} onChange={(e) => set({ count: Number(e.target.value) })} /></label>
+      <div className="gm-chips"><Chip on={on} onClick={() => onChange({ type: 'meu_pico', op: '>=', ...v })}>{t(v.count === 1 ? 'g.w.peakOne' : 'g.w.peak', { level: v.number, items: v.count })}</Chip></div>
+      {mine?.picoNivel != null && <p className="gm-none">{t('g.powerMeasured', { v: powerText(mine).peak })}</p>}
+    </section>
+  );
 }
 
 /** Rodada 34, part 2: the champions of a condition by name (any of them): the ones chosen and a "+" to add one. */

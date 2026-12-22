@@ -58,6 +58,8 @@ public class ChampionExamples {
         public List<String> propositos = new ArrayList<>();
         /** Trait -> where it was read from. */
         public Map<String, List<CounterMechanics.Evidence>> motivos = new LinkedHashMap<>();
+        /** Its power timing, as measured (null = not measured). */
+        public com.ornnplanner.arena.style.PowerCurveCatalog.Power poder;
         public Preview previa;
     }
 
@@ -81,12 +83,15 @@ public class ChampionExamples {
     private final ObjectProvider<ThreatProfileService> threats;
     private final PurposeService purposes;
     private final JdbcTemplate jdbc;
+    private final com.ornnplanner.arena.style.PowerCurveCatalog powers;
     private List<Example> kept;
     private long keptAt;
 
     public ChampionExamples(GuideService guides, ChampionCatalog champions, ChampionProfiles profiles, RuneCatalog runes,
                             ObjectProvider<CounterMechanics> counter, ObjectProvider<TrunkService> trunks,
-                            ObjectProvider<ThreatProfileService> threats, PurposeService purposes, JdbcTemplate jdbc) {
+                            ObjectProvider<ThreatProfileService> threats, PurposeService purposes, JdbcTemplate jdbc,
+                            com.ornnplanner.arena.style.PowerCurveCatalog powers) {
+        this.powers = powers;
         this.guides = guides;
         this.champions = champions;
         this.profiles = profiles;
@@ -145,6 +150,7 @@ public class ChampionExamples {
             if (t != null) {
                 x.motivos.putAll(t.evidence);
             }
+            x.poder = powers.of(name);
             x.previa = preview(name, tracked.get(name), cm, pages, spells, peerPages, peerSpells);
             out.add(x);
         }

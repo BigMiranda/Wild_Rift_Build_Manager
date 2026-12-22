@@ -1,6 +1,6 @@
 import ItemIcon from './ItemIcon.jsx';
 import { t } from '../i18n.js';
-import { purposeName } from '../guideWords.js';
+import { fullText, momentText, purposeName } from '../guideWords.js';
 
 /** "Assassino,Escaramuçador" as "Assassino ou Escaramuçador". */
 const subclasses = (v) => String(v || '—').split(',').map((x) => x.trim()).filter(Boolean).join(` ${t('guide.or')} `);
@@ -28,10 +28,27 @@ export function conditionText(c, itemName = (id) => `item ${id}`) {
     case 'aliados_subclasse': return `${many}${t('guide.cond.aliados')} ${subclasses(c.value)}?`;
     case 'aliados_dano': return `${many}${t('guide.cond.aliados')} (${dmg[c.value] ?? c.value})?`;
     case 'aliados_mecanica': return `${many}${t('guide.cond.aliados')}: ${t(`guide.mech.${c.value}`)}?`;
+    case 'adversario_poder':
+    case 'inimigos_poder':
+    case 'aliados_poder':
+    case 'meu_poder':
+    case 'se_demorar':
+    case 'meu_pico': return `${fullText(c, itemName)}?`;
     case 'proposito': return `${t('guide.cond.proposito')}: ${purposeName(c.value)}?`;
     case 'estilo': return `${t('guide.cond.estilo')} ${c.value || '—'}?`;
     case 'rota': return `${t('guide.cond.rota')} ${c.value || '—'}?`;
     default: return `${String(c.type ?? '').replace(/_/g, ' ')}${c.value != null ? ` ${c.value}` : ''}?`;
+  }
+}
+
+/** The steps that are not an item (Rodadas 38 and 39): spells, a moment, a sale, the build's settings. */
+function stepWords(n, itemName) {
+  switch (n.decision) {
+    case 'feiticos': return [(n.spells ?? []).join(' + ') || '—', t('g.spells')];
+    case 'momento': return [momentText(n), t('moment.title')];
+    case 'venda': return [t('g.sellName', { name: itemName(n.sells) }), t(n.sellWhen === 'afford' ? 'sell.whenAfford' : 'sell.whenAfter')];
+    case 'ajustes': return [n.setup?.nome || t('g.setup'), t('g.setup')];
+    default: return null;
   }
 }
 
@@ -42,6 +59,8 @@ function Decision({ n, itemName }) {
   if (n.decision === 'estilo') {
     return <div className="gf-box gf-style"><small className="muted">{t('guide.dec.estilo')}</small> <span>{n.note}</span></div>;
   }
+  const words = stepWords(n, itemName);
+  if (words) return <div className="gf-box"><span>{words[0]}</span>{words[1] !== words[0] && <small className="muted">{words[1]}</small>}</div>;
   return (
     <div className="gf-box">
       {n.itemId != null && <ItemIcon id={n.itemId} size={26} />}

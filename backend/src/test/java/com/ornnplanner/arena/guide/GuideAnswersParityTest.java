@@ -28,7 +28,9 @@ class GuideAnswersParityTest {
             .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
     static final File FIXTURE = new File("../frontend/test/guia-respostas.json");
     private static final String[] MORE = {"grupo", "inimigos_grupo", "aliados_grupo", "adversario_campeao", "inimigos_campeao",
-            "aliado_campeao", "inimigos_classe", "adversario_subclasse", "inimigos_subclasse", "inimigos_mecanica"};
+            "aliado_campeao", "inimigos_classe", "adversario_subclasse", "inimigos_subclasse", "inimigos_mecanica",
+            "adversario_poder", "inimigos_poder", "aliados_poder", "meu_poder", "se_demorar", "meu_pico"};
+    private static final String[] POWER = {"cedo", "sempre", "meio", "fim", "vantagem", "acumulos", "pico_2", "pico_4"};
 
     private static Guide.Condition cond(Random r) {
         if (r.nextInt(3) > 0) {
@@ -49,6 +51,16 @@ class GuideAnswersParityTest {
                 break;
             case "inimigos_mecanica":
                 c.value = r.nextBoolean() ? "cura,pen_pct" : "projeteis,red_fixa";   // Rodada 39: a mechanic or an attribute
+                break;
+            case "adversario_poder": case "inimigos_poder": case "aliados_poder": case "meu_poder":
+                c.value = POWER[r.nextInt(POWER.length)] + (r.nextBoolean() ? "," + POWER[r.nextInt(POWER.length)] : "");
+                break;
+            case "se_demorar":
+                c.value = List.of("nos", "eles", "parelho").get(r.nextInt(3));
+                break;
+            case "meu_pico":
+                c.number = 13.0;
+                c.count = 3;
                 break;
             default:
                 c.value = "C" + r.nextInt(12) + (r.nextBoolean() ? ",C" + r.nextInt(12) : "");
@@ -86,6 +98,12 @@ class GuideAnswersParityTest {
         for (int i = 0; i < 12; i++) {
             Guide.Enemy e = GuidePreMatchTest.randomEnemy(r, i);
             e.attributes = new ArrayList<>(i % 3 == 0 ? List.of("pen_pct") : i % 3 == 1 ? List.of("red_fixa", "dano_fisico") : List.of());
+            for (String k : POWER) {
+                if (r.nextInt(4) == 0) {
+                    e.power.add(k);
+                }
+            }
+            e.late = i == 11 ? null : Math.round(200 * (r.nextDouble() - 0.5)) / 50.0;
             byName.put(e.champion, e);
         }
         Map<String, Guide.Group> groups = new LinkedHashMap<>();
@@ -110,6 +128,7 @@ class GuideAnswersParityTest {
             d.inimigos = new ArrayList<>(pool.subList(0, enemies));
             d.adversario = r.nextInt(4) == 0 ? null : enemies > 0 && r.nextBoolean() ? d.inimigos.get(0) : pool.get(6);
             d.aliados = r.nextInt(3) == 0 ? null : new ArrayList<>(pool.subList(7, 7 + r.nextInt(5)));
+            d.campeao = r.nextInt(3) == 0 ? null : pool.get(5);
             d.rota = r.nextInt(3) == 0 ? null : r.nextBoolean() ? "BarÃ£o" : "Meio";
             d.estilo = r.nextInt(3) == 0 ? null : r.nextBoolean() ? "padrao" : "agressivo";
             d.proposito = r.nextInt(3) == 0 ? null : r.nextBoolean() ? "controle_e_protecao" : "anti_carregador";

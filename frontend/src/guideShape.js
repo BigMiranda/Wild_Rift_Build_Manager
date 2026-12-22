@@ -88,12 +88,12 @@ const has = (e, csv) => anyOf(e.mechanics, csv) || anyOf(e.attributes, csv);
 export const DRAFT = new Set(['inimigos_classe', 'inimigos_dano', 'inimigos_subclasse', 'inimigos_mecanica', 'adversario_rota',
   'adversario_subclasse', 'adversario_mecanica', 'rota', 'estilo', 'adversario_perfil', 'inimigos_perfil', 'aliados_classe',
   'aliados_subclasse', 'aliados_dano', 'aliados_mecanica', 'proposito', 'adversario_campeao', 'inimigos_campeao', 'aliado_campeao',
-  'grupo', 'inimigos_grupo', 'aliados_grupo']);
+  'grupo', 'inimigos_grupo', 'aliados_grupo', 'adversario_poder', 'inimigos_poder', 'aliados_poder', 'meu_poder', 'se_demorar']);
 
 /**
  * Whether a condition holds in a context (mirror of Guide.holds). ctx: { enemies: [{ champion, championClass, archetype,
- * subclasses, damage, items, mechanics, profile }], laneOpponent, allies (my team without me), purpose, goldDiff, minute,
- * style, lane, groups: { key: { campeoes } } }; the enemies' profile
+ * subclasses, damage, items, mechanics, profile, power, late }], laneOpponent, me, allies (my team without me), purpose,
+ * goldDiff, minute, level, done, style, lane, groups: { key: { campeoes } } }; the enemies' profile
  * is already read (the site has no server to ask).
  */
 export function holds(c, ctx) {
@@ -124,6 +124,13 @@ export function holds(c, ctx) {
     case 'aliados_subclasse': return mine((e) => anyOf(e.subclasses, c.value));
     case 'aliados_dano': return mine((e) => eq(e.damage, c.value));
     case 'aliados_mecanica': return mine((e) => has(e, c.value));
+    // the power timing (PowerCurveCatalog)
+    case 'adversario_poder': return !!lo && anyOf(lo.power, c.value);
+    case 'inimigos_poder': return count((e) => anyOf(e.power, c.value));
+    case 'aliados_poder': return mine((e) => anyOf(e.power, c.value));
+    case 'meu_poder': return !!ctx.me && anyOf(ctx.me.power, c.value);
+    case 'se_demorar': return eq(whoScales(ctx), c.value);
+    case 'meu_pico': return ctx.level != null && ctx.done != null && ctx.level >= (c.number ?? 0) && ctx.done >= (c.count ?? 0);
     case 'proposito': return eq(ctx.purpose, c.value);
     case 'estilo': return eq(ctx.style, c.value);
     case 'rota': return eq(ctx.lane, c.value);
@@ -136,6 +143,19 @@ export function holds(c, ctx) {
     case 'aliados_grupo': return mine((e) => inGroup(ctx, c.value, e.champion));
     default: return false;
   }
+}
+
+const SCALES = 0.25;
+/** Who gains if the match goes long: nos | eles | parelho; null with fewer than three measured in a team (mirror of Guide.whoScales). */
+export function whoScales(ctx) {
+  const mean = (list) => {
+    const known = list.filter((e) => e?.late != null);
+    return known.length < 3 ? null : known.reduce((a, e) => a + e.late, 0) / known.length;
+  };
+  const mine = mean([...(ctx.allies ?? []), ...(ctx.me ? [ctx.me] : [])]);
+  const theirs = mean(ctx.enemies ?? []);
+  if (mine == null || theirs == null) return null;
+  return mine - theirs >= SCALES ? 'nos' : mine - theirs <= -SCALES ? 'eles' : 'parelho';
 }
 
 /** Whether a champion is in a group of the context (mirror of Guide.inGroup). */
@@ -171,6 +191,8 @@ export function known(ctx) {
   const out = new Set(DRAFT);
   if (ctx.allies == null) [...out].filter((x) => x.startsWith('aliados_') || x === 'aliado_campeao').forEach((x) => out.delete(x));
   if (ctx.purpose == null) out.delete('proposito');
+  if (ctx.me == null) out.delete('meu_poder');
+  if (whoScales(ctx) == null) out.delete('se_demorar');
   return out;
 }
 
@@ -187,7 +209,7 @@ export function answers(nodes, ctx, knownSet = known(ctx)) {
 
 /**
  * Rodada 38: the answers of POST /api/guides/respostas without a server (mirror of GuideService.answers): `draft` is
- * that call's ({adversario, inimigos, aliados, rota, estilo, minuto, ouro, proposito}), `enemyOf(name)` a champion as a
+ * that call's ({campeao, adversario, inimigos, aliados, rota, estilo, minuto, ouro, proposito}), `enemyOf(name)` a champion as a
  * guide reads it (GET /api/caixa/inimigos), `groups` the library by key.
  */
 export function draftAnswers(nodes, draft, enemyOf, groups) {
@@ -202,6 +224,7 @@ export function draftAnswers(nodes, draft, enemyOf, groups) {
   }
   if (!ctx.laneOpponent && d.adversario != null) ctx.laneOpponent = as(d.adversario);
   if (d.aliados != null) ctx.allies = d.aliados.map(as);
+  if (d.campeao != null) ctx.me = as(d.campeao);
   const k = known(ctx);
   if ((d.ouro ?? 0) !== 0) k.add('ouro');
   if ((d.minuto ?? 0) > 0) k.add('minuto');

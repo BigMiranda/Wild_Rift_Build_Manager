@@ -228,7 +228,10 @@ public final class Guide {
      * profile keys separated by commas, any of them: the lane opponent's lane profile, its labels and damage type) and
      * inimigos_perfil (the same; count: enemies with one of them); the guide tree: aliados_classe, aliados_subclasse,
      * aliados_dano, aliados_mecanica (as the enemies' ones, over my team without me; count) and proposito (value: what I
-     * set out to do, a purpose of the seed or the user's own words).
+     * set out to do, a purpose of the seed or the user's own words); the power timing: adversario_poder, inimigos_poder,
+     * aliados_poder (count) and meu_poder (value: keys separated by commas, any of them: a shape of the curve, a mark or
+     * a peak of the seed poder_medido), se_demorar (value: nos | eles | parelho, who gains if the match goes long) and
+     * meu_pico (number: my level, count: my finished items; both must be there).
      */
     public static class Condition {
         public String type;
@@ -262,6 +265,10 @@ public final class Guide {
          * it. Null = not read yet: {@link #profileOf} asks the context's reader the first time a condition needs it.
          */
         public List<String> profile;
+        /** Its power timing: the shape of the curve, the marks and the peak (PowerCurveCatalog's keys). */
+        public List<String> power = new ArrayList<>();
+        /** How much its strength against its lane's peers changes from early to late (null = not measured). */
+        public Double late;
     }
 
     /** What a guide is read against. */
@@ -272,6 +279,11 @@ public final class Guide {
         public List<Enemy> allies;
         /** The guide tree: my purpose in the match (null = not told: {@link #mainPurpose} of the guide). */
         public String purpose;
+        /** The guide's champion (null = not known: its power timing is not read). */
+        public Enemy me;
+        /** My level and finished items at this moment (null = not told: "meu_pico" reads false). */
+        public Integer level;
+        public Integer done;
         /** Gold minus the lane opponent's (0 = even). */
         public double goldDiff;
         public double minute;
@@ -386,6 +398,18 @@ public final class Guide {
                 return ctx.enemies.stream().filter(e -> inGroup(ctx, c.value, e.champion)).count() >= need;
             case "aliados_grupo":
                 return allies(ctx).filter(e -> inGroup(ctx, c.value, e.champion)).count() >= need;
+            case "adversario_poder":
+                return ctx.laneOpponent != null && anyOf(ctx.laneOpponent.power, c.value);
+            case "inimigos_poder":
+                return ctx.enemies.stream().filter(e -> anyOf(e.power, c.value)).count() >= need;
+            case "aliados_poder":
+                return allies(ctx).filter(e -> anyOf(e.power, c.value)).count() >= need;
+            case "meu_poder":
+                return ctx.me != null && anyOf(ctx.me.power, c.value);
+            case "se_demorar":
+                return eq(whoScales(ctx), c.value);
+            case "meu_pico":
+                return ctx.level != null && ctx.done != null && ctx.level >= (c.number == null ? 0 : c.number) && ctx.done >= (c.count == null ? 0 : c.count);
             case "proposito":
                 return eq(ctx.purpose, c.value);
             case "estilo":
@@ -395,6 +419,37 @@ public final class Guide {
             default:
                 return false;
         }
+    }
+
+    /** From which mean difference a team gains with a longer match (each champion's `late`, in its lane's spreads). */
+    public static final double SCALES = 0.25;
+
+    /**
+     * Who gains if the match goes long: nos | eles | parelho, by each team's mean change from early to late; null while a
+     * team has fewer than three measured champions (a half-told draft says nothing).
+     */
+    public static String whoScales(Context ctx) {
+        List<Enemy> mine = new ArrayList<>(ctx.allies == null ? List.of() : ctx.allies);
+        if (ctx.me != null) {
+            mine.add(ctx.me);
+        }
+        double[] mean = new double[2];
+        for (int side = 0; side < 2; side++) {
+            double sum = 0;
+            int n = 0;
+            for (Enemy e : side == 0 ? mine : ctx.enemies) {
+                if (e.late != null) {
+                    sum += e.late;
+                    n++;
+                }
+            }
+            if (n < 3) {
+                return null;
+            }
+            mean[side] = sum / n;
+        }
+        double d = mean[0] - mean[1];
+        return d >= SCALES ? "nos" : d <= -SCALES ? "eles" : "parelho";
     }
 
     /** Whether a champion has one of the mechanics or attributes of a list separated by commas. */
@@ -432,6 +487,12 @@ public final class Guide {
         }
         if (ctx.purpose == null) {
             out.remove("proposito");
+        }
+        if (ctx.me == null) {
+            out.remove("meu_poder");
+        }
+        if (whoScales(ctx) == null) {
+            out.remove("se_demorar");
         }
         return out;
     }
@@ -591,6 +652,19 @@ public final class Guide {
                 return "adversário de rota com perfil " + profileWords(c.value);
             case "inimigos_perfil":
                 return n + "inimigos com perfil " + profileWords(c.value);
+            case "adversario_poder":
+                return "adversário de rota " + powerWords(c.value);
+            case "inimigos_poder":
+                return n + "inimigos " + powerWords(c.value);
+            case "aliados_poder":
+                return n + "aliados " + powerWords(c.value);
+            case "meu_poder":
+                return "meu campeão " + powerWords(c.value);
+            case "se_demorar":
+                return "nos".equals(c.value) ? "se a partida demorar, nós ganhamos" : "eles".equals(c.value) ? "se a partida demorar, eles ganham"
+                        : "a demora não favorece ninguém";
+            case "meu_pico":
+                return "cheguei ao nível " + (c.number == null ? 1 : c.number.intValue()) + " com " + (c.count == null ? 0 : c.count) + " itens";
             case "aliados_classe":
                 return n + "aliados " + c.value;
             case "aliados_subclasse":
@@ -620,6 +694,19 @@ public final class Guide {
             default:
                 return c.type;
         }
+    }
+
+    /** The power timing in words (the seed poder_medido's keys). */
+    private static final java.util.Map<String, String> POWER = java.util.Map.of("cedo", "domina cedo e cai depois", "sempre", "forte o tempo todo",
+            "meio", "forte no meio", "fim", "fraco cedo e forte no fim", "vantagem", "precisa de vantagem", "acumulos", "cresce com acúmulos",
+            "pico_1", "pico com 1 item", "pico_2", "pico com 2 itens", "pico_3", "pico com 3 itens", "pico_4", "pico com 4 itens ou mais");
+
+    private static String powerWords(String value) {
+        List<String> out = new ArrayList<>();
+        for (String k : value == null ? new String[0] : value.split(",")) {
+            out.add(POWER.getOrDefault(k.trim(), k));
+        }
+        return "(" + String.join(" ou ", out) + ")";
     }
 
     /** Rodada 39: the attributes in words (the mechanics keep their keys, as the readings have always written them). */
@@ -834,7 +921,10 @@ public final class Guide {
         if ("grupo".equals(type)) {
             return "adversario";
         }
-        return "ouro".equals(type) || "minuto".equals(type) ? "momento" : type;
+        if ("meu_poder".equals(type) || "se_demorar".equals(type)) {
+            return "poder";
+        }
+        return "ouro".equals(type) || "minuto".equals(type) || "meu_pico".equals(type) ? "momento" : type;
     }
 
     /**
@@ -896,7 +986,8 @@ public final class Guide {
     public static final java.util.Set<String> DRAFT = java.util.Set.of("inimigos_classe", "inimigos_dano", "inimigos_subclasse",
             "inimigos_mecanica", "adversario_rota", "adversario_subclasse", "adversario_mecanica", "rota", "estilo",
             "adversario_perfil", "inimigos_perfil", "aliados_classe", "aliados_subclasse", "aliados_dano", "aliados_mecanica",
-            "proposito", "adversario_campeao", "inimigos_campeao", "aliado_campeao", "grupo", "inimigos_grupo", "aliados_grupo");
+            "proposito", "adversario_campeao", "inimigos_campeao", "aliado_campeao", "grupo", "inimigos_grupo", "aliados_grupo",
+            "adversario_poder", "inimigos_poder", "aliados_poder", "meu_poder", "se_demorar");
 
     /**
      * Rodada 22, part 4: a guide reduced to the branches of a match: every condition of {@code known} types is decided by

@@ -1,0 +1,63 @@
+# Tempo de poder: quando um campeão é mais forte, medido na Arena (arena/style/PowerCurveService). A medição dá
+# `poder_medido_7_3h.yml`; aqui ficam as lutas e as regras que leem a curva. Nenhum campeão é citado nas regras.
+#
+# Uma luta: o campeão (estilo mais provável, itens da sua progressão natural no minuto) no lugar de um aliado da sua rota
+# numa equipe fixa, contra uma equipe fixa; ou na rota, contra os oponentes fixos dela. As mesmas lutas para todos os
+# campeões da rota: a força num minuto é sempre comparada com a dos colegas de rota no MESMO minuto.
+patch: 7.3h
+fonte: EST (as regras); medido (a curva)
+# Acúmulos sem limite que a luta não joga (a passiva cresce fora dela): por minuto, a partir do 1. EST. Os de Nasus, Sion e
+# Cho'Gath já estão nas fichas (acumulos_permanentes).
+acumulos:
+  Veigar: {Poder Maligno Fenomenal: 10}
+  Senna: {Absolvição: 4}
+  Swain: {Bando Voraz: 1.5}
+  Thresh: {Condenação: 2.5}
+  Kindred: {Marca Familiar: 0.5}
+cerebro: auto
+duracao: {rota: 30, equipe: 25}
+distancia: 700
+# Ouro e XP por minuto, iguais para todos: só o campeão muda.
+ritmo: {ouro: 700, xp: 700}
+sementes: {rota: 3, equipe: 4}
+minutos:
+  rota: [4.5, 8]
+  equipe: [5, 9, 13, 17, 21]
+# Quanto a mais e a menos de tempo de ouro e nível (min) na luta "com vantagem" e "com desvantagem" do minuto `minuto`.
+vantagem: {minuto: 13, diferenca: 3, sementes: 3}
+# Quem ocupa cada rota nas duas equipes; o campeão medido toma o lugar do aliado da sua rota.
+equipe:
+  aliados: {Barão: Ornn, Selva: Vi, Meio: Ahri, Dragão: Jinx, Suporte: Nami}
+  inimigos: {Barão: Darius, Selva: Kha'Zix, Meio: Ziggs, Dragão: Ezreal, Suporte: Leona}
+oponentes:
+  Barão: [Darius, Malphite, Teemo, Jax, Fiora]
+  Selva: [Vi, Kha'Zix, Amumu, Jax, Darius]
+  Meio: [Ahri, Zed, Ziggs, Yasuo, Orianna]
+  Dragão: [Jinx, Ezreal, Vayne, Varus, Kai'Sa]
+  Suporte: [Leona, Nami, Thresh, Lux, Soraka]
+
+# ---- A leitura da curva (PowerCurveModel). Em cada luta de um minuto, a margem média do campeão vira "quantos desvios ele
+# está acima ou abaixo dos colegas da rota", encolhida pela parte que é só sorte.
+momentos:
+  cedo: {rota: [4.5, 8], equipe: [5]}
+  meio: {equipe: [9, 13]}
+  fim: {equipe: [17, 21]}
+# Os cortes das opções (em desvios da rota) e das marcas. EST.
+regras:
+  tendencia: 0.6        # fim menos cedo: acima = fraco cedo, forte no fim; abaixo do negativo = domina cedo, cai depois
+  meio: 0.4             # o meio acima da média do cedo e do fim: forte no meio
+  sempre: 0.0           # sem mudança e com a média a partir disto: forte o tempo todo; abaixo, sem momento claro
+  pico_perto: 0.25      # o pico é o primeiro minuto a esta distância do melhor
+  vantagem: 1.0         # quanto a mais que os colegas o campeão ganha com vantagem e perde com desvantagem
+  # quantos erros padrão sustentam a forma: na que sobe, cai ou tem pico, a mudança contra nenhuma mudança; na que não
+  # muda, 1 mais a distância até o corte
+  confianca: {alta: 3.0, media: 2.0}
+# Quem cresce com acúmulos e o catálogo não tem como efeito por minuto: a medição não os conta (ressalva).
+cresce_com_acumulos: [Aurelion Sol, Smolder]
+# O que a ficha não joga e muda o tempo de poder: a forma medida não vale e fica de fora, a não
+# ser que o campeão já cresça sem isso (chave = lacuna da ficha).
+lacunas_que_mudam:
+  status_por_nivel_na_passiva: a ficha não joga o que a passiva ganha por nível
+  alcance_por_nivel: a ficha não joga o alcance que cresce com o nível
+  nevoa_e_almas: a ficha não joga os acúmulos da passiva
+  evolucoes: a ficha não joga as evoluções

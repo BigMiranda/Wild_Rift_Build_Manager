@@ -12,11 +12,12 @@ export const newId = () => `n${Date.now().toString(36)}${(seq++).toString(36)}`;
 export const SUBJECTS = {
   proposito: ['proposito'],
   estilo: ['estilo'],
-  adversario: ['adversario_rota', 'adversario_subclasse', 'adversario_mecanica', 'adversario_perfil', 'adversario_campeao', 'grupo'],
+  adversario: ['adversario_rota', 'adversario_subclasse', 'adversario_mecanica', 'adversario_perfil', 'adversario_campeao', 'grupo', 'adversario_poder'],
   inimigos: ['inimigos_classe', 'inimigos_subclasse', 'inimigos_dano', 'inimigos_mecanica', 'inimigos_perfil', 'inimigos_arquetipo', 'item_adversario',
-    'inimigos_campeao', 'inimigos_grupo'],
-  aliados: ['aliados_classe', 'aliados_subclasse', 'aliados_dano', 'aliados_mecanica', 'aliado_campeao', 'aliados_grupo'],
-  momento: ['ouro', 'minuto'],
+    'inimigos_campeao', 'inimigos_grupo', 'inimigos_poder'],
+  aliados: ['aliados_classe', 'aliados_subclasse', 'aliados_dano', 'aliados_mecanica', 'aliado_campeao', 'aliados_grupo', 'aliados_poder'],
+  poder: ['meu_poder', 'se_demorar'],
+  momento: ['ouro', 'minuto', 'meu_pico'],
   rota: ['rota'],
 };
 export const subjectOf = (c) => Object.keys(SUBJECTS).find((k) => SUBJECTS[k].includes(c?.type)) ?? 'outro';

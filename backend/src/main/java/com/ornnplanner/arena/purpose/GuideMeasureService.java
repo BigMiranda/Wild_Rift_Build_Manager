@@ -167,6 +167,10 @@ public class GuideMeasureService {
 
     /** The case as the guide reads it (its enemies, the lane opponent, the lane, the minute). */
     Guide.Context context(RealCaseModel.Case k, String lane) {
+        return context(k, lane, null);
+    }
+
+    private Guide.Context context(RealCaseModel.Case k, String lane, GuideService.View g) {
         GuideService.DraftContext d = new GuideService.DraftContext();
         d.inimigos = new ArrayList<>(k.enemies);
         d.inimigos.add(k.opponent);
@@ -174,7 +178,7 @@ public class GuideMeasureService {
         d.aliados = new ArrayList<>(k.allies);
         d.rota = lane;
         d.minuto = k.minute;
-        return guides.context(d);
+        return guides.context(g, d);
     }
 
     /** The builds of a guide's paths, by the decisions a case reads (cached by path). */
@@ -307,7 +311,7 @@ public class GuideMeasureService {
         }
         RealCaseService.Report rep = cases.measure(k -> {
             Guide.Context ctx = ctxs.computeIfAbsent(k.key(), x -> {
-                Guide.Context c = context(k, ln);
+                Guide.Context c = context(k, ln, g);
                 c.purpose = purpose != null ? purpose : Guide.mainPurpose(g.nodes);
                 return c;
             });

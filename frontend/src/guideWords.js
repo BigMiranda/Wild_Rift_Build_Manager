@@ -1,4 +1,5 @@
 import { t } from './i18n.js';
+import { mmss } from './format.js';
 import { subjectOf } from './guideTree.js';
 
 /** The values a guide's conditions are made of (the names the backend compares with) and how the tree writes them. */
@@ -9,12 +10,17 @@ export const MECHANICS = ['cura', 'escudos', 'linha_de_frente', 'linha_sem_fuga'
 /** Rodada 39: what a champion "tem" besides the mechanics: penetration, resistance reduction, damage types. */
 export const PENETRATION = ['pen_pct', 'pen_fixa', 'red_pct', 'red_fixa'];
 export const DAMAGE_KINDS = ['dano_fisico', 'dano_magico', 'dano_verdadeiro'];
+/** The power timing (PowerCurveCatalog's keys): the shape of the curve, the marks and the peak by finished items. */
+export const POWER_SHAPES = ['cedo', 'sempre', 'meio', 'fim'];
+export const POWER_MARKS = ['vantagem', 'acumulos'];
+export const POWER_PEAKS = ['pico_1', 'pico_2', 'pico_3', 'pico_4'];
+export const WHO_SCALES = ['nos', 'eles', 'parelho'];
 export const PURPOSES = ['controle_e_protecao', 'anti_carregador', 'linha_de_frente_que_inicia', 'dano_sustentado_ataques', 'rajada', 'dano_continuo_habilidades', 'duelista_lateral'];
 /** The lane styles of a match (macro_<patch>.yml, estilos_rota): what a seat's style is compared with. */
 export const LANE_STYLES = ['padrao', 'trocas_curtas', 'trocas_longas', 'recuado', 'pressao', 'roaming', 'ganks', 'visao'];
 export const LANES = ['Barão', 'Selva', 'Meio', 'Dragão', 'Suporte'];
 /** The condition types whose value may be several, any of them (Guide.anyOf). */
-export const MANY = /_(subclasse|mecanica|perfil|campeao)$/;
+export const MANY = /_(subclasse|mecanica|perfil|campeao|poder)$/;
 
 /** Rodada 34, part 2: the groups of champions by key (the library), kept here once loaded so the tree writes their names. */
 export const GROUPS = new Map();
@@ -28,6 +34,7 @@ const name = (prefix, v) => {
 export const purposeName = (v) => name('g.purp', v);
 export const styleName = (v) => name('g.style', v);
 export const mechName = (v) => name('guide.mech', v);
+export const powerName = (v) => name('g.pow', v);
 export const archName = (v) => name('arch', v);
 export const valuesOf = (c) => String(c?.value ?? '').split(',').map((x) => x.trim()).filter(Boolean);
 
@@ -48,6 +55,8 @@ export function wayText(c, itemName = (id) => `item ${id}`) {
     case 'adversario_rota': return String(c.value ?? '—');
     case 'ouro': return t(c.value === 'atras' ? 'g.w.behind' : 'g.w.ahead');
     case 'minuto': return `${t(c.op === '<' ? 'g.minuteBefore' : 'g.minuteFrom')} ${c.number ?? 0} min`;
+    case 'se_demorar': return t(`g.late.${c.value}`);
+    case 'meu_pico': return t(c.count === 1 ? 'g.w.peakOne' : 'g.w.peak', { level: c.number ?? 1, items: c.count ?? 0 });
     case 'item_adversario': return cap(t('g.w.item', { v: c.itemId ? itemName(c.itemId) : '—' }));
     case 'inimigos_arquetipo': return many(t('g.w.build', { v: archName(c.value) }));
     case 'adversario_campeao': return or(v);
@@ -60,6 +69,7 @@ export function wayText(c, itemName = (id) => `item ${id}`) {
   }
   if (type.endsWith('_dano')) return many(damageName(c.value));
   if (type.endsWith('_classe') || type.endsWith('_subclasse')) return many(or(v));
+  if (type.endsWith('_poder')) return many(or(v.map(powerName)));
   if (type.endsWith('_mecanica')) return many(t('g.w.with', { v: or(v.map(mechName)) }));
   if (type.endsWith('_perfil')) return many(t('g.w.with', { v: or(v.map((x) => x.replace(/_/g, ' '))) }));
   return `${type || '?'} ${c.value ?? ''}`.replace(/_/g, ' ');
@@ -69,4 +79,7 @@ export function wayText(c, itemName = (id) => `item ${id}`) {
 export const askText = (c) => t(`g.subj.${subjectOf(c)}.ask`);
 
 /** A condition on its own, with its subject ("Adversário de rota: Mago"). */
-export const fullText = (c, itemName) => `${t(`g.subj.${subjectOf(c)}`)}: ${wayText(c, itemName)}`;
+export const fullText = (c, itemName) => `${t(c?.type === 'se_demorar' ? 'g.powerLate' : `g.subj.${subjectOf(c)}`)}: ${wayText(c, itemName)}`;
+
+/** A purchase moment in words: "às 9:30" / "2:00 depois da compra anterior". */
+export const momentText = (n) => (n.atMinute != null ? t('g.momentAt', { time: mmss(n.atMinute) }) : t('moment.afterRule', { time: mmss(n.afterMinutes ?? 0) }));
