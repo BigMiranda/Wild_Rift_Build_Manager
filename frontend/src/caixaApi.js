@@ -14,6 +14,7 @@
 import { staticFile } from './staticPath.js';
 import { criarMotor } from './caixa/motor.js';
 import { draftAnswers } from './guideShape.js';
+import { localBuild } from './localStore.js';
 
 export const SO_LOCAL = 'Só no app local: este cálculo ainda não roda no site.';
 export const NAO_EXPORTADO = 'Não exportado para o site.';
@@ -28,6 +29,9 @@ function motorDoApp() {
       wasmUrl: here('motor/nucleo.wasm'),
       runtimeUrl: here('motor/nucleo-runtime.js'),
       planejadorUrl: here('dados/planejador.json'),
+      sementesUrl: here('dados/sementes.json'),
+      cerebrosUrl: here('dados/cerebros.json'),
+      draftUrl: here('dados/draft.json'),
     });
   }
   return motor;
@@ -74,10 +78,41 @@ async function guideAnswers(body) {
   return draftAnswers(body?.guide?.nodes, body?.draft, (n) => byName.get(n), byKey);
 }
 
+/**
+ * A scenario with every build inline (the core has no database): the visitor's from the browser, the published ones
+ * from their files; a ragdoll wearing a build gets it by the same way.
+ */
+async function inlineScenario(sc) {
+  const byId = async (id) => (Number(id) < 0 ? localBuild(id) : file(`/api/builds/${id}`));
+  const worn = {};
+  const fighters = await Promise.all((sc?.fighters ?? []).map(async (f) => {
+    let out = f;
+    if (f.buildId != null && !f.build) {
+      const build = await byId(f.buildId);
+      if (!build) throw new Error(`A build ${f.buildId} não está neste navegador nem no site.`);
+      out = { ...out, build };
+    }
+    if (f.dummy?.wearBuildId != null) {
+      const b = await byId(f.dummy.wearBuildId);
+      if (!b) throw new Error(`A build ${f.dummy.wearBuildId} não está neste navegador nem no site.`);
+      worn[f.dummy.wearBuildId] = b;   // the core reads a ragdoll's worn build by its id
+    }
+    return out;
+  }));
+  return { ...sc, fighters, construcoes: worn };
+}
+
 /** The calculations the browser does, by path. */
+/** Rodada 38, step 5: the core's draft, for the visitor's games kept in the browser (localDraft.js). */
+export const draftCore = (pedido) => motorDoApp().draft(pedido);
+
 const CALCULOS = {
   'POST /api/calculate': (body) => motorDoApp().linhaDoTempo(body),
   'POST /api/guides/respostas': guideAnswers,
+  // Rodada 38, step 3: the Arena's scenario, prepared and fought in the browser (the app's own code, nucleo.wasm)
+  'POST /api/draft/sugestoes': (body) => motorDoApp().draft({ acao: 'sugestoes', game: body?.game, path: body?.path ?? [] }),
+  'POST /api/draft/estado': (body) => motorDoApp().draft({ acao: 'estado', game: body }),
+  'POST /api/arena/run': async (body) => (await motorDoApp().arena(await inlineScenario(body))).resultado,
 };
 
 export async function caixaRequest(method, url, body) {
@@ -85,6 +120,10 @@ export async function caixaRequest(method, url, body) {
   // an exported build's timeline: its file, then the planner in the browser (no timeline is exported)
   const tl = method === 'GET' && path.match(/^\/api\/builds\/(\d+)\/timeline$/);
   if (tl) return motorDoApp().linhaDoTempo(await file(`/api/builds/${tl[1]}`));
+  if (method === 'GET' && path === '/api/arena/kits/duel') {
+    const q = new URLSearchParams(url.split('?')[1] ?? '');
+    return motorDoApp().duelo(q.get('champion'), q.get('rival'));
+  }
   if (method === 'GET') return file(url);
   const calc = CALCULOS[`${method} ${path}`];
   if (calc) return calc(body);

@@ -42,7 +42,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public class DraftTablesService {
 
     private static final Logger log = LoggerFactory.getLogger(DraftTablesService.class);
-    static final String DUO = "Dragão 2x2";
+    static final String DUO = DraftPrep.DUO;
     static final String CALIBRATION = "_calibracao";
     private static final double[] DISTANCES = {700, 900, 500, 1100};
     private static final double[] LATERAL = {0, 150, -150, 300};
@@ -122,6 +122,13 @@ public class DraftTablesService {
             cacheRows = n == null ? 0 : n;
         }
         return cache;
+    }
+
+    /** Rodada 38: the measured table as the box exports it ("lane|a|b" -> [sum of races, count]). */
+    public Map<String, double[]> tableCopy() {
+        Map<String, double[]> out = new LinkedHashMap<>();
+        table().forEach((k, v) -> out.put(k, v.clone()));
+        return out;
     }
 
     /** The measured lane advantage of a over b (-1..1, the mean race over the minutes), or null. */

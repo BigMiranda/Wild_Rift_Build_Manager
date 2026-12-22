@@ -30,6 +30,7 @@ import {
   ConditionPicker, Frequency, InsertMenu, ItemPicker, NoteField, Row, SubjectList,
 } from '../components/guide/GuideMenus.jsx';
 import { useGuideDoc } from '../components/guide/useGuideDoc.js';
+import { guideFileName, guideFromFile, guideToFile } from '../guideFile.js';
 import './guides.css';
 
 const pathsText = (n) => (n === 1 ? t('g.path1') : t('g.paths', { n }));
@@ -123,6 +124,7 @@ export default function Guides() {
             {CAIXA && (
               <div className="gd-new">
                 <Row icon={<Icon name="plus" />} label={t('g.new')} onClick={() => guide.open({ id: null, unitCode: unit, name: '', nodes: [] })} />
+                <ImportGuide unit={unit} champion={champion} onGuide={(g) => guide.open({ ...g, id: null, nodes: withIds(g.nodes) }, { save: true })} onError={setMsg} />
               </div>
             )}
             {!PUBLIC && (
@@ -389,9 +391,12 @@ function GuidePage({ guide, champion, unit, draft, items, itemsById, builds, lis
               <button type="button" className="gd-tool" aria-expanded={options} onClick={() => { setOptions(!options); setSure(false); }} aria-label={t('g.more')} title={t('g.more')}><Icon name="dots" /></button>
               {options && (
                 <div className="gd-menu">
-                  <button type="button" className="gm-row" role="switch" aria-checked={!!doc.publico} onClick={() => change({ publico: !doc.publico }, { quiet: true })}>
-                    <span className={`gd-switch${doc.publico ? ' on' : ''}`} aria-hidden="true" /><span className="gm-label">{t('g.public')}<small>{t('g.publicHelp')}</small></span>
-                  </button>
+                  {!CAIXA && (
+                    <button type="button" className="gm-row" role="switch" aria-checked={!!doc.publico} onClick={() => change({ publico: !doc.publico }, { quiet: true })}>
+                      <span className={`gd-switch${doc.publico ? ' on' : ''}`} aria-hidden="true" /><span className="gm-label">{t('g.public')}<small>{t('g.publicHelp')}</small></span>
+                    </button>
+                  )}
+                  {CAIXA && <Row icon={<Icon name="down" />} label={t('g.export')} help={t('g.exportHelp')} onClick={() => saveFile(guideFileName(doc), guideToFile({ ...doc, nodes }))} />}
                   <Row icon={<Icon name="copy" />} label={t('g.duplicate')} onClick={() => guide.open({ ...doc, id: null, publico: false, name: t('g.copyOf', { name: doc.name || t('g.untitled') }), nodes: withIds(nodes, true) }, { save: true })} />
                   {/* a press on the button keeps the focus, so the menu stays for the second one */}
                   <Row icon={<Icon name="trash" />} danger label={sure ? t('g.deleteSure') : t('g.delete')} onClick={() => (sure ? guide.remove().catch((e) => setMsg(e.message)) : setSure(true))} />
@@ -511,5 +516,39 @@ function Tools({ guide, draft, list, ownBuilds }) {
         </>
       )}
     </details>
+  );
+}
+
+/** Rodada 38, step 6: a text as a file the browser downloads (the box's guide export). */
+function saveFile(name, text) {
+  const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/** Rodada 38, step 6: opens a guide file (the box's import); a guide of another champion is refused with why. */
+function ImportGuide({ unit, champion, onGuide, onError }) {
+  const input = useRef(null);
+  const read = async (file) => {
+    if (!file) return;
+    try {
+      const g = guideFromFile(await file.text());
+      if (g.unitCode !== unit) throw new Error(t('g.importOther', { champion: champion ?? unit, other: g.unitCode }));
+      onError(null);
+      onGuide(g);
+    } catch (e) {
+      onError(e.message);
+    } finally {
+      input.current.value = '';
+    }
+  };
+  return (
+    <>
+      <Row icon={<Icon name="up" />} label={t('g.import')} help={t('g.importHelp')} onClick={() => input.current.click()} />
+      <input ref={input} type="file" accept=".json,application/json" hidden onChange={(e) => read(e.target.files?.[0])} />
+    </>
   );
 }

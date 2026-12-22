@@ -221,3 +221,86 @@ build".
 6. publicar, e apagar da caixa as telas que as do app substituem.
 
 Cada passo é um commit e é conferido no navegador: o build de desenvolvimento, o `dist` e o site publicado.
+
+### Passo 3 ✅ (21/12): a Arena do app na caixa
+
+A aba Simulações › Arena da caixa é a tela do app (`pages/Arena.jsx`), e a luta roda no navegador com o mesmo código.
+
+- **A preparação da luta foi para o núcleo.**
+  - `arena/fight/FighterForge`: o que o `FighterBuilder` fazia (uma build num minuto vira um lutador com os efeitos dos
+    itens e das runas). O `FighterBuilder` do app agora só herda dele e lê as builds do banco.
+  - `arena/ArenaPrep`: o que o `ArenaService.prepare` fazia (lutadores, bonecos de pano, início no mapa, planos de jogo,
+    níveis de jogador). O que vem do banco é um gancho: a build por id, a guia, os combos, a IA salva, a escolha do
+    automático. O app passa os seus serviços; a caixa passa o que exportou.
+  - `ArenaSetup` e `ComboBench` também foram para o núcleo. A build do lutador só é lida (`@WriteOnly`).
+  - O `BuildPlanner` é a interface comum do `PlannerService` e do `Planejador` do núcleo (a linha do tempo e o retrato
+    de um minuto).
+- **No navegador**: `nucleo/ArenaCaixa` responde `POST /api/arena/run` como o `ArenaService.run`. O `caixaApi.js` põe
+  as builds dentro do cenário antes (as do visitante vêm do navegador; as publicadas, dos arquivos). Um boneco de pano
+  que veste uma build a recebe em `construcoes`.
+- **Os cérebros**: `GET /api/caixa/cerebros` (só local) vira `dados/cerebros.json`:
+  - as IAs que a caixa joga, com os pesos;
+  - o automático de cada campeão, de rota e de luta em equipe (`AutoBrain.general`);
+  - os combos de cada campeão.
+  A luta em equipe usa a mesma regra do app (`ArenaPrep.teamFight`).
+- **A tela**: no modo caixa o visitante edita e roda qualquer cenário; os cenários dele ficam no navegador
+  (`localScenarios.js`). O treino de IAs e o "valor de cada item" continuam só no app local.
+- **Paridade** (`ArenaCaixaParityTest`): 10 cenários (1 x 1 até 3 x 3, roteiro, tático, automático, `tactical_stand`,
+  planos, nível de jogador, bonecos de pano). O app e o núcleo dão a mesma impressão digital e o mesmo JSON.
+- Conferido no navegador (servidor de desenvolvimento da caixa): Darius contra Irelia e Darius contra Ornn com o
+  automático, rodados na caixa e no app, deram os mesmos números.
+
+**Uma diferença que fica**: o automático da caixa joga a escolha geral do campeão. No app, quando o histórico tem uma
+vitória no mesmo cenário ou num parecido (mesmo mapa, minuto próximo, mesmos inimigos), ele joga aquela IA. Exportar
+esse histórico fica para depois.
+
+### Passo 4 ✅ (21/12): as Fichas na caixa
+
+A aba Fichas da caixa é Admin › Fichas do app (`pages/KitsReview.jsx`), só para ler.
+
+- As fichas e a prova de vida são exportadas (`/api/arena/kits/review`, `/kits/proof`). As suspeitas da calibração
+  ficam no app local.
+- **O duelo de teste roda no navegador**: `ArenaPrep.kitDuel` saiu do `ArenaService` para o núcleo, e o motor exporta
+  `nucleoDuelo`. Darius contra Ornn deu 1.224 e 3.077 de dano, com Darius morto aos 14,0 s, na caixa e no app.
+- **As marcações** (🚩 e notas por habilidade) ficam no navegador do visitante.
+- **"Relatar falha"** abre uma issue no repositório público, preenchida com a ficha e as marcações do visitante. Ele
+  termina o texto e envia pela conta dele. Nada escreve nos arquivos do projeto.
+
+### Passo 5 ✅ (21/12): o Draft na caixa
+
+A aba Simulações › Draft e partida da caixa é a tela do app (`pages/LiveGame.jsx`) com as etapas Draft e Tela de
+carregamento. O estágio da partida (mapa, situações) fica no app local.
+
+- **O modelo do draft foi para o núcleo**: `DraftModel`, `LaneAssignment` e `LiveGameModel` mudaram de pasta; as regras
+  da semente são o `DraftBook` (o `DraftCatalog` do app lê o arquivo e herda dele); as listas são o `DraftPrep` (o
+  quadro, o modelo, as rotas, as sugestões). O `DraftService` do app só passa os perfis, o meta, as tabelas medidas e
+  as mecânicas.
+- **A exportação** (`GET /api/caixa/draft`, só local) vira `dados/draft.json`: a semente, os campeões como o draft os
+  lê, o meta por elo, as tabelas medidas, a calibração, os rótulos dos perfis e as punições das mecânicas. São
+  simulações e o meta público; nada de partida real.
+- **No navegador**: `nucleo/DraftCaixa` responde as sugestões, o estado, e salva os jogos com o mesmo `upgrade` do app.
+  Os jogos do visitante ficam no navegador (`localDraft.js`).
+- **A guia no draft**: nas duas etapas, a guia do campeão aliado aparece com o caminho que esta partida segue. Os
+  inimigos, o adversário de rota e a rota respondem às condições; o caminho para na primeira bifurcação que o draft não
+  diz (ouro, minuto, itens).
+- Ficam no app local: a recomendação de feitiços e runas da tela de carregamento (ela lê as partidas reais) e a voz.
+- **Paridade** (`DraftCaixaParityTest`): seis jogos (vazio, pela metade, com previsões no lado vermelho, com um ramo de
+  escolhas, uma série Fearless, completo). As listas do app e do núcleo são as mesmas, valor por valor.
+
+### Passo 6 ✅ (21/12): as telas antigas da caixa saem
+
+- **A porta de entrada** (`index.html`) fica só com Campeões e Sobre. Um campeão abre as guias dele nas telas do app, com
+  a primeira build do site aberta (`indice.json › campeoes[].builds`: o id de cada saída na pasta "Builds do site",
+  `caixa_api.id_da_build_do_site`). O menu leva direto às telas do app: Guias, Builds, Arena, Draft, Fichas.
+- **Apagadas**: a bancada (`Bancada.jsx`, `bancada.js`), a árvore só de leitura (`Arvore.jsx`), a Arena própria
+  (`ArenaTela.jsx`), "Minhas" (`minhasGuias.js`) e as palavras (`palavras.js`). Um link antigo (`#/guia/ORNN`,
+  `#/build/...`, `#/arena/...`, `#/comparar`, `#/minhas`) vai para a tela do app que tomou o lugar (`rotas.js ›
+  destinoAntigo`, testado no `npm test`).
+- **Exportar e importar uma guia**: o que "Minhas" fazia passou para a tela de guias do app, no modo caixa: no menu ⋯
+  da guia, "Exportar (.json)"; na lista, "Importar guia (.json)" (`guideFile.js`, que lê também os arquivos da caixa
+  antiga). O formulário "Enviar uma guia" do repositório público e o README falam disso.
+- Na caixa somem "Publicar no site" (das guias) e "partida real" (do draft): não fazem sentido para o visitante.
+- `publicar_caixa.py` confere também `app.html`, `dados/cerebros.json` e `dados/draft.json`.
+- Conferido no `dist-caixa` servido estático: a porta de entrada, as guias de Darius, o duelo de Garen (os mesmos números
+  do app), um draft com as sugestões; e no servidor de desenvolvimento, as sugestões do draft iguais às do app até a
+  última casa, a guia no carregamento com o caminho da partida, exportar e importar uma guia.

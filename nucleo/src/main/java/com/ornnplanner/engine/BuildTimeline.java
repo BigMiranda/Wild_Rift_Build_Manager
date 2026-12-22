@@ -68,6 +68,123 @@ public final class BuildTimeline {
         return result;
     }
 
+    /**
+     * Stats of the build's champion holding {@code items} at a level and game minute, whatever the purchases and the
+     * gold (same runes, champion effects and choices): every item is bought at once and the XP gives the level.
+     * {@code ref} is the caller's own copy; {@code extra} are synthetic items held by their own ids, {@code edits}
+     * items held differently (passives off, flat stats on top); {@code full} gives the build's own timeline (when a
+     * timed item was bought), asked only when one is held.
+     */
+    public Model.MinutePoint snapshot(Build build, ReferenceData ref, UnitProfile unit, List<Long> items, int level,
+                                      double minute, Map<Long, Model.ItemDef> extra, Map<Long, Model.ItemEdit> edits,
+                                      java.util.function.Supplier<TimelineResult> full) {
+        if (extra != null) {
+            ref.items.putAll(extra);
+        }
+        applyItemEffects(build, ref);
+        if (edits != null) {
+            edits.forEach((id, e) -> {
+                Model.ItemDef it = ref.items.get(id);
+                if (it != null) {
+                    List<Model.StatLine> lines = new ArrayList<>();
+                    for (Model.StatLine l : it.stats) {
+                        if (l.passive == null || !e.off.contains(l.passive)) {
+                            lines.add(l);
+                        }
+                    }
+                    e.extra.forEach((stat, v) -> lines.add(Model.StatLine.flat(stat, v)));
+                    ref.items.put(id, it.withStats(lines));
+                }
+            });
+        }
+        EngineInput in = input(build, unit);
+        double t = Math.max(minute, 0.01);
+        in.itemIds = new ArrayList<>(items);
+        in.conditional = new ArrayList<>();
+        for (Long id : items) {
+            Boolean cond = null;
+            for (BuildData.Step s : build.steps == null ? List.<BuildData.Step>of() : build.steps) {
+                if (!s.moment() && id.equals(s.itemId)) {
+                    cond = s.includeConditional;
+                }
+            }
+            in.conditional.add(cond == null || cond);
+        }
+        in.positions = new ArrayList<>();
+        in.sells = new ArrayList<>();
+        in.sellWhen = new ArrayList<>();
+        in.assume = new ArrayList<>();
+        in.moments = new ArrayList<>();
+        in.extraGold = new ArrayList<>();
+        in.assumeHalfItems = false;
+        in.assumeSmallItems = false;
+        in.goldPerMin = 1e9;
+        in.shopRules = ShopRuleCheck.NONE;   // a hypothetical inventory: held as given
+        in.acquiredAt = acquiredAt(build, items, t, ref, full);
+        double from = ref.xpTable.getOrDefault(level, 0.0);
+        Double to = ref.xpTable.get(level + 1);
+        in.xpPerMin = (to == null ? from + 1 : (from + to) / 2) / t;
+        in.matchEnd = t;
+        TimelineResult r = new TimelineEngine(ref).run(in);
+        Model.MinutePoint best = r.series.get(0);
+        for (Model.MinutePoint p : r.series) {
+            if (p.minute <= t + 1e-9) {
+                best = p;
+            }
+        }
+        return best;
+    }
+
+    /** Whether when an item was bought changes what it gives (Rodada 13): stacks by time held or per minute, an evolution by time, kept stacks. */
+    public static boolean timed(Model.ItemDef it) {
+        if (it == null) {
+            return false;
+        }
+        if (it.evolveAfter != null || it.goldEach != null || it.stacksFrom != null && !it.stacksFrom.isEmpty()) {
+            return true;
+        }
+        for (Model.StatLine l : it.stats) {
+            if (l.heldEvery != null || l.perMinute != null) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * When each held item whose purchase minute matters was bought, as the build's own timeline holds it at
+     * {@code minute} (a kept component's purchase included), else {@code minute}. Null when none matters.
+     */
+    private static Map<Long, Double> acquiredAt(Build build, List<Long> items, double minute, ReferenceData ref,
+                                                java.util.function.Supplier<TimelineResult> full) {
+        Map<Long, Double> out = null;
+        for (Long id : items) {
+            if (timed(ref.items.get(id))) {
+                if (out == null) {
+                    out = new LinkedHashMap<>();
+                }
+                out.put(id, minute);
+            }
+        }
+        if (out == null || build.steps == null || build.steps.isEmpty() || build.goldPerMin <= 0) {
+            return out;
+        }
+        Model.MinutePoint at = null;
+        for (Model.MinutePoint p : full.get().series) {
+            if (p.minute <= minute + 1e-9) {
+                at = p;
+            }
+        }
+        if (at != null) {
+            for (Model.ItemContribution c : at.contributions) {
+                if (!c.rune && out.containsKey(c.itemId)) {
+                    out.put(c.itemId, c.acquired);
+                }
+            }
+        }
+        return out;
+    }
+
     /** The unit as the build plays it: the ragdoll takes the build's typed stats (blank = 0), any other is as found. */
     public static UnitProfile unitOf(UnitProfile found, Build build) {
         if (found != null && RAGDOLL.equals(found.code)) {

@@ -7,6 +7,7 @@ import { LikelyLane } from './PickLanes.jsx';
 import { findRune, findSpell, runeIcon, spellIcon } from '../runes.js';
 import { LANES, applyLikely, assignLane, teamKey, updatePlayer } from '../liveGame.js';
 import { laneDistBySlot } from '../useDraft.js';
+import { CAIXA } from '../publicMode.js';
 
 const pct = (v) => `${Math.round((v ?? 0) * 100)}%`;
 
@@ -126,7 +127,7 @@ export default function LoadingStage({ game, draftData, ally, enemy, onChange, o
                       <button type="button" className="ld-sr" onClick={() => onEdit(side, i, 'feiticos')} title={t('stage.spellsRunes')}>
                         {(p.spells ?? []).length || p.runes?.keystone ? <SpellRuneIcons player={p} size={22} /> : t('stage.spellsRunes')}
                       </button>
-                      {side === ally && (
+                      {side === ally && !CAIXA && (
                         <button type="button" className={recFor === i ? 'active' : ''} onClick={() => setRecFor(recFor === i ? null : i)}>{t('stage.rec')}</button>
                       )}
                     </span>
@@ -141,7 +142,7 @@ export default function LoadingStage({ game, draftData, ally, enemy, onChange, o
         {held?.side === side && game[teamKey(side)].players[held.index]?.lane && (
           <button type="button" onClick={() => place(side, held.index, null)}>{t('stage.unfix')}</button>
         )}
-        {side === ally && loose.map(({ i }) => (
+        {side === ally && !CAIXA && loose.map(({ i }) => (
           <div key={`r${i}`} className="ld-loose-rec">
             <button type="button" className={recFor === i ? 'active' : ''} onClick={() => setRecFor(recFor === i ? null : i)}>
               {t('stage.recFor', { name: tm.players[i].champion })}

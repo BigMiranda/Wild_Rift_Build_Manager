@@ -50,6 +50,8 @@ public final class Motor {
 
     private static Pedido seeds;
     private static Planejador planner;
+    private static com.ornnplanner.nucleo.ArenaCaixa arena;
+    private static com.ornnplanner.nucleo.DraftCaixa draft;
 
     @SuppressWarnings("unchecked")
     public static void main(String[] args) {
@@ -64,6 +66,36 @@ public final class Motor {
             return "{\"ok\":true}";
         });
         export("nucleoLinhaDoTempo", json -> Json.write(planner.timeline(Json.parse(json)), true));
+        export("nucleoArenaDados", Motor::arenaData);
+        export("nucleoArena", Motor::arena);
+        // Rodada 38, step 5: the draft (its exported file once, then each request of the screen)
+        export("nucleoDraftDados", json -> {
+            draft = com.ornnplanner.nucleo.DraftCaixa.of(Json.parse(json));
+            return "{}";
+        });
+        export("nucleoDraft", json -> Json.write(draft.handle(Json.parse(json)), true));
+        export("nucleoDuelo", json -> {
+            Map<String, Object> m = (Map<String, Object>) Json.parse(json);
+            return Json.write(arena.duel(String.valueOf(m.get("champion")), m.get("rival") == null ? null : String.valueOf(m.get("rival"))), true);
+        });
+    }
+
+    /** Rodada 38, step 3: the Arena's data ({niveis, cerebros}) over the planner and the seeds already given. */
+    @SuppressWarnings("unchecked")
+    private static String arenaData(String json) {
+        Map<String, Object> m = (Map<String, Object>) Json.parse(json);
+        arena = com.ornnplanner.nucleo.ArenaCaixa.of(planner, seeds, m.get("niveis"), m.get("cerebros"));
+        return "{\"ok\":true}";
+    }
+
+    /** A scenario of the Arena screen -> {resultado, ms}, as the app's POST /api/arena/run. */
+    private static String arena(String json) {
+        double t0 = now();
+        Map<String, Object> r = arena.run(Json.parse(json));
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("resultado", r);
+        out.put("ms", now() - t0);
+        return Json.write(out, true);
     }
 
     @SuppressWarnings("unchecked")

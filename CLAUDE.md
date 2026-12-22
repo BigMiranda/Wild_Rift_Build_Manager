@@ -463,12 +463,9 @@ Backend: Spring Boot 2.7 (web + jdbc), Java 11, package `com.ornnplanner`. **No 
 - Rodada 37 (`docs/rodada-37.md`): **the box** (a caixa), the public site now: GitHub Pages of the separate repository
   `BigMiranda/Wild_Rift_Build_Manager_Public` (`docs/caixa-publicar.md`; the Rodada 11.b static site stays in the code
   until the user confirms). Its own app, `frontend/caixa/index.html` + `frontend/src/caixa/` (Vite `--mode caixa`, base
-  `./`, hash routes `rotas.js`): Campeões, Guia (read-only tree from `guideTree.js`, the match's portraits light the way,
-  "Copiar para editar" into localStorage `minhasGuias.js`, JSON export / import), Build (the workbench `bancada.js`:
-  summary, stats, abilities, items, order, against the four typical enemies `cartoes` + "Meu"), Comparar (only what
-  differs), Arena (Rodada 36's `motor.js` in a Worker, `medirSaida`, the app's last accepted AIs), Minhas, Sobre. What it
-  may import from the app is a list in `frontend/test/caixa.test.mjs` (`guideTree`, `guideShape`, `abilityMath`,
-  `skills`, the theme). Data: `tools/exportar_caixa.py` (the full app over a copy of the db, `api/CaixaController`
+  `./`, hash routes `rotas.js`); since Rodada 38 step 6 only its front door (Campeões, Sobre) is its own, the rest are
+  the app's screens (`app.html`); Rodada 36's `motor.js` runs in a Worker. What the front door may import from the app is
+  a list in `frontend/test/caixa.test.mjs` (`guideTree`, `guideShape`, the theme). Data: `tools/exportar_caixa.py` (the full app over a copy of the db, `api/CaixaController`
   `/api/caixa/sementes` and `/entradas`, local only) writes `frontend/public-caixa/dados/` (index, catalog, seeds, one
   file per champion: sheet, track, the trunks as exits with runes / spells counted from real matches, timeline, Arena
   input) and `img/`, stable (only changed files), counts only; `tools/test_exportar_caixa.py` searches the export for every
@@ -496,6 +493,21 @@ Backend: Spring Boot 2.7 (web + jdbc), Java 11, package `com.ornnplanner`. **No 
   `exportar_caixa.py`): catalogs unrounded, public folders/builds plus "Builds do site" (trunks), public guides plus a
   "Guia do trilho" per archetype, groups, `GET /api/caixa/inimigos`, icons at the API's addresses. `npm run dev:caixa`
   with `API_TARGET` asks a missing file from that backend and lists it in `globalThis.__caixaFaltando`.
+  Step 3: the fight's preparation is in the core: `arena/fight/FighterForge` (the app's `FighterBuilder` extends it,
+  reading builds from the db), `arena/ArenaPrep` (`ArenaService.prepare` with hooks: build by id, guide, combos, policy,
+  auto choice), `ArenaSetup` / `ComboBench` moved, `engine/BuildPlanner` (the `PlannerService` and the core's
+  `Planejador`). `nucleo/ArenaCaixa` is `POST /api/arena/run` in the browser over `dados/cerebros.json`
+  (`GET /api/caixa/cerebros`: the AIs the box plays, "auto" = `AutoBrain.general` per champion, combos);
+  `ArenaCaixaParityTest`. The visitor's scenarios: `localScenarios.js`. In the box "auto" never reads the AI history of a
+  similar scenario (a known difference). Step 4: Admin › Fichas read-only, the duel in the core (`ArenaPrep.kitDuel`,
+  `nucleoDuelo`), the marks in the browser, "relatar falha" = an issue in the public repository. Step 5: the draft in the
+  core: `DraftModel`, `LaneAssignment`, `LiveGameModel` moved; `arena/draft/DraftBook` (the app's `DraftCatalog` reads the
+  file and extends it), `arena/draft/DraftPrep` (board, model, suggestions; `DraftService` gives it profiles, meta,
+  tables, mechanics); `nucleo/DraftCaixa` over `dados/draft.json` (`GET /api/caixa/draft`), games in `localDraft.js`;
+  `DraftCaixaParityTest`. Core JSON marks: `@ReadOnly`, `@IgnoreUnknown` (read by `seed/NucleoJson`).
+  Step 6: the box's own screens are gone but the front door (`src/caixa/`: Campeões opens a champion's guides in
+  `app.html` with its first site build, `indice.json › campeoes[].builds`; Sobre); old links go to the app's screens
+  (`rotas.js › destinoAntigo`). A guide's export / import as a file in box mode is `guideFile.js`.
 - `arena/impact/` — Impacto do patch (Admin › Patches › Impacto, `api/PatchImpactController` `/api/impacto-patch`, seed
   `impacto_patch_7_3h.yml`, table `impacto_patch`, local only): `PatchSeeds` (a patch's file of each versioned seed, else
   the newest older one), `SeedDiff` (changed leaves by champion / item / rune / spell / system, `fonte*` and `marcador`

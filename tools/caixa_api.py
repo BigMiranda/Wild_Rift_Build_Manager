@@ -45,6 +45,11 @@ def sem_datas(o):
     return {k: v for k, v in o.items() if k not in DATAS}
 
 
+def id_da_build_do_site(saida_id):
+    """The id of an exit's build in the "Builds do site" folder (Ids.de's rule; the box's champion grid links to it)."""
+    return BASE_BUILD + zlib.crc32(saida_id.encode('utf-8')) % 900000
+
+
 class Ids:
     """Ids estáveis pelo nome; um nome repetido ou uma colisão param a exportação."""
 
@@ -107,6 +112,25 @@ def exportar_api(app, out, campeoes, por_campeao):
     for url in GLOBAIS:
         api.copiar(url, opcional=True)
     api.gravar('/api/partidas-reais/acumulos/taxas', {})   # real matches never go to the site
+    # Rodada 38, step 3: the Arena's lists. The AIs are the ones the box plays (dados/cerebros.json), with only what the
+    # screen shows of each (never the training scenario, which names builds)
+    api.copiar('/api/arena/templates', opcional=True)
+    # step 4: the sheets screen (the sheets, their proof of life; the visitor's marks live in the browser)
+    api.copiar('/api/arena/kits/review', opcional=True)
+    api.copiar('/api/arena/kits/proof', opcional=True)
+    api.gravar('/api/aprendizado/suspeitas', [])   # the calibration's suspicions stay local
+    # step 5: the draft's formats and lanes (its lists run in the browser over dados/draft.json)
+    api.copiar('/api/draft/formatos', opcional=True)
+    api.copiar('/api/draft/mecanicas', opcional=True)
+    try:
+        ias = set(app.get('/api/caixa/cerebros').get('ias', {}).keys())
+        campos = ('id', 'champion', 'objective', 'version', 'accepted', 'level', 'fitness', 'winrate', 'winrateScript',
+                  'betterVsScript', 'betterVsTactical', 'betterVsPrevious', 'gamePatch', 'otherPatch', 'migratedFrom',
+                  'obsSchema', 'actions', 'arenaRules')
+        api.gravar('/api/arena/policies', [{k: p[k] for k in campos if k in p} for p in app.get('/api/arena/policies')
+                                           if str(p.get('id')) in ias])
+    except Exception as e:  # noqa: BLE001 - the Arena's brains are optional
+        print(f'    /api/arena/policies: {e}')
     api.gravar('/api/public/effect', [])
 
     # folders and builds: the public ones and the site's

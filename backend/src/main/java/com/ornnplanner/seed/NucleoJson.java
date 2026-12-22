@@ -11,7 +11,7 @@ import com.ornnplanner.nucleo.Omit;
 
 /**
  * Rodada 36: the fight core's own JSON marks read as Jackson's ({@link Omit} = {@code @JsonInclude}, {@link Hidden} =
- * {@code @JsonIgnore}), so the app writes the core's types as it did when they carried Jackson's. Every mapper of the
+ * {@code @JsonIgnore}, Rodada 38: {@code WriteOnly} / {@code ReadOnly} = write- / read-only access, {@code IgnoreUnknown} = unknown fields skipped), so the app writes the core's types as it did when they carried Jackson's. Every mapper of the
  * app registers it ({@link #mapper()}; Spring's own takes the bean in {@link NucleoBeans}).
  */
 public class NucleoJson extends SimpleModule {
@@ -43,6 +43,23 @@ public class NucleoJson extends SimpleModule {
                     default:
                         return JsonInclude.Value.construct(JsonInclude.Include.NON_DEFAULT, null);
                 }
+            }
+
+            @Override
+            public com.fasterxml.jackson.annotation.JsonProperty.Access findPropertyAccess(Annotated a) {
+                if (a.hasAnnotation(com.ornnplanner.nucleo.WriteOnly.class)) {
+                    return com.fasterxml.jackson.annotation.JsonProperty.Access.WRITE_ONLY;
+                }
+                return a.hasAnnotation(com.ornnplanner.nucleo.ReadOnly.class)
+                        ? com.fasterxml.jackson.annotation.JsonProperty.Access.READ_ONLY : null;
+            }
+
+            @Override
+            public com.fasterxml.jackson.annotation.JsonIgnoreProperties.Value findPropertyIgnoralByName(
+                    com.fasterxml.jackson.databind.cfg.MapperConfig<?> config, Annotated a) {
+                return a.hasAnnotation(com.ornnplanner.nucleo.IgnoreUnknown.class)
+                        ? com.fasterxml.jackson.annotation.JsonIgnoreProperties.Value.forIgnoreUnknown(true)
+                        : com.fasterxml.jackson.annotation.JsonIgnoreProperties.Value.empty();
             }
 
             @Override

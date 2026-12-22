@@ -2,7 +2,6 @@ package com.ornnplanner.arena.draft;
 
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -30,6 +29,9 @@ import java.util.Set;
  * already made.
  */
 public final class DraftModel {
+
+    /** ln 3 (a literal: the core computes no logarithm, so the browser gives the same bits). */
+    private static final double LN3 = 1.0986122886681098;
 
     /** What the draft knows of a champion (from ChampionProfiles and the sheets). */
     public static class Champ {
@@ -180,6 +182,10 @@ public final class DraftModel {
     public static class Reason {
         public String key;
         public Map<String, Object> vars = new LinkedHashMap<>();
+
+        /** For the JSON (the box's codec). */
+        public Reason() {
+        }
 
         public Reason(String key, Object... kv) {
             this.key = key;
@@ -415,7 +421,7 @@ public final class DraftModel {
         }
         double px = x.subclasses.isEmpty() ? x.logPower : subclassPower.getOrDefault(x.subclasses.get(0), x.logPower);
         double py = y.subclasses.isEmpty() ? y.logPower : subclassPower.getOrDefault(y.subclasses.get(0), y.logPower);
-        return clamp((px - py) / Math.log(3));
+        return clamp((px - py) / LN3);
     }
 
     public boolean measured(String a, String b, String lane) {
@@ -425,9 +431,9 @@ public final class DraftModel {
     /** The k best candidates for a side's next pick, best first. */
     public List<Scored> rank(Board b, String side, int k) {
         String other = LiveGameModel.BLUE.equals(side) ? LiveGameModel.RED : LiveGameModel.BLUE;
-        Set<String> taken = new HashSet<>();
+        Set<String> taken = new LinkedHashSet<>();
         b.picks.forEach(p -> taken.add(p.champion));
-        Set<String> off = new HashSet<>(b.unavailable.getOrDefault(side, Set.of()));
+        Set<String> off = new LinkedHashSet<>(b.unavailable.getOrDefault(side, Set.of()));
         List<Scored> out = new ArrayList<>();
         if (b.of(side).size() >= lanes.size()) {
             return out;

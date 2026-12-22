@@ -46,16 +46,10 @@ import java.util.Set;
 public class ArenaService {
 
     /** Up to 5 per side, 6 with clones (Wukong). */
-    public static final int MAX_TEAM = 6;
+    public static final int MAX_TEAM = ArenaPrep.MAX_TEAM;
     public static final double MAX_DURATION = 180;
     /** The brain of the effectiveness fights: the tactical rules without running away. */
     public static final String STAND = "tactical_stand";
-
-    /** Cooldowns of item actives the combat file does not carry (s). */
-    private static final Map<String, Double> ITEM_COOLDOWNS = Map.of(
-            "Ampulheta de Zhonya", 90.0, "Armaguarda da Caçadora", 150.0, "Placa Gargolítica", 60.0,
-            "Medalhão dos Solari de Ferro", 60.0, "Bênção de Mikael", 120.0, "Cimitarra Mercurial", 90.0,
-            "Bandana de Mercúrio", 90.0);
 
     private final FighterBuilder combat;
     private final CombatCatalog catalog;
@@ -207,29 +201,7 @@ public class ArenaService {
         if (!kits.containsKey(champion) || !kits.containsKey(other)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "sem ficha: " + (kits.containsKey(champion) ? other : champion));
         }
-        List<Arena.Input> inputs = new ArrayList<>();
-        inputs.add(duelist(champion, 0, 1000, (Map<String, Object>) kits.get(champion)));
-        inputs.add(duelist(other, 1, 1900, (Map<String, Object>) kits.get(other)));
-        ArenaModel.Result r = new Arena(catalog, map).sampleKind("ficha").withoutFrames().run(inputs, List.of(), 30);
-        Map<String, Object> out = new LinkedHashMap<>();
-        out.put("champion", champion);
-        out.put("rival", other);
-        List<Map<String, Object>> sides = new ArrayList<>();
-        for (ArenaModel.FighterStats f : r.fighters) {
-            Map<String, Object> s = new LinkedHashMap<>();
-            s.put("champion", f.champion);
-            s.put("dealt", f.dealt);
-            s.put("taken", f.taken);
-            s.put("healed", f.healed);
-            s.put("shield", f.shieldAbsorbed);
-            s.put("health", f.health);
-            s.put("maxHealth", f.maxHealth);
-            s.put("deathTime", f.deathTime);
-            s.put("bySource", f.damageBySource);
-            sides.add(s);
-        }
-        out.put("sides", sides);
-        return out;
+        return ArenaPrep.kitDuel(catalog, map, kits, champion, other);
     }
 
     /** Rodada 21.d: the proof of life of every sheet (cached until the sheets change, i.e. the backend restarts). */
@@ -263,30 +235,7 @@ public class ArenaService {
     }
 
     private static Arena.Input duelist(String name, int team, double x, Map<String, Object> kit) {
-        Fighter f = new Fighter();
-        f.name = name + (team == 0 ? " (azul)" : " (vermelho)");
-        f.champion = name;
-        f.team = team;
-        f.level = 13;
-        f.minute = 14;
-        for (Map<String, Double> m : List.of(f.total, f.base)) {
-            m.put(com.ornnplanner.engine.Stats.MAX_HEALTH, 3000.0);
-            m.put(com.ornnplanner.engine.Stats.ATTACK_DAMAGE, 150.0);
-            m.put(com.ornnplanner.engine.Stats.ARMOR, 90.0);
-            m.put(com.ornnplanner.engine.Stats.MAGIC_RESIST, 63.0);
-            m.put(com.ornnplanner.engine.Stats.MOVE_SPEED, 350.0);
-        }
-        f.total.put(com.ornnplanner.engine.Stats.ABILITY_HASTE, 20.0);
-        f.total.put("% Attack Speed", 30.0);
-        f.ranks = new int[] {4, 3, 2, 2};
-        Arena.Input in = new Arena.Input();
-        in.f = f;
-        in.build = name;
-        in.kit = kit;
-        in.x = x;
-        in.y = 0;
-        in.baseAttackSpeed = 0.63;
-        return in;
+        return ArenaPrep.duelist(name, team, x, kit);
     }
 
     public ArenaModel.Result run(Scenario sc) {
@@ -310,18 +259,6 @@ public class ArenaService {
      * A build at a moment of a whole match: only its first purchases, all held, at the level the match says. The planner
      * makes the fighter, with gold to spare and the experience of that level at the minute.
      */
-    private BuildData.Build matchBuild(BuildData.Build b, Slot slot) {
-        BuildData.Build copy = JSON.convertValue(b, BuildData.Build.class);
-        copy.id = null;
-        copy.steps = new ArrayList<>(b.steps.subList(0, Math.min(b.steps.size(), slot.matchSteps)));
-        double minute = slot.minute == null ? 10 : Math.max(1, slot.minute);
-        copy.goldPerMin = 1e6;
-        Double need = planner.referenceData().xpTable.get(slot.matchLevel == null ? 1 : slot.matchLevel);
-        copy.xpPerMin = ((need == null ? 0 : need) + 1) / minute;
-        copy.matchEnd = minute;
-        return copy;
-    }
-
     /**
      * Rodada 28, part 6: a slot's guide read against the scenario's other side: their champions, the lane opponent the
      * one in the same place on its side (else the first). Ragdolls are not champions and are left out.
@@ -608,155 +545,74 @@ public class ArenaService {
         return Math.max(5, Math.min(MAX_DURATION, sc.duration <= 0 ? 60 : sc.duration));
     }
 
-    /** The arena's champions for a scenario (builds resolved once; training reuses them for every fight). */
-    @SuppressWarnings("unchecked")
+    /** The arena's champions for a scenario (builds resolved once; training reuses them for every fight): the core's {@link ArenaPrep}. */
     List<Arena.Input> prepare(Scenario sc) {
-        if (sc.fighters == null || sc.fighters.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "O cenário não tem campeões.");
-        }
-        long blue = sc.fighters.stream().filter(f -> f.team == 0).count();
-        long red = sc.fighters.size() - blue;
-        if (blue == 0 || red == 0) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Cada lado precisa de ao menos 1 campeão.");
-        }
-        if (blue > MAX_TEAM || red > MAX_TEAM) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "No máximo " + MAX_TEAM + " por lado.");
-        }
-        List<Arena.Input> inputs = new ArrayList<>();
-        int[] perTeam = new int[2];
-        int[] ofTeam = {(int) blue, (int) red};
-        for (Slot slot : sc.fighters) {
-            if (slot.dummy != null) {
-                Arena.Input in = dummyInput(slot.dummy);
-                in.f.team = slot.team;
-                in.target = slot.target;
-                in.team = plan(sc, slot.team);
-                in.followTeam = slot.followTeam;
-                double[] start = start(slot.team, perTeam[slot.team]++, ofTeam[slot.team]);
-                in.x = slot.x != null ? slot.x : start[0];
-                in.y = slot.y != null ? slot.y : start[1];
-                if ("reage".equals(slot.dummy.behavior)) {
-                    in.policy = new ComboBench.ReactPolicy(in.priority);
-                } else {
-                    in.policy = (o, m) -> com.ornnplanner.arena.ai.Policy.Decision.of(com.ornnplanner.arena.ai.ActionSpace.IDLE);
-                }
-                inputs.add(in);
-                continue;
-            }
-            if (slot.buildId == null && slot.build == null) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Escolha uma build para cada campeão.");
-            }
-            BuildData.Build found = slot.build != null ? slot.build : builds.findBuild(slot.buildId).orElseThrow(
-                    () -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Build " + slot.buildId + " não existe."));
-            String guidePlan = null;
-            String guideWhen = null;
-            if (slot.guideId != null && guideReader != null) {
-                GuideRead gr = readGuide(sc, slot, found);
-                if (gr != null && gr.build != null) {
-                    found = gr.build;
-                    guidePlan = gr.plan;
-                    guideWhen = (gr.when.isEmpty() ? "—" : String.join(" · ", gr.when)) + (gr.exit == null ? "" : " → saída " + gr.exit);
-                }
-            }
-            boolean guided = found != slot.build && slot.guideId != null;
-            BuildData.Build build = slot.matchSteps != null ? matchBuild(found, slot) : found;
-            FighterBuilder.Combatant c = new FighterBuilder.Combatant();
-            c.buildId = slot.matchSteps != null || guided ? null : slot.buildId;
-            c.build = slot.matchSteps != null ? build : guided ? found : slot.build;
-            c.minute = slot.minute;
-            c.activations = slot.activations;
-            c.excludeItems = slot.excludeItems;
-            c.replaceItems = slot.replaceItems;
-            c.edits = slot.edits;
-            c.holdItems = slot.holdItems;
-            c.extraItems = slot.extraItems;
-            // The champion's name decides its sheet; the sheet's form effects are switched by the arena itself.
-            Map<String, Object> kit = (Map<String, Object>) kits.get(combat.championName(c));
-            Set<String> forms = new LinkedHashSet<>();
-            if (kit != null && kit.get("efeitos_de_forma") instanceof Map) {
-                forms.addAll(((Map<String, Object>) kit.get("efeitos_de_forma")).keySet());
-            }
-            FighterBuilder.ArenaBuild ab = combat.arenaBuild(c, forms);
-            Fighter f = ab.fighter;
-            f.team = slot.team;
-            Arena.Input in = new Arena.Input();
-            in.f = f;
-            in.triggers = ab.triggers;
-            in.build = build.name;
-            in.kit = kit;
-            in.forms = forms.isEmpty() ? new LinkedHashMap<>() : combat.formDeltas(c, forms);
-            in.target = slot.target;
-            in.team = plan(sc, slot.team);
-            in.followTeam = slot.followTeam;
-            in.autoAbilities = slot.autoAbilities;
-            in.objectives = build.objectives;
-            in.startHealth = slot.startHealth;
-            in.permanentStacks = slot.permanentStacks;
-            if (slot.priority != null && !slot.priority.isEmpty()) {
-                in.priority = new ArrayList<>(slot.priority);
-            }
-            in.combos = combos.forPolicy(in.f.champion, null);   // the library's active combos, best first
-            in.policy = policy(slot.brain, in);
-            String askedPlan = slot.plan != null && !slot.plan.isBlank() ? slot.plan : guidePlan;
-            if (askedPlan != null) {
-                if (plans == null || !plans.known(askedPlan)) {
-                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Plano de jogo desconhecido: " + askedPlan + ".");
-                }
-                in.plan = plans.resolve(askedPlan, kit, f.runes.isEmpty() ? null : f.runes.get(0));
-            }
-            if (slot.style != null && com.ornnplanner.arena.ai.Observation.STYLES.contains(slot.style)) {
-                in.style = slot.style;
-            }
-            if (slot.skill != null && !slot.skill.isBlank()) {
-                SkillLevel lv = levels == null ? null : levels.get(slot.skill);
-                if (lv == null) {
-                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Nível desconhecido: " + slot.skill + ".");
-                }
-                in.skill = lv.withSeed(SkillLevels.fighterSeed(slot.skillSeed, sc.fighters.indexOf(slot)));
-            }
-            in.delivery = slot.delivery;
-            in.guide = guideWhen;
-            in.baseAttackSpeed = f.baseAttackSpeed > 0 ? f.baseAttackSpeed : 0.7;
-            in.attackSpeedRatio = f.baseAttackSpeed > 0 ? f.attackSpeedRatio : 0;
-            double[] start = sc.rift != null ? riftStart(slot.team, perTeam[slot.team]++) : start(slot.team, perTeam[slot.team]++, ofTeam[slot.team]);
-            in.x = slot.x != null ? slot.x : start[0];
-            in.y = slot.y != null ? slot.y : start[1];
-            for (String item : f.items.keySet()) {
-                Double cd = ITEM_COOLDOWNS.get(item);
-                for (ItemEffect e : f.effects) {
-                    if (e.item.equals(item) && "ativo".equals(e.kind())) {
-                        cd = ((Number) e.p.getOrDefault("recarga", 60)).doubleValue();
-                    }
-                }
-                if (cd != null) {
-                    in.activeCooldowns.put(item, cd);
-                }
-            }
-            for (String spell : f.spells) {
-                runes.catalog().spells.stream().filter(s -> s.name.equals(spell) && s.cooldown != null)
-                        .findFirst().ifPresent(s -> in.activeCooldowns.put(spell, s.cooldown.doubleValue()));
-            }
-            inputs.add(in);
-        }
-        // the automatic brain looks at the whole scenario: every fighter must be ready
-        for (int k = 0; k < inputs.size(); k++) {
-            if (AutoBrain.AUTO.equals(sc.fighters.get(k).brain) && sc.fighters.get(k).dummy == null) {
-                Arena.Input in = inputs.get(k);
-                in.autoChoice = auto.choose(sc, inputs, k);
-                in.policy = policy(in.autoChoice.brain, in);
-            }
-        }
-        return inputs;
+        return prep().prepare(sc);
     }
 
-    /** A side's plan (null when the scenario has none, as the ones saved before plans). */
-    private static ArenaModel.TeamPlan plan(Scenario sc, int team) {
-        ArenaModel.TeamPlan p = sc.teams != null && team < sc.teams.length ? sc.teams[team] : null;
-        if (p != null && p.focus != null && !ArenaModel.TeamPlan.FOCUS.contains(p.focus)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Critério de foco desconhecido: " + p.focus + ".");
+    /** Rodada 38: the core's preparation with the app's parts (saved builds, guides, brains, combos, plans, levels). */
+    private ArenaPrep prep() {
+        ArenaPrep p = prep;
+        if (p == null) {
+            p = new ArenaPrep(combat, kits, map, rift, runes, plans == null ? null : plans.seed()) {
+                @Override
+                protected RuntimeException fail(String message) {
+                    return new ResponseStatusException(HttpStatus.BAD_REQUEST, message);
+                }
+
+                @Override
+                protected BuildData.Build build(Long id) {
+                    return builds.findBuild(id).orElseThrow(() -> fail("Build " + id + " não existe."));
+                }
+
+                @Override
+                protected Double xpAt(int level) {
+                    return planner.referenceData().xpTable.get(level);
+                }
+
+                @Override
+                protected Guided guide(Scenario sc, Slot slot, BuildData.Build base) {
+                    if (guideReader == null) {
+                        return null;
+                    }
+                    GuideRead gr = readGuide(sc, slot, base);
+                    if (gr == null) {
+                        return null;
+                    }
+                    Guided g = new Guided();
+                    g.build = gr.build;
+                    g.plan = gr.plan;
+                    g.when = gr.when;
+                    g.exit = gr.exit;
+                    return g;
+                }
+
+                @Override
+                protected List<ArenaModel.Combo> combos(String champion, String level) {
+                    return level == null ? combos.forPolicy(champion, null) : levelCombos(level, champion);
+                }
+
+                @Override
+                protected com.ornnplanner.arena.ai.Policy policy(String brain, Arena.Input in) {
+                    return ArenaService.this.policy(brain, in);
+                }
+
+                @Override
+                protected SkillLevel level(String key) {
+                    return levels == null ? null : levels.get(key);
+                }
+
+                @Override
+                protected BrainChoice autoChoice(Scenario sc, List<Arena.Input> inputs, int k) {
+                    return auto.choose(sc, inputs, k);
+                }
+            };
+            prep = p;
         }
         return p;
     }
+
+    private volatile ArenaPrep prep;
 
     /** Rodada 20: a prepared fighter playing with another brain (a copy; the automatic one needs a whole preparation). */
     public Arena.Input withBrain(Arena.Input in, String brain) {
@@ -858,129 +714,13 @@ public class ArenaService {
         return prepare(sc).get(0);
     }
 
-    /**
-     * The ragdoll's fighter: its stats alone, or wearing a saved build's items and runes at a minute (the build as
-     * the planner's "Boneco de pano" unit, with the ragdoll's stats as its base).
-     */
+    /** The ragdoll's fighter (the core's {@link ArenaPrep#dummyInput}). */
     public Arena.Input dummyInput(ArenaModel.Dummy d) {
-        if (d.wearBuildId == null && (d.items == null || d.items.isEmpty())) {
-            return ComboBench.dummyInput(d);
-        }
-        if (d.wearBuildId == null) {
-            return itemsDummy(d);
-        }
-        BuildData.Build worn = builds.findBuild(d.wearBuildId).orElseThrow(() -> new ResponseStatusException(
-                HttpStatus.BAD_REQUEST, "Build " + d.wearBuildId + " não existe."));
-        BuildData.Build b = JSON.convertValue(worn, BuildData.Build.class);
-        b.id = null;
-        b.unitCode = com.ornnplanner.seed.ReferenceSeeder.RAGDOLL;
-        b.championSetup = null;
-        b.ragdollStats = new LinkedHashMap<>();
-        b.ragdollStats.put(com.ornnplanner.engine.Stats.MAX_HEALTH, ragdoll(d.health));
-        b.ragdollStats.put(com.ornnplanner.engine.Stats.ARMOR, ragdoll(d.armor));
-        b.ragdollStats.put(com.ornnplanner.engine.Stats.MAGIC_RESIST, ragdoll(d.magicResist));
-        b.ragdollStats.put(com.ornnplanner.engine.Stats.MOVE_SPEED, ragdoll(d.moveSpeed));
-        FighterBuilder.Combatant c = new FighterBuilder.Combatant();
-        c.build = b;
-        c.minute = d.wearMinute;
-        FighterBuilder.ArenaBuild ab = combat.arenaBuild(c, java.util.Set.of());
-        Fighter f = ab.fighter;
-        f.name = d.name == null ? "Boneco de pano" : d.name;
-        f.champion = "Boneco de pano";
-        f.team = 1;
-        f.ranks = new int[4];
-        f.abilities = new ArrayList<>();
-        Arena.Input in = new Arena.Input();
-        in.f = f;
-        in.triggers = ab.triggers;
-        in.build = worn.name;
-        in.baseAttackSpeed = ComboBench.dummyAttackSpeed(d);
-        if (d.attackDamage > 0) {
-            f.total.put(com.ornnplanner.engine.Stats.ATTACK_DAMAGE, f.total.getOrDefault(com.ornnplanner.engine.Stats.ATTACK_DAMAGE, 0.0)
-                    + d.attackDamage);
-        }
-        in.kit = ComboBench.dummyKit(d);
-        ComboBench.withSpells(in, d);
-        in.dummy = d;
-        return in;
+        return prep().dummyInput(d);
     }
 
-    /** Game minute at which a test ragdoll holds its items (every item bought, the shop's 10:00 rule passed). */
-    static final double DUMMY_ITEMS_MINUTE = 30;
-
-    /**
-     * A ragdoll wearing shop items (the effectiveness tests' attackers and allies): the planner's ragdoll unit at level
-     * 15 with its stats as base and the items bought at once, so their stats, passives and fight effects count as for a
-     * champion; then its other stats on top.
-     */
-    private Arena.Input itemsDummy(ArenaModel.Dummy d) {
-        BuildData.Build b = new BuildData.Build();
-        b.name = d.name == null ? "Boneco de pano" : d.name;
-        b.unitCode = com.ornnplanner.seed.ReferenceSeeder.RAGDOLL;
-        b.goldPerMin = 1e6;
-        b.xpPerMin = 13100 / DUMMY_ITEMS_MINUTE;   // level 15 well before the minute
-        b.matchEnd = DUMMY_ITEMS_MINUTE;
-        b.steps = new ArrayList<>();
-        for (Long id : d.items) {
-            if (id != null) {
-                b.steps.add(new BuildData.Step(id, true));
-            }
-        }
-        b.ragdollStats = new LinkedHashMap<>();
-        b.ragdollStats.put(com.ornnplanner.engine.Stats.MAX_HEALTH, ragdoll(d.health));
-        b.ragdollStats.put(com.ornnplanner.engine.Stats.ARMOR, ragdoll(d.armor));
-        b.ragdollStats.put(com.ornnplanner.engine.Stats.MAGIC_RESIST, ragdoll(d.magicResist));
-        b.ragdollStats.put(com.ornnplanner.engine.Stats.MOVE_SPEED, ragdoll(d.moveSpeed));
-        Map<String, Double> extra = d.stats == null ? Map.of() : d.stats;
-        b.ragdollStats.put(com.ornnplanner.engine.Stats.ATTACK_DAMAGE,
-                ragdoll(d.attackDamage + extra.getOrDefault(com.ornnplanner.engine.Stats.ATTACK_DAMAGE, 0.0)));
-        for (String stat : com.ornnplanner.engine.Stats.UNIT_STATS) {
-            if (!b.ragdollStats.containsKey(stat) && extra.containsKey(stat)) {
-                b.ragdollStats.put(stat, ragdoll(extra.get(stat)));
-            }
-        }
-        FighterBuilder.Combatant c = new FighterBuilder.Combatant();
-        c.build = b;
-        c.minute = DUMMY_ITEMS_MINUTE;
-        FighterBuilder.ArenaBuild ab = combat.arenaBuild(c, java.util.Set.of());
-        Fighter f = ab.fighter;
-        f.name = b.name;
-        f.champion = "Boneco de pano";
-        f.team = 1;
-        f.ranks = new int[4];
-        f.abilities = new ArrayList<>();
-        ComboBench.withStats(f, d, false);
-        Arena.Input in = new Arena.Input();
-        in.f = f;
-        in.triggers = ab.triggers;
-        in.build = b.name;
-        in.baseAttackSpeed = ComboBench.dummyAttackSpeed(d);
-        in.kit = ComboBench.dummyKit(d);
-        ComboBench.withSpells(in, d);
-        in.dummy = d;
-        return in;
-    }
-
-    private static BuildData.RagdollStat ragdoll(double base) {
-        BuildData.RagdollStat s = new BuildData.RagdollStat();
-        s.base = base;
-        s.growth = 0.0;
-        return s;
-    }
-
-    /** Default start on the full map: by the side's fountain. */
-    private double[] riftStart(int team, int k) {
-        double[] f = team == 0 ? rift.fountainBlue : rift.fountainRed;
-        return new double[] {f[0] + (team == 0 ? 1 : -1) * (500 + 120 * k), f[1] + (team == 0 ? 1 : -1) * 300};
-    }
-
-    /** Default start: next to the side's Nexus, side by side. */
-    private double[] start(int team, int k, int count) {
-        List<?> nexus = (List<?>) map.get(team == 0 ? "nexus_azul" : "nexus_vermelho");
-        double x = ((Number) nexus.get(0)).doubleValue();
-        double y = ((Number) nexus.get(1)).doubleValue() + (k - (count - 1) / 2.0) * 160;
-        return new double[] {x, y};
-    }
+    /** Game minute at which a test ragdoll holds its items. */
+    static final double DUMMY_ITEMS_MINUTE = ArenaPrep.DUMMY_ITEMS_MINUTE;
 
     // ------------------------------------------------------------------ stored scenarios
 

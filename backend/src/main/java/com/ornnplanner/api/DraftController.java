@@ -64,7 +64,7 @@ public class DraftController {
 
     /** Parte 3: the enemy's 5 most likely next picks, the ally's 5 best, the 5 bans and the branch's children. */
     @PostMapping("/sugestoes")
-    public DraftService.Suggestions suggest(@RequestBody SuggestRequest q) {
+    public com.ornnplanner.arena.draft.DraftPrep.Suggestions suggest(@RequestBody SuggestRequest q) {
         if (q.game == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Falta a partida.");
         }

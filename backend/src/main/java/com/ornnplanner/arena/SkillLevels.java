@@ -59,9 +59,6 @@ public class SkillLevels {
 
     /** A fighter's own seed: the scenario's level seed and its place in the scenario (splitmix, any thread). */
     public static long fighterSeed(long seed, int index) {
-        long z = seed * 0x9E3779B97F4A7C15L + (index + 1) * 0xBF58476D1CE4E5B9L;
-        z = (z ^ (z >>> 30)) * 0xBF58476D1CE4E5B9L;
-        z = (z ^ (z >>> 27)) * 0x94D049BB133111EBL;
-        return z ^ (z >>> 31);
+        return ArenaPrep.fighterSeed(seed, index);
     }
 }

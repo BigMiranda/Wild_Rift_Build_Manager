@@ -23,6 +23,13 @@ public final class PlannerCodec extends FightCodecBase {
         FIELDS.put("com.ornnplanner.engine.Model.ItemDef", java.util.List.of("id", "name", "cost", "category", "image", "sourcePatch", "edited", "section", "tabs", "active", "marker", "summary", "group", "capture", "passives", "stats", "components", "exclusiveGroups", "evolveAfter", "evolvedFrom", "stacksFrom", "goldEach", "goldEvery"));
         FIELDS.put("com.ornnplanner.engine.Model.UnitProfile", java.util.List.of("code", "name", "livingForge", "stats"));
         FIELDS.put("com.ornnplanner.engine.Model.ForgeTier", java.util.List.of("minLevel", "pct"));
+        FIELDS.put("com.ornnplanner.arena.ArenaSetup.Scenario", java.util.List.of("precaution", "id", "name", "note", "fighters", "actions", "duration", "teams", "safeZone", "rift", "objectives"));
+        FIELDS.put("com.ornnplanner.arena.draft.LiveGameModel.Game", java.util.List.of("id", "name", "version", "mode", "fearless", "fearlessScope", "series", "stage", "notices", "allySide", "elo", "blue", "red", "predictions", "clock", "events", "real", "createdAt", "updatedAt"));
+        FIELDS.put("com.ornnplanner.arena.draft.DraftModel.Champ", java.util.List.of("name", "lanes", "lanePrior", "possibleLanes", "subclasses", "classes", "physical", "magic", "frontline", "control", "initiation", "longRange", "healShield", "early", "logPower"));
+        FIELDS.put("com.ornnplanner.arena.draft.DraftModel.Meta", java.util.List.of("presence", "ban", "win"));
+        FIELDS.put("com.ornnplanner.arena.draft.DraftModel.Pick", java.util.List.of("side", "champion", "lane", "lanes", "predicted", "slot"));
+        FIELDS.put("com.ornnplanner.arena.draft.DraftPrep.Suggestions", java.util.List.of("next", "ally", "enemy", "predictions", "recommendations", "bans", "node", "meta", "calibration", "calibrationInfo", "calibrationApplied", "measuredRows", "weights", "lanes", "unsureBelow", "mechanics"));
+        FIELDS.put("com.ornnplanner.arena.draft.DraftBook.Turn", java.util.List.of("action", "side", "index", "simultaneous", "phase", "source", "order"));
         FIELDS.put("com.ornnplanner.arena.ArenaModel.ObjectiveBuffs", java.util.List.of("dragons", "soul", "elder", "baron", "erosion"));
         FIELDS.put("com.ornnplanner.engine.BuildData.Step", java.util.List.of("kind", "itemId", "includeConditional", "atMinute", "afterMinutes", "sellWhen", "assume"));
         FIELDS.put("com.ornnplanner.engine.BuildData.RunePage", java.util.List.of("primary", "secondary", "keystone", "primaryRunes", "secondaryRune", "options", "optionSteps", "conditional", "rates", "gold"));
@@ -36,6 +43,19 @@ public final class PlannerCodec extends FightCodecBase {
         FIELDS.put("com.ornnplanner.engine.Model.StatLine", java.util.List.of("type", "value", "valueMax", "conditional", "passive", "ratio", "ref", "refType", "refScope", "minLevel", "perMinute", "perMinuteMax", "ratioSteps", "minMinute", "stepStart", "stepEvery", "stepValues", "levelValues", "levelRatios", "refPre", "refOutsideItems", "refFinal", "switched", "heldEvery", "heldMax", "heldFrom", "takedownCut", "takedownSteps"));
         FIELDS.put("com.ornnplanner.engine.Model.ComponentRef", java.util.List.of("itemId", "quantity"));
         FIELDS.put("com.ornnplanner.engine.Model.StatGrowth", java.util.List.of("base", "growth"));
+        FIELDS.put("com.ornnplanner.arena.ArenaSetup.Slot", java.util.List.of("team", "buildId", "minute", "permanentStacks", "x", "y", "target", "autoAbilities", "priority", "brain", "plan", "style", "delivery", "guideId", "guideExit", "skill", "skillSeed", "activations", "followTeam", "dummy", "excludeItems", "matchSteps", "matchLevel", "startHealth", "build", "replaceItems", "edits", "holdItems", "extraItems"));
+        FIELDS.put("com.ornnplanner.arena.ArenaModel.Action", java.util.List.of("fighter", "time", "type", "slot", "name", "target", "x", "y", "charge"));
+        FIELDS.put("com.ornnplanner.arena.ArenaModel.TeamPlan", java.util.List.of("focus", "order", "shared", "switchBelow", "chainCc"));
+        FIELDS.put("com.ornnplanner.arena.ArenaModel.SafeZone", java.util.List.of("team", "depth", "damagePerSecond"));
+        FIELDS.put("com.ornnplanner.arena.ArenaModel.RiftOptions", java.util.List.of("minute", "minions", "towers", "jungle", "plants", "objectives", "vision", "dragon", "dragons", "dragonSeed", "takes", "fallen", "around"));
+        FIELDS.put("com.ornnplanner.arena.draft.LiveGameModel.SeriesGame", java.util.List.of("blue", "red", "gameId"));
+        FIELDS.put("com.ornnplanner.arena.draft.LiveGameModel.Team", java.util.List.of("name", "bans", "players", "dragons", "heralds", "barons", "objectives"));
+        FIELDS.put("com.ornnplanner.arena.draft.LiveGameModel.Clock", java.util.List.of("seconds", "setAt", "paused"));
+        FIELDS.put("com.ornnplanner.arena.draft.LiveGameModel.Event", java.util.List.of("t", "kind", "side", "player", "item", "detail", "value"));
+        FIELDS.put("com.ornnplanner.arena.draft.DraftModel.Scored", java.util.List.of("champion", "lane", "lanes", "score", "parts", "reasons"));
+        FIELDS.put("com.ornnplanner.arena.draft.DraftModel.Node", java.util.List.of("path", "side", "children"));
+        FIELDS.put("com.ornnplanner.arena.draft.DraftModel.Weights", java.util.List.of("meta", "lane", "matchup", "composition", "counter", "flex", "flexMin", "counterMechanics", "counterProfile", "profileBeats", "counterFullAfter", "counterTop", "banCounter", "metaPresence", "metaBan", "metaWin", "metaWinScale", "magicMin", "physicalMin", "frontline", "control", "initiation", "longRange", "healShield", "scaling", "seedLaneOrder", "userLaneMin", "undefinedLane", "laneFitMin", "calibration", "beam"));
+        FIELDS.put("com.ornnplanner.arena.draft.DraftPrep.LaneView", java.util.List.of("picks", "open", "relaxed"));
         FIELDS.put("com.ornnplanner.engine.BuildData.OptionStep", java.util.List.of("start", "value", "gap"));
         FIELDS.put("com.ornnplanner.engine.BuildData.RatePeriod", java.util.List.of("start", "perMinute"));
         FIELDS.put("com.ornnplanner.engine.BuildData.GoldEvent", java.util.List.of("minute", "gold"));
@@ -47,6 +67,10 @@ public final class PlannerCodec extends FightCodecBase {
         FIELDS.put("com.ornnplanner.engine.Model.SlowEstimate", java.util.List.of("total", "sources"));
         FIELDS.put("com.ornnplanner.engine.ObjectiveRules.Part", java.util.List.of("source", "stacks", "delta", "fight", "estimate"));
         FIELDS.put("com.ornnplanner.engine.Model.Attribution", java.util.List.of("forge", "lines"));
+        FIELDS.put("com.ornnplanner.arena.ArenaModel.Dummy", java.util.List.of("id", "name", "health", "armor", "magicResist", "radius", "moveSpeed", "behavior", "wearBuildId", "wearMinute", "spells", "appliesEffects", "hitEvery", "atMax", "attackDamage", "role", "stats", "items", "attackSpeed", "attackRange", "pulses", "immortal", "untargetable", "growTo", "growSeconds", "dashEvery", "dashDistance", "seed"));
+        FIELDS.put("com.ornnplanner.engine.Model.ItemEdit", java.util.List.of("off", "extra"));
+        FIELDS.put("com.ornnplanner.arena.draft.LiveGameModel.Player", java.util.List.of("champion", "lane", "lanes", "spells", "runes", "level", "items", "components", "startItem", "gold", "kills", "deaths", "assists"));
+        FIELDS.put("com.ornnplanner.arena.draft.DraftModel.Reason", java.util.List.of("key", "vars"));
         FIELDS.put("com.ornnplanner.engine.Model.PassiveDetail", java.util.List.of("purchaseIndex", "buildIndex", "number", "implied", "rune", "champion", "itemName", "passive", "stat", "ratio", "refType", "refScope", "refBase", "refItems", "refEarlierPassives", "refTotal", "value", "staticFallback", "conditional", "formula"));
         FIELDS.put("com.ornnplanner.engine.Model.ForgeDetail", java.util.List.of("stat", "bonus", "pct", "value"));
         FIELDS.put("com.ornnplanner.engine.Model.PassivePart", java.util.List.of("passive", "stat", "amount", "gold", "conditional"));
@@ -54,6 +78,8 @@ public final class PlannerCodec extends FightCodecBase {
         FIELDS.put("com.ornnplanner.engine.Model.SlowSource", java.util.List.of("name", "kind", "slow", "duration", "interval", "targets", "share", "value"));
         FIELDS.put("com.ornnplanner.engine.ObjectiveRules.Fight", java.util.List.of("kind", "value", "seconds", "each", "times", "detail"));
         FIELDS.put("com.ornnplanner.engine.Model.LineShare", java.util.List.of("id", "ownerIndex", "owner", "passive", "stat", "value", "refTotal", "ref"));
+        FIELDS.put("com.ornnplanner.arena.ArenaModel.Pulse", java.util.List.of("name", "kind", "type", "base", "ad", "ap", "every", "range", "duration", "control", "slow", "missingHealth", "maxHealth", "executeBelow"));
+        FIELDS.put("com.ornnplanner.arena.draft.LiveGameModel.Runes", java.util.List.of("keystone", "primary", "secondary", "primaryRunes", "secondaryRune"));
     }
 
     public static Map<String, Object> encBuildDataBuild(com.ornnplanner.engine.BuildData.Build x) {
@@ -382,6 +408,440 @@ public final class PlannerCodec extends FightCodecBase {
         }
         if (m.containsKey("pct")) {
             x.pct = dbl(m.get("pct"));
+        }
+        return x;
+    }
+
+    public static Map<String, Object> encArenaSetupScenario(com.ornnplanner.arena.ArenaSetup.Scenario x) {
+        if (x == null) {
+            return null;
+        }
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("precaution", x.precaution);
+        m.put("id", (Object) x.id);
+        m.put("name", x.name);
+        m.put("note", x.note);
+        m.put("fighters", list(x.fighters, v0 -> encArenaSetupSlot(v0)));
+        m.put("actions", list(x.actions, v0 -> encArenaModelAction(v0)));
+        m.put("duration", x.duration);
+        m.put("teams", list(x.teams == null ? null : java.util.Arrays.asList(x.teams), v0 -> encArenaModelTeamPlan(v0)));
+        m.put("safeZone", encArenaModelSafeZone(x.safeZone));
+        m.put("rift", encArenaModelRiftOptions(x.rift));
+        m.put("objectives", list(x.objectives == null ? null : java.util.Arrays.asList(x.objectives), v0 -> encArenaModelObjectiveBuffs(v0)));
+        return m;
+    }
+
+    @SuppressWarnings("unchecked")
+    public static com.ornnplanner.arena.ArenaSetup.Scenario decArenaSetupScenario(Object o) {
+        if (o == null) {
+            return null;
+        }
+        Map<String, Object> m = (Map<String, Object>) o;
+        com.ornnplanner.arena.ArenaSetup.Scenario x = new com.ornnplanner.arena.ArenaSetup.Scenario();
+        if (m.containsKey("precaution")) {
+            x.precaution = boolOrNull(m.get("precaution"));
+        }
+        if (m.containsKey("id")) {
+            x.id = lngOrNull(m.get("id"));
+        }
+        if (m.containsKey("name")) {
+            x.name = str(m.get("name"));
+        }
+        if (m.containsKey("note")) {
+            x.note = str(m.get("note"));
+        }
+        if (m.containsKey("fighters")) {
+            x.fighters = toList(m.get("fighters"), v0 -> decArenaSetupSlot(v0));
+        }
+        if (m.containsKey("actions")) {
+            x.actions = toList(m.get("actions"), v0 -> decArenaModelAction(v0));
+        }
+        if (m.containsKey("duration")) {
+            x.duration = dbl(m.get("duration"));
+        }
+        if (m.containsKey("teams")) {
+            x.teams = (m.get("teams") == null ? null : toList(m.get("teams"), v0 -> decArenaModelTeamPlan(v0)).toArray(new com.ornnplanner.arena.ArenaModel.TeamPlan[0]));
+        }
+        if (m.containsKey("safeZone")) {
+            x.safeZone = decArenaModelSafeZone(m.get("safeZone"));
+        }
+        if (m.containsKey("rift")) {
+            x.rift = decArenaModelRiftOptions(m.get("rift"));
+        }
+        if (m.containsKey("objectives")) {
+            x.objectives = (m.get("objectives") == null ? null : toList(m.get("objectives"), v0 -> decArenaModelObjectiveBuffs(v0)).toArray(new com.ornnplanner.arena.ArenaModel.ObjectiveBuffs[0]));
+        }
+        return x;
+    }
+
+    public static Map<String, Object> encLiveGameModelGame(com.ornnplanner.arena.draft.LiveGameModel.Game x) {
+        if (x == null) {
+            return null;
+        }
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("id", (Object) x.id);
+        m.put("name", x.name);
+        m.put("version", x.version);
+        m.put("mode", x.mode);
+        m.put("fearless", x.fearless);
+        m.put("fearlessScope", x.fearlessScope);
+        m.put("series", list(x.series, v0 -> encLiveGameModelSeriesGame(v0)));
+        m.put("stage", x.stage);
+        m.put("notices", list(x.notices, v0 -> v0));
+        m.put("allySide", x.allySide);
+        m.put("elo", x.elo);
+        m.put("blue", encLiveGameModelTeam(x.blue));
+        m.put("red", encLiveGameModelTeam(x.red));
+        m.put("predictions", map(x.predictions, v0 -> v0));
+        m.put("clock", encLiveGameModelClock(x.clock));
+        m.put("events", list(x.events, v0 -> encLiveGameModelEvent(v0)));
+        m.put("real", x.real);
+        m.put("createdAt", x.createdAt);
+        m.put("updatedAt", x.updatedAt);
+        return m;
+    }
+
+    @SuppressWarnings("unchecked")
+    public static com.ornnplanner.arena.draft.LiveGameModel.Game decLiveGameModelGame(Object o) {
+        if (o == null) {
+            return null;
+        }
+        Map<String, Object> m = (Map<String, Object>) o;
+        com.ornnplanner.arena.draft.LiveGameModel.Game x = new com.ornnplanner.arena.draft.LiveGameModel.Game();
+        if (m.containsKey("id")) {
+            x.id = lngOrNull(m.get("id"));
+        }
+        if (m.containsKey("name")) {
+            x.name = str(m.get("name"));
+        }
+        if (m.containsKey("version")) {
+            x.version = intOrNull(m.get("version"));
+        }
+        if (m.containsKey("mode")) {
+            x.mode = str(m.get("mode"));
+        }
+        if (m.containsKey("fearless")) {
+            x.fearless = bool(m.get("fearless"));
+        }
+        if (m.containsKey("fearlessScope")) {
+            x.fearlessScope = str(m.get("fearlessScope"));
+        }
+        if (m.containsKey("series")) {
+            x.series = toList(m.get("series"), v0 -> decLiveGameModelSeriesGame(v0));
+        }
+        if (m.containsKey("stage")) {
+            x.stage = str(m.get("stage"));
+        }
+        if (m.containsKey("notices")) {
+            x.notices = toList(m.get("notices"), v0 -> str(v0));
+        }
+        if (m.containsKey("allySide")) {
+            x.allySide = str(m.get("allySide"));
+        }
+        if (m.containsKey("elo")) {
+            x.elo = str(m.get("elo"));
+        }
+        if (m.containsKey("blue")) {
+            x.blue = decLiveGameModelTeam(m.get("blue"));
+        }
+        if (m.containsKey("red")) {
+            x.red = decLiveGameModelTeam(m.get("red"));
+        }
+        if (m.containsKey("predictions")) {
+            x.predictions = toMap(m.get("predictions"), v0 -> str(v0));
+        }
+        if (m.containsKey("clock")) {
+            x.clock = decLiveGameModelClock(m.get("clock"));
+        }
+        if (m.containsKey("events")) {
+            x.events = toList(m.get("events"), v0 -> decLiveGameModelEvent(v0));
+        }
+        if (m.containsKey("real")) {
+            x.real = bool(m.get("real"));
+        }
+        if (m.containsKey("createdAt")) {
+            x.createdAt = str(m.get("createdAt"));
+        }
+        if (m.containsKey("updatedAt")) {
+            x.updatedAt = str(m.get("updatedAt"));
+        }
+        return x;
+    }
+
+    public static Map<String, Object> encDraftModelChamp(com.ornnplanner.arena.draft.DraftModel.Champ x) {
+        if (x == null) {
+            return null;
+        }
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("name", x.name);
+        m.put("lanes", list(x.lanes, v0 -> v0));
+        m.put("lanePrior", map(x.lanePrior, v0 -> v0));
+        m.put("possibleLanes", list(x.possibleLanes, v0 -> v0));
+        m.put("subclasses", list(x.subclasses, v0 -> v0));
+        m.put("classes", list(x.classes, v0 -> v0));
+        m.put("physical", x.physical);
+        m.put("magic", x.magic);
+        m.put("frontline", x.frontline);
+        m.put("control", x.control);
+        m.put("initiation", x.initiation);
+        m.put("longRange", x.longRange);
+        m.put("healShield", x.healShield);
+        m.put("early", x.early);
+        m.put("logPower", x.logPower);
+        return m;
+    }
+
+    @SuppressWarnings("unchecked")
+    public static com.ornnplanner.arena.draft.DraftModel.Champ decDraftModelChamp(Object o) {
+        if (o == null) {
+            return null;
+        }
+        Map<String, Object> m = (Map<String, Object>) o;
+        com.ornnplanner.arena.draft.DraftModel.Champ x = new com.ornnplanner.arena.draft.DraftModel.Champ();
+        if (m.containsKey("name")) {
+            x.name = str(m.get("name"));
+        }
+        if (m.containsKey("lanes")) {
+            x.lanes = toList(m.get("lanes"), v0 -> str(v0));
+        }
+        if (m.containsKey("lanePrior")) {
+            x.lanePrior = toMap(m.get("lanePrior"), v0 -> dblOrNull(v0));
+        }
+        if (m.containsKey("possibleLanes")) {
+            x.possibleLanes = toList(m.get("possibleLanes"), v0 -> str(v0));
+        }
+        if (m.containsKey("subclasses")) {
+            x.subclasses = toList(m.get("subclasses"), v0 -> str(v0));
+        }
+        if (m.containsKey("classes")) {
+            x.classes = toList(m.get("classes"), v0 -> str(v0));
+        }
+        if (m.containsKey("physical")) {
+            x.physical = dbl(m.get("physical"));
+        }
+        if (m.containsKey("magic")) {
+            x.magic = dbl(m.get("magic"));
+        }
+        if (m.containsKey("frontline")) {
+            x.frontline = bool(m.get("frontline"));
+        }
+        if (m.containsKey("control")) {
+            x.control = bool(m.get("control"));
+        }
+        if (m.containsKey("initiation")) {
+            x.initiation = bool(m.get("initiation"));
+        }
+        if (m.containsKey("longRange")) {
+            x.longRange = bool(m.get("longRange"));
+        }
+        if (m.containsKey("healShield")) {
+            x.healShield = bool(m.get("healShield"));
+        }
+        if (m.containsKey("early")) {
+            x.early = dbl(m.get("early"));
+        }
+        if (m.containsKey("logPower")) {
+            x.logPower = dbl(m.get("logPower"));
+        }
+        return x;
+    }
+
+    public static Map<String, Object> encDraftModelMeta(com.ornnplanner.arena.draft.DraftModel.Meta x) {
+        if (x == null) {
+            return null;
+        }
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("presence", x.presence);
+        m.put("ban", x.ban);
+        m.put("win", x.win);
+        return m;
+    }
+
+    @SuppressWarnings("unchecked")
+    public static com.ornnplanner.arena.draft.DraftModel.Meta decDraftModelMeta(Object o) {
+        if (o == null) {
+            return null;
+        }
+        Map<String, Object> m = (Map<String, Object>) o;
+        com.ornnplanner.arena.draft.DraftModel.Meta x = new com.ornnplanner.arena.draft.DraftModel.Meta();
+        if (m.containsKey("presence")) {
+            x.presence = dbl(m.get("presence"));
+        }
+        if (m.containsKey("ban")) {
+            x.ban = dbl(m.get("ban"));
+        }
+        if (m.containsKey("win")) {
+            x.win = dbl(m.get("win"));
+        }
+        return x;
+    }
+
+    public static Map<String, Object> encDraftModelPick(com.ornnplanner.arena.draft.DraftModel.Pick x) {
+        if (x == null) {
+            return null;
+        }
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("side", x.side);
+        m.put("champion", x.champion);
+        m.put("lane", x.lane);
+        m.put("lanes", list(x.lanes, v0 -> v0));
+        m.put("predicted", x.predicted);
+        m.put("slot", x.slot);
+        return m;
+    }
+
+    @SuppressWarnings("unchecked")
+    public static com.ornnplanner.arena.draft.DraftModel.Pick decDraftModelPick(Object o) {
+        if (o == null) {
+            return null;
+        }
+        Map<String, Object> m = (Map<String, Object>) o;
+        com.ornnplanner.arena.draft.DraftModel.Pick x = new com.ornnplanner.arena.draft.DraftModel.Pick();
+        if (m.containsKey("side")) {
+            x.side = str(m.get("side"));
+        }
+        if (m.containsKey("champion")) {
+            x.champion = str(m.get("champion"));
+        }
+        if (m.containsKey("lane")) {
+            x.lane = str(m.get("lane"));
+        }
+        if (m.containsKey("lanes")) {
+            x.lanes = toList(m.get("lanes"), v0 -> str(v0));
+        }
+        if (m.containsKey("predicted")) {
+            x.predicted = bool(m.get("predicted"));
+        }
+        if (m.containsKey("slot")) {
+            x.slot = intv(m.get("slot"));
+        }
+        return x;
+    }
+
+    public static Map<String, Object> encDraftPrepSuggestions(com.ornnplanner.arena.draft.DraftPrep.Suggestions x) {
+        if (x == null) {
+            return null;
+        }
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("next", encDraftBookTurn(x.next));
+        m.put("ally", x.ally);
+        m.put("enemy", x.enemy);
+        m.put("predictions", list(x.predictions, v0 -> encDraftModelScored(v0)));
+        m.put("recommendations", list(x.recommendations, v0 -> encDraftModelScored(v0)));
+        m.put("bans", list(x.bans, v0 -> encDraftModelScored(v0)));
+        m.put("node", encDraftModelNode(x.node));
+        m.put("meta", x.meta);
+        m.put("calibration", map(x.calibration, v0 -> v0));
+        m.put("calibrationInfo", map(x.calibrationInfo, v0 -> v0));
+        m.put("calibrationApplied", x.calibrationApplied);
+        m.put("measuredRows", x.measuredRows);
+        m.put("weights", encDraftModelWeights(x.weights));
+        m.put("lanes", map(x.lanes, v0 -> encDraftPrepLaneView(v0)));
+        m.put("unsureBelow", x.unsureBelow);
+        m.put("mechanics", x.mechanics);
+        return m;
+    }
+
+    @SuppressWarnings("unchecked")
+    public static com.ornnplanner.arena.draft.DraftPrep.Suggestions decDraftPrepSuggestions(Object o) {
+        if (o == null) {
+            return null;
+        }
+        Map<String, Object> m = (Map<String, Object>) o;
+        com.ornnplanner.arena.draft.DraftPrep.Suggestions x = new com.ornnplanner.arena.draft.DraftPrep.Suggestions();
+        if (m.containsKey("next")) {
+            x.next = decDraftBookTurn(m.get("next"));
+        }
+        if (m.containsKey("ally")) {
+            x.ally = str(m.get("ally"));
+        }
+        if (m.containsKey("enemy")) {
+            x.enemy = str(m.get("enemy"));
+        }
+        if (m.containsKey("predictions")) {
+            x.predictions = toList(m.get("predictions"), v0 -> decDraftModelScored(v0));
+        }
+        if (m.containsKey("recommendations")) {
+            x.recommendations = toList(m.get("recommendations"), v0 -> decDraftModelScored(v0));
+        }
+        if (m.containsKey("bans")) {
+            x.bans = toList(m.get("bans"), v0 -> decDraftModelScored(v0));
+        }
+        if (m.containsKey("node")) {
+            x.node = decDraftModelNode(m.get("node"));
+        }
+        if (m.containsKey("meta")) {
+            x.meta = treeMap(m.get("meta"));
+        }
+        if (m.containsKey("calibration")) {
+            x.calibration = toMap(m.get("calibration"), v0 -> dblOrNull(v0));
+        }
+        if (m.containsKey("calibrationInfo")) {
+            x.calibrationInfo = toMap(m.get("calibrationInfo"), v0 -> dblOrNull(v0));
+        }
+        if (m.containsKey("calibrationApplied")) {
+            x.calibrationApplied = bool(m.get("calibrationApplied"));
+        }
+        if (m.containsKey("measuredRows")) {
+            x.measuredRows = intv(m.get("measuredRows"));
+        }
+        if (m.containsKey("weights")) {
+            x.weights = decDraftModelWeights(m.get("weights"));
+        }
+        if (m.containsKey("lanes")) {
+            x.lanes = toMap(m.get("lanes"), v0 -> decDraftPrepLaneView(v0));
+        }
+        if (m.containsKey("unsureBelow")) {
+            x.unsureBelow = dbl(m.get("unsureBelow"));
+        }
+        if (m.containsKey("mechanics")) {
+            x.mechanics = bool(m.get("mechanics"));
+        }
+        return x;
+    }
+
+    public static Map<String, Object> encDraftBookTurn(com.ornnplanner.arena.draft.DraftBook.Turn x) {
+        if (x == null) {
+            return null;
+        }
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("action", x.action);
+        m.put("side", x.side);
+        m.put("index", x.index);
+        m.put("simultaneous", x.simultaneous);
+        m.put("phase", x.phase);
+        m.put("source", x.source);
+        m.put("order", x.order);
+        return m;
+    }
+
+    @SuppressWarnings("unchecked")
+    public static com.ornnplanner.arena.draft.DraftBook.Turn decDraftBookTurn(Object o) {
+        if (o == null) {
+            return null;
+        }
+        Map<String, Object> m = (Map<String, Object>) o;
+        com.ornnplanner.arena.draft.DraftBook.Turn x = new com.ornnplanner.arena.draft.DraftBook.Turn();
+        if (m.containsKey("action")) {
+            x.action = str(m.get("action"));
+        }
+        if (m.containsKey("side")) {
+            x.side = str(m.get("side"));
+        }
+        if (m.containsKey("index")) {
+            x.index = intv(m.get("index"));
+        }
+        if (m.containsKey("simultaneous")) {
+            x.simultaneous = bool(m.get("simultaneous"));
+        }
+        if (m.containsKey("phase")) {
+            x.phase = intv(m.get("phase"));
+        }
+        if (m.containsKey("source")) {
+            x.source = str(m.get("source"));
+        }
+        if (m.containsKey("order")) {
+            x.order = intv(m.get("order"));
         }
         return x;
     }
@@ -1076,6 +1536,728 @@ public final class PlannerCodec extends FightCodecBase {
         return x;
     }
 
+    public static Map<String, Object> encArenaSetupSlot(com.ornnplanner.arena.ArenaSetup.Slot x) {
+        if (x == null) {
+            return null;
+        }
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("team", x.team);
+        m.put("buildId", (Object) x.buildId);
+        m.put("minute", x.minute);
+        m.put("permanentStacks", x.permanentStacks);
+        m.put("x", x.x);
+        m.put("y", x.y);
+        m.put("target", x.target);
+        m.put("autoAbilities", x.autoAbilities);
+        m.put("priority", list(x.priority, v0 -> v0));
+        m.put("brain", x.brain);
+        m.put("plan", x.plan);
+        m.put("style", x.style);
+        m.put("delivery", x.delivery);
+        m.put("guideId", (Object) x.guideId);
+        m.put("guideExit", x.guideExit);
+        m.put("skill", x.skill);
+        m.put("skillSeed", (Object) Long.valueOf(x.skillSeed));
+        m.put("activations", map(x.activations, v0 -> v0));
+        m.put("followTeam", x.followTeam);
+        m.put("dummy", encArenaModelDummy(x.dummy));
+        m.put("excludeItems", list(x.excludeItems == null ? null : new java.util.ArrayList<>(x.excludeItems), v0 -> (Object) v0));
+        m.put("matchSteps", x.matchSteps);
+        m.put("matchLevel", x.matchLevel);
+        m.put("startHealth", x.startHealth);
+        m.put("build", encBuildDataBuild(x.build));
+        m.put("replaceItems", keyedMap(x.replaceItems, v0 -> encModelItemDef(v0)));
+        m.put("edits", keyedMap(x.edits, v0 -> encModelItemEdit(v0)));
+        m.put("holdItems", list(x.holdItems, v0 -> (Object) v0));
+        m.put("extraItems", list(x.extraItems, v0 -> encModelItemDef(v0)));
+        return m;
+    }
+
+    @SuppressWarnings("unchecked")
+    public static com.ornnplanner.arena.ArenaSetup.Slot decArenaSetupSlot(Object o) {
+        if (o == null) {
+            return null;
+        }
+        Map<String, Object> m = (Map<String, Object>) o;
+        com.ornnplanner.arena.ArenaSetup.Slot x = new com.ornnplanner.arena.ArenaSetup.Slot();
+        if (m.containsKey("team")) {
+            x.team = intv(m.get("team"));
+        }
+        if (m.containsKey("buildId")) {
+            x.buildId = lngOrNull(m.get("buildId"));
+        }
+        if (m.containsKey("minute")) {
+            x.minute = dblOrNull(m.get("minute"));
+        }
+        if (m.containsKey("permanentStacks")) {
+            x.permanentStacks = dblOrNull(m.get("permanentStacks"));
+        }
+        if (m.containsKey("x")) {
+            x.x = dblOrNull(m.get("x"));
+        }
+        if (m.containsKey("y")) {
+            x.y = dblOrNull(m.get("y"));
+        }
+        if (m.containsKey("target")) {
+            x.target = intOrNull(m.get("target"));
+        }
+        if (m.containsKey("autoAbilities")) {
+            x.autoAbilities = bool(m.get("autoAbilities"));
+        }
+        if (m.containsKey("priority")) {
+            x.priority = toList(m.get("priority"), v0 -> str(v0));
+        }
+        if (m.containsKey("brain")) {
+            x.brain = str(m.get("brain"));
+        }
+        if (m.containsKey("plan")) {
+            x.plan = str(m.get("plan"));
+        }
+        if (m.containsKey("style")) {
+            x.style = str(m.get("style"));
+        }
+        if (m.containsKey("delivery")) {
+            x.delivery = bool(m.get("delivery"));
+        }
+        if (m.containsKey("guideId")) {
+            x.guideId = lngOrNull(m.get("guideId"));
+        }
+        if (m.containsKey("guideExit")) {
+            x.guideExit = str(m.get("guideExit"));
+        }
+        if (m.containsKey("skill")) {
+            x.skill = str(m.get("skill"));
+        }
+        if (m.containsKey("skillSeed")) {
+            x.skillSeed = lng(m.get("skillSeed"));
+        }
+        if (m.containsKey("activations")) {
+            x.activations = toMap(m.get("activations"), v0 -> dblOrNull(v0));
+        }
+        if (m.containsKey("followTeam")) {
+            x.followTeam = bool(m.get("followTeam"));
+        }
+        if (m.containsKey("dummy")) {
+            x.dummy = decArenaModelDummy(m.get("dummy"));
+        }
+        if (m.containsKey("excludeItems")) {
+            x.excludeItems = toSet(m.get("excludeItems"), v0 -> lngOrNull(v0));
+        }
+        if (m.containsKey("matchSteps")) {
+            x.matchSteps = intOrNull(m.get("matchSteps"));
+        }
+        if (m.containsKey("matchLevel")) {
+            x.matchLevel = intOrNull(m.get("matchLevel"));
+        }
+        if (m.containsKey("startHealth")) {
+            x.startHealth = dblOrNull(m.get("startHealth"));
+        }
+        if (m.containsKey("build")) {
+            x.build = decBuildDataBuild(m.get("build"));
+        }
+        if (m.containsKey("replaceItems")) {
+            x.replaceItems = toKeyedMap(m.get("replaceItems"), true, v0 -> decModelItemDef(v0));
+        }
+        if (m.containsKey("edits")) {
+            x.edits = toKeyedMap(m.get("edits"), true, v0 -> decModelItemEdit(v0));
+        }
+        if (m.containsKey("holdItems")) {
+            x.holdItems = toList(m.get("holdItems"), v0 -> lngOrNull(v0));
+        }
+        if (m.containsKey("extraItems")) {
+            x.extraItems = toList(m.get("extraItems"), v0 -> decModelItemDef(v0));
+        }
+        return x;
+    }
+
+    public static Map<String, Object> encArenaModelAction(com.ornnplanner.arena.ArenaModel.Action x) {
+        if (x == null) {
+            return null;
+        }
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("fighter", x.fighter);
+        m.put("time", x.time);
+        m.put("type", x.type);
+        m.put("slot", x.slot);
+        m.put("name", x.name);
+        m.put("target", x.target);
+        m.put("x", x.x);
+        m.put("y", x.y);
+        m.put("charge", x.charge);
+        return m;
+    }
+
+    @SuppressWarnings("unchecked")
+    public static com.ornnplanner.arena.ArenaModel.Action decArenaModelAction(Object o) {
+        if (o == null) {
+            return null;
+        }
+        Map<String, Object> m = (Map<String, Object>) o;
+        com.ornnplanner.arena.ArenaModel.Action x = new com.ornnplanner.arena.ArenaModel.Action();
+        if (m.containsKey("fighter")) {
+            x.fighter = intv(m.get("fighter"));
+        }
+        if (m.containsKey("time")) {
+            x.time = dbl(m.get("time"));
+        }
+        if (m.containsKey("type")) {
+            x.type = str(m.get("type"));
+        }
+        if (m.containsKey("slot")) {
+            x.slot = str(m.get("slot"));
+        }
+        if (m.containsKey("name")) {
+            x.name = str(m.get("name"));
+        }
+        if (m.containsKey("target")) {
+            x.target = intOrNull(m.get("target"));
+        }
+        if (m.containsKey("x")) {
+            x.x = dblOrNull(m.get("x"));
+        }
+        if (m.containsKey("y")) {
+            x.y = dblOrNull(m.get("y"));
+        }
+        if (m.containsKey("charge")) {
+            x.charge = dblOrNull(m.get("charge"));
+        }
+        return x;
+    }
+
+    public static Map<String, Object> encArenaModelTeamPlan(com.ornnplanner.arena.ArenaModel.TeamPlan x) {
+        if (x == null) {
+            return null;
+        }
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("focus", x.focus);
+        m.put("order", list(x.order, v0 -> v0));
+        m.put("shared", x.shared);
+        m.put("switchBelow", x.switchBelow);
+        m.put("chainCc", x.chainCc);
+        return m;
+    }
+
+    @SuppressWarnings("unchecked")
+    public static com.ornnplanner.arena.ArenaModel.TeamPlan decArenaModelTeamPlan(Object o) {
+        if (o == null) {
+            return null;
+        }
+        Map<String, Object> m = (Map<String, Object>) o;
+        com.ornnplanner.arena.ArenaModel.TeamPlan x = new com.ornnplanner.arena.ArenaModel.TeamPlan();
+        if (m.containsKey("focus")) {
+            x.focus = str(m.get("focus"));
+        }
+        if (m.containsKey("order")) {
+            x.order = toList(m.get("order"), v0 -> intOrNull(v0));
+        }
+        if (m.containsKey("shared")) {
+            x.shared = bool(m.get("shared"));
+        }
+        if (m.containsKey("switchBelow")) {
+            x.switchBelow = dblOrNull(m.get("switchBelow"));
+        }
+        if (m.containsKey("chainCc")) {
+            x.chainCc = bool(m.get("chainCc"));
+        }
+        return x;
+    }
+
+    public static Map<String, Object> encArenaModelSafeZone(com.ornnplanner.arena.ArenaModel.SafeZone x) {
+        if (x == null) {
+            return null;
+        }
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("team", x.team);
+        m.put("depth", x.depth);
+        m.put("damagePerSecond", x.damagePerSecond);
+        return m;
+    }
+
+    @SuppressWarnings("unchecked")
+    public static com.ornnplanner.arena.ArenaModel.SafeZone decArenaModelSafeZone(Object o) {
+        if (o == null) {
+            return null;
+        }
+        Map<String, Object> m = (Map<String, Object>) o;
+        com.ornnplanner.arena.ArenaModel.SafeZone x = new com.ornnplanner.arena.ArenaModel.SafeZone();
+        if (m.containsKey("team")) {
+            x.team = intv(m.get("team"));
+        }
+        if (m.containsKey("depth")) {
+            x.depth = dbl(m.get("depth"));
+        }
+        if (m.containsKey("damagePerSecond")) {
+            x.damagePerSecond = dbl(m.get("damagePerSecond"));
+        }
+        return x;
+    }
+
+    public static Map<String, Object> encArenaModelRiftOptions(com.ornnplanner.arena.ArenaModel.RiftOptions x) {
+        if (x == null) {
+            return null;
+        }
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("minute", x.minute);
+        m.put("minions", x.minions);
+        m.put("towers", x.towers);
+        m.put("jungle", x.jungle);
+        m.put("plants", x.plants);
+        m.put("objectives", x.objectives);
+        m.put("vision", x.vision);
+        m.put("dragon", x.dragon);
+        m.put("dragons", list(x.dragons, v0 -> v0));
+        m.put("dragonSeed", (Object) x.dragonSeed);
+        m.put("takes", x.takes);
+        m.put("fallen", list(x.fallen, v0 -> v0));
+        m.put("around", dblList(x.around));
+        return m;
+    }
+
+    @SuppressWarnings("unchecked")
+    public static com.ornnplanner.arena.ArenaModel.RiftOptions decArenaModelRiftOptions(Object o) {
+        if (o == null) {
+            return null;
+        }
+        Map<String, Object> m = (Map<String, Object>) o;
+        com.ornnplanner.arena.ArenaModel.RiftOptions x = new com.ornnplanner.arena.ArenaModel.RiftOptions();
+        if (m.containsKey("minute")) {
+            x.minute = dbl(m.get("minute"));
+        }
+        if (m.containsKey("minions")) {
+            x.minions = bool(m.get("minions"));
+        }
+        if (m.containsKey("towers")) {
+            x.towers = bool(m.get("towers"));
+        }
+        if (m.containsKey("jungle")) {
+            x.jungle = bool(m.get("jungle"));
+        }
+        if (m.containsKey("plants")) {
+            x.plants = bool(m.get("plants"));
+        }
+        if (m.containsKey("objectives")) {
+            x.objectives = bool(m.get("objectives"));
+        }
+        if (m.containsKey("vision")) {
+            x.vision = bool(m.get("vision"));
+        }
+        if (m.containsKey("dragon")) {
+            x.dragon = str(m.get("dragon"));
+        }
+        if (m.containsKey("dragons")) {
+            x.dragons = toList(m.get("dragons"), v0 -> str(v0));
+        }
+        if (m.containsKey("dragonSeed")) {
+            x.dragonSeed = lngOrNull(m.get("dragonSeed"));
+        }
+        if (m.containsKey("takes")) {
+            x.takes = str(m.get("takes"));
+        }
+        if (m.containsKey("fallen")) {
+            x.fallen = toList(m.get("fallen"), v0 -> intOrNull(v0));
+        }
+        if (m.containsKey("around")) {
+            x.around = dblArray(m.get("around"));
+        }
+        return x;
+    }
+
+    public static Map<String, Object> encLiveGameModelSeriesGame(com.ornnplanner.arena.draft.LiveGameModel.SeriesGame x) {
+        if (x == null) {
+            return null;
+        }
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("blue", list(x.blue, v0 -> v0));
+        m.put("red", list(x.red, v0 -> v0));
+        m.put("gameId", (Object) x.gameId);
+        return m;
+    }
+
+    @SuppressWarnings("unchecked")
+    public static com.ornnplanner.arena.draft.LiveGameModel.SeriesGame decLiveGameModelSeriesGame(Object o) {
+        if (o == null) {
+            return null;
+        }
+        Map<String, Object> m = (Map<String, Object>) o;
+        com.ornnplanner.arena.draft.LiveGameModel.SeriesGame x = new com.ornnplanner.arena.draft.LiveGameModel.SeriesGame();
+        if (m.containsKey("blue")) {
+            x.blue = toList(m.get("blue"), v0 -> str(v0));
+        }
+        if (m.containsKey("red")) {
+            x.red = toList(m.get("red"), v0 -> str(v0));
+        }
+        if (m.containsKey("gameId")) {
+            x.gameId = lngOrNull(m.get("gameId"));
+        }
+        return x;
+    }
+
+    public static Map<String, Object> encLiveGameModelTeam(com.ornnplanner.arena.draft.LiveGameModel.Team x) {
+        if (x == null) {
+            return null;
+        }
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("name", x.name);
+        m.put("bans", list(x.bans, v0 -> v0));
+        m.put("players", list(x.players, v0 -> encLiveGameModelPlayer(v0)));
+        m.put("dragons", x.dragons);
+        m.put("heralds", x.heralds);
+        m.put("barons", x.barons);
+        m.put("objectives", encArenaModelObjectiveBuffs(x.objectives));
+        return m;
+    }
+
+    @SuppressWarnings("unchecked")
+    public static com.ornnplanner.arena.draft.LiveGameModel.Team decLiveGameModelTeam(Object o) {
+        if (o == null) {
+            return null;
+        }
+        Map<String, Object> m = (Map<String, Object>) o;
+        com.ornnplanner.arena.draft.LiveGameModel.Team x = new com.ornnplanner.arena.draft.LiveGameModel.Team();
+        if (m.containsKey("name")) {
+            x.name = str(m.get("name"));
+        }
+        if (m.containsKey("bans")) {
+            x.bans = toList(m.get("bans"), v0 -> str(v0));
+        }
+        if (m.containsKey("players")) {
+            x.players = toList(m.get("players"), v0 -> decLiveGameModelPlayer(v0));
+        }
+        if (m.containsKey("dragons")) {
+            x.dragons = intOrNull(m.get("dragons"));
+        }
+        if (m.containsKey("heralds")) {
+            x.heralds = intOrNull(m.get("heralds"));
+        }
+        if (m.containsKey("barons")) {
+            x.barons = intOrNull(m.get("barons"));
+        }
+        if (m.containsKey("objectives")) {
+            x.objectives = decArenaModelObjectiveBuffs(m.get("objectives"));
+        }
+        return x;
+    }
+
+    public static Map<String, Object> encLiveGameModelClock(com.ornnplanner.arena.draft.LiveGameModel.Clock x) {
+        if (x == null) {
+            return null;
+        }
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("seconds", x.seconds);
+        m.put("setAt", (Object) x.setAt);
+        m.put("paused", x.paused);
+        return m;
+    }
+
+    @SuppressWarnings("unchecked")
+    public static com.ornnplanner.arena.draft.LiveGameModel.Clock decLiveGameModelClock(Object o) {
+        if (o == null) {
+            return null;
+        }
+        Map<String, Object> m = (Map<String, Object>) o;
+        com.ornnplanner.arena.draft.LiveGameModel.Clock x = new com.ornnplanner.arena.draft.LiveGameModel.Clock();
+        if (m.containsKey("seconds")) {
+            x.seconds = dbl(m.get("seconds"));
+        }
+        if (m.containsKey("setAt")) {
+            x.setAt = lngOrNull(m.get("setAt"));
+        }
+        if (m.containsKey("paused")) {
+            x.paused = bool(m.get("paused"));
+        }
+        return x;
+    }
+
+    public static Map<String, Object> encLiveGameModelEvent(com.ornnplanner.arena.draft.LiveGameModel.Event x) {
+        if (x == null) {
+            return null;
+        }
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("t", x.t);
+        m.put("kind", x.kind);
+        m.put("side", x.side);
+        m.put("player", x.player);
+        m.put("item", (Object) x.item);
+        m.put("detail", x.detail);
+        m.put("value", x.value);
+        return m;
+    }
+
+    @SuppressWarnings("unchecked")
+    public static com.ornnplanner.arena.draft.LiveGameModel.Event decLiveGameModelEvent(Object o) {
+        if (o == null) {
+            return null;
+        }
+        Map<String, Object> m = (Map<String, Object>) o;
+        com.ornnplanner.arena.draft.LiveGameModel.Event x = new com.ornnplanner.arena.draft.LiveGameModel.Event();
+        if (m.containsKey("t")) {
+            x.t = dbl(m.get("t"));
+        }
+        if (m.containsKey("kind")) {
+            x.kind = str(m.get("kind"));
+        }
+        if (m.containsKey("side")) {
+            x.side = str(m.get("side"));
+        }
+        if (m.containsKey("player")) {
+            x.player = intOrNull(m.get("player"));
+        }
+        if (m.containsKey("item")) {
+            x.item = lngOrNull(m.get("item"));
+        }
+        if (m.containsKey("detail")) {
+            x.detail = str(m.get("detail"));
+        }
+        if (m.containsKey("value")) {
+            x.value = intOrNull(m.get("value"));
+        }
+        return x;
+    }
+
+    public static Map<String, Object> encDraftModelScored(com.ornnplanner.arena.draft.DraftModel.Scored x) {
+        if (x == null) {
+            return null;
+        }
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("champion", x.champion);
+        m.put("lane", x.lane);
+        m.put("lanes", map(x.lanes, v0 -> v0));
+        m.put("score", x.score);
+        m.put("parts", map(x.parts, v0 -> v0));
+        m.put("reasons", list(x.reasons, v0 -> encDraftModelReason(v0)));
+        return m;
+    }
+
+    @SuppressWarnings("unchecked")
+    public static com.ornnplanner.arena.draft.DraftModel.Scored decDraftModelScored(Object o) {
+        if (o == null) {
+            return null;
+        }
+        Map<String, Object> m = (Map<String, Object>) o;
+        com.ornnplanner.arena.draft.DraftModel.Scored x = new com.ornnplanner.arena.draft.DraftModel.Scored();
+        if (m.containsKey("champion")) {
+            x.champion = str(m.get("champion"));
+        }
+        if (m.containsKey("lane")) {
+            x.lane = str(m.get("lane"));
+        }
+        if (m.containsKey("lanes")) {
+            x.lanes = toMap(m.get("lanes"), v0 -> dblOrNull(v0));
+        }
+        if (m.containsKey("score")) {
+            x.score = dbl(m.get("score"));
+        }
+        if (m.containsKey("parts")) {
+            x.parts = toMap(m.get("parts"), v0 -> dblOrNull(v0));
+        }
+        if (m.containsKey("reasons")) {
+            x.reasons = toList(m.get("reasons"), v0 -> decDraftModelReason(v0));
+        }
+        return x;
+    }
+
+    public static Map<String, Object> encDraftModelNode(com.ornnplanner.arena.draft.DraftModel.Node x) {
+        if (x == null) {
+            return null;
+        }
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("path", list(x.path, v0 -> encDraftModelPick(v0)));
+        m.put("side", x.side);
+        m.put("children", list(x.children, v0 -> encDraftModelScored(v0)));
+        return m;
+    }
+
+    @SuppressWarnings("unchecked")
+    public static com.ornnplanner.arena.draft.DraftModel.Node decDraftModelNode(Object o) {
+        if (o == null) {
+            return null;
+        }
+        Map<String, Object> m = (Map<String, Object>) o;
+        com.ornnplanner.arena.draft.DraftModel.Node x = new com.ornnplanner.arena.draft.DraftModel.Node();
+        if (m.containsKey("path")) {
+            x.path = toList(m.get("path"), v0 -> decDraftModelPick(v0));
+        }
+        if (m.containsKey("side")) {
+            x.side = str(m.get("side"));
+        }
+        if (m.containsKey("children")) {
+            x.children = toList(m.get("children"), v0 -> decDraftModelScored(v0));
+        }
+        return x;
+    }
+
+    public static Map<String, Object> encDraftModelWeights(com.ornnplanner.arena.draft.DraftModel.Weights x) {
+        if (x == null) {
+            return null;
+        }
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("meta", x.meta);
+        m.put("lane", x.lane);
+        m.put("matchup", x.matchup);
+        m.put("composition", x.composition);
+        m.put("counter", x.counter);
+        m.put("flex", x.flex);
+        m.put("flexMin", x.flexMin);
+        m.put("counterMechanics", x.counterMechanics);
+        m.put("counterProfile", x.counterProfile);
+        m.put("profileBeats", map(x.profileBeats, v0 -> list(v0, v1 -> v1)));
+        m.put("counterFullAfter", x.counterFullAfter);
+        m.put("counterTop", x.counterTop);
+        m.put("banCounter", x.banCounter);
+        m.put("metaPresence", x.metaPresence);
+        m.put("metaBan", x.metaBan);
+        m.put("metaWin", x.metaWin);
+        m.put("metaWinScale", x.metaWinScale);
+        m.put("magicMin", x.magicMin);
+        m.put("physicalMin", x.physicalMin);
+        m.put("frontline", x.frontline);
+        m.put("control", x.control);
+        m.put("initiation", x.initiation);
+        m.put("longRange", x.longRange);
+        m.put("healShield", x.healShield);
+        m.put("scaling", x.scaling);
+        m.put("seedLaneOrder", dblList(x.seedLaneOrder));
+        m.put("userLaneMin", x.userLaneMin);
+        m.put("undefinedLane", x.undefinedLane);
+        m.put("laneFitMin", x.laneFitMin);
+        m.put("calibration", map(x.calibration, v0 -> v0));
+        m.put("beam", x.beam);
+        return m;
+    }
+
+    @SuppressWarnings("unchecked")
+    public static com.ornnplanner.arena.draft.DraftModel.Weights decDraftModelWeights(Object o) {
+        if (o == null) {
+            return null;
+        }
+        Map<String, Object> m = (Map<String, Object>) o;
+        com.ornnplanner.arena.draft.DraftModel.Weights x = new com.ornnplanner.arena.draft.DraftModel.Weights();
+        if (m.containsKey("meta")) {
+            x.meta = dbl(m.get("meta"));
+        }
+        if (m.containsKey("lane")) {
+            x.lane = dbl(m.get("lane"));
+        }
+        if (m.containsKey("matchup")) {
+            x.matchup = dbl(m.get("matchup"));
+        }
+        if (m.containsKey("composition")) {
+            x.composition = dbl(m.get("composition"));
+        }
+        if (m.containsKey("counter")) {
+            x.counter = dbl(m.get("counter"));
+        }
+        if (m.containsKey("flex")) {
+            x.flex = dbl(m.get("flex"));
+        }
+        if (m.containsKey("flexMin")) {
+            x.flexMin = dbl(m.get("flexMin"));
+        }
+        if (m.containsKey("counterMechanics")) {
+            x.counterMechanics = dbl(m.get("counterMechanics"));
+        }
+        if (m.containsKey("counterProfile")) {
+            x.counterProfile = dbl(m.get("counterProfile"));
+        }
+        if (m.containsKey("profileBeats")) {
+            x.profileBeats = toMap(m.get("profileBeats"), v0 -> toList(v0, v1 -> str(v1)));
+        }
+        if (m.containsKey("counterFullAfter")) {
+            x.counterFullAfter = intv(m.get("counterFullAfter"));
+        }
+        if (m.containsKey("counterTop")) {
+            x.counterTop = dbl(m.get("counterTop"));
+        }
+        if (m.containsKey("banCounter")) {
+            x.banCounter = dbl(m.get("banCounter"));
+        }
+        if (m.containsKey("metaPresence")) {
+            x.metaPresence = dbl(m.get("metaPresence"));
+        }
+        if (m.containsKey("metaBan")) {
+            x.metaBan = dbl(m.get("metaBan"));
+        }
+        if (m.containsKey("metaWin")) {
+            x.metaWin = dbl(m.get("metaWin"));
+        }
+        if (m.containsKey("metaWinScale")) {
+            x.metaWinScale = dbl(m.get("metaWinScale"));
+        }
+        if (m.containsKey("magicMin")) {
+            x.magicMin = dbl(m.get("magicMin"));
+        }
+        if (m.containsKey("physicalMin")) {
+            x.physicalMin = dbl(m.get("physicalMin"));
+        }
+        if (m.containsKey("frontline")) {
+            x.frontline = intv(m.get("frontline"));
+        }
+        if (m.containsKey("control")) {
+            x.control = intv(m.get("control"));
+        }
+        if (m.containsKey("initiation")) {
+            x.initiation = intv(m.get("initiation"));
+        }
+        if (m.containsKey("longRange")) {
+            x.longRange = intv(m.get("longRange"));
+        }
+        if (m.containsKey("healShield")) {
+            x.healShield = intv(m.get("healShield"));
+        }
+        if (m.containsKey("scaling")) {
+            x.scaling = dbl(m.get("scaling"));
+        }
+        if (m.containsKey("seedLaneOrder")) {
+            x.seedLaneOrder = dblArray(m.get("seedLaneOrder"));
+        }
+        if (m.containsKey("userLaneMin")) {
+            x.userLaneMin = dbl(m.get("userLaneMin"));
+        }
+        if (m.containsKey("undefinedLane")) {
+            x.undefinedLane = dbl(m.get("undefinedLane"));
+        }
+        if (m.containsKey("laneFitMin")) {
+            x.laneFitMin = dbl(m.get("laneFitMin"));
+        }
+        if (m.containsKey("calibration")) {
+            x.calibration = toMap(m.get("calibration"), v0 -> dblOrNull(v0));
+        }
+        if (m.containsKey("beam")) {
+            x.beam = intv(m.get("beam"));
+        }
+        return x;
+    }
+
+    public static Map<String, Object> encDraftPrepLaneView(com.ornnplanner.arena.draft.DraftPrep.LaneView x) {
+        if (x == null) {
+            return null;
+        }
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("picks", x.picks);
+        m.put("open", map(x.open, v0 -> v0));
+        m.put("relaxed", x.relaxed);
+        return m;
+    }
+
+    @SuppressWarnings("unchecked")
+    public static com.ornnplanner.arena.draft.DraftPrep.LaneView decDraftPrepLaneView(Object o) {
+        if (o == null) {
+            return null;
+        }
+        Map<String, Object> m = (Map<String, Object>) o;
+        com.ornnplanner.arena.draft.DraftPrep.LaneView x = new com.ornnplanner.arena.draft.DraftPrep.LaneView();
+        if (m.containsKey("picks")) {
+            x.picks = treeMaps(m.get("picks"));
+        }
+        if (m.containsKey("open")) {
+            x.open = toMap(m.get("open"), v0 -> dblOrNull(v0));
+        }
+        if (m.containsKey("relaxed")) {
+            x.relaxed = bool(m.get("relaxed"));
+        }
+        return x;
+    }
+
     public static Map<String, Object> encBuildDataOptionStep(com.ornnplanner.engine.BuildData.OptionStep x) {
         if (x == null) {
             return null;
@@ -1556,6 +2738,258 @@ public final class PlannerCodec extends FightCodecBase {
         return x;
     }
 
+    public static Map<String, Object> encArenaModelDummy(com.ornnplanner.arena.ArenaModel.Dummy x) {
+        if (x == null) {
+            return null;
+        }
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("id", (Object) x.id);
+        m.put("name", x.name);
+        m.put("health", x.health);
+        m.put("armor", x.armor);
+        m.put("magicResist", x.magicResist);
+        m.put("radius", x.radius);
+        m.put("moveSpeed", x.moveSpeed);
+        m.put("behavior", x.behavior);
+        m.put("wearBuildId", (Object) x.wearBuildId);
+        m.put("wearMinute", x.wearMinute);
+        m.put("spells", list(x.spells, v0 -> v0));
+        m.put("appliesEffects", x.appliesEffects);
+        m.put("hitEvery", x.hitEvery);
+        m.put("atMax", x.atMax);
+        m.put("attackDamage", x.attackDamage);
+        m.put("role", x.role);
+        m.put("stats", map(x.stats, v0 -> v0));
+        m.put("items", list(x.items, v0 -> (Object) v0));
+        m.put("attackSpeed", x.attackSpeed);
+        m.put("attackRange", x.attackRange);
+        m.put("pulses", list(x.pulses, v0 -> encArenaModelPulse(v0)));
+        m.put("immortal", x.immortal);
+        m.put("untargetable", x.untargetable);
+        m.put("growTo", x.growTo);
+        m.put("growSeconds", x.growSeconds);
+        m.put("dashEvery", x.dashEvery);
+        m.put("dashDistance", x.dashDistance);
+        m.put("seed", (Object) Long.valueOf(x.seed));
+        return m;
+    }
+
+    @SuppressWarnings("unchecked")
+    public static com.ornnplanner.arena.ArenaModel.Dummy decArenaModelDummy(Object o) {
+        if (o == null) {
+            return null;
+        }
+        Map<String, Object> m = (Map<String, Object>) o;
+        com.ornnplanner.arena.ArenaModel.Dummy x = new com.ornnplanner.arena.ArenaModel.Dummy();
+        if (m.containsKey("id")) {
+            x.id = lngOrNull(m.get("id"));
+        }
+        if (m.containsKey("name")) {
+            x.name = str(m.get("name"));
+        }
+        if (m.containsKey("health")) {
+            x.health = dbl(m.get("health"));
+        }
+        if (m.containsKey("armor")) {
+            x.armor = dbl(m.get("armor"));
+        }
+        if (m.containsKey("magicResist")) {
+            x.magicResist = dbl(m.get("magicResist"));
+        }
+        if (m.containsKey("radius")) {
+            x.radius = dbl(m.get("radius"));
+        }
+        if (m.containsKey("moveSpeed")) {
+            x.moveSpeed = dbl(m.get("moveSpeed"));
+        }
+        if (m.containsKey("behavior")) {
+            x.behavior = str(m.get("behavior"));
+        }
+        if (m.containsKey("wearBuildId")) {
+            x.wearBuildId = lngOrNull(m.get("wearBuildId"));
+        }
+        if (m.containsKey("wearMinute")) {
+            x.wearMinute = dblOrNull(m.get("wearMinute"));
+        }
+        if (m.containsKey("spells")) {
+            x.spells = toList(m.get("spells"), v0 -> str(v0));
+        }
+        if (m.containsKey("appliesEffects")) {
+            x.appliesEffects = bool(m.get("appliesEffects"));
+        }
+        if (m.containsKey("hitEvery")) {
+            x.hitEvery = dbl(m.get("hitEvery"));
+        }
+        if (m.containsKey("atMax")) {
+            x.atMax = bool(m.get("atMax"));
+        }
+        if (m.containsKey("attackDamage")) {
+            x.attackDamage = dbl(m.get("attackDamage"));
+        }
+        if (m.containsKey("role")) {
+            x.role = str(m.get("role"));
+        }
+        if (m.containsKey("stats")) {
+            x.stats = toMap(m.get("stats"), v0 -> dblOrNull(v0));
+        }
+        if (m.containsKey("items")) {
+            x.items = toList(m.get("items"), v0 -> lngOrNull(v0));
+        }
+        if (m.containsKey("attackSpeed")) {
+            x.attackSpeed = dblOrNull(m.get("attackSpeed"));
+        }
+        if (m.containsKey("attackRange")) {
+            x.attackRange = dblOrNull(m.get("attackRange"));
+        }
+        if (m.containsKey("pulses")) {
+            x.pulses = toList(m.get("pulses"), v0 -> decArenaModelPulse(v0));
+        }
+        if (m.containsKey("immortal")) {
+            x.immortal = bool(m.get("immortal"));
+        }
+        if (m.containsKey("untargetable")) {
+            x.untargetable = bool(m.get("untargetable"));
+        }
+        if (m.containsKey("growTo")) {
+            x.growTo = dblOrNull(m.get("growTo"));
+        }
+        if (m.containsKey("growSeconds")) {
+            x.growSeconds = dbl(m.get("growSeconds"));
+        }
+        if (m.containsKey("dashEvery")) {
+            x.dashEvery = dbl(m.get("dashEvery"));
+        }
+        if (m.containsKey("dashDistance")) {
+            x.dashDistance = dbl(m.get("dashDistance"));
+        }
+        if (m.containsKey("seed")) {
+            x.seed = lng(m.get("seed"));
+        }
+        return x;
+    }
+
+    public static Map<String, Object> encModelItemEdit(com.ornnplanner.engine.Model.ItemEdit x) {
+        if (x == null) {
+            return null;
+        }
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("off", list(x.off == null ? null : new java.util.ArrayList<>(x.off), v0 -> v0));
+        m.put("extra", map(x.extra, v0 -> v0));
+        return m;
+    }
+
+    @SuppressWarnings("unchecked")
+    public static com.ornnplanner.engine.Model.ItemEdit decModelItemEdit(Object o) {
+        if (o == null) {
+            return null;
+        }
+        Map<String, Object> m = (Map<String, Object>) o;
+        com.ornnplanner.engine.Model.ItemEdit x = new com.ornnplanner.engine.Model.ItemEdit();
+        if (m.containsKey("off")) {
+            x.off = toSet(m.get("off"), v0 -> str(v0));
+        }
+        if (m.containsKey("extra")) {
+            x.extra = toMap(m.get("extra"), v0 -> dblOrNull(v0));
+        }
+        return x;
+    }
+
+    public static Map<String, Object> encLiveGameModelPlayer(com.ornnplanner.arena.draft.LiveGameModel.Player x) {
+        if (x == null) {
+            return null;
+        }
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("champion", x.champion);
+        m.put("lane", x.lane);
+        m.put("lanes", list(x.lanes, v0 -> v0));
+        m.put("spells", list(x.spells, v0 -> v0));
+        m.put("runes", encLiveGameModelRunes(x.runes));
+        m.put("level", x.level);
+        m.put("items", list(x.items, v0 -> (Object) v0));
+        m.put("components", list(x.components, v0 -> (Object) v0));
+        m.put("startItem", (Object) x.startItem);
+        m.put("gold", x.gold);
+        m.put("kills", x.kills);
+        m.put("deaths", x.deaths);
+        m.put("assists", x.assists);
+        return m;
+    }
+
+    @SuppressWarnings("unchecked")
+    public static com.ornnplanner.arena.draft.LiveGameModel.Player decLiveGameModelPlayer(Object o) {
+        if (o == null) {
+            return null;
+        }
+        Map<String, Object> m = (Map<String, Object>) o;
+        com.ornnplanner.arena.draft.LiveGameModel.Player x = new com.ornnplanner.arena.draft.LiveGameModel.Player();
+        if (m.containsKey("champion")) {
+            x.champion = str(m.get("champion"));
+        }
+        if (m.containsKey("lane")) {
+            x.lane = str(m.get("lane"));
+        }
+        if (m.containsKey("lanes")) {
+            x.lanes = toList(m.get("lanes"), v0 -> str(v0));
+        }
+        if (m.containsKey("spells")) {
+            x.spells = toList(m.get("spells"), v0 -> str(v0));
+        }
+        if (m.containsKey("runes")) {
+            x.runes = decLiveGameModelRunes(m.get("runes"));
+        }
+        if (m.containsKey("level")) {
+            x.level = intOrNull(m.get("level"));
+        }
+        if (m.containsKey("items")) {
+            x.items = toList(m.get("items"), v0 -> lngOrNull(v0));
+        }
+        if (m.containsKey("components")) {
+            x.components = toList(m.get("components"), v0 -> lngOrNull(v0));
+        }
+        if (m.containsKey("startItem")) {
+            x.startItem = lngOrNull(m.get("startItem"));
+        }
+        if (m.containsKey("gold")) {
+            x.gold = dblOrNull(m.get("gold"));
+        }
+        if (m.containsKey("kills")) {
+            x.kills = intOrNull(m.get("kills"));
+        }
+        if (m.containsKey("deaths")) {
+            x.deaths = intOrNull(m.get("deaths"));
+        }
+        if (m.containsKey("assists")) {
+            x.assists = intOrNull(m.get("assists"));
+        }
+        return x;
+    }
+
+    public static Map<String, Object> encDraftModelReason(com.ornnplanner.arena.draft.DraftModel.Reason x) {
+        if (x == null) {
+            return null;
+        }
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("key", x.key);
+        m.put("vars", x.vars);
+        return m;
+    }
+
+    @SuppressWarnings("unchecked")
+    public static com.ornnplanner.arena.draft.DraftModel.Reason decDraftModelReason(Object o) {
+        if (o == null) {
+            return null;
+        }
+        Map<String, Object> m = (Map<String, Object>) o;
+        com.ornnplanner.arena.draft.DraftModel.Reason x = new com.ornnplanner.arena.draft.DraftModel.Reason();
+        if (m.containsKey("key")) {
+            x.key = str(m.get("key"));
+        }
+        if (m.containsKey("vars")) {
+            x.vars = treeMap(m.get("vars"));
+        }
+        return x;
+    }
+
     public static Map<String, Object> encModelPassiveDetail(com.ornnplanner.engine.Model.PassiveDetail x) {
         if (x == null) {
             return null;
@@ -1893,6 +3327,118 @@ public final class PlannerCodec extends FightCodecBase {
             if (m.get("ref") != null) {
                 x.ref.putAll(toMap(m.get("ref"), v0 -> dblOrNull(v0)));
             }
+        }
+        return x;
+    }
+
+    public static Map<String, Object> encArenaModelPulse(com.ornnplanner.arena.ArenaModel.Pulse x) {
+        if (x == null) {
+            return null;
+        }
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("name", x.name);
+        m.put("kind", x.kind);
+        m.put("type", x.type);
+        m.put("base", x.base);
+        m.put("ad", x.ad);
+        m.put("ap", x.ap);
+        m.put("every", x.every);
+        m.put("range", x.range);
+        m.put("duration", x.duration);
+        m.put("control", x.control);
+        m.put("slow", x.slow);
+        m.put("missingHealth", x.missingHealth);
+        m.put("maxHealth", x.maxHealth);
+        m.put("executeBelow", x.executeBelow);
+        return m;
+    }
+
+    @SuppressWarnings("unchecked")
+    public static com.ornnplanner.arena.ArenaModel.Pulse decArenaModelPulse(Object o) {
+        if (o == null) {
+            return null;
+        }
+        Map<String, Object> m = (Map<String, Object>) o;
+        com.ornnplanner.arena.ArenaModel.Pulse x = new com.ornnplanner.arena.ArenaModel.Pulse();
+        if (m.containsKey("name")) {
+            x.name = str(m.get("name"));
+        }
+        if (m.containsKey("kind")) {
+            x.kind = str(m.get("kind"));
+        }
+        if (m.containsKey("type")) {
+            x.type = str(m.get("type"));
+        }
+        if (m.containsKey("base")) {
+            x.base = dbl(m.get("base"));
+        }
+        if (m.containsKey("ad")) {
+            x.ad = dbl(m.get("ad"));
+        }
+        if (m.containsKey("ap")) {
+            x.ap = dbl(m.get("ap"));
+        }
+        if (m.containsKey("every")) {
+            x.every = dbl(m.get("every"));
+        }
+        if (m.containsKey("range")) {
+            x.range = dbl(m.get("range"));
+        }
+        if (m.containsKey("duration")) {
+            x.duration = dbl(m.get("duration"));
+        }
+        if (m.containsKey("control")) {
+            x.control = str(m.get("control"));
+        }
+        if (m.containsKey("slow")) {
+            x.slow = dbl(m.get("slow"));
+        }
+        if (m.containsKey("missingHealth")) {
+            x.missingHealth = dbl(m.get("missingHealth"));
+        }
+        if (m.containsKey("maxHealth")) {
+            x.maxHealth = dbl(m.get("maxHealth"));
+        }
+        if (m.containsKey("executeBelow")) {
+            x.executeBelow = dbl(m.get("executeBelow"));
+        }
+        return x;
+    }
+
+    public static Map<String, Object> encLiveGameModelRunes(com.ornnplanner.arena.draft.LiveGameModel.Runes x) {
+        if (x == null) {
+            return null;
+        }
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("keystone", x.keystone);
+        m.put("primary", x.primary);
+        m.put("secondary", x.secondary);
+        m.put("primaryRunes", list(x.primaryRunes, v0 -> v0));
+        m.put("secondaryRune", x.secondaryRune);
+        return m;
+    }
+
+    @SuppressWarnings("unchecked")
+    public static com.ornnplanner.arena.draft.LiveGameModel.Runes decLiveGameModelRunes(Object o) {
+        if (o == null) {
+            return null;
+        }
+        Map<String, Object> m = (Map<String, Object>) o;
+        com.ornnplanner.arena.draft.LiveGameModel.Runes x = new com.ornnplanner.arena.draft.LiveGameModel.Runes();
+        if (m.containsKey("keystone")) {
+            x.keystone = str(m.get("keystone"));
+        }
+        if (m.containsKey("primary")) {
+            x.primary = str(m.get("primary"));
+        }
+        if (m.containsKey("secondary")) {
+            x.secondary = str(m.get("secondary"));
+        }
+        if (m.containsKey("primaryRunes")) {
+            x.primaryRunes = toList(m.get("primaryRunes"), v0 -> str(v0));
+        }
+        if (m.containsKey("secondaryRune")) {
+            x.secondaryRune = str(m.get("secondaryRune"));
         }
         return x;
     }

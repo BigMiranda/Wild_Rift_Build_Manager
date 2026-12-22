@@ -76,7 +76,7 @@ public class LoadoutService {
         if (p.lane != null) {
             lanes.put(p.lane, 1.0);
         } else {
-            DraftService.Suggestions s = draft.suggest(g, List.of());
+            DraftPrep.Suggestions s = draft.suggest(g, List.of());
             for (Map<String, Object> x : s.lanes.get(side).picks) {
                 if (Integer.valueOf(index).equals(x.get("slot"))) {
                     @SuppressWarnings("unchecked")

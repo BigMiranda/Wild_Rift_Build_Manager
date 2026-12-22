@@ -21,7 +21,9 @@ FICA_GITHUB = {'workflows'}
 FORA = {os.path.join('motor', 'casos'), os.path.join('motor', 'teste.html')}
 PRECISA = ['index.html', os.path.join('dados', 'indice.json'), os.path.join('dados', 'catalogo.json'),
            os.path.join('dados', 'sementes.json'), os.path.join('motor', 'nucleo.wasm'),
-           os.path.join('motor', 'nucleo-runtime.js')]
+           os.path.join('motor', 'nucleo-runtime.js'),
+           # Rodada 38: the app's screens (app.html) and what their Arena and Draft read
+           'app.html', os.path.join('dados', 'cerebros.json'), os.path.join('dados', 'draft.json')]
 
 
 def conferir_dist():

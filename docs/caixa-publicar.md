@@ -27,8 +27,9 @@ https://bigmiranda.github.io/Wild_Rift_Build_Manager_Public/
 
    Antes, os troncos do trilho em dia: `POST /api/trilho/troncos {"sugestao": false, "forcar": true}` (uns 6 s).
 
-3. **Os dados:** `python tools/exportar_caixa.py --banco backend/data/caixa/ornn-planner.db` (uns 80 s para os 144
-   campeões). Ele só reescreve o arquivo que mudou: rodar duas vezes seguidas não muda nada.
+3. **Os dados:** `python tools/exportar_caixa.py --banco backend/data/caixa/ornn-planner.db` (uns 8 min desde a Rodada 38:
+   os 144 campeões, as respostas da API das telas do app, os cérebros da Arena e o draft). Ele só reescreve o arquivo que
+   mudou: rodar duas vezes seguidas não muda nada.
 
 4. **O teste de privacidade** sobre o que saiu (procura no export todo nome privado do banco: contas, pastas e datas das
    partidas, anotações, builds, pastas e guias privadas, e os links da configuração do coletor):
@@ -47,7 +48,8 @@ https://bigmiranda.github.io/Wild_Rift_Build_Manager_Public/
    entrada e um campeão abaixo de 5 MB) e o contraste do tema.
 
 6. **Conferir antes de subir:** `python -m http.server 8188 -d frontend/dist-caixa` e abrir `http://localhost:8188`
-   (Campeões, a guia de um campeão, a Build, Comparar e uma luta na Arena).
+   (Campeões, as guias de um campeão, as abas de Build, uma luta na Arena, o duelo de uma ficha e um draft com as
+   sugestões).
 
 7. **Trocar o conteúdo do repositório público** (um clone dele, em qualquer pasta):
 

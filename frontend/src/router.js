@@ -29,10 +29,13 @@ const PUBLIC_ROUTES = {
   simulacoes: ['arena', 'laboratorio', 'descoberta'],
 };
 
-/** The box (Rodada 38): the builds and the whole Build tab; the Arena, the sheets and the draft come next. */
+/** The box (Rodada 38): the builds, the whole Build tab, the Arena, the sheets and the draft. */
 const CAIXA_ROUTES = {
   builds: ['lista', 'sobre'],
   build: LOCAL_ROUTES.build,
+  simulacoes: ['arena', 'draft'],
+  // Admin › Fichas, read-only with the duel and "relatar falha" (shown as "Fichas")
+  admin: ['fichas'],
 };
 
 export const ROUTES = CAIXA ? CAIXA_ROUTES : PUBLIC ? PUBLIC_ROUTES : LOCAL_ROUTES;

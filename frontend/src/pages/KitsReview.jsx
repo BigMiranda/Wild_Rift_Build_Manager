@@ -4,6 +4,7 @@ import { t } from '../i18n.js';
 import { n0 } from '../format.js';
 import { ChampionAvatar } from '../components/ChampionAvatar.jsx';
 import { openInArena } from '../components/TestInArena.jsx';
+import { CAIXA } from '../publicMode.js';
 
 const SLOTS = ['1', '2', '3', 'R'];
 const QUALITY_COLOR = { A: 'var(--ok)', B: '#5ec5ff', C: 'var(--gold)', D: 'var(--error)' };
@@ -520,6 +521,7 @@ function Detail({ row, code, mark, onMark, proof }) {
         <div className="kit-detail-actions">
           <button className="kit-play big" onClick={() => preview(row.champion, code, kit, whole, t('kits.preview.all'))} disabled={!code}>▶ {t('kits.preview.all')}</button>
           <span className="muted small">{t('kits.preview.hint')}</span>
+          {CAIXA && <ReportFlaw row={row} mark={mark} />}
         </div>
       </div>
       <div className="kit-cards">
@@ -562,6 +564,39 @@ function Detail({ row, code, mark, onMark, proof }) {
       })}
       <Duel champion={row.champion} />
     </div>
+  );
+}
+
+/** The public repository where the box's visitors report a sheet's flaw (Rodada 38: an issue with a ready template). */
+const ISSUES = 'https://github.com/BigMiranda/Wild_Rift_Build_Manager_Public/issues/new';
+
+/**
+ * Rodada 38, step 4: "relatar falha" in the box. It never writes to the app's files: it opens an issue in the public
+ * repository, filled with the sheet and the visitor's own marks (🚩 and notes per ability), for the visitor to finish
+ * and send from their GitHub account.
+ */
+function ReportFlaw({ row, mark }) {
+  const notes = [];
+  if (mark?.nota || mark?.revisar) notes.push(`- ${t('kits.report.whole')}: ${mark?.nota || '🚩'}`);
+  Object.entries(mark?.habilidades ?? {}).forEach(([slot, h]) => {
+    if (h?.nota || h?.revisar) notes.push(`- ${slot}: ${h?.nota || '🚩'}`);
+  });
+  const body = [
+    `**${t('kits.report.champion')}:** ${row.champion} (${t('kits.report.quality')} ${row.quality ?? '?'})`,
+    '',
+    `**${t('kits.report.wrong')}:**`,
+    notes.length ? notes.join('\n') : `- ${t('kits.report.describe')}`,
+    '',
+    `**${t('kits.report.game')}:**`,
+    `- ${t('kits.report.describe')}`,
+    '',
+    `<sub>${t('kits.report.footer')}</sub>`,
+  ].join('\n');
+  const href = `${ISSUES}?${new URLSearchParams({ title: t('kits.report.title', { champion: row.champion }), body, labels: 'ficha' })}`;
+  return (
+    <a className="button" href={href} target="_blank" rel="noopener noreferrer" title={t('kits.report.hint')}>
+      ⚑ {t('kits.report.button')}
+    </a>
   );
 }
 

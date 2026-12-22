@@ -27,7 +27,11 @@ ROOTS = ['com.ornnplanner.arena.Arena$Input', 'com.ornnplanner.arena.ArenaModel$
 if PLANNER:
     ROOTS = ['com.ornnplanner.engine.BuildData$Build', 'com.ornnplanner.engine.Model$TimelineResult',
              'com.ornnplanner.engine.Model$ItemDef', 'com.ornnplanner.engine.Model$UnitProfile',
-             'com.ornnplanner.engine.Model$ForgeTier']
+             'com.ornnplanner.engine.Model$ForgeTier', 'com.ornnplanner.arena.ArenaSetup$Scenario',
+             # Rodada 38, step 5: the box's draft
+             'com.ornnplanner.arena.draft.LiveGameModel$Game', 'com.ornnplanner.arena.draft.DraftModel$Champ',
+             'com.ornnplanner.arena.draft.DraftModel$Meta', 'com.ornnplanner.arena.draft.DraftModel$Pick',
+             'com.ornnplanner.arena.draft.DraftPrep$Suggestions', 'com.ornnplanner.arena.draft.DraftBook$Turn']
 # written by hand in FightCodecBase (no public no-arg constructor, or an interface)
 MANUAL = {'com.ornnplanner.arena.ai.Policy': 'Policy', 'com.ornnplanner.arena.fight.ItemEffect': 'ItemEffect'}
 TREE = 'TREE'
@@ -128,6 +132,10 @@ def enc(t, x, depth=0):
     m = re.match(r'java\.util\.Set<(.*)>$', t)
     if m:
         return 'list(%s == null ? null : new java.util.ArrayList<>(%s), %s -> %s)' % (x, x, v, enc(m.group(1), v, depth + 1))
+    m = re.match(r'(com\.ornnplanner[\w.$]*)\[\]$', t)
+    if m:
+        # Rodada 38: an array of the core's objects (a scenario's side plans) is written as a list
+        return 'list(%s == null ? null : java.util.Arrays.asList(%s), %s -> %s)' % (x, x, v, enc(m.group(1), v, depth + 1))
     if t in MANUAL:
         return 'enc%s(%s)' % (MANUAL[t], x)
     if t.startswith('com.ornnplanner') and is_enum(t):
@@ -160,6 +168,10 @@ def dec(t, x, depth=0):
     m = re.match(r'java\.util\.Set<(.*)>$', t)
     if m:
         return 'toSet(%s, %s -> %s)' % (x, v, dec(m.group(1), v, depth + 1))
+    m = re.match(r'(com\.ornnplanner[\w.$]*)\[\]$', t)
+    if m:
+        return '(%s == null ? null : toList(%s, %s -> %s).toArray(new %s[0]))' % (
+            x, x, v, dec(m.group(1), v, depth + 1), jtype(m.group(1)))
     if t in MANUAL:
         return 'dec%s(%s)' % (MANUAL[t], x)
     if t.startswith('com.ornnplanner') and is_enum(t):

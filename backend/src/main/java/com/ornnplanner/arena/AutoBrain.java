@@ -152,6 +152,47 @@ public class AutoBrain {
         if (alike != null) {
             return fill(c, "parecido", usable.get(alike.policyId), alike);
         }
+        return general(c, champion, classes, usable, rows);
+    }
+
+    /**
+     * Rodada 38: the choice with no scenario of its own (what the box plays as "auto"): the best AI in general, the
+     * champion's saved one, its class's, else the tactical rules. {@code teamFight} picks the team-fight AIs first.
+     */
+    public BrainChoice general(String champion, boolean teamFight) {
+        Map<Long, PolicyRepository.Record> usable = new LinkedHashMap<>();
+        policies.list(champion).stream().filter(PolicyRepository.Record::compatible).forEach(p -> usable.put(p.id, p));
+        List<String> classes = profiles.classesOf(champion);
+        for (String cl : classes) {
+            policies.list(CLASS_PREFIX + cl).stream().filter(PolicyRepository.Record::compatible).forEach(p -> usable.put(p.id, p));
+        }
+        Map<Long, PolicyRepository.Record> team = new LinkedHashMap<>();
+        usable.forEach((id, p) -> {
+            if (TEAM_OBJECTIVE.equals(p.objective)) {
+                team.put(id, p);
+            }
+        });
+        BrainChoice c = new BrainChoice();
+        c.fight = teamFight ? "equipe" : "rota";
+        if (teamFight && !team.isEmpty()) {
+            usable.keySet().retainAll(team.keySet());
+        } else {
+            usable.keySet().removeAll(team.keySet());
+            if (teamFight) {
+                c.teamFallback = true;
+            }
+        }
+        List<Row> rows = new ArrayList<>();
+        for (Row r : results.forChampion(champion)) {
+            if (r.policyId != null && usable.containsKey(r.policyId)) {
+                rows.add(r);
+            }
+        }
+        return general(c, champion, classes, usable, rows);
+    }
+
+    private BrainChoice general(BrainChoice c, String champion, List<String> classes, Map<Long, PolicyRepository.Record> usable,
+                                List<Row> rows) {
         // Rodada 21: an AI measured on the validation bank below the tactical rules is not used in general (the
         // tactical rules play better); a champion's own AI only if it also beats its class AI on the champion's bank
         Map<Long, PolicyRepository.Record> fit = new LinkedHashMap<>();
@@ -198,23 +239,15 @@ public class AutoBrain {
      * side within {@code raio} of it (itself counts on its side). Ragdolls and summons do not count.
      */
     public boolean teamFight(List<Arena.Input> inputs, int slot) {
-        Arena.Input me = inputs.get(slot);
-        int mine = 0;
-        int theirs = 0;
-        for (Arena.Input in : inputs) {
-            if (in.dummy != null || in.f == null || in.f.champion == null) {
-                continue;
-            }
-            if (Math.hypot(in.x - me.x, in.y - me.y) > teamRadius + 1e-9) {
-                continue;
-            }
-            if (in.f.team == me.f.team) {
-                mine++;
-            } else {
-                theirs++;
-            }
-        }
-        return mine >= teamMinimum && theirs >= teamMinimum;
+        return ArenaPrep.teamFight(inputs, slot, teamRadius, teamMinimum);
+    }
+
+    /** The team fight's radius and minimum per side (the box's automatic brain reads them). */
+    public Map<String, Object> teamRule() {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("raio", teamRadius);
+        m.put("minimo", teamMinimum);
+        return m;
     }
 
     /** Where a new training of a champion starts from: its best AI, else the best of its class (null = zero weights). */

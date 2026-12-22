@@ -13,6 +13,8 @@ O que sai em <saida> (padrão frontend/public-caixa/):
                                compras, os status minuto a minuto e a entrada da Arena aos 15 min, com a IA escolhida)
   dados/sementes.json          o que o núcleo da luta lê uma vez (catálogo de combate, mapa, níveis de jogador)
   dados/planejador.json        o que o planejador do núcleo lê (sementes, itens, forja, XP, preços, unidades), Rodada 38
+  dados/cerebros.json          os cérebros da Arena do app na caixa: o automático por campeão, as IAs e os combos
+  dados/draft.json             o que o draft do núcleo lê: a semente, os campeões, o meta por elo, as tabelas medidas
   dados/api/...                as respostas da API que as telas do app leem na caixa (app.html), tools/caixa_api.py
   img/                         retratos, ícones de itens, runas e feitiços
 
@@ -34,7 +36,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-from caixa_api import exportar_api
+from caixa_api import exportar_api, id_da_build_do_site
 
 try:  # Pillow: the portraits go as small WebP (the first page shows all of them); without it, the PNG as it is
     from PIL import Image
@@ -309,6 +311,11 @@ def exportar(app, banco, saida, so=None, arena=True):
         out.json('dados/sementes.json', sementes)
     # Rodada 38: the planner's data, as the server wrote it (never rounded: the browser computes the app's timelines)
     out.gravar('dados/planejador.json', app.pedir('GET', '/api/caixa/planejador', bruto=True))
+    # Rodada 38, step 3: the brains the box's Arena plays (the automatic one per champion, the AIs' weights, the combos)
+    if arena:
+        out.gravar('dados/cerebros.json', app.pedir('GET', '/api/caixa/cerebros', bruto=True))
+    # Rodada 38, step 5: the draft's data (simulated tables, the public meta, the profiles: nothing of a real match)
+    out.gravar('dados/draft.json', app.pedir('GET', '/api/caixa/draft', bruto=True))
 
     # the enemy cards: the most played champion of the class whose trunk passes the lock
     reais = collections.Counter({n: t.get('builds', 0) for n, t in trilhos.items() if t.get('origin') == 'reais'})
@@ -387,6 +394,8 @@ def exportar(app, banco, saida, so=None, arena=True):
         lista.append({'codigo': codigo, 'nome': nome, 'classe': tr.get('cls') or (perfil.get('mainClasses') or [None])[0],
                       'subclasse': tr.get('subclass'), 'rotas': ficha.get('rotas') or perfil.get('lanes') or [],
                       'retrato': c_icon(campeoes, codigo) and f"img/campeoes/{c_icon(campeoes, codigo)}", 'saidas': [s['nome'] for s in saidas],
+                      # Rodada 38: each exit's build in the app's screens (the grid opens the first one's guides)
+                      'builds': [id_da_build_do_site(s['id']) for s in saidas],
                       'dano': tipo_de_dano(perfil),
                       'vista': tr.get('builds', 0) if tr.get('origin') == 'reais' else 0, 'do_autor': autor,
                       'origem': tr.get('origin')})

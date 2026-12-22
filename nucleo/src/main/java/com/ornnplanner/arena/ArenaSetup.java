@@ -2,8 +2,6 @@ package com.ornnplanner.arena;
 
 import com.ornnplanner.engine.BuildData;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonInclude;
 import com.ornnplanner.arena.ArenaModel.Action;
 import com.ornnplanner.arena.ArenaModel.Dummy;
 import com.ornnplanner.arena.ArenaModel.ObjectiveBuffs;
@@ -86,22 +84,22 @@ public final class ArenaSetup {
          * A build that is not saved (the planner's draft, or Admin › Fichas' champion with no items), used instead of
          * {@link #buildId}: read from a request, never written back (so it is never stored with a scenario).
          */
-        @com.fasterxml.jackson.annotation.JsonProperty(access = com.fasterxml.jackson.annotation.JsonProperty.Access.WRITE_ONLY)
+        @com.ornnplanner.nucleo.WriteOnly
         public BuildData.Build build;
         /**
          * Items of the build held as other items (original id -> a synthetic item: only its flat stats, or the same gold
          * in pure stats), for the effectiveness reports; never stored.
          */
-        @JsonIgnore
+        @com.ornnplanner.nucleo.Hidden
         public Map<Long, com.ornnplanner.engine.Model.ItemDef> replaceItems;
         /** Items held differently (passives off, flat stats on top), for the measured value of a passive; never stored. */
-        @JsonIgnore
+        @com.ornnplanner.nucleo.Hidden
         public Map<Long, com.ornnplanner.engine.Model.ItemEdit> edits;
         /** Rodada 16: hold exactly these items instead of the build's purchases (FighterBuilder.Combatant#holdItems). */
-        @JsonIgnore
+        @com.ornnplanner.nucleo.Hidden
         public List<Long> holdItems;
         /** Rodada 16: synthetic items of pure stats held on top. */
-        @JsonIgnore
+        @com.ornnplanner.nucleo.Hidden
         public List<com.ornnplanner.engine.Model.ItemDef> extraItems;
     }
 
@@ -110,7 +108,7 @@ public final class ArenaSetup {
          * Rodada 31, part 3: the precautionary, peel and speed uses of heals and shields for allies (null = on; false =
          * only by the damage already taken, as in Rodada 25).
          */
-        @JsonInclude(JsonInclude.Include.NON_NULL)
+        @com.ornnplanner.nucleo.Omit(com.ornnplanner.nucleo.Omit.When.NULL)
         public Boolean precaution;
         public Long id;
         public String name;

@@ -21,7 +21,8 @@ export class MotorParado extends Error {
   }
 }
 
-export function criarMotor({ wasmUrl, runtimeUrl, sementes = null, planejadorUrl = null, Worker: W = globalThis.Worker } = {}) {
+export function criarMotor({ wasmUrl, runtimeUrl, sementes = null, planejadorUrl = null, sementesUrl = null, cerebrosUrl = null, draftUrl = null,
+  Worker: W = globalThis.Worker } = {}) {
   let worker = null;
   let starting = null;
   let seq = 0;
@@ -54,7 +55,8 @@ export function criarMotor({ wasmUrl, runtimeUrl, sementes = null, planejadorUrl
     const here = globalThis.location?.href;
     const abs = (u) => (here ? new URL(u, here).href : u);
     starting = send('iniciar', { wasmUrl: abs(wasmUrl), runtimeUrl: abs(runtimeUrl), sementes,
-      planejadorUrl: planejadorUrl && abs(planejadorUrl) });
+      planejadorUrl: planejadorUrl && abs(planejadorUrl), sementesUrl: sementesUrl && abs(sementesUrl),
+      cerebrosUrl: cerebrosUrl && abs(cerebrosUrl), draftUrl: draftUrl && abs(draftUrl) });
     return starting;
   }
 
@@ -98,6 +100,12 @@ export function criarMotor({ wasmUrl, runtimeUrl, sementes = null, planejadorUrl
     lerGuia: (guia, partida, opts) => call('lerGuia', { guia, partida }, opts),
     medirSaida: (saida, adversario, nivel, { lutas = 8, ...opts } = {}) => call('medirSaida', { saida, adversario, nivel, lutas }, opts),
     linhaDoTempo: (build, opts) => call('linhaDoTempo', { build }, opts),
+    /** Rodada 38: a scenario of the app's Arena screen -> {resultado, ms}, as POST /api/arena/run. */
+    arena: (cenario, opts) => call('arena', { cenario }, opts),
+    /** The sheets' duel, as GET /api/arena/kits/duel. */
+    duelo: (champion, rival, opts) => call('duelo', { champion, rival }, opts),
+    /** Rodada 38, step 5: one request of the draft screen ({acao: 'sugestoes' | 'estado' | 'jogo' | 'proximo', game, path}). */
+    draft: (pedido, opts) => call('draft', { pedido }, opts),
     /** Ends the worker and everything in course. */
     parar: () => {
       for (const p of pending.values()) p.reject(new MotorParado());

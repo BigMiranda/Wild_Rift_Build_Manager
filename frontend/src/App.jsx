@@ -206,7 +206,7 @@ function Shell({ meta, items, reload, error, settingsBox }) {
           {SUPERS.map((key) => (
             <button key={key} className={route.sup === key ? 'active' : ''} aria-current={route.sup === key ? 'page' : undefined}
               onClick={() => navigate(subPath(key, lastSub(key)))}>
-              {t(`super.${key}`)}
+              {t(CAIXA && key === 'admin' ? 'caixa.superFichas' : `super.${key}`)}
             </button>
           ))}
         </nav>

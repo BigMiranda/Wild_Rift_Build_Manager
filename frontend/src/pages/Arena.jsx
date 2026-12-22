@@ -19,7 +19,10 @@ import { ATTACKING_DUMMY } from '../components/TestInArena.jsx';
 import ItemIcon from '../components/ItemIcon.jsx';
 import { pointAt } from '../components/MomentPanels.jsx';
 import { mmss } from '../format.js';
-import { PUBLIC } from '../publicMode.js';
+import { CAIXA, PUBLIC } from '../publicMode.js';
+
+// Rodada 38: the box edits and runs any scenario (in the browser); the public version only runs its saved ones
+const LOCKED = PUBLIC && !CAIXA;
 import BuildSourcePicker from '../components/BuildSourcePicker.jsx';
 import { useBuild } from '../buildContext.jsx';
 import { navigateFrom } from '../router.js';
@@ -183,7 +186,7 @@ export default function Arena({ forcedTab = null }) {
   // Runs the scenario on every change (the engine is fast): debounced.
   const ready = sc.fighters.length > 1 && sc.fighters.every((f) => f.buildId != null || f.dummy || f.build)
     && sc.fighters.some((f) => f.team === 0) && sc.fighters.some((f) => f.team === 1)
-    && (!PUBLIC || sc.id != null);   // the public version runs only its scenarios, as they were saved
+    && (!LOCKED || sc.id != null);   // the public version runs only its scenarios, as they were saved
   const seq = useRef(0);
   const ranWith = useRef(null);   // the scenario of the result shown (item values run it again)
   useEffect(() => {
@@ -369,16 +372,16 @@ export default function Arena({ forcedTab = null }) {
               <option value="">{t('arena.open')}</option>
               {saved.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
             </select>
-            {!PUBLIC && <button onClick={() => { setSc(emptyScenario()); setTime(0); }}>{t('arena.new')}</button>}
-            {!PUBLIC && <button className="primary" onClick={() => save(false)}>{t('arena.save')}</button>}
-            {!PUBLIC && sc.id && <button onClick={() => save(true)}>{t('arena.saveCopy')}</button>}
-            {!PUBLIC && sc.id && <button className="danger" onClick={remove}>{t('arena.delete')}</button>}
+            {!LOCKED && <button onClick={() => { setSc(emptyScenario()); setTime(0); }}>{t('arena.new')}</button>}
+            {!LOCKED && <button className="primary" onClick={() => save(false)}>{t('arena.save')}</button>}
+            {!LOCKED && sc.id && <button onClick={() => save(true)}>{t('arena.saveCopy')}</button>}
+            {!LOCKED && sc.id && <button className="danger" onClick={remove}>{t('arena.delete')}</button>}
           </div>
         </div>
-        <p className="muted" style={{ marginTop: 0 }}>{t(PUBLIC ? 'pub.arenaHelp' : 'arena.help')}</p>
-        {PUBLIC && !sc.id && <p className="notice small">{t('pub.arenaPick')}</p>}
+        <p className="muted" style={{ marginTop: 0 }}>{t(LOCKED ? 'pub.arenaHelp' : 'arena.help')}</p>
+        {LOCKED && !sc.id && <p className="notice small">{t('pub.arenaPick')}</p>}
         {message && <p className="muted">{message}</p>}
-        <fieldset className="plain" disabled={PUBLIC}>
+        <fieldset className="plain" disabled={LOCKED}>
         <div className="row arena-head">
           <label className="field grow">{t('arena.name')}<input value={sc.name} onChange={(e) => set({ name: e.target.value })} /></label>
           <label className="field narrow">{t('arena.duration')}
@@ -456,8 +459,8 @@ export default function Arena({ forcedTab = null }) {
           onPick={(x, y) => { if (pickPoint != null) { setAction(pickPoint, { x: Math.round(x), y: Math.round(y), target: null }); setPickPoint(null); } }}
           onSelect={(fighter, key, x, y) => openCard(fighter, key, null, x, y)} />
         <Timeline sc={sc} result={result} time={time} names={names} editing={editing} selected={card}
-          onTime={(tm) => { setPlaying(false); setTime(tm); }} onAdd={PUBLIC ? () => {} : addAction} onEdit={PUBLIC ? () => {} : setEditing}
-          onMove={(i, tm) => { if (!PUBLIC) setAction(i, { time: Math.max(0, Math.round(tm * 10) / 10) }); }}
+          onTime={(tm) => { setPlaying(false); setTime(tm); }} onAdd={LOCKED ? () => {} : addAction} onEdit={LOCKED ? () => {} : setEditing}
+          onMove={(i, tm) => { if (!LOCKED) setAction(i, { time: Math.max(0, Math.round(tm * 10) / 10) }); }}
           onPickCooldown={openCard} />
         {card && result && card.key && (
           <CooldownCard result={result} sel={card} time={time} frame={frame} bars={cardBars[card.fighter]?.find((c) => c.name === card.key)?.bars}
@@ -1425,7 +1428,7 @@ function FighterSlot({ index, slot, builds, names, fighters, planned, stats, onC
           // a build that is not saved (Admin › Fichas, "abrir em…" or "Build de…"); never stored with the scenario
           <span className="arena-inline-build" title={slot.build.note || t('arena.inlineBuildTitle')}>
             {slot.build.name ?? slot.build.unitCode} <span className="muted small">{slot.build.steps?.length ? t('arena.inlineBuildItems') : t('arena.inlineBuild')}</span>
-            {!PUBLIC && <button className="link" title={t('arena.inlineToPlannerTitle')} onClick={toPlanner}>{t('arena.inlineToPlanner')}</button>}
+            {!LOCKED && <button className="link" title={t('arena.inlineToPlannerTitle')} onClick={toPlanner}>{t('arena.inlineToPlanner')}</button>}
             <button className="link" title={t('arena.inlineClearTitle')} onClick={() => onChange({ build: null, buildId: null })}>{t('arena.inlineClear')}</button>
           </span>
         ) : (

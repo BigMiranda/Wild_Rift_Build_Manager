@@ -24,7 +24,7 @@ export const subjectOf = (c) => Object.keys(SUBJECTS).find((k) => SUBJECTS[k].in
 export const newCondition = (cond, then = [], otherwise = []) => ({ id: newId(), kind: 'condicao', cond: { op: '>=', ...cond }, then, otherwise });
 export const newStep = (itemId, decision = 'item', extra = {}) => ({ id: newId(), kind: 'decisao', decision, itemId, ...extra });
 
-const isCond = (n) => n?.kind === 'condicao';
+export const isCond = (n) => n?.kind === 'condicao';
 /** Whether a step buys something (the runes and the play instructions do not). */
 export const isPurchase = (n) => !isCond(n) && (n.itemId != null || n.decision === 'build');
 /** Rodada 38: whether a step sets the loadout (runes or spells). */

@@ -1,7 +1,5 @@
 package com.ornnplanner.arena.draft;
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -23,7 +21,7 @@ public final class LiveGameModel {
     /** Rodada 20.b: the version of the stored game (null or 1 = Rodada 20: card per lane, the old formats). */
     public static final int VERSION = 2;
 
-    @JsonIgnoreProperties(ignoreUnknown = true)
+    @com.ornnplanner.nucleo.IgnoreUnknown
     public static class Game {
         public Long id;
         public String name;
@@ -40,7 +38,7 @@ public final class LiveGameModel {
         /** Rodada 20.b: the stage of the screen: draft | carregamento | partida. */
         public String stage;
         /** Rodada 20.b: what the upgrade of an old game changed (the screen shows it once; not stored). */
-        @com.fasterxml.jackson.annotation.JsonProperty(access = com.fasterxml.jackson.annotation.JsonProperty.Access.READ_ONLY)
+        @com.ornnplanner.nucleo.ReadOnly
         public List<String> notices = new ArrayList<>();
         /** The side the user follows as "ally" (the left column). */
         public String allySide = BLUE;
@@ -67,7 +65,7 @@ public final class LiveGameModel {
         }
     }
 
-    @JsonIgnoreProperties(ignoreUnknown = true)
+    @com.ornnplanner.nucleo.IgnoreUnknown
     public static class SeriesGame {
         public List<String> blue = new ArrayList<>();
         public List<String> red = new ArrayList<>();
@@ -90,7 +88,7 @@ public final class LiveGameModel {
         }
     }
 
-    @JsonIgnoreProperties(ignoreUnknown = true)
+    @com.ornnplanner.nucleo.IgnoreUnknown
     public static class Team {
         public String name;
         public List<String> bans = new ArrayList<>();
@@ -135,7 +133,7 @@ public final class LiveGameModel {
         }
     }
 
-    @JsonIgnoreProperties(ignoreUnknown = true)
+    @com.ornnplanner.nucleo.IgnoreUnknown
     public static class Player {
         public String champion;
         /** The lane fixed on the loading screen (null = still open: the draft reads the likely assignment). */
@@ -161,7 +159,7 @@ public final class LiveGameModel {
         public Integer assists;
     }
 
-    @JsonIgnoreProperties(ignoreUnknown = true)
+    @com.ornnplanner.nucleo.IgnoreUnknown
     public static class Runes {
         public String keystone;
         public String primary;
@@ -170,7 +168,7 @@ public final class LiveGameModel {
         public String secondaryRune;
     }
 
-    @JsonIgnoreProperties(ignoreUnknown = true)
+    @com.ornnplanner.nucleo.IgnoreUnknown
     public static class Clock {
         /** The game second the user set ("agora são 7:30" = 450). */
         public double seconds;
@@ -180,7 +178,7 @@ public final class LiveGameModel {
     }
 
     /** What happened: compra | componente | morte | abate | dragao | arauto | barao | placar | ouro. */
-    @JsonIgnoreProperties(ignoreUnknown = true)
+    @com.ornnplanner.nucleo.IgnoreUnknown
     public static class Event {
         public double t;
         public String kind;

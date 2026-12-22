@@ -1,4 +1,4 @@
-// Rodada 37: the box's small pieces: icons, portraits, item pictures, stars, the pickers by picture.
+// Rodada 37: the box's small pieces: icons, portraits, the champion picker (Rodada 38: what the front door still uses).
 import { createContext, useContext, useMemo, useState } from 'react';
 import { caminho } from './dados.js';
 
@@ -35,31 +35,9 @@ export function Icone({ nome, tam = 18, titulo }) {
   );
 }
 
-export function ItemIcone({ id, tam = 36, legenda = true }) {
-  const { cat } = useCaixa();
-  const it = cat.itens.get(id);
-  if (!it) return <span className="cx-item vazio" style={{ width: tam, height: tam }} />;
-  return (
-    <img className="cx-item" src={caminho(it.img)} alt={legenda ? it.nome : ''} title={it.nome} width={tam} height={tam} loading="lazy" />
-  );
-}
-
 export function Retrato({ c, tam = 56, titulo = true }) {
   if (!c?.retrato) return <span className="cx-retrato vazio" title={c?.nome} style={{ width: tam, height: tam }} />;
   return <img className="cx-retrato" src={caminho(c.retrato)} alt={c.nome} title={titulo ? c.nome : undefined} width={tam} height={tam} loading="lazy" />;
-}
-
-/** 0 to 5 stars with one decimal; null = no grade yet. */
-export function Estrelas({ valor, quem }) {
-  if (valor == null) return <span className="cx-estrelas vazia">{quem}: sem nota ainda</span>;
-  const cheio = Math.max(0, Math.min(5, valor));
-  return (
-    <span className="cx-estrelas" title={`${quem}: ${cheio.toFixed(1).replace('.', ',')} de 5`}>
-      <span className="cx-estrelas-fundo">{'★★★★★'}</span>
-      <span className="cx-estrelas-cheio" style={{ width: `${(cheio / 5) * 100}%` }}>{'★★★★★'}</span>
-      <span className="cx-estrelas-texto">{quem} {cheio.toFixed(1).replace('.', ',')}</span>
-    </span>
-  );
 }
 
 const ROTAS = ['Barão', 'Selva', 'Meio', 'Dragão', 'Suporte'];
@@ -103,27 +81,6 @@ export function SeletorCampeao({ onPick, marcados = [], compacto = false }) {
   );
 }
 
-/** Items by picture, by shop tab (7 tabs at most). `onPick(id)`. */
-export function SeletorItem({ onPick, so }) {
-  const { cat } = useCaixa();
-  const ABAS = ['Defesa', 'Lutador', 'Assassino', 'Atirador', 'Mágico', 'Suporte', 'Botas'];
-  const [aba, setAba] = useState(ABAS[0]);
-  const itens = [...cat.itens.values()].filter((i) => cat.finais.has(i.id) && (i.abas ?? []).includes(aba) && (!so || so(i)))
-    .sort((a, b) => a.custo - b.custo || a.nome.localeCompare(b.nome));
-  return (
-    <div className="cx-seletor-item">
-      <div className="cx-chips" role="group" aria-label="Aba da loja">
-        {ABAS.map((a) => <button key={a} type="button" className={aba === a ? 'on' : ''} aria-pressed={aba === a} onClick={() => setAba(a)}>{a}</button>)}
-      </div>
-      <ul className="cx-itens">
-        {itens.map((i) => (
-          <li key={i.id}><button type="button" onClick={() => onPick(i.id)} title={`${i.nome} · ${i.custo}`}><ItemIcone id={i.id} tam={40} /><small>{i.nome}</small></button></li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
 export function Carregando({ texto = 'Carregando…' }) {
   return <p className="cx-carregando" role="status">{texto}</p>;
 }
@@ -131,27 +88,3 @@ export function Carregando({ texto = 'Carregando…' }) {
 export function Falhou({ erro }) {
   return <p className="cx-erro" role="alert">Não deu para carregar: {String(erro?.message ?? erro)}</p>;
 }
-
-/** A sheet over the page (the menus on a phone): a title and a close button. */
-export function Folha({ titulo, onFechar, children }) {
-  return (
-    <div className="cx-folha-fundo" onClick={onFechar}>
-      <div className="cx-folha" role="dialog" aria-label={titulo} onClick={(e) => e.stopPropagation()}>
-        <header><b>{titulo}</b><button type="button" onClick={onFechar} aria-label="Fechar"><Icone nome="fechar" /></button></header>
-        <div className="cx-folha-corpo">{children}</div>
-      </div>
-    </div>
-  );
-}
-
-export const STATUS_NOME = {
-  'Max Health': 'Vida', Armor: 'Armadura', 'Magic Resistance': 'Resistência Mágica', 'Attack Damage': 'Dano de Ataque',
-  'Ability Power': 'Poder de Habilidade', 'Ability Haste': 'Aceleração de Habilidade', 'Health Regen': 'Regeneração de Vida',
-  'Max Mana': 'Mana', 'Move Speed': 'Velocidade de Movimento', '% Attack Speed': 'Velocidade de Ataque (%)',
-  '% Critical Rate': 'Chance de Crítico (%)', 'Armor Penetration': 'Letalidade', '% Armor Penetration': 'Penetração de Armadura (%)',
-  'Magic Penetration': 'Penetração Mágica', '% Magic Penetration': 'Penetração Mágica (%)', '% Lifesteal': 'Roubo de Vida (%)',
-  '% Omnivamp': 'Omnivampirismo (%)', '% Physical Vamp': 'Vampirismo Físico (%)', Shield: 'Escudo', 'Physical Shield': 'Escudo físico',
-  'Magic Shield': 'Escudo mágico', Heal: 'Cura', Tenacity: 'Tenacidade', '% Damage Reduction': 'Redução de dano (%)',
-  '% Physical Damage Reduction': 'Redução de dano físico (%)', '% Magic Damage Reduction': 'Redução de dano mágico (%)', 'Attack Range': 'Alcance',
-};
-export const statusNome = (k) => STATUS_NOME[k] ?? k;

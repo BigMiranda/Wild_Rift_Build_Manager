@@ -24,7 +24,11 @@ import DraftSteps from '../components/DraftSteps.jsx';
 import DraftPanel from '../components/DraftPanel.jsx';
 import LoadingStage from '../components/LoadingStage.jsx';
 import { laneDistBySlot, useDraftSuggestions } from '../useDraft.js';
+import { CAIXA } from '../publicMode.js';
 
+
+// Rodada 38: the box follows the draft and the loading screen; the live match (map, situations) stays in the app
+const SHOWN_STAGES = CAIXA ? STAGES.filter((k) => k !== 'partida') : STAGES;
 /**
  * Rodada 20: Simulações › Draft e partida. For whoever WATCHES a match (replay, stream, championship, coaching): the
  * tool only uses what the user tells it (clicks, voice); nothing reads the game. One match (or a Fearless series)
@@ -191,7 +195,7 @@ export default function LiveGame() {
             </ul>
           )}
         </section>
-        <LiveEndPanel onOpenGame={open} startOpen />
+        {!CAIXA && <LiveEndPanel onOpenGame={open} startOpen />}
       </div>
     );
   }
@@ -215,7 +219,7 @@ export default function LiveGame() {
     }
   };
 
-  const stage = stageOf(game);
+  const stage = CAIXA && stageOf(game) === 'partida' ? 'carregamento' : stageOf(game);
   /** Moves to a stage; entering the loading screen the first time fixes the likely assignment where nothing is fixed. */
   const goStage = (k) => {
     let g = { ...clone(game), stage: k };
@@ -332,9 +336,11 @@ export default function LiveGame() {
             {t('live.allyIs', { side: t(`live.side.${ally}`) })} ⇄
           </button>
           {fmt?.fearless && game.id && <button type="button" onClick={nextInSeries}>{t('live.series.next')}</button>}
-          <label className="check" title={t('real.markHelp')}>
-            <input type="checkbox" checked={!!game.real} onChange={(e) => change({ ...clone(game), real: e.target.checked })} /> {t('real.mark')}
-          </label>
+          {!CAIXA && (
+            <label className="check" title={t('real.markHelp')}>
+              <input type="checkbox" checked={!!game.real} onChange={(e) => change({ ...clone(game), real: e.target.checked })} /> {t('real.mark')}
+            </label>
+          )}
           {game.id && <button type="button" className="danger" onClick={remove}>{t('live.delete')}</button>}
         </div>
         {fmt?.source && <p className="muted small">{t('live.formatSource', { source: fmt.source })}</p>}
@@ -350,7 +356,7 @@ export default function LiveGame() {
 
       <nav className="stage-bar" aria-label={t('stage.bar')}>
         <ol>
-          {STAGES.map((k, i) => (
+          {SHOWN_STAGES.map((k, i) => (
             <li key={k}>
               <button type="button" className={`stage-step${stage === k ? ' active' : ''}${STAGES.indexOf(stage) > i ? ' done' : ''}`}
                 aria-current={stage === k ? 'step' : undefined} onClick={() => goStage(k)}>
@@ -372,6 +378,7 @@ export default function LiveGame() {
             {team(enemy)}
           </div>
           <DraftPanel game={game} onChange={change} root={draft} />
+          {CAIXA && <LiveGuidePanel game={game} ally={ally} enemy={enemy} selected={selected} profiles={profiles} items={items} minute={0} />}
           <div className="stage-nav">
             <button type="button" onClick={() => goStage('carregamento')} title={t('stage.skipDraftHelp')}>{t('stage.skipDraft')}</button>
             <button type="button" className="primary live-big" onClick={nextStage}>{t('stage.next')} ›</button>
@@ -383,15 +390,16 @@ export default function LiveGame() {
         <>
           <LoadingStage game={game} draftData={draft.data} ally={ally} enemy={enemy} onChange={change}
             onEdit={(side, index, tab) => setEditing({ side, index, tab })}
-            voice={<div className="live-bar ld-voice"><VoiceBar game={game} champions={champions} items={items} onApply={change} onUndo={history.length ? undo : null} /></div>} />
+            voice={CAIXA ? null : <div className="live-bar ld-voice"><VoiceBar game={game} champions={champions} items={items} onApply={change} onUndo={history.length ? undo : null} /></div>} />
+          {CAIXA && <LiveGuidePanel game={game} ally={ally} enemy={enemy} selected={selected} profiles={profiles} items={items} minute={0} />}
           <div className="stage-nav">
             <button type="button" onClick={() => goStage('draft')}>‹ {t('stage.draft')}</button>
-            <button type="button" className="primary live-big" onClick={nextStage}>{t('stage.next')} ›</button>
+            {!CAIXA && <button type="button" className="primary live-big" onClick={nextStage}>{t('stage.next')} ›</button>}
           </div>
         </>
       )}
 
-      {stage === 'partida' && (
+      {stage === 'partida' && !CAIXA && (
         <>
           <div className="live-bar">
             <div className="live-clock">

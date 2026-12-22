@@ -25,7 +25,7 @@ import java.util.List;
 import java.util.Map;
 
 @Service
-public class PlannerService {
+public class PlannerService implements com.ornnplanner.engine.BuildPlanner {
 
     public static class ItemView extends ItemDef {
         public double staticPct;
@@ -194,6 +194,7 @@ public class PlannerService {
         return GoldPricing.computePrices(catalog.findStatDefs(), catalog.findAllItems().values());
     }
 
+    @Override
     public TimelineResult calculate(Build build) {
         return timeline.calculate(build, referenceData(), resolveUnit(build));
     }
@@ -234,105 +235,23 @@ public class PlannerService {
     }
 
     /** The same, with items held differently ({@code edits}: passives off, flat stats on top). */
+    @Override
     public com.ornnplanner.engine.Model.MinutePoint snapshot(Build build, List<Long> items, int level, double minute,
                                                              Map<Long, ItemDef> extra,
                                                              Map<Long, com.ornnplanner.engine.Model.ItemEdit> edits) {
-        ReferenceData ref = referenceData();
-        if (extra != null) {
-            ref.items.putAll(extra);
-        }
-        applyItemEffects(build, ref);
-        if (edits != null) {
-            edits.forEach((id, e) -> {
-                ItemDef it = ref.items.get(id);
-                if (it != null) {
-                    List<com.ornnplanner.engine.Model.StatLine> lines = new ArrayList<>();
-                    for (com.ornnplanner.engine.Model.StatLine l : it.stats) {
-                        if (l.passive == null || !e.off.contains(l.passive)) {
-                            lines.add(l);
-                        }
-                    }
-                    e.extra.forEach((stat, v) -> lines.add(com.ornnplanner.engine.Model.StatLine.flat(stat, v)));
-                    ref.items.put(id, it.withStats(lines));
-                }
-            });
-        }
-        EngineInput in = input(build);
-        double t = Math.max(minute, 0.01);
-        in.itemIds = new ArrayList<>(items);
-        in.conditional = new ArrayList<>();
-        for (Long id : items) {
-            Boolean cond = null;
-            for (BuildData.Step s : build.steps == null ? List.<BuildData.Step>of() : build.steps) {
-                if (!s.moment() && id.equals(s.itemId)) {
-                    cond = s.includeConditional;
-                }
-            }
-            in.conditional.add(cond == null || cond);
-        }
-        in.positions = new ArrayList<>();
-        in.sells = new ArrayList<>();
-        in.sellWhen = new ArrayList<>();
-        in.assume = new ArrayList<>();
-        in.moments = new ArrayList<>();
-        in.extraGold = new ArrayList<>();
-        in.assumeHalfItems = false;
-        in.assumeSmallItems = false;
-        in.goldPerMin = 1e9;
-        in.shopRules = com.ornnplanner.engine.ShopRuleCheck.NONE;   // a hypothetical inventory: held as given
-        in.acquiredAt = acquiredAt(build, items, t, ref);
-        double from = ref.xpTable.getOrDefault(level, 0.0);
-        Double to = ref.xpTable.get(level + 1);
-        in.xpPerMin = (to == null ? from + 1 : (from + to) / 2) / t;
-        in.matchEnd = t;
-        TimelineResult r = new TimelineEngine(ref).run(in);
-        com.ornnplanner.engine.Model.MinutePoint best = r.series.get(0);
-        for (com.ornnplanner.engine.Model.MinutePoint p : r.series) {
-            if (p.minute <= t + 1e-9) {
-                best = p;
-            }
-        }
-        return best;
+        return timeline.snapshot(build, referenceData(), resolveUnit(build), items, level, minute, extra, edits,
+                () -> calculate(build));
     }
 
-    /** Whether when an item was bought changes what it gives (Rodada 13): stacks by time held or per minute, an evolution by time, kept stacks. */
+    /** The shop's items (a copy), for the fight's assembly. */
+    @Override
+    public Map<Long, ItemDef> shopItems() {
+        return referenceData().items;
+    }
+
+    /** Whether when an item was bought changes what it gives (Rodada 13; the core's {@code BuildTimeline.timed}). */
     public static boolean timed(ItemDef it) {
-        return it != null && (it.evolveAfter != null || it.goldEach != null || it.stacksFrom != null && !it.stacksFrom.isEmpty()
-                || it.stats.stream().anyMatch(l -> l.heldEvery != null || l.perMinute != null));
-    }
-
-    /**
-     * When each held item whose purchase minute matters (Rodada 13) was bought, as the build's own timeline holds it at
-     * {@code minute} (a kept component's purchase included), else {@code minute} (an item put in now has no stacks yet).
-     * Null when none matters.
-     */
-    private Map<Long, Double> acquiredAt(Build build, List<Long> items, double minute, ReferenceData ref) {
-        Map<Long, Double> out = null;
-        for (Long id : items) {
-            if (timed(ref.items.get(id))) {
-                if (out == null) {
-                    out = new java.util.HashMap<>();
-                }
-                out.put(id, minute);
-            }
-        }
-        if (out == null || build.steps == null || build.steps.isEmpty() || build.goldPerMin <= 0) {
-            return out;
-        }
-        com.ornnplanner.engine.Model.MinutePoint at = null;
-        for (com.ornnplanner.engine.Model.MinutePoint p : calculate(build).series) {
-            if (p.minute <= minute + 1e-9) {
-                at = p;
-            }
-        }
-        if (at != null) {
-            for (com.ornnplanner.engine.Model.ItemContribution c : at.contributions) {
-                if (!c.rune && out.containsKey(c.itemId)) {
-                    out.put(c.itemId, c.acquired);
-                }
-            }
-        }
-        return out;
+        return com.ornnplanner.engine.BuildTimeline.timed(it);
     }
 
     /** Rodada 21: the planner's objectives in the engine's terms; null = none (the core's {@code BuildTimeline}). */

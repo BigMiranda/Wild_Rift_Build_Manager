@@ -1,14 +1,12 @@
-// Rodada 37: the box's pure parts (routes, workbench numbers, the visitor's guides, words) and its rules: what it may
-// import from the local app, the theme's contrast, the size budget of the generated site.
+// Rodada 37: the box's pure parts (routes) and its rules: what it may import from the local app, the theme's contrast,
+// the size budget of the generated site. Rodada 38, step 6: the workbench, the visitor's guides and the words went with
+// the screens the app's replaced; an old link goes to the app's screen (destinoAntigo).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { lerRota, rota } from '../src/caixa/rotas.js';
-import { aguenta, diferencas, itensAte, mistura, pontoEm, reducao, resistenciaContra, resumoContra, resumoSozinho, soEmUm } from '../src/caixa/bancada.js';
-import * as minhas from '../src/caixa/minhasGuias.js';
-import { caminho, origemDaSaida, pergunta } from '../src/caixa/palavras.js';
+import { destinoAntigo, lerRota, noApp, rota } from '../src/caixa/rotas.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const front = path.join(here, '..');
@@ -26,80 +24,16 @@ test('rotas: ida e volta', () => {
   assert.equal(lerRota('#/coisa/que/nao/existe').tela, 'campeoes');
 });
 
-// ---------------------------------------------------------------- workbench
-
-const p = (m, s) => ({ m, nv: 10, s });
-
-test('bancada: o ponto de um minuto e a resistência contra penetração', () => {
-  const serie = [p(0, { 'Max Health': 1 }), p(5, { 'Max Health': 2 }), p(10, { 'Max Health': 3 })];
-  assert.equal(pontoEm(serie, 7).m, 5);
-  assert.equal(pontoEm(serie, 10).m, 10);
-  assert.equal(pontoEm(serie, -1).m, 0);
-  assert.equal(reducao(100), 0.5);
-  assert.ok(Math.abs(reducao(-25) - (100 / 125 - 1)) < 1e-12);
-  assert.equal(resistenciaContra(100, 30, 10), 60);
-  assert.equal(resistenciaContra(20, 0, 50), 0);
-  assert.equal(resistenciaContra(-10, 30, 10), -10);
-});
-
-test('bancada: quanto cada lado aguenta do dano do outro', () => {
-  const eu = p(15, { 'Max Health': 3000, Armor: 200, 'Magic Resistance': 100 });
-  const ele = p(15, { 'Max Health': 1500, Armor: 50, 'Magic Resistance': 40, '% Armor Penetration': 25, 'Armor Penetration': 10 });
-  const a = aguenta(eu, ele, { fisico: 1, magico: 0 });
-  assert.equal(a.armadura.depois, 140);
-  assert.ok(Math.abs(a.total - 3000 * 240 / 100) < 1e-9);
-  const misto = aguenta(eu, null, { fisico: 1, magico: 1 });
-  assert.ok(misto.total > misto.vidaFisica * 0.99 === false || misto.total < misto.vidaFisica);
-  assert.deepEqual(mistura({}), { fisico: 1, magico: 0, verdadeiro: 0 });
-  assert.match(resumoContra(eu, ele, { fisico: 1 }, { fisico: 1 }, 'o atirador típico'), /você aguenta .*×/);
-  assert.match(resumoSozinho(eu, 3), /3 itens completos.*mais resistente a dano físico/);
-});
-
-test('bancada: só as diferenças e os itens de um lado só', () => {
-  const a = p(15, { Armor: 100, 'Max Health': 2000 });
-  const b = p(15, { Armor: 100.2, 'Max Health': 2500, 'Ability Power': 80 });
-  const d = diferencas(a, b, ['Armor', 'Max Health', 'Ability Power']);
-  assert.deepEqual(d.map((x) => x.stat), ['Ability Power', 'Max Health']);
-  assert.deepEqual(soEmUm([1, 2, 2, 3], [2, 3, 4]), [1, 2]);
-  const compras = [{ id: 1, min: 3, comp: true }, { id: 2, min: 8 }, { id: 3, min: 16 }];
-  assert.deepEqual(itensAte(compras, 15), [2]);
-});
-
-// ---------------------------------------------------------------- the visitor's guides
-
-function store() {
-  const m = new Map();
-  return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)) };
-}
-
-test('minhas guias: copiar, editar, exportar e importar', () => {
-  const s = store();
-  const g = minhas.copiar(s, { codigo: 'ORNN', nome: 'Ornn' }, { nodes: [{ id: 'a', kind: 'decisao', itemId: 1 }] }, [{ id: 'ornn-tanque' }]);
-  assert.equal(minhas.listar(s).length, 1);
-  minhas.salvar(s, { ...g, nome: 'Ornn do Zé' });
-  assert.equal(minhas.achar(s, g.id).nome, 'Ornn do Zé');
-  const texto = minhas.exportar(minhas.achar(s, g.id));
-  const outra = minhas.importar(s, texto);
-  assert.notEqual(outra.id, g.id);
-  assert.equal(minhas.listar(s).length, 2);
-  minhas.apagar(s, g.id);
-  assert.deepEqual(minhas.listar(s).map((x) => x.id), [outra.id]);
-  assert.throws(() => minhas.validar('{"formato":"outro"}'), /não é uma guia/);
-  assert.throws(() => minhas.validar('nada'), /não é um JSON/);
-  assert.throws(() => minhas.validar(JSON.stringify({ formato: minhas.FORMATO, nodes: [] })), /campeão/);
-});
-
-// ---------------------------------------------------------------- words
-
-test('palavras: a pergunta, o caminho e a origem', () => {
-  const fork = { id: 'f', kind: 'condicao', cond: { type: 'escolha', label: 'Tanque', senao: 'Lutador' }, then: [], otherwise: [] };
-  assert.equal(pergunta(fork.cond), 'Que build fazer?');
-  assert.equal(caminho(fork.cond, fork), 'Tanque');
-  assert.equal(caminho(null, fork), 'Lutador');
-  assert.equal(caminho({ type: 'inimigos_dano', value: 'magico', count: 2 }, null), '2 ou mais: dano mágico');
-  assert.equal(pergunta({ type: 'adversario_rota' }), 'Quem é o oponente de rota?');
-  assert.match(origemDaSaida({ origem: 'reais', vista: 81, do_autor: 78 }), /81 builds.*quase todas do autor/);
-  assert.match(origemDaSaida({ origem: 'subclasse' }), /build do arquétipo/);
+test('um link antigo vai para a tela do app que a substituiu', () => {
+  const indice = { campeoes: [{ codigo: 'ORNN', builds: [1234567, 1234568] }, { codigo: 'ZED', builds: [] }] };
+  assert.equal(noApp('/build/guias', { build: 12, vazio: '' }), './app.html#/build/guias?build=12');
+  assert.equal(destinoAntigo(lerRota('#/guia/ORNN'), indice), './app.html#/build/guias?build=1234567');
+  assert.equal(destinoAntigo(lerRota('#/build/ORNN/ornn-tanque?min=15'), indice), './app.html#/build/loja?build=1234567');
+  assert.equal(destinoAntigo(lerRota('#/guia/ZED'), indice), './app.html#/build/guias');
+  assert.equal(destinoAntigo(lerRota('#/arena/ORNN/x'), indice), './app.html#/simulacoes/arena');
+  assert.equal(destinoAntigo(lerRota('#/minhas'), indice), './app.html#/build/guias');
+  assert.equal(destinoAntigo(lerRota('#/'), indice), null);
+  assert.equal(destinoAntigo(lerRota('#/sobre'), indice), null);
 });
 
 // ---------------------------------------------------------------- what the box imports
@@ -123,11 +57,11 @@ function alcancados(entrada) {
 }
 
 test('a caixa só importa do app local o que a lista permite', () => {
-  const permitidos = ['src/guideTree.js', 'src/guideShape.js', 'src/abilityMath.js', 'src/skills.js', 'src/tema/forja.css'];
+  const permitidos = ['src/guideTree.js', 'src/guideShape.js', 'src/tema/forja.css'];
   const todos = alcancados(path.join(front, 'caixa', 'main.jsx')).map((f) => path.relative(front, f).split(path.sep).join('/'));
   const fora = todos.filter((f) => !f.startsWith('caixa/') && !f.startsWith('src/caixa/') && !permitidos.includes(f));
   assert.deepEqual(fora, []);
-  assert.ok(todos.includes('src/caixa/motorWorker.js'), 'o worker do motor faz parte da caixa');
+  assert.ok(todos.includes('src/caixa/Telas.jsx'), 'a porta de entrada');
 });
 
 // ---------------------------------------------------------------- the theme's contrast (AA)

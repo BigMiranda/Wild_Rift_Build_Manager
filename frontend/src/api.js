@@ -13,8 +13,10 @@ const caixaAsset = (url) => (import.meta.env.DEV ? url : `./dados/${staticFile(u
 
 // Rodada 38: the box's answers, loaded only in the box (the other builds drop this branch, the motor's worker with it)
 let caixa = null;
-const loadCaixa = () => (caixa ??= Promise.all([import('./caixaApi.js'), import('./localGuides.js')])
-  .then(([a, g]) => ({ request: a.caixaRequest, guides: g.handleLocalGuides })));
+const loadCaixa = () => (caixa ??= Promise.all([import('./caixaApi.js'), import('./localGuides.js'), import('./localScenarios.js'),
+  import('./localDraft.js')])
+  .then(([a, g, sc, d]) => ({ request: a.caixaRequest, guides: g.handleLocalGuides, scenarios: sc.handleLocalScenarios,
+    drafts: (method, url, body) => d.handleLocalDraft(method, url, body, a.draftCore) })));
 
 /** The static site: a GET reads the generated file; anything else does not exist. */
 async function staticRequest(method, url) {
@@ -51,8 +53,9 @@ async function network(method, url, body) {
 async function request(method, url, body) {
   if (CAIXA) {
     // Rodada 38: the box, no server: the visitor's builds in the browser, files and the core for the rest
-    const { request: caixaRequest, guides } = await loadCaixa();
-    const local = await handleLocal(method, url, body, caixaRequest) ?? await guides(method, url, body, caixaRequest);
+    const { request: caixaRequest, guides, scenarios, drafts } = await loadCaixa();
+    const local = await handleLocal(method, url, body, caixaRequest) ?? await guides(method, url, body, caixaRequest)
+      ?? scenarios(method, url, body) ?? await drafts(method, url, body);
     if (local) return local.value;
     return caixaRequest(method, url, method === 'POST' ? inlineLocalBuilds(body) : body);
   }

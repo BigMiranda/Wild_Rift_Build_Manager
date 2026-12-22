@@ -10,20 +10,55 @@ let ready = null;
 let plannerUrl = null;
 let plannerReady = null;
 
+/** A data file as text: a file path or file: URL is the Node tests'; the page fetches its URL. */
+function readText(url, what) {
+  const local = url.startsWith('file:') || /^[a-z]:[\\/]/i.test(url) || url.startsWith('/') && !globalThis.location;
+  return local
+    ? import(/* @vite-ignore */ 'node:' + 'fs').then((fs) => fs.readFileSync(url.startsWith('file:') ? new URL(url) : url, 'utf8'))
+    : fetch(url).then((r) => {
+      if (!r.ok) throw new Error(`${what}: ${r.status}`);
+      return r.text();
+    });
+}
+
 function planner() {
   if (!plannerReady) {
     if (!plannerUrl) throw new Error('o motor não recebeu os dados do planejador');
-    // a file path or file: URL is the Node tests'; the page fetches its URL
-    const local = plannerUrl.startsWith('file:') || /^[a-z]:[\\/]/i.test(plannerUrl) || plannerUrl.startsWith('/') && !globalThis.location;
-    plannerReady = (local
-      ? import(/* @vite-ignore */ 'node:' + 'fs').then((fs) => fs.readFileSync(plannerUrl.startsWith('file:') ? new URL(plannerUrl) : plannerUrl, 'utf8'))
-      : fetch(plannerUrl).then((r) => {
-        if (!r.ok) throw new Error(`dados do planejador: ${r.status}`);
-        return r.text();
-      })).then((t) => self.nucleoPlanejador(t));
+    plannerReady = readText(plannerUrl, 'dados do planejador').then((t) => self.nucleoPlanejador(t));
     plannerReady.catch(() => { plannerReady = null; });
   }
   return plannerReady;
+}
+
+// Rodada 38, step 3: the Arena's data (the fight's seeds and the levels, dados/sementes.json; the brains,
+// dados/cerebros.json), over the planner's: fetched once, on the first scenario
+let arenaUrls = {};
+let arenaReady = null;
+
+function arenaData() {
+  if (!arenaReady) {
+    if (!arenaUrls.sementesUrl || !arenaUrls.cerebrosUrl) throw new Error('o motor não recebeu os dados da Arena');
+    arenaReady = Promise.all([planner(), readText(arenaUrls.sementesUrl, 'sementes da Arena'),
+      readText(arenaUrls.cerebrosUrl, 'cérebros da Arena')]).then(([, s, c]) => {
+      self.nucleoSementes(s);
+      self.nucleoArenaDados(JSON.stringify({ niveis: JSON.parse(s).niveis ?? {}, cerebros: JSON.parse(c) }));
+    });
+    arenaReady.catch(() => { arenaReady = null; });
+  }
+  return arenaReady;
+}
+
+// Rodada 38, step 5: the draft's data (dados/draft.json): fetched once, on the first request of the draft screen
+let draftUrl = null;
+let draftReady = null;
+
+function draftData() {
+  if (!draftReady) {
+    if (!draftUrl) throw new Error('o motor não recebeu os dados do draft');
+    draftReady = readText(draftUrl, 'dados do draft').then((d) => { self.nucleoDraftDados(d); });
+    draftReady.catch(() => { draftReady = null; });
+  }
+  return draftReady;
 }
 
 async function load({ wasmUrl, runtimeUrl }) {
@@ -47,6 +82,21 @@ const jobs = {
     await planner();
     return JSON.parse(self.nucleoLinhaDoTempo(text(build)));
   },
+  // Rodada 38: a scenario of the app's Arena screen -> {resultado, ms}
+  arena: async ({ cenario }) => {
+    await arenaData();
+    return JSON.parse(self.nucleoArena(text(cenario)));
+  },
+  // the sheets' duel (Admin › Fichas): {champion, rival} -> what each side dealt, as GET /api/arena/kits/duel
+  duelo: async ({ champion, rival }) => {
+    await arenaData();
+    return JSON.parse(self.nucleoDuelo(JSON.stringify({ champion, rival: rival ?? null })));
+  },
+  // Rodada 38, step 5: the draft screen's lists and games, as the app's /api/draft/... answer them
+  draft: async ({ pedido }) => {
+    await draftData();
+    return JSON.parse(self.nucleoDraft(text(pedido)));
+  },
   // an exit against an opponent at a level: n fights, one at a time, with progress
   medirSaida: ({ saida, adversario, nivel, lutas = 8 }, progress) => {
     const rows = [];
@@ -64,6 +114,8 @@ self.onmessage = async (ev) => {
     if (tipo === 'iniciar') {
       ready = load(dados);
       plannerUrl = dados.planejadorUrl ?? plannerUrl;
+      if (dados.sementesUrl) arenaUrls = { sementesUrl: dados.sementesUrl, cerebrosUrl: dados.cerebrosUrl };
+      draftUrl = dados.draftUrl ?? draftUrl;
       await ready;
       if (dados.sementes) jobs.sementes(dados);
       self.postMessage({ id, ok: true, resposta: true });
