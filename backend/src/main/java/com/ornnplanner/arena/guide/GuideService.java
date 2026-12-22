@@ -565,28 +565,34 @@ public class GuideService implements com.ornnplanner.arena.ArenaService.GuideRea
     }
 
     public Guide.Context context(DraftContext d) {
+        Guide.Context ctx = contextOf(d, this::enemyOfChampion);
+        ctx.profiles = profileReader();
+        ctx.groups = groups.map();
+        return ctx;
+    }
+
+    /** The draft's context with each champion as {@code enemyOf} reads it (the box's export gives the same ones). */
+    static Guide.Context contextOf(DraftContext d, java.util.function.Function<String, Guide.Enemy> enemyOf) {
         Guide.Context ctx = new Guide.Context();
         for (String c : d.inimigos) {
-            Guide.Enemy e = enemyOfChampion(c);
+            Guide.Enemy e = enemyOf.apply(c);
             ctx.enemies.add(e);
             if (c.equals(d.adversario)) {
                 ctx.laneOpponent = e;
             }
         }
         if (ctx.laneOpponent == null && d.adversario != null) {
-            ctx.laneOpponent = enemyOfChampion(d.adversario);
+            ctx.laneOpponent = enemyOf.apply(d.adversario);
         }
         if (d.aliados != null) {
             ctx.allies = new ArrayList<>();
-            d.aliados.forEach(c -> ctx.allies.add(enemyOfChampion(c)));
+            d.aliados.forEach(c -> ctx.allies.add(enemyOf.apply(c)));
         }
         ctx.purpose = d.proposito;
         ctx.lane = d.rota;
         ctx.style = d.estilo;
         ctx.minute = d.minuto;
         ctx.goldDiff = d.ouro;
-        ctx.profiles = profileReader();
-        ctx.groups = groups.map();
         return ctx;
     }
 
@@ -605,7 +611,11 @@ public class GuideService implements com.ornnplanner.arena.ArenaService.GuideRea
 
     /** The guide tree: what each condition answers in a match (node id -> yes / no; what the draft does not tell is out). */
     public Map<String, Boolean> answers(View g, DraftContext d) {
-        Guide.Context ctx = context(d);
+        return answers(g.nodes, context(d), d);
+    }
+
+    /** The answers in a context made from a draft (mirror: {@code guideShape.draftAnswers}, the box's). */
+    static Map<String, Boolean> answers(List<Guide.Node> nodes, Guide.Context ctx, DraftContext d) {
         java.util.Set<String> known = Guide.known(ctx);
         if (d.ouro != 0) {
             known.add("ouro");
@@ -625,7 +635,7 @@ public class GuideService implements com.ornnplanner.arena.ArenaService.GuideRea
         if (ctx.enemies.isEmpty()) {
             known.removeIf(x -> x.startsWith("inimigos_"));
         }
-        return Guide.answers(g.nodes, ctx, known);
+        return Guide.answers(nodes, ctx, known);
     }
 
     /** Rodada 22: the guide as a core and its branches (only the piece that changes), and the graph. */

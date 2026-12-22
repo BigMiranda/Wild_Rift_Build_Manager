@@ -37,9 +37,12 @@ public class CaixaController {
     private final com.ornnplanner.service.PlannerService planner;
     private final com.ornnplanner.repo.ReferenceRepository reference;
     private final Map<String, org.springframework.core.io.Resource> plannerSeeds = new LinkedHashMap<>();
+    private final com.ornnplanner.arena.guide.GuideService guides;
+    private final com.ornnplanner.seed.ChampionCatalog champions;
 
     public CaixaController(ArenaService arena, SkillLevels levels, com.ornnplanner.service.PlannerService planner,
                            com.ornnplanner.repo.ReferenceRepository reference,
+                           com.ornnplanner.arena.guide.GuideService guides, com.ornnplanner.seed.ChampionCatalog championCatalog,
                            @Value("${planner.seed.runes:classpath:seed/runas_7_3h.yml}") Resource runes,
                            @Value("${planner.seed.spells:classpath:seed/feiticos_7_3h.yml}") Resource spells,
                            @Value("${planner.seed.prices}") Resource prices,
@@ -53,6 +56,8 @@ public class CaixaController {
         this.levels = levels;
         this.planner = planner;
         this.reference = reference;
+        this.guides = guides;
+        this.champions = championCatalog;
         plannerSeeds.put("runas", runes);
         plannerSeeds.put("feiticos", spells);
         plannerSeeds.put("precos", prices);
@@ -76,6 +81,24 @@ public class CaixaController {
         Map<String, com.ornnplanner.engine.Model.UnitProfile> units = new LinkedHashMap<>();
         reference.findUnits().forEach(u -> units.put(u.code, u));
         return Json.write(com.ornnplanner.nucleo.Planejador.tree(seeds, planner.referenceData(), units), true);
+    }
+
+    /**
+     * Rodada 38: every champion as a guide reads it in a match (class, subclasses, damage type, mechanics and its threat
+     * profile in the lane, already read), so the box answers a guide's conditions in the browser
+     * ({@code guideShape.answers}, the same rule as {@code GuideService.answers}).
+     */
+    @GetMapping("/inimigos")
+    public List<com.ornnplanner.arena.guide.Guide.Enemy> enemies() {
+        java.util.function.Function<String, List<String>> reader = guides.profileReader();
+        List<com.ornnplanner.arena.guide.Guide.Enemy> out = new ArrayList<>();
+        for (Map<String, Object> c : champions.summaries()) {
+            String name = String.valueOf(c.get("nome"));
+            com.ornnplanner.arena.guide.Guide.Enemy e = guides.enemyOfChampion(name);
+            e.profile = reader == null ? List.of() : new ArrayList<>(reader.apply(name));
+            out.add(e);
+        }
+        return out;
     }
 
     /** {catalogo, mapa} (what nucleoSementes takes) and {niveis}: the players' levels, each as the core reads it. */

@@ -158,3 +158,49 @@ export function reducePre(block, ctx, known = DRAFT, describe = (c) => c?.type ?
   }
   return out;
 }
+
+/** The conditions a context can answer (mirror of Guide.known): no allies, no ally conditions; no purpose, none of it. */
+export function known(ctx) {
+  const out = new Set(DRAFT);
+  if (ctx.allies == null) [...out].filter((x) => x.startsWith('aliados_') || x === 'aliado_campeao').forEach((x) => out.delete(x));
+  if (ctx.purpose == null) out.delete('proposito');
+  return out;
+}
+
+/** What each condition answers in a context: node id -> yes / no, the unknown ones left out (mirror of Guide.answers). */
+export function answers(nodes, ctx, knownSet = known(ctx)) {
+  const out = {};
+  for (const n of nodes ?? []) {
+    if (n?.kind !== 'condicao') continue;
+    if (n.id != null && n.cond && knownSet.has(n.cond.type)) out[n.id] = holds(n.cond, ctx);
+    Object.assign(out, answers(n.then, ctx, knownSet), answers(n.otherwise, ctx, knownSet));
+  }
+  return out;
+}
+
+/**
+ * Rodada 38: the answers of POST /api/guides/respostas without a server (mirror of GuideService.answers): `draft` is
+ * that call's ({adversario, inimigos, aliados, rota, estilo, minuto, ouro, proposito}), `enemyOf(name)` a champion as a
+ * guide reads it (GET /api/caixa/inimigos), `groups` the library by key.
+ */
+export function draftAnswers(nodes, draft, enemyOf, groups) {
+  const d = draft ?? {};
+  const as = (name) => ({ ...(enemyOf(name) ?? { champion: name, subclasses: [], items: [], mechanics: [] }), champion: name });
+  const ctx = { enemies: [], laneOpponent: null, allies: null, purpose: d.proposito ?? null, lane: d.rota ?? null,
+    style: d.estilo ?? null, minute: d.minuto ?? 0, goldDiff: d.ouro ?? 0, groups };
+  for (const c of d.inimigos ?? []) {
+    const e = as(c);
+    ctx.enemies.push(e);
+    if (c === d.adversario) ctx.laneOpponent = e;
+  }
+  if (!ctx.laneOpponent && d.adversario != null) ctx.laneOpponent = as(d.adversario);
+  if (d.aliados != null) ctx.allies = d.aliados.map(as);
+  const k = known(ctx);
+  if ((d.ouro ?? 0) !== 0) k.add('ouro');
+  if ((d.minuto ?? 0) > 0) k.add('minuto');
+  if (d.estilo == null) k.delete('estilo');
+  if (d.rota == null) k.delete('rota');
+  if (!ctx.laneOpponent) [...k].filter((x) => x.startsWith('adversario_')).forEach((x) => k.delete(x));
+  if (!ctx.enemies.length) [...k].filter((x) => x.startsWith('inimigos_')).forEach((x) => k.delete(x));
+  return answers(nodes, ctx, k);
+}

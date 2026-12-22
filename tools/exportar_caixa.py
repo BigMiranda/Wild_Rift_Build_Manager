@@ -13,6 +13,7 @@ O que sai em <saida> (padrão frontend/public-caixa/):
                                compras, os status minuto a minuto e a entrada da Arena aos 15 min, com a IA escolhida)
   dados/sementes.json          o que o núcleo da luta lê uma vez (catálogo de combate, mapa, níveis de jogador)
   dados/planejador.json        o que o planejador do núcleo lê (sementes, itens, forja, XP, preços, unidades), Rodada 38
+  dados/api/...                as respostas da API que as telas do app leem na caixa (app.html), tools/caixa_api.py
   img/                         retratos, ícones de itens, runas e feitiços
 
 Privacidade: das partidas reais só saem contagens (quantas builds, a parte de cada item e a página de runas mais
@@ -32,6 +33,8 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+
+from caixa_api import exportar_api
 
 try:  # Pillow: the portraits go as small WebP (the first page shows all of them); without it, the PNG as it is
     from PIL import Image
@@ -338,6 +341,7 @@ def exportar(app, banco, saida, so=None, arena=True):
 
     # every champion
     lista = []
+    por_campeao = {}   # Rodada 38: the published trunks as builds and guides of the app's screens (caixa_api.py)
     nomes_todos = sorted(codigos) if not so else [n for n in sorted(codigos) if n in so]
     for i, nome in enumerate(nomes_todos):
         codigo = codigos[nome]
@@ -346,6 +350,7 @@ def exportar(app, banco, saida, so=None, arena=True):
         tr = trilhos.get(nome) or {}
         trs = troncos.get(nome) or {}
         saidas = []
+        com_build = []
         for k in trs.get('trunks', []):
             if not (k.get('lock') or {}).get('ok'):
                 continue   # the archetype's lock: off the track, not published
@@ -360,6 +365,8 @@ def exportar(app, banco, saida, so=None, arena=True):
             if arena and neutro:
                 s['arena'] = entrada_arena(app, build, neutro, 0)
             saidas.append(s)
+            com_build.append((s, build))
+        por_campeao[codigo] = (nome, com_build)
         autor = sum((tr.get('mine') or {}).values())
         arquetipos = [{'chave': l['archetype'], 'nome': nomes_arq.get(l['archetype'], l['archetype']), 'parte': l.get('share'),
                        'itens': [{'id': por_nome[x['name']]['id'], 'parte': x['share']} for x in l.get('items', [])[:12] if x['name'] in por_nome]}
@@ -422,6 +429,8 @@ def exportar(app, banco, saida, so=None, arena=True):
             raw = app.binario(f"/api/champions/icons/{urllib.parse.quote(c['icon'])}")
             if raw:
                 out.gravar(f"img/campeoes/{nome_retrato(c['icon'])}", retrato(raw))
+
+    exportar_api(app, out, [c for c in campeoes if not so or c['nome'] in so], por_campeao)
 
     apagados = 0 if so else out.limpar()
     print(f'pronto: {len(out.gerados)} arquivos, {out.escritos} escritos, {out.iguais} iguais, {apagados} apagados, '

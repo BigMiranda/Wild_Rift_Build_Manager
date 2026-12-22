@@ -134,6 +134,8 @@ class Privacidade(unittest.TestCase):
         achados = []
         for dirpath, _, files in os.walk(os.path.join(RAIZ, 'dados')):
             for f in files:
+                if not f.endswith('.json'):
+                    continue   # the icons at the API's addresses (Rodada 38)
                 texto = open(os.path.join(dirpath, f), encoding='utf-8').read()
                 for n in nomes:
                     if n in texto:
@@ -143,6 +145,8 @@ class Privacidade(unittest.TestCase):
     def test_so_contagens_das_partidas(self):
         for dirpath, _, files in os.walk(os.path.join(RAIZ, 'dados')):
             for f in files:
+                if not f.endswith('.json'):
+                    continue
                 texto = open(os.path.join(dirpath, f), encoding='utf-8').read()
                 for proibido in ('"conta"', '"partida_id"', '"data_hora"', '"jogador"', '"mine"', '"anotacao"', '"folderId": 2'):
                     self.assertNotIn(proibido, texto, f'{f}: {proibido}')

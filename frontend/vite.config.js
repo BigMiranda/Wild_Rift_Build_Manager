@@ -14,8 +14,19 @@ export default defineConfig(({ mode }) => {
       root: path.join(here, 'caixa'),
       base: process.env.VITE_BASE || './',
       publicDir: path.join(here, 'public-caixa'),
-      server: { port: 5178, fs: { allow: [path.join(here, '..')] } },
-      build: { outDir: path.join(here, 'dist-caixa'), emptyOutDir: true },
+      // Rodada 38: app.html is the app's own screens in box mode (VITE_CAIXA: no server, caixaApi.js); on the dev
+      // server a file the export lacks is asked from API_TARGET and listed (caixaApi.js)
+      define: { 'import.meta.env.VITE_CAIXA': JSON.stringify('1') },
+      server: {
+        port: 5178,
+        fs: { allow: [path.join(here, '..')] },
+        ...(process.env.API_TARGET ? { proxy: { '/api': process.env.API_TARGET } } : {}),
+      },
+      build: {
+        outDir: path.join(here, 'dist-caixa'),
+        emptyOutDir: true,
+        rollupOptions: { input: { index: path.join(here, 'caixa', 'index.html'), app: path.join(here, 'caixa', 'app.html') } },
+      },
     };
   }
   return {

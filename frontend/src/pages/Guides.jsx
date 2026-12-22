@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '../api.js';
-import { PUBLIC } from '../publicMode.js';
+import { CAIXA, GUIDES_EDIT, PUBLIC } from '../publicMode.js';
 import { t } from '../i18n.js';
 import { n1 } from '../format.js';
 import { useBuild } from '../buildContext.jsx';
@@ -110,7 +110,7 @@ export default function Guides() {
                       <b>{g.name || t('g.untitled')}</b>
                       <span className="gd-icons">{core.slice(0, 7).map((n, i) => <ItemIcon key={i} id={n.itemId} size={28} />)}</span>
                       <small>
-                        {pathsText(countPaths(nodes))}{g.publico ? ` · ${t('g.public')}` : ''}
+                        {pathsText(countPaths(nodes))}{g.publico && !CAIXA ? ` · ${t('g.public')}` : ''}
                         {(g.saidas ?? []).length > 0 && ` · ${t('g34.nExits', { n: g.saidas.length })}`}
                         {` · ${t('g34.ai')} ${starsText(g.nota_ia)} · ${t('g34.mine')} ${starsText(g.nota_usuario)}`}
                         {g.origem === 'ia' && ` · ${t('g34.fromAi')}`}
@@ -120,6 +120,11 @@ export default function Guides() {
                 );
               })}
             </ul>
+            {CAIXA && (
+              <div className="gd-new">
+                <Row icon={<Icon name="plus" />} label={t('g.new')} onClick={() => guide.open({ id: null, unitCode: unit, name: '', nodes: [] })} />
+              </div>
+            )}
             {!PUBLIC && (
               <>
                 <div className="gd-new">
@@ -160,7 +165,7 @@ function GuidePage({ guide, champion, unit, draft, items, itemsById, builds, lis
   const [msg, setMsg] = useState(null);
   const page = useRef(null);
   const title = useRef(null);
-  const editable = !PUBLIC;
+  const editable = GUIDES_EDIT;
   const close = useCallback(() => setMenu(null), []);
   const setNodes = (next) => change({ nodes: next });
   const buildName = (id) => builds.find((b) => b.id === id)?.name ?? `build ${id}`;

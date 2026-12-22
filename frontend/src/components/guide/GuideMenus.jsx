@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '../../api.js';
-import { PUBLIC } from '../../publicMode.js';
+import { CAIXA, PUBLIC } from '../../publicMode.js';
 import { t } from '../../i18n.js';
 import { TABS, DEFAULT_TAB } from '../../shopModel.js';
 import { ARCHETYPE_KEYS } from '../../archetypes.js';
@@ -158,12 +158,13 @@ export function ChampionSearch({ onPick, taken = [] }) {
   );
 }
 
-// the threat profiles' names (the seed's labels and damage types), asked once; the public version has none
+// the threat profiles' names (the seed's labels and damage types), asked once; the public version has none (the box's
+// is exported)
 let profilesPromise = null;
 function useProfiles() {
   const [p, setP] = useState({});
   useEffect(() => {
-    if (PUBLIC) return undefined;
+    if (PUBLIC && !CAIXA) return undefined;
     profilesPromise ??= api.get('/api/perfis-ameaca/seed')
       .then((seed) => Object.fromEntries(Object.entries(seed.rotulos ?? {}).map(([k, v]) => [k, v?.nome ?? k])))
       .catch(() => ({}));

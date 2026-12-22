@@ -1,4 +1,4 @@
-import { PUBLIC, STATIC } from './publicMode.js';
+import { CAIXA, PUBLIC, STATIC } from './publicMode.js';
 import { handleLocal, inlineLocalBuilds } from './localStore.js';
 import { staticFile } from './staticPath.js';
 
@@ -6,7 +6,15 @@ import { staticFile } from './staticPath.js';
 export const NOT_STATIC = 'Não existe no site estático: os números aparecem quando a build for calculada no app completo.';
 
 /** An icon's address: the backend's, or the static site's file (relative, so the site works under any folder). */
-export const asset = (url) => (STATIC ? staticFile(url, true) : url);
+export const asset = (url) => (CAIXA ? caixaAsset(url) : STATIC ? staticFile(url, true) : url);
+
+/** The box's icon: its exported copy (the static site's names); the dev server's backend on `dev:caixa`. */
+const caixaAsset = (url) => (import.meta.env.DEV ? url : `./dados/${staticFile(url, true)}`);
+
+// Rodada 38: the box's answers, loaded only in the box (the other builds drop this branch, the motor's worker with it)
+let caixa = null;
+const loadCaixa = () => (caixa ??= Promise.all([import('./caixaApi.js'), import('./localGuides.js')])
+  .then(([a, g]) => ({ request: a.caixaRequest, guides: g.handleLocalGuides })));
 
 /** The static site: a GET reads the generated file; anything else does not exist. */
 async function staticRequest(method, url) {
@@ -41,6 +49,13 @@ async function network(method, url, body) {
 }
 
 async function request(method, url, body) {
+  if (CAIXA) {
+    // Rodada 38: the box, no server: the visitor's builds in the browser, files and the core for the rest
+    const { request: caixaRequest, guides } = await loadCaixa();
+    const local = await handleLocal(method, url, body, caixaRequest) ?? await guides(method, url, body, caixaRequest);
+    if (local) return local.value;
+    return caixaRequest(method, url, method === 'POST' ? inlineLocalBuilds(body) : body);
+  }
   if (STATIC) {
     // the visitor's builds live in the browser, as in the public version; the rest is a file
     const local = await handleLocal(method, url, body, (m, u) => staticRequest(m, u));

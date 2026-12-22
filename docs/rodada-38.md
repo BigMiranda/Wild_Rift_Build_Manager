@@ -173,8 +173,43 @@ O que a aba Build calcula (`POST /api/calculate`) agora roda com o mesmo código
   como veio, sem arredondar, em `dados/planejador.json`. O worker da caixa busca esse arquivo uma vez, no primeiro
   cálculo (`motor.linhaDoTempo(build)`; `motorWorker.test.mjs` confere com os casos do `PlannerParityTest`).
 
-Falta, para fechar o passo 2: responder `POST /api/calculate` pelo motor no adaptador do `api.js` e montar as telas da
-aba Build na caixa.
+### Passo 2b ✅ (21/12): as telas do app na caixa
+
+A caixa ganhou uma segunda página, `app.html`, que roda **o mesmo `App.jsx` do app local** no modo caixa
+(`VITE_CAIXA`, ligado pelo `--mode caixa`). Por enquanto ela tem as abas Builds e Build inteira (as 9 subabas, com as
+Guias). A página antiga da caixa continua em `index.html` até o passo 6.
+
+- **O adaptador** (`frontend/src/caixaApi.js`): o `api.js` manda para ele tudo o que as builds e guias do visitante não
+  respondem.
+  - Um GET lê o arquivo exportado: `dados/` + o nome do site estático (`staticPath.js`); `/api/meta` vira
+    `dados/api/meta.json`.
+  - `POST /api/calculate` e a linha do tempo de uma build publicada rodam no motor (o `nucleo.wasm` num Worker).
+  - `POST /api/guides/respostas` ("Ler numa partida") roda no navegador: `guideShape.draftAnswers`, a mesma regra do
+    `GuideService.answers`, sobre cada campeão como a guia o lê (`GET /api/caixa/inimigos`: classe, subclasses, dano,
+    mecânicas e o perfil de ameaça já lido). O `GuideAnswersParityTest` escreve 80 casos (`guia-respostas.json`) e o
+    `npm test` confere que o navegador dá as mesmas respostas.
+  - O resto diz "Só no app local" (`SO_LOCAL`).
+  - No servidor de desenvolvimento da caixa (`npm run dev:caixa` com `API_TARGET`), um arquivo que falta é pedido ao
+    backend e listado em `globalThis.__caixaFaltando`: é assim que se descobre o que a exportação ainda não grava.
+- **O que é do visitante** fica no navegador: as builds e pastas pelo `localStore.js` (o mesmo do modo público) e as
+  guias pelo `localGuides.js` (novo). Uma guia publicada que o visitante muda vira uma cópia dele, com id negativo. No
+  modo caixa a guia é editável (`GUIDES_EDIT`); o modo público continua só lendo.
+- **A exportação** (`tools/caixa_api.py`, chamada pelo `exportar_caixa.py`):
+  - os catálogos inteiros, sem arredondar (as telas fazem contas com eles);
+  - as pastas marcadas como públicas e as builds delas, mais a pasta "Builds do site" com o tronco de cada arquétipo
+    publicado;
+  - as guias públicas e uma "Guia do trilho" por arquétipo (runas, feitiços, as compras e a saída);
+  - os grupos, os inimigos, a ficha de cada campeão e os ícones nos endereços da API.
+  - Nenhuma data; ids estáveis pelo nome. O teste de privacidade agora pula os ícones (binários) e passou sobre a
+    exportação inteira.
+
+Conferido no navegador (servidor de desenvolvimento da caixa, sem o backend responder cálculos): a lista de builds com as
+pastas públicas e a do site, a prévia de uma build do site com os status calculados no navegador, a loja somando a linha
+do tempo pelo motor, a guia do trilho aberta no editor do app, e uma mudança nela salva como cópia do visitante.
+
+Ainda dizem "Só no app local" (dependem da preparação da luta, o passo 3): o valor das passivas, os valores dos efeitos,
+as comparações rápidas de itens e de runas, o "visto sob efeitos", a relevância, "Como jogar" e "Salvar o caminho como
+build".
 
 ### A ordem
 

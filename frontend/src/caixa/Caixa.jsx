@@ -58,6 +58,8 @@ export default function Caixa() {
         <a className="cx-marca" href="#/"><Icone nome="bigorna" tam={24} /><span>Forja de Builds</span><small>Wild Rift · {ind.valor?.patch ?? '…'}</small></a>
         <nav className="cx-menu-topo" aria-label="Telas">
           {MENU.map(([k, t]) => <a key={k} href={destino(k)} className={r.tela === k ? 'on' : ''} aria-current={r.tela === k ? 'page' : undefined}>{t}</a>)}
+          {/* Rodada 38: the app's own screens (builds, the whole Build tab, the guides' editor), running in the browser */}
+          <a href="./app.html#/builds/lista">Planejador</a>
         </nav>
       </header>
       <main className="cx-corpo">{corpo}</main>

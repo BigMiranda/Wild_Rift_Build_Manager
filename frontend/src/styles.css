@@ -2463,3 +2463,6 @@ td.wi-down { background: rgba(224, 96, 96, .12); }
 .track-core { display: inline-flex; gap: 2px; margin-left: 4px; }
 .track-edit { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 4px 0 8px; }
 .track-edit > div { flex-basis: 100%; }
+
+/* Rodada 38: the box's title goes back to its first page */
+.caixa-home { color: inherit; text-decoration: none; }

@@ -488,6 +488,14 @@ Backend: Spring Boot 2.7 (web + jdbc), Java 11, package `com.ornnplanner`. **No 
   `nucleo/Planejador` + `Motor`'s `nucleoPlanejador` / `nucleoLinhaDoTempo`, JSON by the generated `nucleo/PlannerCodec`
   (`python tools/gerar_codec_nucleo.py planejador`; ids as numbers). `PlannerParityTest`: the app, the core and the
   `nucleo.wasm` in Node (`tools/planejador_paridade.mjs`) give the same timelines.
+  Step 2b: the box's `app.html` runs the app's own `App.jsx` in box mode (`publicMode.js › CAIXA`, set by `--mode caixa`;
+  PUBLIC is on too; routes `CAIXA_ROUTES`). `api.js` sends what the visitor's data (`localStore.js`, `localGuides.js`)
+  does not answer to `caixaApi.js`: a GET reads `dados/` + `staticPath.staticFile(url)`, `POST /api/calculate` runs in
+  the motor, `POST /api/guides/respostas` is `guideShape.draftAnswers` (fixture `guia-respostas.json` from
+  `GuideAnswersParityTest`), anything else throws `SO_LOCAL`. The files come from `tools/caixa_api.py` (called by
+  `exportar_caixa.py`): catalogs unrounded, public folders/builds plus "Builds do site" (trunks), public guides plus a
+  "Guia do trilho" per archetype, groups, `GET /api/caixa/inimigos`, icons at the API's addresses. `npm run dev:caixa`
+  with `API_TARGET` asks a missing file from that backend and lists it in `globalThis.__caixaFaltando`.
 - `arena/impact/` — Impacto do patch (Admin › Patches › Impacto, `api/PatchImpactController` `/api/impacto-patch`, seed
   `impacto_patch_7_3h.yml`, table `impacto_patch`, local only): `PatchSeeds` (a patch's file of each versioned seed, else
   the newest older one), `SeedDiff` (changed leaves by champion / item / rune / spell / system, `fonte*` and `marcador`

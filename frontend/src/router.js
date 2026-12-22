@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { PUBLIC } from './publicMode.js';
+import { CAIXA, PUBLIC } from './publicMode.js';
 
 /**
  * A hand-written hash router: `#/<super>/<sub>?key=value`. The browser's back button walks the hashes, and a link opens
@@ -29,7 +29,13 @@ const PUBLIC_ROUTES = {
   simulacoes: ['arena', 'laboratorio', 'descoberta'],
 };
 
-export const ROUTES = PUBLIC ? PUBLIC_ROUTES : LOCAL_ROUTES;
+/** The box (Rodada 38): the builds and the whole Build tab; the Arena, the sheets and the draft come next. */
+const CAIXA_ROUTES = {
+  builds: ['lista', 'sobre'],
+  build: LOCAL_ROUTES.build,
+};
+
+export const ROUTES = CAIXA ? CAIXA_ROUTES : PUBLIC ? PUBLIC_ROUTES : LOCAL_ROUTES;
 export const SUPERS = Object.keys(ROUTES);
 export const DEFAULT_PATH = '/build/loja';
 

@@ -41,7 +41,7 @@ import Community from './pages/Community.jsx';
 import RealMatches, { lastMatch } from './pages/RealMatches.jsx';
 import RealMatch from './pages/RealMatch.jsx';
 import RealMatchReports from './pages/RealMatchReports.jsx';
-import { PUBLIC } from './publicMode.js';
+import { CAIXA, PUBLIC } from './publicMode.js';
 import { unzoom } from './zoom.js';
 import { decodeBuild } from './shareLink.js';
 import { loadBrainDefaults } from './brainDefaults.js';
@@ -201,7 +201,7 @@ function Shell({ meta, items, reload, error, settingsBox }) {
     <ItemReaderContext.Provider value={readItem}>
       <div className="app-top" ref={top}>
       <header className="app-header">
-        <h1>{t('app.title')}</h1>
+        <h1>{CAIXA ? <a href="./index.html" className="caixa-home">Forja de Builds</a> : t('app.title')}</h1>
         <nav className="super-tabs" aria-label={t('nav.super')}>
           {SUPERS.map((key) => (
             <button key={key} className={route.sup === key ? 'active' : ''} aria-current={route.sup === key ? 'page' : undefined}
@@ -224,7 +224,7 @@ function Shell({ meta, items, reload, error, settingsBox }) {
         <BackBar hash={makeHash(route.path, route.params)} />
       </nav>
       {route.sup !== 'admin' && route.sup !== 'partidas' && route.path !== '/simulacoes/draft' && <BuildHeader />}
-      {PUBLIC && <div className="public-banner">{t('pub.banner')}</div>}
+      {PUBLIC && <div className="public-banner">{t(CAIXA ? 'caixa.banner' : 'pub.banner')}</div>}
       </div>
       {error && <div className="main"><div className="notice error">{t('error.backend', { msg: error })}</div></div>}
 

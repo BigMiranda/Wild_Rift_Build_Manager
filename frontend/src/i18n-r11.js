@@ -16,6 +16,8 @@ export const PT11 = {
   'pub.discoveryHelp': 'Na versão pública, a Descoberta mostra o último resultado calculado para o campeão da build antes da exportação.',
   'pub.discoveryNone': 'Ainda não há resultado de Descoberta para este campeão.',
   'pub.noGuides': 'Nenhuma guia pública para este campeão.',
+  // Rodada 38: the box running the app's screens
+  'caixa.banner': 'Site sem servidor: os cálculos rodam no seu navegador, e suas builds e guias ficam guardadas nele. O que ainda não roda aqui diz "Só no app local".',
   'pub.effTitle': 'Efetividade Básica (calculada na exportação, aos {time}):',
   'pub.effTests': '{n} cenários',
   'pub.effHelp': 'Rode de novo em Relatórios › Efetividade para outro minuto ou depois de mudar a build.',
@@ -79,6 +81,7 @@ export const EN11 = {
   'pub.discoveryHelp': "In the public version, Discovery shows the last result calculated for the build's champion before the export.",
   'pub.discoveryNone': 'No Discovery result for this champion yet.',
   'pub.noGuides': 'No public guide for this champion.',
+  'caixa.banner': 'A site with no server: the calculations run in your browser, and your builds and guides are kept in it. What does not run here yet says "Só no app local".',
   'pub.effTitle': 'Basic Effectiveness (calculated at the export, at {time}):',
   'pub.effTests': '{n} scenarios',
   'pub.effHelp': 'Run it again in Reports › Effectiveness for another minute or after changing the build.',
