@@ -523,7 +523,11 @@ Backend: Spring Boot 2.7 (web + jdbc), Java 11, package `com.ornnplanner`. **No 
   `poder_medido_7_3h.yml`, which `PowerCurveCatalog` serves; its agreement with real data is weak (the doc says how much). Part 6,
   the site's inbox: the box sends guides and reports to the user's Google script (`inbox.js`, `SendInbox.jsx`); Admin ›
   Recebidos (`inbox/InboxService`, `/api/recebidos`, local only) reads it with the key in `backend/data/chave-recebidos.txt`
-  (never in git, a log, an answer or the export); a stranger's guide passes `ReceivedGuide` and is saved private.
+  (never in git, a log, an answer or the export); a stranger's guide passes `ReceivedGuide` and is saved private. Part 7: a fight after the end
+  of the build's timeline has the level of its own minute (`FighterForge.resolve`; it stayed at 5 for a build without
+  purchases). A change in how fights are fought raises `LeagueModel.FIGHT_RULES` and `regras_luta.yml` together (plus the
+  `RULES` of the kept fights): the daily routine redoes what it keeps, and `LeagueRevalidation` (`/api/ai-campaign/remedir`,
+  the `remedir` step) measures the AIs in use again, without training.
 - `arena/impact/` — Impacto do patch (Admin › Patches › Impacto, `api/PatchImpactController` `/api/impacto-patch`, seed
   `impacto_patch_7_3h.yml`, table `impacto_patch`, local only): `PatchSeeds` (a patch's file of each versioned seed, else
   the newest older one), `SeedDiff` (changed leaves by champion / item / rune / spell / system, `fonte*` and `marcador`

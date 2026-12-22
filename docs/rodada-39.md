@@ -11,6 +11,7 @@ Pedido do usuário (22/12/2026), para a tela de guias do app e a do site (as dua
 | Explicações com exemplos de campeões | ✅ parte 4 |
 | Condição do tempo de poder do campeão | ✅ parte 5 |
 | Enviar guias e denúncias do site para revisão no app | ✅ parte 6 |
+| Corrigir as lutas presas no nível 5 | ✅ parte 7 |
 
 ## Parte 1 — penetração, redução e tipo de dano
 
@@ -107,10 +108,8 @@ lutas, 160 por campeão, sempre com o mesmo ouro e XP dos dois lados.
 
 ### Achado: lutas no nível 5
 
-`LeagueService.base` monta uma build sem compras para quem não tem build salva. A linha do tempo dela acaba no minuto 3, e a
-luta usa **nível 5 em qualquer minuto**. Vale para cerca de 135 campeões em tudo o que usa essa base: banco de validação e
-treino das IAs, perfis de ameaça, respostas e casos reais. A calibração provavelmente também. A medição desta parte corrige
-isso só para si. **A correção geral não foi feita:** ela muda resultados antigos e pede refazer essas medidas.
+`LeagueService.base` monta uma build sem compras para quem não tem build salva. A linha do tempo dela acabava no minuto 3, e a
+luta usava **nível 5 em qualquer minuto**. Corrigido na parte 7.
 
 ## Parte 6 — receber guias e denúncias do site
 
@@ -139,6 +138,55 @@ ficaram de fora: a primeira pede conta do GitHub ao visitante, a segunda deixa a
 O endereço do script é público e está em `application.properties` e em `inbox.js`: por ele só se envia. O código do script
 está na conta do Google do usuário; ainda não há cópia dele aqui.
 
+## Parte 7 — o nível da luta
+
+**O erro.** A linha do tempo de uma build acaba 3 minutos depois da última compra. Uma luta mais tarde usava o último nível
+dela. Quem não tem build salva (cerca de 135 campeões) lutava sempre no nível 5. Uma build salva também parava: 10 minutos
+depois da última compra, nível 8 em vez de 12.
+
+**A correção** fica no núcleo (`FighterForge.resolve`): se a luta é depois do fim da linha do tempo, ela é refeita até aquele
+minuto. As lutas gravadas de referência não mudaram. `LateFightLevelTest` falhava antes.
+
+**O que mudou na calibração** (101 partidas do conjunto de ajuste, 2 sementes, a mesma cópia do banco; intervalo de 95% por
+sorteio de partidas):
+
+| Medida | Antes | Depois | Mudança |
+|---|---|---|---|
+| Dano sofrido, erro médio | 5,7 | 5,3 | −0,42 [−0,69; −0,14] |
+| Cura, erro médio | 14,3 | 13,2 | −1,14 [−1,57; −0,73] |
+| Cura, ordem (Spearman) | 0,314 | 0,363 | +0,049 [+0,018; +0,079] |
+| Dano causado, erro médio | 9,3 | 9,1 | −0,18 [−0,51; +0,16] |
+| **Dano causado, ordem** | 0,470 | 0,431 | **−0,039 [−0,065; −0,012]** |
+| **Acerto do vencedor** | 77% | 68% | 4 ganhas, 13 perdidas (p = 0,049) |
+
+Duas medidas **pioraram**. A correção fica porque o nível 5 aos 20 minutos é falso, não porque a calibração melhorou. A causa
+da piora não foi investigada. Uma hipótese: no nível 5 as habilidades quase não contavam e os itens decidiam a luta; agora o
+dano das habilidades aparece, e com ele os erros das fichas.
+
+**As IAs em uso** foram aceitas com lutas no nível errado. As 7 de classe, medidas de novo no banco fixo (êxito menos o das
+regras táticas, em pontos):
+
+| Classe | Antes | Depois |
+|---|---|---|
+| Assassino | +5,6 | +3,6 |
+| Atirador | +11,3 | +3,0 |
+| Controlador | +2,8 | +8,9 |
+| Especialista | +2,4 | +8,1 |
+| Lutador | +8,7 | +5,2 |
+| Mago | −1,6 | +4,8 |
+| Tanque | +9,9 | +7,5 |
+
+Todas ganham das regras táticas no nível certo, até a de Mago, que antes perdia. As dos campeões ficam para o passo "remedir".
+
+**O que envelheceu e quem refaz.** `seed/regras_luta.yml` (o mesmo número de `LeagueModel.FIGHT_RULES`, conferido por teste)
+entra na impressão dos dados que a rotina diária lê. Quando o app subir com este código, ela refaz sozinha: perfis de ameaça,
+respostas, tabelas do draft, calibração, troncos e impacto dos itens.
+
+- **Remedir** (`LeagueRevalidation`, `/api/ai-campaign/remedir`) é um passo novo, antes de "ias": mede de novo as IAs em uso
+  e guarda a medida nova. O cérebro automático lê a mais recente, então uma IA que cair abaixo das regras táticas sai de uso.
+  **Nada é treinado de novo por causa disto.**
+- Não são refeitos: descobertas, atlas e aplicações antigas. São registros de quando rodaram.
+
 ## Testes
 
 - Java: `ChampionExamplesTest`, `GuideAnswersParityTest` (condições com atributos).
@@ -146,3 +194,4 @@ está na conta do Google do usuário; ainda não há cópia dele aqui.
 - Java: `InboxServiceTest` (a guia de um desconhecido, a aprovação, a chave que não sai). Navegador: `test/inbox.test.mjs`.
 - Java: `PowerCurveModelTest`, `GuidePowerTest`. Navegador: `test/guidePower.test.mjs`; as condições novas entram na fixture
   `guia-respostas.json`.
+- Java: `LateFightLevelTest`, `LeagueRevalidationTest`.

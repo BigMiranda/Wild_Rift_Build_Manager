@@ -1,0 +1,8 @@
+# A versão das regras das LUTAS SIMULADAS (não dos dados do jogo). Sobe junto com LeagueModel.FIGHT_RULES quando o programa
+# passa a lutar de outro jeito: a rotina diária (tools/rotina_diaria.ps1) lê este arquivo e refaz o que guardou.
+versao: 2
+historico:
+  1: até 22/12/2026
+  2: >-
+    a luta depois do fim da linha do tempo da build usa o nível do próprio minuto; antes parava 3 minutos depois da última
+    compra, e quem não tinha compras lutava sempre no nível 5

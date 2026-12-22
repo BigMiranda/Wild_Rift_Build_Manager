@@ -4,7 +4,9 @@
 # Roda pelo Agendador de Tarefas (tools/agendar_rotina_diaria.ps1): ao entrar no Windows, às 6h e às 20h (a das 20h só
 # garante a parada se a rotina do dia tiver caído).
 #
-# Os trabalhos, nesta ordem (cada um só recomeça quando os dados do jogo mudam: ficha, item, runa, feitiço, objetivo):
+# Os trabalhos, nesta ordem (cada um só recomeça quando os dados do jogo mudam: ficha, item, runa, feitiço, objetivo,
+# ou quando as regras da luta mudam):
+#   remedir     mede de novo as IAs em uso quando as regras da luta mudam (seed/regras_luta.yml); não treina
 #   ias         treina só as IAs que ficaram velhas; a nova só entra se vencer a validação (Admin › Campanhas)
 #   perfis      as lutas dos perfis de ameaça de todos os campeões
 #   respostas   as respostas medidas a cada perfil (no fim reescreve seed/respostas_<patch>.yml)
@@ -102,7 +104,7 @@ function Save-State([string]$situation, [string]$text) {
 # the game data the running backend uses: when it changes, what was measured with it is measured again
 function Get-DataHash {
     $dir = Join-Path $backend 'target\classes\seed'
-    $names = 'kits', 'campeoes', 'combate', 'loja', 'efeitos_itens', 'runas', 'feiticos', 'objetivos', 'mapa', 'macro', 'regras_loja'
+    $names = 'kits', 'campeoes', 'combate', 'loja', 'efeitos_itens', 'runas', 'feiticos', 'objetivos', 'mapa', 'macro', 'regras_loja', 'regras_luta'
     $all = Get-ChildItem $dir -Filter '*.yml' | Where-Object { $_.BaseName -replace '_\d+_\d+[a-z]?$', '' -in $names } | Sort-Object Name
     $text = ($all | ForEach-Object { $_.Name + (Get-FileHash $_.FullName -Algorithm SHA256).Hash }) -join '|'
     $sha = [Security.Cryptography.SHA256]::Create()
@@ -136,7 +138,12 @@ function Get-TrunkHash {
 function Start-Next {
     $left = Get-MinutesLeft
     if ($left -le $FolgaMinutos) { return }
-    if (Test-Wanted 'ias') {
+    if (Test-Wanted 'remedir') {
+        # the AIs in use measured with older fight rules, measured again before anything trains against them (no training)
+        $s = Invoke-Api POST 'ai-campaign/remedir' $null 300
+        if (-not $s.running) { if ($s.error) { Set-Failed 'remedir' $s.error } else { Set-Done 'remedir' }; return }
+        $script:job = @{ name = 'remedir'; text = "remedir as IAs: $($s.total) bancos" }
+    } elseif (Test-Wanted 'ias') {
         $s = Invoke-Api GET 'ai-campaign'
         $waiting = @($s.rows | Where-Object { $_.status -in 'pendente', 'pausado' }).Count
         if ($s.running) {
@@ -205,6 +212,14 @@ function Start-Next {
 function Update-Job {
     $j = $script:job
     switch ($j.name) {
+        'remedir' {
+            $s = Invoke-Api GET 'ai-campaign/remedir'
+            $j.text = "remedir as IAs: $($s.done) de $($s.total) (abaixo das regras: $($s.below) de $($s.measured))"
+            if (-not $s.running) {
+                $script:job = $null   # the next pass asks whether something is left
+                if ($s.error) { Set-Failed 'remedir' $s.error } else { Write-Log $j.text }
+            }
+        }
         'ias' {
             $s = Invoke-Api GET 'ai-campaign'
             $waiting = @($s.rows | Where-Object { $_.status -in 'pendente', 'pausado' }).Count
@@ -288,7 +303,7 @@ function Update-Items {
 
 # asks everything to stop; what is done stays and the rest goes back to its queue
 function Stop-Jobs {
-    foreach ($p in 'ai-campaign/pause', 'draft/tabelas/cancelar', 'partidas-reais/relatorios/itens-simulados/parar') {
+    foreach ($p in 'ai-campaign/pause', 'ai-campaign/remedir/parar', 'draft/tabelas/cancelar', 'partidas-reais/relatorios/itens-simulados/parar') {
         # "pause" on a stopped queue would hold the next start
         if ($p -eq 'ai-campaign/pause' -and -not (Invoke-Api GET 'ai-campaign').running) { continue }
         try { Invoke-Api POST $p | Out-Null } catch { Write-Log "parar: $p falhou ($($_.Exception.Message))" }
@@ -306,6 +321,7 @@ function Stop-Jobs {
 function Get-Running {
     $out = @()
     if ((Invoke-Api GET 'ai-campaign').running) { $out += 'ias' }
+    if ((Invoke-Api GET 'ai-campaign/remedir').running) { $out += 'remedir' }
     foreach ($path in 'perfis-ameaca', 'respostas') {
         if (@(Invoke-Api GET "$path/lotes" | ForEach-Object { $_ } | Where-Object { $_.state -eq 'rodando' }).Count) { $out += $path }
     }

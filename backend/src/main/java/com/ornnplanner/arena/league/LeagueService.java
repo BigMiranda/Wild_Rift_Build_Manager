@@ -899,6 +899,11 @@ public class LeagueService {
         }
     }
 
+    /** Every saved matrix, newest first, whole. */
+    List<Saved> matrices() {
+        return jdbc.query("SELECT * FROM ai_validation ORDER BY id DESC", (rs, i) -> row(rs));
+    }
+
     /** Every saved matrix, newest first, without the cells. */
     public List<Saved> list() {
         return jdbc.query("SELECT * FROM ai_validation ORDER BY id DESC", (rs, i) -> {

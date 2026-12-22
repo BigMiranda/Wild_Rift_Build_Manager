@@ -18,6 +18,13 @@ import java.util.Random;
  */
 public final class LeagueModel {
 
+    /**
+     * Goes up when the fights themselves change (not the game's data): {@link LeagueRevalidation} measures again the AIs
+     * of older ones, and {@code regras_luta.yml} (the same number) sends the daily routine through everything it keeps.
+     * 2: a fight after the end of the build's timeline has the level of its minute (it stayed at 5 without purchases).
+     */
+    public static final int FIGHT_RULES = 2;
+
     /** The fight types: a lane duel with minions (full map), an open duel, 2 x 2, and a chase (one side flees). */
     public static final List<String> TYPES = List.of("rota", "aberto", "dupla", "fuga");
     /** Rodada 30: the team fights (objective liga_time): 5 x 5 at an objective, 3 x 3 in the river or the jungle. */
@@ -99,6 +106,8 @@ public final class LeagueModel {
 
     /** An AI's matrix on a set of bouts. */
     public static class Matrix {
+        /** The fight rules it was fought with ({@link #FIGHT_RULES}); a matrix saved before the field reads 1. */
+        public int rules = 1;
         public List<Cell> cells = new ArrayList<>();
         public int fights;
         /** Success over every fight (%), and the tactical rules'. */
@@ -137,6 +146,7 @@ public final class LeagueModel {
     /** The matrix of a set of bouts from each fight's success with the AI and with the tactical rules. */
     public static Matrix matrix(List<Bout> bouts, boolean[] mine, boolean[] tactical) {
         Matrix m = new Matrix();
+        m.rules = FIGHT_RULES;
         Map<String, Cell> cells = new LinkedHashMap<>();
         Map<String, double[]> types = new LinkedHashMap<>();
         Map<String, double[]> classes = new LinkedHashMap<>();
