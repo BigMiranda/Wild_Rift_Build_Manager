@@ -308,6 +308,7 @@ public class ImportedMatchController {
         c.history = Boolean.TRUE.equals(body.get("historico"));
         c.oldest = Boolean.TRUE.equals(body.get("maisAntigas"));
         c.tips = body.get("dicas") == null ? null : String.valueOf(body.get("dicas"));
+        c.everyType = Boolean.TRUE.equals(body.get("todosOsTipos"));
         if (body.get("contas") instanceof List) {
             ((List<?>) body.get("contas")).forEach(a -> c.accounts.add(String.valueOf(a)));
         } else if (body.get("conta") != null) {

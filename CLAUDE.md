@@ -362,7 +362,8 @@ Backend: Spring Boot 2.7 (web + jdbc), Java 11, package `com.ornnplanner`. **No 
   through `app_process` (versioned `agente.jar`; rebuild with `agente/compilar.py`, a test compares the source's hash),
   `motor.py` talks to it, `rapido.py` does the match's steps with it, and `coletor.py` falls back to plain adb. Accounts:
   `contas` (the user's) and `colegas` (friends who gave permission) in the config; a run takes several (`--todas`, `--colegas`,
-  `--conta` repeated), recovers from a lost screen, and refuses to go on with the main account logged in. A match is identified by its
+  `--conta` repeated), recovers from a lost screen, and refuses to go on with the main account logged in. Only the two ranked queues are
+  collected (`linha.RANKED`; `--todos-os-tipos` takes everything). A match is identified by its
   account and minute; two accounts' records of one minute are the same match only when their golds agree
   (`ImportedMatchService.sameGolds`). `partida_importada.colega = 1` marks a friend's match: it feeds what is about the game
   (tracks, calibration, items' impact, `RealMatchReportService.EVERYONE`) and never what is about the user (default reports,

@@ -259,6 +259,9 @@ class ColleagueMatchesTest {
                 cmd.subList(cmd.indexOf("coletar") + 1, cmd.size()));
         c.tips = "qualquer";
         assertFalse(matches.command(c).contains("--dicas"));
+        assertFalse(matches.command(c).contains("--todos-os-tipos"), "only the ranked ones, unless asked");
+        c.everyType = true;
+        assertTrue(matches.command(c).contains("--todos-os-tipos"));
     }
 
     @Test

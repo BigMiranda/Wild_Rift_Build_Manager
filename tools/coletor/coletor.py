@@ -9,6 +9,7 @@ Rodada 23 reader's job; this one only collects.
   python tools/coletor/coletor.py coletar                 # the new matches (stops at the first one already collected)
   python tools/coletor/coletor.py coletar --limite 3 --sem-dicas
   python tools/coletor/coletor.py coletar --historico     # also older ones not collected, going down the list
+  python tools/coletor/coletor.py coletar --todos-os-tipos   # not only the ranked matches
   python tools/coletor/coletor.py coletar --historico --campeao Ornn   # only the matches played with Ornn
   python tools/coletor/coletor.py coletar --dia 2026-11-22 --campeao Ornn --sem-dicas   # only one day's
   python tools/coletor/coletor.py coletar --recoletar --limite 60   # also again the ones collected before FIXED_AT
@@ -33,6 +34,7 @@ import subprocess
 import sys
 import time
 import zlib
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
@@ -569,7 +571,8 @@ class Index:
 
     def known(self, date, key, kind=None, account=None):
         item = self.find(date, key, account)
-        if item is not None and kind and not item.get('tipo'):
+        # (a "tipo-N" was often a named type on a faded row: the name corrects it)
+        if item is not None and kind and (not item.get('tipo') or item['tipo'].startswith('tipo-') and not kind.startswith('tipo-')):
             item['tipo'] = kind
             self.save()
             update_manifest(os.path.join(self.out, item['pasta']), {'tipo': kind})
@@ -1248,6 +1251,12 @@ def guard_main(cfg, account, kind, allowed):
                     'na secundária (ou use --mesmo-na-principal)')
 
 
+def wanted(kind, every=False):
+    """Only the ranked matches (both queues) are collected, unless every type was asked for: a custom or a casual game
+    says nothing of how the champions are played to win."""
+    return every or kind in linha.RANKED
+
+
 def decide(index, date, key, kind, history, before=None, mine=(), account=None):
     """What the list does with a row: 'novo' (not collected), 'de novo' (collected, but only before `before`:
     --recoletar), 'pula' (collected, going down the list, or collected by this same run: `mine`, its folders) or
@@ -1423,6 +1432,7 @@ class Run:
         self.index, self.types = Index(), linha.Types()
         self.p = connect(screens, cfg, args)
         self.did, self.failed, self.reading, self.times = {}, {}, None, []
+        self.skipped = {}   # {account: {date: type}}: the matches left out for not being ranked
 
     def close(self):
         self.p.close()
@@ -1433,6 +1443,10 @@ class Run:
     def summary(self):
         print('%d partida(s) coletada(s)%s' % (sum(self.did.values()), '' if len(self.did) < 2 else ': ' + ', '.join(
             '%s %d' % kv for kv in self.did.items())))
+        left = Counter(kind for dates in self.skipped.values() for kind in dates.values())
+        if left:
+            print('%d partida(s) não ranqueada(s) deixada(s) de fora: %s (--todos-os-tipos coleta todas)' % (
+                sum(left.values()), ', '.join('%s %d' % kv for kv in left.most_common())))
         for account, why in self.failed.items():
             print('%s: parou antes do fim (%s)' % (account, why))
 
@@ -1529,6 +1543,9 @@ class Run:
                     if date[:10] < args.dia:
                         stop_here = 'passou do dia %s: fim' % args.dia
                         break
+                if not wanted(kind, args.todos_os_tipos):
+                    self.skipped.setdefault(account, {})[date] = kind   # by its date: the list shows it on several screens
+                    continue
                 what = decide(index, date, key, kind, history, args.recoletar, mine, account)
                 if what == 'fim':
                     stop_here = 'chegou a uma partida já coletada: fim'
@@ -1668,6 +1685,8 @@ def main():
     c.add_argument('--ler', action='store_true', help='lê as prints de cada partida (tools/leitor) enquanto coleta a próxima')
     c.add_argument('--dicas', choices=('uteis', 'essenciais', 'todas', 'nenhuma'),
                    help='quais barrinhas tocar; sem isto, "uteis" nas suas contas e "essenciais" nas dos colegas')
+    c.add_argument('--todos-os-tipos', action='store_true',
+                   help='também as partidas que não são Ranqueadas nem Ranqueadas Lendárias (personalizadas, normais...)')
     c.add_argument('--campeao', help='só as partidas jogadas com este campeão (pelo retrato da linha: referencias/campeoes/)')
     c.add_argument('--sem-dicas', action='store_true', help='não toca nas barrinhas da aba Dados (bem mais rápido)')
     c.add_argument('--todas-as-dicas', action='store_true', help='toca em todas as barrinhas, não só nas úteis')

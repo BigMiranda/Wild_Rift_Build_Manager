@@ -1349,6 +1349,8 @@ public class ImportedMatchService {
         public List<String> accounts = new ArrayList<>();
         /** Which tooltips: uteis | essenciais | todas | nenhuma; null = the collector's default for each account. */
         public String tips;
+        /** Also the matches that are not ranked (--todos-os-tipos); the collector takes only the two ranked queues. */
+        public boolean everyType;
     }
 
     static final List<String> TIPS = List.of("uteis", "essenciais", "todas", "nenhuma");
@@ -1366,6 +1368,9 @@ public class ImportedMatchService {
         if (c.tips != null && TIPS.contains(c.tips)) {
             cmd.add("--dicas");
             cmd.add(c.tips);
+        }
+        if (c.everyType) {
+            cmd.add("--todos-os-tipos");
         }
         for (String a : c.accounts) {
             if (a != null && !a.isBlank()) {

@@ -118,9 +118,24 @@ def train(folder, truth_path):
 
 # ---------- the match type ----------
 
-def type_mask(img):
-    return np.asarray(Image.fromarray((text_mask(img) * 255).astype(np.uint8)).resize(TYPE_SIZE, Image.BILINEAR),
-                      dtype=np.float32) / 255
+RANKED = ('Ranqueadas', 'Ranqueadas Lendárias')   # what the collector takes, unless told to take everything
+SAME_TYPE = 0.85   # of 191 collected rows: 0.96 or more with their own label, 0.69 or less with another name's
+
+
+def type_light(img, dy=0):
+    """The label as light on the panel, by the red channel (the text is a warm gray; the panel and its streaks are
+    blue). Not a yes/no mask: on a row faded at the edge of the list the mask lost half of the letters, and a ranked
+    match became a "tipo-N" (22/12/2026). `dy`: the text taken that many pixels lower than the crop has it."""
+    red = img.convert('RGB').getchannel('R')
+    if dy:
+        red = Image.fromarray(np.roll(np.asarray(red), -dy, axis=0))
+    return np.asarray(red.resize(TYPE_SIZE, Image.BILINEAR), dtype=np.float32)
+
+
+def alike(a, b):
+    """How alike two labels are (-1 to 1), whatever the brightness of each."""
+    a, b = a - a.mean(), b - b.mean()
+    return float((a * b).sum() / (np.linalg.norm(a) * np.linalg.norm(b) + 1e-6))
 
 
 class Types:
@@ -132,19 +147,22 @@ class Types:
         self.items = json.load(open(path, encoding='utf-8')) if os.path.exists(path) else []
 
     def name(self, img, learn=True):
-        m = type_mask(img)
-        best = None
-        for t in self.items:
-            d = float(np.mean(np.abs(m - np.array(t['mascara'], dtype=np.float32))))
-            if best is None or d < best[0]:
-                best = (d, t['nome'])
-        if best is not None and best[0] < 0.05:
-            return best[1]
+        m = type_light(img)
+        # a few pixels up and down: 3 off already unlike its own label, and a ranked match would be left out
+        moved = [m] + [type_light(img, dy) for dy in range(-5, 6) if dy]
+        likes = sorted(((max(alike(a, np.array(t['mascara'], dtype=np.float32)) for a in moved), t['nome']) for t in self.items), reverse=True)
+        # a named type first: some "tipo-N" of the catalog are a named one read badly before
+        for named in (True, False):
+            for d, name in likes:
+                if d >= SAME_TYPE and named != name.startswith('tipo-'):
+                    return name
         if not learn:
             return None
         n = 1 + sum(1 for t in self.items if t['nome'].startswith('tipo-'))
         name = 'tipo-%d' % n
-        self.items.append({'nome': name, 'mascara': np.round(m, 2).tolist()})
+        low = np.percentile(m, 10)
+        light = np.clip((m - low) / max(m.max() - low, 1), 0, 1)
+        self.items.append({'nome': name, 'mascara': [[round(float(v), 2) for v in row] for row in light]})
         self.save()
         os.makedirs(os.path.join(HERE, 'referencias'), exist_ok=True)
         img.save(os.path.join(HERE, 'referencias', name + '.png'))

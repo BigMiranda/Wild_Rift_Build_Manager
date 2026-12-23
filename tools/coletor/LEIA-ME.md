@@ -43,6 +43,7 @@ python tools/coletor/coletor.py coletar --todas --ler    # todas as contas da co
 python tools/coletor/coletor.py coletar --colegas --limite 20    # só as contas dos colegas, até 20 partidas de cada um
 python tools/coletor/coletor.py coletar --conta smurf --conta Fulano     # só estas, nesta ordem
 python tools/coletor/coletor.py coletar --dicas essenciais       # só as dicas que os relatórios usam (também: uteis, todas, nenhuma)
+python tools/coletor/coletor.py coletar --todos-os-tipos # também as que não são ranqueadas (abaixo)
 python tools/coletor/coletor.py coletar --historico --limite 20   # desce a lista atrás das antigas, até a mais antiga já coletada
 python tools/coletor/coletor.py coletar --historico --ate-o-fim  # desce a lista inteira, também abaixo da mais antiga coletada
 python tools/coletor/coletor.py coletar --devagar 1.5    # celular lento: todas as esperas x 1,5
@@ -166,9 +167,15 @@ A chave só pela imagem, usada antes, errava nos dois sentidos numa lista de 50 
 a mesma partida parecer duas, e partidas diferentes com a mesma cara (mesmo campeão, itens parecidos) pareceram a
 mesma. Ela achou só 35 das 50.
 
+**Só as ranqueadas (22/12/2026):** o coletor pega Ranqueadas e Ranqueadas Lendárias e pula o resto (personalizadas,
+normais...), em qualquer conta e modo. No fim, diz quantas pulou e de que tipo. `--todos-os-tipos` (no app, "também as não
+ranqueadas") coleta todas.
+
 O **tipo** da partida sai do rótulo abaixo de VITÓRIA/DERROTA. Ranqueadas e Ranqueadas Lendárias têm níveis
-diferentes, por isso ficam separadas. O catálogo é `tipos.json`: a imagem de cada rótulo, comparada pela máscara do
-texto. Um rótulo que nunca apareceu vira `tipo-N`, com a imagem em `referencias/tipo-N.png`. Para dar nome a ele:
+diferentes, por isso ficam separadas. O catálogo é `tipos.json`: a imagem de cada rótulo, comparada pelo desenho do texto,
+qualquer que seja o brilho da linha (nas 191 linhas coletadas em resolução cheia, 0,96 ou mais com o próprio rótulo e 0,69 ou
+menos com outro nome; o corte é 0,85). Até 22/12/2026 uma linha apagada na borda da lista perdia metade das letras: os
+`tipo-1` e `tipo-2` do catálogo são "Ranqueadas" e "Ranqueadas Lendárias" lidas assim. Um rótulo que nunca apareceu vira `tipo-N`, com a imagem em `referencias/tipo-N.png`. Para dar nome a ele:
 
     python tools/coletor/linha.py nomear tipo-3 "Normal"
 

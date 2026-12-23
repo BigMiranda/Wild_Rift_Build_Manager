@@ -110,6 +110,7 @@ export default function LiveEndPanel({ onOpenGame, startOpen = false }) {
   const [oldest, setOldest] = useState(false);
   const [chosen, setChosen] = useState(['principal']);
   const [tips, setTips] = useState('');
+  const [everyType, setEveryType] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const timer = useRef(null);
@@ -178,7 +179,7 @@ export default function LiveEndPanel({ onOpenGame, startOpen = false }) {
       const c = await api.get('/api/partidas-importadas/coletor/verificar');
       setCheck(c);
       if (!c.ok) return;
-      follow(await api.post('/api/partidas-importadas/coletor', { entendoOsRiscos: true, limite: Number(limit) || 5, historico: history, contas: picked, maisAntigas: oldest, dicas: tips || null }));
+      follow(await api.post('/api/partidas-importadas/coletor', { entendoOsRiscos: true, limite: Number(limit) || 5, historico: history, contas: picked, maisAntigas: oldest, dicas: tips || null, todosOsTipos: everyType }));
     } catch (e) {
       setError(e.message);
     }
@@ -248,6 +249,9 @@ export default function LiveEndPanel({ onOpenGame, startOpen = false }) {
           </label>
           <label className="field small" title={t('end.oldestHelp')}>
             <input type="checkbox" checked={oldest} onChange={(e) => setOldest(e.target.checked)} /> {t('end.oldest')}
+          </label>
+          <label className="field small" title={t('end.everyTypeHelp')}>
+            <input type="checkbox" checked={everyType} onChange={(e) => setEveryType(e.target.checked)} /> {t('end.everyType')}
           </label>
           <label className="field small" title={t('end.tipsHelp')}>{t('end.tips')}
             <select value={tips} onChange={(e) => setTips(e.target.value)}>

@@ -309,6 +309,71 @@ class RunTest(unittest.TestCase):
         self.assertEqual(1, len(coletor.Index(self.dir).items))
 
 
+class RankedTest(unittest.TestCase):
+    """Only the two ranked queues are collected, and a faded row does not hide one."""
+
+    @staticmethod
+    def label(name, light, shift=0):
+        """A type's label as the list draws it: warm gray on the blue panel, more or less faded."""
+        mask = next(t['mascara'] for t in linha.Types().items if t['nome'] == name)
+        m = np.asarray(Image.fromarray((np.array(mask) * 255).astype(np.uint8)).resize((365, 42), Image.BILINEAR)) / 255.0
+        m = np.roll(m, shift, axis=0)[:, :, None]
+        panel, text = np.array([28, 48, 88.0]), np.array([190, 185, 165.0])
+        return Image.fromarray((panel + (text - panel) * m * light).astype(np.uint8), 'RGB')
+
+    def test_the_label_is_read_on_a_faded_row(self):
+        types = linha.Types()
+        for name in linha.RANKED:
+            for light in (1.0, 0.5, 0.3):
+                for shift in (0, 4, -4):
+                    self.assertEqual(name, types.name(self.label(name, light, shift), learn=False), (name, light, shift))
+
+    def test_what_is_wanted(self):
+        self.assertTrue(coletor.wanted('Ranqueadas') and coletor.wanted('Ranqueadas Lendárias'))
+        self.assertFalse(coletor.wanted('tipo-3') or coletor.wanted('Normal') or coletor.wanted(None))
+        self.assertTrue(coletor.wanted('tipo-3', True))
+
+    def test_the_name_corrects_an_old_unnamed_type(self):
+        with tempfile.TemporaryDirectory() as d:
+            ix, key = coletor.Index(d), np.zeros((2, 2), dtype=np.float32)
+            ix.add('a', key, '2026-12-19T21:10', 'tipo-2')
+            ix.known('2026-12-19T21:10', key, 'tipo-4')
+            self.assertEqual('tipo-2', ix.items[0]['tipo'])
+            ix.known('2026-12-19T21:10', key, 'Ranqueadas Lendárias')
+            self.assertEqual('Ranqueadas Lendárias', ix.items[0]['tipo'])
+
+    def test_the_list_goes_past_the_others_to_the_first_ranked_already_collected(self):
+        rows = {1: ('2026-12-20T23:00', 'Personalizado'), 2: ('2026-12-20T22:00', 'Ranqueadas'), 3: ('2026-12-20T21:00', 'Normal'),
+                4: ('2026-12-20T20:00', 'Ranqueadas Lendárias'), 5: ('2026-12-20T19:00', 'Ranqueadas')}
+        self.assertEqual((['2026-12-20T22:00'], {'2026-12-20T23:00': 'Personalizado', '2026-12-20T21:00': 'Normal'}), self.go_down(rows, False))
+        self.assertEqual((['2026-12-20T23:00', '2026-12-20T22:00', '2026-12-20T21:00'], {}), self.go_down(rows, True))
+
+    def go_down(self, rows, every):
+        """One account's list on a phone that is not there, with the 20:00 match already collected."""
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as d:
+            run = coletor.Run.__new__(coletor.Run)
+            key = np.zeros((2, 2), dtype=np.float32)
+            run.cfg, run.screens, run.types, run.index, run.champion = CFG, {}, None, coletor.Index(d), None
+            run.index.add('ja', key, '2026-12-20T20:00', 'Ranqueadas Lendárias')
+            run.p, run.did, run.skipped = mock.Mock(sx=1, sy=1), {'principal': 0}, {}
+            run.args = Args(da_mais_antiga=False, historico=False, dia=None, recoletar=None, ate_o_fim=False, limite=10, todos_os_tipos=every)
+            taken = []
+
+            def match(account, friend, img, y, key, date, kind, again, gold):
+                taken.append(date)
+                run.did[account] += 1
+                run.index.add('p%d' % y, key, date, kind)
+                return 'p%d' % y
+            run.match = match
+            with mock.patch.multiple(coletor, find_buttons=lambda *a: sorted(rows), match_key=lambda s, i, y, *a: (None, key),
+                                     read_row=lambda s, i, y, *a: rows[y], gold_crop=lambda *a: None, ref_path=lambda n: None,
+                                     scroll=lambda *a: False), \
+                    mock.patch.object(coletor.Image, 'open', lambda *a: None), mock.patch.object(linha, 'read_gold', lambda *a: None):
+                run.go_down('principal')
+            return taken, run.skipped.get('principal', {})
+
+
 class FastTest(unittest.TestCase):
     """The program on the phone (agente/, motor.py, rapido.py)."""
 
