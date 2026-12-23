@@ -255,7 +255,7 @@ Backend: Spring Boot 2.7 (web + jdbc), Java 11, package `com.ornnplanner`. **No 
   or a repeated champion waits for the user ("a confirmar" / "a conferir"; `components/ReadingReview.jsx`) (schema v38: `estado`, `sugestoes`, `patch` from `seed/calendario_patches.yml` (`PatchCalendar`) or the
   user's, `live_game_id`); saving again updates in place. The user's form is table `partida_anotacao` (JSON, never
   exported); `LiveGameModel.Game.real` marks a followed match real. Screen: `components/RealMatchEditor.jsx` inside
-  `LiveEndPanel` ("Partidas reais"). `python -m unittest tools/leitor/test_partida.py`.
+  `LiveEndPanel` (now `MatchIntake`, "Adicionar partidas" in Partidas › Lista). `python -m unittest tools/leitor/test_partida.py`.
   Part 2: `tools/analise/vitoria.py` (L2 logistic in numpy + depth-2 boosted trees by XGBoost's native API, numpy trees when
   it is missing; leave-one-out accuracy, TreeSHAP,
   sign stability by bootstrap; result metrics are context, never features) run by `WinFactorsService` after each batch
@@ -607,6 +607,18 @@ and the interface scale (CSS `zoom`; `zoom.js` converts screen coordinates) are 
 all go through `arena/BuildDeltaService` ("swap and recalculate the whole build"). `api.js` wraps all backend calls. Client-side game math
 mirrors the backend in `abilityMath.js`, `effective.js`, `passives.js`, `runes.js`, `shopModel.js`, `skills.js` —
 keep these in sync with the Java side when a rule changes.
+
+- **The reconstruction** (`docs/reconstrucao.md`, read it before touching a screen): the app answers one question, "which build,
+  and when does it change?". Five places (`routes.js`, pure: `PLACES` per version, `LAB_GROUPS`, `MOVED` = every old address):
+  Campeões, Build (the bench, `pages/Bench.jsx`), Arena, Partidas, Laboratório (`pages/Lab.jsx`: what has no use yet or did not
+  pass its proof; nothing is deleted). It replaces the super tabs above. The champion's page (`pages/Champion.jsx`,
+  `championPage.js`; backend `arena/page/`: `SituationModel` pure, `ChampionPageService`, `/api/campeoes`, not in the old public
+  profile) shows the track's build, the rules of `quando_muda_7_3h.yml` that hold in the real builds (measured again at each
+  read; one that fails the cut is not shown) and the numbers against the chosen enemies. The box is this same app
+  (`frontend/caixa/main.jsx` imports `src/main.jsx`; `CAIXA` places); `app.html` only redirects. `TrackModel`: a champion with
+  enough builds of its own orders its trunk by them alone, and `so_na_rota` bars an item outside its lane. Styles of the shell and
+  of the new screens in `casca.css` (after `styles.css`); details fold in `components/Fold.jsx`. Every text in PT and EN
+  (`test/i18n.test.mjs`).
 
 ## Branch work and design docs
 

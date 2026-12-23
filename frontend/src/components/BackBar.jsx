@@ -21,7 +21,7 @@ export default function BackBar({ hash }) {
   };
   return (
     <span className="back-bar">
-      <button type="button" className="link" onClick={go} title={t('back.help')}>← {t('back.to', { label: back.label })}</button>
+      <button type="button" className="link" onClick={go} title={t('back.help')} aria-label={t('back.to', { label: back.label })}>← {back.label}</button>
       <button type="button" className="link muted" onClick={clearBack} aria-label={t('back.close')} title={t('back.close')}>×</button>
     </span>
   );

@@ -3,6 +3,9 @@ import { api } from '../api.js';
 import { t } from '../i18n.js';
 import { ChampionAvatar } from '../components/ChampionAvatar.jsx';
 import RouteLink from '../components/RouteLink.jsx';
+import Fold from '../components/Fold.jsx';
+import WinFactorsPanel from '../components/WinFactorsPanel.jsx';
+import CalibrationPanel from '../components/CalibrationPanel.jsx';
 import ItemImpactReport from '../components/ItemImpactReport.jsx';
 import LaneDuels from '../components/LaneDuels.jsx';
 import BuildsReport from '../components/BuildsReport.jsx';
@@ -133,7 +136,7 @@ function Findings({ r }) {
  * victim's damage taken from champions, against the even part) and the builds against the enemy compositions (by the
  * enemy's damage type: how much of the damage got through, against the class, and victories). Association, not cause.
  */
-export default function RealMatchReports() {
+export default function RealMatchReports({ ver }) {
   const [all, setAll] = useState(false);
   const [account, setAccount] = useState('principal');
   const [r, setR] = useState(null);
@@ -255,6 +258,8 @@ export default function RealMatchReports() {
           </section>
         </>
       )}
+      <Fold title={t('win.title')} open={ver === 'vitoria'}><WinFactorsPanel /></Fold>
+      <Fold title={t('calib.title')} open={ver === 'calibracao'}><CalibrationPanel /></Fold>
     </div>
     </ReportContext.Provider>
   );

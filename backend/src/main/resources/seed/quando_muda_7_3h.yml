@@ -1,0 +1,37 @@
+# Quando a build muda (docs/reconstrucao.md): as hipóteses sobre o que bons jogadores trocam conforme o time inimigo.
+# Cada uma é medida nas partidas reais importadas, dentro do arquétipo (a média do arquétipo sai da conta), com o erro
+# padrão por bootstrap de time (os cinco do mesmo time não são independentes). Só aparece na página do campeão a que
+# passa de `z_minimo`. As que não passam ficam aqui: são medidas de novo a cada partida importada.
+#
+#   inimigo     o que conta no time inimigo: "dano: magico", "tem: cura" (as mecânicas das guias) ou "classe: Tanque"
+#   papel       o que se mede na build de cada jogador:
+#                 rm_sobre_armadura  a parte da resistência mágica no ouro dos itens defensivos
+#                 corta_cura         tem um item com `texto`
+#                 penetracao         tem um item com penetração
+#   arquetipos  em quem se mede e a quem se aconselha (vazio = todos)
+#   a_partir_de quantos inimigos assim pedem a troca (EST)
+patch: "7.3h"
+z_minimo: 2.5
+sorteios: 400
+# Menos observações que isto = sem leitura.
+minimo_builds: 150
+regras:
+  - chave: magico
+    inimigo: { dano: magico }
+    papel: rm_sobre_armadura
+    arquetipos: [tanque, lutador]
+    a_partir_de: 3
+  - chave: magico_frageis
+    inimigo: { dano: magico }
+    papel: rm_sobre_armadura
+    arquetipos: [critico, ao_acertar, letalidade, mago_explosivo, mago_continuo, adcaster]
+    a_partir_de: 3
+  - chave: cura
+    inimigo: { tem: cura }
+    papel: corta_cura
+    texto: Feridas Dolorosas
+    a_partir_de: 3
+  - chave: tanques
+    inimigo: { classe: Tanque }
+    papel: penetracao
+    a_partir_de: 2

@@ -1,51 +1,62 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { api } from './api.js';
 import { loadSettings, saveSettings, setLanguage, t } from './i18n.js';
-import { LEGACY, ROUTES, SUPERS, makeHash, navigate, useRoute } from './router.js';
+import { ROUTES, SUPERS, clearBack, makeHash, navigate, useRoute } from './router.js';
 import BackBar from './components/BackBar.jsx';
 import { BuildProvider, useBuild } from './buildContext.jsx';
 import { DrawerProvider, useDrawer } from './components/Drawer.jsx';
 import { ItemReaderContext } from './components/BuildDock.jsx';
 import BuildHeader, { ItemReaderLive } from './components/BuildHeader.jsx';
+import PlaceIcon from './components/PlaceIcon.jsx';
 import TaskBell from './components/TaskBell.jsx';
 import TrainingBadge from './components/TrainingBadge.jsx';
-import {
-  BuildFields, BuildLabSection, BuildMessage, ChartSection, CompareItemsSection, EffectiveGoldSection, EffectivenessSection,
-  ItemEffectsSection, PassivesSection, PrepEditors, PrepSection, RelevanceSection, SequenceBar, ShopSection, SkillsSection,
-  StatusSection, TimelineSection, goCompare,
-} from './pages/Planner.jsx';
-import Builds from './pages/Builds.jsx';
-import Analysis, { CompareBuilds } from './pages/Analysis.jsx';
-import ChampionReport from './pages/ChampionReport.jsx';
-import RuneCompare from './components/RuneCompare.jsx';
-import Admin from './pages/Admin.jsx';
-import About from './pages/About.jsx';
-import Arena from './pages/Arena.jsx';
-import Match from './pages/Match.jsx';
-import Calculator from './pages/Calculator.jsx';
-import Discovery from './pages/Discovery.jsx';
-import Atlas from './pages/Atlas.jsx';
-import LiveGame from './pages/LiveGame.jsx';
-import Campaigns from './pages/Campaigns.jsx';
-import Tracks from './pages/Tracks.jsx';
-import Inbox from './pages/Inbox.jsx';
-import KitsReview from './pages/KitsReview.jsx';
-import Learned from './pages/Learned.jsx';
-import WinProbability from './pages/WinProbability.jsx';
-import PatchImpact from './pages/PatchImpact.jsx';
-import RealCases from './pages/RealCases.jsx';
-import StylesProfiles from './pages/StylesProfiles.jsx';
-import Guides from './pages/Guides.jsx';
-import Ranking from './pages/Ranking.jsx';
-import Effectiveness from './pages/Effectiveness.jsx';
-import Community from './pages/Community.jsx';
-import RealMatches, { lastMatch } from './pages/RealMatches.jsx';
-import RealMatch from './pages/RealMatch.jsx';
-import RealMatchReports from './pages/RealMatchReports.jsx';
+import Champions from './pages/Champions.jsx';
+import Champion from './pages/Champion.jsx';
+import Lab, { LabBar } from './pages/Lab.jsx';
 import { CAIXA, PUBLIC } from './publicMode.js';
+import { lastMatch } from './lastMatch.js';
 import { unzoom } from './zoom.js';
 import { decodeBuild } from './shareLink.js';
 import { loadBrainDefaults } from './brainDefaults.js';
+
+// What is not part of choosing a build loads when it is opened.
+// the bench and the planner's sections bring the charts: only once a build is worked on
+const part = (load, name) => lazy(() => load().then((m) => ({ default: m[name] })));
+const bench = () => import('./pages/Bench.jsx');
+const planner = () => import('./pages/Planner.jsx');
+const Purchases = part(bench, 'Purchases');
+const Numbers = part(bench, 'Numbers');
+const Kit = part(bench, 'Kit');
+const Compare = part(bench, 'Compare');
+const BuildLabSection = part(planner, 'BuildLabSection');
+const BuildMessage = part(planner, 'BuildMessage');
+const PrepEditors = part(planner, 'PrepEditors');
+const Builds = lazy(() => import('./pages/Builds.jsx'));
+const Guides = lazy(() => import('./pages/Guides.jsx'));
+const Arena = lazy(() => import('./pages/Arena.jsx'));
+const RealMatches = lazy(() => import('./pages/RealMatches.jsx'));
+const RealMatch = lazy(() => import('./pages/RealMatch.jsx'));
+const RealMatchReports = lazy(() => import('./pages/RealMatchReports.jsx'));
+const LiveGame = lazy(() => import('./pages/LiveGame.jsx'));
+const Match = lazy(() => import('./pages/Match.jsx'));
+const Calculator = lazy(() => import('./pages/Calculator.jsx'));
+const Discovery = lazy(() => import('./pages/Discovery.jsx'));
+const Atlas = lazy(() => import('./pages/Atlas.jsx'));
+const RealCases = lazy(() => import('./pages/RealCases.jsx'));
+const StylesProfiles = lazy(() => import('./pages/StylesProfiles.jsx'));
+const WinProbability = lazy(() => import('./pages/WinProbability.jsx'));
+const Ranking = lazy(() => import('./pages/Ranking.jsx'));
+const Effectiveness = lazy(() => import('./pages/Effectiveness.jsx'));
+const Campaigns = lazy(() => import('./pages/Campaigns.jsx'));
+const Tracks = lazy(() => import('./pages/Tracks.jsx'));
+const Learned = lazy(() => import('./pages/Learned.jsx'));
+const Admin = lazy(() => import('./pages/Admin.jsx'));
+const KitsReview = lazy(() => import('./pages/KitsReview.jsx'));
+const PatchImpact = lazy(() => import('./pages/PatchImpact.jsx'));
+const Inbox = lazy(() => import('./pages/Inbox.jsx'));
+const Community = lazy(() => import('./pages/Community.jsx'));
+const About = lazy(() => import('./pages/About.jsx'));
+const SiteAbout = lazy(() => import('./pages/SiteAbout.jsx'));
 
 loadBrainDefaults();
 
@@ -92,7 +103,7 @@ export default function App() {
 
   // Other screens may open a tab by its old name (the planner's "Abrir na Arena", the match's fights).
   useEffect(() => {
-    const open = (e) => LEGACY[e.detail] && navigate(LEGACY[e.detail]);
+    const open = (e) => navigate(e.detail);
     window.addEventListener('ornn-open-tab', open);
     return () => window.removeEventListener('ornn-open-tab', open);
   }, []);
@@ -134,7 +145,7 @@ export default function App() {
   if (!meta) {
     return (
       <>
-        <header className="app-header"><h1>{t('app.title')}</h1>{settingsBox}</header>
+        <header className="app-header"><span className="app-brand"><PlaceIcon name="marca" size={22} /><h1>{t(CAIXA ? 'app.site' : 'app.name')}</h1></span>{settingsBox}</header>
         <div className="main">
           {error ? <div className="notice error">{t('error.backend', { msg: error })}</div> : <p className="muted">{t('compare.calculating')}</p>}
           {error && <button onClick={reload}>{t('app.retry')}</button>}
@@ -153,10 +164,21 @@ export default function App() {
 
 /** The screen of each route; routes with the same `pane` share one mounted instance. */
 function paneOf(sup, sub) {
-  if (PUBLIC && sup === 'simulacoes' && sub === 'laboratorio') return 'simulacoes/laboratorio';
-  if (sup === 'simulacoes' && (sub === 'arena' || sub === 'laboratorio')) return 'simulacoes/arena';
+  if (!PUBLIC && sup === 'laboratorio' && sub === 'efeitos') return 'arena/luta';
   return `${sup}/${sub}`;
 }
+
+/** The screens a place shows on its second line (the champion's page and a match open from their lists). */
+const shownSubs = (sup) => (sup === 'campeoes' || sup === 'arena' || sup === 'laboratorio' ? [] : ROUTES[sup]);
+
+/** The current screen's tab, in sight when the line is longer than the phone. */
+const intoSight = (el) => {
+  const line = el?.parentElement;
+  if (line && line.scrollWidth > line.clientWidth) line.scrollLeft = el.offsetLeft - (line.clientWidth - el.offsetWidth) / 2;
+};
+
+/** The place's mark and name: in the site the laboratory is only "more". */
+const placeKey = (sup) => (CAIXA && sup === 'laboratorio' ? 'mais' : sup);
 
 function Shell({ meta, items, reload, error, settingsBox }) {
   const route = useRoute();
@@ -173,6 +195,10 @@ function Shell({ meta, items, reload, error, settingsBox }) {
     setVisited((v) => (v.has(active) ? v : new Set([...v, active])));
   }, [active]);
   useRouteSync(route);
+  useEffect(() => {
+    const at = route.sup === 'campeoes' && route.id ? meta.units?.find((u) => u.code === route.id)?.name : null;
+    document.title = `${at ?? t(`super.${placeKey(route.sup)}`)} · ${t(CAIXA ? 'app.site' : 'app.name')}`;
+  }, [route.sup, route.id, meta]);
   // The sticky top's height and the window's, as style measures (unzoomed), for panels that stick below the top. A
   // callback ref: the top is mounted again when the app reloads its data, and the observer must follow the new one.
   const topWatch = useRef(null);
@@ -192,117 +218,134 @@ function Shell({ meta, items, reload, error, settingsBox }) {
     topWatch.current = () => { ro.disconnect(); window.removeEventListener('resize', measure); };
   }, []);
 
+  const loading = <div className="main"><p className="muted" role="status">{t('app.loading')}</p></div>;
   const pane = (key, render) => (visited.has(key) ? (
-    <div key={key} className="pane" hidden={key !== active}>{render()}</div>
+    <div key={key} className="pane" hidden={key !== active}><Suspense fallback={loading}>{render()}</Suspense></div>
   ) : null);
   const ready = !!b.draft;
   const main = (children, cls = '') => <div className={`main ${cls}`}><BuildMessage />{ready ? children : null}</div>;
+  // an address's `ver` is for the screen it opens, not for the hidden ones
+  const ver = (key) => (key === active ? route.params.ver : undefined);
+  const subs = shownSubs(route.sup);
+  const inLab = route.sup === 'laboratorio' && route.sub !== 'inicio';
+  const about = () => (
+    <>
+      <div className="main settings-page" style={{ paddingBottom: 0 }}>
+        <section className="panel"><h3>{t('settings.title')}</h3><p className="muted small">{t('settings.help')}</p>{settingsBox}</section>
+        {PUBLIC && !CAIXA && <section className="panel"><h3>{t('pub.aboutTitle')}</h3><p className="small">{t('pub.about')}</p></section>}
+      </div>
+      {CAIXA ? <SiteAbout /> : <About base={meta?.base} />}
+    </>
+  );
 
   return (
     <ItemReaderContext.Provider value={readItem}>
       <div className="app-top" ref={top}>
-      <header className="app-header">
-        <h1>{CAIXA ? <a href="./index.html" className="caixa-home">Forja de Builds</a> : t('app.title')}</h1>
-        <nav className="super-tabs" aria-label={t('nav.super')}>
-          {SUPERS.map((key) => (
-            <button key={key} className={route.sup === key ? 'active' : ''} aria-current={route.sup === key ? 'page' : undefined}
-              onClick={() => navigate(subPath(key, lastSub(key)))}>
-              {t(CAIXA && key === 'admin' ? 'caixa.superFichas' : `super.${key}`)}
-            </button>
+        <header className="app-header">
+          <a className="app-brand" href={makeHash(`/${SUPERS[0]}`)}><PlaceIcon name="marca" size={22} /><h1>{t(CAIXA ? 'app.site' : 'app.name')}</h1></a>
+          <nav className="places" aria-label={t('nav.places')}>
+            {SUPERS.map((key) => (
+              <a key={key} href={makeHash(subPath(key, lastSub(key)))} aria-current={route.sup === key ? 'page' : undefined} onClick={clearBack}>
+                <PlaceIcon name={placeKey(key)} size={20} /><span>{t(`super.${placeKey(key)}`)}</span>
+              </a>
+            ))}
+          </nav>
+          <span className="app-tools">
+            <TrainingBadge />
+            <TaskBell />
+            <SettingsMenu>{settingsBox}</SettingsMenu>
+          </span>
+        </header>
+        <nav className="sub-tabs" aria-label={t(`super.${placeKey(route.sup)}`)}>
+          {subs.map((sub) => (
+            <a key={sub} href={makeHash(subPath(route.sup, sub))} aria-current={route.sub === sub ? 'page' : undefined}
+              ref={route.sub === sub ? intoSight : undefined}>{t(`sub.${route.sup}.${sub}`)}</a>
           ))}
+          {inLab && <LabBar sub={route.sub} />}
+          <BackBar hash={makeHash(route.path, route.params)} />
         </nav>
-        <TrainingBadge />
-        <TaskBell />
-        {settingsBox}
-      </header>
-      <nav className="sub-tabs" aria-label={t(`super.${route.sup}`)}>
-        {ROUTES[route.sup].map((sub) => (
-          <button key={sub} className={route.sub === sub ? 'active' : ''} aria-current={route.sub === sub ? 'page' : undefined}
-            onClick={() => navigate(subPath(route.sup, sub))}>
-            {t(`sub.${route.sup}.${sub}`)}
-          </button>
-        ))}
-        <BackBar hash={makeHash(route.path, route.params)} />
-      </nav>
-      {route.sup !== 'admin' && route.sup !== 'partidas' && route.path !== '/simulacoes/draft' && <BuildHeader />}
-      {PUBLIC && <div className="public-banner">{t(CAIXA ? 'caixa.banner' : 'pub.banner')}</div>}
+        {route.sup === 'build' && route.sub !== 'minhas' && <BuildHeader />}
       </div>
       {error && <div className="main"><div className="notice error">{t('error.backend', { msg: error })}</div></div>}
 
-      {pane('builds/lista', () => main(<Builds />))}
+      {pane('campeoes/lista', () => <Champions />)}
+      {pane('campeoes/campeao', () => <ChampionPane route={route} readItem={readItem} />)}
 
-      {pane('build/loja', () => main(<><BuildFields /><ShopSection onCompare={goCompare} /><section className="panel"><ItemEffectsSection /></section></>))}
-      {pane('build/sequencia', () => main(<><section className="panel"><SequenceBar onCompare={goCompare} /></section><TimelineSection /></>))}
-      {pane('build/grafico', () => main(<ChartSection />))}
-      {pane('build/status', () => main(<StatusSection />))}
-      {pane('build/comparar-itens', () => main(<><section className="panel"><SequenceBar /></section><CompareItemsSection /></>))}
-      {pane('build/comparar-runas', () => main(<RuneCompare />))}
-      {pane('build/runas', () => main(<PrepSection />))}
-      {pane('build/habilidades', () => main(<SkillsSection />))}
+      {pane('build/compras', () => main(<Purchases ver={ver('build/compras')} />))}
+      {pane('build/numeros', () => main(<Numbers ver={ver('build/numeros')} />))}
+      {pane('build/kit', () => main(<Kit ver={ver('build/kit')} />))}
+      {pane('build/comparar', () => main(<Compare ver={ver('build/comparar')} params={route.params} />))}
       {pane('build/guias', () => main(<Guides />))}
+      {pane('build/minhas', () => main(<Builds />))}
 
-      {pane('relatorios/analise', () => main(<><Analysis /><PassivesSection /></>))}
-      {pane('relatorios/campeao', () => main(<ChampionReport />))}
-      {pane('relatorios/efetividade', () => main(<EffectivenessSection />))}
-      {pane('relatorios/casos-reais', () => main(<RealCases />))}
-      {pane('relatorios/estilos', () => main(<StylesProfiles />))}
-      {pane('relatorios/vitoria', () => <WinProbability />)}
-      {pane('relatorios/relevancia', () => main(<RelevanceSection />))}
-      {pane('relatorios/ouro', () => main(<EffectiveGoldSection />))}
-      {pane('relatorios/ranking', () => <Ranking items={items} />)}
-      {pane('relatorios/comparar-builds', () => main(<CompareBuilds />))}
-
-      {pane('simulacoes/arena', () => (
+      {pane('arena/luta', () => (
         <>
-          {route.sub === 'laboratorio' && ready && <div className="main lab-build"><BuildLabSection /></div>}
-          <Arena forcedTab={route.sub === 'laboratorio' ? 'lab' : 'scenario'} />
+          {route.sub === 'efeitos' && ready && <div className="main lab-build"><BuildLabSection /></div>}
+          <Arena forcedTab={route.sub === 'efeitos' ? 'lab' : 'scenario'} />
         </>
       ))}
-      {pane('simulacoes/laboratorio', () => main(<BuildLabSection />))}
-      {pane('simulacoes/partida', () => <Match />)}
-      {pane('simulacoes/calculadora', () => <Calculator />)}
-      {pane('simulacoes/descoberta', () => <Discovery />)}
-      {pane('simulacoes/atlas', () => <Atlas />)}
-      {pane('simulacoes/draft', () => <LiveGame />)}
 
       {pane('partidas/lista', () => <RealMatches />)}
-      {pane('partidas/partida', () => <RealMatch id={route.id} />)}
-      {pane('partidas/relatorios', () => <RealMatchReports />)}
+      {pane('partidas/partida', () => <RealMatch id={route.sup === 'partidas' ? route.id : undefined} />)}
+      {pane('partidas/relatorios', () => <RealMatchReports ver={ver('partidas/relatorios')} />)}
+      {pane('partidas/draft', () => <LiveGame />)}
 
-      {pane('admin/catalogo', () => <Admin meta={meta} items={items} onChanged={reload} />)}
-      {pane('admin/fichas', () => <KitsReview />)}
-      {pane('admin/efetividade', () => <Effectiveness items={items} />)}
-      {pane('admin/campanhas', () => <Campaigns items={items} />)}
-      {pane('admin/trilhos', () => <Tracks items={items} />)}
-      {pane('admin/aprendizado', () => <Learned />)}
-      {pane('admin/patches', () => <PatchImpact />)}
-      {pane('admin/recebidos', () => <Inbox items={items} />)}
-      {pane('builds/comunidade', () => main(<Community />))}
-      {pane('builds/sobre', () => (
-        <>
-          <div className="main settings-page" style={{ paddingBottom: 0 }}>
-            <section className="panel"><h3>{t('settings.title')}</h3><p className="muted small">{t('settings.help')}</p>{settingsBox}</section>
-            <section className="panel"><h3>{t('pub.aboutTitle')}</h3><p className="small">{t('pub.about')}</p></section>
-          </div>
-          <About base={meta?.base} />
-        </>
-      ))}
-      {pane('admin/sobre', () => (
-        <>
-          <div className="main settings-page" style={{ paddingBottom: 0 }}>
-            <section className="panel"><h3>{t('settings.title')}</h3><p className="muted small">{t('settings.help')}</p>{settingsBox}</section>
-          </div>
-          <About base={meta?.base} />
-        </>
-      ))}
-      <PrepEditors />
+      {pane('laboratorio/inicio', () => <Lab />)}
+      {pane('laboratorio/draft', () => <LiveGame />)}
+      {pane('laboratorio/partida', () => <Match />)}
+      {pane('laboratorio/calculadora', () => <Calculator />)}
+      {pane('laboratorio/descoberta', () => <Discovery />)}
+      {pane('laboratorio/atlas', () => <Atlas />)}
+      {pane('laboratorio/efeitos', () => main(<BuildLabSection />))}
+      {pane('laboratorio/casos-reais', () => main(<RealCases />))}
+      {pane('laboratorio/estilos', () => main(<StylesProfiles />))}
+      {pane('laboratorio/vitoria', () => main(<WinProbability />))}
+      {pane('laboratorio/ranking', () => <Ranking items={items} />)}
+      {pane('laboratorio/efetividade', () => <Effectiveness items={items} />)}
+      {pane('laboratorio/campanhas', () => <Campaigns items={items} />)}
+      {pane('laboratorio/trilhos', () => <Tracks items={items} />)}
+      {pane('laboratorio/aprendizado', () => <Learned />)}
+      {pane('laboratorio/catalogo', () => <Admin meta={meta} items={items} onChanged={reload} />)}
+      {pane('laboratorio/fichas', () => <KitsReview />)}
+      {pane('laboratorio/patches', () => <PatchImpact />)}
+      {pane('laboratorio/recebidos', () => <Inbox items={items} />)}
+      {pane('laboratorio/comunidade', () => main(<Community />))}
+      {pane('laboratorio/sobre', about)}
+      {b.prepEditor && <Suspense fallback={null}><PrepEditors /></Suspense>}
     </ItemReaderContext.Provider>
   );
 }
 
-/** A sub tab's address: the match tab goes back to the match last opened (Rodada 29). */
+/** The champion's page keeps the champion while another place is open. */
+function ChampionPane({ route, readItem }) {
+  const code = useRef(route.id);
+  if (route.sup === 'campeoes' && route.id) code.current = route.id;
+  return code.current ? <Champion code={code.current} onReadItem={readItem} /> : null;
+}
+
+/** Language, abbreviations and size, one touch away on any screen. */
+function SettingsMenu({ children }) {
+  const [open, setOpen] = useState(false);
+  const box = useRef(null);
+  useEffect(() => {
+    if (!open) return undefined;
+    const out = (e) => { if (e.key === 'Escape' || (e.type === 'pointerdown' && !box.current?.contains(e.target))) setOpen(false); };
+    window.addEventListener('pointerdown', out);
+    window.addEventListener('keydown', out);
+    return () => { window.removeEventListener('pointerdown', out); window.removeEventListener('keydown', out); };
+  }, [open]);
+  return (
+    <span className="set-menu" ref={box}>
+      <button type="button" className="icon" aria-expanded={open} aria-label={t('nav.settings')} title={t('nav.settings')} onClick={() => setOpen(!open)}>Aa</button>
+      {open && <div className="set-pop">{children}</div>}
+    </span>
+  );
+}
+
+/** A screen's address: a match and a champion go back to the one last opened. */
 function subPath(sup, sub) {
   if (sup === 'partidas' && sub === 'partida' && lastMatch()) return `/partidas/${lastMatch()}`;
+  if (sup === 'campeoes') return '/campeoes/lista';
   return `/${sup}/${sub}`;
 }
 
@@ -340,8 +383,10 @@ function useRouteSync(route) {
       navigate(route.path, rest, { replace: true });
     })();
   }, [linkCode, !!draft]);
-  const wantBuild = route.params.build != null && route.params.build !== '' ? Number(route.params.build) : null;
-  const wantMin = route.params.min != null && route.params.min !== '' ? Number(route.params.min) : null;
+  // only the bench and the Arena follow the open build: the other places have no build in their address
+  const follows = route.sup === 'build' || route.sup === 'arena';
+  const wantBuild = follows && route.params.build != null && route.params.build !== '' ? Number(route.params.build) : null;
+  const wantMin = follows && route.params.min != null && route.params.min !== '' ? Number(route.params.min) : null;
 
   useEffect(() => {
     try {
@@ -372,7 +417,7 @@ function useRouteSync(route) {
 
   // state → URL
   useEffect(() => {
-    if (!applied.current || !draft) return;
+    if (!applied.current || !draft || !follows) return;
     const params = { ...route.params, build: draft.id ?? undefined, min: selectedMinute != null ? Math.round(selectedMinute * 100) / 100 : undefined };
     if (String(params.build ?? '') !== String(route.params.build ?? '') || String(params.min ?? '') !== String(route.params.min ?? '')) {
       navigate(route.path, params, { replace: true });

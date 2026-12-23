@@ -24,6 +24,10 @@ parcela_minima: 0.15
 peso_proprio: 3
 parcela_item: 0.08
 nucleo: 2
+# Itens de um grupo exclusivo da loja que só servem a uma rota: fora do trilho de quem tem outra como a primeira, a menos
+# que metade das builds dele os tenha (docs/reconstrucao.md).
+so_na_rota:
+  Item de suporte: Suporte
 trava: 0.70
 # Só builds com tantos itens lidos ou mais (um fim de partida curto tem 2 ou 3).
 itens_minimos: 3

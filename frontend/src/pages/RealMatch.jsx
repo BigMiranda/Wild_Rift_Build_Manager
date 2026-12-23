@@ -6,7 +6,7 @@ import { navigate } from '../router.js';
 import { ChampionAvatar } from '../components/ChampionAvatar.jsx';
 import ProfileTags from '../components/ProfileTags.jsx';
 import RealMatchEditor, { KEYS, MatchForm, loadCatalogs, when } from '../components/RealMatchEditor.jsx';
-import { LAST_MATCH, lastMatch } from './RealMatches.jsx';
+import { LAST_MATCH, lastMatch } from '../lastMatch.js';
 import { MatchPaths } from '../components/PathEditor.jsx';
 import OpenIn from '../components/OpenIn.jsx';
 import ProposalsPanel from '../components/ProposalsPanel.jsx';

@@ -2,21 +2,12 @@ import { useEffect, useMemo, useState } from 'react';
 import { api } from '../api.js';
 import { t } from '../i18n.js';
 import { navigate, openInNewTab, wantsNewTab } from '../router.js';
+import MatchIntake from '../components/MatchIntake.jsx';
 import RouteLink from '../components/RouteLink.jsx';
 import { ChampionAvatar } from '../components/ChampionAvatar.jsx';
 import { KEYS, when } from '../components/RealMatchEditor.jsx';
 import ReadingReview from '../components/ReadingReview.jsx';
 
-/** The match screen last opened (the sub tab "Partida" goes back to it). */
-export const LAST_MATCH = 'ornn-planner-last-real-match';
-export const lastMatch = () => {
-  try {
-    const v = Number(localStorage.getItem(LAST_MATCH));
-    return Number.isFinite(v) && v > 0 ? v : null;
-  } catch {
-    return null;
-  }
-};
 export const openMatch = (id) => navigate(`/partidas/${id}`);
 
 const STATES = ['a_confirmar', 'a_conferir', 'confirmada'];
@@ -142,6 +133,7 @@ export default function RealMatches() {
   return (
     <div className="main real-matches">
       <AccountRanks />
+      <MatchIntake onChanged={load} />
       {rows && <ReadingReview rows={rows} onChanged={load} />}
       <section className="panel">
         <h3>{t('rm.listTitle')} <small className="muted">{rows ? t('rm.listCount', { n: sorted.length, total: all.length }) : ''}</small></h3>

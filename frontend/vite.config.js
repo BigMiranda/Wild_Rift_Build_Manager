@@ -6,16 +6,16 @@ import { fileURLToPath } from 'url';
 const here = path.dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig(({ mode }) => {
-  // Rodada 37: the box (frontend/caixa/index.html -> src/caixa/), its own page, data and build. Relative paths, so it
-  // works in any folder of GitHub Pages; routes by hash.
+  // The site (Rodada 37; one page since docs/reconstrucao.md): frontend/caixa/index.html runs the app in box mode over
+  // the exported files. Relative paths, so it works in any folder of GitHub Pages; routes by hash.
   if (mode === 'caixa') {
     return {
       plugins: [react()],
       root: path.join(here, 'caixa'),
       base: process.env.VITE_BASE || './',
       publicDir: path.join(here, 'public-caixa'),
-      // Rodada 38: app.html is the app's own screens in box mode (VITE_CAIXA: no server, caixaApi.js); on the dev
-      // server a file the export lacks is asked from API_TARGET and listed (caixaApi.js)
+      // VITE_CAIXA: no server (caixaApi.js); on the dev server a file the export lacks is asked from API_TARGET and
+      // listed. app.html only sends an old link on.
       define: { 'import.meta.env.VITE_CAIXA': JSON.stringify('1') },
       server: {
         port: 5178,

@@ -1,6 +1,6 @@
 /**
  * Texts of the collection from several accounts and of the colleagues who gave permission (22/12/2026): the collector's
- * panel (LiveEndPanel, Colleagues), the matches' list and page, and the reports' tabs. Merged into i18n.js last.
+ * panel (MatchIntake, Colleagues), the matches' list and page, and the reports' tabs. Merged into i18n.js last.
  */
 export const PTC = {
   'end.limit': 'partidas por conta',

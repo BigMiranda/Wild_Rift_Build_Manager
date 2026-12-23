@@ -22,6 +22,7 @@ import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -52,6 +53,7 @@ public class TrackService {
     private final Map<String, String> archetypeOf = new ConcurrentHashMap<>();
     private volatile String cachedKey;
     private volatile Map<String, TrackModel.Track> cached;
+    private volatile List<TrackModel.RealBuild> cachedBuilds = List.of();
 
     @SuppressWarnings("unchecked")
     public TrackService(JdbcTemplate jdbc, PlannerService planner, BuildArchetypes archetypes, LeagueService league, ChampionProfiles profiles,
@@ -101,11 +103,12 @@ public class TrackService {
             List<String> subs = profiles.subclassesOf(p.name);
             c.subclass = subs.isEmpty() ? null : subs.get(0);
             c.damage = TrackModel.damage(p.physical, p.magic, settings);
+            c.barred = barred(p.lanes, byName.values());
             champions.add(c);
             byChampion.put(p.name.toLowerCase(), c);
         }
         List<TrackModel.RealBuild> builds = new ArrayList<>();
-        for (Map<String, Object> row : jdbc.queryForList("SELECT j.lado, j.n, j.campeao, j.medidas, p.meu_lado, p.meu_indice, p.conta, p.colega "
+        for (Map<String, Object> row : jdbc.queryForList("SELECT j.partida_id, j.lado, j.n, j.campeao, j.medidas, p.meu_lado, p.meu_indice, p.conta, p.colega "
                 + "FROM partida_importada_jogador j JOIN partida_importada p ON p.id = j.partida_id "
                 + "WHERE j.medidas IS NOT NULL AND j.campeao IS NOT NULL AND p.resultado IS NOT NULL ORDER BY j.partida_id, j.lado, j.n")) {
             TrackModel.Champion c = byChampion.get(String.valueOf(row.get("campeao")).trim().toLowerCase());
@@ -127,6 +130,8 @@ public class TrackService {
                 continue;
             }
             TrackModel.RealBuild b = new TrackModel.RealBuild();
+            b.match = ((Number) row.get("partida_id")).longValue();
+            b.side = String.valueOf(row.get("lado"));
             b.champion = c.name;
             b.cls = c.cls;
             b.subclass = c.subclass;
@@ -141,8 +146,35 @@ public class TrackService {
             builds.add(b);
         }
         cached = TrackModel.tracks(builds, champions, corrections, boots, parts, settings);
+        cachedBuilds = builds;
         cachedKey = key;
         return cached;
+    }
+
+    /** The real builds the tracks were read from (the page's "when it changes" reads each against its enemies). */
+    public synchronized List<TrackModel.RealBuild> realBuilds() {
+        tracks();
+        return cachedBuilds;
+    }
+
+    /** What the tracks were read from: it changes with a match or a correction. */
+    public synchronized String key() {
+        tracks();
+        return cachedKey;
+    }
+
+    /** The items of the groups the seed keeps to one lane, for a champion whose first lane is another. */
+    private Set<String> barred(List<String> lanes, Collection<Model.ItemDef> items) {
+        Set<String> out = new HashSet<>();
+        for (Model.ItemDef i : items) {
+            for (String g : i.exclusiveGroups == null ? List.<String>of() : i.exclusiveGroups) {
+                String only = settings.onlyInLane.get(g);
+                if (only != null && lanes != null && !lanes.isEmpty() && !only.equals(lanes.get(0))) {
+                    out.add(i.name);
+                }
+            }
+        }
+        return out;
     }
 
     public TrackModel.Track track(String champion) {

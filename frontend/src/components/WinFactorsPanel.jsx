@@ -46,7 +46,7 @@ export default function WinFactorsPanel({ tipo = '', patch = '', version = 0 }) 
   const top = Math.max(1e-9, ...(r?.importancia ?? []).map((x) => x.shap_arvores + x.shap_logistica));
   return (
     <div className="win-factors">
-      <h4>{t('win.title')} <small className="muted">{t('win.help')}</small></h4>
+      <p className="muted small">{t('win.help')}</p>
       <div className="row small">
         <span className="muted">{tipo || patch ? t('win.filtered', { f: [tipo, patch].filter(Boolean).join(' · ') }) : t('win.all')}</span>
         <button disabled={busy} onClick={retrain}>{busy ? t('win.training') : t('win.retrain')}</button>

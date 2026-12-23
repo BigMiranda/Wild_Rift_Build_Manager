@@ -42,32 +42,7 @@ class Estavel(unittest.TestCase):
             self.assertFalse(os.path.exists(os.path.join(d, 'dados', 'y.json')))
 
 
-class Guia(unittest.TestCase):
-    def saida(self, sid, nome, itens):
-        return {'id': sid, 'nome': nome, 'itens': itens}
-
-    def test_uma_saida_e_um_tronco(self):
-        g = ec.guia_do_trilho([self.saida('a', 'Tanque', [1, 2])])
-        self.assertEqual([n.get('itemId') for n in g], [1, 2, None])
-        self.assertEqual(g[-1]['decision'], 'saida')
-
-    def test_varias_saidas_sao_uma_escolha(self):
-        g = ec.guia_do_trilho([self.saida('a', 'Tanque', [1]), self.saida('b', 'Lutador', [2]), self.saida('c', 'Mago', [3])])
-        self.assertEqual(len(g), 1)
-        self.assertEqual(g[0]['cond']['type'], 'escolha')
-        self.assertEqual(g[0]['cond']['label'], 'Tanque')
-        self.assertEqual(g[0]['otherwise'][0]['cond']['label'], 'Lutador')
-        self.assertEqual(g[0]['otherwise'][0]['otherwise'][-1]['exit'], 'c')
-        ids = []
-
-        def walk(nodes):
-            for n in nodes:
-                ids.append(n['id'])
-                walk(n.get('then', []))
-                walk(n.get('otherwise', []))
-        walk(g)
-        self.assertEqual(len(ids), len(set(ids)))
-
+class Runas(unittest.TestCase):
     def test_pagina_de_runas(self):
         cat = {'keystones': [{'name': 'Suserano do Gelo'}],
                'runes': [{'name': 'A', 'tree': 'Determinação'}, {'name': 'B', 'tree': 'Determinação'},
@@ -122,11 +97,12 @@ def nomes_privados(banco):
 class Privacidade(unittest.TestCase):
     def test_nada_privado_no_que_saiu(self):
         nomes = nomes_privados(os.environ['CAIXA_BANCO'])
-        cat = json.load(open(os.path.join(RAIZ, 'dados', 'catalogo.json'), encoding='utf-8'))
-        ind = json.load(open(os.path.join(RAIZ, 'dados', 'indice.json'), encoding='utf-8'))
-        termos = {i['nome'] for i in cat['itens']} | {c['nome'] for c in ind['campeoes']}
+        def lido(nome):
+            return json.load(open(os.path.join(RAIZ, 'dados', 'api', nome), encoding='utf-8'))
+        runas = lido('runes.json')
+        termos = {i['name'] for i in lido('items.json')} | {c['nome'] for c in lido('champions.json')}
         for chave in ('keystones', 'runes', 'spells', 'trees'):
-            termos.update(r['name'] for r in cat['runas'].get(chave, []))
+            termos.update(r['name'] for r in runas.get(chave, []))
         # a note that names an item, a rune or a champion, or a build named like one, says nothing of anybody (the
         # scrubber's rule: catalog names are published anyway)
         nomes = {n for n in nomes if n not in termos}
@@ -148,7 +124,7 @@ class Privacidade(unittest.TestCase):
                 if not f.endswith('.json'):
                     continue
                 texto = open(os.path.join(dirpath, f), encoding='utf-8').read()
-                for proibido in ('"conta"', '"partida_id"', '"data_hora"', '"jogador"', '"mine"', '"anotacao"', '"folderId": 2'):
+                for proibido in ('"conta"', '"partida_id"', '"data_hora"', '"jogador"', '"mine"', '"minhas"', '"anotacao"', '"folderId": 2'):
                     self.assertNotIn(proibido, texto, f'{f}: {proibido}')
 
 

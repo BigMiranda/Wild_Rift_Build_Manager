@@ -19,10 +19,10 @@ MODELO = os.path.join(AQUI, 'caixa-repo')
 FICA = {'.git', '.nojekyll'}
 FICA_GITHUB = {'workflows'}
 FORA = {os.path.join('motor', 'casos'), os.path.join('motor', 'teste.html')}
-PRECISA = ['index.html', os.path.join('dados', 'indice.json'), os.path.join('dados', 'catalogo.json'),
+PRECISA = ['index.html', os.path.join('dados', 'planejador.json'), os.path.join('dados', 'api', 'campeoes.json'),
            os.path.join('dados', 'sementes.json'), os.path.join('motor', 'nucleo.wasm'),
            os.path.join('motor', 'nucleo-runtime.js'),
-           # Rodada 38: the app's screens (app.html) and what their Arena and Draft read
+           # what the Arena and the Draft read; app.html only sends an old link on
            'app.html', os.path.join('dados', 'cerebros.json'), os.path.join('dados', 'draft.json')]
 
 
