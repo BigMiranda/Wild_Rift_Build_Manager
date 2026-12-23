@@ -271,9 +271,19 @@ Tanques 13% → 3%, Assassinos 8% → 3%, Lutadores 2% → 5%. A luta mediana fo
 **O que falta:** K'Sante (9,6% do dano do time, 22,7% no real) e Gwen (10,6%, 24,5%) ainda causam pouco. Os Atiradores ainda
 causam demais (Twitch 41,6%, 22,9% no real). São os números das fichas ou o alvo que cada um escolhe.
 
-**O que envelheceu:** `FIGHT_RULES` e `regras_luta.yml` foram a 3, e a rotina refaz sozinha o mesmo da Parte 7. O tempo de
-poder em equipe (`poder_medido_7_3h.yml`, Parte 5) foi medido com o cérebro antigo e **não** se refaz sozinho: são uns 50
-minutos de `PowerCurveReportTest`, com um arquivo de saída novo.
+**O que envelheceu:** `FIGHT_RULES` e `regras_luta.yml` foram a 3, e a rotina refaz sozinha o mesmo da Parte 7 (em 23/12 ela
+mediu de novo as 151 IAs: 4 das 215 medidas ficaram abaixo das regras táticas).
+
+**O tempo de poder, medido de novo** (23/12, as mesmas 23.040 lutas com as regras novas; a rotina não o refaz). Agora são 24
+que dominam cedo, 41 fortes o tempo todo, 7 fortes no meio, 29 fortes no fim e 43 sem momento claro. 80 dos 144 ficam com a
+mesma leitura e nenhum passa de "cedo" para "fim" ou o contrário. As duas medidas concordam em 0,71.
+
+- **Repete-se um pouco menos:** as metades concordam em 0,73 (0,86 na medida antiga, pela mesma conta). As lutas em equipe são
+  mais longas e disputadas.
+- **Menos leituras firmes:** 21 (antes 42). Das 42 antigas, 26 mantêm a forma. O Smolder perde a dele: sem os acúmulos, já
+  não cresce o bastante na medição.
+- **Continua sem prever o jogo real:** a direção bate em 21 de 41 (antes 20), igual ao acaso. O aviso "use como pista, não
+  como certeza" continua valendo. Os números da Parte 5 são os da medida antiga.
 
 ## Testes
 

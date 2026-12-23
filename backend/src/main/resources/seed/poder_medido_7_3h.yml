@@ -3,147 +3,147 @@
 # erro: o erro padrão da tendencia; vantagem: o que ouro e nível a mais mudam, em desvios da rota.
 patch: 7.3h
 campeoes:
-  Aatrox: {rota: Barão, tendencia: -0.549, marcas: [], curva: {cedo: 0.188, meio: 0.044, fim: -0.361}, vantagem: 0.397, erro: 0.266}
-  Ahri: {rota: Meio, forma: fim, tendencia: 0.722, confianca: media, marcas: [vantagem], pico: {nivel: 14, itens: 4, minuto: 17.0}, curva: {cedo: -0.438, meio: 0.674, fim: 0.284}, vantagem: 2.228, erro: 0.285}
-  Akali: {rota: Meio, tendencia: -0.357, marcas: [vantagem], curva: {cedo: -0.186, meio: -0.032, fim: -0.543}, vantagem: 1.174, erro: 0.25}
-  Akshan: {rota: Meio, tendencia: -0.545, marcas: [], curva: {cedo: -0.753, meio: -1.65, fim: -1.298}, vantagem: -1.746, erro: 0.248}
-  Alistar: {rota: Suporte, forma: fim, tendencia: 0.663, confianca: media, marcas: [], pico: {nivel: 14, itens: 4, minuto: 17.0}, curva: {cedo: -0.839, meio: -0.314, fim: -0.176}, vantagem: 0.455, erro: 0.244}
-  Ambessa: {rota: Selva, forma: cedo, tendencia: -0.767, confianca: alta, marcas: [vantagem], pico: {nivel: 7, itens: 1, minuto: 5.0}, curva: {cedo: 0.046, meio: -0.431, fim: -0.721}, vantagem: 1.216, erro: 0.236}
-  Amumu: {rota: Selva, tendencia: -0.467, marcas: [], curva: {cedo: -0.183, meio: -0.722, fim: -0.65}, vantagem: 0.612, erro: 0.207}
-  Annie: {rota: Meio, forma: sempre, tendencia: 0.449, confianca: baixa, marcas: [], curva: {cedo: -0.163, meio: 0.38, fim: 0.286}, vantagem: -1.137, erro: 0.212}
-  Ashe: {rota: Dragão, forma: sempre, tendencia: 0.25, confianca: media, marcas: [vantagem], curva: {cedo: 0.162, meio: 0.373, fim: 0.412}, vantagem: 1.66, erro: 0.255}
-  Aurelion Sol: {rota: Meio, forma: fim, tendencia: 0.846, confianca: alta, marcas: [acumulos], pico: {nivel: 14, itens: 4, minuto: 17.0}, curva: {cedo: -0.566, meio: 0.344, fim: 0.28}, vantagem: 0.72, erro: 0.239, ressalva: os acúmulos não contam na medição}
-  Aurora: {rota: Meio, forma: cedo, tendencia: -0.752, confianca: media, marcas: [], pico: {nivel: 7, itens: 1, minuto: 5.0}, curva: {cedo: -0.106, meio: -0.707, fim: -0.858}, vantagem: -0.213, erro: 0.254}
-  Bardo: {rota: Suporte, forma: meio, tendencia: 0.481, confianca: baixa, marcas: [], pico: {nivel: 10, itens: 2, minuto: 9.0}, curva: {cedo: 0.33, meio: 0.976, fim: 0.811}, vantagem: 0.198, erro: 0.248}
-  Blitzcrank: {rota: Suporte, tendencia: 0.397, marcas: [], curva: {cedo: -0.942, meio: -0.55, fim: -0.545}, vantagem: -1.541, erro: 0.182}
-  Brand: {rota: Meio, forma: sempre, tendencia: 0.47, confianca: baixa, marcas: [], curva: {cedo: 0.167, meio: 0.793, fim: 0.637}, vantagem: -0.651, erro: 0.203}
-  Braum: {rota: Suporte, forma: cedo, tendencia: -1.505, confianca: alta, marcas: [], pico: {nivel: 7, itens: 1, minuto: 5.0}, curva: {cedo: -0.118, meio: -1.349, fim: -1.623}, vantagem: 0.385, erro: 0.218}
-  Caitlyn: {rota: Dragão, forma: sempre, tendencia: -0.596, confianca: baixa, marcas: [], curva: {cedo: 0.269, meio: 0.285, fim: -0.327}, vantagem: -0.525, erro: 0.28}
-  Camille: {rota: Barão, forma: meio, tendencia: -0.143, confianca: baixa, marcas: [], pico: {nivel: 12, itens: 3, minuto: 13.0}, curva: {cedo: -0.248, meio: 0.155, fim: -0.391}, vantagem: 0.663, erro: 0.292}
-  "Cho'Gath": {rota: Barão, forma: sempre, tendencia: 0.257, confianca: baixa, marcas: [acumulos], curva: {cedo: -0.018, meio: 0.376, fim: 0.239}, vantagem: 0.005, erro: 0.247}
-  Corki: {rota: Dragão, forma: cedo, tendencia: -1.338, confianca: alta, marcas: [], pico: {nivel: 7, itens: 1, minuto: 5.0}, curva: {cedo: 0.58, meio: -0.523, fim: -0.758}, vantagem: -0.474, erro: 0.235}
-  Darius: {rota: Barão, forma: meio, tendencia: 0.417, confianca: baixa, marcas: [], pico: {nivel: 10, itens: 2, minuto: 9.0}, curva: {cedo: 0.744, meio: 1.443, fim: 1.161}, vantagem: 0.516, erro: 0.291}
-  Diana: {rota: Meio, forma: cedo, tendencia: -0.663, confianca: media, marcas: [], pico: {nivel: 7, itens: 1, minuto: 5.0}, curva: {cedo: -0.533, meio: -1.055, fim: -1.196}, vantagem: -0.351, erro: 0.296}
-  "Dr. Mundo": {rota: Barão, forma: cedo, tendencia: -0.735, confianca: alta, marcas: [], pico: {nivel: 7, itens: 1, minuto: 5.0}, curva: {cedo: 0.726, meio: 0.239, fim: -0.009}, vantagem: 0.377, erro: 0.224}
-  Draven: {rota: Dragão, forma: cedo, tendencia: -0.831, confianca: alta, marcas: [], pico: {nivel: 7, itens: 1, minuto: 5.0}, curva: {cedo: -0.153, meio: -0.658, fim: -0.984}, vantagem: -0.386, erro: 0.237}
-  Ekko: {rota: Meio, forma: fim, tendencia: 0.6, confianca: media, marcas: [], pico: {nivel: 15, itens: 5, minuto: 21.0}, curva: {cedo: -0.36, meio: -0.032, fim: 0.24}, vantagem: -1.3, erro: 0.255}
-  Evelynn: {rota: Selva, tendencia: 0.259, marcas: [], curva: {cedo: -0.992, meio: -0.789, fim: -0.733}, vantagem: -1.165, erro: 0.26}
-  Ezreal: {rota: Dragão, tendencia: -0.349, marcas: [], curva: {cedo: -0.137, meio: -0.509, fim: -0.486}, vantagem: -0.093, erro: 0.272}
-  Fiddlesticks: {rota: Selva, forma: fim, tendencia: 1.594, confianca: alta, marcas: [], pico: {nivel: 14, itens: 3, minuto: 17.0}, curva: {cedo: -0.58, meio: 0.254, fim: 1.014}, vantagem: 0.939, erro: 0.259}
-  Fiora: {rota: Barão, tendencia: -0.322, marcas: [vantagem], curva: {cedo: 0.042, meio: 0.101, fim: -0.28}, vantagem: 1.005, erro: 0.274, ressalva: ficha estimada (qualidade D)}
-  Fizz: {rota: Meio, forma: cedo, tendencia: -1.236, confianca: alta, marcas: [], pico: {nivel: 7, itens: 1, minuto: 5.0}, curva: {cedo: 0.081, meio: -1.275, fim: -1.155}, vantagem: -1.322, erro: 0.261}
-  Galio: {rota: Meio, tendencia: -0.284, marcas: [], curva: {cedo: -0.037, meio: -0.728, fim: -0.321}, vantagem: 0.883, erro: 0.291}
-  Garen: {rota: Barão, tendencia: -0.009, marcas: [], curva: {cedo: -0.587, meio: -0.368, fim: -0.596}, vantagem: -0.968, erro: 0.208}
-  Gnar: {rota: Barão, forma: fim, tendencia: 0.665, confianca: baixa, marcas: [], pico: {nivel: 14, itens: 4, minuto: 17.0}, curva: {cedo: -0.515, meio: 0.028, fim: 0.15}, vantagem: 0.949, erro: 0.294, ressalva: ficha estimada (qualidade D)}
-  Gragas: {rota: Selva, forma: fim, tendencia: 1.462, confianca: alta, marcas: [], pico: {nivel: 14, itens: 4, minuto: 17.0}, curva: {cedo: -0.726, meio: 1.023, fim: 0.736}, vantagem: -0.118, erro: 0.273}
-  Graves: {rota: Selva, tendencia: 0.056, marcas: [], curva: {cedo: -0.282, meio: -0.208, fim: -0.226}, vantagem: -0.207, erro: 0.274}
-  Gwen: {rota: Barão, forma: cedo, tendencia: -0.747, confianca: alta, marcas: [], pico: {nivel: 7, itens: 1, minuto: 5.0}, curva: {cedo: -0.999, meio: -1.746, fim: -1.746}, vantagem: -1.083, erro: 0.238}
-  Hecarim: {rota: Selva, forma: fim, tendencia: 0.737, confianca: media, marcas: [], pico: {nivel: 14, itens: 4, minuto: 17.0}, curva: {cedo: -0.085, meio: 0.45, fim: 0.652}, vantagem: 0.101, erro: 0.272}
-  Heimerdinger: {rota: Meio, tendencia: 0.561, marcas: [], curva: {cedo: -0.522, meio: 0.055, fim: 0.039}, vantagem: -1.006, erro: 0.221, ressalva: ficha estimada (qualidade D)}
-  Hwei: {rota: Meio, forma: cedo, tendencia: -0.795, confianca: baixa, marcas: [vantagem], pico: {nivel: 7, itens: 1, minuto: 5.0}, curva: {cedo: 0.415, meio: -0.519, fim: -0.38}, vantagem: 1.505, erro: 0.268, ressalva: ficha estimada (qualidade D)}
-  Irelia: {rota: Meio, tendencia: -0.424, marcas: [], curva: {cedo: 0.238, meio: -0.173, fim: -0.186}, vantagem: -0.015, erro: 0.305}
-  Janna: {rota: Suporte, forma: sempre, tendencia: 0.015, confianca: media, marcas: [], curva: {cedo: 0.158, meio: 0.177, fim: 0.173}, vantagem: -0.771, erro: 0.236}
-  Jarvan IV: {rota: Selva, forma: fim, tendencia: 1.229, confianca: alta, marcas: [vantagem], pico: {nivel: 14, itens: 3, minuto: 17.0}, curva: {cedo: 0.674, meio: 2.418, fim: 1.903}, vantagem: 1.326, erro: 0.336}
-  Jax: {rota: Selva, tendencia: -0.21, marcas: [], curva: {cedo: -0.725, meio: -0.897, fim: -0.935}, vantagem: -1.18, erro: 0.271}
-  Jayce: {rota: Barão, tendencia: 0.148, marcas: [], curva: {cedo: -0.729, meio: -0.428, fim: -0.581}, vantagem: 0.728, erro: 0.253, ressalva: ficha estimada (qualidade D)}
-  Jhin: {rota: Dragão, forma: sempre, tendencia: -0.085, confianca: media, marcas: [], curva: {cedo: 0.265, meio: 0.365, fim: 0.18}, vantagem: -0.322, erro: 0.242}
-  Jinx: {rota: Dragão, forma: sempre, tendencia: 0.304, confianca: media, marcas: [], curva: {cedo: 0.056, meio: -0.009, fim: 0.36}, vantagem: 0.007, erro: 0.231}
-  "K'Sante": {rota: Barão, tendencia: 0.336, marcas: [], curva: {cedo: -1.157, meio: -1.271, fim: -0.821}, vantagem: -0.633, erro: 0.212}
-  "Kai'Sa": {rota: Dragão, tendencia: -0.43, marcas: [], curva: {cedo: -0.168, meio: -0.091, fim: -0.598}, vantagem: 0.088, erro: 0.256}
-  Kalista: {rota: Dragão, forma: fim, tendencia: 0.909, confianca: alta, marcas: [], pico: {nivel: 14, itens: 4, minuto: 17.0}, curva: {cedo: 0.699, meio: 0.773, fim: 1.608}, vantagem: -0.613, erro: 0.281}
-  Karma: {rota: Suporte, forma: fim, tendencia: 0.695, confianca: alta, marcas: [], pico: {nivel: 14, itens: 3, minuto: 17.0}, curva: {cedo: -0.096, meio: 0.294, fim: 0.599}, vantagem: -0.374, erro: 0.226}
-  Kassadin: {rota: Meio, forma: fim, tendencia: 1.012, confianca: alta, marcas: [], pico: {nivel: 15, itens: 5, minuto: 21.0}, curva: {cedo: -1.141, meio: -0.637, fim: -0.129}, vantagem: 0.054, erro: 0.263}
-  Katarina: {rota: Meio, tendencia: -0.563, marcas: [], curva: {cedo: -0.95, meio: -1.237, fim: -1.513}, vantagem: -0.877, erro: 0.228, ressalva: ficha estimada (qualidade D)}
-  Kayle: {rota: Barão, marcas: [], curva: {cedo: 0.798, meio: 0.232, fim: -0.079}, vantagem: -0.619, erro: 0.229, ressalva: a ficha não joga o que a passiva ganha por nível}
-  Kayn: {rota: Selva, forma: cedo, tendencia: -1.653, confianca: baixa, marcas: [], pico: {nivel: 7, itens: 1, minuto: 5.0}, curva: {cedo: 0.918, meio: -0.148, fim: -0.735}, vantagem: -0.17, erro: 0.248, ressalva: ficha estimada (qualidade D)}
-  Kennen: {rota: Barão, forma: fim, tendencia: 2.083, confianca: alta, marcas: [vantagem], pico: {nivel: 15, itens: 5, minuto: 21.0}, curva: {cedo: -0.525, meio: 0.942, fim: 1.558}, vantagem: 1.056, erro: 0.297}
-  "Kha'Zix": {rota: Selva, marcas: [], curva: {cedo: -0.496, meio: -0.981, fim: -1.118}, vantagem: -1.268, erro: 0.205, ressalva: a ficha não joga as evoluções}
-  Kindred: {rota: Selva, forma: fim, tendencia: 1.36, confianca: alta, marcas: [acumulos], pico: {nivel: 14, itens: 4, minuto: 17.0}, curva: {cedo: -0.471, meio: 0.675, fim: 0.889}, vantagem: -0.295, erro: 0.265}
-  "Kog'Maw": {rota: Dragão, forma: fim, tendencia: 0.82, confianca: media, marcas: [], pico: {nivel: 14, itens: 4, minuto: 17.0}, curva: {cedo: 0.021, meio: 0.886, fim: 0.841}, vantagem: 0.446, erro: 0.276}
-  Lee Sin: {rota: Selva, forma: cedo, tendencia: -1.379, confianca: alta, marcas: [], pico: {nivel: 7, itens: 1, minuto: 5.0}, curva: {cedo: 0.426, meio: -1.077, fim: -0.953}, vantagem: 0.551, erro: 0.236}
-  Leona: {rota: Suporte, tendencia: -0.46, marcas: [], curva: {cedo: 0.119, meio: -0.418, fim: -0.341}, vantagem: 0.853, erro: 0.264}
-  Lillia: {rota: Selva, forma: fim, tendencia: 0.913, confianca: alta, marcas: [], pico: {nivel: 15, itens: 5, minuto: 21.0}, curva: {cedo: -1.194, meio: -0.252, fim: -0.281}, vantagem: -2.272, erro: 0.201}
-  Lissandra: {rota: Meio, forma: cedo, tendencia: -0.83, confianca: alta, marcas: [], pico: {nivel: 7, itens: 1, minuto: 5.0}, curva: {cedo: 0.491, meio: -0.246, fim: -0.339}, vantagem: -0.69, erro: 0.217}
-  Lucian: {rota: Dragão, tendencia: -0.121, marcas: [], curva: {cedo: -0.393, meio: -0.359, fim: -0.514}, vantagem: -0.217, erro: 0.254}
-  Lulu: {rota: Suporte, forma: sempre, tendencia: 0.326, confianca: media, marcas: [vantagem], curva: {cedo: -0.004, meio: 0.035, fim: 0.322}, vantagem: 1.043, erro: 0.233}
-  Lux: {rota: Meio, forma: fim, tendencia: 0.899, confianca: alta, marcas: [], pico: {nivel: 14, itens: 4, minuto: 17.0}, curva: {cedo: -0.558, meio: -0.166, fim: 0.341}, vantagem: 0.959, erro: 0.271}
-  Malphite: {rota: Suporte, forma: cedo, tendencia: -1.693, confianca: alta, marcas: [], pico: {nivel: 7, itens: 1, minuto: 5.0}, curva: {cedo: 0.571, meio: -1.093, fim: -1.122}, vantagem: -0.088, erro: 0.231}
-  Maokai: {rota: Selva, tendencia: -0.587, marcas: [], curva: {cedo: 0.076, meio: -0.862, fim: -0.511}, vantagem: -1.207, erro: 0.252}
-  Master Yi: {rota: Selva, tendencia: 0.16, marcas: [], curva: {cedo: -1.135, meio: -0.79, fim: -0.975}, vantagem: 0.121, erro: 0.255}
-  Mel: {rota: Meio, tendencia: 0.075, marcas: [], curva: {cedo: -0.15, meio: -0.053, fim: -0.075}, vantagem: 0.394, erro: 0.243}
-  Milio: {rota: Suporte, forma: sempre, tendencia: 0.596, confianca: baixa, marcas: [], curva: {cedo: -0.121, meio: 0.261, fim: 0.475}, vantagem: -1.537, erro: 0.231}
-  Miss Fortune: {rota: Dragão, forma: sempre, tendencia: 0.238, confianca: media, marcas: [], curva: {cedo: -0.022, meio: -0.109, fim: 0.216}, vantagem: 0.732, erro: 0.237}
-  Mordekaiser: {rota: Barão, forma: sempre, tendencia: 0.237, confianca: baixa, marcas: [], curva: {cedo: 0.938, meio: 0.962, fim: 1.175}, vantagem: 0.275, erro: 0.263, ressalva: ficha estimada (qualidade D)}
-  Morgana: {rota: Suporte, forma: sempre, tendencia: -0.012, confianca: alta, marcas: [], curva: {cedo: 0.154, meio: -0.016, fim: 0.142}, vantagem: 0.902, erro: 0.244}
-  Nami: {rota: Suporte, forma: sempre, tendencia: -0.185, confianca: media, marcas: [vantagem], curva: {cedo: 0.244, meio: 0.281, fim: 0.059}, vantagem: 1.878, erro: 0.268}
-  Nasus: {rota: Barão, forma: sempre, tendencia: -0.379, confianca: baixa, marcas: [acumulos], curva: {cedo: 1.056, meio: 0.226, fim: 0.677}, vantagem: 0.819, erro: 0.28}
-  Nautilus: {rota: Suporte, forma: cedo, tendencia: -2.038, confianca: alta, marcas: [], pico: {nivel: 7, itens: 1, minuto: 5.0}, curva: {cedo: 0.1, meio: -1.542, fim: -1.938}, vantagem: -0.68, erro: 0.266}
-  Nidalee: {rota: Selva, forma: meio, tendencia: -0.048, confianca: baixa, marcas: [vantagem], pico: {nivel: 10, itens: 2, minuto: 9.0}, curva: {cedo: 0.218, meio: 0.888, fim: 0.17}, vantagem: 1.378, erro: 0.268, ressalva: ficha estimada (qualidade D)}
-  Nilah: {rota: Dragão, tendencia: 0.382, marcas: [], curva: {cedo: -1.745, meio: -1.566, fim: -1.363}, vantagem: -2.175, erro: 0.309}
-  Nocturne: {rota: Selva, forma: sempre, tendencia: 0.531, confianca: baixa, marcas: [], curva: {cedo: 0.183, meio: 0.242, fim: 0.714}, vantagem: -0.378, erro: 0.299}
-  Norra: {rota: Meio, forma: fim, tendencia: 0.687, confianca: baixa, marcas: [], pico: {nivel: 14, itens: 4, minuto: 17.0}, curva: {cedo: -0.204, meio: 0.459, fim: 0.483}, vantagem: 0.135, erro: 0.243, ressalva: ficha estimada (qualidade D)}
-  Nunu e Willump: {rota: Selva, tendencia: -0.169, marcas: [], curva: {cedo: -0.711, meio: -0.82, fim: -0.88}, vantagem: -0.026, erro: 0.22}
-  Olaf: {rota: Selva, forma: sempre, tendencia: 0.332, confianca: baixa, marcas: [], curva: {cedo: 0.235, meio: 0.036, fim: 0.567}, vantagem: -0.418, erro: 0.268}
-  Orianna: {rota: Meio, forma: meio, tendencia: 0.544, confianca: baixa, marcas: [vantagem], pico: {nivel: 10, itens: 2, minuto: 9.0}, curva: {cedo: 0.297, meio: 1.078, fim: 0.841}, vantagem: 1.284, erro: 0.214, ressalva: ficha estimada (qualidade D)}
-  Ornn: {rota: Barão, forma: fim, tendencia: 0.989, confianca: alta, marcas: [], pico: {nivel: 14, itens: 4, minuto: 17.0}, curva: {cedo: 0.007, meio: 0.56, fim: 0.996}, vantagem: 0.743, erro: 0.304}
-  Pantheon: {rota: Barão, forma: cedo, tendencia: -1.099, confianca: alta, marcas: [], pico: {nivel: 7, itens: 1, minuto: 5.0}, curva: {cedo: 0.35, meio: -0.979, fim: -0.749}, vantagem: -0.487, erro: 0.247}
-  Poppy: {rota: Barão, tendencia: 0.039, marcas: [], curva: {cedo: -0.113, meio: -0.03, fim: -0.074}, vantagem: -1.475, erro: 0.252}
-  Pyke: {rota: Suporte, forma: cedo, tendencia: -0.887, confianca: media, marcas: [], pico: {nivel: 7, itens: 1, minuto: 5.0}, curva: {cedo: -0.084, meio: -0.974, fim: -0.971}, vantagem: 0.32, erro: 0.334}
-  Rakan: {rota: Suporte, tendencia: 0.055, marcas: [], curva: {cedo: -0.609, meio: -0.702, fim: -0.554}, vantagem: -0.585, erro: 0.218}
-  Rammus: {rota: Selva, tendencia: 0.21, marcas: [vantagem], curva: {cedo: -0.44, meio: -0.487, fim: -0.23}, vantagem: 1.303, erro: 0.245}
-  "Rek'Sai": {rota: Selva, forma: sempre, tendencia: -0.447, confianca: baixa, marcas: [], curva: {cedo: 0.232, meio: 0.041, fim: -0.215}, vantagem: 0.865, erro: 0.228}
-  Rell: {rota: Suporte, forma: fim, tendencia: 0.99, confianca: alta, marcas: [], pico: {nivel: 15, itens: 5, minuto: 21.0}, curva: {cedo: -1.652, meio: -0.763, fim: -0.662}, vantagem: -1.992, erro: 0.17}
-  Renekton: {rota: Barão, forma: sempre, tendencia: -0.391, confianca: baixa, marcas: [], curva: {cedo: 1.102, meio: 1.157, fim: 0.711}, vantagem: 0.777, erro: 0.246}
-  Rengar: {rota: Selva, forma: cedo, tendencia: -0.779, confianca: alta, marcas: [], pico: {nivel: 7, itens: 1, minuto: 5.0}, curva: {cedo: -0.067, meio: -1.026, fim: -0.846}, vantagem: -1.288, erro: 0.214}
-  Riven: {rota: Barão, tendencia: -0.42, marcas: [], curva: {cedo: -0.664, meio: -1.476, fim: -1.084}, vantagem: -2.199, erro: 0.237}
-  Rumble: {rota: Barão, forma: fim, tendencia: 0.976, confianca: media, marcas: [vantagem], pico: {nivel: 14, itens: 4, minuto: 17.0}, curva: {cedo: 1.256, meio: 1.82, fim: 2.232}, vantagem: 1.519, erro: 0.345}
-  Ryze: {rota: Meio, forma: fim, tendencia: 1.01, confianca: alta, marcas: [], pico: {nivel: 14, itens: 4, minuto: 17.0}, curva: {cedo: -0.073, meio: 0.789, fim: 0.937}, vantagem: 0.573, erro: 0.245}
-  Samira: {rota: Dragão, forma: meio, tendencia: -0.589, confianca: media, marcas: [], pico: {nivel: 10, itens: 2, minuto: 9.0}, curva: {cedo: 0.059, meio: 0.431, fim: -0.53}, vantagem: 0.329, erro: 0.242}
-  Senna: {rota: Dragão, forma: fim, tendencia: 0.916, confianca: alta, marcas: [vantagem, acumulos], pico: {nivel: 14, itens: 3, minuto: 17.0}, curva: {cedo: -0.833, meio: -0.354, fim: 0.083}, vantagem: 1.164, erro: 0.271, ressalva: a ficha não joga os acúmulos da passiva}
-  Seraphine: {rota: Suporte, forma: fim, tendencia: 1.454, confianca: alta, marcas: [vantagem], pico: {nivel: 14, itens: 4, minuto: 17.0}, curva: {cedo: -0.097, meio: 1.153, fim: 1.357}, vantagem: 1.086, erro: 0.291}
-  Sett: {rota: Barão, forma: cedo, tendencia: -0.618, confianca: media, marcas: [], pico: {nivel: 7, itens: 1, minuto: 5.0}, curva: {cedo: 0.276, meio: -0.507, fim: -0.342}, vantagem: 0.923, erro: 0.226}
-  Shen: {rota: Barão, forma: fim, tendencia: 0.824, confianca: media, marcas: [], pico: {nivel: 15, itens: 5, minuto: 21.0}, curva: {cedo: -1.326, meio: -0.741, fim: -0.502}, vantagem: -1.151, erro: 0.286}
-  Shyvana: {rota: Selva, forma: fim, tendencia: 0.974, confianca: baixa, marcas: [], pico: {nivel: 14, itens: 3, minuto: 17.0}, curva: {cedo: -0.102, meio: 0.467, fim: 0.872}, vantagem: 0.786, erro: 0.239, ressalva: ficha estimada (qualidade D)}
-  Singed: {rota: Barão, tendencia: -0.552, marcas: [], curva: {cedo: -0.572, meio: -0.815, fim: -1.124}, vantagem: -1.542, erro: 0.203}
-  Sion: {rota: Barão, tendencia: 0.247, marcas: [acumulos], curva: {cedo: -0.366, meio: -0.035, fim: -0.119}, vantagem: -0.738, erro: 0.283, ressalva: ficha estimada (qualidade D)}
-  Sivir: {rota: Dragão, forma: sempre, tendencia: 0.137, confianca: media, marcas: [], curva: {cedo: 0.165, meio: 0.256, fim: 0.302}, vantagem: -1.479, erro: 0.257}
-  Skarner: {rota: Selva, forma: cedo, tendencia: -1.924, confianca: alta, marcas: [vantagem], pico: {nivel: 7, itens: 1, minuto: 5.0}, curva: {cedo: 0.963, meio: -0.536, fim: -0.961}, vantagem: 1.321, erro: 0.245}
-  Smolder: {rota: Dragão, forma: fim, tendencia: 0.655, confianca: media, marcas: [acumulos], pico: {nivel: 15, itens: 4, minuto: 21.0}, curva: {cedo: -0.79, meio: -0.166, fim: -0.135}, vantagem: -0.253, erro: 0.219, ressalva: os acúmulos não contam na medição}
-  Sona: {rota: Suporte, forma: sempre, tendencia: 0.334, confianca: media, marcas: [], curva: {cedo: 0.32, meio: 0.545, fim: 0.654}, vantagem: -0.31, erro: 0.235}
-  Soraka: {rota: Suporte, forma: sempre, tendencia: 0.254, confianca: baixa, marcas: [], curva: {cedo: 0.71, meio: 1.097, fim: 0.964}, vantagem: 0.946, erro: 0.287}
-  Swain: {rota: Meio, forma: fim, tendencia: 1.273, confianca: alta, marcas: [acumulos], pico: {nivel: 14, itens: 4, minuto: 17.0}, curva: {cedo: 0.014, meio: 1.306, fim: 1.287}, vantagem: -0.01, erro: 0.287}
-  Sylas: {rota: Meio, forma: sempre, tendencia: -0.255, confianca: baixa, marcas: [], curva: {cedo: 0.18, meio: 0.064, fim: -0.075}, vantagem: -0.028, erro: 0.28, ressalva: ficha estimada (qualidade D)}
-  Syndra: {rota: Meio, forma: fim, tendencia: 0.946, confianca: alta, marcas: [], pico: {nivel: 14, itens: 4, minuto: 17.0}, curva: {cedo: 0.096, meio: 1.1, fim: 1.042}, vantagem: 0.922, erro: 0.214}
-  Taliyah: {rota: Selva, forma: fim, tendencia: 0.747, confianca: media, marcas: [vantagem], pico: {nivel: 14, itens: 3, minuto: 17.0}, curva: {cedo: 0.399, meio: 0.641, fim: 1.146}, vantagem: 1.068, erro: 0.291}
-  Talon: {rota: Meio, forma: cedo, tendencia: -1.463, confianca: alta, marcas: [], pico: {nivel: 7, itens: 1, minuto: 5.0}, curva: {cedo: -0.025, meio: -1.37, fim: -1.488}, vantagem: -1.161, erro: 0.274}
-  Teemo: {rota: Barão, forma: sempre, tendencia: -0.401, confianca: baixa, marcas: [vantagem], curva: {cedo: 0.871, meio: 0.371, fim: 0.47}, vantagem: 1.224, erro: 0.223}
-  Thresh: {rota: Suporte, forma: sempre, tendencia: 0.216, confianca: baixa, marcas: [vantagem, acumulos], curva: {cedo: 0.202, meio: 0.616, fim: 0.418}, vantagem: 1.213, erro: 0.275}
-  Tristana: {rota: Dragão, marcas: [], curva: {cedo: -0.616, meio: -1.212, fim: -1.403}, vantagem: 0.129, erro: 0.22, ressalva: a ficha não joga o alcance que cresce com o nível}
-  Tryndamere: {rota: Selva, tendencia: -0.052, marcas: [], curva: {cedo: -0.105, meio: 0.102, fim: -0.157}, vantagem: 0.003, erro: 0.209}
-  Twisted Fate: {rota: Meio, forma: cedo, tendencia: -0.71, confianca: alta, marcas: [], pico: {nivel: 7, itens: 1, minuto: 5.0}, curva: {cedo: 0.527, meio: -0.141, fim: -0.183}, vantagem: -1.929, erro: 0.231}
-  Twitch: {rota: Dragão, forma: sempre, tendencia: -0.109, confianca: media, marcas: [], curva: {cedo: 0.226, meio: 0.076, fim: 0.117}, vantagem: 0.036, erro: 0.297}
-  Urgot: {rota: Barão, forma: meio, tendencia: 0.355, confianca: baixa, marcas: [], pico: {nivel: 12, itens: 3, minuto: 13.0}, curva: {cedo: -0.89, meio: -0.306, fim: -0.535}, vantagem: 0.131, erro: 0.193}
-  Varus: {rota: Dragão, forma: fim, tendencia: 0.616, confianca: media, marcas: [], pico: {nivel: 14, itens: 4, minuto: 17.0}, curva: {cedo: -0.682, meio: -0.676, fim: -0.066}, vantagem: -0.949, erro: 0.238}
-  Vayne: {rota: Dragão, tendencia: 0.043, marcas: [], curva: {cedo: -0.716, meio: -0.736, fim: -0.673}, vantagem: -0.978, erro: 0.269}
-  Veigar: {rota: Meio, forma: fim, tendencia: 1.183, confianca: alta, marcas: [acumulos], pico: {nivel: 14, itens: 4, minuto: 17.0}, curva: {cedo: 0.521, meio: 1.739, fim: 1.704}, vantagem: 0.482, erro: 0.286}
-  "Vel'Koz": {rota: Meio, forma: cedo, tendencia: -1.139, confianca: alta, marcas: [], pico: {nivel: 7, itens: 1, minuto: 5.0}, curva: {cedo: 0.939, meio: -0.265, fim: -0.2}, vantagem: -1.09, erro: 0.236}
-  Vex: {rota: Meio, forma: cedo, tendencia: -0.874, confianca: alta, marcas: [], pico: {nivel: 7, itens: 1, minuto: 5.0}, curva: {cedo: 0.572, meio: -0.18, fim: -0.302}, vantagem: -0.531, erro: 0.251}
-  Vi: {rota: Selva, forma: sempre, tendencia: -0.07, confianca: baixa, marcas: [], curva: {cedo: 0.023, meio: 0.305, fim: -0.047}, vantagem: -1.093, erro: 0.276}
-  Viego: {rota: Selva, forma: cedo, tendencia: -1.326, confianca: baixa, marcas: [], pico: {nivel: 7, itens: 1, minuto: 5.0}, curva: {cedo: 0.203, meio: -0.94, fim: -1.123}, vantagem: -1.687, erro: 0.24, ressalva: ficha estimada (qualidade D)}
-  Viktor: {rota: Meio, forma: fim, tendencia: 1.776, confianca: alta, marcas: [], pico: {nivel: 14, itens: 4, minuto: 17.0}, curva: {cedo: 0.918, meio: 2.43, fim: 2.694}, vantagem: 0.294, erro: 0.289}
-  Vladimir: {rota: Meio, forma: fim, tendencia: 1.213, confianca: alta, marcas: [vantagem], pico: {nivel: 14, itens: 4, minuto: 17.0}, curva: {cedo: -0.152, meio: 1.027, fim: 1.061}, vantagem: 1.656, erro: 0.248}
-  Volibear: {rota: Barão, forma: sempre, tendencia: -0.332, confianca: media, marcas: [], curva: {cedo: 0.354, meio: 0.047, fim: 0.022}, vantagem: -1.213, erro: 0.248}
-  Warwick: {rota: Selva, forma: meio, tendencia: -0.149, confianca: media, marcas: [], pico: {nivel: 10, itens: 2, minuto: 9.0}, curva: {cedo: 1.471, meio: 2.126, fim: 1.322}, vantagem: -0.115, erro: 0.312}
-  Wukong: {rota: Selva, forma: sempre, tendencia: -0.095, confianca: media, marcas: [], curva: {cedo: 1.215, meio: 1.046, fim: 1.12}, vantagem: 0.258, erro: 0.334}
-  Xayah: {rota: Dragão, forma: fim, tendencia: 0.617, confianca: media, marcas: [vantagem], pico: {nivel: 15, itens: 4, minuto: 21.0}, curva: {cedo: 0.546, meio: 0.648, fim: 1.163}, vantagem: 1.063, erro: 0.29}
-  Xin Zhao: {rota: Selva, forma: sempre, tendencia: 0.179, confianca: media, marcas: [vantagem], curva: {cedo: 1.012, meio: 0.254, fim: 1.191}, vantagem: 1.038, erro: 0.304}
-  Yasuo: {rota: Meio, forma: cedo, tendencia: -1.783, confianca: alta, marcas: [], pico: {nivel: 7, itens: 1, minuto: 5.0}, curva: {cedo: 1.502, meio: -0.369, fim: -0.281}, vantagem: 0.682, erro: 0.253}
-  Yone: {rota: Meio, tendencia: -0.594, marcas: [], curva: {cedo: -0.233, meio: -0.928, fim: -0.827}, vantagem: -0.199, erro: 0.259}
-  Yunara: {rota: Dragão, forma: sempre, tendencia: -0.175, confianca: baixa, marcas: [], curva: {cedo: 0.342, meio: 0.143, fim: 0.167}, vantagem: 0.195, erro: 0.243, ressalva: ficha estimada (qualidade D)}
-  Yuumi: {rota: Suporte, forma: cedo, tendencia: -1.01, confianca: baixa, marcas: [], pico: {nivel: 7, itens: 1, minuto: 5.0}, curva: {cedo: 0.483, meio: -0.617, fim: -0.527}, vantagem: -1.097, erro: 0.245, ressalva: ficha estimada (qualidade D)}
-  Zed: {rota: Meio, forma: cedo, tendencia: -1.042, confianca: baixa, marcas: [], pico: {nivel: 7, itens: 1, minuto: 5.0}, curva: {cedo: -0.148, meio: -0.917, fim: -1.19}, vantagem: 0.942, erro: 0.248, ressalva: ficha estimada (qualidade D)}
-  Zeri: {rota: Dragão, forma: sempre, tendencia: -0.477, confianca: baixa, marcas: [vantagem], curva: {cedo: 2.865, meio: 2.733, fim: 2.388}, vantagem: 2.614, erro: 0.318}
-  Ziggs: {rota: Meio, forma: sempre, tendencia: -0.558, confianca: baixa, marcas: [], curva: {cedo: 0.555, meio: 0.268, fim: -0.003}, vantagem: 0.099, erro: 0.266}
-  Zilean: {rota: Suporte, forma: meio, tendencia: 0.588, confianca: alta, marcas: [], pico: {nivel: 10, itens: 2, minuto: 9.0}, curva: {cedo: 0.97, meio: 2.058, fim: 1.558}, vantagem: 0.169, erro: 0.257}
-  Zoe: {rota: Meio, forma: fim, tendencia: 0.605, confianca: media, marcas: [], pico: {nivel: 15, itens: 4, minuto: 21.0}, curva: {cedo: -0.217, meio: 0.172, fim: 0.388}, vantagem: -0.732, erro: 0.237}
-  Zyra: {rota: Suporte, forma: fim, tendencia: 0.726, confianca: media, marcas: [], pico: {nivel: 14, itens: 4, minuto: 17.0}, curva: {cedo: 0.2, meio: 0.845, fim: 0.926}, vantagem: -0.474, erro: 0.308}
+  Aatrox: {rota: Barão, tendencia: -0.567, marcas: [vantagem], curva: {cedo: -0.205, meio: -0.252, fim: -0.772}, vantagem: 1.016, erro: 0.25}
+  Ahri: {rota: Meio, forma: fim, tendencia: 1.048, confianca: alta, marcas: [vantagem], pico: {nivel: 14, itens: 4, minuto: 17.0}, curva: {cedo: -0.439, meio: 0.575, fim: 0.609}, vantagem: 2.044, erro: 0.287}
+  Akali: {rota: Meio, tendencia: -0.527, marcas: [vantagem], curva: {cedo: -0.447, meio: -0.659, fim: -0.974}, vantagem: 1.953, erro: 0.311}
+  Akshan: {rota: Meio, forma: fim, tendencia: 0.618, confianca: baixa, marcas: [], pico: {nivel: 14, itens: 3, minuto: 17.0}, curva: {cedo: -0.447, meio: 0.041, fim: 0.171}, vantagem: 0.41, erro: 0.335}
+  Alistar: {rota: Suporte, forma: fim, tendencia: 0.608, confianca: baixa, marcas: [vantagem], pico: {nivel: 15, itens: 5, minuto: 21.0}, curva: {cedo: -0.953, meio: -0.799, fim: -0.345}, vantagem: 1.728, erro: 0.359}
+  Ambessa: {rota: Selva, forma: cedo, tendencia: -0.712, confianca: media, marcas: [], pico: {nivel: 7, itens: 1, minuto: 5.0}, curva: {cedo: -0.095, meio: -0.684, fim: -0.807}, vantagem: 0.626, erro: 0.3}
+  Amumu: {rota: Selva, tendencia: 0.284, marcas: [], curva: {cedo: -0.235, meio: 0.099, fim: 0.049}, vantagem: 0.037, erro: 0.323}
+  Annie: {rota: Meio, forma: sempre, tendencia: -0.124, confianca: baixa, marcas: [], curva: {cedo: 0.121, meio: 0.427, fim: -0.003}, vantagem: -0.53, erro: 0.33}
+  Ashe: {rota: Dragão, forma: sempre, tendencia: 0.07, confianca: media, marcas: [], curva: {cedo: 0.495, meio: 0.573, fim: 0.565}, vantagem: -0.093, erro: 0.279}
+  Aurelion Sol: {rota: Meio, forma: fim, tendencia: 0.636, confianca: media, marcas: [acumulos], pico: {nivel: 14, itens: 4, minuto: 17.0}, curva: {cedo: -0.856, meio: -0.863, fim: -0.22}, vantagem: 0.736, erro: 0.274, ressalva: os acúmulos não contam na medição}
+  Aurora: {rota: Meio, tendencia: -0.13, marcas: [], curva: {cedo: -0.316, meio: -0.429, fim: -0.446}, vantagem: -0.144, erro: 0.344}
+  Bardo: {rota: Suporte, tendencia: -0.283, marcas: [], curva: {cedo: -0.094, meio: 0.118, fim: -0.377}, vantagem: -1.366, erro: 0.29}
+  Blitzcrank: {rota: Suporte, tendencia: -0.234, marcas: [], curva: {cedo: -1.272, meio: -1.345, fim: -1.506}, vantagem: -1.315, erro: 0.252}
+  Brand: {rota: Meio, forma: fim, tendencia: 0.823, confianca: alta, marcas: [], pico: {nivel: 15, itens: 5, minuto: 21.0}, curva: {cedo: -0.303, meio: 0.841, fim: 0.52}, vantagem: -0.305, erro: 0.258}
+  Braum: {rota: Suporte, forma: cedo, tendencia: -1.056, confianca: media, marcas: [], pico: {nivel: 7, itens: 1, minuto: 5.0}, curva: {cedo: 0.36, meio: -1.02, fim: -0.696}, vantagem: -0.472, erro: 0.354}
+  Caitlyn: {rota: Dragão, forma: cedo, tendencia: -0.812, confianca: media, marcas: [vantagem], pico: {nivel: 7, itens: 1, minuto: 5.0}, curva: {cedo: 0.115, meio: -0.322, fim: -0.697}, vantagem: 1.092, erro: 0.315}
+  Camille: {rota: Barão, forma: sempre, tendencia: -0.045, confianca: baixa, marcas: [], curva: {cedo: 0.156, meio: 0.329, fim: 0.111}, vantagem: 0.246, erro: 0.335}
+  "Cho'Gath": {rota: Barão, forma: sempre, tendencia: 0.308, confianca: media, marcas: [vantagem, acumulos], curva: {cedo: 0.04, meio: 0.195, fim: 0.348}, vantagem: 1.23, erro: 0.269}
+  Corki: {rota: Dragão, forma: cedo, tendencia: -1.505, confianca: alta, marcas: [], pico: {nivel: 7, itens: 1, minuto: 5.0}, curva: {cedo: 0.6, meio: -1.062, fim: -0.905}, vantagem: -1.066, erro: 0.279}
+  Darius: {rota: Barão, forma: sempre, tendencia: -0.398, confianca: baixa, marcas: [], curva: {cedo: 0.52, meio: 0.441, fim: 0.122}, vantagem: 0.407, erro: 0.371}
+  Diana: {rota: Meio, forma: cedo, tendencia: -0.757, confianca: media, marcas: [], pico: {nivel: 7, itens: 1, minuto: 5.0}, curva: {cedo: 0.153, meio: -0.965, fim: -0.604}, vantagem: -1.747, erro: 0.326}
+  "Dr. Mundo": {rota: Barão, tendencia: -0.018, marcas: [], curva: {cedo: 0.009, meio: -0.092, fim: -0.009}, vantagem: 0.991, erro: 0.338}
+  Draven: {rota: Dragão, forma: meio, tendencia: -0.283, confianca: baixa, marcas: [], pico: {nivel: 10, itens: 2, minuto: 9.0}, curva: {cedo: -0.364, meio: -0.02, fim: -0.647}, vantagem: -0.132, erro: 0.289}
+  Ekko: {rota: Meio, forma: meio, tendencia: 0.25, confianca: baixa, marcas: [], pico: {nivel: 10, itens: 2, minuto: 9.0}, curva: {cedo: -0.435, meio: 0.159, fim: -0.185}, vantagem: 0.27, erro: 0.343}
+  Evelynn: {rota: Selva, tendencia: 0.357, marcas: [], curva: {cedo: -0.741, meio: -0.595, fim: -0.384}, vantagem: -0.069, erro: 0.29}
+  Ezreal: {rota: Dragão, tendencia: -0.223, marcas: [], curva: {cedo: -0.31, meio: -0.867, fim: -0.533}, vantagem: -2.009, erro: 0.274}
+  Fiddlesticks: {rota: Selva, forma: fim, tendencia: 0.674, confianca: media, marcas: [], pico: {nivel: 14, itens: 3, minuto: 17.0}, curva: {cedo: -0.703, meio: -0.165, fim: -0.029}, vantagem: 0.29, erro: 0.252}
+  Fiora: {rota: Barão, forma: meio, tendencia: -0.519, confianca: baixa, marcas: [], pico: {nivel: 10, itens: 2, minuto: 9.0}, curva: {cedo: 0.095, meio: 0.734, fim: -0.424}, vantagem: -0.637, erro: 0.34, ressalva: ficha estimada (qualidade D)}
+  Fizz: {rota: Meio, forma: cedo, tendencia: -0.874, confianca: media, marcas: [], pico: {nivel: 7, itens: 1, minuto: 5.0}, curva: {cedo: 0.219, meio: -1.081, fim: -0.655}, vantagem: 0.257, erro: 0.329}
+  Galio: {rota: Meio, forma: fim, tendencia: 0.893, confianca: media, marcas: [vantagem], pico: {nivel: 15, itens: 5, minuto: 21.0}, curva: {cedo: 0.594, meio: 1.155, fim: 1.487}, vantagem: 1.117, erro: 0.334}
+  Garen: {rota: Barão, tendencia: 0.03, marcas: [], curva: {cedo: -0.584, meio: -0.529, fim: -0.554}, vantagem: -1.846, erro: 0.253}
+  Gnar: {rota: Barão, tendencia: 0.432, marcas: [], curva: {cedo: -0.454, meio: -0.242, fim: -0.022}, vantagem: 0.778, erro: 0.345, ressalva: ficha estimada (qualidade D)}
+  Gragas: {rota: Selva, forma: fim, tendencia: 1.405, confianca: alta, marcas: [], pico: {nivel: 14, itens: 4, minuto: 17.0}, curva: {cedo: -1.509, meio: -0.988, fim: -0.104}, vantagem: -0.544, erro: 0.274}
+  Graves: {rota: Selva, tendencia: -0.452, marcas: [], curva: {cedo: -0.501, meio: -0.55, fim: -0.953}, vantagem: 0.043, erro: 0.239}
+  Gwen: {rota: Barão, tendencia: -0.32, marcas: [], curva: {cedo: -0.877, meio: -1.106, fim: -1.197}, vantagem: -0.406, erro: 0.284}
+  Hecarim: {rota: Selva, forma: sempre, tendencia: 0.258, confianca: media, marcas: [], curva: {cedo: -0.115, meio: -0.018, fim: 0.143}, vantagem: -0.116, erro: 0.266}
+  Heimerdinger: {rota: Meio, forma: sempre, tendencia: -0.127, confianca: baixa, marcas: [], curva: {cedo: 0.095, meio: 0.049, fim: -0.032}, vantagem: 0.929, erro: 0.281, ressalva: ficha estimada (qualidade D)}
+  Hwei: {rota: Meio, forma: sempre, tendencia: -0.457, confianca: baixa, marcas: [], curva: {cedo: 0.205, meio: 0.226, fim: -0.252}, vantagem: 0.42, erro: 0.336, ressalva: ficha estimada (qualidade D)}
+  Irelia: {rota: Meio, tendencia: -0.476, marcas: [], curva: {cedo: -0.035, meio: -0.698, fim: -0.511}, vantagem: -0.41, erro: 0.315}
+  Janna: {rota: Suporte, tendencia: -0.021, marcas: [], curva: {cedo: -0.33, meio: -0.858, fim: -0.351}, vantagem: -0.587, erro: 0.289}
+  Jarvan IV: {rota: Selva, forma: meio, tendencia: 0.547, confianca: baixa, marcas: [], pico: {nivel: 10, itens: 2, minuto: 9.0}, curva: {cedo: 1.0, meio: 1.716, fim: 1.547}, vantagem: -0.985, erro: 0.248}
+  Jax: {rota: Selva, forma: cedo, tendencia: -0.782, confianca: media, marcas: [], pico: {nivel: 7, itens: 1, minuto: 5.0}, curva: {cedo: -0.794, meio: -0.963, fim: -1.576}, vantagem: -0.048, erro: 0.314}
+  Jayce: {rota: Barão, tendencia: 0.204, marcas: [], curva: {cedo: -0.886, meio: -0.94, fim: -0.682}, vantagem: 0.543, erro: 0.269, ressalva: ficha estimada (qualidade D)}
+  Jhin: {rota: Dragão, forma: sempre, tendencia: 0.275, confianca: baixa, marcas: [], curva: {cedo: 0.147, meio: 0.524, fim: 0.422}, vantagem: 0.522, erro: 0.256}
+  Jinx: {rota: Dragão, tendencia: -0.147, marcas: [], curva: {cedo: 0.023, meio: -0.059, fim: -0.124}, vantagem: -0.602, erro: 0.267}
+  "K'Sante": {rota: Barão, tendencia: -0.27, marcas: [], curva: {cedo: -0.619, meio: -0.826, fim: -0.889}, vantagem: 0.049, erro: 0.337}
+  "Kai'Sa": {rota: Dragão, forma: sempre, tendencia: 0.222, confianca: media, marcas: [], curva: {cedo: 0.015, meio: 0.115, fim: 0.237}, vantagem: 0.835, erro: 0.272}
+  Kalista: {rota: Dragão, forma: sempre, tendencia: 0.551, confianca: baixa, marcas: [], curva: {cedo: 0.907, meio: 1.248, fim: 1.458}, vantagem: 0.072, erro: 0.239}
+  Karma: {rota: Suporte, forma: sempre, tendencia: 0.294, confianca: media, marcas: [vantagem], curva: {cedo: 0.08, meio: 0.094, fim: 0.374}, vantagem: 1.128, erro: 0.306}
+  Kassadin: {rota: Meio, tendencia: 0.37, marcas: [vantagem], curva: {cedo: -0.676, meio: -0.525, fim: -0.306}, vantagem: 1.752, erro: 0.317}
+  Katarina: {rota: Meio, forma: cedo, tendencia: -1.157, confianca: baixa, marcas: [], pico: {nivel: 7, itens: 1, minuto: 5.0}, curva: {cedo: -0.178, meio: -1.151, fim: -1.335}, vantagem: -0.005, erro: 0.392, ressalva: ficha estimada (qualidade D)}
+  Kayle: {rota: Barão, marcas: [], curva: {cedo: 0.787, meio: 0.335, fim: -0.442}, vantagem: -1.222, erro: 0.274, ressalva: a ficha não joga o que a passiva ganha por nível}
+  Kayn: {rota: Selva, forma: cedo, tendencia: -1.38, confianca: baixa, marcas: [], pico: {nivel: 7, itens: 1, minuto: 5.0}, curva: {cedo: 0.447, meio: -0.728, fim: -0.933}, vantagem: 0.622, erro: 0.29, ressalva: ficha estimada (qualidade D)}
+  Kennen: {rota: Barão, forma: fim, tendencia: 0.844, confianca: media, marcas: [], pico: {nivel: 15, itens: 5, minuto: 21.0}, curva: {cedo: -0.778, meio: -0.022, fim: 0.066}, vantagem: 0.558, erro: 0.357}
+  "Kha'Zix": {rota: Selva, marcas: [], curva: {cedo: -0.037, meio: 0.057, fim: 0.261}, vantagem: -0.475, erro: 0.25, ressalva: a ficha não joga as evoluções}
+  Kindred: {rota: Selva, tendencia: -0.207, marcas: [acumulos], curva: {cedo: -0.872, meio: -0.576, fim: -1.079}, vantagem: 0.228, erro: 0.321}
+  "Kog'Maw": {rota: Dragão, forma: sempre, tendencia: 0.153, confianca: baixa, marcas: [], curva: {cedo: -0.001, meio: 0.251, fim: 0.152}, vantagem: -0.881, erro: 0.271}
+  Lee Sin: {rota: Selva, forma: cedo, tendencia: -1.452, confianca: alta, marcas: [], pico: {nivel: 7, itens: 1, minuto: 5.0}, curva: {cedo: 0.48, meio: -0.829, fim: -0.972}, vantagem: 0.828, erro: 0.242}
+  Leona: {rota: Suporte, forma: sempre, tendencia: -0.374, confianca: baixa, marcas: [], curva: {cedo: 0.178, meio: 0.342, fim: -0.196}, vantagem: -0.224, erro: 0.32}
+  Lillia: {rota: Selva, forma: fim, tendencia: 0.955, confianca: alta, marcas: [], pico: {nivel: 14, itens: 4, minuto: 17.0}, curva: {cedo: -1.281, meio: 0.221, fim: -0.326}, vantagem: -1.807, erro: 0.276}
+  Lissandra: {rota: Meio, forma: cedo, tendencia: -0.938, confianca: media, marcas: [], pico: {nivel: 7, itens: 1, minuto: 5.0}, curva: {cedo: -0.026, meio: -0.555, fim: -0.964}, vantagem: -1.637, erro: 0.35}
+  Lucian: {rota: Dragão, tendencia: -0.097, marcas: [], curva: {cedo: -0.331, meio: -0.485, fim: -0.428}, vantagem: 0.611, erro: 0.288}
+  Lulu: {rota: Suporte, forma: fim, tendencia: 0.628, confianca: media, marcas: [], pico: {nivel: 14, itens: 4, minuto: 17.0}, curva: {cedo: -0.527, meio: -0.117, fim: 0.101}, vantagem: 0.329, erro: 0.285}
+  Lux: {rota: Meio, forma: fim, tendencia: 0.651, confianca: baixa, marcas: [vantagem], pico: {nivel: 14, itens: 4, minuto: 17.0}, curva: {cedo: -0.423, meio: 0.206, fim: 0.228}, vantagem: 1.154, erro: 0.356}
+  Malphite: {rota: Suporte, forma: sempre, tendencia: 0.44, confianca: baixa, marcas: [], curva: {cedo: 1.386, meio: 1.876, fim: 1.826}, vantagem: 0.528, erro: 0.214}
+  Maokai: {rota: Selva, tendencia: 0.073, marcas: [], curva: {cedo: -0.467, meio: -0.763, fim: -0.394}, vantagem: 0.069, erro: 0.27}
+  Master Yi: {rota: Selva, tendencia: 0.555, marcas: [], curva: {cedo: -0.866, meio: -0.327, fim: -0.311}, vantagem: -0.912, erro: 0.24}
+  Mel: {rota: Meio, forma: sempre, tendencia: 0.245, confianca: baixa, marcas: [], curva: {cedo: -0.142, meio: 0.326, fim: 0.103}, vantagem: -0.507, erro: 0.299}
+  Milio: {rota: Suporte, tendencia: -0.058, marcas: [vantagem], curva: {cedo: -0.136, meio: -0.048, fim: -0.194}, vantagem: 1.499, erro: 0.297}
+  Miss Fortune: {rota: Dragão, forma: sempre, tendencia: 0.596, confianca: baixa, marcas: [vantagem], curva: {cedo: 0.373, meio: 0.995, fim: 0.969}, vantagem: 1.273, erro: 0.25}
+  Mordekaiser: {rota: Barão, forma: sempre, tendencia: 0.039, confianca: baixa, marcas: [], curva: {cedo: 0.519, meio: 0.264, fim: 0.558}, vantagem: 0.75, erro: 0.324, ressalva: ficha estimada (qualidade D)}
+  Morgana: {rota: Suporte, tendencia: -0.164, marcas: [], curva: {cedo: -0.252, meio: -0.557, fim: -0.416}, vantagem: 0.947, erro: 0.285}
+  Nami: {rota: Suporte, forma: sempre, tendencia: 0.02, confianca: media, marcas: [], curva: {cedo: 0.545, meio: 0.486, fim: 0.565}, vantagem: -1.629, erro: 0.266}
+  Nasus: {rota: Barão, forma: sempre, tendencia: 0.347, confianca: baixa, marcas: [acumulos], curva: {cedo: 0.029, meio: 0.548, fim: 0.376}, vantagem: -0.541, erro: 0.305}
+  Nautilus: {rota: Suporte, forma: cedo, tendencia: -0.631, confianca: media, marcas: [], pico: {nivel: 7, itens: 1, minuto: 5.0}, curva: {cedo: 0.541, meio: 0.225, fim: -0.09}, vantagem: 0.458, erro: 0.292}
+  Nidalee: {rota: Selva, tendencia: -0.574, marcas: [], curva: {cedo: 0.08, meio: -0.353, fim: -0.494}, vantagem: -0.056, erro: 0.246, ressalva: ficha estimada (qualidade D)}
+  Nilah: {rota: Dragão, tendencia: -0.282, marcas: [], curva: {cedo: -0.984, meio: -1.15, fim: -1.266}, vantagem: 0.206, erro: 0.346}
+  Nocturne: {rota: Selva, forma: sempre, tendencia: 0.453, confianca: baixa, marcas: [], curva: {cedo: 0.515, meio: 1.086, fim: 0.968}, vantagem: -1.753, erro: 0.232}
+  Norra: {rota: Meio, forma: meio, tendencia: 0.571, confianca: baixa, marcas: [], pico: {nivel: 10, itens: 2, minuto: 9.0}, curva: {cedo: -0.453, meio: 0.332, fim: 0.118}, vantagem: 0.619, erro: 0.293, ressalva: ficha estimada (qualidade D)}
+  Nunu e Willump: {rota: Selva, tendencia: 0.329, marcas: [], curva: {cedo: -0.604, meio: -0.908, fim: -0.275}, vantagem: -1.113, erro: 0.288}
+  Olaf: {rota: Selva, forma: sempre, tendencia: 0.074, confianca: alta, marcas: [], curva: {cedo: 0.449, meio: -0.045, fim: 0.523}, vantagem: -0.193, erro: 0.243}
+  Orianna: {rota: Meio, forma: fim, tendencia: 0.929, confianca: baixa, marcas: [], pico: {nivel: 14, itens: 4, minuto: 17.0}, curva: {cedo: -0.205, meio: 0.57, fim: 0.724}, vantagem: -1.919, erro: 0.255, ressalva: ficha estimada (qualidade D)}
+  Ornn: {rota: Barão, forma: fim, tendencia: 1.363, confianca: alta, marcas: [], pico: {nivel: 14, itens: 4, minuto: 17.0}, curva: {cedo: 0.201, meio: 0.992, fim: 1.564}, vantagem: 0.914, erro: 0.374}
+  Pantheon: {rota: Barão, forma: sempre, tendencia: -0.271, confianca: baixa, marcas: [], curva: {cedo: 1.127, meio: 0.032, fim: 0.856}, vantagem: 0.571, erro: 0.339}
+  Poppy: {rota: Barão, forma: sempre, tendencia: 0.251, confianca: media, marcas: [], curva: {cedo: 0.177, meio: 0.39, fim: 0.428}, vantagem: 0.824, erro: 0.304}
+  Pyke: {rota: Suporte, forma: sempre, tendencia: 0.229, confianca: media, marcas: [], curva: {cedo: 0.224, meio: 0.339, fim: 0.453}, vantagem: 0.467, erro: 0.31}
+  Rakan: {rota: Suporte, forma: cedo, tendencia: -1.337, confianca: alta, marcas: [], pico: {nivel: 7, itens: 1, minuto: 5.0}, curva: {cedo: 0.135, meio: -1.025, fim: -1.202}, vantagem: -0.118, erro: 0.295}
+  Rammus: {rota: Selva, forma: fim, tendencia: 0.874, confianca: alta, marcas: [vantagem], pico: {nivel: 14, itens: 4, minuto: 17.0}, curva: {cedo: -0.066, meio: 0.379, fim: 0.808}, vantagem: 2.357, erro: 0.278}
+  "Rek'Sai": {rota: Selva, forma: sempre, tendencia: -0.219, confianca: baixa, marcas: [], curva: {cedo: 0.752, meio: 0.888, fim: 0.533}, vantagem: 0.176, erro: 0.233}
+  Rell: {rota: Suporte, forma: meio, tendencia: 0.533, confianca: baixa, marcas: [], pico: {nivel: 10, itens: 2, minuto: 9.0}, curva: {cedo: -1.997, meio: -1.244, fim: -1.464}, vantagem: -0.912, erro: 0.287}
+  Renekton: {rota: Barão, forma: sempre, tendencia: -0.515, confianca: baixa, marcas: [], curva: {cedo: 0.94, meio: 0.423, fim: 0.425}, vantagem: -0.934, erro: 0.298}
+  Rengar: {rota: Selva, forma: cedo, tendencia: -1.171, confianca: alta, marcas: [], pico: {nivel: 7, itens: 1, minuto: 5.0}, curva: {cedo: -0.209, meio: -1.188, fim: -1.38}, vantagem: 0.529, erro: 0.286}
+  Riven: {rota: Barão, tendencia: -0.544, marcas: [], curva: {cedo: -0.44, meio: -0.546, fim: -0.984}, vantagem: -1.461, erro: 0.269}
+  Rumble: {rota: Barão, forma: fim, tendencia: 0.985, confianca: media, marcas: [vantagem], pico: {nivel: 14, itens: 4, minuto: 17.0}, curva: {cedo: 1.089, meio: 2.138, fim: 2.074}, vantagem: 1.207, erro: 0.355}
+  Ryze: {rota: Meio, forma: fim, tendencia: 0.954, confianca: alta, marcas: [], pico: {nivel: 15, itens: 5, minuto: 21.0}, curva: {cedo: -0.197, meio: 0.229, fim: 0.757}, vantagem: -0.051, erro: 0.273}
+  Samira: {rota: Dragão, tendencia: 0.131, marcas: [], curva: {cedo: -0.015, meio: -0.322, fim: 0.116}, vantagem: -1.311, erro: 0.289}
+  Senna: {rota: Dragão, forma: fim, tendencia: 0.697, confianca: media, marcas: [acumulos], pico: {nivel: 14, itens: 3, minuto: 17.0}, curva: {cedo: -0.681, meio: -0.132, fim: 0.016}, vantagem: -0.932, erro: 0.296, ressalva: a ficha não joga os acúmulos da passiva}
+  Seraphine: {rota: Suporte, forma: fim, tendencia: 0.619, confianca: media, marcas: [vantagem], pico: {nivel: 14, itens: 4, minuto: 17.0}, curva: {cedo: 0.279, meio: 1.129, fim: 0.898}, vantagem: 1.188, erro: 0.293}
+  Sett: {rota: Barão, forma: cedo, tendencia: -1.64, confianca: alta, marcas: [], pico: {nivel: 7, itens: 1, minuto: 5.0}, curva: {cedo: 0.846, meio: -0.223, fim: -0.794}, vantagem: -0.535, erro: 0.334}
+  Shen: {rota: Barão, forma: fim, tendencia: 1.418, confianca: alta, marcas: [], pico: {nivel: 14, itens: 4, minuto: 17.0}, curva: {cedo: -1.42, meio: -0.643, fim: -0.002}, vantagem: -0.682, erro: 0.375}
+  Shyvana: {rota: Selva, tendencia: -0.127, marcas: [], curva: {cedo: -0.241, meio: -0.228, fim: -0.368}, vantagem: 0.022, erro: 0.215, ressalva: ficha estimada (qualidade D)}
+  Singed: {rota: Barão, tendencia: -0.373, marcas: [], curva: {cedo: -0.703, meio: -1.503, fim: -1.076}, vantagem: -0.732, erro: 0.245}
+  Sion: {rota: Barão, forma: fim, tendencia: 0.862, confianca: baixa, marcas: [vantagem, acumulos], pico: {nivel: 14, itens: 4, minuto: 17.0}, curva: {cedo: -0.347, meio: 0.28, fim: 0.515}, vantagem: 1.303, erro: 0.374, ressalva: ficha estimada (qualidade D)}
+  Sivir: {rota: Dragão, tendencia: -0.291, marcas: [], curva: {cedo: -0.049, meio: -0.431, fim: -0.34}, vantagem: 0.86, erro: 0.238}
+  Skarner: {rota: Selva, forma: sempre, tendencia: -0.126, confianca: media, marcas: [], curva: {cedo: 1.568, meio: 1.52, fim: 1.442}, vantagem: 0.845, erro: 0.285}
+  Smolder: {rota: Dragão, marcas: [acumulos], curva: {cedo: -1.179, meio: -0.81, fim: -1.025}, vantagem: -0.958, erro: 0.266, ressalva: os acúmulos não contam na medição}
+  Sona: {rota: Suporte, forma: sempre, tendencia: 0.302, confianca: media, marcas: [], curva: {cedo: 0.27, meio: 0.455, fim: 0.572}, vantagem: 0.344, erro: 0.267}
+  Soraka: {rota: Suporte, forma: sempre, tendencia: 0.25, confianca: baixa, marcas: [], curva: {cedo: 0.56, meio: 1.001, fim: 0.81}, vantagem: 0.088, erro: 0.284}
+  Swain: {rota: Meio, forma: fim, tendencia: 0.842, confianca: media, marcas: [acumulos], pico: {nivel: 15, itens: 5, minuto: 21.0}, curva: {cedo: -0.203, meio: 0.901, fim: 0.639}, vantagem: -0.33, erro: 0.307}
+  Sylas: {rota: Meio, tendencia: -0.511, marcas: [], curva: {cedo: -0.15, meio: -0.984, fim: -0.661}, vantagem: -1.378, erro: 0.325, ressalva: ficha estimada (qualidade D)}
+  Syndra: {rota: Meio, forma: fim, tendencia: 0.824, confianca: media, marcas: [vantagem], pico: {nivel: 14, itens: 4, minuto: 17.0}, curva: {cedo: -0.242, meio: 0.474, fim: 0.582}, vantagem: 1.269, erro: 0.288}
+  Taliyah: {rota: Selva, tendencia: -0.344, marcas: [vantagem], curva: {cedo: 0.163, meio: -0.51, fim: -0.181}, vantagem: 2.903, erro: 0.306}
+  Talon: {rota: Meio, forma: cedo, tendencia: -1.209, confianca: alta, marcas: [], pico: {nivel: 7, itens: 1, minuto: 5.0}, curva: {cedo: 0.464, meio: -0.32, fim: -0.745}, vantagem: 0.246, erro: 0.364}
+  Teemo: {rota: Barão, forma: cedo, tendencia: -0.75, confianca: media, marcas: [], pico: {nivel: 7, itens: 1, minuto: 5.0}, curva: {cedo: 1.033, meio: 0.176, fim: 0.283}, vantagem: -1.382, erro: 0.295}
+  Thresh: {rota: Suporte, forma: meio, tendencia: -0.048, confianca: baixa, marcas: [acumulos], pico: {nivel: 12, itens: 3, minuto: 13.0}, curva: {cedo: -0.28, meio: 0.162, fim: -0.328}, vantagem: 0.912, erro: 0.266}
+  Tristana: {rota: Dragão, marcas: [vantagem], curva: {cedo: -0.478, meio: -0.602, fim: -1.005}, vantagem: 1.376, erro: 0.324, ressalva: a ficha não joga o alcance que cresce com o nível}
+  Tryndamere: {rota: Selva, forma: sempre, tendencia: 0.587, confianca: baixa, marcas: [], curva: {cedo: -0.127, meio: -0.287, fim: 0.46}, vantagem: 0.208, erro: 0.259}
+  Twisted Fate: {rota: Meio, forma: cedo, tendencia: -0.766, confianca: media, marcas: [], pico: {nivel: 7, itens: 1, minuto: 5.0}, curva: {cedo: 0.273, meio: 0.021, fim: -0.493}, vantagem: -1.019, erro: 0.369}
+  Twitch: {rota: Dragão, forma: sempre, tendencia: 0.094, confianca: media, marcas: [vantagem], curva: {cedo: 0.125, meio: 0.173, fim: 0.219}, vantagem: 2.315, erro: 0.311}
+  Urgot: {rota: Barão, forma: fim, tendencia: 0.945, confianca: alta, marcas: [], pico: {nivel: 14, itens: 3, minuto: 17.0}, curva: {cedo: -0.758, meio: -0.339, fim: 0.187}, vantagem: -1.919, erro: 0.267}
+  Varus: {rota: Dragão, forma: fim, tendencia: 0.933, confianca: alta, marcas: [], pico: {nivel: 14, itens: 4, minuto: 17.0}, curva: {cedo: -0.583, meio: 0.019, fim: 0.35}, vantagem: 0.235, erro: 0.269}
+  Vayne: {rota: Dragão, tendencia: 0.138, marcas: [], curva: {cedo: -0.782, meio: -0.58, fim: -0.644}, vantagem: -0.246, erro: 0.317}
+  Veigar: {rota: Meio, forma: sempre, tendencia: 0.566, confianca: baixa, marcas: [acumulos], curva: {cedo: 0.312, meio: 0.871, fim: 0.878}, vantagem: 0.203, erro: 0.302}
+  "Vel'Koz": {rota: Meio, forma: cedo, tendencia: -1.172, confianca: alta, marcas: [], pico: {nivel: 7, itens: 1, minuto: 5.0}, curva: {cedo: 0.801, meio: -0.167, fim: -0.371}, vantagem: -0.528, erro: 0.315}
+  Vex: {rota: Meio, tendencia: -0.595, marcas: [], curva: {cedo: 0.438, meio: -0.599, fim: -0.157}, vantagem: -1.016, erro: 0.33}
+  Vi: {rota: Selva, forma: fim, tendencia: 0.873, confianca: media, marcas: [], pico: {nivel: 14, itens: 4, minuto: 17.0}, curva: {cedo: 0.381, meio: 1.579, fim: 1.254}, vantagem: -0.72, erro: 0.299}
+  Viego: {rota: Selva, forma: cedo, tendencia: -0.992, confianca: baixa, marcas: [], pico: {nivel: 7, itens: 1, minuto: 5.0}, curva: {cedo: 0.517, meio: -0.08, fim: -0.475}, vantagem: -0.235, erro: 0.268, ressalva: ficha estimada (qualidade D)}
+  Viktor: {rota: Meio, forma: fim, tendencia: 1.202, confianca: alta, marcas: [], pico: {nivel: 15, itens: 5, minuto: 21.0}, curva: {cedo: 0.751, meio: 1.906, fim: 1.953}, vantagem: 0.517, erro: 0.338}
+  Vladimir: {rota: Meio, forma: fim, tendencia: 1.455, confianca: alta, marcas: [], pico: {nivel: 14, itens: 4, minuto: 17.0}, curva: {cedo: -0.144, meio: 1.22, fim: 1.311}, vantagem: 0.088, erro: 0.306}
+  Volibear: {rota: Barão, forma: sempre, tendencia: -0.571, confianca: baixa, marcas: [], curva: {cedo: 0.504, meio: -0.013, fim: -0.067}, vantagem: 0.911, erro: 0.336}
+  Warwick: {rota: Selva, forma: sempre, tendencia: 0.267, confianca: baixa, marcas: [vantagem], curva: {cedo: 0.901, meio: 1.104, fim: 1.168}, vantagem: 1.246, erro: 0.343}
+  Wukong: {rota: Selva, forma: sempre, tendencia: 0.1, confianca: baixa, marcas: [], curva: {cedo: 1.169, meio: 1.492, fim: 1.269}, vantagem: -1.356, erro: 0.269}
+  Xayah: {rota: Dragão, forma: sempre, tendencia: 0.263, confianca: baixa, marcas: [], curva: {cedo: 0.081, meio: 0.428, fim: 0.344}, vantagem: 0.125, erro: 0.256}
+  Xin Zhao: {rota: Selva, forma: sempre, tendencia: -0.425, confianca: baixa, marcas: [], curva: {cedo: 1.042, meio: 0.643, fim: 0.617}, vantagem: -0.648, erro: 0.313}
+  Yasuo: {rota: Meio, forma: cedo, tendencia: -1.487, confianca: alta, marcas: [], pico: {nivel: 7, itens: 1, minuto: 5.0}, curva: {cedo: 1.976, meio: 1.009, fim: 0.489}, vantagem: 0.456, erro: 0.348}
+  Yone: {rota: Meio, tendencia: -0.075, marcas: [], curva: {cedo: -0.13, meio: -0.436, fim: -0.205}, vantagem: -1.444, erro: 0.339}
+  Yunara: {rota: Dragão, forma: sempre, tendencia: 0.174, confianca: baixa, marcas: [], curva: {cedo: 0.256, meio: -0.244, fim: 0.43}, vantagem: -0.631, erro: 0.248, ressalva: ficha estimada (qualidade D)}
+  Yuumi: {rota: Suporte, forma: cedo, tendencia: -0.69, confianca: baixa, marcas: [], pico: {nivel: 7, itens: 1, minuto: 5.0}, curva: {cedo: 0.831, meio: -0.261, fim: 0.141}, vantagem: -0.992, erro: 0.318, ressalva: ficha estimada (qualidade D)}
+  Zed: {rota: Meio, forma: cedo, tendencia: -1.003, confianca: baixa, marcas: [], pico: {nivel: 7, itens: 1, minuto: 5.0}, curva: {cedo: -0.567, meio: -1.891, fim: -1.57}, vantagem: -0.754, erro: 0.35, ressalva: ficha estimada (qualidade D)}
+  Zeri: {rota: Dragão, forma: sempre, tendencia: -0.281, confianca: baixa, marcas: [], curva: {cedo: 2.619, meio: 2.758, fim: 2.338}, vantagem: -0.66, erro: 0.282}
+  Ziggs: {rota: Meio, forma: cedo, tendencia: -0.876, confianca: media, marcas: [], pico: {nivel: 7, itens: 1, minuto: 5.0}, curva: {cedo: 0.706, meio: -0.026, fim: -0.17}, vantagem: -0.8, erro: 0.321}
+  Zilean: {rota: Suporte, forma: fim, tendencia: 0.716, confianca: media, marcas: [], pico: {nivel: 14, itens: 4, minuto: 17.0}, curva: {cedo: 0.693, meio: 0.895, fim: 1.409}, vantagem: -1.599, erro: 0.268}
+  Zoe: {rota: Meio, forma: sempre, tendencia: 0.383, confianca: baixa, marcas: [], curva: {cedo: -0.093, meio: -0.19, fim: 0.29}, vantagem: 0.083, erro: 0.249}
+  Zyra: {rota: Suporte, tendencia: 0.255, marcas: [], curva: {cedo: -0.24, meio: 0.153, fim: 0.015}, vantagem: -0.401, erro: 0.331}
