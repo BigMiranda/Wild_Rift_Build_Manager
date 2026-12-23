@@ -95,12 +95,14 @@ garante), e nenhum nome se repete: "Casos reais" mostrava o título de outra tel
 
 ✅ **Celular:** nenhuma tela passa da largura de 390 px; as tabelas largas rolam dentro de si.
 
-✅ **Testes:** 858 do backend (nenhuma falha, 36 opcionais pulados), 111 da interface, os do site e o de privacidade.
+✅ **Testes:** 866 do backend (nenhuma falha, 36 opcionais pulados), 113 da interface, os do site e o de privacidade.
+
+✅ **Junção com a main (23/12):** o coletor rápido e as partidas de colegas entraram. O painel deles, que era o
+`LiveEndPanel.jsx`, está no `MatchIntake.jsx`; a página do campeão não conta partida de colega como sua, e o trilho não dá
+a ela o peso das próprias.
 
 ### O que falta
 
-- **Juntar com a main:** dois commits de 22/12 (coletor rápido e partidas de colegas) mexeram em oito arquivos que mudaram
-  aqui, entre eles `LiveEndPanel.jsx`, que virou `MatchIntake.jsx`: o que entrou nele precisa vir para o arquivo novo.
 - **Os perfis de ameaça** guardados são de uma regra de luta antiga (a parte 7 da Rodada 39 mudou o nível nas lutas). A
   rotina diária os refaz; exportar o site antes disso sai sem eles.
 - **O nome** "Forja" vale na tela; o repositório e os documentos antigos continuam com o nome de antes.

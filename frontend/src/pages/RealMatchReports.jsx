@@ -151,7 +151,11 @@ export default function RealMatchReports({ ver }) {
   }, [all, account]);
   const [accounts, setAccounts] = useState([]);
   const focusKey = `rr.focus.${account || 'juntas'}`;
-  useEffect(() => { if (r?.contas) setAccounts(r.contas); }, [r]);
+  const [friends, setFriends] = useState([]);
+  useEffect(() => {
+    if (r?.contas) setAccounts(r.contas);
+    if (r?.colegas) setFriends(r.colegas);
+  }, [r]);
   const accountName = (a) => {
     const k = `rr.acc.${a || 'juntas'}`;
     return t(k) === k ? a : t(k);
@@ -174,16 +178,17 @@ export default function RealMatchReports({ ver }) {
         <h3>{t('rr.title')}</h3>
         <p className="muted small">{t('rr.help')}</p>
         <label className="small"><input type="checkbox" checked={all} onChange={(e) => setAll(e.target.checked)} /> {t('rr.includeUnchecked')}</label>
-        {(accounts.length > 1) && (
+        {(accounts.length > 1 || friends.length > 0) && (
           <div className="row" style={{ gap: 6, margin: '6px 0' }}>
-            {[...accounts, ''].map((a) => (
+            {[...accounts, ...(accounts.length > 1 ? [''] : []), ...(friends.length ? ['*', ...friends] : [])].map((a) => (
               <button key={a || 'juntas'} type="button" className={account === a ? 'primary' : ''} onClick={() => setAccount(a)}>
                 {accountName(a)}
               </button>
             ))}
           </div>
         )}
-        {t(focusKey) !== focusKey && <p className="small">{t(focusKey)}</p>}
+        {friends.includes(account) && <p className="small">{t('rr.friendTab', { name: account })}</p>}
+        {t(focusKey) !== focusKey && !friends.includes(account) && <p className="small">{t(focusKey)}</p>}
         {error && <div className="error">{error}</div>}
         {!r && !error && <p className="muted">{t('end.reading')}</p>}
         {r && <p className="small">{t('rr.count', { n: r.partidas })}</p>}

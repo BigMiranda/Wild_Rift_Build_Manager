@@ -30,8 +30,10 @@ import java.util.concurrent.atomic.AtomicLong;
  * (tools/coletor, run here only when the user starts it, after the risk warning) are read by tools/leitor into a compact
  * record; the user confirms the champions and the result before it is saved (tables partida_importada and
  * partida_importada_jogador). The collector's profile link lives in the user's own folder, never in the database.
- * A match is one record by its date and time (read from the history row, `data_hora`): saving it from another folder
- * replaces the older record; its type (`tipo`) keeps the queues apart.
+ * A match is one record by its account and its date and time (read from the history row, `data_hora`): saving it from
+ * another folder replaces the older record; its type (`tipo`) keeps the queues apart. Two accounts with a match in the
+ * same minute played the same one only when the ten players' gold says so ({@link #sameGolds}): a colleague's match (an
+ * account of the config's `colegas`, collected with their permission, `colega` = 1) never takes the place of the user's.
  */
 @Service
 @Profile("!" + PublicMode.PROFILE)
@@ -98,13 +100,13 @@ public class ImportedMatchService {
     public List<Map<String, Object>> folders() throws IOException {
         List<Map<String, Object>> out = new ArrayList<>();
         Map<String, Long> imported = new LinkedHashMap<>();
-        Map<String, Long> byDate = new LinkedHashMap<>();
-        jdbc.query("SELECT id, pasta, data_hora FROM partida_importada", rs -> {
-            imported.put(rs.getString("pasta"), rs.getLong("id"));
-            if (rs.getString("data_hora") != null) {
-                byDate.put(rs.getString("data_hora"), rs.getLong("id"));
+        Map<String, List<Map<String, Object>>> byDate = new LinkedHashMap<>();
+        for (Map<String, Object> r : jdbc.queryForList("SELECT id, pasta, data_hora, conta FROM partida_importada")) {
+            imported.put(String.valueOf(r.get("pasta")), ((Number) r.get("id")).longValue());
+            if (r.get("data_hora") != null) {
+                byDate.computeIfAbsent(String.valueOf(r.get("data_hora")), k -> new ArrayList<>()).add(r);
             }
-        });
+        }
         Map<String, Integer> dates = new LinkedHashMap<>();
         for (Path base : List.of(collected(), sent())) {
             if (!Files.isDirectory(base)) {
@@ -125,10 +127,16 @@ public class ImportedMatchService {
                     Object date = man.get("data_hora");
                     m.put("data_hora", date);
                     m.put("tipo", man.get("tipo"));
+                    String account = accountOf(man);
+                    m.put("conta", account);
+                    m.put("colega", isFriend(man) ? 1 : null);
                     Long id = imported.get(key);
-                    m.put("importada", id != null ? id : date != null ? byDate.get(String.valueOf(date)) : null);
+                    if (id == null && date != null) {
+                        id = recordOf(p, account, isFriend(man), byDate.getOrDefault(String.valueOf(date), List.of()));
+                    }
+                    m.put("importada", id);
                     if (date != null) {
-                        dates.merge(String.valueOf(date), 1, Integer::sum);
+                        dates.merge(matchKey(date, account), 1, Integer::sum);
                     }
                     out.add(m);
                 }
@@ -138,11 +146,146 @@ public class ImportedMatchService {
         Map<String, Integer> seen = new LinkedHashMap<>();
         for (Map<String, Object> m : out) {
             Object date = m.get("data_hora");
-            if (date != null && dates.getOrDefault(String.valueOf(date), 0) > 1) {
-                m.put("repetida", seen.merge(String.valueOf(date), 1, Integer::sum) > 1);
+            String key = date == null ? null : matchKey(date, (String) m.get("conta"));
+            if (key != null && dates.getOrDefault(key, 0) > 1) {
+                m.put("repetida", seen.merge(key, 1, Integer::sum) > 1);
             }
         }
         return out;
+    }
+
+    // ------------------------------------------------------------------ the same match, or two in the same minute
+
+    /** How many of the ten golds must be the same for two readings to be of one match (a misread cell or two forgiven). */
+    static final int SAME_GOLDS = 8;
+
+    /** The account of a collected folder (null = the main one, as in the database). */
+    static String accountOf(Map<String, Object> manifest) {
+        Object a = manifest.get("conta");
+        return a == null || String.valueOf(a).isBlank() || "principal".equals(a) ? null : String.valueOf(a);
+    }
+
+    /** Whether the folder came from a colleague's account (coletor.py writes it: the config's `colegas`). */
+    static boolean isFriend(Map<String, Object> manifest) {
+        return Boolean.TRUE.equals(manifest.get("colega")) && accountOf(manifest) != null;
+    }
+
+    private static String matchKey(Object date, String account) {
+        return date + "|" + (account == null ? "" : account);
+    }
+
+    /**
+     * The record this unimported folder is already in, among the ones of its minute: its own account's, or another's of
+     * the very same match. The user's own folder over a colleague's record is still to import: it takes the record over.
+     */
+    private Long recordOf(Path folder, String account, boolean friend, List<Map<String, Object>> sameMinute) {
+        Map<String, Integer> golds = null;
+        for (Map<String, Object> r : sameMinute) {
+            long id = ((Number) r.get("id")).longValue();
+            if (java.util.Objects.equals(account, r.get("conta"))) {
+                return id;
+            }
+            if (golds == null) {
+                golds = folderGolds(folder);
+            }
+            if (sameGolds(golds, recordGolds(id)) && (friend || !friendRecord(id))) {
+                return id;
+            }
+        }
+        return null;
+    }
+
+    private boolean friendRecord(long id) {
+        return !jdbc.queryForList("SELECT id FROM partida_importada WHERE id = ? AND colega = 1", id).isEmpty();
+    }
+
+    /** Whether two readings are of one match: the same golds, in any order (seen from the other team the sides swap). */
+    static boolean sameGolds(Map<String, Integer> a, Map<String, Integer> b) {
+        List<Integer> left = new ArrayList<>(b.values());
+        int same = 0;
+        for (Integer g : a.values()) {
+            same += left.remove(g) ? 1 : 0;
+        }
+        return same >= SAME_GOLDS;
+    }
+
+    /** Player (a1..i5) -> total gold, of a read folder; empty when it was not read. */
+    @SuppressWarnings("unchecked")
+    private Map<String, Integer> folderGolds(Path folder) {
+        try {
+            Path f = folder.resolve("dados.json");
+            return !Files.exists(f) ? Map.of()
+                    : golds(JSON.readValue(Files.readString(f, StandardCharsets.UTF_8), new TypeReference<Map<String, Object>>() { }));
+        } catch (IOException e) {
+            return Map.of();
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    static Map<String, Integer> golds(Map<String, Object> reading) {
+        Map<String, Integer> out = new LinkedHashMap<>();
+        Object general = reading.get("dados") instanceof Map ? ((Map<String, Object>) reading.get("dados")).get("geral") : null;
+        if (general instanceof Map) {
+            for (String k : KEYS) {
+                Object cells = ((Map<String, Object>) general).get(k);
+                for (Object c : cells instanceof List ? (List<Object>) cells : List.of()) {
+                    Object v = GOLD.equals(((Map<String, Object>) c).get("coluna")) ? ((Map<String, Object>) c).get("valor") : null;
+                    if (v instanceof Number) {
+                        out.put(k, ((Number) v).intValue());
+                    }
+                }
+            }
+        }
+        return out;
+    }
+
+    static final String GOLD = "Total de ouro";
+
+    /** As {@link #golds}, of a saved record. */
+    private Map<String, Integer> recordGolds(long id) {
+        Map<String, Integer> out = new LinkedHashMap<>();
+        for (Map<String, Object> p : jdbc.queryForList("SELECT lado, n, medidas FROM partida_importada_jogador WHERE partida_id = ?", id)) {
+            try {
+                com.fasterxml.jackson.databind.JsonNode v = JSON.readTree(String.valueOf(p.get("medidas"))).path("geral").path(GOLD).path("valor");
+                if (v.isNumber()) {
+                    out.put(p.get("lado") + String.valueOf(p.get("n")), v.asInt());
+                }
+            } catch (IOException e) {
+                // a player without numbers says nothing about the match
+            }
+        }
+        return out;
+    }
+
+    /** Whether the user worked on this record (the form, a path, a simulation...): it is not written over. */
+    private boolean hasUsersWork(long id) {
+        for (RealMatchScreenService.Table t : RealMatchScreenService.TABLES) {
+            if (!t.name.startsWith("partida_importada") && !"partida_item_simulado".equals(t.name)
+                    && !jdbc.queryForList("SELECT 1 FROM " + t.name + " WHERE " + t.join + " = ? LIMIT 1", id).isEmpty()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * The user's own folder of a match a colleague's record already holds, with the user's work on it: the record stays
+     * (its players' keys are what the work points to) and only learns who the user is in it, by their gold.
+     */
+    private boolean claim(long id, Save s, Map<String, Integer> golds, String account) {
+        Integer mine = s.meuIndice == null ? null : golds.get(s.meuLado + s.meuIndice);
+        List<String> at = new ArrayList<>();
+        recordGolds(id).forEach((k, g) -> {
+            if (g.equals(mine)) {
+                at.add(k);
+            }
+        });
+        if (at.size() != 1) {
+            return false;
+        }
+        jdbc.update("UPDATE partida_importada SET meu_lado = ?, meu_indice = ?, resultado = coalesce(?, resultado), conta = ?, colega = NULL WHERE id = ?",
+                at.get(0).substring(0, 1), Integer.valueOf(at.get(0).substring(1)), s.resultado, account, id);
+        return true;
     }
 
     /** The folder's manifest (the collector's: when, the match's date and type); empty for sent screenshots. */
@@ -218,9 +361,29 @@ public class ImportedMatchService {
         Map<String, Object> man = manifest(folder(s.pasta));
         Object date = d.getOrDefault("data_hora", man.get("data_hora"));
         Object kind = d.getOrDefault("tipo", man.get("tipo"));
-        String same = "SELECT id, patch, patch_manual, sugestoes, live_game_id FROM partida_importada WHERE pasta = ?"
+        // the account it was collected from (the main one when the manifest says nothing: sent screenshots, old folders)
+        String account = accountOf(man);
+        boolean friend = isFriend(man);
+        String same = "SELECT id, pasta, conta, colega, patch, patch_manual, sugestoes, live_game_id FROM partida_importada WHERE pasta = ?"
                 + (date != null ? " OR data_hora = ?" : "") + " ORDER BY id";
-        List<Map<String, Object>> found = date != null ? jdbc.queryForList(same, s.pasta, date) : jdbc.queryForList(same, s.pasta);
+        List<Map<String, Object>> found = new ArrayList<>();
+        Map<String, Integer> golds = golds(d);
+        for (Map<String, Object> r : date != null ? jdbc.queryForList(same, s.pasta, date) : jdbc.queryForList(same, s.pasta)) {
+            long at = ((Number) r.get("id")).longValue();
+            if (s.pasta.equals(r.get("pasta")) || java.util.Objects.equals(account, r.get("conta"))) {
+                found.add(r);
+            } else if (sameGolds(golds, recordGolds(at))) {
+                boolean theirs = r.get("colega") != null;
+                if (friend || !theirs) {
+                    return at;   // the very same match, already here from the user's side (or from another account's)
+                }
+                if (hasUsersWork(at) && claim(at, s, golds, account)) {
+                    return at;
+                }
+                jdbc.update("DELETE FROM partida_item_simulado WHERE partida_id = ?", at);   // by player key: the sides may swap
+                found.add(r);    // the user's own side takes the colleague's record over
+            }                    // else another match that started in the same minute: a record of its own
+        }
         Map<String, Object> old = found.isEmpty() ? Map.of() : found.get(0);
         Long id = found.isEmpty() ? null : ((Number) old.get("id")).longValue();
         for (Map<String, Object> other : found.subList(Math.min(1, found.size()), found.size())) {
@@ -242,7 +405,9 @@ public class ImportedMatchService {
         boolean keptManual = !manual && old.get("patch_manual") != null && ((Number) old.get("patch_manual")).intValue() == 1;
         String patch = manual ? s.patch.trim() : keptManual ? (String) old.get("patch") : calendar.patchAt(date == null ? null : String.valueOf(date));
         String suggestions = s.sugestoes != null ? JSON.writeValueAsString(s.sugestoes) : (String) old.get("sugestoes");
-        Long link = old.get("live_game_id") != null ? Long.valueOf(((Number) old.get("live_game_id")).longValue()) : linkFor(date == null ? null : String.valueOf(date));
+        // a followed match is the user's: a colleague's match of the same hour is not it
+        Long link = old.get("live_game_id") != null ? Long.valueOf(((Number) old.get("live_game_id")).longValue())
+                : friend ? null : linkFor(date == null ? null : String.valueOf(date));
         Object[] values = {s.pasta, s.pasta.contains("enviadas") ? "prints" : "coletor", d.get("coletado_em"), date, kind, d.get("lido_em"), s.resultado,
                 s.meuLado, s.meuIndice, JSON.writeValueAsString(d.get("graficos")), s.nota, state, suggestions, patch, manual || keptManual ? 1 : null, link};
         String cols = "pasta = ?, origem = ?, coletado_em = ?, data_hora = ?, tipo = ?, lido_em = ?, resultado = ?, meu_lado = ?, meu_indice = ?, "
@@ -258,9 +423,7 @@ public class ImportedMatchService {
             withId[values.length] = id;
             jdbc.update("UPDATE partida_importada SET " + cols + " WHERE id = ?", withId);
         }
-        // the account it was collected from (the main one when the manifest says nothing: sent screenshots, old folders)
-        Object account = man.get("conta");
-        jdbc.update("UPDATE partida_importada SET conta = ? WHERE id = ?", account == null || "principal".equals(account) ? null : String.valueOf(account), id);
+        jdbc.update("UPDATE partida_importada SET conta = ?, colega = ? WHERE id = ?", account, friend ? 1 : null, id);
         jdbc.update("DELETE FROM partida_importada_jogador WHERE partida_id = ?", id);
         Map<String, Object> views = (Map<String, Object>) d.getOrDefault("dados", Map.of());
         List<Map<String, Object>> reports = reports(id);
@@ -474,7 +637,7 @@ public class ImportedMatchService {
     /** The imported matches, newest first (by the match's date, else when collected), by champion, result, type and patch. */
     public List<Map<String, Object>> imported(String champion, String result, String kind, String patch) {
         StringBuilder sql = new StringBuilder("SELECT p.id, p.pasta, p.coletado_em, p.data_hora, p.tipo, p.resultado, p.meu_lado, p.meu_indice, "
-                + "p.estado, p.patch, p.live_game_id, p.conta, "
+                + "p.estado, p.patch, p.live_game_id, p.conta, p.colega, "
                 + "(SELECT group_concat(coalesce(campeao, '?'), ', ') FROM partida_importada_jogador j WHERE j.partida_id = p.id AND j.lado = 'a') aliados, "
                 + "(SELECT group_concat(coalesce(campeao, '?'), ', ') FROM partida_importada_jogador j WHERE j.partida_id = p.id AND j.lado = 'i') inimigos, "
                 + "(SELECT j.campeao FROM partida_importada_jogador j WHERE j.partida_id = p.id AND j.lado = p.meu_lado AND j.n = p.meu_indice) meu_campeao, "
@@ -1096,9 +1259,11 @@ public class ImportedMatchService {
     @SuppressWarnings("unchecked")
     int importPending(Job j) throws IOException, InterruptedException {
         Map<String, String> pick = new LinkedHashMap<>();
-        for (Map<String, Object> f : folders()) {
+        List<Map<String, Object>> pending = new ArrayList<>(folders());
+        pending.sort(java.util.Comparator.comparing(f -> f.get("colega") != null));   // the user's own side of a match first
+        for (Map<String, Object> f : pending) {
             if (Boolean.TRUE.equals(f.get("lida")) && f.get("importada") == null) {
-                pick.put(f.get("data_hora") != null ? String.valueOf(f.get("data_hora")) : String.valueOf(f.get("pasta")), String.valueOf(f.get("pasta")));
+                pick.put(f.get("data_hora") != null ? matchKey(f.get("data_hora"), (String) f.get("conta")) : String.valueOf(f.get("pasta")), String.valueOf(f.get("pasta")));
             }
         }
         if (pick.isEmpty()) {
@@ -1173,40 +1338,64 @@ public class ImportedMatchService {
         return JSON.readValue(last, new TypeReference<Map<String, Object>>() { });
     }
 
-    /** Collects the new matches (the phone, over adb) and reads them; the log as it goes. */
-    public Job collect(int limit, boolean history) {
-        return collect(limit, history, null);
+    /** What to collect (tools/coletor/coletor.py coletar). */
+    public static class Collect {
+        /** Matches per account, at most. */
+        public int limit = 5;
+        public boolean history;
+        /** From the bottom of the history up (--da-mais-antiga). */
+        public boolean oldest;
+        /** The accounts by name (the user's or colleagues'); empty = the main one. */
+        public List<String> accounts = new ArrayList<>();
+        /** Which tooltips: uteis | essenciais | todas | nenhuma; null = the collector's default for each account. */
+        public String tips;
+        /** Also the matches that are not ranked (--todos-os-tipos); the collector takes only the two ranked queues. */
+        public boolean everyType;
     }
 
-    /** {@link #collect(int, boolean)} for one of the user's accounts (null or "principal" = the main one). */
-    public Job collect(int limit, boolean history, String account) {
-        return collect(limit, history, account, false);
+    static final List<String> TIPS = List.of("uteis", "essenciais", "todas", "nenhuma");
+
+    /** The collector's command line: only names and options, never a profile link. */
+    List<String> command(Collect c) {
+        List<String> cmd = new ArrayList<>(List.of(python, "-u", root.resolve("tools/coletor/coletor.py").toString(), "coletar",
+                "--limite", String.valueOf(Math.max(1, c.limit)), "--ler"));
+        if (c.history) {
+            cmd.add("--historico");
+        }
+        if (c.oldest) {
+            cmd.add("--da-mais-antiga");
+        }
+        if (c.tips != null && TIPS.contains(c.tips)) {
+            cmd.add("--dicas");
+            cmd.add(c.tips);
+        }
+        if (c.everyType) {
+            cmd.add("--todos-os-tipos");
+        }
+        for (String a : c.accounts) {
+            if (a != null && !a.isBlank()) {
+                cmd.add("--conta=" + a.trim());   // one word: a name is never read as an option
+            }
+        }
+        return cmd;
     }
 
     /**
-     * {@link #collect(int, boolean, String)}; oldest = from the bottom of the history up (coletor.py --da-mais-antiga).
-     * The collector captures the account's elo first; it comes into elo_conta at the end, with the matches.
+     * Collects the new matches (the phone, over adb), each one read while the next is collected; the log as it goes. The
+     * collector captures each account's elo first; it comes into elo_conta at the end, with the matches. What was
+     * collected before an error (an account whose list did not open, the phone unplugged) is imported all the same.
      */
-    public Job collect(int limit, boolean history, String account, boolean oldest) {
+    public Job collect(Collect c) {
         Job j = new Job();
         j.id = ids.incrementAndGet();
         jobs.put(j.id, j);
         runner.submit(() -> {
             try {
-                List<String> cmd = new ArrayList<>(List.of(python, "-u", root.resolve("tools/coletor/coletor.py").toString(), "coletar",
-                        "--limite", String.valueOf(Math.max(1, limit))));
-                if (history) {
-                    cmd.add("--historico");
-                }
-                if (oldest) {
-                    cmd.add("--da-mais-antiga");
-                }
-                if (account != null && !account.isBlank() && !"principal".equals(account)) {
-                    cmd.add("--conta");
-                    cmd.add(account.trim());
-                }
+                Exception failed = null;
                 try {
-                    run(cmd, j);
+                    run(command(c), j);
+                } catch (IOException e) {
+                    failed = e;
                 } finally {
                     try {
                         ranks.importCaptures();   // the elo captured even when the matches' collection stops midway
@@ -1214,8 +1403,14 @@ public class ImportedMatchService {
                         j.log.add("elo: não importei (" + e.getMessage() + ")");
                     }
                 }
+                if ("parado".equals(j.state)) {
+                    return;
+                }
                 run(List.of(python, "-u", root.resolve("tools/leitor/ler_print.py").toString(), "ler-tudo"), j);
                 importPending(j);   // the new matches go in confirmed; only an unknown portrait waits for the user
+                if (failed != null) {
+                    throw failed;
+                }
                 j.state = "pronto";
             } catch (Exception e) {
                 if (!"parado".equals(j.state)) {   // stopped by the user: the killed process is not an error
@@ -1225,6 +1420,56 @@ public class ImportedMatchService {
             }
         });
         return j;
+    }
+
+    // ------------------------------------------------------------------ colleagues
+
+    /** The colleagues with something here: in the configuration, or with matches in the database ({nome, link, partidas}). */
+    public List<Map<String, Object>> friends() throws IOException {
+        Map<String, Map<String, Object>> out = new java.util.TreeMap<>();
+        links(readConfig().get("colegas")).keySet().forEach(n -> out.put(n, friend(n, true)));
+        for (Map<String, Object> r : jdbc.queryForList("SELECT conta, COUNT(*) n FROM partida_importada WHERE colega = 1 GROUP BY conta")) {
+            out.computeIfAbsent(String.valueOf(r.get("conta")), n -> friend(n, false)).put("partidas", r.get("n"));
+        }
+        return new ArrayList<>(out.values());
+    }
+
+    private static Map<String, Object> friend(String name, boolean configured) {
+        Map<String, Object> f = new LinkedHashMap<>();
+        f.put("nome", name);
+        f.put("configurado", configured);
+        f.put("partidas", 0);
+        return f;
+    }
+
+    /**
+     * A colleague took the permission back: the screenshots and the readings (the collector's own command), the records
+     * in the database with everything made from them, the elo and the profile link. For good; a match the user also
+     * played, saved from the user's side, stays. Returns how many matches left the database.
+     */
+    public int forgetFriend(String name) throws IOException, InterruptedException {
+        String who = name == null ? "" : name.trim();
+        Map<String, Object> cfg = readConfig();
+        if (who.isEmpty() || "principal".equals(who) || links(cfg.get("contas")).containsKey(who)) {
+            throw new IllegalArgumentException("Não é a conta de um colega: " + who);
+        }
+        run(List.of(python, root.resolve("tools/coletor/coletor.py").toString(), "esquecer", "--", who), null);
+        List<Long> gone = jdbc.queryForList("SELECT id FROM partida_importada WHERE colega = 1 AND conta = ?", Long.class, who);
+        for (long id : gone) {
+            for (RealMatchScreenService.Table t : RealMatchScreenService.TABLES) {
+                if (!"partida_importada".equals(t.name)) {
+                    jdbc.update("DELETE FROM " + t.name + " WHERE " + t.join + " = ?", id);
+                }
+            }
+            jdbc.update("DELETE FROM partida_importada WHERE id = ?", id);
+        }
+        jdbc.update("DELETE FROM elo_conta WHERE conta = ?", who);
+        Map<String, String> left = links(cfg.get("colegas"));
+        if (left.remove(who) != null) {
+            writeConfig((String) cfg.get("link_perfil"), cfg.get("retencao_dias") instanceof Number ? ((Number) cfg.get("retencao_dias")).intValue() : null,
+                    cfg.get("serial") == null ? null : String.valueOf(cfg.get("serial")), null, left);
+        }
+        return gone.size();
     }
 
     public Job job(long id) {
@@ -1301,31 +1546,51 @@ public class ImportedMatchService {
         return out;
     }
 
+    /** {name: link} of a section of the config (name: link, or name: {link_perfil: link}). */
+    static Map<String, String> links(Object section) {
+        Map<String, String> out = new LinkedHashMap<>();
+        if (section instanceof Map) {
+            for (Map.Entry<?, ?> e : ((Map<?, ?>) section).entrySet()) {
+                Object v = e.getValue() instanceof Map ? ((Map<?, ?>) e.getValue()).get("link_perfil") : e.getValue();
+                if (v != null && !String.valueOf(v).isBlank()) {
+                    out.put(String.valueOf(e.getKey()), String.valueOf(v).trim());
+                }
+            }
+        }
+        return out;
+    }
+
     public Map<String, Object> writeConfig(String link, Integer retention, String serial) throws IOException {
-        return writeConfig(link, retention, serial, null);
+        return writeConfig(link, retention, serial, null, null);
+    }
+
+    public Map<String, Object> writeConfig(String link, Integer retention, String serial, Map<String, String> accounts) throws IOException {
+        return writeConfig(link, retention, serial, accounts, null);
     }
 
     /**
-     * The config written again: the main profile link, the retention, the phone's serial and the user's other accounts
-     * (name -> profile link: "coletar --conta <nome>"). {@code accounts} null keeps the accounts already in the file.
+     * The config written again: the main profile link, the retention, the phone's serial, the user's other accounts and
+     * the colleagues who gave permission (name -> profile link: "coletar --conta <nome>"). {@code accounts} or
+     * {@code friends} null keeps the ones already in the file. The same name in both is refused: two people's matches
+     * would be one account's.
      */
-    @SuppressWarnings("unchecked")
-    public Map<String, Object> writeConfig(String link, Integer retention, String serial, Map<String, String> accounts) throws IOException {
-        if (accounts == null) {
-            Object old = readConfig().get("contas");
-            accounts = new LinkedHashMap<>();
-            if (old instanceof Map) {
-                for (Map.Entry<String, Object> e : ((Map<String, Object>) old).entrySet()) {
-                    Object v = e.getValue() instanceof Map ? ((Map<String, Object>) e.getValue()).get("link_perfil") : e.getValue();
-                    if (v != null) {
-                        accounts.put(e.getKey(), String.valueOf(v));
-                    }
-                }
+    public Map<String, Object> writeConfig(String link, Integer retention, String serial, Map<String, String> accounts,
+                                           Map<String, String> friends) throws IOException {
+        Map<String, Object> before = readConfig();
+        Map<String, String> own = section(accounts == null ? links(before.get("contas")) : accounts);
+        Map<String, String> others = section(friends == null ? links(before.get("colegas")) : friends);
+        for (Map.Entry<String, String> f : others.entrySet()) {
+            if (own.containsKey(f.getKey())) {
+                throw new IllegalArgumentException("\"" + f.getKey() + "\" já é uma conta sua: use outro nome para o colega.");
+            }
+            if (own.containsValue(f.getValue()) || f.getValue().equals(link == null ? null : link.trim())
+                    || java.util.Collections.frequency(others.values(), f.getValue()) > 1) {
+                throw new IllegalArgumentException("O link de \"" + f.getKey() + "\" já está em outra conta.");
             }
         }
         Path c = config();
         Files.createDirectories(c.getParent());
-        StringBuilder sb = new StringBuilder("# Fora do projeto: o perfil que o coletor abre (escrito pelo app, Draft e partida › Fim da partida).\n");
+        StringBuilder sb = new StringBuilder("# Fora do projeto: os perfis que o coletor abre (escrito pelo app, Draft e partida › Fim da partida).\n");
         if (link != null && !link.isBlank()) {
             sb.append("link_perfil: ").append(link.trim()).append('\n');
         }
@@ -1335,19 +1600,30 @@ public class ImportedMatchService {
         if (serial != null && !serial.isBlank()) {
             sb.append("serial: ").append(serial.trim()).append('\n');
         }
-        List<Map.Entry<String, String>> other = new ArrayList<>();
-        accounts.forEach((name, url) -> {
-            if (name != null && !name.isBlank() && url != null && !url.isBlank() && !"principal".equals(name.trim())) {
-                other.add(Map.entry(name.trim(), url.trim()));
-            }
-        });
-        if (!other.isEmpty()) {
-            sb.append("# Outras contas suas (coletor.py coletar --conta <nome>)\ncontas:\n");
-            for (Map.Entry<String, String> e : other) {
-                sb.append("  ").append(yamlKey(e.getKey())).append(": ").append(e.getValue()).append('\n');
-            }
-        }
+        write(sb, "contas", "Outras contas suas (coletor.py coletar --conta <nome>)", own);
+        write(sb, "colegas", "Contas de colegas que deram permissão (coletor.py coletar --colegas)", others);
         Files.writeString(c, sb.toString(), StandardCharsets.UTF_8);
         return readConfig();
+    }
+
+    /** The named links of a section, without blanks (a blank link takes the account out) and without the main account. */
+    private static Map<String, String> section(Map<String, String> links) {
+        Map<String, String> out = new LinkedHashMap<>();
+        links.forEach((name, url) -> {
+            if (name != null && !name.isBlank() && url != null && !url.isBlank() && !"principal".equals(name.trim())) {
+                if (!url.trim().matches("[a-zA-Z][a-zA-Z0-9+.-]*://\\S+")) {
+                    throw new IllegalArgumentException("O link de \"" + name.trim() + "\" não parece um link de perfil.");
+                }
+                out.put(name.trim(), url.trim());
+            }
+        });
+        return out;
+    }
+
+    private static void write(StringBuilder sb, String key, String comment, Map<String, String> links) {
+        if (!links.isEmpty()) {
+            sb.append("# ").append(comment).append('\n').append(key).append(":\n");
+            links.forEach((name, url) -> sb.append("  ").append(yamlKey(name)).append(": ").append(url).append('\n'));
+        }
     }
 }

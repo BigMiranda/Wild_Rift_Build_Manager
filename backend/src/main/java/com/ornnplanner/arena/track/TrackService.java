@@ -108,7 +108,7 @@ public class TrackService {
             byChampion.put(p.name.toLowerCase(), c);
         }
         List<TrackModel.RealBuild> builds = new ArrayList<>();
-        for (Map<String, Object> row : jdbc.queryForList("SELECT j.partida_id, j.lado, j.n, j.campeao, j.medidas, p.meu_lado, p.meu_indice, p.conta "
+        for (Map<String, Object> row : jdbc.queryForList("SELECT j.partida_id, j.lado, j.n, j.campeao, j.medidas, p.meu_lado, p.meu_indice, p.conta, p.colega "
                 + "FROM partida_importada_jogador j JOIN partida_importada p ON p.id = j.partida_id "
                 + "WHERE j.medidas IS NOT NULL AND j.campeao IS NOT NULL AND p.resultado IS NOT NULL ORDER BY j.partida_id, j.lado, j.n")) {
             TrackModel.Champion c = byChampion.get(String.valueOf(row.get("campeao")).trim().toLowerCase());
@@ -138,7 +138,8 @@ public class TrackService {
             b.damage = c.damage;
             b.items = items;
             String mySide = row.get("meu_lado") == null ? "a" : String.valueOf(row.get("meu_lado"));
-            b.mine = row.get("meu_indice") != null && mySide.equals(String.valueOf(row.get("lado")))
+            // a colleague's build counts as any other player's: the author's own weigh more (TrackModel)
+            b.mine = row.get("colega") == null && row.get("meu_indice") != null && mySide.equals(String.valueOf(row.get("lado")))
                     && String.valueOf(row.get("meu_indice")).equals(String.valueOf(row.get("n")));
             b.account = row.get("conta") == null ? "principal" : String.valueOf(row.get("conta"));
             b.archetype = archetype(c.name, items, byName);

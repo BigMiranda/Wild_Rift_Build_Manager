@@ -120,7 +120,7 @@ public class BuildSourceService {
 
     private List<Map<String, Object>> matches(String champion) {
         List<Map<String, Object>> out = new ArrayList<>();
-        jdbc.query("SELECT j.partida_id, j.lado, j.n, p.data_hora, p.resultado, p.meu_lado, p.meu_indice, p.conta "
+        jdbc.query("SELECT j.partida_id, j.lado, j.n, p.data_hora, p.resultado, p.meu_lado, p.meu_indice, p.conta, p.colega "
                 + "FROM partida_importada_jogador j JOIN partida_importada p ON p.id = j.partida_id "
                 + "WHERE LOWER(j.campeao) = LOWER(?) AND j.confirmado = 1 "
                 + "ORDER BY p.data_hora DESC, j.partida_id DESC LIMIT " + MAX_MATCHES, rs -> {
@@ -135,7 +135,9 @@ public class BuildSourceService {
                     m.put("data", rs.getString("data_hora"));
                     m.put("resultado", result == null ? null : side.equals(mine) ? result
                             : "vitoria".equals(result) ? "derrota" : "derrota".equals(result) ? "vitoria" : result);
-                    m.put("voce", you);
+                    boolean friend = rs.getInt("colega") == 1;
+                    m.put("voce", you && !friend);
+                    m.put("colega", you && friend);
                     m.put("conta", rs.getString("conta"));
                     out.add(m);
                 }, champion);

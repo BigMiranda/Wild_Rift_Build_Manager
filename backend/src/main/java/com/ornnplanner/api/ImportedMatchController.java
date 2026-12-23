@@ -303,9 +303,38 @@ public class ImportedMatchController {
         if (!Boolean.TRUE.equals(body.get("entendoOsRiscos"))) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Marque que entende os riscos antes de coletar.");
         }
-        int limit = body.get("limite") instanceof Number ? ((Number) body.get("limite")).intValue() : 5;
-        return matches.collect(limit, Boolean.TRUE.equals(body.get("historico")), body.get("conta") == null ? null : String.valueOf(body.get("conta")),
-                Boolean.TRUE.equals(body.get("maisAntigas")));
+        ImportedMatchService.Collect c = new ImportedMatchService.Collect();
+        c.limit = body.get("limite") instanceof Number ? ((Number) body.get("limite")).intValue() : 5;
+        c.history = Boolean.TRUE.equals(body.get("historico"));
+        c.oldest = Boolean.TRUE.equals(body.get("maisAntigas"));
+        c.tips = body.get("dicas") == null ? null : String.valueOf(body.get("dicas"));
+        c.everyType = Boolean.TRUE.equals(body.get("todosOsTipos"));
+        if (body.get("contas") instanceof List) {
+            ((List<?>) body.get("contas")).forEach(a -> c.accounts.add(String.valueOf(a)));
+        } else if (body.get("conta") != null) {
+            c.accounts.add(String.valueOf(body.get("conta")));
+        }
+        return matches.collect(c);
+    }
+
+    /** The colleagues who gave permission: the configured ones and the ones with matches here. */
+    @GetMapping("/colegas")
+    public List<Map<String, Object>> friends() {
+        try {
+            return matches.friends();
+        } catch (Exception e) {
+            throw bad(e);
+        }
+    }
+
+    /** Everything collected from a colleague, erased (the permission was taken back). */
+    @PostMapping("/colegas/esquecer")
+    public Map<String, Object> forget(@RequestBody Map<String, Object> body) {
+        try {
+            return Map.of("partidas", matches.forgetFriend(body.get("nome") == null ? null : String.valueOf(body.get("nome"))));
+        } catch (Exception e) {
+            throw bad(e);
+        }
     }
 
     @GetMapping("/coletor/{id}")
@@ -331,18 +360,21 @@ public class ImportedMatchController {
         }
     }
 
+    /** {name: link} as sent; null when not sent (the file's stay). */
+    private static Map<String, String> names(Object section) {
+        if (!(section instanceof Map)) {
+            return null;
+        }
+        Map<String, String> out = new java.util.LinkedHashMap<>();
+        ((Map<?, ?>) section).forEach((k, v) -> out.put(String.valueOf(k), v == null ? null : String.valueOf(v instanceof Map ? ((Map<?, ?>) v).get("link_perfil") : v)));
+        return out;
+    }
+
     @PutMapping("/config")
     public Map<String, Object> writeConfig(@RequestBody Map<String, Object> body) {
         try {
             Integer ret = body.get("retencao_dias") instanceof Number ? ((Number) body.get("retencao_dias")).intValue() : null;
-            Map<String, String> accounts = null;
-            if (body.get("contas") instanceof Map) {
-                accounts = new java.util.LinkedHashMap<>();
-                for (Map.Entry<?, ?> e : ((Map<?, ?>) body.get("contas")).entrySet()) {
-                    accounts.put(String.valueOf(e.getKey()), e.getValue() == null ? null : String.valueOf(e.getValue()));
-                }
-            }
-            return matches.writeConfig((String) body.get("link_perfil"), ret, (String) body.get("serial"), accounts);
+            return matches.writeConfig((String) body.get("link_perfil"), ret, (String) body.get("serial"), names(body.get("contas")), names(body.get("colegas")));
         } catch (Exception e) {
             throw bad(e);
         }

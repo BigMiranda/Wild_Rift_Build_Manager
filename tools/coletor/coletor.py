@@ -9,6 +9,7 @@ Rodada 23 reader's job; this one only collects.
   python tools/coletor/coletor.py coletar                 # the new matches (stops at the first one already collected)
   python tools/coletor/coletor.py coletar --limite 3 --sem-dicas
   python tools/coletor/coletor.py coletar --historico     # also older ones not collected, going down the list
+  python tools/coletor/coletor.py coletar --todos-os-tipos   # not only the ranked matches
   python tools/coletor/coletor.py coletar --historico --campeao Ornn   # only the matches played with Ornn
   python tools/coletor/coletor.py coletar --dia 2026-11-22 --campeao Ornn --sem-dicas   # only one day's
   python tools/coletor/coletor.py coletar --recoletar --limite 60   # also again the ones collected before FIXED_AT
@@ -33,6 +34,7 @@ import subprocess
 import sys
 import time
 import zlib
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
@@ -41,6 +43,9 @@ from PIL import Image
 
 import elo
 import linha
+
+# rapido.py imports this module: run as a script it is __main__, and must not be loaded a second time as `coletor`
+sys.modules.setdefault('coletor', sys.modules[__name__])
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -65,6 +70,18 @@ def open_shot(folder, stem):
         if os.path.exists(os.path.join(folder, stem + ext)):
             return Image.open(os.path.join(folder, stem + ext))
     raise Stop('não achei %s em %s' % (stem, folder))
+
+
+def ref_path(name):
+    """A screen's reference: the ones cut on this phone (referencias/, not versioned), else the project's own."""
+    mine = os.path.join(REFS, name + '.png')
+    return mine if os.path.exists(mine) else os.path.join(HERE, name + '.png')
+
+
+def has_ref(name):
+    return os.path.exists(ref_path(name))
+
+
 GAME = 'com.riotgames.league.wildrift'
 
 
@@ -86,22 +103,46 @@ def load_config():
 MAIN_ACCOUNT = 'principal'
 
 
-def accounts(cfg):
-    """The user's accounts in the configuration: 'principal' (link_perfil) and each one under `contas` (name: link,
-    or name: {link_perfil: link})."""
+def links_of(section):
+    """{name: link} of a section of the configuration (name: link, or name: {link_perfil: link})."""
     out = {}
-    if (cfg.get('link_perfil') or '').strip():
-        out[MAIN_ACCOUNT] = cfg['link_perfil'].strip()
-    for name, v in (cfg.get('contas') or {}).items():
+    for name, v in (section or {}).items():
         link = v.get('link_perfil') if isinstance(v, dict) else v
         if link and str(link).strip():
             out[str(name)] = str(link).strip()
     return out
 
 
+def accounts(cfg):
+    """The user's own accounts in the configuration: 'principal' (link_perfil) and each one under `contas`."""
+    out = {}
+    if (cfg.get('link_perfil') or '').strip():
+        out[MAIN_ACCOUNT] = cfg['link_perfil'].strip()
+    out.update(links_of(cfg.get('contas')))
+    return out
+
+
+def friends(cfg):
+    """The accounts of friends who gave the user permission to collect their matches (`colegas` in the configuration).
+    A name that is also one of the user's accounts would mix two people's matches: refused."""
+    own, out = accounts(cfg), links_of(cfg.get('colegas'))
+    for name, link in out.items():
+        if name in own or name == MAIN_ACCOUNT:
+            raise Stop('"%s" está em contas e em colegas na configuração: use outro nome para o colega' % name)
+        same = [n for n, other in {**own, **{k: v for k, v in out.items() if k != name}}.items() if other == link]
+        if same:
+            raise Stop('"%s" e "%s" têm o mesmo link de perfil na configuração' % (name, same[0]))
+    return out
+
+
+def everyone(cfg):
+    """Every account that can be collected: the user's (the main one first), then the friends'."""
+    return {**accounts(cfg), **friends(cfg)}
+
+
 def profile_link(cfg, account=None):
     """The profile link of an account (the main one by default)."""
-    known = accounts(cfg)
+    known = everyone(cfg)
     name = account or MAIN_ACCOUNT
     if name not in known:
         raise Stop('a conta "%s" não está na configuração (%s); as que estão: %s'
@@ -114,6 +155,37 @@ LAST_SHOT = [None]
 
 class Stop(Exception):
     """The collector stops here, saving the screen it did not expect."""
+
+
+class Fatal(Stop):
+    """Nothing more to do in this run: the phone is gone, another app is in front, the main account is logged in."""
+
+
+class Lock:
+    """One collector at a time on the phone (two would tap over each other). The system lets go of it by itself when
+    the process ends, however it ends."""
+
+    def __init__(self, path=None):
+        self.path = path or os.path.join(OUT, 'coletor.trava')
+
+    def __enter__(self):
+        os.makedirs(os.path.dirname(self.path), exist_ok=True)
+        self.file = open(self.path, 'a+')
+        try:
+            if os.name == 'nt':
+                import msvcrt
+                self.file.seek(0)
+                msvcrt.locking(self.file.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+                fcntl.flock(self.file, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            self.file.close()
+            raise Fatal('outro coletor já está usando o celular: espere ele terminar')
+        return self
+
+    def __exit__(self, *_):
+        self.file.close()
 
 
 def find_adb():
@@ -196,6 +268,13 @@ class Phone:
             LAST_SHOT[0] = img
         return img
 
+    def part(self, box):
+        """A box of the screen (telas.yml's coordinates)."""
+        return crop(self.shot(), box, self.sx, self.sy)
+
+    def close(self):
+        """Nothing stays open on the phone with the plain adb commands."""
+
     def tap_shot(self, steps, rows=None):
         """Taps and waits, then the screenshot, in one adb call: [(point, wait), ...] (each adb call costs ~0.1 s)."""
         self.in_game()
@@ -245,7 +324,7 @@ class Phone:
             time.sleep(2)
             focus = self.focus()
         if not focus or GAME not in focus:
-            raise Stop('o Wild Rift não está em primeiro plano: ' + (focus or '?'))
+            raise Fatal('o Wild Rift não está em primeiro plano: ' + (focus or '?'))
         if warned:
             print('o jogo voltou ao primeiro plano: seguindo')
             time.sleep(2)   # the banner's slide out
@@ -253,7 +332,6 @@ class Phone:
 
     def open_link(self, url):
         self.run('shell', 'am', 'start', '-a', 'android.intent.action.VIEW', '-d', "'" + url + "'")
-        self.wait('abrir_link')
 
 
 # ---------- screen checks and the match key ----------
@@ -299,29 +377,80 @@ def view_refs(folder):
     print('rótulos das visões salvos em', REFS)
 
 
+def looks_like(phone, img, name):
+    """Whether a whole screenshot is the screen `name` (its reference's place looks the same)."""
+    ref = Image.open(ref_path(name))
+    return differs(gray(crop(img, phone.t['conferir'][name], phone.sx, phone.sy), ref.size), gray(ref)) < 22
+
+
+def list_buttons(phone, img):
+    """The list by its details buttons. The list of the account logged in on the phone (14/12/2026) has one more tab
+    (Reputação), so its PARTIDAS tab sits elsewhere, and two buttons per row (details, then the replay where the
+    details button is on another account's list): the details buttons say it is the list, and where they are is where
+    the collector taps."""
+    button = Image.open(ref_path('botao'))
+    L = phone.t['lista']
+    for x in (L['botao_x'], L.get('botao_x_conta_aberta')):
+        if x is not None and find_buttons(dict(phone.t, lista=dict(L, botao_x=x)), img, button, phone.sx, phone.sy):
+            if x != L['botao_x']:
+                print('a lista da conta aberta no celular: o botão de detalhes fica em x %d' % x)
+                L['botao_x'] = x
+            return True
+    return False
+
+
 def on_screen(phone, name, tries=4):
-    ref = Image.open(os.path.join(REFS, name + '.png'))
-    for _ in range(tries):
-        img = phone.shot()
-        part = crop(img, phone.t['conferir'][name], phone.sx, phone.sy)
-        if differs(gray(part, ref.size), gray(ref)) < 22:
-            return img
-        # The list of the account logged in on the phone (14/12/2026) has one more tab (Reputação), so its PARTIDAS
-        # tab sits elsewhere, and two buttons per row (details, then the replay where the details button is on another
-        # account's list): the details buttons say it is the list, and where they are is where the collector taps.
-        if name == 'lista':
-            button = Image.open(os.path.join(REFS, 'botao.png'))
-            L = phone.t['lista']
-            for x in (L['botao_x'], L.get('botao_x_conta_aberta')):
-                if x is None:
-                    continue
-                if find_buttons(dict(phone.t, lista=dict(L, botao_x=x)), img, button, phone.sx, phone.sy):
-                    if x != L['botao_x']:
-                        print('a lista da conta aberta no celular: o botão de detalhes fica em x %d' % x)
-                        L['botao_x'] = x
+    """Waits for a screen and returns it. With the program on the phone it looks every 0.05 s, only at the place that
+    tells the screen; without it, once a second."""
+    if hasattr(phone, 'motor'):
+        ref = Image.open(ref_path(name))
+        until = time.time() + phone.t['ritmo']['tela_ate'] * phone.slow
+        looks = 0
+        while time.time() < until:
+            looks += 1
+            if differs(gray(phone.part(phone.t['conferir'][name]), ref.size), gray(ref)) < 22:
+                return phone.shot()
+            if looks % 10 == 0:
+                img = phone.shot()
+                if name == 'lista' and list_buttons(phone, img):
                     return img
-        time.sleep(1.0 * phone.slow)
+                wake(phone, img)
+            time.sleep(0.05)
+    else:
+        for _ in range(tries):
+            img = phone.shot()
+            if looks_like(phone, img, name) or name == 'lista' and list_buttons(phone, img):
+                return img
+            wake(phone, img)
+            time.sleep(1.0 * phone.slow)
     raise Stop('a tela esperada (%s) não apareceu' % name)
+
+
+def ink(img, size=None):
+    """The light text of a crop, whatever is behind it: 0-1, as an array."""
+    mask = Image.fromarray(((gray(img) > 110) * 255).astype(np.uint8))
+    return np.asarray(mask.resize(size, Image.BILINEAR) if size else mask, dtype=np.float32) / 255
+
+
+def ink_distance(a, b):
+    """0: the same text at the same place; 1: nothing in common."""
+    return float(np.abs(a - b).sum() / max(1.0, a.sum() + b.sum()))
+
+
+def text_like(img, name, most=0.35):
+    """Whether a crop shows the same light text as a versioned reference (economia.png, barra-*.png)."""
+    ref = np.asarray(Image.open(ref_path(name)).convert('L'), dtype=np.float32) / 255
+    return ink_distance(ink(img, (ref.shape[1], ref.shape[0])), ref) < most
+
+
+def wake(phone, img):
+    """The game dims itself when nobody touches it ("Modo de economia de energia"): a tap anywhere brings it back."""
+    if text_like(crop(img, phone.t['conferir']['economia'], phone.sx, phone.sy), 'economia'):
+        print('o jogo estava em economia de energia: um toque para voltar')
+        phone.tap(phone.t['economia_toque'])
+        time.sleep(1.5 * phone.slow)
+        return True
+    return False
 
 
 def find_buttons(screens, img, ref_button, sx, sy):
@@ -390,16 +519,36 @@ class Index:
                 changed = True
         return changed
 
-    def find(self, date, key):
+    def find(self, date, key, account=None):
         """The index entry of this row: by its date when it reads, else by the image key."""
-        found = self.entries(date, key)
+        found = self.entries(date, key, account)
         return found[0] if found else None
 
-    def entries(self, date, key):
-        """Every index entry of this row: a match collected again has one per folder (the old one stays)."""
+    def entries(self, date, key, account=None):
+        """Every index entry of this row in this account's list: a match collected again has one per folder (the old
+        one stays). The date and time tell one account's matches apart, never two people's: two matches start in the
+        same minute (with friends' accounts, 22/12/2026)."""
+        name = account or MAIN_ACCOUNT
+        mine = [(i, k) for i, k in zip(self.items, self.keys) if (i.get('conta') or MAIN_ACCOUNT) == name]
         if date:
-            return [i for i in self.items if i.get('data_hora') == date]
-        return [i for i, k in zip(self.items, self.keys) if differs(key, k) < 9]
+            return [i for i, _ in mine if i.get('data_hora') == date]
+        return [i for i, k in mine if differs(key, k) < 9]
+
+    def seen_by_another(self, date, gold, account=None):
+        """The entry of this very match collected from someone else's list (friends who played together): the same
+        minute, and the gold of this row is one of the ten golds read from that match. None when in doubt."""
+        if not date or not gold:
+            return None
+        name = account or MAIN_ACCOUNT
+        for i in self.items:
+            if i.get('data_hora') != date or (i.get('conta') or MAIN_ACCOUNT) == name:
+                continue
+            golds = i.get('ouros')
+            if golds is None:
+                golds = golds_of(os.path.join(self.out, i['pasta']))
+            if gold in golds:
+                return i
+        return None
 
     def collected_at(self, item):
         """When a folder was collected ("AAAA-MM-DDTHH:MM"): its manifest, else its name (the collection's start)."""
@@ -414,15 +563,16 @@ class Index:
         except ValueError:
             return ''
 
-    def stale(self, date, key, before):
+    def stale(self, date, key, before, account=None):
         """Known, but every folder of it was collected before `before` (a date or a date and time, ISO): to collect
         again (`coletar --recoletar`)."""
-        found = self.entries(date, key)
+        found = self.entries(date, key, account)
         return bool(found) and max(self.collected_at(i) for i in found) < before
 
-    def known(self, date, key, kind=None):
-        item = self.find(date, key)
-        if item is not None and kind and not item.get('tipo'):
+    def known(self, date, key, kind=None, account=None):
+        item = self.find(date, key, account)
+        # (a "tipo-N" was often a named type on a faded row: the name corrects it)
+        if item is not None and kind and (not item.get('tipo') or item['tipo'].startswith('tipo-') and not kind.startswith('tipo-')):
             item['tipo'] = kind
             self.save()
             update_manifest(os.path.join(self.out, item['pasta']), {'tipo': kind})
@@ -433,15 +583,28 @@ class Index:
         name = account or MAIN_ACCOUNT
         return [i for i in self.items if (i.get('conta') or MAIN_ACCOUNT) == name]
 
-    def add(self, folder, key, date=None, kind=None, account=None):
-        self.items.append({'pasta': folder, 'data_hora': date, 'tipo': kind, 'conta': account or MAIN_ACCOUNT,
-                           'chave': np.round(key).astype(int).tolist()})
+    def add(self, folder, key, date=None, kind=None, account=None, **more):
+        self.items.append(dict({'pasta': folder, 'data_hora': date, 'tipo': kind, 'conta': account or MAIN_ACCOUNT,
+                                'chave': np.round(key).astype(int).tolist()}, **more))
         self.keys.append(key)
         self.save()
 
     def save(self):
+        """Written aside and swapped: a run stopped in the middle of it must not lose the index."""
         os.makedirs(self.out, exist_ok=True)
-        json.dump(self.items, open(self.path, 'w', encoding='utf-8'))
+        with open(self.path + '.novo', 'w', encoding='utf-8') as f:
+            json.dump(self.items, f)
+        os.replace(self.path + '.novo', self.path)
+
+
+def golds_of(folder):
+    """The ten players' gold of a read match (dados.json), as whole numbers; empty when it was not read yet."""
+    try:
+        views = json.load(open(os.path.join(folder, 'dados.json'), encoding='utf-8'))['dados']
+        return [int(c['valor']) for cells in views['geral'].values() for c in cells
+                if c.get('coluna') == 'Total de ouro' and c.get('valor')]
+    except (OSError, ValueError, KeyError):
+        return []
 
 
 def fill_manifest(folder, item):
@@ -517,16 +680,29 @@ def empty_bar(p, base, at, limit):
     return float(np.median(a.max(axis=2).max(axis=1))) < limit
 
 
+UNFINISHED = '.incompleta'   # in a match's folder while it is being collected
+
+
+def clean_unfinished():
+    """The folders of matches a killed run left halfway (only those: the mark is this collector's own)."""
+    for name in os.listdir(OUT) if os.path.isdir(OUT) else []:
+        if os.path.exists(os.path.join(OUT, name, UNFINISHED)):
+            shutil.rmtree(os.path.join(OUT, name), ignore_errors=True)
+            print('apaguei a pasta de uma partida interrompida: %s' % name)
+
+
 class Match:
     def __init__(self, phone, folder):
         self.p = phone
         self.dir = folder
         self.files = []
+        self.steps = {}
         self.closing = []   # the taps that close the last tooltip, sent with the next bar's tap (one adb call)
         # Saving a screen as WebP takes 1.1 s on the PC (a tooltip's crop 0.15 s): it runs beside the phone's work
-        self.pool = ThreadPoolExecutor(2)
+        self.pool = ThreadPoolExecutor(4)
         self.jobs = []
         os.makedirs(folder, exist_ok=True)
+        open(os.path.join(folder, UNFINISHED), 'w').close()
 
     def store(self, img, name):
         self.jobs.append(self.pool.submit(keep, img, os.path.join(self.dir, name + EXT)))
@@ -538,6 +714,13 @@ class Match:
             j.result()
         self.jobs = []
         self.pool.shutdown()
+        if os.path.exists(os.path.join(self.dir, UNFINISHED)):
+            os.remove(os.path.join(self.dir, UNFINISHED))
+
+    def discard(self):
+        """A match that stopped midway: its folder goes, the match is collected again from the start."""
+        self.pool.shutdown(wait=True, cancel_futures=True)
+        shutil.rmtree(self.dir, ignore_errors=True)
 
     def save(self, name, what, img=None, **extra):
         img = img or self.p.shot()
@@ -608,20 +791,36 @@ class Match:
         self.files.append({'arquivo': name + EXT, 'mostra': what, 'toque': list(at), 'recorte': [int(v) for v in box]})
 
     def collect(self, tips='uteis', progress=False):
-        p, T = self.p, self.p.t
-        S = T['estatisticas']
-        self.save('01-placar', 'placar da partida: KDA, ouro, feitiços, itens e runa de cada jogador, duração')
-        p.tap(T['partida']['estatisticas'], 'estatisticas')
-        on_screen(p, 'estatisticas')
-
+        """Every screen of the match, from its scoreboard back to the list."""
+        self.step('placar', self.scoreboard)
+        self.step('estatisticas', self.open_statistics)
         # Dados: the seven views, and the tooltip of the bars whose tooltip adds something (telas.yml).
-        D = S['dados']
-        p.tap(S['abas']['dados'], 'aba')
-        for i, (view, v) in enumerate(D['visoes'].items()):
-            self.view(i, view, v, tips)
-
+        for i, (view, v) in enumerate(self.p.t['estatisticas']['dados']['visoes'].items()):
+            self.step(view, self.view, i, view, v, tips)
         # Runa and Item: one screen per player.
-        self.players_and_charts(progress)
+        self.step('runa', self.players, 'runa', 20)
+        self.step('item', self.players, 'item', 30)
+        # Gráfico: gold and XP over the whole match, with the objectives' track.
+        self.step('grafico', self.charts)
+        if progress:
+            self.step('progresso', self.progress)
+        self.step('voltar', self.leave)
+        self.step('salvar', self.finish)
+
+    def step(self, name, what, *args):
+        """Runs one step and keeps how long it took (the manifest's `etapas`)."""
+        started = time.time()
+        what(*args)
+        self.steps[name] = round(time.time() - started, 1)
+
+    def scoreboard(self):
+        self.save('01-placar', 'placar da partida: KDA, ouro, feitiços, itens e runa de cada jogador, duração')
+
+    def open_statistics(self):
+        S = self.p.t['estatisticas']
+        self.p.tap(self.p.t['partida']['estatisticas'], 'estatisticas')
+        on_screen(self.p, 'estatisticas')
+        self.p.tap(S['abas']['dados'], 'aba')
 
     def view(self, i, view, v, tips='uteis'):
         """One Dados view: its screen, and the tooltips of the bars whose tooltip adds something (telas.yml)."""
@@ -630,7 +829,7 @@ class Match:
         base = self.save('10-dados-%d-%s' % (i, view), 'Dados, visão ' + view, select_view(p, view, v))
         if tips != 'nenhuma':
             layout = D['layouts'][v['layout']]
-            wanted = range(1, len(layout['aliadas']) + 1) if tips == 'todas' else v['dicas']
+            wanted = range(1, len(layout['aliadas']) + 1) if tips == 'todas' else v.get('essenciais', []) if tips == 'essenciais' else v['dicas']
             for side, cols in (('a', layout['aliadas']), ('i', layout['inimigas'])):
                 for r, y in enumerate(D['linhas']):
                     for c in wanted:
@@ -645,31 +844,30 @@ class Match:
             self.flush()
         return base
 
-    def players_and_charts(self, progress):
-        p, T = self.p, self.p.t
-        S = T['estatisticas']
+    def players(self, tab, n):
+        p, S = self.p, self.p.t['estatisticas']
         J = S['jogadores']
-        for tab, n in (('runa', 20), ('item', 30)):
-            p.tap(S['abas'][tab], 'aba')
-            for side, x in (('a', J['x_aliados']), ('i', J['x_inimigos'])):
-                for r, y in enumerate(J['y']):
-                    self.save('%d-%s-%s%d' % (n, tab, side, r + 1), '%s do %s %d' % (
-                        'runas' if tab == 'runa' else 'itens', 'aliado' if side == 'a' else 'inimigo', r + 1),
-                        p.tap_shot([((x, y), 'jogador')]))
+        p.tap(S['abas'][tab], 'aba')
+        for side, x in (('a', J['x_aliados']), ('i', J['x_inimigos'])):
+            for r, y in enumerate(J['y']):
+                self.save('%d-%s-%s%d' % (n, tab, side, r + 1), '%s do %s %d' % (
+                    'runas' if tab == 'runa' else 'itens', 'aliado' if side == 'a' else 'inimigo', r + 1),
+                    p.tap_shot([((x, y), 'jogador')]))
 
-        # Gráfico: gold and XP over the whole match, with the objectives' track.
+    def charts(self):
+        p, S = self.p, self.p.t['estatisticas']
         G = S['grafico']
         p.tap(S['abas']['grafico'], 'aba')
         self.save('40-grafico-ouro', 'gráfico da diferença de ouro, com a trilha de abates e objetivos', p.tap_shot([(G['ouro'], 'grafico')]))
         self.save('41-grafico-exp', 'gráfico da diferença de experiência, com a trilha de abates e objetivos', p.tap_shot([(G['exp'], 'grafico')]))
         p.tap(G['ouro'], 'grafico')
 
-        # Progresso repeats the Dados columns (per player, and the team's sums): off unless asked.
+    def progress(self):
+        """Progresso repeats the Dados columns (per player, and the team's sums): off unless asked."""
+        p, S = self.p, self.p.t['estatisticas']
         P = S['progresso']
-        if progress:
-            p.tap(S['abas']['progresso'], 'aba')
-        subjects = [] if not progress else [('equipe', P['equipe'])] + [('par%d' % (i + 1), (P['jogadores_x'], y)) for i, y in enumerate(P['jogadores_y'])]
-        for who, at in subjects:
+        p.tap(S['abas']['progresso'], 'aba')
+        for who, at in [('equipe', P['equipe'])] + [('par%d' % (i + 1), (P['jogadores_x'], y)) for i, y in enumerate(P['jogadores_y'])]:
             p.tap(at, 'jogador')
             for cat, cat_at in P['categorias'].items():
                 p.tap(cat_at, 'categoria')
@@ -678,11 +876,12 @@ class Match:
                 p.swipe(P['lista_baixo'], 'rolar')
                 self.save('50-progresso-%s-%s-b' % (who, cat), 'Progresso, %s, %s (fim da lista)' % (who, cat))
 
-        p.tap(S['voltar'], 'voltar')
+    def leave(self):
+        p, T = self.p, self.p.t
+        p.tap(T['estatisticas']['voltar'], 'voltar')
         on_screen(p, 'partida')
         p.tap(T['partida']['voltar'], 'voltar')
         on_screen(p, 'lista')
-        self.finish()
 
 
 # ---------- the columns' titles (once) ----------
@@ -805,12 +1004,19 @@ def check():
         cfg = load_config()
         out['config'] = bool((cfg.get('link_perfil') or '').strip())
         out['contas'] = sorted(accounts(cfg), key=lambda n: (n != MAIN_ACCOUNT, n))
-    except Exception:
+        out['colegas'] = sorted(friends(cfg))
+    except Exception as e:
         out['config'] = False
-        out['contas'] = []
+        out['contas'], out['colegas'] = [], []
+        out['erro_config'] = str(e)
+    try:
+        with Lock():
+            out['livre'] = True
+    except Stop:
+        out['livre'] = False
     out['config_caminho'] = config_path()
     out['referencias'] = os.path.exists(os.path.join(REFS, 'botao.png'))
-    for key, msg in (('adb', 'o adb do Android SDK'), ('aparelho', 'um celular ligado e autorizado (depuração USB)'),
+    for key, msg in (('livre', 'o outro coletor que está usando o celular terminar'), ('adb', 'o adb do Android SDK'), ('aparelho', 'um celular ligado e autorizado (depuração USB)'),
                      ('jogo', 'o Wild Rift aberto no celular, em primeiro plano'), ('config', 'o link do perfil, salvo na configuração'),
                      ('referencias', 'as referências das telas (coletor.py referencias)')):
         if not out[key]:
@@ -848,6 +1054,46 @@ def prune(days):
                                                          ' - atenção: esta partida ainda não tinha sido lida'))
 
 
+def forget(friend, out=None):
+    """Everything collected from a friend's account, gone for good (they took the permission back): the folders, their
+    entries in the index, the elo's screenshots and the picture of the name. A match that the user also played stays,
+    without the friend's name. Only a friend's: a folder of the user's own accounts is never touched."""
+    out = out or OUT
+    if friend in accounts(load_config() if os.path.exists(config_path()) else {}) or friend == MAIN_ACCOUNT:
+        raise Stop('"%s" é uma conta sua, não de um colega: nada foi apagado' % friend)
+    gone = set()
+    for name in sorted(os.listdir(out)) if os.path.isdir(out) else []:
+        folder = os.path.join(out, name)
+        try:
+            with open(os.path.join(folder, 'manifesto.json'), encoding='utf-8') as f:
+                m = json.load(f)
+        except (OSError, ValueError):
+            continue
+        if m.get('colega') is True and m.get('conta') == friend:
+            shutil.rmtree(folder)
+            gone.add(name)
+        elif friend in (m.get('tambem_de') or []):
+            update_manifest(folder, {'tambem_de': [n for n in m['tambem_de'] if n != friend]})
+    index = Index(out)
+    keep_ = [k for k, i in enumerate(index.items) if i.get('conta') != friend and i['pasta'] not in gone]
+    if len(keep_) != len(index.items):
+        index.items, index.keys = [index.items[k] for k in keep_], [index.keys[k] for k in keep_]
+        index.save()
+    path = os.path.join(out, 'elo', 'elo.json')
+    if os.path.exists(path):
+        with open(path, encoding='utf-8') as f:
+            items = json.load(f)
+        for i in items:
+            if i.get('conta') == friend and i.get('arquivo') and os.path.exists(os.path.join(out, 'elo', i['arquivo'])):
+                os.remove(os.path.join(out, 'elo', i['arquivo']))
+        with open(path, 'w', encoding='utf-8') as f:
+            json.dump([i for i in items if i.get('conta') != friend], f, ensure_ascii=False, indent=1)
+    if os.path.exists(name_file(friend)):
+        os.remove(name_file(friend))
+    print('%d partida(s) de %s apagada(s) de %s' % (len(gone), friend, out))
+    return gone
+
+
 def compact():
     """Converts the PNGs of matches collected before the WebP change, and fixes their manifests."""
     if not os.path.isdir(OUT):
@@ -872,12 +1118,32 @@ def compact():
 
 # ---------- the run ----------
 
+def still_list(p):
+    """The list stopped (after a swipe, or coming back to it)."""
+    if hasattr(p, 'motor'):
+        return p.change('lista')
+    return None
+
+
+def scroll(p, screens, way):
+    """One slow swipe of the list ('rolar' down, 'subir' up); whether it moved."""
+    if hasattr(p, 'motor'):
+        # held still before letting go, the list stops where the finger does: no need of a slow swipe
+        p.swipe(dict(screens['lista'][way], ms=350, parado=150))
+        moved = p.change('lista')
+        return moved
+    before = gray(p.shot(), (200, 92))
+    p.swipe(screens['lista'][way], 'rolar')
+    return differs(gray(p.shot(), (200, 92)), before) >= 3
+
+
 def to_top(p, screens, most=30, edge='topo'):
     """Flings the list up until it stops moving: the game keeps the list where it was left, even at the bottom.
     edge='fundo': down to the oldest match."""
     before = gray(p.shot(), (200, 92))
     for _ in range(most):
-        p.swipe(screens['lista'][edge], 'rolar')
+        p.swipe(screens['lista'][edge], None if hasattr(p, 'motor') else 'rolar')
+        still_list(p)
         now = gray(p.shot(), (200, 92))
         if differs(now, before) < 3:
             return
@@ -889,20 +1155,116 @@ def open_list(p, screens, tries=3):
     for k in range(tries):
         p.tap(screens['perfil']['aba_partidas'], 'aba')
         try:
-            return on_screen(p, 'lista')
+            img = on_screen(p, 'lista')
+            still_list(p)
+            return img
+        except Fatal:
+            raise
         except Stop:
             if k == tries - 1:
                 raise
 
 
-def decide(index, date, key, kind, history, before=None, mine=()):
+# ---------- whose profile it is ----------
+
+def profile_names():
+    """Where each account's name is kept as seen on its profile: beside the configuration, never in the project."""
+    return os.path.join(os.path.dirname(config_path()), 'perfis')
+
+
+def file_safe(account):
+    return ''.join(c if c.isalnum() or c in '-_' else '_' for c in account)
+
+
+def name_file(account):
+    return os.path.join(profile_names(), '%s-%08x.png' % (file_safe(account), zlib.crc32(account.encode('utf-8'))))
+
+
+def known_names(accounts_):
+    return {n: np.asarray(Image.open(name_file(n)).convert('L'), dtype=np.float32) / 255
+            for n in accounts_ if os.path.exists(name_file(n))}
+
+
+def whose(name, names, most=0.3):
+    """The account whose name was seen like this before, or None."""
+    best = min(((ink_distance(name, ref), n) for n, ref in names.items() if ref.shape == name.shape), default=None)
+    return best[1] if best and best[0] < most else None
+
+
+def bar_of(p, img):
+    """Which profile is on screen: 'aberta' (the account logged in on the phone, eight tabs), 'outra' or None."""
+    bar = crop(img, p.t['conferir']['barra'], p.sx, p.sy)
+    for kind, name in (('aberta', 'barra-conta-aberta'), ('outra', 'barra-outra-conta')):
+        if text_like(bar, name):
+            return kind
+    return None
+
+
+def open_profile(p, cfg, account):
+    """Opens an account's profile by its link and makes sure it is that account's: a link that does not load leaves
+    the last profile on screen, and its matches would go in under this account's name. The name on the profile is
+    compared with the one seen the first time. Returns 'aberta' (the account logged in on the phone) or 'outra'."""
+    link, everybody = profile_link(cfg, account), everyone(cfg)
+    names = known_names(everybody)
+    size = tuple(int(v) for v in np.subtract(p.t['perfil']['nome'][2:], p.t['perfil']['nome'][:2]))
+    seen = None
+    for attempt in range(2):
+        p.open_link(link)
+        opened = time.time()
+        time.sleep(1.0 * p.slow)
+        geral, last = False, None
+        while time.time() - opened < 14 * p.slow:
+            img = p.shot()
+            kind = bar_of(p, img)
+            if kind is None:
+                wake(p, img)
+                time.sleep(0.2)
+                continue
+            if not geral:   # the profile opens on the tab it was left on; the name is on Geral
+                p.tap(p.t['perfil']['aba_geral'])
+                geral = True
+                time.sleep(0.4 * p.slow)
+                continue
+            name = ink(crop(img, p.t['perfil']['nome'], p.sx, p.sy), size)
+            still = last is not None and ink_distance(name, last) < 0.05 and name.mean() > 0.01
+            last = name
+            who = whose(name, names)
+            if who == account:
+                return kind
+            # a name not seen before: the profile had time to change, the name is still, and it is nobody else's
+            if still and who is None and time.time() - opened > 5 * p.slow and (account not in names or attempt):
+                os.makedirs(profile_names(), exist_ok=True)
+                Image.fromarray((name * 255).astype(np.uint8)).save(name_file(account))
+                print('perfil de %s: %s' % (account, 'o nome mudou, guardei o novo' if account in names else 'nome guardado para as próximas vezes'))
+                return kind
+            seen = who or seen
+            time.sleep(0.2)
+    if seen:
+        raise Stop('o link de "%s" não abriu o perfil dele: na tela está o de "%s"' % (account, seen))
+    raise Stop('o link do perfil de "%s" não abriu (o jogo está no saguão? o link ainda vale?)' % account)
+
+
+def guard_main(cfg, account, kind, allowed):
+    """The risk of the automation is on the account logged in: never the main one, unless the user says so."""
+    if kind == 'aberta' and account == MAIN_ACCOUNT and not allowed:
+        raise Fatal('a conta principal está logada no celular, e o risco da automação recai sobre a conta logada: entre '
+                    'na secundária (ou use --mesmo-na-principal)')
+
+
+def wanted(kind, every=False):
+    """Only the ranked matches (both queues) are collected, unless every type was asked for: a custom or a casual game
+    says nothing of how the champions are played to win."""
+    return every or kind in linha.RANKED
+
+
+def decide(index, date, key, kind, history, before=None, mine=(), account=None):
     """What the list does with a row: 'novo' (not collected), 'de novo' (collected, but only before `before`:
     --recoletar), 'pula' (collected, going down the list, or collected by this same run: `mine`, its folders) or
     'fim' (collected before this run: the new ones are over)."""
-    if mine and any(i['pasta'] in mine for i in index.entries(date, key)):
+    if mine and any(i['pasta'] in mine for i in index.entries(date, key, account)):
         return 'pula'
-    again = bool(before) and index.stale(date, key, before)
-    if index.known(date, key, kind) and not again:
+    again = bool(before) and index.stale(date, key, before, account)
+    if index.known(date, key, kind, account) and not again:
         return 'pula' if history else 'fim'
     return 'de novo' if again else 'novo'
 
@@ -919,11 +1281,11 @@ def past_oldest(index, dates, account=None):
 ELO = os.path.join(OUT, 'elo')
 
 
-def season_rank(p, screens, account, link):
+def season_rank(p, screens, account):
     """From the profile just opened: the queue emblem, the "Estatísticas da temporada" tab (the account not logged in
     on the phone opens the seasons' hall first), the screenshot, its reading; appended to capturas/coletadas/elo/
     elo.json. Never fatal: a screen it does not recognize is saved as elo-erro.png and the collection goes on. Leaves
-    the profile open again."""
+    the season's screen open."""
     T = screens['temporada']
     try:
         # the profile opens on the tab it was left on (Campeão e Rota, 14/12/2026): the emblems are on Geral
@@ -943,7 +1305,7 @@ def season_rank(p, screens, account, link):
             print('elo: a tela da temporada não apareceu (a última tela vista: %s)' % os.path.join(ELO, 'elo-erro' + EXT))
             return None
         now = datetime.datetime.now()
-        name = '%s-%s%s' % (now.strftime('%Y-%m-%d_%H%M%S'), account, EXT)
+        name = '%s-%s%s' % (now.strftime('%Y-%m-%d_%H%M%S'), file_safe(account), EXT)
         keep(img, os.path.join(ELO, name))
         reading = elo.read(img, screens)
         path = os.path.join(ELO, 'elo.json')
@@ -960,135 +1322,346 @@ def season_rank(p, screens, account, link):
     except Exception as e:   # the elo never stops the matches' collection
         print('elo: não li (%s)' % e)
         return None
-    finally:
-        p.open_link(link)
+
+
+def connect(screens, cfg, args):
+    """The phone: with the program of motor.py, or by plain adb commands when it does not start (or --sem-motor)."""
+    serial, slow = cfg.get('serial'), args.devagar
+    if not getattr(args, 'sem_motor', False):
+        import motor
+        import rapido
+        try:
+            p = rapido.FastPhone(screens, serial, slow)
+            p.in_game(force=True)
+            return p
+        except motor.MotorError as e:
+            print('o motor rápido não começou (%s): seguindo pelos comandos do adb, mais devagar' % e)
+    p = Phone(screens, serial, slow)
+    p.in_game(force=True)
+    return p
+
+
+def chosen(cfg, args):
+    """The accounts of this run, in order, without repeating."""
+    names = list(args.conta or [])
+    if args.todas:
+        names += list(everyone(cfg))
+    if getattr(args, 'colegas', False):
+        names += list(friends(cfg))
+        if not names:
+            raise Stop('nenhum colega na configuração (%s)' % config_path())
+    names = list(dict.fromkeys(names or [MAIN_ACCOUNT]))
+    for n in names:
+        profile_link(cfg, n)   # stops now on a name that is not there, not after an hour of collecting
+    return names
+
+
+def check_logged(p, cfg, names, allowed):
+    """Before anything else, when this run does not open the main account's profile first: whose account is logged in."""
+    if MAIN_ACCOUNT in accounts(cfg) and names[0] != MAIN_ACCOUNT and not allowed:
+        guard_main(cfg, MAIN_ACCOUNT, open_profile(p, cfg, MAIN_ACCOUNT), allowed)
 
 
 def rank_only(args):
     screens = yaml.safe_load(open(os.path.join(HERE, 'telas.yml'), encoding='utf-8'))
     cfg = load_config()
-    p = Phone(screens, cfg.get('serial'), args.devagar)
-    p.in_game(force=True)
-    names = sorted(accounts(cfg), key=lambda n: (n != MAIN_ACCOUNT, n)) if args.todas else [args.conta or MAIN_ACCOUNT]
-    for account in names:
-        link = profile_link(cfg, account)
-        p.open_link(link)
-        season_rank(p, screens, account, link)
+    names = chosen(cfg, args)
+    with Lock():
+        p = connect(screens, cfg, args)
+        try:
+            check_logged(p, cfg, names, args.mesmo_na_principal)
+            for account in names:
+                guard_main(cfg, account, open_profile(p, cfg, account), args.mesmo_na_principal)
+                season_rank(p, screens, account)
+        finally:
+            p.close()
+
+
+def tips_for(args, friend):
+    """Which bars are tapped. A friend's matches are many and feed the reports: only the tooltips the analyses use
+    (`essenciais`), three times faster; the user's own keep every tooltip that says something (`uteis`)."""
+    if args.sem_dicas:
+        return 'nenhuma'
+    if args.todas_as_dicas:
+        return 'todas'
+    return args.dicas or ('essenciais' if friend else 'uteis')
+
+
+def save_error(where=''):
+    if LAST_SHOT[0] is not None:
+        os.makedirs(OUT, exist_ok=True)
+        LAST_SHOT[0].save(os.path.join(OUT, 'ultimo-erro.png'))
+        print('a última tela vista%s está em %s' % (where, os.path.join(OUT, 'ultimo-erro.png')))
 
 
 def collect(args):
     screens = yaml.safe_load(open(os.path.join(HERE, 'telas.yml'), encoding='utf-8'))
     cfg = load_config()
-    prune(int(cfg.get('retencao_dias', RETENTION_DAYS)))
-    if not os.path.exists(os.path.join(REFS, 'botao.png')):
+    names = chosen(cfg, args)
+    if args.da_mais_antiga and args.dia:
+        raise Stop('--da-mais-antiga e --dia não andam juntos')
+    if not has_ref('botao'):
         raise Stop('faltam as referências das telas: rode "coletor.py referencias" (veja o LEIA-ME)')
-    p = Phone(screens, cfg.get('serial'), args.devagar)
-    p.in_game(force=True)
-    index = Index()
-    types = linha.Types()
     champion = None
     if args.campeao:
         champion = linha.champion_refs(args.campeao)
         if not champion:
             raise Stop('sem retrato de %s: rode "linha.py retrato %s <print-da-lista> <linha>" (veja o LEIA-ME)' % (args.campeao, args.campeao))
-    account = args.conta or MAIN_ACCOUNT
-    link = profile_link(cfg, account)
-    if account != MAIN_ACCOUNT:
-        print('conta: %s' % account)
-    oldest_first = args.da_mais_antiga
-    if oldest_first and args.dia:
-        raise Stop('--da-mais-antiga e --dia não andam juntos')
-    p.open_link(link)
-    if not args.sem_elo:
-        season_rank(p, screens, account, link)
-    open_list(p, screens)
-    # --da-mais-antiga: from the bottom of the list up (the oldest matches are the first the history loses)
-    to_top(p, screens, edge='fundo' if oldest_first else 'topo')
-    button = Image.open(os.path.join(REFS, 'botao.png'))
-    history = args.historico or bool(args.dia) or bool(args.recoletar) or oldest_first
-    # --historico fills the gaps between collected matches: below the oldest one collected it stops
-    bounded = args.historico and not args.dia and not args.recoletar and not args.ate_o_fim and not oldest_first
+    with Lock():
+        prune(int(cfg.get('retencao_dias', RETENTION_DAYS)))
+        clean_unfinished()
+        run = Run(screens, cfg, args, champion)
+        try:
+            check_logged(run.p, cfg, names, args.mesmo_na_principal)
+            for account in names:
+                run.account(account)
+        finally:
+            run.close()
+        run.summary()
+    if run.failed:
+        sys.exit(1)
 
-    done, seen_bottom, climbs = 0, 0, 0
-    last = None   # the date of the match just collected: the list comes back where it was left
-    mine = set()  # the folders of this run: back on the list, the match just collected is not the end of the new ones
-    while done < args.limite:
-        img = p.shot()
-        new_here = None
-        stop_here = False
-        rows = find_buttons(screens, img, button, p.sx, p.sy)
-        dates = [d for d in (read_row(screens, img, y, p.sx, p.sy, types)[0] for y in rows) if d]
-        if last and dates and max(dates) < last and climbs < 6 and not oldest_first:
-            # back lower than where the match was (every row older than it): up a little, never the whole list
-            p.swipe(screens['lista']['subir'], 'rolar')
-            climbs += 1
-            continue
-        # found again (or gave up climbing): from here the list only goes down. Keeping `last` made every screen below
-        # it climb again, up and down forever (04/12/2026)
-        climbs, last = 0, None
-        if bounded and past_oldest(index, dates, account):
-            print('passou da partida mais antiga já coletada: fim (--ate-o-fim desce a lista inteira)')
-            break
-        for y in (reversed(rows) if oldest_first else rows):
-            part, key = match_key(screens, img, y, p.sx, p.sy)
-            if key is None:
+
+class Run:
+    """One run of the collector: the phone, the index, and each account's list."""
+
+    MOST_FAILURES = 3   # in a row, in one account
+
+    def __init__(self, screens, cfg, args, champion=None):
+        self.screens, self.cfg, self.args, self.champion = screens, cfg, args, champion
+        self.index, self.types = Index(), linha.Types()
+        self.p = connect(screens, cfg, args)
+        self.did, self.failed, self.reading, self.times = {}, {}, None, []
+        self.skipped = {}   # {account: {date: type}}: the matches left out for not being ranked
+
+    def close(self):
+        self.p.close()
+        if self.reading is not None:
+            print('lendo as últimas prints...')
+            self.reading.shutdown(wait=True)
+
+    def summary(self):
+        print('%d partida(s) coletada(s)%s' % (sum(self.did.values()), '' if len(self.did) < 2 else ': ' + ', '.join(
+            '%s %d' % kv for kv in self.did.items())))
+        left = Counter(kind for dates in self.skipped.values() for kind in dates.values())
+        if left:
+            print('%d partida(s) não ranqueada(s) deixada(s) de fora: %s (--todos-os-tipos coleta todas)' % (
+                sum(left.values()), ', '.join('%s %d' % kv for kv in left.most_common())))
+        for account, why in self.failed.items():
+            print('%s: parou antes do fim (%s)' % (account, why))
+
+    def read_later(self, folder):
+        """--ler: the match is read (tools/leitor) beside the collection of the next ones."""
+        if not self.args.ler:
+            return
+        if self.reading is None:
+            self.reading = ThreadPoolExecutor(1)
+        reader = os.path.join(ROOT, 'tools', 'leitor', 'ler_print.py')
+        self.reading.submit(subprocess.run, [sys.executable, reader, 'ler', folder], capture_output=True)
+
+    def account(self, account):
+        """One account's matches. A screen that does not come in one account does not stop the next ones; the phone
+        gone, another app in front or the main account logged in stop everything."""
+        self.did[account] = 0
+        print('conta: %s%s' % (account, ' (colega)' if account in friends(self.cfg) else ''))
+        try:
+            self.enter(account, rank=not self.args.sem_elo)
+            self.go_down(account)
+        except Fatal:
+            raise
+        except Stop as e:
+            self.failed[account] = str(e)
+            print('parou nesta conta:', e)
+            save_error()
+
+    def enter(self, account, rank=False):
+        """From wherever the game is to the account's list, at the end the run starts from."""
+        guard_main(self.cfg, account, open_profile(self.p, self.cfg, account), self.args.mesmo_na_principal)
+        if rank:
+            season_rank(self.p, self.screens, account)
+            open_profile(self.p, self.cfg, account)
+        self.screens['lista']['botao_x'] = self.button_x()
+        open_list(self.p, self.screens)
+        to_top(self.p, self.screens, edge='fundo' if self.args.da_mais_antiga else 'topo')
+
+    def button_x(self):
+        """Another account's list has the details button at its usual place (on_screen moves it for the one logged in)."""
+        if not hasattr(self, 'usual_x'):
+            self.usual_x = self.screens['lista']['botao_x']
+        return self.usual_x
+
+    def recover(self, account, why):
+        """After a screen that did not come: the profile opened again by its link (the link touches nothing on screen),
+        with the phone's program started again if it was the one that stopped."""
+        import motor
+        print('não deu certo (%s): abrindo o perfil de novo' % why)
+        save_error()
+        if isinstance(why, motor.MotorError):
+            self.p.close()
+            self.p = connect(self.screens, self.cfg, self.args)
+        self.enter(account)
+
+    def go_down(self, account):
+        args, screens, index = self.args, self.screens, self.index
+        friend = account in friends(self.cfg)
+        oldest_first = args.da_mais_antiga
+        history = args.historico or bool(args.dia) or bool(args.recoletar) or oldest_first
+        # --historico fills the gaps between collected matches: below the oldest one collected it stops
+        bounded = args.historico and not args.dia and not args.recoletar and not args.ate_o_fim and not oldest_first
+        button = Image.open(ref_path('botao'))
+        seen_bottom, climbs, failures = 0, 0, 0
+        last = None   # the date of the match just collected: the list comes back where it was left
+        mine = set()  # the folders of this run: back on the list, the match just collected is not the end of the new ones
+        tried = {}    # how many times a match failed: after two it is left for another run
+        while self.did[account] < args.limite:
+            p = self.p
+            img = p.shot()
+            new_here = None
+            stop_here = False
+            rows = find_buttons(screens, img, button, p.sx, p.sy)
+            dates = [d for d in (read_row(screens, img, y, p.sx, p.sy, self.types)[0] for y in rows) if d]
+            if last and dates and max(dates) < last and climbs < 6 and not oldest_first:
+                # back lower than where the match was (every row older than it): up a little, never the whole list
+                scroll(p, screens, 'subir')
+                climbs += 1
                 continue
-            date, kind = read_row(screens, img, y, p.sx, p.sy, types)
-            if args.dia:
-                # the list goes from the newest down: past the day, nothing more of it below
-                if date is None or date[:10] > args.dia:
-                    continue
-                if date[:10] < args.dia:
-                    stop_here = 'passou do dia %s: fim' % args.dia
-                    break
-            what = decide(index, date, key, kind, history, args.recoletar, mine)
-            if what == 'fim':
-                stop_here = 'chegou a uma partida já coletada: fim'
+            # found again (or gave up climbing): from here the list only goes down. Keeping `last` made every screen below
+            # it climb again, up and down forever (04/12/2026)
+            climbs, last = 0, None
+            if bounded and past_oldest(index, dates, account):
+                print('passou da partida mais antiga já coletada: fim (--ate-o-fim desce a lista inteira)')
                 break
-            if what == 'pula':
-                continue
-            again = what == 'de novo'
-            if champion is not None:
-                portrait = linha.portrait_crop(screens, img, y, p.sx, p.sy)
-                if portrait is None or not linha.is_champion(portrait, champion):
+            for y in (reversed(rows) if oldest_first else rows):
+                part, key = match_key(screens, img, y, p.sx, p.sy)
+                if key is None:
                     continue
-            new_here = (y, key, date, kind, again)
-            break
-        if stop_here:
-            print(stop_here)
-            break
-        if new_here is None:
-            before = gray(img, (200, 92))
-            p.swipe(screens['lista']['subir' if oldest_first else 'rolar'], 'rolar')
-            if differs(gray(p.shot(), (200, 92)), before) < 3:
-                seen_bottom += 1
-                if seen_bottom >= 2:
-                    print('topo da lista: fim' if oldest_first else 'fim da lista')
+                date, kind = read_row(screens, img, y, p.sx, p.sy, self.types)
+                if args.dia:
+                    # the list goes from the newest down: past the day, nothing more of it below
+                    if date is None or date[:10] > args.dia:
+                        continue
+                    if date[:10] < args.dia:
+                        stop_here = 'passou do dia %s: fim' % args.dia
+                        break
+                if not wanted(kind, args.todos_os_tipos):
+                    self.skipped.setdefault(account, {})[date] = kind   # by its date: the list shows it on several screens
+                    continue
+                what = decide(index, date, key, kind, history, args.recoletar, mine, account)
+                if what == 'fim':
+                    stop_here = 'chegou a uma partida já coletada: fim'
                     break
-            continue
-        y, key, date, kind, again = new_here
+                if what == 'pula' or tried.get(date, 0) >= 2:
+                    continue
+                again = what == 'de novo'
+                if self.champion is not None:
+                    portrait = linha.portrait_crop(screens, img, y, p.sx, p.sy)
+                    if portrait is None or not linha.is_champion(portrait, self.champion):
+                        continue
+                gold = linha.read_gold(gold_crop(screens, img, y, p.sx, p.sy))
+                # a friend's match that another account already brought: the ten players are in it. (The user's own is
+                # collected even after a friend's: the match is then seen from the user's side.)
+                twin = index.seen_by_another(date, gold, account) if friend and not again else None
+                if twin:
+                    index.add(twin['pasta'], key, date, kind, account, colega=True, mesma_de=twin.get('conta') or MAIN_ACCOUNT)
+                    also(os.path.join(OUT, twin['pasta']), account)
+                    mine.add(twin['pasta'])
+                    print('partida de %s: a mesma que %s já trouxe' % (date, twin.get('conta') or MAIN_ACCOUNT))
+                    continue
+                new_here = (y, key, date, kind, again, gold)
+                break
+            if stop_here:
+                print(stop_here)
+                break
+            if new_here is None:
+                if not scroll(p, screens, 'subir' if oldest_first else 'rolar'):
+                    seen_bottom += 1
+                    if seen_bottom >= 2:
+                        print('topo da lista: fim' if oldest_first else 'fim da lista')
+                        break
+                continue
+            date = new_here[2]
+            try:
+                folder = self.match(account, friend, img, *new_here)
+            except Fatal:
+                raise
+            except STOPS() as e:
+                failures += 1
+                tried[date] = tried.get(date, 0) + 1
+                if failures >= self.MOST_FAILURES:
+                    raise e if isinstance(e, Stop) else Stop(str(e))
+                self.recover(account, e)
+                last = None
+                continue
+            failures = 0
+            mine.add(folder)
+            # Back on the list, the game shows it where it was left (01/12/2026): go on from there, the dates say where.
+            last = None if oldest_first else date
+
+    def match(self, account, friend, img, y, key, date, kind, again, gold):
+        """Opens the row's match, collects it and comes back to the list; the folder's name."""
+        args, p, screens = self.args, self.p, self.screens
         folder = os.path.join(OUT, datetime.datetime.now().strftime('%Y-%m-%d_%H%M%S'))
-        m = Match(p, folder)
-        keep(whole_row(screens, img, y, p.sx, p.sy), os.path.join(folder, '00-linha-da-lista' + EXT))
-        m.files.append({'arquivo': '00-linha-da-lista' + EXT, 'mostra': 'a linha da partida no histórico (resultado, tipo, KDA, ouro, itens, data e hora)'})
-        print('partida de %s (%s)%s' % (date or 'data não lida', kind, ', de novo: a pasta anterior fica' if again else ''))
-        p.tap((screens['lista']['botao_x'], y), 'partida')
-        on_screen(p, 'partida')
         started = time.time()
-        m.collect(tips='nenhuma' if args.sem_dicas else 'todas' if args.todas_as_dicas else 'uteis',
-                  progress=args.com_progresso)
-        json.dump({'coletado_em': datetime.datetime.now().isoformat(timespec='seconds'),
-                   'data_hora': date, 'tipo': kind, 'conta': account, 'campeao': args.campeao,
-                   'segundos': round(time.time() - started), 'resolucao': list(p.last.size),
-                   'arquivos': m.files}, open(os.path.join(folder, 'manifesto.json'), 'w', encoding='utf-8'),
-                  ensure_ascii=False, indent=1)
-        index.add(os.path.basename(folder), key, date, kind, account)
-        mine.add(os.path.basename(folder))
-        done += 1
-        print('partida %d coletada em %s (%d s)' % (done, folder, time.time() - started))
-        # Back on the list, the game shows it where it was left (01/12/2026): go on from there, the dates say where.
-        last = None if oldest_first else date
-    print('%d partida(s) coletada(s)' % done)
+        if hasattr(p, 'motor'):
+            import rapido
+            m = rapido.FastMatch(p, folder)
+        else:
+            m = Match(p, folder)
+        tips = tips_for(args, friend)
+        try:
+            keep(whole_row(screens, img, y, p.sx, p.sy), os.path.join(folder, '00-linha-da-lista' + EXT))
+            m.files.append({'arquivo': '00-linha-da-lista' + EXT, 'mostra': 'a linha da partida no histórico (resultado, tipo, KDA, ouro, itens, data e hora)'})
+            print('partida de %s (%s)%s' % (date or 'data não lida', kind, ', de novo: a pasta anterior fica' if again else ''))
+            p.tap((screens['lista']['botao_x'], y), None if hasattr(p, 'motor') else 'partida')
+            on_screen(p, 'partida')
+            m.collect(tips=tips, progress=args.com_progresso)
+        except BaseException:
+            m.discard()
+            raise
+        took = time.time() - started
+        manifest = {'coletado_em': datetime.datetime.now().isoformat(timespec='seconds'),
+                    'data_hora': date, 'tipo': kind, 'conta': account, 'colega': friend, 'campeao': args.campeao,
+                    'ouro_da_linha': gold, 'dicas': tips, 'motor': 'agente' if hasattr(p, 'motor') else 'adb',
+                    'segundos': round(took), 'etapas': m.steps, 'resolucao': list(p.last.size), 'arquivos': m.files}
+        with open(os.path.join(folder, 'manifesto.json'), 'w', encoding='utf-8') as f:
+            json.dump(manifest, f, ensure_ascii=False, indent=1)
+        name = os.path.basename(folder)
+        self.index.add(name, key, date, kind, account, **({'colega': True} if friend else {}))
+        self.did[account] += 1
+        self.times.append(took)
+        self.read_later(folder)
+        left = args.limite - self.did[account]
+        print('partida %d coletada em %s (%d s)%s' % (self.did[account], folder, took, '' if left <= 0 else
+              '; até mais %d, no máximo %d min' % (left, round(left * float(np.mean(self.times)) / 60 + 0.5))))
+        return name
+
+
+def STOPS():
+    """What a match can recover from: a screen that did not come, or the phone's program that stopped."""
+    import motor
+    return Stop, motor.MotorError
+
+
+def gold_crop(screens, img, y, sx, sy):
+    L = screens['lista']['ouro']
+    return crop(img, (L['x'][0], y + L['dy'][0], L['x'][1], y + L['dy'][1]), sx, sy)
+
+
+def also(folder, account):
+    """Notes in a match's manifest that this account played it too."""
+    path = os.path.join(folder, 'manifesto.json')
+    if os.path.exists(path):
+        m = json.load(open(path, encoding='utf-8'))
+        update_manifest(folder, {'tambem_de': sorted(set(m.get('tambem_de') or []) | {account})})
+
+
+def accounts_args(c):
+    c.add_argument('--conta', action='append', help='outra conta sua ou a de um colega (o nome na configuração; pode repetir); sem ela, a principal')
+    c.add_argument('--todas', action='store_true', help='todas as contas da configuração, as suas e as dos colegas, uma depois da outra')
+    c.add_argument('--colegas', action='store_true', help='as contas de todos os colegas da configuração')
+    c.add_argument('--sem-motor', action='store_true', help='só os comandos do adb, sem o programa no celular (mais lento)')
+    c.add_argument('--mesmo-na-principal', action='store_true',
+                   help='segue mesmo com a conta principal logada no celular (o risco da automação recai sobre ela)')
 
 
 def main():
@@ -1099,7 +1672,7 @@ def main():
     r.add_argument('partida')
     r.add_argument('estatisticas')
     c = sub.add_parser('coletar', help='coleta as partidas ainda não coletadas')
-    c.add_argument('--limite', type=int, default=10)
+    c.add_argument('--limite', type=int, default=10, help='quantas partidas, no máximo, de cada conta')
     c.add_argument('--historico', action='store_true',
                    help='não para na primeira já coletada; desce a lista até a mais antiga já coletada')
     c.add_argument('--ate-o-fim', action='store_true', help='com --historico: desce a lista inteira, também abaixo da mais antiga coletada')
@@ -1108,7 +1681,12 @@ def main():
                    help='desce ao fim da lista e coleta subindo, da partida mais antiga para a mais nova (as mais antigas '
                         'são as primeiras que o histórico perde)')
     c.add_argument('--sem-elo', action='store_true', help='não abre a tela da temporada (o elo da conta) antes das partidas')
-    c.add_argument('--conta', help='outra conta sua (o nome em "contas" da configuração); sem ela, a principal (link_perfil)')
+    accounts_args(c)
+    c.add_argument('--ler', action='store_true', help='lê as prints de cada partida (tools/leitor) enquanto coleta a próxima')
+    c.add_argument('--dicas', choices=('uteis', 'essenciais', 'todas', 'nenhuma'),
+                   help='quais barrinhas tocar; sem isto, "uteis" nas suas contas e "essenciais" nas dos colegas')
+    c.add_argument('--todos-os-tipos', action='store_true',
+                   help='também as partidas que não são Ranqueadas nem Ranqueadas Lendárias (personalizadas, normais...)')
     c.add_argument('--campeao', help='só as partidas jogadas com este campeão (pelo retrato da linha: referencias/campeoes/)')
     c.add_argument('--sem-dicas', action='store_true', help='não toca nas barrinhas da aba Dados (bem mais rápido)')
     c.add_argument('--todas-as-dicas', action='store_true', help='toca em todas as barrinhas, não só nas úteis')
@@ -1128,11 +1706,12 @@ def main():
     v = sub.add_parser('referencias-visoes', help='recorta o rótulo do menu de cada visão dos prints de uma partida coletada')
     v.add_argument('pasta')
     e = sub.add_parser('elo', help='só o elo da conta: a tela "Estatísticas da temporada" do perfil')
-    e.add_argument('--conta', help='outra conta sua; sem ela, a principal')
-    e.add_argument('--todas', action='store_true', help='todas as contas da configuração')
+    accounts_args(e)
     e.add_argument('--devagar', type=float, default=1.0)
     sub.add_parser('compactar', help='converte para WebP as prints PNG de coletas antigas')
     sub.add_parser('verificar', help='o que o botão do app confere antes de coletar (uma linha JSON)')
+    fg = sub.add_parser('esquecer', help='apaga tudo o que foi coletado da conta de um colega (o app apaga também do banco: use o botão dele)')
+    fg.add_argument('colega')
     lp = sub.add_parser('limpar', help='apaga as prints das partidas coletadas há mais de N dias (padrão: retencao_dias ou 60)')
     lp.add_argument('--dias', type=int)
     a = ap.parse_args()
@@ -1149,6 +1728,9 @@ def main():
                 cfg = load_config() if os.path.exists(config_path()) else {}
                 days = int(cfg.get('retencao_dias', RETENTION_DAYS))
             prune(days)
+        elif a.cmd == 'esquecer':
+            with Lock():
+                forget(a.colega)
         elif a.cmd == 'referencias-visoes':
             view_refs(a.pasta)
         elif a.cmd == 'titulos':
@@ -1161,10 +1743,8 @@ def main():
             collect(a)
     except Stop as e:
         print('parou:', e)
-        if a.cmd in ('coletar', 'elo') and LAST_SHOT[0] is not None:
-            os.makedirs(OUT, exist_ok=True)
-            LAST_SHOT[0].save(os.path.join(OUT, 'ultimo-erro.png'))
-            print('a última tela vista está em', os.path.join(OUT, 'ultimo-erro.png'))
+        if a.cmd in ('coletar', 'elo'):
+            save_error()
         sys.exit(1)
 
 

@@ -41,7 +41,8 @@ test('o que passa: penetração em % antes da fixa, como na luta', () => {
 
 test('as minhas partidas do campeão, a mais nova primeiro, e o time inimigo de qualquer lado', () => {
   const m = (id, champ, resultado, data) => ({ id, meu_campeao: champ, resultado, data_hora: data, meu_lado: 'a', campeoes: { a1: champ, i1: 'X', i2: 'Y' } });
-  const r = myMatches([m(1, 'Ornn', 'vitoria', '2026-01-01'), m(2, 'Ornn', 'derrota', '2026-02-01'), m(3, 'Zed', 'vitoria', '2026-03-01')], 'Ornn');
+  const r = myMatches([m(1, 'Ornn', 'vitoria', '2026-01-01'), m(2, 'Ornn', 'derrota', '2026-02-01'), m(3, 'Zed', 'vitoria', '2026-03-01'),
+    { ...m(4, 'Ornn', 'vitoria', '2026-04-01'), colega: 1 }], 'Ornn'); // a de um colega não é minha
   assert.deepEqual([r.all, r.wins, r.losses, r.last.map((x) => x.id)], [2, 1, 1, [2, 1]]);
   assert.deepEqual(enemiesOf(r.last[0]), ['X', 'Y']);
   assert.deepEqual(enemiesOf({ ...r.last[0], meu_lado: 'i' }), ['Ornn']);

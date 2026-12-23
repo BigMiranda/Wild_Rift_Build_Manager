@@ -60,7 +60,7 @@ export const holds = (from, to, kind) => (to?.['Max Health'] ?? 0) / through(fro
 
 /** The matches of a champion among the user's: { all, wins, losses, last } (the newest first). */
 export function myMatches(list, name, last = 6) {
-  const all = (list ?? []).filter((m) => m.meu_campeao === name);
+  const all = (list ?? []).filter((m) => m.meu_campeao === name && !m.colega);
   const sorted = [...all].sort((a, b) => String(b.data_hora ?? '').localeCompare(String(a.data_hora ?? '')));
   return {
     all: all.length,

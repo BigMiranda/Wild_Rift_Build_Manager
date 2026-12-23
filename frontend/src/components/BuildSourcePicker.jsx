@@ -81,7 +81,7 @@ export default function BuildSourcePicker({ champion, onPick, onClose }) {
                       <ChampionAvatar name={name} size={22} />
                       <span>{t('bsrc.match', { id: m.partida, when: when(m.data) })}</span>
                       {m.resultado && <span className={m.resultado === 'vitoria' ? 'good' : 'bad'}>{t(`bsrc.result.${m.resultado}`)}</span>}
-                      <small className="muted">{m.voce ? t('bsrc.you') : m.jogador}{m.conta ? ` · ${m.conta}` : ''}</small>
+                      <small className="muted">{m.voce ? t('bsrc.you') : m.colega ? t('col.follower') : m.jogador}{m.conta ? ` · ${m.conta}` : ''}</small>
                       {busy === key && <small className="muted">…</small>}
                     </button>
                   </li>

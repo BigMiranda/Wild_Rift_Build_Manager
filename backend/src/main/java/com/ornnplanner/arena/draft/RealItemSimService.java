@@ -250,7 +250,7 @@ public class RealItemSimService {
         return report(null);
     }
 
-    /** {@link #report()} over one of the user's accounts (null = every account). */
+    /** {@link #report()} over one account, as {@link RealMatchReportService#report(boolean, String)} (null = the user's together). */
     public Map<String, Object> report(String account) {
         List<RealItemImpactModel.SimItem> sims = new ArrayList<>();
         int fought = 0;

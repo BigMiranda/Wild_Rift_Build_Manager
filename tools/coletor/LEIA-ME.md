@@ -20,6 +20,10 @@ faria. Não lê a memória nem a rede do jogo e não joga.
   link_perfil: https://wildrift.go.link/?type=FriendFinder&params=<o id do perfil>&adj_t=...
   serial: <só se houver mais de um celular ligado>
   retencao_dias: 60       # depois disso as prints são apagadas
+  contas:                 # outras contas suas (abaixo)
+    smurf: https://wildrift.go.link/?...
+  colegas:                # contas de quem deu permissão (abaixo)
+    Fulano: https://wildrift.go.link/?...
   ```
 
 - As referências das telas (`tools/coletor/referencias/`, fora do git), recortadas uma vez de três prints do próprio
@@ -35,8 +39,11 @@ Com o jogo aberto no saguão, na conta secundária, e o celular ligado:
 
 ```
 python tools/coletor/coletor.py coletar                  # as partidas novas (para na primeira já coletada)
-python tools/coletor/coletor.py coletar --sem-dicas      # sem tocar nas barrinhas da aba Dados
-python tools/coletor/coletor.py coletar --todas-as-dicas # toca em todas as barrinhas (~25 minutos por partida)
+python tools/coletor/coletor.py coletar --todas --ler    # todas as contas da configuração, lendo cada partida enquanto coleta a próxima
+python tools/coletor/coletor.py coletar --colegas --limite 20    # só as contas dos colegas, até 20 partidas de cada um
+python tools/coletor/coletor.py coletar --conta smurf --conta Fulano     # só estas, nesta ordem
+python tools/coletor/coletor.py coletar --dicas essenciais       # só as dicas que os relatórios usam (também: uteis, todas, nenhuma)
+python tools/coletor/coletor.py coletar --todos-os-tipos # também as que não são ranqueadas (abaixo)
 python tools/coletor/coletor.py coletar --historico --limite 20   # desce a lista atrás das antigas, até a mais antiga já coletada
 python tools/coletor/coletor.py coletar --historico --ate-o-fim  # desce a lista inteira, também abaixo da mais antiga coletada
 python tools/coletor/coletor.py coletar --devagar 1.5    # celular lento: todas as esperas x 1,5
@@ -53,13 +60,62 @@ partida foi coletada (o `coletado_em` do manifesto, ou o nome da pasta). A pasta
 o app trata as duas pastas como uma partida só, e a nova não é recoletada uma terceira vez. Em 02/12/2026 eram 33
 partidas para recoletar e umas 16 que faltavam: umas 3 h 20 min no total (cerca de 4 min cada).
 
-Com as dicas úteis e sem a aba Progresso, uma partida leva uns 4 minutos (223 s nas telas da partida, mais uns 15 s na
-lista) e ocupa uns 8 MB. Até 02/12/2026 levava uns 11 minutos.
+## O motor rápido (22/12/2026)
 
-**Por que ficou mais rápido (02/12/2026):** o tempo ia quase todo nas prints e nas esperas, não nos toques (um toque
-custa ~0,1 s). Medido no celular do mapeamento:
+Medido no celular do mapeamento, por partida, com as mesmas telas salvas:
 
-| etapa | antes | agora |
+| dicas | antes | agora |
+|---|---|---|
+| `uteis` (umas 150; o padrão nas suas contas) | 233 s | 109 s |
+| `essenciais` (umas 50; o padrão nas dos colegas) | não existia | 54 s |
+| `nenhuma` | não medido | 30 s |
+
+Com `--ler`, a leitura das prints (17 a 25 s por partida) corre ao lado da coleta da partida seguinte.
+
+O tempo ia embora em um comando do adb por toque, em prints de 0,86 s e em esperas fixas. Agora um programa pequeno roda
+no celular enquanto o coletor trabalha (`agente/Agent.java`, enviado para `/data/local/tmp` e iniciado pelo adb com
+`app_process`: não instala app, não pede root e acaba junto com o coletor). Ele faz o que o `input` e o `screencap` já
+faziam, sem abrir um processo a cada vez: toca, olha a própria tela e devolve a print quando ela **para de mudar**. Assim
+não há espera chutada, e uma fila inteira de dicas vai num pedido só.
+
+- `motor.py` é a conversa com ele; `rapido.py`, as mesmas etapas de `coletor.py` por esse caminho. As pastas saem com os
+  mesmos arquivos e nomes.
+- Uma dica leva ~0,5 s (antes 1,22 s), e é quase só a animação do jogo: ela aparece aos 0,23 s e só fica parada aos
+  0,48 s. Pegar a print antes, no fim da animação, dava 0,36 s por dica, mas uma em 147 saiu ainda transparente e perdeu
+  as linhas; por isso `ritmo.dica` em `telas.yml` espera ela parar de vez.
+- Cada dica é conferida: a caixa tem de estar onde a dica daquela barra abre. As que não abriram são tocadas de novo, mais
+  devagar; a que continuar fora do lugar fica marcada `suspeita` no manifesto.
+- Depois das dicas de uma visão, a tabela tem de estar igual à print guardada; se os números ainda contavam, a visão é
+  refeita.
+- O `manifesto.json` ganhou `etapas` (os segundos de cada tela), `motor`, `dicas` e `ouro_da_linha`.
+- Se o motor não começar (outro Android, por exemplo), o coletor avisa e segue pelos comandos do adb. `--sem-motor`
+  força esse caminho.
+- `agente.jar` vai no repositório para ninguém precisar do SDK. Mudou o `Agent.java`? `python tools/coletor/agente/compilar.py`
+  (um teste confere que o jar é o do fonte). `python tools/coletor/motor.py` cronometra as prints.
+
+**Qualidade, contra as coletas antigas das mesmas partidas** (6 partidas, 22/12/2026): os números lidos foram os mesmos,
+menos uns poucos em que a leitura **antiga** estava errada (conferidos na print: "29.114" lido como 29,1; um retrato
+trocado numa dica). Campeões, itens, runas e feitiços iguais; um item a mais, que a leitura antiga não tinha visto.
+
+### Deixar rodando sozinho
+
+- **Várias contas numa execução**, uma depois da outra. Se a lista de uma não abre, as outras seguem, e o resumo do fim diz
+  onde parou.
+- **Uma tela que não veio não derruba a coleta:** o coletor joga fora a partida pela metade, abre o perfil de novo pelo
+  link e continua; depois de duas falhas na mesma partida, pula ela; depois de três seguidas, desiste da conta.
+- **A economia de energia do jogo** (a tela que escurece sozinha) é reconhecida, e um toque a tira.
+- **Conta principal logada no celular: ele para** antes de tocar no histórico, porque o risco recai sobre a conta logada
+  (`--mesmo-na-principal` segue mesmo assim).
+- **De quem é o perfil aberto:** na primeira vez, o coletor guarda a imagem do nome de cada conta em
+  `%APPDATA%\wrbm-coletor\perfis\`; depois confere. Um link que não abriu deixaria o perfil anterior na tela, e as partidas
+  dele entrariam com o nome errado.
+- Um coletor por vez no celular (`coletor.trava`), e uma pasta interrompida no meio é apagada na execução seguinte.
+
+## Antes do motor: as esperas medidas (02/12/2026)
+
+Vale para `--sem-motor`. Até 02/12/2026 uma partida levava uns 11 minutos; com as esperas medidas passou a uns 4:
+
+| etapa | antes | depois |
 |---|---|---|
 | print | 1,8 s (PNG feito no celular) | 0,86 s (os pixels crus por `gzip -1`); 0,54 s só a faixa de linhas onde a dica pode estar |
 | esperas de uma dica | 0,6 s para abrir + 0,6 s depois de fechar | 0,3 + 0,1 s |
@@ -67,20 +123,12 @@ custa ~0,1 s). Medido no celular do mapeamento:
 | salvar em WebP | 1,1 s por tela inteira, no meio da coleta | ao lado, enquanto o celular trabalha |
 | uma dica | ~4,3 s | 1,22 s |
 
-As esperas foram medidas, não chutadas (`medir --calibrar` e a tela em resolução cheia contra a mesma tela parada): a
-dica fecha na hora e abre inteira em 0,3 s (com 0,2 s a barra ainda se desenha e a divisão por tipo muda); a tela de
-outro jogador para em 0,1 s; uma aba em 0,3 s; o gráfico em 0,5 s. **A aba Dados conta os números e as barras até
-~1,1 s depois de trocar de visão:** uma print tirada antes disso dá células erradas e estraga o recorte de todas as
-dicas da visão (o primeiro teste rápido saiu assim: as dicas somavam 1,5-2,5% a mais que a célula). Por isso a visão
-espera 1,4 s e o coletor ainda relê as linhas da tabela até nada mudar antes de usar a print (`settled`). Comparar telas
-reduzidas não vê essa contagem; resolução cheia vê (duas telas paradas diferem em 0 pixels).
+**A aba Dados conta os números e as barras até ~1,1 s depois de trocar de visão:** uma print tirada antes disso dá células
+erradas e estraga o recorte de todas as dicas da visão. Por isso o coletor relê as linhas da tabela até nada mudar antes de
+usar a print. Comparar telas reduzidas não vê essa contagem; resolução cheia vê (duas telas paradas diferem em 0 pixels).
 
-Na partida de 24/11 21:18 coletada assim, todas as dicas que dá para conferir somaram a célula da aba Dados (a única
-exceção foi uma célula que a aba Dados leu errado), sem nenhuma repetida, e a leitura da aba Dados ficou no nível das
-partidas coletadas devagar.
-
-Ele para sozinho, sem tocar em mais nada, se outro app estiver na frente ou se uma tela esperada não aparecer; a última
-tela vista fica em `capturas/coletadas/ultimo-erro.png`. Uma notificação (uma mensagem do WhatsApp, por exemplo) tira
+Ele para sozinho, sem tocar em mais nada, se outro app estiver na frente; a última tela inesperada
+fica em `capturas/coletadas/ultimo-erro.png`. Uma notificação (uma mensagem do WhatsApp, por exemplo) tira
 o jogo do primeiro plano por alguns segundos: ele espera até 30 s, sem tocar em nada, e só para se o jogo não voltar.
 Deixar o celular no modo Não perturbe evita até essa espera. A partida interrompida não entra no índice: na próxima
 execução ela é coletada de novo, numa pasta nova.
@@ -109,7 +157,8 @@ O gráfico não abre dica ao toque: os valores saem da posição dos pontos no p
 
 ## Como sabe que uma partida já foi coletada
 
-Pela **data e hora** da linha no histórico (duas partidas não começam no mesmo minuto). `linha.py` lê a data com
+Pela **conta** e pela **data e hora** da linha no histórico (as partidas de uma conta não começam no mesmo minuto; as de
+duas pessoas, sim). `linha.py` lê a data com
 modelos dos dígitos da fonte da lista (`glifos-data.json`, treinados de 35 linhas, 35/35 certas também nas que ficaram
 fora do treino). `capturas/coletadas/indice.json` guarda, de cada partida coletada, `data_hora`, `tipo` e a imagem
 reduzida da linha; a imagem só decide quando a data não for lida.
@@ -118,9 +167,15 @@ A chave só pela imagem, usada antes, errava nos dois sentidos numa lista de 50 
 a mesma partida parecer duas, e partidas diferentes com a mesma cara (mesmo campeão, itens parecidos) pareceram a
 mesma. Ela achou só 35 das 50.
 
+**Só as ranqueadas (22/12/2026):** o coletor pega Ranqueadas e Ranqueadas Lendárias e pula o resto (personalizadas,
+normais...), em qualquer conta e modo. No fim, diz quantas pulou e de que tipo. `--todos-os-tipos` (no app, "também as não
+ranqueadas") coleta todas.
+
 O **tipo** da partida sai do rótulo abaixo de VITÓRIA/DERROTA. Ranqueadas e Ranqueadas Lendárias têm níveis
-diferentes, por isso ficam separadas. O catálogo é `tipos.json`: a imagem de cada rótulo, comparada pela máscara do
-texto. Um rótulo que nunca apareceu vira `tipo-N`, com a imagem em `referencias/tipo-N.png`. Para dar nome a ele:
+diferentes, por isso ficam separadas. O catálogo é `tipos.json`: a imagem de cada rótulo, comparada pelo desenho do texto,
+qualquer que seja o brilho da linha (nas 191 linhas coletadas em resolução cheia, 0,96 ou mais com o próprio rótulo e 0,69 ou
+menos com outro nome; o corte é 0,85). Até 22/12/2026 uma linha apagada na borda da lista perdia metade das letras: os
+`tipo-1` e `tipo-2` do catálogo são "Ranqueadas" e "Ranqueadas Lendárias" lidas assim. Um rótulo que nunca apareceu vira `tipo-N`, com a imagem em `referencias/tipo-N.png`. Para dar nome a ele:
 
     python tools/coletor/linha.py nomear tipo-3 "Normal"
 
@@ -146,6 +201,35 @@ contas:
 A conta vai para o índice e o `manifesto.json` (as partidas de antes são da principal). O `--historico` para na
 partida mais antiga já coletada **da mesma conta**. No app, a partida guarda a conta (`partida_importada.conta`), a lista
 mostra a etiqueta e os relatórios filtram por conta.
+
+## Colegas que deram permissão (22/12/2026)
+
+Só com a permissão da pessoa, e só com o link que ela mesma mandou. Cada colega entra em `colegas:` na configuração com um
+nome ou apelido (no app: Draft e partida › Fim da partida › "Colegas que deram permissão"):
+
+```yaml
+colegas:
+  Fulano: https://wildrift.go.link/?...
+```
+
+    python tools/coletor/coletor.py coletar --colegas --limite 20 --ler
+    python tools/coletor/coletor.py coletar --conta Fulano --historico
+    python tools/coletor/coletor.py coletar --todas
+
+O coletor só **vê** o perfil do colega, com a sua conta secundária logada: ninguém entra na conta dele, e ela não toca em
+nada. Avise a pessoa de que as partidas trazem os números dela e dos outros nove jogadores e ficam só neste computador; o
+que sai para o site público são contagens de itens, sem partida, data nem nome.
+
+- **As partidas dela nunca contam como suas.** Somam no que é do jogo (trilhos, calibração, impacto dos itens, o relatório
+  "Todas, com colegas"), e ficam fora do que fala de você: os relatórios "As suas juntas", o que pesa na sua vitória, as
+  builds aplicadas às suas partidas, a ligação com a partida que você acompanhou.
+- **Duas pessoas no mesmo minuto:** é a mesma partida só se o ouro bater (o da linha está entre os dez da outra, no
+  coletor; 8 dos 10, no app). Se um colega jogou com você, a partida fica com o seu lado e não é coletada duas vezes; se a
+  dele chegou antes, a sua a substitui (o que você já anotou nela fica).
+- **Um nome por pessoa:** o mesmo nome em `contas` e em `colegas`, ou o mesmo link duas vezes, é recusado.
+- **Se a pessoa retirar a permissão:** "Apagar tudo", ao lado do nome no app, apaga as pastas, as partidas no banco com tudo o
+  que foi feito delas, o elo, a imagem do nome e o link. Sem o app, `python tools/coletor/coletor.py esquecer Fulano` apaga
+  o que é do coletor.
 
 ## O elo (14/12/2026)
 
@@ -200,6 +284,9 @@ cima):
 O retrato é comparado depois de normalizado pelo brilho, porque as linhas apagam nas bordas da lista. Na temporada até
 30/11/2026, as 21 linhas de Ornn ficaram a no máximo 0,33 da referência, e todos os outros campeões a 0,92 ou mais
 (corte: 0,6).
+
+Os testes:
+
     python -m unittest tools/coletor/test_coletor.py
 
 ## As barrinhas da aba Dados
@@ -217,6 +304,10 @@ algo que o print da tela não mostra (`dicas` de cada visão, análise de 01/12/
 | Ouro | Abates de Campeões, Abates de tropas, Abates de monstros, Torres destruídas | ouro por abate, recompensa e assistência; tropas e o resto; monstros épicos e outros; torres e objetivos |
 | Visão | Sentinelas posicionadas, Sentinelas destruídas | sentinelas de controle e comuns |
 | EXP | nenhuma | as dicas só repetem os números da tela |
+
+As **essenciais** (`essenciais` de cada visão) são as que alguma análise do app lê: Dano causado, Total de dano sofrido e
+Total de cura e Escudo (Geral), Abates de Campeões (Dano causado) e Dano pré-mitigação sofrido (Dano sofrido). As outras
+úteis só aparecem na tela da partida.
 
 As outras repetem o número da barra, uma conta com ele (ex.: "14/23", "25045/1 (dano sofrido/mortes)") ou a dica de
 outra visão. `--todas-as-dicas` toca em todas.
