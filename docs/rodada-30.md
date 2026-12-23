@@ -84,7 +84,8 @@ mesmo contando no lado dele.
 - **Com 3 ou mais de cada lado** (`luta_em_equipe` em `ia_automatica_7_3d.yml`, `EST`), é luta em equipe: ele usa só as
   IAs `liga_time` do campeão e da classe, pelas mesmas regras de antes (o cenário, o parecido, o geral, a classe).
 - **Sem nenhuma IA de time,** segue com as de rota, depois com a de classe e com a Tática, como antes, e marca isso
-  (`Choice.teamFallback`).
+  (`Choice.teamFallback`). *Mudou em 23/12/2026 (Rodada 39, Parte 8): agora é a Tática. As de rota param de conjurar num
+  5 contra 5.*
 - **Em qualquer outra luta,** as IAs de time ficam de fora.
 - Um treino de rota nunca começa de uma IA de time (`warmStart`).
 

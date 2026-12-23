@@ -159,9 +159,8 @@ sorteio de partidas):
 | **Dano causado, ordem** | 0,470 | 0,431 | **−0,039 [−0,065; −0,012]** |
 | **Acerto do vencedor** | 77% | 68% | 4 ganhas, 13 perdidas (p = 0,049) |
 
-Duas medidas **pioraram**. A correção fica porque o nível 5 aos 20 minutos é falso, não porque a calibração melhorou. A causa
-da piora não foi investigada. Uma hipótese: no nível 5 as habilidades quase não contavam e os itens decidiam a luta; agora o
-dano das habilidades aparece, e com ele os erros das fichas.
+Duas medidas **pioraram**. A correção fica porque o nível 5 aos 20 minutos é falso, não porque a calibração melhorou. A
+causa está em "Investigação da piora", abaixo.
 
 **As IAs em uso** foram aceitas com lutas no nível errado. As 7 de classe, medidas de novo no banco fixo (êxito menos o das
 regras táticas, em pontos):
@@ -187,6 +186,95 @@ respostas, tabelas do draft, calibração, troncos e impacto dos itens.
   **Nada é treinado de novo por causa disto.**
 - Não são refeitos: descobertas, atlas e aplicações antigas. São registros de quando rodaram.
 
+### Investigação da piora (22/12/2026)
+
+Só no conjunto de ajuste: 101 partidas, 2 sementes, intervalos de 95% por sorteio de partidas.
+
+**Dano causado: o desvio próprio de cada campeão.** Descontado o desvio médio de cada campeão (sem usar a própria partida),
+a ordem dá 0,535 antes e 0,538 depois: diferença de +0,003 [−0,022; +0,035]. Toda a piora está nesse desvio, que junta os
+números da ficha e o jeito como o campeão joga a luta. No nível 5 as habilidades pesavam menos e o escondiam: a ordem só
+com o dano das habilidades caiu de 0,332 para 0,267, e só com o dos ataques foi de 0,281 para 0,294.
+
+**O que não é a causa:**
+
+- **O ritmo de EXP.** Com 600 ou 500 por minuto em vez de 700, a ordem dá 0,435 (0,431 com 700). Num replay de 24/11/2026 a
+  média dos níveis na tela foi 7,6 / 8,7 / 10,6 / 12,4 aos 5:41 / 7:21 / 10:36 / 14:20; a 700 por minuto o simulador dá
+  7 / 9 / 11 / 13. É uma partida só, e não diz nada depois dos 14 minutos.
+- **A EXP de cada jogador.** Ela ajuda: com todos iguais, a ordem cai para 0,395 e o vencedor para 61%.
+
+**Vencedor: em aberto.** 17 palpites mudaram (4 a favor, 13 contra; p = 0,049), em lutas mais parelhas (vantagem mediana 0,7,
+contra 1,4 a 1,6 nas outras). Antes o palpite seguia o time com mais ouro em 65% delas, agora em 35%, e o ouro sozinho acerta
+85% das partidas. É compatível com a causa acima, mas não está provado.
+
+**Os maiores desvios** (parte do dano do time, depois da correção; 32 dos 87 campeões com 5 ou mais jogos passam de 3 erros
+padrão):
+
+| Campeão | Jogos | Real | Simulado |
+|---|---|---|---|
+| K'Sante | 31 | 22,7% | 5,4% |
+| Ekko | 8 | 21,5% | 2,4% |
+| Gwen | 7 | 24,5% | 4,6% |
+| Pantheon | 6 | 13,3% | 1,7% |
+| Poppy | 12 | 23,1% | 8,7% |
+| Ornn | 46 | 22,6% | 15,6% |
+| Twitch | 7 | 22,9% | 45,2% |
+| Jinx | 12 | 24,8% | 40,6% |
+| Miss Fortune | 9 | 21,0% | 38,6% |
+
+- **Entram e morrem sem agir.** Pantheon causa menos de 150 de dano em 72% das lutas, Ekko em 60%, Nautilus em 57%. Já era
+  assim antes da correção. Por classe, caiu de 16% para 13% nos Tanques e de 14% para 8% nos Assassinos.
+- **Atiradores causam dano demais**, quase todo de ataques básicos.
+- **Quanto há a ganhar:** descontar o desvio de cada campeão leva a ordem de 0,431 a 0,538 (+0,107 [+0,073; +0,139]) e o erro
+  de 9,1 a 7,0. É um teto para orientar o trabalho, não uma correção a aplicar: esconderia o defeito.
+
+**Outro erro, corrigido:** "abrir no planejador" dividia a "EXP total" da tela pelos minutos, mas ela está em outra escala
+(mediana de 169 mil), e a build chegava ao nível 15 antes dos 2 minutos. Agora usa 700 por minuto vezes a parte do jogador na
+média da partida, como a calibração (`RealMatchOpenTest`).
+
+## Parte 8 — a luta em equipe (23/12/2026)
+
+**Por que morriam sem agir.** Eram duas causas:
+
+1. **O cérebro era o da rota.** Sem IA de luta em equipe (a prova da Rodada 30 não passou), o Automático usava a IA de rota,
+   treinada e medida em lutas de até 2 contra 2. Num 5 contra 5 algumas param de conjurar: a de Tanque não usou nenhuma
+   habilidade em 48 de 72 lutas, a do Ekko em 7 de 8. Um K'Sante viveu 34,8 s assim.
+2. **Entravam sozinhos.** A regra tática anda direto ao inimigo mais perto. O Pantheon corria na frente e morria em 1,2 s.
+
+**A correção:**
+
+- **Luta em equipe sem IA de equipe é da Tática** (`AutoBrain`). Só joga a IA de rota que já venceu aquele cenário ou um
+  parecido. Em lutas de até 2 contra 2 nada muda, e as IAs continuam valendo nelas.
+- **Quem é frágil e de perto espera a linha de frente** (`Arena.holdsEntry`, `entrada_em_equipe` em `kits_7_3h.yml`, `EST`).
+  Vale com 3 ou mais de cada lado, para quem não está entre os 2 mais resistentes do time. Entra 1,5 s depois de um aliado
+  apanhar, já se o alvo está abaixo de 40% da Vida, ou depois de 5 s. Um plano de jogo escolhido manda mais que a espera.
+
+**A medida** (101 partidas do conjunto de ajuste, 2 sementes; o conjunto de teste não foi usado; 95% por sorteio de partidas):
+
+| Medida | Antes | Depois | Mudança |
+|---|---|---|---|
+| Dano causado, erro médio | 9,1 | 8,1 | −1,04 [−1,51; −0,54] |
+| Dano causado, ordem | 0,431 | 0,448 | +0,017 [−0,040; +0,068] |
+| Dano sofrido, erro médio | 5,3 | 4,9 | −0,44 [−0,86; −0,05] |
+| Dano sofrido, ordem | 0,561 | 0,609 | +0,048 [+0,009; +0,089] |
+| Cura, erro médio | 13,2 | 11,3 | −1,94 [−2,49; −1,35] |
+| Cura, ordem | 0,362 | 0,476 | +0,113 [+0,070; +0,147] |
+| Acerto do vencedor | 68% | 74% | 15 ganhas, 9 perdidas (p = 0,31: pode ser sorte) |
+
+Os três erros caem também em cada metade das partidas, separadas. Cada parte faz falta: só com a Tática, a ordem do dano
+caía (0,433 para 0,387, com 1 semente), e a espera a devolve (+0,045 [+0,014; +0,071]). Só com a espera, quase nada mudava.
+
+**Lutas com menos de 150 de dano:** Ekko 60% → 4%, Nautilus 57% → 5%, Galio 25% → 0%, K'Sante 14% → 2%, Pantheon 72% → 28%.
+Tanques 13% → 3%, Assassinos 8% → 3%, Lutadores 2% → 5%. A luta mediana foi de 15 para 25 s.
+
+**Testado e descartado:** começar mais longe (1.100 ou 1.500 em vez de 700) aumenta o erro do dano.
+
+**O que falta:** K'Sante (9,6% do dano do time, 22,7% no real) e Gwen (10,6%, 24,5%) ainda causam pouco. Os Atiradores ainda
+causam demais (Twitch 41,6%, 22,9% no real). São os números das fichas ou o alvo que cada um escolhe.
+
+**O que envelheceu:** `FIGHT_RULES` e `regras_luta.yml` foram a 3, e a rotina refaz sozinha o mesmo da Parte 7. O tempo de
+poder em equipe (`poder_medido_7_3h.yml`, Parte 5) foi medido com o cérebro antigo e **não** se refaz sozinho: são uns 50
+minutos de `PowerCurveReportTest`, com um arquivo de saída novo.
+
 ## Testes
 
 - Java: `ChampionExamplesTest`, `GuideAnswersParityTest` (condições com atributos).
@@ -194,4 +282,4 @@ respostas, tabelas do draft, calibração, troncos e impacto dos itens.
 - Java: `InboxServiceTest` (a guia de um desconhecido, a aprovação, a chave que não sai). Navegador: `test/inbox.test.mjs`.
 - Java: `PowerCurveModelTest`, `GuidePowerTest`. Navegador: `test/guidePower.test.mjs`; as condições novas entram na fixture
   `guia-respostas.json`.
-- Java: `LateFightLevelTest`, `LeagueRevalidationTest`.
+- Java: `LateFightLevelTest`, `LeagueRevalidationTest`, `ArenaTeamEntryTest`, `AutoBrainTest` (luta em equipe sem IA).

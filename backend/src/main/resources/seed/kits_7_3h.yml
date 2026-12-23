@@ -155,6 +155,11 @@ mapa:
     peel: {distancia: 900, reserva_mana: 0.3}
     # velocidade: a habilidade que dá velocidade de movimento a aliados, com inimigo a esta distância (encostar ou fugir)
     velocidade: {distancia: 1000}
+  # Rodada 39: a entrada na luta em equipe (EST, comportamento). Com `minimo` campeões vivos de cada lado a até `raio`, quem
+  # tem alcance abaixo de alcance_curto e não está entre os `frente` mais resistentes do seu time espera a linha de frente:
+  # entra `atraso` s depois de um aliado apanhar, já num alvo abaixo de alvo_abaixo da Vida, ou depois de `limite` s. Enquanto
+  # espera, não ataca nem usa habilidade que o leve para dentro, e recua se o alvo estiver a menos de `folga` do alcance dele.
+  entrada_em_equipe: {raio: 1500, minimo: 3, alcance_curto: 400, frente: 2, atraso: 1.5, limite: 5, alvo_abaixo: 0.4, folga: 250}
   # Howling Abyss simplificado: uma rota reta entre os dois Nexus, com paredes dos dois lados. EST: a wiki não traz as
   # medidas do mapa do Wild Rift; ajuste aqui quando medir.
   comprimento: 10000

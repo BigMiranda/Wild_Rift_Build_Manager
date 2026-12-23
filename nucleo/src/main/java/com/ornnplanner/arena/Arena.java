@@ -458,6 +458,11 @@ public class Arena {
         boolean hidden;
         double shownUntil = -1;
         double lastStruck = -100;
+        /** Rodada 39: the entry into a team fight ({@code entrada_em_equipe}): went in, holding since, front struck at. */
+        boolean entered;
+        double entryHeldAt = -1;
+        double entryContactAt = -1;
+        double startToughness = -1;
         /** Rodada 28: the game plan's window (open or not, since when, why) and the time its resource was spent. */
         boolean planOpen;
         double planOpenedAt = -1;
@@ -983,8 +988,11 @@ public class Arena {
         this.catalog = catalog;
         this.map = map;
         this.careRules = map == null ? null : map(map.get("uso_em_aliados"));
+        this.entryRules = map == null ? null : map(map.get("entrada_em_equipe"));
     }
 
+    /** Rodada 39: who waits for its front line in a team fight ({@code entrada_em_equipe}; null = nobody waits). */
+    private final Map<String, Object> entryRules;
     /** Rodada 25, part 2: when the brain casts a heal or shield for allies ({@code uso_em_aliados}; null = when ready). */
     private final Map<String, Object> careRules;
     /** Rodada 31, part 3: the precautionary, peel and speed uses of {@code uso_em_aliados} (off = Rodada 25's only). */
@@ -1761,7 +1769,8 @@ public class Arena {
         if (loose) {
             count(u, "nivel:largou_o_plano");
         }
-        Policy.Decision d = u.in.plan == null || loose ? u.policy.decide(turn.obs, turn) : planDecide(turn);
+        boolean planned = u.in.plan != null && !loose;
+        Policy.Decision d = planned ? planDecide(turn) : holdsEntry(u, turn.target) ? entryDecide(turn) : u.policy.decide(turn.obs, turn);
         if (d.tag != null) {
             count(u, "diretriz:" + d.tag);
         }
@@ -1894,6 +1903,84 @@ public class Arena {
         Map<String, Object> ab = ability(u, slot);
         double cost = ab == null ? 0 : val(ab, "custo", Math.max(1, u.rank(slot)), u.f.level, 0);
         return u.resource - cost >= reserve - 1e-9;
+    }
+
+    // ------------------------------------------------------------------ Rodada 39: the entry into a team fight
+
+    /** Health against an even mix of physical and magic damage, from the stats it had when the fight first asked. */
+    private static double startToughness(U u) {
+        if (u.startToughness < 0) {
+            u.startToughness = u.maxHp * (1 + (u.stat(Stats.ARMOR) + u.stat(Stats.MAGIC_RESIST)) / 200);
+        }
+        return u.startToughness;
+    }
+
+    /**
+     * Rodada 39: in a team fight ({@code minimo} living champions of each side within {@code raio}) a champion of short
+     * range that is not one of the {@code frente} toughest near it waits for them. It goes in {@code atraso} s after an
+     * ally is hit, at once on a target below {@code alvo_abaixo} of its health, and after {@code limite} s anyway.
+     */
+    private boolean holdsEntry(U u, U target) {
+        if (entryRules == null || u.entered || target == null || !fightsInTeam(target) || !fightsInTeam(u)
+                || u.policy instanceof ScriptedPolicy || u.attackRange() >= num(entryRules.get("alcance_curto"), 400)) {
+            return false;
+        }
+        double radius = num(entryRules.get("raio"), 1500);
+        int mine = 0;
+        int theirs = 0;
+        int tougher = 0;
+        boolean contact = false;
+        for (U a : units) {
+            if (!fightsInTeam(a) || dist(u.x, u.y, a.x, a.y) > radius) {
+                continue;
+            }
+            if (a.team() != u.team()) {
+                theirs++;
+                continue;
+            }
+            mine++;
+            if (a != u) {
+                tougher += startToughness(a) > startToughness(u) ? 1 : 0;
+                contact |= now - a.lastStruck < 1.0;
+            }
+        }
+        double minimum = num(entryRules.get("minimo"), 3);
+        if (mine < minimum || theirs < minimum || tougher < num(entryRules.get("frente"), 2)) {
+            return false;
+        }
+        if (u.entryHeldAt < 0) {
+            u.entryHeldAt = now;
+        }
+        if (contact && u.entryContactAt < 0) {
+            u.entryContactAt = now;
+        }
+        if (u.entryContactAt >= 0 && now - u.entryContactAt >= num(entryRules.get("atraso"), 1.5) - 1e-9
+                || now - u.entryHeldAt >= num(entryRules.get("limite"), 5) - 1e-9
+                || target.hp < num(entryRules.get("alvo_abaixo"), 0.4) * target.maxHp) {
+            u.entered = true;
+            count(u, "entrou_depois_da_frente");
+        }
+        return !u.entered;
+    }
+
+    private static boolean fightsInTeam(U u) {
+        return !u.npc && u.owner == null && u.in.dummy == null && !u.dead;
+    }
+
+    /** While it waits: its brain with no attack and no ability that carries it in; it steps back from the target's reach. */
+    private Policy.Decision entryDecide(Turn turn) {
+        U u = turn.u;
+        U t = turn.target;
+        Map<String, Object> moves = map(u.kit("mobilidade"));
+        Policy.Decision d = u.policy.decide(turn.obs, a -> turn.valid(a) && !(ActionSpace.isAttack(a) || ActionSpace.isKite(a)
+                || ActionSpace.isCombo(a)
+                || ActionSpace.isCast(a) && moves != null && moves.containsKey(ActionSpace.SLOTS.get(ActionSpace.slotOf(a)))));
+        double safe = Math.max(t.attackRange(), num(entryRules.get("alcance_curto"), 400)) + u.radius() + t.radius()
+                + num(entryRules.get("folga"), 250);
+        if (d.action == ActionSpace.IDLE && turn.valid(ActionSpace.RETREAT) && dist(u.x, u.y, t.x, t.y) < safe) {
+            return Policy.Decision.of(ActionSpace.RETREAT);
+        }
+        return d;
     }
 
     // ------------------------------------------------------------------ Rodada 28: how damage is delivered

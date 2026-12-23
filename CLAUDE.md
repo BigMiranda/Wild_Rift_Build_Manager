@@ -539,7 +539,9 @@ Backend: Spring Boot 2.7 (web + jdbc), Java 11, package `com.ornnplanner`. **No 
   of the build's timeline has the level of its own minute (`FighterForge.resolve`; it stayed at 5 for a build without
   purchases). A change in how fights are fought raises `LeagueModel.FIGHT_RULES` and `regras_luta.yml` together (plus the
   `RULES` of the kept fights): the daily routine redoes what it keeps, and `LeagueRevalidation` (`/api/ai-campaign/remedir`,
-  the `remedir` step) measures the AIs in use again, without training.
+  the `remedir` step) measures the AIs in use again, without training. Part 8: a team fight (3+ per side) with no team-fight
+  AI is played by the tactical rules (`AutoBrain.general`; the lane AIs stop casting there), and a fragile melee champion
+  waits for its front line (`Arena.holdsEntry`, `mapa › entrada_em_equipe` in the kits; a game plan wins over it).
 - `arena/impact/` — Impacto do patch (Admin › Patches › Impacto, `api/PatchImpactController` `/api/impacto-patch`, seed
   `impacto_patch_7_3h.yml`, table `impacto_patch`, local only): `PatchSeeds` (a patch's file of each versioned seed, else
   the newest older one), `SeedDiff` (changed leaves by champion / item / rune / spell / system, `fonte*` and `marcador`

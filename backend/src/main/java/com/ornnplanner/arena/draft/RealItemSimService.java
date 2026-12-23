@@ -37,7 +37,7 @@ public class RealItemSimService {
     private static final Logger log = LoggerFactory.getLogger(RealItemSimService.class);
     private static final ObjectMapper JSON = com.ornnplanner.seed.NucleoJson.mapper();
     /** Goes up when what a match's row means changes (its rows of another value are fought again). */
-    static final int RULES = 2;   // 2: the level of the fight's minute
+    static final int RULES = 3;   // 3: the entry and the brain of team fights
 
     private final JdbcTemplate jdbc;
     private final RealCalibrationService calibration;

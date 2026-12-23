@@ -51,7 +51,7 @@ import java.util.concurrent.atomic.AtomicLong;
 public class ThreatProfileService {
 
     /** Goes up when a change in how a fight is built or measured makes the kept fights stale. */
-    public static final int RULES = 5;   // 5: the level of the fight's minute (LeagueModel.FIGHT_RULES 2)
+    public static final int RULES = 6;   // 6: the entry and the brain of team fights (LeagueModel.FIGHT_RULES 3)
     private static final ObjectMapper JSON = com.ornnplanner.seed.NucleoJson.mapper();
 
     private final Map<String, Object> seed;

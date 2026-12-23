@@ -541,7 +541,8 @@ Nexus (ou onde você os colocar).
   "Melhor" é uma ordem de critérios em [`seed/ia_automatica_7_3d.yml`](backend/src/main/resources/seed/ia_automatica_7_3d.yml): vencer
   sem morrer e com todos os adversários mortos, vencer sem morrer, vencer, mais rápido, mais Vida no fim. O histórico fica na tabela
   `ai_result`, gravado a cada luta na tela e no treino. A tela mostra a escolha e o motivo, com "Fixar esta". Cenários salvos mantêm o
-  cérebro que têm.
+  cérebro que têm. Numa luta em equipe (3 ou mais de cada lado), sem IA treinada para isso, joga a Tática; e quem é frágil e de
+  perto entra depois da linha de frente (`entrada_em_equipe` em `kits_7_3h.yml`).
 - **Treinar automaticamente**: se o Automático jogou e não venceu, a tela oferece um treino em segundo plano, a partir da melhor IA do
   campeão ou da classe, com parada na **Vitória limpa** (o lado vence, o campeão termina vivo e todos os adversários morrem) ou no fim do
   orçamento. Um treino por vez, com a fila na tela e "cancelar". "Sempre treinar sozinho" fica lembrado no navegador.

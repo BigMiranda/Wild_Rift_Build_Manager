@@ -22,8 +22,9 @@ public final class LeagueModel {
      * Goes up when the fights themselves change (not the game's data): {@link LeagueRevalidation} measures again the AIs
      * of older ones, and {@code regras_luta.yml} (the same number) sends the daily routine through everything it keeps.
      * 2: a fight after the end of the build's timeline has the level of its minute (it stayed at 5 without purchases).
+     * 3: a team fight with no team-fight AI is the tactical rules', and its fragile melee champions go in after the front.
      */
-    public static final int FIGHT_RULES = 2;
+    public static final int FIGHT_RULES = 3;
 
     /** The fight types: a lane duel with minions (full map), an open duel, 2 x 2, and a chase (one side flees). */
     public static final List<String> TYPES = List.of("rota", "aberto", "dupla", "fuga");

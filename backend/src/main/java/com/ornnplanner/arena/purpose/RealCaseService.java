@@ -95,7 +95,7 @@ public class RealCaseService {
     }
 
     /** Goes up when the fights change (the cache of caso_real_luta is then stale). */
-    public static final int CACHE_RULES = 2;   // 2: the level of the fight's minute
+    public static final int CACHE_RULES = 3;   // 3: the entry and the brain of team fights
 
     private final Map<String, Object> seed;
     private final MetaStats meta;

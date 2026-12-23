@@ -154,7 +154,8 @@ O cabeçalho da partida ganhou a barra "Abrir em…" (`components/OpenIn.jsx`). 
 - O que a build carrega:
   - as runas e os feitiços lidos;
   - `matchEnd` igual à duração da partida;
-  - ouro por minuto = (ouro total − 500) / minutos, e experiência por minuto = EXP total / minutos;
+  - ouro por minuto = (ouro total − 500) / minutos, e experiência por minuto = 700 × a EXP do jogador ÷ a média da partida (corrigido em
+    22/12/2026: a "EXP total" da tela está em outra escala, e dividida pelos minutos dava nível 15 antes dos 2 minutos);
   - as compras do caminho do usuário, quando existe: os componentes antes do item, e os minutos dados como "momentos de compra" (o item não sai antes deles);
   - sem caminho, a ordem estimada.
 - A ordem das habilidades dada vira `skillLevels`.

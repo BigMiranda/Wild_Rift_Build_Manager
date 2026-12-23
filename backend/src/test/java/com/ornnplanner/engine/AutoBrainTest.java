@@ -172,8 +172,12 @@ class AutoBrainTest {
         PolicyRepository.Record lane = policy("Ornn", "liga");
         BrainChoice alone = choice(sides(4));
         assertEquals("equipe", alone.fight);
-        assertEquals(lane.id, alone.policyId, "no team AI yet: the lane one");
+        assertEquals("tatico", alone.kind, "no team AI yet: the tactical rules, never the lane AI outside what it was trained on");
+        assertEquals("tactical", alone.brain);
+        assertNull(alone.policyId);
         assertEquals(Boolean.TRUE, alone.teamFallback);
+        assertEquals("tatico", auto.general("Ornn", true).kind, "the box's automatic brain too");
+        assertEquals(lane.id, auto.general("Ornn", false).policyId);
 
         PolicyRepository.Record team = policy("Ornn", AutoBrain.TEAM_OBJECTIVE);
         BrainChoice duo = choice(sides(2));

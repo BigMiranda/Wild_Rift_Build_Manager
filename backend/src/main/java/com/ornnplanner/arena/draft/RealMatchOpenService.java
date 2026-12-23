@@ -106,7 +106,8 @@ public class RealMatchOpenService {
         b.spells = new ArrayList<>(p.spells);
         b.matchEnd = r.minute;
         b.goldPerMin = p.gold != null && p.gold > TimelineEngine.STARTING_GOLD ? Math.round((p.gold - TimelineEngine.STARTING_GOLD) / r.minute) : base.goldPerMin;
-        b.xpPerMin = p.xp != null && p.xp > 0 ? Math.round(p.xp / r.minute) : base.xpPerMin;
+        // the screen's "EXP total" is on another scale than the levels' table: only the share against the match's mean counts
+        b.xpPerMin = Math.round(RealCalibrationService.XP_PER_MIN * p.xpFactor);
         Map<String, Long> ids = new LinkedHashMap<>();
         for (Model.ItemDef i : planner.itemViews()) {
             ids.put(i.name, i.id);

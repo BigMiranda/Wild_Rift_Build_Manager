@@ -118,7 +118,8 @@ public class AutoBrain {
         for (String c : classes) {
             policies.list(CLASS_PREFIX + c).stream().filter(PolicyRepository.Record::compatible).forEach(p -> usable.put(p.id, p));
         }
-        // Rodada 30: a team fight looks at the team-fight AIs; anything else, and a team fight with none, at the others
+        // Rodada 30: a team fight looks at the team-fight AIs, anything else at the others; a team fight with
+        // none only takes a lane AI that won this scenario or one alike (Rodada 39)
         boolean teamFight = teamFight(inputs, slot);
         Map<Long, PolicyRepository.Record> team = new LinkedHashMap<>();
         usable.forEach((id, p) -> {
@@ -193,6 +194,11 @@ public class AutoBrain {
 
     private BrainChoice general(BrainChoice c, String champion, List<String> classes, Map<Long, PolicyRepository.Record> usable,
                                 List<Row> rows) {
+        // Rodada 39: a team fight with no team-fight AI is the tactical rules' (an AI of the lane was measured in fights
+        // of up to 2 x 2; past what it was trained on some stop casting). One that won this very scenario still plays it
+        if (Boolean.TRUE.equals(c.teamFallback)) {
+            return tactical(c);
+        }
         // Rodada 21: an AI measured on the validation bank below the tactical rules is not used in general (the
         // tactical rules play better); a champion's own AI only if it also beats its class AI on the champion's bank
         Map<Long, PolicyRepository.Record> fit = new LinkedHashMap<>();
@@ -229,6 +235,10 @@ public class AutoBrain {
         if (classAi != null) {
             return fill(c, "classe", classAi, null);
         }
+        return tactical(c);
+    }
+
+    private static BrainChoice tactical(BrainChoice c) {
         c.kind = "tatico";
         c.brain = "tactical";
         return c;
