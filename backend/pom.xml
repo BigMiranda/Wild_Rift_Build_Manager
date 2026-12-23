@@ -48,6 +48,16 @@
 
     <build>
         <plugins>
+            <!-- the champion pages warm up in a running app only (application.properties): each test context would pay for it -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <systemPropertyVariables>
+                        <planner.pages.warm>false</planner.pages.warm>
+                    </systemPropertyVariables>
+                </configuration>
+            </plugin>
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>

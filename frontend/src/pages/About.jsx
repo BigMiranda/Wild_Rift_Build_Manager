@@ -17,8 +17,8 @@ export default function About({ base }) {
         <BaseInfo base={base} />
         <p>
           {en
-            ? 'Personal tool to plan and compare Ornn\'s item purchase order (tank/support) in League of Legends: Wild Rift. It does not interact with the game in any way.'
-            : 'Ferramenta pessoal para planejar e comparar a ordem de compra de itens do Ornn (tank/suporte) no League of Legends: Wild Rift. Não interage com o jogo de forma nenhuma.'}
+            ? 'Personal tool to choose, understand and compare builds in League of Legends: Wild Rift. It does not interact with the game in any way.'
+            : 'Ferramenta pessoal para escolher, entender e comparar builds no League of Legends: Wild Rift. Não interage com o jogo de forma nenhuma.'}
         </p>
         <h3>{en ? 'Data credits' : 'Créditos dos dados'}</h3>
         <p>

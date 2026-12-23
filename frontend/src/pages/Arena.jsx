@@ -15,7 +15,9 @@ import { ChampionAvatar } from '../components/ChampionPicker.jsx';
 import ArenaLab from '../components/ArenaLab.jsx';
 import FightReport from '../components/FightReport.jsx';
 import CooldownCard, { CooldownTag, cooldownName } from '../components/CooldownCard.jsx';
-import { ATTACKING_DUMMY } from '../components/TestInArena.jsx';
+import TestInArena, { ATTACKING_DUMMY } from '../components/TestInArena.jsx';
+import { EnemyBar } from '../components/Enemies.jsx';
+import Fold from '../components/Fold.jsx';
 import ItemIcon from '../components/ItemIcon.jsx';
 import { pointAt } from '../components/MomentPanels.jsx';
 import { mmss } from '../format.js';
@@ -366,21 +368,67 @@ export default function Arena({ forcedTab = null }) {
       {tabs}
       <section className="panel">
         <div className="spread">
-          <h3>{t('arena.title')}</h3>
+          <h3>{t('arena.quick')}</h3>
           <div className="row arena-files">
             <select value={sc.id ?? ''} onChange={(e) => open(Number(e.target.value))} aria-label={t('arena.saved')}>
               <option value="">{t('arena.open')}</option>
               {saved.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
             </select>
             {!LOCKED && <button onClick={() => { setSc(emptyScenario()); setTime(0); }}>{t('arena.new')}</button>}
-            {!LOCKED && <button className="primary" onClick={() => save(false)}>{t('arena.save')}</button>}
+            {!LOCKED && ready && <button onClick={() => save(false)}>{t('arena.save')}</button>}
             {!LOCKED && sc.id && <button onClick={() => save(true)}>{t('arena.saveCopy')}</button>}
             {!LOCKED && sc.id && <button className="danger" onClick={remove}>{t('arena.delete')}</button>}
           </div>
         </div>
+        {!LOCKED && <QuickFight />}
+        {message && <p className="muted">{message}</p>}
+        {error && <p className="error">{error}</p>}
+      </section>
+
+      {ready && (
+        <Profiler id="arena-stage" onRender={onStageRender}>
+        <section className="panel arena-stage">
+          <div className="spread">
+            <div className="row">
+              <button className="primary" onClick={() => setPlaying((p) => !p)} disabled={!result}>
+                {playing ? t('arena.pause') : t('arena.play')}
+              </button>
+              <button onClick={() => { setPlaying(false); setTime(0); }} disabled={!result}>⏮</button>
+              <select value={speed} onChange={(e) => setSpeed(Number(e.target.value))} aria-label={t('arena.speed')}>
+                {[0.25, 0.5, 1, 2, 4].map((s) => <option key={s} value={s}>{s}×</option>)}
+              </select>
+              <strong className="arena-clock">{n1(time)}s</strong>
+              <label className="check" title={t('arena.card.pauseTitle')}>
+                <input type="checkbox" checked={pauseOnClick} onChange={(e) => togglePauseOnClick(e.target.checked)} />{t('arena.card.pause')}
+              </label>
+              {busy && <small className="muted">{t('arena.running')}</small>}
+            </div>
+            {result && <Outcome result={result} />}
+          </div>
+          <ArenaMap result={result} frame={frame} paused={!playing} names={names} pickPoint={pickPoint} highlight={card}
+            onPick={(x, y) => { if (pickPoint != null) { setAction(pickPoint, { x: Math.round(x), y: Math.round(y), target: null }); setPickPoint(null); } }}
+            onSelect={(fighter, key, x, y) => openCard(fighter, key, null, x, y)} />
+          <Timeline sc={sc} result={result} time={time} names={names} editing={editing} selected={card}
+            onTime={(tm) => { setPlaying(false); setTime(tm); }} onAdd={LOCKED ? () => {} : addAction} onEdit={LOCKED ? () => {} : setEditing}
+            onMove={(i, tm) => { if (!LOCKED) setAction(i, { time: Math.max(0, Math.round(tm * 10) / 10) }); }}
+            onPickCooldown={openCard} />
+          {card && result && card.key && (
+            <CooldownCard result={result} sel={card} time={time} frame={frame} bars={cardBars[card.fighter]?.find((c) => c.name === card.key)?.bars}
+              buildOf={(i) => builds.find((b) => b.id === sc.fighters[i]?.buildId)} onClose={() => setCard(null)} />
+          )}
+          {editing != null && sc.actions[editing] && (
+            <ActionEditor action={sc.actions[editing]} fighters={sc.fighters} names={names} stats={result?.fighters}
+              onChange={(p) => setAction(editing, p)} onRemove={() => removeAction(editing)} onClose={() => setEditing(null)}
+              onPickPoint={() => setPickPoint(editing)} picking={pickPoint === editing} />
+          )}
+        </section>
+        </Profiler>
+      )}
+      {result && <FightReport result={result} names={names} time={time} onItemValues={PUBLIC ? null : itemValues} />}
+
+      <Fold title={t('arena.setup')} note={ready ? names.join(' × ') : t('arena.setupNote')} start={LOCKED}>
         <p className="muted" style={{ marginTop: 0 }}>{t(LOCKED ? 'pub.arenaHelp' : 'arena.help')}</p>
         {LOCKED && !sc.id && <p className="notice small">{t('pub.arenaPick')}</p>}
-        {message && <p className="muted">{message}</p>}
         <fieldset className="plain" disabled={LOCKED}>
         <div className="row arena-head">
           <label className="field grow">{t('arena.name')}<input value={sc.name} onChange={(e) => set({ name: e.target.value })} /></label>
@@ -431,59 +479,38 @@ export default function Arena({ forcedTab = null }) {
           ))}
         </div>
         </fieldset>
-        {error && <p className="error">{error}</p>}
-      </section>
-
-      {!PUBLIC && <AutoTrain sc={sc} result={result} names={names} onDone={() => { loadPolicies(); setSc((s) => ({ ...s })); }} />}
-
-      <Profiler id="arena-stage" onRender={onStageRender}>
-      <section className="panel arena-stage">
-        <div className="spread">
-          <div className="row">
-            <button className="primary" onClick={() => setPlaying((p) => !p)} disabled={!result}>
-              {playing ? t('arena.pause') : t('arena.play')}
-            </button>
-            <button onClick={() => { setPlaying(false); setTime(0); }} disabled={!result}>⏮</button>
-            <select value={speed} onChange={(e) => setSpeed(Number(e.target.value))} aria-label={t('arena.speed')}>
-              {[0.25, 0.5, 1, 2, 4].map((s) => <option key={s} value={s}>{s}×</option>)}
-            </select>
-            <strong className="arena-clock">{n1(time)}s</strong>
-            <label className="check" title={t('arena.card.pauseTitle')}>
-              <input type="checkbox" checked={pauseOnClick} onChange={(e) => togglePauseOnClick(e.target.checked)} />{t('arena.card.pause')}
-            </label>
-            {busy && <small className="muted">{t('arena.running')}</small>}
-          </div>
-          {result && <Outcome result={result} />}
-        </div>
-        <ArenaMap result={result} frame={frame} paused={!playing} names={names} pickPoint={pickPoint} highlight={card}
-          onPick={(x, y) => { if (pickPoint != null) { setAction(pickPoint, { x: Math.round(x), y: Math.round(y), target: null }); setPickPoint(null); } }}
-          onSelect={(fighter, key, x, y) => openCard(fighter, key, null, x, y)} />
-        <Timeline sc={sc} result={result} time={time} names={names} editing={editing} selected={card}
-          onTime={(tm) => { setPlaying(false); setTime(tm); }} onAdd={LOCKED ? () => {} : addAction} onEdit={LOCKED ? () => {} : setEditing}
-          onMove={(i, tm) => { if (!LOCKED) setAction(i, { time: Math.max(0, Math.round(tm * 10) / 10) }); }}
-          onPickCooldown={openCard} />
-        {card && result && card.key && (
-          <CooldownCard result={result} sel={card} time={time} frame={frame} bars={cardBars[card.fighter]?.find((c) => c.name === card.key)?.bars}
-            buildOf={(i) => builds.find((b) => b.id === sc.fighters[i]?.buildId)} onClose={() => setCard(null)} />
-        )}
-        {editing != null && sc.actions[editing] && (
-          <ActionEditor action={sc.actions[editing]} fighters={sc.fighters} names={names} stats={result?.fighters}
-            onChange={(p) => setAction(editing, p)} onRemove={() => removeAction(editing)} onClose={() => setEditing(null)}
-            onPickPoint={() => setPickPoint(editing)} picking={pickPoint === editing} />
-        )}
-      </section>
-      </Profiler>
-
+      </Fold>
       {ready && !PUBLIC && (
-        <TrainPanel sc={sc} names={names} policies={policies} onTrained={loadPolicies}
-          onUse={(fighter, id) => setFighter(fighter, { brain: `ai:${id}` })}
-          onUseMany={(latest) => {
-            set({ fighters: sc.fighters.map((f, i) => (latest?.[i] != null ? { ...f, brain: `ai:${latest[i]}` } : f)) });
-            setMessage(t('arena.chain.used', { n: Object.keys(latest ?? {}).length }));
-          }} />
+        <Fold title={t('arena.trainHere')}>
+          <AutoTrain sc={sc} result={result} names={names} onDone={() => { loadPolicies(); setSc((s) => ({ ...s })); }} />
+          <TrainPanel sc={sc} names={names} policies={policies} onTrained={loadPolicies}
+            onUse={(fighter, id) => setFighter(fighter, { brain: `ai:${id}` })}
+            onUseMany={(latest) => {
+              set({ fighters: sc.fighters.map((f, i) => (latest?.[i] != null ? { ...f, brain: `ai:${latest[i]}` } : f)) });
+              setMessage(t('arena.chain.used', { n: Object.keys(latest ?? {}).length }));
+            }} />
+        </Fold>
       )}
-      {result && <FightReport result={result} names={names} time={time} onItemValues={PUBLIC ? null : itemValues} />}
     </div>
+  );
+}
+
+/** The open build against one of the enemies chosen: a fight in one touch, before any setup. */
+function QuickFight() {
+  const { draft, payload, dirty, condOverride, point, builds, meta } = useBuild();
+  if (!draft || !payload || draft.unitCode === 'RAGDOLL') return null;
+  const name = meta.units?.find((u) => u.code === draft.unitCode)?.name ?? draft.unitCode;
+  return (
+    <>
+      <EnemyBar />
+      <div className="row quick-fight">
+        <ChampionAvatar name={name} size={44} />
+        <span>{draft.name}<small className="muted">{t('arena.quickMine')}</small></span>
+        <span aria-hidden="true">×</span>
+        <TestInArena build={dirty || condOverride || draft.id == null ? payload : null} buildId={draft.id} buildName={draft.name}
+          minute={point?.minute ?? null} builds={builds} button="arena.fight" primary />
+      </div>
+    </>
   );
 }
 

@@ -3,6 +3,8 @@ import { api } from '../api.js';
 import { t } from '../i18n.js';
 import { mmss } from '../format.js';
 import { defaultBrain } from '../brainDefaults.js';
+import { loadPage } from '../campeoes.js';
+import { useEnemyRows } from './Enemies.jsx';
 
 /** The ragdoll the build is tested on by default: 10000 health, 100/100, hitting once a second (so "in combat" starts). */
 export const ATTACKING_DUMMY = {
@@ -30,12 +32,16 @@ export function openInArena(scenario) {
 }
 
 /**
- * "Testar na Arena": the open build (as saved) at the minute chosen on the chart, with the Tactical brain, against the
- * opponent picked next to the button — the attacking ragdoll, another saved build at the same minute, or a saved
- * scenario (the build takes the slot of its champion). The arena opens on a new scenario that is not saved.
+ * "Testar na Arena": the open build at the minute chosen, against the opponent picked next to the button — an enemy of
+ * "Contra quem?" with its most common build (the first one by default), the attacking ragdoll, another saved build, or
+ * a saved scenario (the build takes the slot of its champion). A build with changes goes as it is on the screen
+ * (`build`), a saved one by its id. The arena opens on a new scenario that is not saved.
  */
-export default function TestInArena({ buildId, buildName, minute, builds, compact = false }) {
-  const [opponent, setOpponent] = useState('dummy');
+export default function TestInArena({ build = null, buildId, buildName, minute, builds, compact = false, button = 'arenaTest.button', primary = false }) {
+  const enemies = useEnemyRows().filter((e) => e.itens?.length);
+  const [picked, setPicked] = useState(null);
+  const gone = picked?.startsWith('e:') && !enemies.some((e) => `e:${e.codigo}` === picked);
+  const opponent = !picked || gone ? (enemies[0] ? `e:${enemies[0].codigo}` : 'dummy') : picked;
   const [options, setOptions] = useState(null);
   const [error, setError] = useState(null);
   useEffect(() => {
@@ -50,7 +56,8 @@ export default function TestInArena({ buildId, buildName, minute, builds, compac
 
   const go = async () => {
     setError(null);
-    const me = slot(0, { buildId, minute: at, x: 4600, y: 0 });
+    const mine = build ? { build: { ...build, id: null } } : { buildId };
+    const me = slot(0, { ...mine, minute: at, x: 4600, y: 0 });
     const name = t('arenaTest.name', { build: buildName, time: at == null ? t('report.minuteAuto') : mmss(at) });
     try {
       if (opponent === 'dummy') {
@@ -59,6 +66,14 @@ export default function TestInArena({ buildId, buildName, minute, builds, compac
         return;
       }
       const [kind, id, index] = opponent.split(':');
+      if (kind === 'e') {
+        const page = await loadPage(id);
+        const other = page.caminhos[0]?.build;
+        if (!other) throw new Error(t('cp.vsNone'));
+        openInArena({ id: null, name: `${name} × ${page.nome}`, note: '', duration: 40, actions: [], teams: [plan(), plan()],
+          fighters: [me, slot(1, { build: { ...other, id: null }, minute: at, x: 5400, y: 0 })] });
+        return;
+      }
       if (kind === 'b') {
         const other = builds.find((b) => b.id === Number(id));
         openInArena({ id: null, name: `${name} × ${other?.name ?? id}`, note: '', duration: 40, actions: [], teams: [plan(), plan()],
@@ -69,7 +84,7 @@ export default function TestInArena({ buildId, buildName, minute, builds, compac
       const k = Number(index);
       openInArena({
         ...sc, id: null, name: `${sc.name} · ${buildName}`,
-        fighters: sc.fighters.map((f, i) => (i === k ? { ...f, buildId, minute: at, brain: defaultBrain('testar_na_arena') } : f)),
+        fighters: sc.fighters.map((f, i) => (i === k ? { ...f, buildId: null, build: null, ...mine, minute: at, brain: defaultBrain('testar_na_arena') } : f)),
       });
     } catch (e) {
       setError(e.message);
@@ -78,8 +93,13 @@ export default function TestInArena({ buildId, buildName, minute, builds, compac
 
   return (
     <span className={`test-arena${compact ? ' compact' : ''}`}>
-      <select value={opponent} onChange={(e) => setOpponent(e.target.value)} aria-label={t('arenaTest.opponent')}
-        title={t('arenaTest.opponent')} disabled={!buildId}>
+      <select value={opponent} onChange={(e) => setPicked(e.target.value)} aria-label={t('arenaTest.opponent')}
+        title={t('arenaTest.opponent')} disabled={!build && !buildId}>
+        {enemies.length > 0 && (
+          <optgroup label={t('cp.enemies')}>
+            {enemies.map((c) => <option key={c.codigo} value={`e:${c.codigo}`}>{c.nome}</option>)}
+          </optgroup>
+        )}
         <option value="dummy">{t('arenaTest.dummy')}</option>
         {builds.some((b) => b.id !== buildId && b.unitCode !== 'RAGDOLL') && (
           <optgroup label={t('arenaTest.builds')}>
@@ -98,9 +118,9 @@ export default function TestInArena({ buildId, buildName, minute, builds, compac
           </optgroup>
         )}
       </select>
-      <button className="primary" onClick={go} disabled={!buildId}
-        title={buildId ? t('arenaTest.title', { time: at == null ? t('report.minuteAuto') : mmss(at) }) : t('ptest.saveFirst')}>
-        {t('arenaTest.button')}
+      <button className={primary ? 'primary' : ''} onClick={go} disabled={!build && !buildId}
+        title={t('arenaTest.title', { time: at == null ? t('report.minuteAuto') : mmss(at) })}>
+        {t(button)}
       </button>
       {error && <small className="error">{error}</small>}
     </span>

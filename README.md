@@ -1,4 +1,9 @@
-# Ornn Build Timing Planner
+# Forja · Wild Rift Build Manager
+
+> **Que build faço com este campeão, e quando ela muda?** Desde a reconstrução (`docs/reconstrucao.md`) o app tem cinco
+> lugares: **Campeões**, **Build**, **Arena**, **Partidas** e **Laboratório**. As seções abaixo descrevem as regras de cada
+> ferramenta; as que falam de "aba" antiga (Efetividade, Ranking, Partida, Calculadora) ficam em Build › Números ou no
+> Laboratório, e os endereços antigos continuam abrindo.
 
 Ferramenta pessoal, 100% local, para planejar e comparar a **ordem de compra de itens do Ornn** (tank/suporte) no
 League of Legends: Wild Rift. Ela **não interage com o jogo** (sem ADB, leitura de tela ou automação; a única exceção é o

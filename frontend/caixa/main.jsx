@@ -1,9 +1,3 @@
-// Rodada 37: the box's entry (frontend/caixa/index.html; Vite's root for `--mode caixa`). It loads only the box: the
-// forge theme and its own styles.
-import React from 'react';
-import { createRoot } from 'react-dom/client';
-import '../src/tema/forja.css';
-import '../src/caixa/caixa.css';
-import Caixa from '../src/caixa/Caixa.jsx';
-
-createRoot(document.getElementById('root')).render(<React.StrictMode><Caixa /></React.StrictMode>);
+// The site (frontend/caixa/index.html; Vite's root for `--mode caixa`): the app itself in box mode (VITE_CAIXA), with
+// no server. api.js answers from the exported files, the core in WebAssembly and the browser (caixaApi.js).
+import '../src/main.jsx';

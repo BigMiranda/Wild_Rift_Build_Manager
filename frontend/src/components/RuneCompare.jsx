@@ -28,7 +28,7 @@ export default function RuneCompare() {
   const [basic, setBasic] = useState(null);
   const [busy, setBusy] = useState(null);
   const seq = useRef(0);
-  useTask('rune-basic', !!busy, { label: t('rc.task'), done: busy?.done, total: busy?.total, path: '/build/comparar-runas' });
+  useTask('rune-basic', !!busy, { label: t('runepg.task'), done: busy?.done, total: busy?.total, path: '/build/comparar-runas' });
 
   const minute = point?.minute ?? null;
   // the reference (the build's page) and the candidates, all read the same way
@@ -82,15 +82,15 @@ export default function RuneCompare() {
   return (
     <section className="panel rune-compare">
       <div className="spread">
-        <h3>{t('rc.title', { time: mmss(minute) })}</h3>
+        <h3>{t('runepg.title', { time: mmss(minute) })}</h3>
         <span className="row">
-          <button onClick={add} disabled={pages.length >= MAX_PAGES}>{t('rc.add')}</button>
+          <button onClick={add} disabled={pages.length >= MAX_PAGES}>{t('runepg.add')}</button>
           <button onClick={runBasic} disabled={!!busy || deltas.length < all.length}>
             {busy ? t('qc.basicRunning', { done: busy.done, total: busy.total }) : t('qc.basic')}
           </button>
         </span>
       </div>
-      <p className="muted small">{t('rc.help')}</p>
+      <p className="muted small">{t('runepg.help')}</p>
       {error && <p className="error">{error}</p>}
       <div className="qc-cards">
         {all.map((page, i) => {
@@ -99,11 +99,11 @@ export default function RuneCompare() {
             <article key={i} className={`qc-card${i === 0 ? ' reference' : ''}`}>
               <header>
                 <div>
-                  <strong>{i === 0 ? t('rc.reference') : t('rc.candidate', { n: i })}</strong>
+                  <strong>{i === 0 ? t('runepg.reference') : t('runepg.candidate', { n: i })}</strong>
                 </div>
                 {i > 0 && <button className="icon" onClick={() => setPages(pages.filter((_, k) => k !== i - 1))} aria-label={t('qc.remove')}>✕</button>}
               </header>
-              <button className="prep-row rc-page" onClick={() => i > 0 && setEditing(i - 1)} disabled={i === 0} title={i > 0 ? t('rc.edit') : t('rc.refHelp')}>
+              <button className="prep-row rc-page" onClick={() => i > 0 && setEditing(i - 1)} disabled={i === 0} title={i > 0 ? t('runepg.edit') : t('runepg.refHelp')}>
                 <span className="prep-icons">
                   {pageSlots(page).map((s) => (s.rune
                     ? <img key={s.key} className="rune-img on" src={runeIcon(s.rune)} alt={s.rune.name} title={s.rune.name} width={36} height={36} />
@@ -115,17 +115,17 @@ export default function RuneCompare() {
                   <div><dt>{t('qc.row.mixed')}</dt><dd>{n0(d.effectiveMixedAfter)}</dd></div>
                   <div><dt>{t('qc.row.physical')}</dt><dd>{n0(d.effectivePhysicalAfter)}</dd></div>
                   <div><dt>{t('qc.row.magic')}</dt><dd>{n0(d.effectiveMagicAfter)}</dd></div>
-                  <div title={t('rc.runeGoldHelp')}><dt>{t('rc.runeGold')}</dt><dd>{n0(runeGold(d))}</dd></div>
+                  <div title={t('runepg.runeGoldHelp')}><dt>{t('runepg.runeGold')}</dt><dd>{n0(runeGold(d))}</dd></div>
                   {basic?.[i] != null && <div><dt>{t('qc.row.basic')}</dt><dd>{n0(basic[i])}</dd></div>}
                 </dl>
               )}
               {i > 0 && d && (
-                <WholeDelta delta={d} compact title={t('rc.vsRef')} ownLabel={t('wd.ownRunes')}
+                <WholeDelta delta={d} compact title={t('runepg.vsRef')} ownLabel={t('wd.ownRunes')}
                   show={['gold', 'effective', 'stats']} />
               )}
               {d && runeStats(d).length > 0 && (
                 <>
-                  <h5>{t('rc.stats')}</h5>
+                  <h5>{t('runepg.stats')}</h5>
                   <ul className="qc-list">
                     {runeStats(d).map(([k, v]) => <li key={k}>+{statValue(k, v)} {statLabel(k)}</li>)}
                   </ul>

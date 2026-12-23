@@ -11,7 +11,7 @@ export const PUBLIC = import.meta.env.VITE_PUBLIC === '1' || import.meta.env.VIT
 export const STATIC = import.meta.env.VITE_STATIC === '1';
 
 /**
- * The box running the app's own screens (Rodada 38, part 2): built by `npm run build:caixa` (frontend/caixa/app.html).
+ * The box running the app's own screens (Rodada 38, part 2): built by `npm run build:caixa` (frontend/caixa/index.html).
  * It is the public version with no server at all: a GET reads the exported file (dados/api/, the static site's names),
  * a calculation runs in the core compiled to WebAssembly (caixa/motor.js), the visitor's builds and guides stay in the
  * browser. PUBLIC is on too: the screens hide what the public version hides.

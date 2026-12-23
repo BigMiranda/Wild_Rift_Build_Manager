@@ -182,7 +182,7 @@ export default function CalibrationPanel() {
     return () => clearInterval(timer.current);
   }, []);
   const running = job?.state === 'rodando';
-  useTask('calibracao-real', running, { label: t('calib.title'), path: '#/simulacoes/draft' });
+  useTask('calibracao-real', running, { label: t('calib.title'), path: '/partidas/relatorios?ver=calibracao' });
   const start = async () => {
     setError(null);
     try {
@@ -204,7 +204,7 @@ export default function CalibrationPanel() {
   const r = data?.ultimo;
   return (
     <div className="calibration">
-      <h4>{t('calib.title')} <small className="muted">{t('calib.help')}</small></h4>
+      <p className="muted small">{t('calib.help')}</p>
       <div className="row small">
         <span className="muted">{t('calib.confirmed', { n: data?.confirmadas ?? 0 })}{data?.teste ? ` · ${t('calib.testHeld', { n: data.teste })}` : ''}</span>
         <select value={set} onChange={(e) => setSet(e.target.value)} title={t('calib.setHelp')}>

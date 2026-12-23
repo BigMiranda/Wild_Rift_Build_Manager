@@ -47,6 +47,8 @@ public final class TrackModel {
         public double suggestMinute = 15;
         public int suggestCandidates = 3;
         public double suggestMargin = 2.0;
+        /** Exclusive group of the shop -> the only first lane it is recommended to (see {@link Champion#barred}). */
+        public Map<String, String> onlyInLane = new TreeMap<>();
 
         @SuppressWarnings("unchecked")
         public static Settings of(Map<String, Object> root) {
@@ -64,6 +66,7 @@ public final class TrackModel {
             s.minItems = (int) num(root.get("itens_minimos"), s.minItems);
             s.minSubclass = (int) num(root.get("minimo_subclasse"), s.minSubclass);
             s.damageShare = num(root.get("dano_dominante"), s.damageShare);
+            ((Map<String, Object>) root.getOrDefault("so_na_rota", Map.of())).forEach((g, l) -> s.onlyInLane.put(g, String.valueOf(l)));
             Map<String, Object> trunk = (Map<String, Object>) root.getOrDefault("troncos", Map.of());
             s.trunkItems = (int) num(trunk.get("itens"), s.trunkItems);
             s.bootsAfter = (int) num(trunk.get("posicao_botas"), s.bootsAfter);
@@ -92,6 +95,9 @@ public final class TrackModel {
         /** The user's own build (the author), and the account it was played on ("principal" or another's name). */
         public boolean mine;
         public String account;
+        /** The match and the side it was read from (the enemies are the other side's builds of the same match). */
+        public long match;
+        public String side;
     }
 
     /** A champion the track is asked for (it may have no real build). */
@@ -100,6 +106,8 @@ public final class TrackModel {
         public String cls;
         public String subclass;
         public String damage;
+        /** Items of another lane (a support's quest item): off the track, unless half of the champion's own builds have them. */
+        public Set<String> barred = Set.of();
     }
 
     /** The main damage of a champion by its parts (null parts = unknown). */
@@ -248,7 +256,7 @@ public final class TrackModel {
                 List<RealBuild> allOfA = byArchetype.getOrDefault(a, List.of());
                 l.ownBuilds = mineOfA.size();
                 l.poolBuilds = allOfA.size();
-                fill(l, c.name, mineOfA, allOfA, boots, parts, s);
+                fill(l, c, mineOfA, allOfA, boots, parts, s);
                 t.lanes.add(l);
             }
             out.put(c.name, t);
@@ -256,7 +264,8 @@ public final class TrackModel {
         return out;
     }
 
-    private static void fill(Lane l, String champion, List<RealBuild> own, List<RealBuild> all, Set<String> boots, Set<String> parts, Settings s) {
+    private static void fill(Lane l, Champion c, List<RealBuild> own, List<RealBuild> all, Set<String> boots, Set<String> parts, Settings s) {
+        String champion = c.name;
         Map<String, Double> weight = new LinkedHashMap<>();
         Map<String, Integer> ownCount = new HashMap<>();
         double total = 0;
@@ -270,6 +279,12 @@ public final class TrackModel {
                 }
             }
         }
+        c.barred.forEach(it -> {
+            if (own.isEmpty() || 2 * ownCount.getOrDefault(it, 0) < own.size()) {
+                weight.remove(it);
+                ownCount.remove(it);
+            }
+        });
         final double sum = total;
         List<ItemShare> items = new ArrayList<>();
         weight.forEach((name, w) -> {
@@ -313,6 +328,8 @@ public final class TrackModel {
     /**
      * The trunk of a lane (part 4): the core, then the lane's finished items by share, never two of one exclusive group
      * ({@code groups}: item -> its groups), up to {@code s.trunkItems}; the lane's boots after {@code s.bootsAfter} items.
+     * With {@code s.minBuilds} own builds of the archetype the champion's own frequency orders the items: every champion's
+     * would put another lane's items in (docs/reconstrucao.md: 62.8% -> 71.5% of a held-out build's items).
      */
     public static List<String> trunk(Lane l, Set<String> boots, Set<String> parts, Map<String, List<String>> groups, Settings s) {
         List<String> items = new ArrayList<>();
@@ -323,7 +340,11 @@ public final class TrackModel {
                 taken.addAll(groups.getOrDefault(c, List.of()));
             }
         }
-        for (ItemShare i : l.items) {
+        List<ItemShare> order = new ArrayList<>(l.items);
+        if (l.ownBuilds >= s.minBuilds) {
+            order.sort(Comparator.comparingInt((ItemShare i) -> -i.own));   // stable: the share breaks the ties
+        }
+        for (ItemShare i : order) {
             if (items.size() >= s.trunkItems) {
                 break;
             }

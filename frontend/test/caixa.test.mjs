@@ -1,67 +1,18 @@
-// Rodada 37: the box's pure parts (routes) and its rules: what it may import from the local app, the theme's contrast,
-// the size budget of the generated site. Rodada 38, step 6: the workbench, the visitor's guides and the words went with
-// the screens the app's replaced; an old link goes to the app's screen (destinoAntigo).
+// The site (docs/reconstrucao.md: the app itself with no server): the theme's contrast and the size budget of what was
+// generated. Its addresses, the old ones included, are in routes.test.mjs.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
-import { destinoAntigo, lerRota, noApp, rota } from '../src/caixa/rotas.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const front = path.join(here, '..');
 
-// ---------------------------------------------------------------- routes
-
-test('rotas: ida e volta', () => {
-  assert.deepEqual(lerRota(''), { tela: 'campeoes', partes: [], q: {} });
-  assert.deepEqual(lerRota('#/guia/LEE_SIN'), { tela: 'guia', partes: ['LEE_SIN'], q: {} });
-  const h = rota('build', ['KAISA', 'kaisa-ao_acertar'], { min: '15', contra: 'mago', vazio: '' });
-  assert.equal(h, '#/build/KAISA/kaisa-ao_acertar?min=15&contra=mago');
-  assert.deepEqual(lerRota(h), { tela: 'build', partes: ['KAISA', 'kaisa-ao_acertar'], q: { min: '15', contra: 'mago' } });
-  assert.equal(rota('campeoes'), '#/');
-  assert.deepEqual(lerRota(rota('comparar', [], { a: 'ORNN/ornn-tanque' })).q, { a: 'ORNN/ornn-tanque' });
-  assert.equal(lerRota('#/coisa/que/nao/existe').tela, 'campeoes');
-});
-
-test('um link antigo vai para a tela do app que a substituiu', () => {
-  const indice = { campeoes: [{ codigo: 'ORNN', builds: [1234567, 1234568] }, { codigo: 'ZED', builds: [] }] };
-  assert.equal(noApp('/build/guias', { build: 12, vazio: '' }), './app.html#/build/guias?build=12');
-  assert.equal(destinoAntigo(lerRota('#/guia/ORNN'), indice), './app.html#/build/guias?build=1234567');
-  assert.equal(destinoAntigo(lerRota('#/build/ORNN/ornn-tanque?min=15'), indice), './app.html#/build/loja?build=1234567');
-  assert.equal(destinoAntigo(lerRota('#/guia/ZED'), indice), './app.html#/build/guias');
-  assert.equal(destinoAntigo(lerRota('#/arena/ORNN/x'), indice), './app.html#/simulacoes/arena');
-  assert.equal(destinoAntigo(lerRota('#/minhas'), indice), './app.html#/build/guias');
-  assert.equal(destinoAntigo(lerRota('#/'), indice), null);
-  assert.equal(destinoAntigo(lerRota('#/sobre'), indice), null);
-});
-
-// ---------------------------------------------------------------- what the box imports
-
-/** Every file the box's entry reaches by relative imports. */
-function alcancados(entrada) {
-  const vistos = new Set();
-  const fila = [entrada];
-  while (fila.length) {
-    const f = fila.pop();
-    if (vistos.has(f)) continue;
-    vistos.add(f);
-    if (!/\.(m?js|jsx)$/.test(f)) continue;
-    const texto = fs.readFileSync(f, 'utf8');
-    for (const m of texto.matchAll(/(?:import|export)[^'"]*?from\s*['"](\.[^'"]+)['"]|import\s*['"](\.[^'"]+)['"]|new URL\(\s*['"](\.[^'"]+)['"]/g)) {
-      const rel = m[1] ?? m[2] ?? m[3];
-      fila.push(path.resolve(path.dirname(f), rel));
-    }
-  }
-  return [...vistos];
-}
-
-test('a caixa só importa do app local o que a lista permite', () => {
-  const permitidos = ['src/guideTree.js', 'src/guideShape.js', 'src/tema/forja.css'];
-  const todos = alcancados(path.join(front, 'caixa', 'main.jsx')).map((f) => path.relative(front, f).split(path.sep).join('/'));
-  const fora = todos.filter((f) => !f.startsWith('caixa/') && !f.startsWith('src/caixa/') && !permitidos.includes(f));
-  assert.deepEqual(fora, []);
-  assert.ok(todos.includes('src/caixa/Telas.jsx'), 'a porta de entrada');
+test('um link de app.html (a página que saiu) segue para a página do site com a sua tela', () => {
+  const html = fs.readFileSync(path.join(front, 'caixa', 'app.html'), 'utf8');
+  assert.match(html, /location\.replace\('\.\/' \+ window\.location\.search \+ window\.location\.hash\)/);
 });
 
 // ---------------------------------------------------------------- the theme's contrast (AA)
@@ -109,30 +60,23 @@ const tamanho = (dir) => {
   return { total, maior };
 };
 
-const dados = path.join(front, 'public-caixa', 'dados');
-test('o orçamento: o site abaixo de 300 MB, nenhum arquivo acima de 50 MB, a entrada e um campeão abaixo de 5 MB', { skip: !fs.existsSync(path.join(dados, 'indice.json')) && 'sem exportação' }, () => {
-  const raiz = fs.existsSync(path.join(front, 'dist-caixa', 'index.html')) ? path.join(front, 'dist-caixa') : path.join(front, 'public-caixa');
-  const t = tamanho(raiz);
-  assert.ok(t.total < 300e6, `site: ${(t.total / 1e6).toFixed(1)} MB`);
+const dist = path.join(front, 'dist-caixa');
+const feito = fs.existsSync(path.join(dist, 'dados', 'api', 'campeoes.json'));
+test('o orçamento: o site abaixo de 200 MB, nenhum arquivo acima de 50 MB, a primeira página abaixo de 3 MB', { skip: !feito && 'sem o site gerado' }, () => {
+  const t = tamanho(dist);
+  assert.ok(t.total < 200e6, `site: ${(t.total / 1e6).toFixed(1)} MB`);
   assert.ok(t.maior < 50e6, `maior arquivo: ${(t.maior / 1e6).toFixed(1)} MB`);
-  // what opening the first page and one champion loads: the page's code, the index, the catalog, every portrait (the
-  // grid shows them all), the heaviest champion's file and its items' pictures
-  const ind = JSON.parse(fs.readFileSync(path.join(dados, 'indice.json'), 'utf8'));
-  let entrada = fs.statSync(path.join(dados, 'indice.json')).size + fs.statSync(path.join(dados, 'catalogo.json')).size;
-  const assets = path.join(front, 'dist-caixa', 'assets');
-  if (fs.existsSync(assets)) entrada += tamanho(assets).total;
-  for (const c of ind.campeoes) {
-    const f = c.retrato && path.join(front, 'public-caixa', c.retrato);
-    if (f && fs.existsSync(f)) entrada += fs.statSync(f).size;
+  // what the first page asks, as GitHub Pages sends it (text compressed, pictures as they are): the page's code, the
+  // app's data and every portrait
+  const texto = (f) => zlib.gzipSync(fs.readFileSync(f)).length;
+  const api = path.join(dist, 'dados', 'api');
+  let entrada = 0;
+  for (const f of fs.readdirSync(path.join(dist, 'assets'))) {
+    if (/^(index|App|main)-.*\.(js|css)$/.test(f)) entrada += texto(path.join(dist, 'assets', f));
   }
-  const arquivos = fs.readdirSync(path.join(dados, 'campeoes')).map((f) => path.join(dados, 'campeoes', f));
-  const pesado = arquivos.sort((a, b) => fs.statSync(b).size - fs.statSync(a).size)[0];
-  entrada += fs.statSync(pesado).size;
-  const c = JSON.parse(fs.readFileSync(pesado, 'utf8'));
-  for (const id of new Set(c.saidas.flatMap((s) => s.itens))) {
-    const f = path.join(front, 'public-caixa', 'img', 'itens', `${id}.png`);
-    if (fs.existsSync(f)) entrada += fs.statSync(f).size;
-  }
-  console.log(`site ${(t.total / 1e6).toFixed(1)} MB; maior arquivo ${(t.maior / 1e6).toFixed(2)} MB; entrada e um campeão ${(entrada / 1e6).toFixed(2)} MB`);
-  assert.ok(entrada < 5e6, `entrada e um campeão: ${(entrada / 1e6).toFixed(2)} MB`);
+  for (const f of ['meta', 'items', 'champions', 'builds', 'folders', 'campeoes']) entrada += texto(path.join(api, `${f}.json`));
+  const icones = path.join(api, 'champions', 'icons');
+  if (fs.existsSync(icones)) entrada += tamanho(icones).total;
+  console.log(`site ${(t.total / 1e6).toFixed(1)} MB; maior arquivo ${(t.maior / 1e6).toFixed(2)} MB; primeira página ${(entrada / 1e6).toFixed(2)} MB`);
+  assert.ok(entrada < 3e6, `primeira página: ${(entrada / 1e6).toFixed(2)} MB`);
 });

@@ -17,7 +17,7 @@ import LivePanels from '../components/LivePanels.jsx';
 import LiveGuidePanel from '../components/LiveGuidePanel.jsx';
 import LiveMapPanel from '../components/LiveMapPanel.jsx';
 import LiveSituationPanel from '../components/LiveSituationPanel.jsx';
-import LiveEndPanel from '../components/LiveEndPanel.jsx';
+import RouteLink from '../components/RouteLink.jsx';
 import VoiceBar from '../components/VoiceBar.jsx';
 import PickLanes, { LikelyLane } from '../components/PickLanes.jsx';
 import DraftSteps from '../components/DraftSteps.jsx';
@@ -195,7 +195,6 @@ export default function LiveGame() {
             </ul>
           )}
         </section>
-        {!CAIXA && <LiveEndPanel onOpenGame={open} startOpen />}
       </div>
     );
   }
@@ -457,7 +456,7 @@ export default function LiveGame() {
           <div className="stage-nav">
             <button type="button" onClick={() => goStage('carregamento')}>‹ {t('stage.carregamento')}</button>
           </div>
-          <LiveEndPanel onOpenGame={open} />
+          <p><RouteLink to="/partidas/lista">{t('live.toMatches')}</RouteLink></p>
         </>
       )}
 

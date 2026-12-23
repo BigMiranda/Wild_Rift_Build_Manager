@@ -1,4 +1,4 @@
-"""Rodada 38, parte 2: as respostas da API que as telas do app leem na caixa (frontend/caixa/app.html).
+"""Rodada 38, parte 2: as respostas da API que as telas do app leem na caixa (frontend/caixa/).
 
 Cada GET que as telas fazem vira um arquivo em <saida>/dados/, com o nome que o site estático já usa
 (`site_estatico.arquivo_estatico` = frontend/src/staticPath.js): /api/meta -> dados/api/meta.json. O adaptador
@@ -15,12 +15,18 @@ O que sai:
 
 Nada de datas: o mesmo banco dá os mesmos bytes. Ids das coisas do site: estáveis pelo nome (crc32), nunca repetidos.
 """
+import io
 import json
-import time
 import os
 import sys
+import time
 import urllib.parse
 import zlib
+
+try:  # Pillow: the portraits go small (the first page shows all of them); without it, as they are
+    from PIL import Image
+except ImportError:
+    Image = None
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from site_estatico import arquivo_estatico  # noqa: E402
@@ -29,6 +35,7 @@ PASTA_SITE = 900000
 NOME_PASTA_SITE = 'Builds do site'
 BASE_BUILD = 1000000
 BASE_GUIA = 2000000
+RETRATO = 128   # px: the champion's page draws it at 88
 DATAS = ('createdAt', 'updatedAt')
 
 # what the screens ask once, whatever the build (frontend: App.jsx, buildContext.jsx, the Build tab's panels)
@@ -44,11 +51,6 @@ def texto(valor):
 
 def sem_datas(o):
     return {k: v for k, v in o.items() if k not in DATAS}
-
-
-def id_da_build_do_site(saida_id):
-    """The id of an exit's build in the "Builds do site" folder (Ids.de's rule; the box's champion grid links to it)."""
-    return BASE_BUILD + zlib.crc32(saida_id.encode('utf-8')) % 900000
 
 
 class Ids:
@@ -84,10 +86,22 @@ class Api:
         self.gravar(url, valor)
         return valor
 
-    def icone(self, url):
+    def icone(self, url, ajuste=None):
         raw = self.app.binario(url)
+        if raw and ajuste:
+            raw = ajuste(raw)
         if raw:
             self.out.gravar('dados/' + arquivo_estatico(url, True), raw)
+
+
+def retrato(raw):
+    """O retrato em PNG de 128 px e 256 cores (bytes iguais para a mesma entrada: a saída fica estável)."""
+    if not Image:
+        return raw
+    im = Image.open(io.BytesIO(raw)).convert('RGB').resize((RETRATO, RETRATO), Image.LANCZOS)
+    out = io.BytesIO()
+    im.quantize(256).save(out, 'PNG', optimize=True)
+    return min(raw, out.getvalue(), key=len)
 
 
 def guia_de_saida(codigo, nome, s, gid):
@@ -121,6 +135,17 @@ def copiar_exemplos(app, api, espera=5, tentativas=60):
     api.gravar(url, valor)
 
 
+def copiar_campeoes(app, api):
+    """
+    docs/reconstrucao.md: a grade e a página de cada campeão. São contagens; `minhas` (quantas builds são do usuário) sai.
+    """
+    indice = app.get('/api/campeoes')
+    api.gravar('/api/campeoes', {**indice, 'campeoes': [{k: v for k, v in c.items() if k != 'minhas'} for c in indice['campeoes']]})
+    for c in indice['campeoes']:
+        url = f"/api/campeoes/{c['codigo']}"
+        api.gravar(url, {k: v for k, v in app.get(url).items() if k != 'minhas'})
+
+
 def exportar_api(app, out, campeoes, por_campeao):
     """`por_campeao`: código -> (nome, [(saída, build)]) dos troncos publicados (exportar_caixa.exportar)."""
     api = Api(app, out)
@@ -129,6 +154,7 @@ def exportar_api(app, out, campeoes, por_campeao):
     for url in GLOBAIS:
         api.copiar(url, opcional=True)
     copiar_exemplos(app, api)
+    copiar_campeoes(app, api)
     api.gravar('/api/partidas-reais/acumulos/taxas', {})   # real matches never go to the site
     # Rodada 38, step 3: the Arena's lists. The AIs are the ones the box plays (dados/cerebros.json), with only what the
     # screen shows of each (never the training scenario, which names builds)
@@ -202,5 +228,5 @@ def exportar_api(app, out, campeoes, por_campeao):
             api.icone(f"/api/spells/icons/{urllib.parse.quote(s['icon'])}")
     for c in campeoes:
         if c.get('icon'):
-            api.icone(f"/api/champions/icons/{urllib.parse.quote(c['icon'])}")
+            api.icone(f"/api/champions/icons/{urllib.parse.quote(c['icon'])}", retrato)
     print(f'  {len(pastas)} pastas, {len(builds)} builds ({site} do site), {guias} guias')

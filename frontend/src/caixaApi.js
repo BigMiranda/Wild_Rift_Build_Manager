@@ -19,7 +19,7 @@ import { localBuild } from './localStore.js';
 export const SO_LOCAL = 'Só no app local: este cálculo ainda não roda no site.';
 export const NAO_EXPORTADO = 'Não exportado para o site.';
 
-/** The page's folder: app.html sits next to dados/ and motor/. */
+/** The page sits next to dados/ and motor/. */
 const here = (rel) => `./${rel}`;
 
 let motor = null;

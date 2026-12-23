@@ -1,7 +1,7 @@
 # Publicar a caixa (o site público)
 
-A caixa (Rodada 37, `docs/rodada-37.md`) é um site só de arquivos: a página React de `frontend/src/caixa/`, os dados
-exportados do banco (`frontend/public-caixa/dados/`, `img/`) e o motor da Arena (`frontend/public-caixa/motor/`, da
+A caixa (Rodada 37, `docs/rodada-37.md`) é um site só de arquivos: o próprio app (`frontend/src/main.jsx`, com menos
+lugares; `docs/reconstrucao.md`), os dados exportados do banco (`frontend/public-caixa/dados/`) e o motor da Arena (`frontend/public-caixa/motor/`, da
 Rodada 36). Ela mora no repositório **`BigMiranda/Wild_Rift_Build_Manager_Public`**, no lugar do site estático da
 Rodada 11.b. O GitHub Pages desse repositório publica a raiz do `main`:
 https://bigmiranda.github.io/Wild_Rift_Build_Manager_Public/
@@ -27,8 +27,8 @@ https://bigmiranda.github.io/Wild_Rift_Build_Manager_Public/
 
    Antes, os troncos do trilho em dia: `POST /api/trilho/troncos {"sugestao": false, "forcar": true}` (uns 6 s).
 
-3. **Os dados:** `python tools/exportar_caixa.py --banco backend/data/caixa/ornn-planner.db` (uns 8 min desde a Rodada 38:
-   os 144 campeões, as respostas da API das telas do app, os cérebros da Arena e o draft). Ele só reescreve o arquivo que
+3. **Os dados:** `python tools/exportar_caixa.py --banco backend/data/caixa/ornn-planner.db` (menos de 1 min
+   com os perfis de ameaça em dia; sem eles, espera 5 min e segue sem os perfis, com um aviso: rode antes a rotina diária). Ele só reescreve o arquivo que
    mudou: rodar duas vezes seguidas não muda nada.
 
 4. **O teste de privacidade** sobre o que saiu (procura no export todo nome privado do banco: contas, pastas e datas das
@@ -44,11 +44,11 @@ https://bigmiranda.github.io/Wild_Rift_Build_Manager_Public/
    cd backend; .\mvnw.cmd -q -o -f ..\nucleo\pom.xml process-classes -Pnavegador; cd ..\frontend; npm run motor; npm run build:caixa; npm test
    ```
 
-   O `npm test` confere o orçamento sobre o `dist-caixa` (o site abaixo de 300 MB, nenhum arquivo acima de 50 MB, a
-   entrada e um campeão abaixo de 5 MB) e o contraste do tema.
+   O `npm test` confere o orçamento sobre o `dist-caixa` (o site abaixo de 200 MB, nenhum arquivo acima de 50 MB, a
+   primeira página abaixo de 3 MB) e o contraste do tema.
 
 6. **Conferir antes de subir:** `python -m http.server 8188 -d frontend/dist-caixa` e abrir `http://localhost:8188`
-   (Campeões, as guias de um campeão, as abas de Build, uma luta na Arena, o duelo de uma ficha e um draft com as
+   (Campeões, a página de um campeão, a bancada, as guias, uma luta na Arena, o duelo de uma ficha e um draft com as
    sugestões).
 
 7. **Trocar o conteúdo do repositório público** (um clone dele, em qualquer pasta):

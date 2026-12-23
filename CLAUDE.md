@@ -594,6 +594,18 @@ all go through `arena/BuildDeltaService` ("swap and recalculate the whole build"
 mirrors the backend in `abilityMath.js`, `effective.js`, `passives.js`, `runes.js`, `shopModel.js`, `skills.js` —
 keep these in sync with the Java side when a rule changes.
 
+- **The reconstruction** (`docs/reconstrucao.md`, read it before touching a screen): the app answers one question, "which build,
+  and when does it change?". Five places (`routes.js`, pure: `PLACES` per version, `LAB_GROUPS`, `MOVED` = every old address):
+  Campeões, Build (the bench, `pages/Bench.jsx`), Arena, Partidas, Laboratório (`pages/Lab.jsx`: what has no use yet or did not
+  pass its proof; nothing is deleted). It replaces the super tabs above. The champion's page (`pages/Champion.jsx`,
+  `championPage.js`; backend `arena/page/`: `SituationModel` pure, `ChampionPageService`, `/api/campeoes`, not in the old public
+  profile) shows the track's build, the rules of `quando_muda_7_3h.yml` that hold in the real builds (measured again at each
+  read; one that fails the cut is not shown) and the numbers against the chosen enemies. The box is this same app
+  (`frontend/caixa/main.jsx` imports `src/main.jsx`; `CAIXA` places); `app.html` only redirects. `TrackModel`: a champion with
+  enough builds of its own orders its trunk by them alone, and `so_na_rota` bars an item outside its lane. Styles of the shell and
+  of the new screens in `casca.css` (after `styles.css`); details fold in `components/Fold.jsx`. Every text in PT and EN
+  (`test/i18n.test.mjs`).
+
 ## Branch work and design docs
 
 `docs/proposta-ia-arena.md` is the running plan/log for the Arena AI work on branch `arena-ia`: phases and

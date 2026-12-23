@@ -119,12 +119,36 @@ class TrackModelTest {
         TrackModel.Track a = TrackModel.tracks(pool(), List.of(c("A", "Atirador", "Atirador")), Map.of(), BOOTS, Set.of(), s).get("A");
         TrackModel.Lane crit = a.lanes.get(0);
         List<String> trunk = TrackModel.trunk(crit, BOOTS, Set.of(), Map.of(), s);
-        assertEquals(List.of("gume", "lembrete", "botas", "furacao", "coletora", "anjo"), trunk);
+        assertEquals(List.of("gume", "lembrete", "botas", "furacao", "anjo", "coletora"), trunk, "anjo was in one of its own builds, coletora only in another champion's");
         assertTrue(TrackModel.check(a, "critico", trunk, s).ok, "a trunk always passes its own lock");
         // the shop's exclusive groups: never two of one
         List<String> grouped = TrackModel.trunk(crit, BOOTS, Set.of(), Map.of("furacao", List.of("g"), "coletora", List.of("g")), s);
         assertFalse(grouped.contains("furacao") && grouped.contains("coletora"));
         // the simulator's candidates for a slot outside the core: the lane's next items that fit
         assertEquals(List.of(), TrackModel.candidates(crit, trunk, 5, BOOTS, Set.of(), Map.of(), s), "no item of the lane is left out");
+    }
+
+    @Test
+    void anotherLanesItemStaysOffTheTrackUnlessTheChampionHoldsIt() {
+        TrackModel.Champion a = c("A", "Atirador", "Atirador");
+        a.barred = Set.of("lembrete", "coletora");
+        TrackModel.Lane l = TrackModel.tracks(pool(), List.of(a), Map.of(), BOOTS, Set.of(), settings()).get("A").lanes.get(0);
+        assertTrue(l.items.stream().anyMatch(i -> i.name.equals("lembrete")), "all of its own builds have it");
+        assertFalse(l.items.stream().anyMatch(i -> i.name.equals("coletora")), "only the other champion's have it");
+    }
+
+    @Test
+    void withEnoughOwnBuildsTheTrunkFollowsTheChampionAndNotTheArchetype() {
+        List<TrackModel.RealBuild> all = pool();
+        for (int i = 0; i < 40; i++) {
+            all.add(b("B", "Atirador", "Atirador", "critico", "relicario", "gume", "lembrete", "botas"));   // another lane's item
+        }
+        TrackModel.Settings s = settings();
+        s.trunkItems = 4;
+        TrackModel.Lane own = TrackModel.tracks(all, List.of(c("A", "Atirador", "Atirador")), Map.of(), BOOTS, Set.of(), s).get("A").lanes.get(0);
+        assertEquals(List.of("gume", "lembrete", "botas", "furacao"), TrackModel.trunk(own, BOOTS, Set.of(), Map.of(), s).subList(0, 4),
+                "furacao is in 5 of its 6 builds, relicario in none");
+        s.minBuilds = 7;   // not enough of its own: the archetype orders
+        assertTrue(TrackModel.trunk(own, BOOTS, Set.of(), Map.of(), s).indexOf("relicario") == 3);
     }
 }

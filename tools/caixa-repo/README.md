@@ -1,9 +1,9 @@
 # Forja de Builds · Wild Rift
 
-Um site estático sobre builds de **League of Legends: Wild Rift**, com as mesmas telas do app do autor: as guias de
-cada campeão (runas, feitiços e itens numa árvore de decisões, que você pode copiar e editar), a aba Build inteira (loja,
-sequência, gráfico, status, comparações, runas, habilidades), a Arena (lutas simuladas no próprio aparelho), o Draft
-(sugestões de escolha e o caminho da guia na partida) e as Fichas da Arena (onde você pode relatar uma falha).
+Que build faço com este campeão, e quando ela muda? Um site estático sobre builds de **League of Legends: Wild Rift**:
+um campeão por página (a build com o minuto de cada compra, quando trocá-la e os números contra os inimigos que você
+escolher), a bancada para mexer nela (compras, números, runas, comparações, guias), a Arena (lutas simuladas no próprio
+aparelho) e, em Mais, o Draft e as Fichas dos campeões.
 
 Site: https://bigmiranda.github.io/Wild_Rift_Build_Manager_Public/
 
@@ -23,7 +23,7 @@ Um modelo é um modelo: os números servem para comparar builds entre si, não p
 
 ## Enviar uma guia
 
-No site, abra as guias de um campeão, crie a sua ou mude uma publicada (a mudança vira uma cópia sua) e, no menu ⋯ da
+No site, abra Build › Guias com o campeão na bancada, crie a sua ou mude uma publicada (a mudança vira uma cópia sua) e, no menu ⋯ da
 guia, use **Exportar (.json)**. Depois abra uma issue com o formulário **"Enviar uma guia"**. As guias enviadas são
 revisadas à mão.
 
