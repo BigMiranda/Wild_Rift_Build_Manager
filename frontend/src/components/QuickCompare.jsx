@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTask } from '../tasks.js';
 import { api } from '../api.js';
+import { CAIXA } from '../publicMode.js';
 import { statLabel, t } from '../i18n.js';
 import { mmss, n0, n1, statValue } from '../format.js';
 import { reportJobs, runJobs, weightedIndex } from '../effectiveness.js';
@@ -11,7 +12,8 @@ import { CandidatePicker } from './ShopPicker.jsx';
 import WholeDelta, { fightDelta } from './WholeDelta.jsx';
 
 export const MAX_COMPARED = 4;
-const CRITERIA = ['mista', 'fisica', 'magica', 'ouro', 'indice'];
+/** The basic index comes from the effectiveness fights, which only the local app runs. */
+const CRITERIA = ['mista', 'fisica', 'magica', 'ouro', ...(CAIXA ? [] : ['indice'])];
 
 /** The number a criterion reads from a card (the basic index comes from the optional run). */
 const measure = (c, criterion, basic) => {
@@ -226,9 +228,11 @@ export default function QuickCompare({ build, slot, atMinute, ids, onIds, onClos
         </button>
         <CandidatePicker build={build} slot={slot} atMinute={atMinute} value={ids} onChange={onIds} max={MAX_COMPARED} items={items} />
         <button onClick={suggest} disabled={noCandidates || suggested?.loading}>{t('qc.suggest')}</button>
-        <button onClick={runBasic} disabled={!cards.length || !!basicBusy} title={t('efx.read.used', { mode: t('efx.read.fixo') })}>
-          {basicBusy ? t('qc.basicRunning', { done: basicBusy.done, total: basicBusy.total }) : t('qc.basic')}
-        </button>
+        {!CAIXA && (
+          <button onClick={runBasic} disabled={!cards.length || !!basicBusy} title={t('efx.read.used', { mode: t('efx.read.fixo') })}>
+            {basicBusy ? t('qc.basicRunning', { done: basicBusy.done, total: basicBusy.total }) : t('qc.basic')}
+          </button>
+        )}
       </div>
       {fxOpen && (
         <>

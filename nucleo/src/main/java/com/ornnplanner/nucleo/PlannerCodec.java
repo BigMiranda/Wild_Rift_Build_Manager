@@ -30,6 +30,10 @@ public final class PlannerCodec extends FightCodecBase {
         FIELDS.put("com.ornnplanner.arena.draft.DraftModel.Pick", java.util.List.of("side", "champion", "lane", "lanes", "predicted", "slot"));
         FIELDS.put("com.ornnplanner.arena.draft.DraftPrep.Suggestions", java.util.List.of("next", "ally", "enemy", "predictions", "recommendations", "bans", "node", "meta", "calibration", "calibrationInfo", "calibrationApplied", "measuredRows", "weights", "lanes", "unsureBelow", "mechanics"));
         FIELDS.put("com.ornnplanner.arena.draft.DraftBook.Turn", java.util.List.of("action", "side", "index", "simultaneous", "phase", "source", "order"));
+        FIELDS.put("com.ornnplanner.arena.QuickCompare.Request", java.util.List.of("buildId", "build", "slot", "atMinute", "candidates", "minute", "effects", "physicalShare", "criterion", "tab"));
+        FIELDS.put("com.ornnplanner.arena.QuickCompare.DeltaRequest", java.util.List.of("buildId", "build", "change", "minute"));
+        FIELDS.put("com.ornnplanner.arena.QuickCompare.Result", java.util.List.of("minute", "slot", "cards", "ms"));
+        FIELDS.put("com.ornnplanner.arena.QuickCompare.Fit", java.util.List.of("fits", "readyAt"));
         FIELDS.put("com.ornnplanner.arena.ArenaModel.ObjectiveBuffs", java.util.List.of("dragons", "soul", "elder", "baron", "erosion"));
         FIELDS.put("com.ornnplanner.engine.BuildData.Step", java.util.List.of("kind", "itemId", "includeConditional", "atMinute", "afterMinutes", "sellWhen", "assume"));
         FIELDS.put("com.ornnplanner.engine.BuildData.RunePage", java.util.List.of("primary", "secondary", "keystone", "primaryRunes", "secondaryRune", "options", "optionSteps", "conditional", "rates", "gold"));
@@ -56,6 +60,9 @@ public final class PlannerCodec extends FightCodecBase {
         FIELDS.put("com.ornnplanner.arena.draft.DraftModel.Node", java.util.List.of("path", "side", "children"));
         FIELDS.put("com.ornnplanner.arena.draft.DraftModel.Weights", java.util.List.of("meta", "lane", "matchup", "composition", "counter", "flex", "flexMin", "counterMechanics", "counterProfile", "profileBeats", "counterFullAfter", "counterTop", "banCounter", "metaPresence", "metaBan", "metaWin", "metaWinScale", "magicMin", "physicalMin", "frontline", "control", "initiation", "longRange", "healShield", "scaling", "seedLaneOrder", "userLaneMin", "undefinedLane", "laneFitMin", "calibration", "beam"));
         FIELDS.put("com.ornnplanner.arena.draft.DraftPrep.LaneView", java.util.List.of("picks", "open", "relaxed"));
+        FIELDS.put("com.ornnplanner.arena.SeenBy.Applied", java.util.List.of("source", "kind", "value"));
+        FIELDS.put("com.ornnplanner.arena.BuildDelta.Change", java.util.List.of("slot", "itemId", "atMinute", "runePage", "order"));
+        FIELDS.put("com.ornnplanner.arena.QuickCompare.Card", java.util.List.of("itemId", "name", "cost", "reference", "violations", "ignored", "readyAt", "waitedUntil", "nextDelay", "lastDelay", "nextItem", "statsAtReady", "statsAtMinute", "held", "effectivePhysical", "effectiveMagic", "effectiveMixed", "goldValue", "efficiency", "passives", "under", "plain", "gainPct", "form", "otherFormId", "otherFormName", "evolvesAt", "delta"));
         FIELDS.put("com.ornnplanner.engine.BuildData.OptionStep", java.util.List.of("start", "value", "gap"));
         FIELDS.put("com.ornnplanner.engine.BuildData.RatePeriod", java.util.List.of("start", "perMinute"));
         FIELDS.put("com.ornnplanner.engine.BuildData.GoldEvent", java.util.List.of("minute", "gold"));
@@ -71,6 +78,8 @@ public final class PlannerCodec extends FightCodecBase {
         FIELDS.put("com.ornnplanner.engine.Model.ItemEdit", java.util.List.of("off", "extra"));
         FIELDS.put("com.ornnplanner.arena.draft.LiveGameModel.Player", java.util.List.of("champion", "lane", "lanes", "spells", "runes", "level", "items", "components", "startItem", "gold", "kills", "deaths", "assists"));
         FIELDS.put("com.ornnplanner.arena.draft.DraftModel.Reason", java.util.List.of("key", "vars"));
+        FIELDS.put("com.ornnplanner.arena.SeenBy", java.util.List.of("health", "armor", "magicResist", "effectiveArmor", "effectiveMagicResist", "physicalThrough", "magicThrough", "attackReduction", "armorShred", "magicShred", "shields", "shieldsAfterCut", "shieldCut", "healingKept", "physicalShare", "effectiveHpPhysical", "effectiveHpAttacks", "effectiveHpMagic", "effectiveHpMixed", "armorReasons", "magicReasons", "shieldCutBy", "healCutBy", "minute"));
+        FIELDS.put("com.ornnplanner.arena.BuildDelta.Delta", java.util.List.of("minute", "level", "goldBefore", "goldAfter", "goldDelta", "ownDelta", "othersDelta", "sources", "statsBefore", "statsAfter", "statsDelta", "effectivePhysicalBefore", "effectivePhysicalAfter", "effectiveMagicBefore", "effectiveMagicAfter", "effectiveMixedBefore", "effectiveMixedAfter", "passiveGoldBefore", "passiveGoldAfter", "ignored"));
         FIELDS.put("com.ornnplanner.engine.Model.PassiveDetail", java.util.List.of("purchaseIndex", "buildIndex", "number", "implied", "rune", "champion", "itemName", "passive", "stat", "ratio", "refType", "refScope", "refBase", "refItems", "refEarlierPassives", "refTotal", "value", "staticFallback", "conditional", "formula"));
         FIELDS.put("com.ornnplanner.engine.Model.ForgeDetail", java.util.List.of("stat", "bonus", "pct", "value"));
         FIELDS.put("com.ornnplanner.engine.Model.PassivePart", java.util.List.of("passive", "stat", "amount", "gold", "conditional"));
@@ -80,6 +89,7 @@ public final class PlannerCodec extends FightCodecBase {
         FIELDS.put("com.ornnplanner.engine.Model.LineShare", java.util.List.of("id", "ownerIndex", "owner", "passive", "stat", "value", "refTotal", "ref"));
         FIELDS.put("com.ornnplanner.arena.ArenaModel.Pulse", java.util.List.of("name", "kind", "type", "base", "ad", "ap", "every", "range", "duration", "control", "slow", "missingHealth", "maxHealth", "executeBelow"));
         FIELDS.put("com.ornnplanner.arena.draft.LiveGameModel.Runes", java.util.List.of("keystone", "primary", "secondary", "primaryRunes", "secondaryRune"));
+        FIELDS.put("com.ornnplanner.arena.BuildDelta.Source", java.util.List.of("kind", "name", "itemId", "own", "before", "after", "delta", "statsAfter"));
     }
 
     public static Map<String, Object> encBuildDataBuild(com.ornnplanner.engine.BuildData.Build x) {
@@ -842,6 +852,158 @@ public final class PlannerCodec extends FightCodecBase {
         }
         if (m.containsKey("order")) {
             x.order = intv(m.get("order"));
+        }
+        return x;
+    }
+
+    public static Map<String, Object> encQuickCompareRequest(com.ornnplanner.arena.QuickCompare.Request x) {
+        if (x == null) {
+            return null;
+        }
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("buildId", (Object) x.buildId);
+        m.put("build", encBuildDataBuild(x.build));
+        m.put("slot", x.slot);
+        m.put("atMinute", x.atMinute);
+        m.put("candidates", list(x.candidates, v0 -> (Object) v0));
+        m.put("minute", x.minute);
+        m.put("effects", list(x.effects, v0 -> encSeenByApplied(v0)));
+        m.put("physicalShare", x.physicalShare);
+        m.put("criterion", x.criterion);
+        m.put("tab", x.tab);
+        return m;
+    }
+
+    @SuppressWarnings("unchecked")
+    public static com.ornnplanner.arena.QuickCompare.Request decQuickCompareRequest(Object o) {
+        if (o == null) {
+            return null;
+        }
+        Map<String, Object> m = (Map<String, Object>) o;
+        com.ornnplanner.arena.QuickCompare.Request x = new com.ornnplanner.arena.QuickCompare.Request();
+        if (m.containsKey("buildId")) {
+            x.buildId = lngOrNull(m.get("buildId"));
+        }
+        if (m.containsKey("build")) {
+            x.build = decBuildDataBuild(m.get("build"));
+        }
+        if (m.containsKey("slot")) {
+            x.slot = intOrNull(m.get("slot"));
+        }
+        if (m.containsKey("atMinute")) {
+            x.atMinute = dblOrNull(m.get("atMinute"));
+        }
+        if (m.containsKey("candidates")) {
+            x.candidates = toList(m.get("candidates"), v0 -> lngOrNull(v0));
+        }
+        if (m.containsKey("minute")) {
+            x.minute = dblOrNull(m.get("minute"));
+        }
+        if (m.containsKey("effects")) {
+            x.effects = toList(m.get("effects"), v0 -> decSeenByApplied(v0));
+        }
+        if (m.containsKey("physicalShare")) {
+            x.physicalShare = dblOrNull(m.get("physicalShare"));
+        }
+        if (m.containsKey("criterion")) {
+            x.criterion = str(m.get("criterion"));
+        }
+        if (m.containsKey("tab")) {
+            x.tab = str(m.get("tab"));
+        }
+        return x;
+    }
+
+    public static Map<String, Object> encQuickCompareDeltaRequest(com.ornnplanner.arena.QuickCompare.DeltaRequest x) {
+        if (x == null) {
+            return null;
+        }
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("buildId", (Object) x.buildId);
+        m.put("build", encBuildDataBuild(x.build));
+        m.put("change", encBuildDeltaChange(x.change));
+        m.put("minute", x.minute);
+        return m;
+    }
+
+    @SuppressWarnings("unchecked")
+    public static com.ornnplanner.arena.QuickCompare.DeltaRequest decQuickCompareDeltaRequest(Object o) {
+        if (o == null) {
+            return null;
+        }
+        Map<String, Object> m = (Map<String, Object>) o;
+        com.ornnplanner.arena.QuickCompare.DeltaRequest x = new com.ornnplanner.arena.QuickCompare.DeltaRequest();
+        if (m.containsKey("buildId")) {
+            x.buildId = lngOrNull(m.get("buildId"));
+        }
+        if (m.containsKey("build")) {
+            x.build = decBuildDataBuild(m.get("build"));
+        }
+        if (m.containsKey("change")) {
+            x.change = decBuildDeltaChange(m.get("change"));
+        }
+        if (m.containsKey("minute")) {
+            x.minute = dblOrNull(m.get("minute"));
+        }
+        return x;
+    }
+
+    public static Map<String, Object> encQuickCompareResult(com.ornnplanner.arena.QuickCompare.Result x) {
+        if (x == null) {
+            return null;
+        }
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("minute", x.minute);
+        m.put("slot", x.slot);
+        m.put("cards", list(x.cards, v0 -> encQuickCompareCard(v0)));
+        m.put("ms", x.ms);
+        return m;
+    }
+
+    @SuppressWarnings("unchecked")
+    public static com.ornnplanner.arena.QuickCompare.Result decQuickCompareResult(Object o) {
+        if (o == null) {
+            return null;
+        }
+        Map<String, Object> m = (Map<String, Object>) o;
+        com.ornnplanner.arena.QuickCompare.Result x = new com.ornnplanner.arena.QuickCompare.Result();
+        if (m.containsKey("minute")) {
+            x.minute = dbl(m.get("minute"));
+        }
+        if (m.containsKey("slot")) {
+            x.slot = intv(m.get("slot"));
+        }
+        if (m.containsKey("cards")) {
+            x.cards = toList(m.get("cards"), v0 -> decQuickCompareCard(v0));
+        }
+        if (m.containsKey("ms")) {
+            x.ms = dbl(m.get("ms"));
+        }
+        return x;
+    }
+
+    public static Map<String, Object> encQuickCompareFit(com.ornnplanner.arena.QuickCompare.Fit x) {
+        if (x == null) {
+            return null;
+        }
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("fits", x.fits);
+        m.put("readyAt", x.readyAt);
+        return m;
+    }
+
+    @SuppressWarnings("unchecked")
+    public static com.ornnplanner.arena.QuickCompare.Fit decQuickCompareFit(Object o) {
+        if (o == null) {
+            return null;
+        }
+        Map<String, Object> m = (Map<String, Object>) o;
+        com.ornnplanner.arena.QuickCompare.Fit x = new com.ornnplanner.arena.QuickCompare.Fit();
+        if (m.containsKey("fits")) {
+            x.fits = bool(m.get("fits"));
+        }
+        if (m.containsKey("readyAt")) {
+            x.readyAt = dblOrNull(m.get("readyAt"));
         }
         return x;
     }
@@ -2258,6 +2420,204 @@ public final class PlannerCodec extends FightCodecBase {
         return x;
     }
 
+    public static Map<String, Object> encSeenByApplied(com.ornnplanner.arena.SeenBy.Applied x) {
+        if (x == null) {
+            return null;
+        }
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("source", x.source);
+        m.put("kind", x.kind);
+        m.put("value", x.value);
+        return m;
+    }
+
+    @SuppressWarnings("unchecked")
+    public static com.ornnplanner.arena.SeenBy.Applied decSeenByApplied(Object o) {
+        if (o == null) {
+            return null;
+        }
+        Map<String, Object> m = (Map<String, Object>) o;
+        com.ornnplanner.arena.SeenBy.Applied x = new com.ornnplanner.arena.SeenBy.Applied();
+        if (m.containsKey("source")) {
+            x.source = str(m.get("source"));
+        }
+        if (m.containsKey("kind")) {
+            x.kind = str(m.get("kind"));
+        }
+        if (m.containsKey("value")) {
+            x.value = dbl(m.get("value"));
+        }
+        return x;
+    }
+
+    public static Map<String, Object> encBuildDeltaChange(com.ornnplanner.arena.BuildDelta.Change x) {
+        if (x == null) {
+            return null;
+        }
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("slot", x.slot);
+        m.put("itemId", (Object) x.itemId);
+        m.put("atMinute", x.atMinute);
+        m.put("runePage", encBuildDataRunePage(x.runePage));
+        m.put("order", list(x.order, v0 -> (Object) v0));
+        return m;
+    }
+
+    @SuppressWarnings("unchecked")
+    public static com.ornnplanner.arena.BuildDelta.Change decBuildDeltaChange(Object o) {
+        if (o == null) {
+            return null;
+        }
+        Map<String, Object> m = (Map<String, Object>) o;
+        com.ornnplanner.arena.BuildDelta.Change x = new com.ornnplanner.arena.BuildDelta.Change();
+        if (m.containsKey("slot")) {
+            x.slot = intOrNull(m.get("slot"));
+        }
+        if (m.containsKey("itemId")) {
+            x.itemId = lngOrNull(m.get("itemId"));
+        }
+        if (m.containsKey("atMinute")) {
+            x.atMinute = dblOrNull(m.get("atMinute"));
+        }
+        if (m.containsKey("runePage")) {
+            x.runePage = decBuildDataRunePage(m.get("runePage"));
+        }
+        if (m.containsKey("order")) {
+            x.order = toList(m.get("order"), v0 -> lngOrNull(v0));
+        }
+        return x;
+    }
+
+    public static Map<String, Object> encQuickCompareCard(com.ornnplanner.arena.QuickCompare.Card x) {
+        if (x == null) {
+            return null;
+        }
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("itemId", (Object) Long.valueOf(x.itemId));
+        m.put("name", x.name);
+        m.put("cost", x.cost);
+        m.put("reference", x.reference);
+        m.put("violations", list(x.violations, v0 -> encModelViolation(v0)));
+        m.put("ignored", x.ignored);
+        m.put("readyAt", x.readyAt);
+        m.put("waitedUntil", x.waitedUntil);
+        m.put("nextDelay", x.nextDelay);
+        m.put("lastDelay", x.lastDelay);
+        m.put("nextItem", x.nextItem);
+        m.put("statsAtReady", map(x.statsAtReady, v0 -> v0));
+        m.put("statsAtMinute", map(x.statsAtMinute, v0 -> v0));
+        m.put("held", x.held);
+        m.put("effectivePhysical", x.effectivePhysical);
+        m.put("effectiveMagic", x.effectiveMagic);
+        m.put("effectiveMixed", x.effectiveMixed);
+        m.put("goldValue", x.goldValue);
+        m.put("efficiency", x.efficiency);
+        m.put("passives", x.passives);
+        m.put("under", encSeenBy(x.under));
+        m.put("plain", encSeenBy(x.plain));
+        m.put("gainPct", x.gainPct);
+        m.put("form", x.form);
+        m.put("otherFormId", (Object) x.otherFormId);
+        m.put("otherFormName", x.otherFormName);
+        m.put("evolvesAt", x.evolvesAt);
+        m.put("delta", encBuildDeltaDelta(x.delta));
+        return m;
+    }
+
+    @SuppressWarnings("unchecked")
+    public static com.ornnplanner.arena.QuickCompare.Card decQuickCompareCard(Object o) {
+        if (o == null) {
+            return null;
+        }
+        Map<String, Object> m = (Map<String, Object>) o;
+        com.ornnplanner.arena.QuickCompare.Card x = new com.ornnplanner.arena.QuickCompare.Card();
+        if (m.containsKey("itemId")) {
+            x.itemId = lng(m.get("itemId"));
+        }
+        if (m.containsKey("name")) {
+            x.name = str(m.get("name"));
+        }
+        if (m.containsKey("cost")) {
+            x.cost = intv(m.get("cost"));
+        }
+        if (m.containsKey("reference")) {
+            x.reference = bool(m.get("reference"));
+        }
+        if (m.containsKey("violations")) {
+            x.violations = toList(m.get("violations"), v0 -> decModelViolation(v0));
+        }
+        if (m.containsKey("ignored")) {
+            x.ignored = bool(m.get("ignored"));
+        }
+        if (m.containsKey("readyAt")) {
+            x.readyAt = dblOrNull(m.get("readyAt"));
+        }
+        if (m.containsKey("waitedUntil")) {
+            x.waitedUntil = dblOrNull(m.get("waitedUntil"));
+        }
+        if (m.containsKey("nextDelay")) {
+            x.nextDelay = dblOrNull(m.get("nextDelay"));
+        }
+        if (m.containsKey("lastDelay")) {
+            x.lastDelay = dblOrNull(m.get("lastDelay"));
+        }
+        if (m.containsKey("nextItem")) {
+            x.nextItem = str(m.get("nextItem"));
+        }
+        if (m.containsKey("statsAtReady")) {
+            x.statsAtReady = toMap(m.get("statsAtReady"), v0 -> dblOrNull(v0));
+        }
+        if (m.containsKey("statsAtMinute")) {
+            x.statsAtMinute = toMap(m.get("statsAtMinute"), v0 -> dblOrNull(v0));
+        }
+        if (m.containsKey("held")) {
+            x.held = bool(m.get("held"));
+        }
+        if (m.containsKey("effectivePhysical")) {
+            x.effectivePhysical = dbl(m.get("effectivePhysical"));
+        }
+        if (m.containsKey("effectiveMagic")) {
+            x.effectiveMagic = dbl(m.get("effectiveMagic"));
+        }
+        if (m.containsKey("effectiveMixed")) {
+            x.effectiveMixed = dbl(m.get("effectiveMixed"));
+        }
+        if (m.containsKey("goldValue")) {
+            x.goldValue = dbl(m.get("goldValue"));
+        }
+        if (m.containsKey("efficiency")) {
+            x.efficiency = dbl(m.get("efficiency"));
+        }
+        if (m.containsKey("passives")) {
+            x.passives = treeMaps(m.get("passives"));
+        }
+        if (m.containsKey("under")) {
+            x.under = decSeenBy(m.get("under"));
+        }
+        if (m.containsKey("plain")) {
+            x.plain = decSeenBy(m.get("plain"));
+        }
+        if (m.containsKey("gainPct")) {
+            x.gainPct = dblOrNull(m.get("gainPct"));
+        }
+        if (m.containsKey("form")) {
+            x.form = str(m.get("form"));
+        }
+        if (m.containsKey("otherFormId")) {
+            x.otherFormId = lngOrNull(m.get("otherFormId"));
+        }
+        if (m.containsKey("otherFormName")) {
+            x.otherFormName = str(m.get("otherFormName"));
+        }
+        if (m.containsKey("evolvesAt")) {
+            x.evolvesAt = dblOrNull(m.get("evolvesAt"));
+        }
+        if (m.containsKey("delta")) {
+            x.delta = decBuildDeltaDelta(m.get("delta"));
+        }
+        return x;
+    }
+
     public static Map<String, Object> encBuildDataOptionStep(com.ornnplanner.engine.BuildData.OptionStep x) {
         if (x == null) {
             return null;
@@ -2990,6 +3350,218 @@ public final class PlannerCodec extends FightCodecBase {
         return x;
     }
 
+    public static Map<String, Object> encSeenBy(com.ornnplanner.arena.SeenBy x) {
+        if (x == null) {
+            return null;
+        }
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("health", x.health);
+        m.put("armor", x.armor);
+        m.put("magicResist", x.magicResist);
+        m.put("effectiveArmor", x.effectiveArmor);
+        m.put("effectiveMagicResist", x.effectiveMagicResist);
+        m.put("physicalThrough", x.physicalThrough);
+        m.put("magicThrough", x.magicThrough);
+        m.put("attackReduction", x.attackReduction);
+        m.put("armorShred", x.armorShred);
+        m.put("magicShred", x.magicShred);
+        m.put("shields", x.shields);
+        m.put("shieldsAfterCut", x.shieldsAfterCut);
+        m.put("shieldCut", x.shieldCut);
+        m.put("healingKept", x.healingKept);
+        m.put("physicalShare", x.physicalShare);
+        m.put("effectiveHpPhysical", x.effectiveHpPhysical);
+        m.put("effectiveHpAttacks", x.effectiveHpAttacks);
+        m.put("effectiveHpMagic", x.effectiveHpMagic);
+        m.put("effectiveHpMixed", x.effectiveHpMixed);
+        m.put("armorReasons", list(x.armorReasons, v0 -> v0));
+        m.put("magicReasons", list(x.magicReasons, v0 -> v0));
+        m.put("shieldCutBy", x.shieldCutBy);
+        m.put("healCutBy", x.healCutBy);
+        m.put("minute", x.minute);
+        return m;
+    }
+
+    @SuppressWarnings("unchecked")
+    public static com.ornnplanner.arena.SeenBy decSeenBy(Object o) {
+        if (o == null) {
+            return null;
+        }
+        Map<String, Object> m = (Map<String, Object>) o;
+        com.ornnplanner.arena.SeenBy x = new com.ornnplanner.arena.SeenBy();
+        if (m.containsKey("health")) {
+            x.health = dbl(m.get("health"));
+        }
+        if (m.containsKey("armor")) {
+            x.armor = dbl(m.get("armor"));
+        }
+        if (m.containsKey("magicResist")) {
+            x.magicResist = dbl(m.get("magicResist"));
+        }
+        if (m.containsKey("effectiveArmor")) {
+            x.effectiveArmor = dbl(m.get("effectiveArmor"));
+        }
+        if (m.containsKey("effectiveMagicResist")) {
+            x.effectiveMagicResist = dbl(m.get("effectiveMagicResist"));
+        }
+        if (m.containsKey("physicalThrough")) {
+            x.physicalThrough = dbl(m.get("physicalThrough"));
+        }
+        if (m.containsKey("magicThrough")) {
+            x.magicThrough = dbl(m.get("magicThrough"));
+        }
+        if (m.containsKey("attackReduction")) {
+            x.attackReduction = dbl(m.get("attackReduction"));
+        }
+        if (m.containsKey("armorShred")) {
+            x.armorShred = dbl(m.get("armorShred"));
+        }
+        if (m.containsKey("magicShred")) {
+            x.magicShred = dbl(m.get("magicShred"));
+        }
+        if (m.containsKey("shields")) {
+            x.shields = dbl(m.get("shields"));
+        }
+        if (m.containsKey("shieldsAfterCut")) {
+            x.shieldsAfterCut = dbl(m.get("shieldsAfterCut"));
+        }
+        if (m.containsKey("shieldCut")) {
+            x.shieldCut = dbl(m.get("shieldCut"));
+        }
+        if (m.containsKey("healingKept")) {
+            x.healingKept = dbl(m.get("healingKept"));
+        }
+        if (m.containsKey("physicalShare")) {
+            x.physicalShare = dbl(m.get("physicalShare"));
+        }
+        if (m.containsKey("effectiveHpPhysical")) {
+            x.effectiveHpPhysical = dbl(m.get("effectiveHpPhysical"));
+        }
+        if (m.containsKey("effectiveHpAttacks")) {
+            x.effectiveHpAttacks = dbl(m.get("effectiveHpAttacks"));
+        }
+        if (m.containsKey("effectiveHpMagic")) {
+            x.effectiveHpMagic = dbl(m.get("effectiveHpMagic"));
+        }
+        if (m.containsKey("effectiveHpMixed")) {
+            x.effectiveHpMixed = dbl(m.get("effectiveHpMixed"));
+        }
+        if (m.containsKey("armorReasons")) {
+            x.armorReasons = toList(m.get("armorReasons"), v0 -> str(v0));
+        }
+        if (m.containsKey("magicReasons")) {
+            x.magicReasons = toList(m.get("magicReasons"), v0 -> str(v0));
+        }
+        if (m.containsKey("shieldCutBy")) {
+            x.shieldCutBy = str(m.get("shieldCutBy"));
+        }
+        if (m.containsKey("healCutBy")) {
+            x.healCutBy = str(m.get("healCutBy"));
+        }
+        if (m.containsKey("minute")) {
+            x.minute = dblOrNull(m.get("minute"));
+        }
+        return x;
+    }
+
+    public static Map<String, Object> encBuildDeltaDelta(com.ornnplanner.arena.BuildDelta.Delta x) {
+        if (x == null) {
+            return null;
+        }
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("minute", x.minute);
+        m.put("level", x.level);
+        m.put("goldBefore", x.goldBefore);
+        m.put("goldAfter", x.goldAfter);
+        m.put("goldDelta", x.goldDelta);
+        m.put("ownDelta", x.ownDelta);
+        m.put("othersDelta", x.othersDelta);
+        m.put("sources", list(x.sources, v0 -> encBuildDeltaSource(v0)));
+        m.put("statsBefore", map(x.statsBefore, v0 -> v0));
+        m.put("statsAfter", map(x.statsAfter, v0 -> v0));
+        m.put("statsDelta", map(x.statsDelta, v0 -> v0));
+        m.put("effectivePhysicalBefore", x.effectivePhysicalBefore);
+        m.put("effectivePhysicalAfter", x.effectivePhysicalAfter);
+        m.put("effectiveMagicBefore", x.effectiveMagicBefore);
+        m.put("effectiveMagicAfter", x.effectiveMagicAfter);
+        m.put("effectiveMixedBefore", x.effectiveMixedBefore);
+        m.put("effectiveMixedAfter", x.effectiveMixedAfter);
+        m.put("passiveGoldBefore", x.passiveGoldBefore);
+        m.put("passiveGoldAfter", x.passiveGoldAfter);
+        m.put("ignored", x.ignored);
+        return m;
+    }
+
+    @SuppressWarnings("unchecked")
+    public static com.ornnplanner.arena.BuildDelta.Delta decBuildDeltaDelta(Object o) {
+        if (o == null) {
+            return null;
+        }
+        Map<String, Object> m = (Map<String, Object>) o;
+        com.ornnplanner.arena.BuildDelta.Delta x = new com.ornnplanner.arena.BuildDelta.Delta();
+        if (m.containsKey("minute")) {
+            x.minute = dbl(m.get("minute"));
+        }
+        if (m.containsKey("level")) {
+            x.level = intv(m.get("level"));
+        }
+        if (m.containsKey("goldBefore")) {
+            x.goldBefore = dbl(m.get("goldBefore"));
+        }
+        if (m.containsKey("goldAfter")) {
+            x.goldAfter = dbl(m.get("goldAfter"));
+        }
+        if (m.containsKey("goldDelta")) {
+            x.goldDelta = dbl(m.get("goldDelta"));
+        }
+        if (m.containsKey("ownDelta")) {
+            x.ownDelta = dbl(m.get("ownDelta"));
+        }
+        if (m.containsKey("othersDelta")) {
+            x.othersDelta = dbl(m.get("othersDelta"));
+        }
+        if (m.containsKey("sources")) {
+            x.sources = toList(m.get("sources"), v0 -> decBuildDeltaSource(v0));
+        }
+        if (m.containsKey("statsBefore")) {
+            x.statsBefore = toMap(m.get("statsBefore"), v0 -> dblOrNull(v0));
+        }
+        if (m.containsKey("statsAfter")) {
+            x.statsAfter = toMap(m.get("statsAfter"), v0 -> dblOrNull(v0));
+        }
+        if (m.containsKey("statsDelta")) {
+            x.statsDelta = toMap(m.get("statsDelta"), v0 -> dblOrNull(v0));
+        }
+        if (m.containsKey("effectivePhysicalBefore")) {
+            x.effectivePhysicalBefore = dbl(m.get("effectivePhysicalBefore"));
+        }
+        if (m.containsKey("effectivePhysicalAfter")) {
+            x.effectivePhysicalAfter = dbl(m.get("effectivePhysicalAfter"));
+        }
+        if (m.containsKey("effectiveMagicBefore")) {
+            x.effectiveMagicBefore = dbl(m.get("effectiveMagicBefore"));
+        }
+        if (m.containsKey("effectiveMagicAfter")) {
+            x.effectiveMagicAfter = dbl(m.get("effectiveMagicAfter"));
+        }
+        if (m.containsKey("effectiveMixedBefore")) {
+            x.effectiveMixedBefore = dbl(m.get("effectiveMixedBefore"));
+        }
+        if (m.containsKey("effectiveMixedAfter")) {
+            x.effectiveMixedAfter = dbl(m.get("effectiveMixedAfter"));
+        }
+        if (m.containsKey("passiveGoldBefore")) {
+            x.passiveGoldBefore = dbl(m.get("passiveGoldBefore"));
+        }
+        if (m.containsKey("passiveGoldAfter")) {
+            x.passiveGoldAfter = dbl(m.get("passiveGoldAfter"));
+        }
+        if (m.containsKey("ignored")) {
+            x.ignored = bool(m.get("ignored"));
+        }
+        return x;
+    }
+
     public static Map<String, Object> encModelPassiveDetail(com.ornnplanner.engine.Model.PassiveDetail x) {
         if (x == null) {
             return null;
@@ -3439,6 +4011,56 @@ public final class PlannerCodec extends FightCodecBase {
         }
         if (m.containsKey("secondaryRune")) {
             x.secondaryRune = str(m.get("secondaryRune"));
+        }
+        return x;
+    }
+
+    public static Map<String, Object> encBuildDeltaSource(com.ornnplanner.arena.BuildDelta.Source x) {
+        if (x == null) {
+            return null;
+        }
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("kind", x.kind);
+        m.put("name", x.name);
+        m.put("itemId", (Object) x.itemId);
+        m.put("own", x.own);
+        m.put("before", x.before);
+        m.put("after", x.after);
+        m.put("delta", x.delta);
+        m.put("statsAfter", map(x.statsAfter, v0 -> v0));
+        return m;
+    }
+
+    @SuppressWarnings("unchecked")
+    public static com.ornnplanner.arena.BuildDelta.Source decBuildDeltaSource(Object o) {
+        if (o == null) {
+            return null;
+        }
+        Map<String, Object> m = (Map<String, Object>) o;
+        com.ornnplanner.arena.BuildDelta.Source x = new com.ornnplanner.arena.BuildDelta.Source();
+        if (m.containsKey("kind")) {
+            x.kind = str(m.get("kind"));
+        }
+        if (m.containsKey("name")) {
+            x.name = str(m.get("name"));
+        }
+        if (m.containsKey("itemId")) {
+            x.itemId = lngOrNull(m.get("itemId"));
+        }
+        if (m.containsKey("own")) {
+            x.own = bool(m.get("own"));
+        }
+        if (m.containsKey("before")) {
+            x.before = dbl(m.get("before"));
+        }
+        if (m.containsKey("after")) {
+            x.after = dbl(m.get("after"));
+        }
+        if (m.containsKey("delta")) {
+            x.delta = dbl(m.get("delta"));
+        }
+        if (m.containsKey("statsAfter")) {
+            x.statsAfter = toMap(m.get("statsAfter"), v0 -> dblOrNull(v0));
         }
         return x;
     }

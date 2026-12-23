@@ -559,6 +559,9 @@ Backend: Spring Boot 2.7 (web + jdbc), Java 11, package `com.ornnplanner`. **No 
 - `arena/QuickCompareService` (`api/QuickCompareController`) — the planner's quick item comparison: no fight, one
   timeline per candidate plus the cached zero-second `SeenBy` run. `PlannerService.withItem` is the one swap of an
   item in a slot, shared with the effectiveness candidates.
+  Comparisons are in the core: `arena/QuickCompare` / `BuildDelta` / `SeenBy` (the app's `...Service` classes only give them
+  saved builds, fights and threads); the site answers `/api/quick/*` and `/api/lab/effect-values` through
+  `nucleo/ComparacaoCaixa` (`ComparacaoCaixaParityTest`). A field added there needs `gerar_codec_nucleo.py planejador`.
 - `arena/PassiveValueService` (+ `GoldSearch`, `api/PassiveValueController`) — what passives are worth in gold: estimated
   from the arena's effect values through `equivalencias_passivas_<patch>.yml`, or measured with one passive off
   (`Model.ItemEdit`; `passiva` in `combate_<patch>.yml` says which passive an effect belongs to).

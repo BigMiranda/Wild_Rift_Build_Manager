@@ -92,6 +92,11 @@ const jobs = {
     await arenaData();
     return JSON.parse(self.nucleoDuelo(JSON.stringify({ champion, rival: rival ?? null })));
   },
+  // the item comparison: {acao: 'compare' | 'suggest' | 'fits' | 'delta' | 'valores', pedido} -> as /api/quick/... answers
+  comparar: async ({ acao, pedido }) => {
+    await arenaData();
+    return JSON.parse(self.nucleoComparar(JSON.stringify({ acao, pedido })));
+  },
   // Rodada 38, step 5: the draft screen's lists and games, as the app's /api/draft/... answer them
   draft: async ({ pedido }) => {
     await draftData();

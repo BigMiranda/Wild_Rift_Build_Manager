@@ -31,7 +31,10 @@ if PLANNER:
              # Rodada 38, step 5: the box's draft
              'com.ornnplanner.arena.draft.LiveGameModel$Game', 'com.ornnplanner.arena.draft.DraftModel$Champ',
              'com.ornnplanner.arena.draft.DraftModel$Meta', 'com.ornnplanner.arena.draft.DraftModel$Pick',
-             'com.ornnplanner.arena.draft.DraftPrep$Suggestions', 'com.ornnplanner.arena.draft.DraftBook$Turn']
+             'com.ornnplanner.arena.draft.DraftPrep$Suggestions', 'com.ornnplanner.arena.draft.DraftBook$Turn',
+             # the item comparison in the browser
+             'com.ornnplanner.arena.QuickCompare$Request', 'com.ornnplanner.arena.QuickCompare$DeltaRequest',
+             'com.ornnplanner.arena.QuickCompare$Result', 'com.ornnplanner.arena.QuickCompare$Fit']
 # written by hand in FightCodecBase (no public no-arg constructor, or an interface)
 MANUAL = {'com.ornnplanner.arena.ai.Policy': 'Policy', 'com.ornnplanner.arena.fight.ItemEffect': 'ItemEffect'}
 TREE = 'TREE'

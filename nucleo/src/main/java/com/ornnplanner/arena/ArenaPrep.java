@@ -5,6 +5,7 @@ import com.ornnplanner.arena.ArenaSetup.Slot;
 import com.ornnplanner.arena.ai.ActionSpace;
 import com.ornnplanner.arena.ai.Observation;
 import com.ornnplanner.arena.ai.Policy;
+import com.ornnplanner.arena.fight.CombatCatalog;
 import com.ornnplanner.arena.fight.Fighter;
 import com.ornnplanner.arena.fight.FighterForge;
 import com.ornnplanner.arena.fight.ItemEffect;
@@ -121,6 +122,44 @@ public class ArenaPrep {
     /** The automatic brain's choice for the k-th fighter (every fighter ready); null keeps the tactical rules. */
     protected BrainChoice autoChoice(Scenario sc, List<Arena.Input> inputs, int k) {
         return null;
+    }
+
+    // ------------------------------------------------------------------ zero-second readings of a build
+
+    /** A build at a minute across a ragdoll. */
+    private List<Arena.Input> alone(BuildData.Build build, Double minute) {
+        Slot me = new Slot();
+        me.team = 0;
+        me.build = build;
+        me.minute = minute;
+        Slot other = new Slot();
+        other.team = 1;
+        other.dummy = new ArenaModel.Dummy();
+        Scenario sc = new Scenario();
+        sc.fighters = List.of(me, other);
+        return prepare(sc);
+    }
+
+    /** The stats a build (saved or not) starts a fight with at a minute: the zero-second run of {@link SeenBy}. */
+    public SeenBy.Base startBase(CombatCatalog catalog, BuildData.Build build, Double minute) {
+        List<Arena.Input> in = alone(build, minute);
+        return SeenBy.base(catalog, map, in.get(0), in.get(1));
+    }
+
+    /**
+     * What each item and rune effect of a build is worth at a minute, by the fight's own formulas: a zero-second fight
+     * against the ragdoll ({@link Arena#withEffectValues}).
+     */
+    public List<Map<String, Object>> effectValues(CombatCatalog catalog, BuildData.Build build, Double minute) {
+        List<Arena.Input> inputs = alone(build, minute);
+        // the stats of the planner's sheet at the minute (the conditional effects as the build switches them)
+        FighterForge.Combatant c = new FighterForge.Combatant();
+        c.build = build;
+        c.minute = minute;
+        com.ornnplanner.engine.Model.MinutePoint p = combat.plannerPoint(c);
+        inputs.get(0).f.sheet = new LinkedHashMap<>(p.total);
+        inputs.get(0).f.sheetBase = new LinkedHashMap<>(p.base);
+        return new Arena(catalog, map).withoutFrames().withEffectValues().run(inputs, List.of(), 0).fighters.get(0).effectValues;
     }
 
     // ------------------------------------------------------------------ the preparation

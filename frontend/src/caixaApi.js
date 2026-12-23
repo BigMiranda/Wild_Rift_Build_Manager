@@ -79,12 +79,24 @@ async function guideAnswers(body) {
   return draftAnswers(body?.guide?.nodes, { campeao: mine, ...body?.draft }, (n) => byName.get(n), byKey);
 }
 
+/** A build by id: the visitor's from the browser, a published one from its file. */
+const byId = async (id) => (Number(id) < 0 ? localBuild(id) : file(`/api/builds/${id}`));
+
+/** The item comparison in the browser (the core knows no saved build: it goes inline). */
+const compara = (acao) => async (body) => {
+  const { buildId, ...pedido } = body ?? {};
+  if (!pedido.build && buildId != null) {
+    pedido.build = await byId(buildId);
+    if (!pedido.build) throw new Error(`A build ${buildId} não está neste navegador nem no site.`);
+  }
+  return motorDoApp().comparar(acao, pedido);
+};
+
 /**
  * A scenario with every build inline (the core has no database): the visitor's from the browser, the published ones
  * from their files; a ragdoll wearing a build gets it by the same way.
  */
 async function inlineScenario(sc) {
-  const byId = async (id) => (Number(id) < 0 ? localBuild(id) : file(`/api/builds/${id}`));
   const worn = {};
   const fighters = await Promise.all((sc?.fighters ?? []).map(async (f) => {
     let out = f;
@@ -103,16 +115,22 @@ async function inlineScenario(sc) {
   return { ...sc, fighters, construcoes: worn };
 }
 
-/** The calculations the browser does, by path. */
 /** Rodada 38, step 5: the core's draft, for the visitor's games kept in the browser (localDraft.js). */
 export const draftCore = (pedido) => motorDoApp().draft(pedido);
 
+/** The calculations the browser does, by path. */
 const CALCULOS = {
   'POST /api/calculate': (body) => motorDoApp().linhaDoTempo(body),
   'POST /api/guides/respostas': guideAnswers,
   // Rodada 38, step 3: the Arena's scenario, prepared and fought in the browser (the app's own code, nucleo.wasm)
   'POST /api/draft/sugestoes': (body) => motorDoApp().draft({ acao: 'sugestoes', game: body?.game, path: body?.path ?? [] }),
   'POST /api/draft/estado': (body) => motorDoApp().draft({ acao: 'estado', game: body }),
+  // the item comparison and the passives' values (nucleo/ComparacaoCaixa, the app's own code)
+  'POST /api/quick/compare': compara('compare'),
+  'POST /api/quick/suggest': compara('suggest'),
+  'POST /api/quick/fits': compara('fits'),
+  'POST /api/quick/delta': compara('delta'),
+  'POST /api/lab/effect-values': compara('valores'),
   'POST /api/arena/run': async (body) => (await motorDoApp().arena(await inlineScenario(body))).resultado,
 };
 

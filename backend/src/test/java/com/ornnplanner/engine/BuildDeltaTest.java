@@ -3,11 +3,11 @@ package com.ornnplanner.engine;
 import com.ornnplanner.engine.BuildData;
 
 import com.ornnplanner.arena.BuildDeltaService;
-import com.ornnplanner.arena.BuildDeltaService.Change;
-import com.ornnplanner.arena.BuildDeltaService.Delta;
-import com.ornnplanner.arena.BuildDeltaService.Source;
+import com.ornnplanner.arena.BuildDelta.Change;
+import com.ornnplanner.arena.BuildDelta.Delta;
+import com.ornnplanner.arena.BuildDelta.Source;
 import com.ornnplanner.arena.QuickCompareService;
-import com.ornnplanner.arena.QuickCompareService.Card;
+import com.ornnplanner.arena.QuickCompare.Card;
 import com.ornnplanner.repo.BuildRepository;
 import com.ornnplanner.service.PlannerService;
 import org.junit.jupiter.api.BeforeEach;

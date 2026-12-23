@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '../api.js';
+import { CAIXA } from '../publicMode.js';
 import { statLabel, t } from '../i18n.js';
 import { mmss, n0, statValue } from '../format.js';
 import { useBuild } from '../buildContext.jsx';
@@ -85,12 +86,14 @@ export default function RuneCompare() {
         <h3>{t('runepg.title', { time: mmss(minute) })}</h3>
         <span className="row">
           <button onClick={add} disabled={pages.length >= MAX_PAGES}>{t('runepg.add')}</button>
-          <button onClick={runBasic} disabled={!!busy || deltas.length < all.length}>
-            {busy ? t('qc.basicRunning', { done: busy.done, total: busy.total }) : t('qc.basic')}
-          </button>
+          {!CAIXA && (
+            <button onClick={runBasic} disabled={!!busy || deltas.length < all.length}>
+              {busy ? t('qc.basicRunning', { done: busy.done, total: busy.total }) : t('qc.basic')}
+            </button>
+          )}
         </span>
       </div>
-      <p className="muted small">{t('runepg.help')}</p>
+      <p className="muted small">{t('runepg.help')}{CAIXA ? '' : ` ${t('runepg.helpBasic')}`}</p>
       {error && <p className="error">{error}</p>}
       <div className="qc-cards">
         {all.map((page, i) => {

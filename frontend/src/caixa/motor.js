@@ -104,6 +104,8 @@ export function criarMotor({ wasmUrl, runtimeUrl, sementes = null, planejadorUrl
     arena: (cenario, opts) => call('arena', { cenario }, opts),
     /** The sheets' duel, as GET /api/arena/kits/duel. */
     duelo: (champion, rival, opts) => call('duelo', { champion, rival }, opts),
+    /** The item comparison: acao 'compare' | 'suggest' | 'fits' | 'delta' | 'valores', the build inline in the request. */
+    comparar: (acao, pedido, opts) => call('comparar', { acao, pedido }, opts),
     /** Rodada 38, step 5: one request of the draft screen ({acao: 'sugestoes' | 'estado' | 'jogo' | 'proximo', game, path}). */
     draft: (pedido, opts) => call('draft', { pedido }, opts),
     /** Ends the worker and everything in course. */

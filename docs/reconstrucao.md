@@ -139,6 +139,13 @@ Lista de partidas e dos troncos rolam dentro de si perto de 1.024 px. O site sai
 página, e a comparação ficava em outra aba. Agora ela abre ali mesmo, entre a sequência de compras e a loja, pelo ⇄ de um
 item, pelo ⇄ de uma compra ou por "Comparar itens". A aba Comparar continua, com runas e builds.
 
+✅ **O comparador calcula no site** (23/12). No site a caixa abria e respondia "só no app local". O cálculo foi do app para o
+núcleo comum (`arena/QuickCompare`, `arena/BuildDelta`, `arena/SeenBy`, `BuildPlanner.withItem`; no navegador,
+`nucleo/ComparacaoCaixa`), e o app usa as mesmas classes. `ComparacaoCaixaParityTest`: 30 perguntas (comparar, sugerir, o que
+cabe, a troca inteira e os valores das passivas), o mesmo texto no app e no navegador; a mais lenta leva 1,3 s. Com isso a
+comparação de runas e os valores das passivas na barra da build também passam a funcionar no site. O índice básico
+continua só no app (são lutas de efetividade), e o botão dele não aparece no site.
+
 ✅ **A explicação do ramo inteiro** (23/12, pedido do usuário). O "i" de um nó da guia falava só dele. Agora mostra o ramo
 desde o começo: cada decisão, quantos campeões sobram a cada uma, o que a guia leva no caminho, e os campeões que reúnem
 tudo, com o motivo de cada parte (Atirador → dano por % da Vida → dano verdadeiro: 24, 5 e 1, a Vayne). Sem nenhum, mostra

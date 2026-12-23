@@ -177,6 +177,16 @@ public final class ArenaCaixa {
         return ArenaPrep.kitDuel(catalog, map, sheets, champion, other);
     }
 
+    /** What a build starts a fight with at a minute, as the app's {@code ArenaService.startBase}. */
+    public com.ornnplanner.arena.SeenBy.Base startBase(com.ornnplanner.engine.BuildData.Build build, Double minute) {
+        return prep.startBase(catalog, build, minute);
+    }
+
+    /** What each effect of a build is worth at a minute, as the app's {@code ArenaService.effectValues}. */
+    public List<Map<String, Object>> effectValues(com.ornnplanner.engine.BuildData.Build build, Double minute) {
+        return prep.effectValues(catalog, build, minute);
+    }
+
     /** The prepared fighters of a scenario (the sheets' duel and the tests). */
     public List<Arena.Input> prepare(Scenario sc) {
         return prep.prepare(sc);

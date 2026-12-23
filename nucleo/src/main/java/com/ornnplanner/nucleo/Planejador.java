@@ -106,6 +106,11 @@ public final class Planejador implements com.ornnplanner.engine.BuildPlanner {
         return reference().items;
     }
 
+    @Override
+    public Double evolveAfter(String name) {
+        return itemEffects.evolutions().get(name);
+    }
+
     /** The books the timeline reads (the fight's assembly reads them too). */
     public BuildTimeline timeline() {
         return timeline;

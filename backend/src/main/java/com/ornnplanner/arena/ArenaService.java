@@ -365,24 +365,7 @@ public class ArenaService {
      * zero-second fight against the ragdoll ({@link Arena#withEffectValues}).
      */
     public List<Map<String, Object>> effectValues(BuildData.Build build, Double minute) {
-        Scenario sc = new Scenario();
-        Slot me = new Slot();
-        me.team = 0;
-        me.build = build;
-        me.minute = minute;
-        Slot other = new Slot();
-        other.team = 1;
-        other.dummy = new ArenaModel.Dummy();
-        sc.fighters = List.of(me, other);
-        List<Arena.Input> inputs = prepare(sc);
-        // the stats of the planner's sheet at the minute (the conditional effects as the build switches them)
-        FighterBuilder.Combatant c = new FighterBuilder.Combatant();
-        c.build = build;
-        c.minute = minute;
-        com.ornnplanner.engine.Model.MinutePoint p = combat.plannerPoint(c);
-        inputs.get(0).f.sheet = new LinkedHashMap<>(p.total);
-        inputs.get(0).f.sheetBase = new LinkedHashMap<>(p.base);
-        return new Arena(catalog, map).withoutFrames().withEffectValues().run(inputs, List.of(), 0).fighters.get(0).effectValues;
+        return prep().effectValues(catalog, build, minute);
     }
 
     /**
@@ -404,17 +387,7 @@ public class ArenaService {
 
     /** The stats a build (saved or not) starts a fight with at a minute: the zero-second run of {@link SeenBy}. */
     public SeenBy.Base startBase(BuildData.Build build, Double minute) {
-        Slot me = new Slot();
-        me.team = 0;
-        me.build = build;
-        me.minute = minute;
-        Slot other = new Slot();
-        other.team = 1;
-        other.dummy = new ArenaModel.Dummy();
-        Scenario sc = new Scenario();
-        sc.fighters = List.of(me, other);
-        List<Arena.Input> in = prepare(sc);
-        return SeenBy.base(catalog, map, in.get(0), in.get(1));
+        return prep().startBase(catalog, build, minute);
     }
 
     /** A fight of prepared champions without frames (numbers only): the effectiveness tests reuse their inputs. */

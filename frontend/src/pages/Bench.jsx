@@ -3,7 +3,7 @@ import { t } from '../i18n.js';
 import { useBuild } from '../buildContext.jsx';
 import { useIndex } from '../campeoes.js';
 import { navigate } from '../router.js';
-import { PUBLIC } from '../publicMode.js';
+import { CAIXA, PUBLIC } from '../publicMode.js';
 import { mmss } from '../format.js';
 import Fold from '../components/Fold.jsx';
 import { EnemyBar, EnemyNumbers } from '../components/Enemies.jsx';
@@ -82,7 +82,7 @@ const COMPARE = [['itens', 'bench.items'], ['runas', 'bench.runes'], ['builds', 
 
 /** One comparison place: items, rune pages or whole builds. */
 export function Compare({ ver, params }) {
-  const kinds = PUBLIC ? COMPARE.filter(([k]) => k !== 'runas') : COMPARE;
+  const kinds = PUBLIC && !CAIXA ? COMPARE.filter(([k]) => k !== 'runas') : COMPARE;
   const on = kinds.some(([k]) => k === ver) ? ver : 'itens';
   return (
     <>

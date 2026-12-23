@@ -52,6 +52,7 @@ public final class Motor {
     private static Planejador planner;
     private static com.ornnplanner.nucleo.ArenaCaixa arena;
     private static com.ornnplanner.nucleo.DraftCaixa draft;
+    private static com.ornnplanner.nucleo.ComparacaoCaixa comparison;
 
     @SuppressWarnings("unchecked")
     public static void main(String[] args) {
@@ -74,6 +75,8 @@ public final class Motor {
             return "{}";
         });
         export("nucleoDraft", json -> Json.write(draft.handle(Json.parse(json)), true));
+        // the item comparison ({acao, pedido}), over the planner and the Arena's data already given
+        export("nucleoComparar", json -> Json.write(comparison.handle(Json.parse(json)), true));
         export("nucleoDuelo", json -> {
             Map<String, Object> m = (Map<String, Object>) Json.parse(json);
             return Json.write(arena.duel(String.valueOf(m.get("champion")), m.get("rival") == null ? null : String.valueOf(m.get("rival"))), true);
@@ -85,6 +88,7 @@ public final class Motor {
     private static String arenaData(String json) {
         Map<String, Object> m = (Map<String, Object>) Json.parse(json);
         arena = com.ornnplanner.nucleo.ArenaCaixa.of(planner, seeds, m.get("niveis"), m.get("cerebros"));
+        comparison = new com.ornnplanner.nucleo.ComparacaoCaixa(planner, arena);
         return "{\"ok\":true}";
     }
 

@@ -116,6 +116,7 @@ public class PlannerService implements com.ornnplanner.engine.BuildPlanner {
     }
 
     /** Minutes after the purchase an evolved form is reached (Rodada 13), null when it is itself from the purchase. */
+    @Override
     public Double evolveAfter(String name) {
         return itemEffects.evolutions().get(name);
     }
@@ -137,47 +138,10 @@ public class PlannerService implements com.ornnplanner.engine.BuildPlanner {
         return r;
     }
 
-    /**
-     * The build with {@code itemId} in the purchase at {@code slot}, or as a new purchase: right after {@code atMinute},
-     * or after the last one. The one swap of the item comparisons: the timeline and the shop's rules are the caller's
-     * next step (the quick comparison and the effectiveness candidates only differ in what they measure then).
-     */
-    public Build withItem(Build build, Integer slot, Long itemId, Double atMinute) {
-        Build b = SWAP_JSON.convertValue(build, Build.class);
-        b.name = build.name;
-        if (b.steps == null) {
-            b.steps = new ArrayList<>();
-        }
-        if (itemId == null) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Escolha um item.");
-        }
-        if (slot == null) {
-            b.steps.add(insertPosition(build, atMinute), new BuildData.Step(itemId, true));
-            return b;
-        }
-        if (slot < 0 || slot >= b.steps.size() || b.steps.get(slot).moment() || b.steps.get(slot).sell()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Escolha uma compra da build.");
-        }
-        b.steps.get(slot).itemId = itemId;
-        return b;
+    @Override
+    public RuntimeException refuse(String message) {
+        return new ResponseStatusException(HttpStatus.BAD_REQUEST, message);
     }
-
-    /** Where a new purchase goes: before the first purchase after {@code atMinute}, or at the end. */
-    public int insertPosition(Build build, Double atMinute) {
-        int end = build.steps == null ? 0 : build.steps.size();
-        if (atMinute == null) {
-            return end;
-        }
-        for (com.ornnplanner.engine.Model.TimelineStep s : calculate(build).steps) {
-            if (!s.implied && s.minute > atMinute + 1e-9) {
-                return s.buildIndex;
-            }
-        }
-        return end;
-    }
-
-    private static final com.fasterxml.jackson.databind.ObjectMapper SWAP_JSON = new com.fasterxml.jackson.databind.ObjectMapper()
-            .configure(com.fasterxml.jackson.databind.DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
     private ReferenceData readReferenceData() {
         ReferenceData r = new ReferenceData();

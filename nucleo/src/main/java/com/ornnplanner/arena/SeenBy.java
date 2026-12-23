@@ -82,7 +82,7 @@ public final class SeenBy {
     public String healCutBy;
     public Double minute;
 
-    private SeenBy() {
+    public SeenBy() {
     }
 
     private static String pct(double v) {

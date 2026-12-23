@@ -41,7 +41,7 @@ DATAS = ('createdAt', 'updatedAt')
 # what the screens ask once, whatever the build (frontend: App.jsx, buildContext.jsx, the Build tab's panels)
 GLOBAIS = ['/api/meta', '/api/items', '/api/runes', '/api/champions', '/api/champions/profiles', '/api/archetypes',
            '/api/arena/brain-defaults', '/api/arena/rift-rules', '/api/etiquetas-perfil', '/api/perfis-ameaca/seed',
-           '/api/stat-prices', '/api/caixa/inimigos']
+           '/api/stat-prices', '/api/caixa/inimigos', '/api/lab/effect-sources']
 
 
 def texto(valor):
