@@ -7,6 +7,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ornnplanner.arena.calc.BuildScore;
 import com.ornnplanner.arena.fight.BuildArchetypes;
 import com.ornnplanner.arena.league.LeagueService;
+import com.ornnplanner.arena.league.LeagueModel;
 import com.ornnplanner.engine.Model;
 import com.ornnplanner.repo.BuildRepository;
 import com.ornnplanner.service.PlannerService;
@@ -126,9 +127,9 @@ public class TrunkService {
         stop = true;
     }
 
-    /** The hash of a champion's track aggregates: its archetypes, core, boots and items rounded to a percent. */
+    /** The hash of what a trunk is made from: the fight rules, and the track's archetypes, core, boots and items rounded to a percent. */
     public static String hash(TrackModel.Track t) {
-        StringBuilder b = new StringBuilder(t.origin).append('|');
+        StringBuilder b = new StringBuilder(t.origin).append("|r").append(LeagueModel.FIGHT_RULES).append('|');
         for (TrackModel.Lane l : t.lanes) {
             b.append(l.archetype).append(':').append(l.core).append(':').append(l.boots).append(':');
             l.items.forEach(i -> b.append(i.name).append('=').append(Math.round(i.share * 100)).append(','));

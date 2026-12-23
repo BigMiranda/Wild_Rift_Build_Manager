@@ -1,6 +1,7 @@
 package com.ornnplanner.api;
 
 import com.ornnplanner.arena.league.AiCampaignService;
+import com.ornnplanner.arena.league.LeagueRevalidation;
 import com.ornnplanner.arena.league.LeagueService;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -25,15 +26,34 @@ public class AiCampaignController {
 
     private final AiCampaignService campaign;
     private final LeagueService league;
+    private final LeagueRevalidation revalidation;
 
-    public AiCampaignController(AiCampaignService campaign, LeagueService league) {
+    public AiCampaignController(AiCampaignService campaign, LeagueService league, LeagueRevalidation revalidation) {
         this.campaign = campaign;
+        this.revalidation = revalidation;
         this.league = league;
     }
 
     @GetMapping
     public AiCampaignService.State state() {
         return campaign.state();
+    }
+
+    /** Measures again the AIs in use of older fight rules (no training); asked while it runs, only tells how it goes. */
+    @PostMapping("/remedir")
+    public LeagueRevalidation.State revalidate() {
+        return revalidation.start(0);
+    }
+
+    @GetMapping("/remedir")
+    public LeagueRevalidation.State revalidating() {
+        return revalidation.state();
+    }
+
+    @PostMapping("/remedir/parar")
+    public LeagueRevalidation.State stopRevalidating() {
+        revalidation.stop();
+        return revalidation.state();
     }
 
     /** What a change from one patch to another would send to training, with the imprints and without them. */

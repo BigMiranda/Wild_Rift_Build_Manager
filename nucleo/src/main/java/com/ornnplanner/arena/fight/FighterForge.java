@@ -407,6 +407,13 @@ public class FighterForge {
         }
         double last = full.steps.isEmpty() ? 0 : full.steps.get(full.steps.size() - 1).minute;
         double minute = c.minute != null ? c.minute : build.matchEnd != null ? build.matchEnd : last;
+        if (minute > full.series.get(full.series.size() - 1).minute + 1e-9) {
+            // The fight comes after the end of the build's timeline (its end of match, else 3 minutes past its last
+            // purchase): the match went on until then, and the level with it.
+            build = copy(build);
+            build.matchEnd = minute;
+            full = planner.calculate(build);
+        }
         MinutePoint p = full.series.get(0);
         for (MinutePoint x : full.series) {
             if (x.minute <= minute + 1e-9) {
