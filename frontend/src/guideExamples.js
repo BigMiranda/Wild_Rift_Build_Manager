@@ -16,3 +16,5 @@ export function loadExamples() {
   return promise;
 }
 export const lastExamples = () => last;
+/** A classification corrected: the next reading asks again. */
+export const forgetExamples = () => { promise = null; };

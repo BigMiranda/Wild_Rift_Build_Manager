@@ -106,6 +106,7 @@ public class ChampionPageService {
     private final GuideService guides;
     private final ChampionExamples examples;
     private final ChampionCatalog champions;
+    private final com.ornnplanner.arena.guide.ClassificationService corrections;
     private final Map<String, Object> seed;
     private final boolean warm;
     private String keptKey;
@@ -113,10 +114,11 @@ public class ChampionPageService {
     private Map<String, Page> pages = Map.of();
 
     public ChampionPageService(TrackService tracks, PlannerService planner, GuideService guides, ChampionExamples examples,
-                               ChampionCatalog champions,
+                               ChampionCatalog champions, com.ornnplanner.arena.guide.ClassificationService corrections,
                                @Value("${planner.seed.changes:classpath:seed/quando_muda_7_3h.yml}") Resource file,
                                @Value("${planner.pages.warm:false}") boolean warm) {
         this.warm = warm;
+        this.corrections = corrections;
         this.tracks = tracks;
         this.planner = planner;
         this.guides = guides;
@@ -218,7 +220,7 @@ public class ChampionPageService {
     }
 
     private void refresh() {
-        String key = tracks.key();
+        String key = tracks.key() + "|" + corrections.version();
         if (key.equals(keptKey)) {
             return;
         }

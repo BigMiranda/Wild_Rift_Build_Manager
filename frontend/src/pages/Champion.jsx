@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { api } from '../api.js';
 import { currentLang, t } from '../i18n.js';
 import { mmss, n0 } from '../format.js';
@@ -9,6 +9,7 @@ import { adaptPath, enemiesOf, holds, myMatches, withItems } from '../championPa
 import { navigate, navigateFrom } from '../router.js';
 import { findSpell, pageSlots, runeIcon, spellIcon } from '../runes.js';
 import { ChampionAvatar } from '../components/ChampionAvatar.jsx';
+import ChampionTraits from '../components/ChampionTraits.jsx';
 import { EnemyBar, EnemyNumbers, useEnemyRows } from '../components/Enemies.jsx';
 import ItemIcon from '../components/ItemIcon.jsx';
 import { pointAt } from '../components/MomentPanels.jsx';
@@ -168,7 +169,12 @@ function Guides({ page, onOpen, onMake }) {
 export default function Champion({ code, onReadItem }) {
   const { itemsById, meta, folders, openDraft } = useBuild();
   const index = useIndex().value;
-  const { value: page, error } = useLoaded(() => loadPage(code), code);
+  // a classification corrected asks the page again; until it comes, the one before stays on the screen
+  const [rev, setRev] = useState(0);
+  const { value: fresh, error } = useLoaded(() => loadPage(code), `${code}#${rev}`);
+  const shown = useRef(null);
+  if (fresh) shown.current = fresh;
+  const page = fresh ?? (shown.current?.codigo === code ? shown.current : null);
   const enemies = useEnemyRows();
   const [which, setWhich] = useState({});
   const [minute, setMinute] = useState(15);
@@ -187,6 +193,7 @@ export default function Champion({ code, onReadItem }) {
   };
   const changes = (path?.muda ?? []).map((m) => ({ m, rule: rules.find((r) => r.chave === m.regra) })).filter((x) => x.rule);
   const swapped = adapted?.items.some((i) => i.from);
+  const traits = <ChampionTraits key={page.codigo} name={page.nome} itemName={(id) => itemsById.get(id)?.name ?? ''} onChanged={() => setRev((n) => n + 1)} />;
   return (
     <div className="main cp">
       <button type="button" className="link cp-back" onClick={() => navigate('/campeoes/lista')}>‹ {t('cp.back')}</button>
@@ -204,6 +211,7 @@ export default function Champion({ code, onReadItem }) {
       </header>
 
       {!path && <section className="cp-block"><p>{t('cp.empty')}</p><button type="button" className="primary" onClick={() => go('/build/compras')}>{t('cp.newBuild')}</button></section>}
+      {!path && traits}
       {path && (
         <>
           {page.caminhos.length > 1 && (
@@ -240,6 +248,7 @@ export default function Champion({ code, onReadItem }) {
             <aside>
               {!PUBLIC && <MyMatches name={page.nome} index={index} />}
               <Guides page={page} onOpen={() => go('/build/guias')} onMake={() => go('/build/guias')} />
+              {traits}
               {path.alternativas.length > 0 && (
                 <section className="cp-block">
                   <h3>{t('cp.alternatives')}</h3>

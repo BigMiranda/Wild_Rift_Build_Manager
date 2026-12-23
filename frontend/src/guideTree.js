@@ -379,6 +379,35 @@ export function choicesTo(nodes, forkId, way) {
   return out;
 }
 
+/**
+ * The branch of a place of the tree (`addr`, a condition's side): the decisions it hangs from, from the start down, the
+ * one of `addr` last. Each is { fork, node, cond, not }: the way taken (cond null = "nos outros casos") and the
+ * conditions of the same fork read before it, which did not hold. A fork that already rejoined is not in the branch.
+ */
+export function branchAt(nodes, addr) {
+  if (!addr) return [];
+  const walk = (list, trail) => {
+    for (const n of list ?? []) {
+      if (!isCond(n)) continue;
+      const chain = chainOf(n);
+      const conds = chain.map((c) => c.cond);
+      for (const [i, c] of chain.entries()) {
+        const here = [...trail, { fork: n, node: c, cond: c.cond, not: conds.slice(0, i) }];
+        if (addr.id === c.id && addr.side === 'then') return here;
+        const got = walk(c.then, here);
+        if (got) return got;
+      }
+      const last = chain.at(-1);
+      const rest = [...trail, { fork: n, node: null, cond: null, not: conds }];
+      if (addr.id === last.id && addr.side === 'otherwise') return rest;
+      const got = walk(last.otherwise, rest);
+      if (got) return got;
+    }
+    return null;
+  };
+  return walk(nodes, []) ?? [];
+}
+
 /** The choices of a match: `answers` is condition id -> true / false, without the ones the match does not tell. */
 export function choicesOf(nodes, answers) {
   const out = {};

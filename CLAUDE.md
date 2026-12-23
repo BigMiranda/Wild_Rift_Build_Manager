@@ -621,6 +621,10 @@ keep these in sync with the Java side when a rule changes.
   `ordem.acumulo_ate`; `TrackOrderReportTest`, `-Dorder.report=`). Styles of the shell and
   of the new screens in `casca.css` (after `styles.css`); details fold in `components/Fold.jsx`. Every text in PT and EN
   (`test/i18n.test.mjs`).
+  What the app takes a champion for (class, kind, damage, "tem") is on its page (`components/ChampionTraits.jsx`), reported
+  from the site and corrected in the local app: `arena/guide/ClassificationService` (`aprendizado › classificacao_correcoes`,
+  `/api/classificacoes`, local only), a layer over `CounterMechanics` and `GuideService` only: the fights, the AIs and the
+  tracks keep `ChampionProfiles`' official class. A node's explanation is about its whole branch (`guideTree.branchAt`).
 
 ## Branch work and design docs
 

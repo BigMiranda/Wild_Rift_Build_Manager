@@ -33,7 +33,6 @@ import PassiveValueBar from '../components/PassiveValueBar.jsx';
 import ItemSetupExport from '../components/ItemSetupExport.jsx';
 import HowToPlayCard from '../components/HowToPlayCard.jsx';
 import { loadFlag, saveFlag, useBuild } from '../buildContext.jsx';
-import { navigate } from '../router.js';
 import { PUBLIC } from '../publicMode.js';
 
 /**
@@ -462,9 +461,6 @@ export function PrepEditors() {
 
 /** Whether the open build is loaded (the sections need it). */
 export const useReady = () => !!useBuild()?.draft;
-
-/** Opens the quick comparison sub tab. */
-export const goCompare = () => navigate('/build/comparar-itens');
 
 function RagdollEditor({ meta, stats, onChange }) {
   const set = (stat, field, value) => onChange({ ...stats, [stat]: { base: '', growth: '', ...stats[stat], [field]: value } });

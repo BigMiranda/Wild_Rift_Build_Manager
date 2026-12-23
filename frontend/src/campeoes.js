@@ -19,6 +19,12 @@ export function loadIndex() {
 }
 export const loadPage = (code) => once(pages, code, () => api.get(`/api/campeoes/${code}`));
 
+/** A classification corrected: the grid and the pages are asked again. */
+export function forgetChampions() {
+  index = null;
+  pages.clear();
+}
+
 /** A promise as { value, error }: a new key forgets the last answer. */
 export function useLoaded(load, key) {
   const [state, setState] = useState({ key: null });

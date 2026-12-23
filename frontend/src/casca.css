@@ -73,6 +73,10 @@ h3 { letter-spacing: 0; font-size: 16px; }
 /* the purchases: the bar is the panel */
 .bench-order { padding: 0; overflow: hidden; }
 .bench-order .buildbar { border-top: 0; background: none; }
+.bench-compare-open { display: block; margin: 0 14px 12px; }
+/* the comparison opened between the order and the shop: clear of the fixed header when scrolled to */
+.bench-compare { padding: 0; scroll-margin-top: calc(max(var(--top-h, 0px), 84px) + 8px); }
+.bench-compare .qc { border-top: 0; }
 
 /* ---- details that open in place */
 .fold { margin-bottom: 8px; border: 1px solid var(--border); border-radius: var(--forja-raio-grande); background: var(--surface); scroll-margin-top: calc(var(--top-h, 0px) + 8px); }
@@ -111,6 +115,16 @@ a.cb-tile:hover { background: var(--forja-ferro); }
 .cp-head p { margin: 0; }
 .cp-tags { display: flex; flex-wrap: wrap; gap: 2px 14px; color: var(--text-2); margin-bottom: 4px !important; }
 .dmg-fisico { color: var(--dano-fisico); } .dmg-magico { color: var(--dano-magico); } .dmg-misto { color: var(--dano-verdadeiro); }
+/* what the app takes the champion for */
+.cl dl { display: grid; gap: 12px; margin: 12px 0; }
+.cl dt { font-size: 13px; color: var(--text-2); margin-bottom: 4px; }
+.cl dd { margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.cl .cl-chip { padding: 4px 10px; font: inherit; font-size: 13.5px; text-transform: none; letter-spacing: 0; color: var(--text); background: var(--forja-ferro); border: 1px solid var(--border); border-radius: 999px; cursor: pointer; }
+.cl .cl-chip:hover { border-color: var(--forja-brasa); }
+.cl .cl-chip.own { border-color: var(--forja-brasa); }
+.cl .cl-chip.gone { color: var(--text-2); }
+.cl-ask { display: grid; gap: 10px; margin-top: 18px; padding-top: 4px; border-top: 1px solid var(--border); }
+.cl-ask > label { display: grid; gap: 4px; justify-items: start; }
 .cp-paths { margin-bottom: 12px; }
 .cp-block { padding: 18px 20px; margin-bottom: 14px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--forja-raio-grande); }
 .cp-block > :last-child { margin-bottom: 0; }

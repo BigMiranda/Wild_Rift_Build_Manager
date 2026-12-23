@@ -7,7 +7,7 @@ import { useBuild } from '../buildContext.jsx';
 import { loadChampions } from '../championList.js';
 import { wayText, momentText } from '../guideWords.js';
 import {
-  addWay, afterLoadout, branchWithBuild, buildOfPath, chainOf, choicesOf, choicesTo, countPaths, findNode, follow, goldOf, insertAt, listOf, loadoutOn, moveStep, newCondition, newStep,
+  addWay, afterLoadout, branchAt, branchWithBuild, buildOfPath, chainOf, choicesOf, choicesTo, countPaths, findNode, follow, goldOf, insertAt, listOf, loadoutOn, moveStep, newCondition, newStep,
   placeOf, removeFork, removeStep, removeWay, stepsOfBuild, stepsTo, subjectOf, updateNode, varyStep, withIds,
 } from '../guideTree.js';
 import { emptyRunePage } from '../runes.js';
@@ -223,15 +223,30 @@ function GuidePage({ guide, champion, unit, draft: openBuild, items, itemsById, 
     setNodes(add.reduceRight((tree, n) => insertAt(tree, addr, index, n), nodes));
     setMenu(null);
   };
-  const helpBlock = ({ title: name, type, values }) => drawer.open({
-    title: name,
-    render: () => <BlockHelp type={type} values={values} match={read} itemName={itemName}
-      onOpen={(cond, text) => drawer.push({ title: text, render: () => <WayHelp cond={cond} match={read} itemName={itemName} /> })} />,
+  /** A way explained with the branch it hangs from (its last decision is the way); the ones above open the same way. */
+  const helpBranch = (show, branch, steps, name) => show({
+    title: name ?? wayText(branch.at(-1).cond, itemName),
+    render: () => <WayHelp branch={branch} steps={steps} match={read} itemName={itemName} onOpen={(i) => helpBranch(drawer.push, branch.slice(0, i + 1))} />,
   });
-  const helpWay = (b) => drawer.open({
-    title: wayText(b.node?.cond ?? null, itemName),
-    render: () => <WayHelp cond={b.node?.cond ?? null} chain={chainOf(b.fork)} match={read} itemName={itemName} />,
-  });
+  /** The decisions above the condition the menu is writing (its own fork's other ways do not count). */
+  const branchOfMenu = () => {
+    if (!menu || menu.kind === 'pre') return [];
+    if (menu.kind === 'add') return branchAt(nodes, menu.box.addr);
+    if (menu.kind === 'way' && menu.view === 'forkCond') return branchAt(nodes, { id: menu.box.node?.id, side: 'then' });
+    const of = menu.kind === 'way' ? branchAt(nodes, { id: menu.box.node?.id, side: 'then' }) : null;
+    return of ? of.slice(0, -1) : branchAt(nodes, placeOf(nodes, menu.box.key)?.addr);
+  };
+  const helpBlock = ({ title: name, type, values }) => {
+    const branch = branchOfMenu();
+    drawer.open({
+      title: name,
+      render: () => <BlockHelp type={type} values={values} branch={branch} match={read} itemName={itemName}
+        onOpen={(cond, text) => helpBranch(drawer.push, [...branch, { cond, not: [] }], [], text)} />,
+    });
+  };
+  const helpWay = (b) => helpBranch(drawer.open,
+    branchAt(nodes, b.node ? { id: b.node.id, side: 'then' } : { id: chainOf(b.fork).at(-1).id, side: 'otherwise' }),
+    follow(nodes, { ...choice, ...choicesTo(nodes, b.fork.id, b.way) }).steps);
 
   // ---------------------------------------------------------------- the menus
   const go = (patch) => setMenu((m) => ({ ...m, ...patch }));

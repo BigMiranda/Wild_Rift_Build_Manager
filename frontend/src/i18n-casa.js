@@ -199,6 +199,7 @@ const TEXTS = {
   'bench.passives': ['Passivas', 'Passives'],
   'bench.effectiveness': ['Testes de efetividade', 'Effectiveness tests'],
   'bench.report': ['O kit no minuto: dano, cura e recargas', 'The kit at the minute: damage, healing and cooldowns'],
+  'bench.compareItems': ['Comparar itens', 'Compare items'],
   'bench.items': ['Itens', 'Items'],
   'bench.runes': ['Runas', 'Runes'],
   'bench.builds': ['Builds', 'Builds'],

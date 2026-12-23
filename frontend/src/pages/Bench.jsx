@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { t } from '../i18n.js';
 import { useBuild } from '../buildContext.jsx';
 import { useIndex } from '../campeoes.js';
@@ -11,7 +12,7 @@ import Analysis, { CompareBuilds } from './Analysis.jsx';
 import ChampionReport from './ChampionReport.jsx';
 import {
   BuildFields, ChartSection, CompareItemsSection, EffectiveGoldSection, EffectivenessSection, ItemEffectsSection, PassivesSection,
-  PrepSection, RelevanceSection, SequenceBar, ShopSection, SkillsSection, StatusSection, TimelineSection, goCompare,
+  PrepSection, RelevanceSection, SequenceBar, ShopSection, SkillsSection, StatusSection, TimelineSection,
 } from './Planner.jsx';
 
 /**
@@ -19,13 +20,20 @@ import {
  * and keeps the details folded; `ver` is the detail an address asks for.
  */
 
-/** What do I buy, and in which order: the order first, then the shop. */
+/** What do I buy, and in which order: the order first, the comparison of items (once one is marked), then the shop. */
 export function Purchases({ ver }) {
-  const { draft } = useBuild();
+  const { draft, quick, setQuick, canCalculate } = useBuild();
+  const box = useRef(null);
+  // after the render that opens it
+  const show = () => setTimeout(() => box.current?.scrollIntoView({ block: 'start' }), 60);
   return (
     <>
-      <section className="panel bench-order"><SequenceBar onCompare={goCompare} /></section>
-      <ShopSection withSequence={false} onCompare={goCompare} />
+      <section className="panel bench-order">
+        <SequenceBar onCompare={show} />
+        {!quick && canCalculate && <button type="button" className="link bench-compare-open" onClick={() => { setQuick({ slot: null, ids: [] }); show(); }}>⇄ {t('bench.compareItems')}</button>}
+      </section>
+      {quick && <section className="panel bench-compare" ref={box}><CompareItemsSection /></section>}
+      <ShopSection withSequence={false} onCompare={show} />
       <Fold title={t('bench.settings')} open={ver === 'ajustes'} note={t('bench.pace', { gold: draft.goldPerMin || '–', xp: draft.xpPerMin || '–' })}><BuildFields /></Fold>
       <Fold title={t('bench.effects')} open={ver === 'efeitos'}><ItemEffectsSection /></Fold>
       <Fold title={t('bench.timeline')} open={ver === 'tempo'}><TimelineSection /></Fold>

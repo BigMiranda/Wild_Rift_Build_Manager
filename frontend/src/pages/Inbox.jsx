@@ -3,6 +3,8 @@ import { api } from '../api.js';
 import { t } from '../i18n.js';
 import GuideFlow from '../components/GuideFlow.jsx';
 import RouteLink from '../components/RouteLink.jsx';
+import { fixTrait } from '../components/ChampionTraits.jsx';
+import { changeOf, traitName } from '../conditionHelp.js';
 
 const STATES = ['novo', 'aprovado', 'recusado'];
 const when = (d) => { const x = new Date(d); return Number.isNaN(x.getTime()) ? String(d ?? '') : x.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }); };
@@ -35,19 +37,23 @@ function Item({ id, items, onDone }) {
   if (!got) return error ? <p className="error">{error}</p> : <p className="muted">{t('rec.opening')}</p>;
   const { item, guia, problema } = got;
   const guide = item.tipo === 'guia';
+  const wrong = changeOf(item.dados);
+  const approve = () => api.post(`/api/recebidos/${encodeURIComponent(id)}/aprovar`);
   const mark = (estado) => act(() => api.post(`/api/recebidos/${encodeURIComponent(id)}/estado?estado=${estado}`));
   return (
     <div className="rec-item">
       <p className="rec-text">{item.mensagem || <span className="muted">{t('rec.noText')}</span>}</p>
       {guia && <><h4>{guia.name} <small className="muted">{guia.unitCode}</small></h4><GuideFlow nodes={guia.nodes} itemName={(x) => names.get(x) ?? `item ${x}`} />
         {guia.saidas?.length > 0 && <p className="small muted">{t('rec.exits', { n: guia.saidas.length })}</p>}</>}
+      {wrong && <p><b>{item.dados.campeao}</b> · {t(`cl.${wrong.campo}`)}: {t(`cl.ask.${wrong.acao}`, { v: traitName(wrong.campo, wrong.valor) })}</p>}
       {problema && <p className="error">{t('rec.cannot', { why: problema })}</p>}
       <details><summary>{t('rec.raw')}</summary><pre className="rec-json">{JSON.stringify(item.dados, null, 2)}</pre></details>
       {error && <p className="error" role="alert">{error}</p>}
       {done?.guia && <p role="status">{t('rec.saved', { name: done.guia.name })} <RouteLink to="/build/guias" back={t('sub.admin.recebidos')}>{t('rec.seeGuides')}</RouteLink>{done.aviso && <span className="error"> {done.aviso}</span>}</p>}
       {!done && (
         <div className="row">
-          {item.estado !== 'aprovado' && <button type="button" disabled={busy || (guide && !guia)} onClick={() => act(() => api.post(`/api/recebidos/${encodeURIComponent(id)}/aprovar`))}>{t(guide ? 'rec.approveGuide' : 'rec.approveReport')}</button>}
+          {item.estado !== 'aprovado' && wrong && <button type="button" disabled={busy} onClick={() => act(async () => { await fixTrait(item.dados.campeao, wrong); return approve(); })}>{t('cl.accept')}</button>}
+          {item.estado !== 'aprovado' && <button type="button" disabled={busy || (guide && !guia)} className={wrong ? 'secondary' : undefined} onClick={() => act(approve)}>{t(guide ? 'rec.approveGuide' : wrong ? 'cl.acceptOnly' : 'rec.approveReport')}</button>}
           {item.estado !== 'recusado' && <button type="button" className="secondary" disabled={busy} onClick={() => mark('recusado')}>{t('rec.refuse')}</button>}
           {item.estado !== 'novo' && <button type="button" className="secondary" disabled={busy} onClick={() => mark('novo')}>{t('rec.reopen')}</button>}
         </div>

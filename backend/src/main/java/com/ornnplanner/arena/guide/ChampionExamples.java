@@ -58,6 +58,8 @@ public class ChampionExamples {
         public List<String> propositos = new ArrayList<>();
         /** Trait -> where it was read from. */
         public Map<String, List<CounterMechanics.Evidence>> motivos = new LinkedHashMap<>();
+        /** What the user corrected by hand ("classe", "tem.cura"...). */
+        public List<String> corrigido = new ArrayList<>();
         /** Its power timing, as measured (null = not measured). */
         public com.ornnplanner.arena.style.PowerCurveCatalog.Power poder;
         public Preview previa;
@@ -86,11 +88,14 @@ public class ChampionExamples {
     private final com.ornnplanner.arena.style.PowerCurveCatalog powers;
     private List<Example> kept;
     private long keptAt;
+    private long keptVersion;
+    private final ClassificationService corrections;
 
     public ChampionExamples(GuideService guides, ChampionCatalog champions, ChampionProfiles profiles, RuneCatalog runes,
                             ObjectProvider<CounterMechanics> counter, ObjectProvider<TrunkService> trunks,
                             ObjectProvider<ThreatProfileService> threats, PurposeService purposes, JdbcTemplate jdbc,
-                            com.ornnplanner.arena.style.PowerCurveCatalog powers) {
+                            com.ornnplanner.arena.style.PowerCurveCatalog powers, ClassificationService corrections) {
+        this.corrections = corrections;
         this.powers = powers;
         this.guides = guides;
         this.champions = champions;
@@ -105,7 +110,8 @@ public class ChampionExamples {
 
     /** Every champion, by name (kept ten minutes: new matches and trunks change it). */
     public synchronized List<Example> all() {
-        if (kept != null && System.currentTimeMillis() - keptAt < KEEP_MS) {
+        long version = corrections.version();
+        if (kept != null && keptVersion == version && System.currentTimeMillis() - keptAt < KEEP_MS) {
             return kept;
         }
         CounterMechanics cm = counter.getIfAvailable();
@@ -150,6 +156,7 @@ public class ChampionExamples {
             if (t != null) {
                 x.motivos.putAll(t.evidence);
             }
+            x.corrigido = corrections.marks(name);
             x.poder = powers.of(name);
             x.previa = preview(name, tracked.get(name), cm, pages, spells, peerPages, peerSpells);
             out.add(x);
@@ -157,6 +164,7 @@ public class ChampionExamples {
         if (tags != null) {
             kept = out;
             keptAt = System.currentTimeMillis();
+            keptVersion = version;
         }
         return out;
     }

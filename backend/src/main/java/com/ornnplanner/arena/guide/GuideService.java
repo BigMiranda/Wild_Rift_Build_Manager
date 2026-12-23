@@ -298,6 +298,7 @@ public class GuideService implements com.ornnplanner.arena.ArenaService.GuideRea
         e.champion = scorer.championOf(b);
         e.championClass = scorer.classOf(b);
         e.subclasses = new ArrayList<>(profiles.subclassesOf(e.champion));
+        corrected(e, false);
         BuildArchetypes.Archetype a = archetypes.of(b, null);
         e.archetype = a == null ? null : a.key;
         Map<Long, Model.ItemDef> items = planner.referenceData().items;
@@ -330,6 +331,25 @@ public class GuideService implements com.ornnplanner.arena.ArenaService.GuideRea
         e.attributes = attributes(e.champion, worn);
         power(e);
         return e;
+    }
+
+    /** The user's corrections of what a champion is taken for, absent in hand-built services. */
+    private ClassificationService corrections;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void setCorrections(ClassificationService corrections) {
+        this.corrections = corrections;
+    }
+
+    /** The user's word on the class, the kind and (of a champion without a build of its own) the damage. */
+    private void corrected(Guide.Enemy e, boolean damage) {
+        ClassificationService.Correction c = corrections == null ? null : corrections.of(e.champion);
+        if (c == null) {
+            return;
+        }
+        e.championClass = c.classe != null ? c.classe : e.championClass;
+        e.subclasses = c.subclasses != null ? new ArrayList<>(c.subclasses) : e.subclasses;
+        e.damage = damage && c.dano != null ? c.dano : e.damage;
     }
 
     /** The power timing (measured: PowerCurveCatalog), absent in hand-built services. */
@@ -400,13 +420,24 @@ public class GuideService implements com.ornnplanner.arena.ArenaService.GuideRea
         }
         com.ornnplanner.arena.fight.ChampionProfiles.Profile p = profiles.of(champion);
         if (p != null) {
-            if (p.mainClasses.contains("Tanque")) {
+            ClassificationService.Correction c = corrections == null ? null : corrections.of(p.name);
+            if (c != null && c.classe != null ? "Tanque".equals(c.classe) : p.mainClasses.contains("Tanque")) {
                 out.add("linha_de_frente");
             }
             // split: a skirmisher of the Baron lane (the duelists that win 1 x 1 and push alone; the first reading, any
             // fighter of the lane, marked every Baron opponent)
-            if (p.lanes.contains("Barão") && p.subclasses.contains("Escaramuçador")) {
+            if (p.lanes.contains("Barão") && (c != null && c.subclasses != null ? c.subclasses : p.subclasses).contains("Escaramuçador")) {
                 out.add("split");
+            }
+            if (c != null) {
+                c.tem.forEach((k, has) -> {
+                    if (ClassificationService.DERIVED.contains(k)) {
+                        out.remove(k);
+                        if (has) {
+                            out.add(k);
+                        }
+                    }
+                });
             }
         }
         return out;
@@ -692,6 +723,7 @@ public class GuideService implements com.ornnplanner.arena.ArenaService.GuideRea
             e.championClass = cs.isEmpty() ? null : cs.get(0);
             e.subclasses = new ArrayList<>(p.subclasses);
             e.damage = p.physical + p.magic < 1e-9 ? null : p.physical > 2 * p.magic ? "fisico" : p.magic > 2 * p.physical ? "magico" : "misto";
+            corrected(e, true);
         }
         e.mechanics = mechanics(champion);
         e.attributes = attributes(champion, null);

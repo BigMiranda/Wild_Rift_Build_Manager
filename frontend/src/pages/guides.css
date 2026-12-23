@@ -152,6 +152,23 @@
 .gh-values button:hover { background: var(--forja-ferro-3); }
 .gh-values b { font-weight: 600; }
 .gh-values span { color: var(--forja-cinzas-2); font-size: 13px; }
+/* the whole branch: the decisions in a line down to the one open */
+.gh h5 { margin: 14px 0 4px; font-size: 13px; font-weight: 600; }
+.gh-branch ol { list-style: none; margin: 6px 0 0; padding: 0; border-left: 2px solid rgba(255, 255, 255, .16); }
+.gh-branch li { position: relative; }
+.gh-branch li::before { content: ''; position: absolute; left: -6px; top: 13px; width: 10px; height: 10px; border-radius: 50%; background: var(--forja-cinzas-2); }
+.gh-branch li.on::before { background: var(--forja-brasa); }
+.gh-branch li > div, .gh-branch li > button { display: grid; gap: 2px; width: 100%; padding: 7px 8px 7px 16px; text-align: left; color: inherit; font: inherit; }
+.gh-branch li > button { background: none; border: 0; border-radius: 0; cursor: pointer; text-transform: none; letter-spacing: 0; }
+.gh-branch li > button:hover { background: var(--forja-ferro-3); }
+.gh-branch b { font-weight: 600; }
+.gh-branch span { color: var(--forja-cinzas-2); font-size: 13px; }
+.gh-common p { margin: 6px 0; font-size: 13px; }
+.gh-common .gh-items { margin-top: 4px; }
+.gh-near { display: grid; gap: 6px; }
+.gh-near li { display: flex; align-items: center; gap: 8px; }
+.gh-alone { margin-top: 18px; }
+.gh-alone > summary { cursor: pointer; font-weight: 600; }
 .gh-some { display: flex; align-items: center; gap: 4px; margin-top: 3px; }
 
 .gdoc .gt-head { display: flex; align-items: center; justify-content: center; gap: 7px; font-size: 12.5px; color: var(--g-soft); background: var(--g-bg); padding: 0 8px; white-space: nowrap; }

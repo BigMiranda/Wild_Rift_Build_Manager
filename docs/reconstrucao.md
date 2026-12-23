@@ -135,6 +135,26 @@ a ela o peso das próprias.
 ✅ **A ordem de compra** (23/12, seção acima) e as larguras: o draft e a gaveta passavam da tela do celular; as tabelas da
 Lista de partidas e dos troncos rolam dentro de si perto de 1.024 px. O site saiu com a ordem nova e os perfis de ameaça.
 
+✅ **O comparador de itens subiu** (23/12, pedido do usuário). Em Build › Compras o ⇄ da loja só mostrava um aviso no fim da
+página, e a comparação ficava em outra aba. Agora ela abre ali mesmo, entre a sequência de compras e a loja, pelo ⇄ de um
+item, pelo ⇄ de uma compra ou por "Comparar itens". A aba Comparar continua, com runas e builds.
+
+✅ **A explicação do ramo inteiro** (23/12, pedido do usuário). O "i" de um nó da guia falava só dele. Agora mostra o ramo
+desde o começo: cada decisão, quantos campeões sobram a cada uma, o que a guia leva no caminho, e os campeões que reúnem
+tudo, com o motivo de cada parte (Atirador → dano por % da Vida → dano verdadeiro: 24, 5 e 1, a Vayne). Sem nenhum, mostra
+a quem falta só uma parte. "Só este nó" ficou recolhido. `guideTree.branchAt`, `conditionHelp.js` (`asked`, `funnel`,
+`almost`, `common`), `ConditionHelp.jsx › WayHelp`.
+
+✅ **O que o app assume de cada campeão** (23/12, pedido do usuário). A página do campeão tem "Como o app classifica": classe,
+tipo, dano, o que tem, perfil de ameaça, propósito, tempo de poder e rotas. Um toque diz o que é e o porquê.
+- No site dá para denunciar uma classificação errada ou uma que falta (`alvo: classificacao` na caixa de entrada).
+- Em Recebidos a denúncia aparece em palavras, com "Aceitar e corrigir o campeão".
+- No app local a correção também é direto na página, com volta; o que foi tirado fica riscado.
+- A correção é uma camada por cima do que foi lido (`arena/guide/ClassificationService`, `aprendizado ›
+  classificacao_correcoes`): vale nas guias, na página, no draft e, pela exportação, no site. As lutas, as IAs e os trilhos
+  continuam com a classe oficial: uma palavra trocada nunca manda uma IA treinar de novo.
+- Perfil de ameaça e tempo de poder são medidos, e propósito e rotas vêm de outras regras: dá para denunciar, não corrigir ali.
+
 ### O que falta
 
 - **O nome** "Forja" vale na tela; o repositório e os documentos antigos continuam com o nome de antes.

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '../../api.js';
 import { CAIXA, PUBLIC } from '../../publicMode.js';
-import { t } from '../../i18n.js';
+import { currentLang, t } from '../../i18n.js';
 import { TABS, DEFAULT_TAB } from '../../shopModel.js';
 import { ARCHETYPE_KEYS } from '../../archetypes.js';
 import { findSpell, pageSlots, runeIcon, spellIcon } from '../../runes.js';
@@ -177,13 +177,14 @@ export function useProfiles() {
   useEffect(() => {
     if (PUBLIC && !CAIXA) return undefined;
     profilesPromise ??= api.get('/api/perfis-ameaca/seed')
-      .then((seed) => Object.fromEntries(Object.entries(seed.rotulos ?? {}).map(([k, v]) => [k, { nome: v?.nome ?? k, dica: v?.dica ?? null }])))
+      .then((seed) => Object.fromEntries(Object.entries(seed.rotulos ?? {}).map(([k, v]) => [k, { pt: { nome: v?.nome ?? k, dica: v?.dica ?? null }, en: { nome: v?.nome_en ?? v?.nome ?? k, dica: v?.dica_en ?? v?.dica ?? null } }])))
       .catch(() => ({}));
     let live = true;
     profilesPromise.then((x) => live && setP(x));
     return () => { live = false; };
   }, []);
-  return p;
+  const lang = currentLang() === 'en' ? 'en' : 'pt';
+  return useMemo(() => Object.fromEntries(Object.entries(p).map(([k, v]) => [k, v[lang]])), [p, lang]);
 }
 
 /**

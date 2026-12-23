@@ -51,7 +51,7 @@ public class CounterMechanics {
     }
 
     /** Rodada 39: one place a trait was read from: an ability ("habilidade"), an item of the likely build ("item"), the
-     * attack or the kit as a whole ("kit"), or the seed's own list ("lista"). */
+     * attack or the kit as a whole ("kit"), the seed's own list ("lista") or the user's correction ("correcao"). */
     public static class Evidence {
         public String onde;
         public String nome;
@@ -146,6 +146,71 @@ public class CounterMechanics {
                 attributes.put(k, (List<Map<String, Object>>) ((Map<String, Object>) v).get("le")));
     }
 
+    /** The user's corrections over what is read (absent in hand-built ones). */
+    private com.ornnplanner.arena.guide.ClassificationService corrections;
+    private Map<String, Traits> corrected;
+    private Map<String, Traits> correctedOf;
+    private long correctedAt = -1;
+
+    @Autowired(required = false)
+    void setCorrections(com.ornnplanner.arena.guide.ClassificationService corrections) {
+        this.corrections = corrections;
+    }
+
+    /** Every key the seed knows: vulnerabilities, punishments and attributes. */
+    public Set<String> keys() {
+        Set<String> out = new LinkedHashSet<>(vulnerabilities.keySet());
+        out.addAll(punishments.keySet());
+        out.addAll(attributes.keySet());
+        return out;
+    }
+
+    /** The traits read, with the user's word over them. */
+    private synchronized Map<String, Traits> corrected(Map<String, Traits> read) {
+        if (corrections == null || read == null || corrections.all().isEmpty()) {
+            return read;
+        }
+        long now = corrections.version();
+        if (corrected != null && correctedOf == read && correctedAt == now) {
+            return corrected;
+        }
+        Map<String, Traits> out = new LinkedHashMap<>(read);
+        corrections.all().forEach((name, c) -> {
+            Traits t = read.get(name);
+            if (t == null || c.tem.isEmpty()) {
+                return;
+            }
+            Traits x = new Traits();
+            x.vulnerabilities.addAll(t.vulnerabilities);
+            x.punishments.addAll(t.punishments);
+            x.attributes.addAll(t.attributes);
+            x.evidence.putAll(t.evidence);
+            c.tem.forEach((k, has) -> {
+                put(x.vulnerabilities, vulnerabilities.containsKey(k), k, has);
+                put(x.punishments, punishments.containsKey(k), k, has);
+                put(x.attributes, attributes.containsKey(k), k, has);
+                if (!has) {
+                    x.evidence.remove(k);
+                } else if (!t.evidence.containsKey(k)) {
+                    x.evidence.put(k, List.of(new Evidence("correcao", null, null, null)));
+                }
+            });
+            out.put(name, x);
+        });
+        corrected = out;
+        correctedOf = read;
+        correctedAt = now;
+        return out;
+    }
+
+    private static void put(Set<String> to, boolean known, String key, boolean has) {
+        if (known && has) {
+            to.add(key);
+        } else {
+            to.remove(key);
+        }
+    }
+
     /** Rodada 39: the attributes of a champion with these items (its own build, instead of the likely one). */
     @SuppressWarnings("unchecked")
     public Set<String> attributesWith(String champion, Collection<Model.ItemDef> build) {
@@ -163,6 +228,10 @@ public class CounterMechanics {
                 out.add(k);
             }
         });
+        com.ornnplanner.arena.guide.ClassificationService.Correction c = corrections == null ? null : corrections.of(p.name);
+        if (c != null) {
+            c.tem.forEach((k, has) -> put(out, attributes.containsKey(k), k, has));
+        }
         return out;
     }
 
@@ -207,7 +276,7 @@ public class CounterMechanics {
                 t = traits;
             }
         }
-        return t;
+        return corrected(t);
     }
 
     private volatile boolean warming;
@@ -235,7 +304,7 @@ public class CounterMechanics {
                 }
             }
         }
-        return traits;
+        return corrected(traits);
     }
 
     /** The punishment of b over a (0..1). */
