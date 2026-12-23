@@ -1807,12 +1807,12 @@ fieldset.plain { border: 0; padding: 0; margin: 0; min-width: 0; }
 .stage-bar .live-undo { margin-left: 0; }
 .stage-nav { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; margin: 10px 0 18px; }
 .stage-nav .primary { margin-left: auto; }
-.draft-steps { padding: 6px 10px; display: grid; gap: 6px; }
+.draft-steps { padding: 6px 10px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
 .draft-steps-now { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .draft-steps-now strong { font-size: 15px; }
 .draft-steps-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 12px; }
-.draft-steps-group { display: flex; flex-direction: column; gap: 2px; }
-.draft-steps-chips { display: flex; gap: 3px; }
+.draft-steps-group { display: flex; flex-direction: column; gap: 2px; max-width: 100%; }
+.draft-steps-chips { display: flex; flex-wrap: wrap; gap: 3px; }
 .draft-step { min-height: 36px !important; min-width: 36px; padding: 2px; display: inline-flex; align-items: center; justify-content: center; border-bottom-width: 3px; font-size: 12px; }
 .draft-step.azul { border-bottom-color: #4f8fe6; }
 .draft-step.vermelho { border-bottom-color: #e0605a; }

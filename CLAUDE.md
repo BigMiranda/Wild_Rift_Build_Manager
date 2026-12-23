@@ -616,7 +616,9 @@ keep these in sync with the Java side when a rule changes.
   profile) shows the track's build, the rules of `quando_muda_7_3h.yml` that hold in the real builds (measured again at each
   read; one that fails the cut is not shown) and the numbers against the chosen enemies. The box is this same app
   (`frontend/caixa/main.jsx` imports `src/main.jsx`; `CAIXA` places); `app.html` only redirects. `TrackModel`: a champion with
-  enough builds of its own orders its trunk by them alone, and `so_na_rota` bars an item outside its lane. Styles of the shell and
+  enough builds of its own picks its trunk's items by them alone, and `so_na_rota` bars an item outside its lane. Frequency picks the items; their
+  order is the order bought in the real matches (end-screen slots, the user's path when written; `TrackModel.order`, a stacking item never past
+  `ordem.acumulo_ate`; `TrackOrderReportTest`, `-Dorder.report=`). Styles of the shell and
   of the new screens in `casca.css` (after `styles.css`); details fold in `components/Fold.jsx`. Every text in PT and EN
   (`test/i18n.test.mjs`).
 

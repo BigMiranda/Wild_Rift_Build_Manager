@@ -127,7 +127,7 @@ const TEXTS = {
   'cp.path': ['Jeitos de montar', 'Ways to build'],
   'cp.build': ['A build', 'The build'],
   'cp.buildFor': ['A build contra este time', 'The build against this team'],
-  'cp.timing': ['Os minutos valem para 700 de ouro e de EXP por minuto.', 'The minutes are for 700 gold and XP per minute.'],
+  'cp.timing': ['Na ordem em que os jogadores compram. Os minutos valem para 700 de ouro e de EXP por minuto.', 'In the order players buy them. The minutes are for 700 gold and XP per minute.'],
   'cp.itemOwn': ['{n} de {all} builds', '{n} of {all} builds'],
   'cp.itemPeers': ['{pct}% dos parecidos', '{pct}% of similar'],
   'cp.instead': ['no lugar de {name}', 'instead of {name}'],

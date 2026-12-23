@@ -10,6 +10,7 @@ import com.ornnplanner.arena.fight.ChampionProfiles;
 import com.ornnplanner.arena.league.LeagueService;
 import com.ornnplanner.engine.Model;
 import com.ornnplanner.repo.BuildRepository;
+import com.ornnplanner.seed.ItemEffectCatalog;
 import com.ornnplanner.service.PlannerService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
@@ -23,6 +24,7 @@ import java.io.UncheckedIOException;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -57,6 +59,7 @@ public class TrackService {
 
     @SuppressWarnings("unchecked")
     public TrackService(JdbcTemplate jdbc, PlannerService planner, BuildArchetypes archetypes, LeagueService league, ChampionProfiles profiles,
+                        ItemEffectCatalog itemEffects,
                         @Value("${planner.seed.track:classpath:seed/trilho_7_3h.yml}") Resource file) {
         this.jdbc = jdbc;
         this.planner = planner;
@@ -65,6 +68,7 @@ public class TrackService {
         this.profiles = profiles;
         try (InputStream in = file.getInputStream()) {
             settings = TrackModel.Settings.of((Map<String, Object>) new Yaml().load(in));
+            settings.stacking = itemEffects.stacking();
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
@@ -78,7 +82,9 @@ public class TrackService {
     public synchronized Map<String, TrackModel.Track> tracks() {
         Map<String, List<String>> corrections = corrections();
         String key = jdbc.queryForObject("SELECT COUNT(*) || ':' || COALESCE(MAX(partida_id), 0) FROM partida_importada_jogador", String.class)
-                + "|" + corrections;
+                + "|" + corrections
+                + "|" + jdbc.queryForObject("SELECT COUNT(*) || ':' || COALESCE(MAX(atualizado_em), '') FROM partida_detalhe_usuario", String.class);
+        Map<String, List<String>> paths = paths();
         if (cached != null && key.equals(cachedKey)) {
             return cached;
         }
@@ -126,6 +132,7 @@ public class TrackService {
             } catch (IOException e) {
                 continue;
             }
+            items = asBought(items, paths.get(row.get("partida_id") + "|" + row.get("lado") + row.get("n")));
             if (items.size() < settings.minItems) {
                 continue;
             }
@@ -149,6 +156,33 @@ public class TrackService {
         cachedBuilds = builds;
         cachedKey = key;
         return cached;
+    }
+
+    /** The purchase paths the user wrote down ("partida:jogador" -> item names in the order bought). */
+    private Map<String, List<String>> paths() {
+        Map<String, List<String>> out = new HashMap<>();
+        for (Map<String, Object> row : jdbc.queryForList("SELECT partida_id, jogador, caminho FROM partida_detalhe_usuario")) {
+            try {
+                List<String> names = new ArrayList<>();
+                for (JsonNode it : JSON.readTree(String.valueOf(row.get("caminho"))).path("itens")) {
+                    names.add(it.path("nome").asText());
+                }
+                out.put(row.get("partida_id") + "|" + row.get("jogador"), names);
+            } catch (IOException e) {
+                // an unreadable path leaves the order read
+            }
+        }
+        return out;
+    }
+
+    /** The items read, in the user's order when they wrote one down (what the path does not name stays after). */
+    static List<String> asBought(List<String> read, List<String> path) {
+        if (path == null) {
+            return read;
+        }
+        List<String> out = new ArrayList<>(read);
+        out.sort(Comparator.comparingInt(n -> path.indexOf(n) < 0 ? path.size() : path.indexOf(n)));
+        return out;
     }
 
     /** The real builds the tracks were read from (the page's "when it changes" reads each against its enemies). */

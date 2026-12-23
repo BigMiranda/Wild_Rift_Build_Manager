@@ -68,7 +68,7 @@ export default function TrunksPanel({ items }) {
       {!!data?.troncos?.length && (
         <>
           <input placeholder={t('track.filter')} value={filter} onChange={(e) => setFilter(e.target.value)} />
-          <table className="data">
+          <div className="table-wrap"><table className="data">
             <thead><tr><th className="l">{t('track.champion')}</th><th className="l">{t('trunk.archetype')}</th><th className="l">{t('trunk.trunk')}</th>
               <th className="l">{t('trunk.suggestion')}</th><th /></tr></thead>
             <tbody>
@@ -87,7 +87,7 @@ export default function TrunksPanel({ items }) {
                 </tr>
               )))}
             </tbody>
-          </table>
+          </table></div>
         </>
       )}
     </section>

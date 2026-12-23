@@ -129,10 +129,11 @@ public class TrunkService {
 
     /** The hash of what a trunk is made from: the fight rules, and the track's archetypes, core, boots and items rounded to a percent. */
     public static String hash(TrackModel.Track t) {
-        StringBuilder b = new StringBuilder(t.origin).append("|t2|r").append(LeagueModel.FIGHT_RULES).append('|');
+        StringBuilder b = new StringBuilder(t.origin).append("|t3|r").append(LeagueModel.FIGHT_RULES).append('|');
         for (TrackModel.Lane l : t.lanes) {
             b.append(l.archetype).append(':').append(l.core).append(':').append(l.boots).append(':');
             l.items.forEach(i -> b.append(i.name).append('=').append(Math.round(i.share * 100)).append(','));
+            l.before.values().forEach(p -> b.append(Math.round(p * 20)).append('.'));
             b.append(';');
         }
         try {
@@ -315,6 +316,7 @@ public class TrunkService {
             for (String in : TrackModel.candidates(l, k.items, slot, boots, parts, groups, s)) {
                 List<String> swapped = new ArrayList<>(k.items);
                 swapped.set(slot, in);
+                swapped = reorder(l, swapped, boots, s);
                 if (!TrackModel.check(t, l.archetype, swapped, s).ok) {
                     continue;
                 }
@@ -341,6 +343,19 @@ public class TrunkService {
         k.suggestion = best;
         log.info(String.format(Locale.ROOT, "Troncos: %s %s nota %.1f, %d trocas medidas, sugestão %s", t.champion, l.archetype, mine.total, tried,
                 best == null ? "nenhuma" : best.out + " -> " + best.in));
+    }
+
+    /** A swapped trunk in the order of purchase again, the boots where they were. */
+    private static List<String> reorder(TrackModel.Lane l, List<String> items, Set<String> boots, TrackModel.Settings s) {
+        List<String> others = new ArrayList<>(items);
+        others.removeIf(boots::contains);
+        List<String> out = new ArrayList<>(TrackModel.order(l, others, s));
+        for (int i = 0; i < items.size(); i++) {
+            if (boots.contains(items.get(i))) {
+                out.add(Math.min(i, out.size()), items.get(i));
+            }
+        }
+        return out;
     }
 
     /** The champion's base: its first saved build (runes, spells, gold), else the champion alone. */

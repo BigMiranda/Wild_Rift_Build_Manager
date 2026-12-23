@@ -109,23 +109,26 @@ class TrackModelTest {
             assertEquals(0.70, s.lock, 1e-9);
             assertEquals(8, s.minBuilds);
             assertEquals(2, s.core);
+            assertEquals(2, s.stackingBy);
+            assertEquals(4, s.orderShrink, 1e-9);
             assertTrue(s.maxArchetypes >= 1 && s.maxArchetypes <= 3);
         }
     }
 
     @Test
-    void theTrunkIsTheCoreThenTheLaneByShareWithTheBootsAfterTwoAndNoTwoOfAGroup() {
+    void theTrunkIsTheCoreThenTheLaneByShareInTheOrderBoughtWithTheBootsAfterTwo() {
         TrackModel.Settings s = settings();
         TrackModel.Track a = TrackModel.tracks(pool(), List.of(c("A", "Atirador", "Atirador")), Map.of(), BOOTS, Set.of(), s).get("A");
         TrackModel.Lane crit = a.lanes.get(0);
         List<String> trunk = TrackModel.trunk(crit, BOOTS, Set.of(), Map.of(), s);
-        assertEquals(List.of("gume", "lembrete", "botas", "furacao", "anjo", "coletora"), trunk, "anjo was in one of its own builds, coletora only in another champion's");
+        assertEquals(List.of("gume", "furacao", "botas", "anjo", "coletora", "lembrete"), trunk,
+                "lembrete is in the core for being frequent, and last for being bought after the others");
         assertTrue(TrackModel.check(a, "critico", trunk, s).ok, "a trunk always passes its own lock");
         // the shop's exclusive groups: never two of one
         List<String> grouped = TrackModel.trunk(crit, BOOTS, Set.of(), Map.of("furacao", List.of("g"), "coletora", List.of("g")), s);
         assertFalse(grouped.contains("furacao") && grouped.contains("coletora"));
         // the simulator's candidates for a slot outside the core: the lane's next items that fit
-        assertEquals(List.of(), TrackModel.candidates(crit, trunk, 5, BOOTS, Set.of(), Map.of(), s), "no item of the lane is left out");
+        assertEquals(List.of(), TrackModel.candidates(crit, trunk, 4, BOOTS, Set.of(), Map.of(), s), "no item of the lane is left out");
     }
 
     @Test
@@ -144,11 +147,61 @@ class TrackModelTest {
             all.add(b("B", "Atirador", "Atirador", "critico", "relicario", "gume", "lembrete", "botas"));   // another lane's item
         }
         TrackModel.Settings s = settings();
-        s.trunkItems = 4;
+        s.trunkItems = 3;
         TrackModel.Lane own = TrackModel.tracks(all, List.of(c("A", "Atirador", "Atirador")), Map.of(), BOOTS, Set.of(), s).get("A").lanes.get(0);
-        assertEquals(List.of("gume", "lembrete", "botas", "furacao"), TrackModel.trunk(own, BOOTS, Set.of(), Map.of(), s).subList(0, 4),
+        assertEquals(Set.of("gume", "lembrete", "furacao", "botas"), Set.copyOf(TrackModel.trunk(own, BOOTS, Set.of(), Map.of(), s)),
                 "furacao is in 5 of its 6 builds, relicario in none");
-        s.minBuilds = 7;   // not enough of its own: the archetype orders
-        assertTrue(TrackModel.trunk(own, BOOTS, Set.of(), Map.of(), s).indexOf("relicario") == 3);
+        s.minBuilds = 7;   // not enough of its own: the archetype picks
+        assertTrue(TrackModel.trunk(own, BOOTS, Set.of(), Map.of(), s).contains("relicario"));
+    }
+
+    /** Most of the builds hold "comum", bought second; few hold "raro", and always first. */
+    static List<TrackModel.RealBuild> orderPool() {
+        List<TrackModel.RealBuild> all = new ArrayList<>();
+        for (int i = 0; i < 9; i++) {
+            all.add(b("A", "Tanque", "Vanguarda", "tanque", "comum", "outro", "fim", "botas"));
+        }
+        for (int i = 0; i < 4; i++) {
+            all.add(b("A", "Tanque", "Vanguarda", "tanque", "raro", "comum", "outro", "botas"));
+        }
+        return all;
+    }
+
+    static List<String> orderTrunk(List<TrackModel.RealBuild> all, TrackModel.Settings s) {
+        return TrackModel.trunk(TrackModel.tracks(all, List.of(c("A", "Tanque", "Vanguarda")), Map.of(), BOOTS, Set.of(), s)
+                .get("A").lanes.get(0), BOOTS, Set.of(), Map.of(), s);
+    }
+
+    @Test
+    void theOrderIsTheOrderBoughtAndNotTheFrequency() {
+        assertEquals(List.of("raro", "comum", "botas", "outro", "fim"), orderTrunk(orderPool(), settings()),
+                "raro is the least frequent of the three it was bought with, and was always bought first");
+    }
+
+    @Test
+    void theChampionsOwnOrderWinsOverEverybodysWhenItHasEnoughPairs() {
+        List<TrackModel.RealBuild> all = orderPool();
+        for (int i = 0; i < 60; i++) {
+            all.add(b("B", "Tanque", "Vanguarda", "tanque", "fim", "outro", "comum", "botas"));
+        }
+        List<String> trunk = orderTrunk(all, settings());
+        assertTrue(trunk.indexOf("comum") < trunk.indexOf("fim"), "9 of its own builds against 60 of another's: " + trunk);
+    }
+
+    @Test
+    void aStackingItemIsNeverLaterThanTheSeedsPlace() {
+        TrackModel.Settings s = settings();
+        s.stacking = Set.of("fim");
+        assertEquals(List.of("raro", "fim", "botas", "comum", "outro"), orderTrunk(orderPool(), s), "bought third, moved to the second place");
+        s.stacking = Set.of("raro");
+        assertEquals("raro", orderTrunk(orderPool(), s).get(0), "one already early stays where it is");
+        s.stacking = Set.of("outro", "fim");
+        assertEquals(List.of("raro", "outro", "botas", "fim", "comum"), orderTrunk(orderPool(), s), "two of them take the second and third places");
+    }
+
+    @Test
+    void thePathTheUserWroteDownOrdersTheItemsRead() {
+        assertEquals(List.of("c", "a", "b"), TrackService.asBought(List.of("a", "b", "c"), List.of("c", "a")));
+        assertEquals(List.of("a", "b"), TrackService.asBought(List.of("a", "b"), null));
     }
 }

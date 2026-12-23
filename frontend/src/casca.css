@@ -246,7 +246,7 @@ a.cb-tile:hover { background: var(--forja-ferro); }
   .shop:not(.picker-shop) .shop-rail button { flex: none; white-space: nowrap; font-size: 13px; padding: 6px 10px; letter-spacing: 0; }
   .shop:not(.picker-shop) .shop-grid-scroll { max-height: 60vh; }
   .shop:not(.picker-shop) .shop-detail:has(.shop-empty) { display: none; }
-  .drawer { width: 100vw; border-left: 0; }
+  .drawer { left: 0; width: auto; border-left: 0; }  /* not 100vw: under the interface zoom it is wider than the phone */
   .set-pop { position: fixed; inset: auto 12px calc(var(--bar-h) + 12px); }
   /* no screen wider than the phone: a wide table scrolls by itself, fields and rows give way */
   .pane input, .pane select, .pane textarea, .pane img, .pane label { max-width: 100%; }

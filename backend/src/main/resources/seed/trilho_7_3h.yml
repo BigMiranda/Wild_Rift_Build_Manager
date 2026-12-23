@@ -14,8 +14,17 @@
 #    `parcela_item` das builds do arquétipo (pelo peso).
 # 3. O núcleo: os `nucleo` itens (sem botas) mais frequentes do campeão no arquétipo; poucas builds dele = os do
 #    arquétipo. Conta a frequência, não a vitória.
+#    A frequência escolhe QUAIS itens entram numa build; a ORDEM é a da compra nas partidas (item 5).
 # 4. A trava: uma build só é publicada no arquétipo do trilho e com pelo menos `trava` dos itens (botas contam) no
 #    trilho desse arquétipo. Teste fixo: TrackModelTest.
+# 5. A ordem (23/12/2026): o jogo preenche os espaços da tela final na ordem das compras, menos a bota, que fica no
+#    último; o caminho anotado pelo usuário, quando há, vale no lugar. De cada par de itens, a parcela das builds em que
+#    um veio antes do outro: as do campeão, puxadas para as de todos quando são poucas (`ordem.encolhimento` pares de
+#    todos pesam contra os dele; `ordem.suposto` pares de cada lado antes de ver algum). Vai primeiro o que mais vezes
+#    veio antes dos outros. Um item que vale mais quanto mais tempo se tem (acúmulos e formas que chegam com o tempo,
+#    lidos de efeitos_itens, nunca pelo nome) não passa do `ordem.acumulo_ate`º lugar; um segundo, do lugar seguinte.
+#    Medido deixando cada build de fora (TrackOrderReportTest): a ordem certa dos pares, 69,4% -> 88,3%, com os
+#    mesmos itens escolhidos.
 patch: "7.3h"
 
 minimo_builds: 8
@@ -36,9 +45,14 @@ minimo_subclasse: 8
 # O dano principal: físico ou mágico quando a parte dele no dano do perfil passa disto; senão, misto.
 dano_dominante: 0.6
 
+ordem:
+  encolhimento: 4
+  suposto: 2
+  acumulo_ate: 2
+
 # A campanha "Troncos pelo trilho" (Parte 4): um tronco por arquétipo do trilho de cada campeão.
 #   O tronco: o núcleo, e depois os itens prontos do arquétipo pela parcela (sem dois de um mesmo grupo exclusivo da
-#   loja), até `itens` itens; as botas mais usadas entram depois de `posicao_botas` itens (EST: a ordem real das botas
+#   loja), até `itens` itens, postos na ordem de compra (item 5); as botas mais usadas entram depois de `posicao_botas` itens (EST: a ordem real das botas
 #   não é lida do fim da partida).
 #   A sugestão do simulador: uma troca por vez, de um item fora do núcleo por um dos `candidatos` itens seguintes do
 #   arquétipo, que mantenha o arquétipo e a trava; a melhor, se ganhar pelo menos `margem` pontos no total da nota

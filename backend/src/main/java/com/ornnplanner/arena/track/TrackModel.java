@@ -1,5 +1,7 @@
 package com.ornnplanner.arena.track;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -13,7 +15,8 @@ import java.util.TreeMap;
 /**
  * The archetype's track (Rodada 33, part 2), pure: which archetypes a champion plays, from the real builds read (its
  * own, else its subclass's, else its class's), the items of each archetype (every champion's builds of it, the
- * champion's own weighing more), the core (the most frequent items, never the most winning) and the lock a published
+ * champion's own weighing more), the core (the most frequent items, never the most winning), the order of a build
+ * (the order the items were bought in the real matches, never their frequency) and the lock a published
  * build has to pass. The numbers live in {@code seed/trilho_<patch>.yml}; no rule names a champion or an item.
  */
 public final class TrackModel {
@@ -47,6 +50,14 @@ public final class TrackModel {
         public double suggestMinute = 15;
         public int suggestCandidates = 3;
         public double suggestMargin = 2.0;
+        /** The order of a trunk: how many of everybody's pairs a champion's own pairs weigh against. */
+        public double orderShrink = 4;
+        /** Pairs assumed on each side before any is seen (an unseen pair is 50-50). */
+        public double orderPrior = 2;
+        /** A stacking item of the trunk is never later than this place among the finished items. */
+        public int stackingBy = 2;
+        /** The items that grow with the time they are held (from the item effects file, never by name). */
+        public Set<String> stacking = new LinkedHashSet<>();
         /** Exclusive group of the shop -> the only first lane it is recommended to (see {@link Champion#barred}). */
         public Map<String, String> onlyInLane = new TreeMap<>();
 
@@ -74,6 +85,10 @@ public final class TrackModel {
             s.suggestMinute = num(sug.get("minuto"), s.suggestMinute);
             s.suggestCandidates = (int) num(sug.get("candidatos"), s.suggestCandidates);
             s.suggestMargin = num(sug.get("margem"), s.suggestMargin);
+            Map<String, Object> order = (Map<String, Object>) root.getOrDefault("ordem", Map.of());
+            s.orderShrink = num(order.get("encolhimento"), s.orderShrink);
+            s.orderPrior = num(order.get("suposto"), s.orderPrior);
+            s.stackingBy = (int) num(order.get("acumulo_ate"), s.stackingBy);
             return s;
         }
 
@@ -90,7 +105,7 @@ public final class TrackModel {
         /** fisico | magico | misto: the champion's main damage (see {@link #damage}). */
         public String damage;
         public String archetype;
-        /** Item names, boots included, in the order read. */
+        /** Item names, boots included, in the order read: the order bought (the game fills the slots), but the boots. */
         public List<String> items = new ArrayList<>();
         /** The user's own build (the author), and the account it was played on ("principal" or another's name). */
         public boolean mine;
@@ -138,6 +153,13 @@ public final class TrackModel {
         public List<ItemShare> items = new ArrayList<>();
         public List<String> core = new ArrayList<>();
         public String boots;
+        /** P(a is bought before b) of the finished items of the lane, keyed by {@link #pair}. */
+        @JsonIgnore
+        public Map<String, Double> before = new TreeMap<>();
+    }
+
+    private static String pair(String a, String b) {
+        return a + "\u0001" + b;
     }
 
     public static class Track {
@@ -190,6 +212,7 @@ public final class TrackModel {
             }
             byArchetype.computeIfAbsent(b.archetype, k -> new ArrayList<>()).add(b);
         }
+        Map<String, Integer> everybody = pairs(builds, boots, parts);
         Map<String, Track> out = new TreeMap<>();
         for (Champion c : champions) {
             Track t = new Track();
@@ -243,6 +266,7 @@ public final class TrackModel {
                             .thenComparing(Map.Entry.comparingByKey(Comparator.reverseOrder()))).get().getKey());
                 }
             }
+            Map<String, Integer> ownPairs = pairs(own, boots, parts);
             for (String a : chosen) {
                 Lane l = new Lane();
                 l.archetype = a;
@@ -257,9 +281,75 @@ public final class TrackModel {
                 l.ownBuilds = mineOfA.size();
                 l.poolBuilds = allOfA.size();
                 fill(l, c, mineOfA, allOfA, boots, parts, s);
+                precedence(l, ownPairs, everybody, boots, parts, s);
                 t.lanes.add(l);
             }
             out.put(c.name, t);
+        }
+        return out;
+    }
+
+    /** In how many builds each finished item (never the boots) came before another. */
+    private static Map<String, Integer> pairs(List<RealBuild> builds, Set<String> boots, Set<String> parts) {
+        Map<String, Integer> out = new HashMap<>();
+        for (RealBuild b : builds) {
+            List<String> seen = new ArrayList<>();
+            for (String it : new LinkedHashSet<>(b.items)) {
+                if (!boots.contains(it) && !parts.contains(it)) {
+                    seen.forEach(earlier -> out.merge(pair(earlier, it), 1, Integer::sum));
+                    seen.add(it);
+                }
+            }
+        }
+        return out;
+    }
+
+    /** The champion's own pairs, pulled toward everybody's when they are few. */
+    private static void precedence(Lane l, Map<String, Integer> own, Map<String, Integer> all, Set<String> boots, Set<String> parts, Settings s) {
+        Set<String> names = new LinkedHashSet<>(l.core);
+        l.items.forEach(i -> names.add(i.name));
+        names.removeIf(n -> boots.contains(n) || parts.contains(n));
+        for (String a : names) {
+            for (String b : names) {
+                if (a.equals(b)) {
+                    continue;
+                }
+                double every = all.getOrDefault(pair(a, b), 0) + all.getOrDefault(pair(b, a), 0);
+                double pool = (all.getOrDefault(pair(a, b), 0) + s.orderPrior) / (every + 2 * s.orderPrior);
+                double mine = own.getOrDefault(pair(a, b), 0) + own.getOrDefault(pair(b, a), 0);
+                l.before.put(pair(a, b), (own.getOrDefault(pair(a, b), 0) + s.orderShrink * pool) / (mine + s.orderShrink));
+            }
+        }
+    }
+
+    /**
+     * Finished items in the order of purchase: the one most often bought before the others first (ties keep the order
+     * given, by frequency). A stacking item is never later than the place {@code s.stackingBy}; a second one, than the
+     * place after it, and so on.
+     */
+    public static List<String> order(Lane l, List<String> items, Settings s) {
+        Map<String, Double> score = new HashMap<>();
+        for (String a : items) {
+            double sum = 0;
+            for (String b : items) {
+                if (!a.equals(b)) {
+                    sum += l.before.getOrDefault(pair(a, b), 0.5);
+                }
+            }
+            score.put(a, sum);
+        }
+        List<String> out = new ArrayList<>(items);
+        out.sort(Comparator.comparingDouble((String n) -> -score.get(n)));   // stable
+        int stacked = 0;
+        for (int i = 0; i < out.size(); i++) {
+            if (!s.stacking.contains(out.get(i))) {
+                continue;
+            }
+            int latest = s.stackingBy - 1 + stacked;
+            if (i > latest) {
+                out.add(latest, out.remove(i));
+            }
+            stacked++;
         }
         return out;
     }
@@ -327,8 +417,9 @@ public final class TrackModel {
 
     /**
      * The trunk of a lane (part 4): the core, then the lane's finished items by share, never two of one exclusive group
-     * ({@code groups}: item -> its groups), up to {@code s.trunkItems}; the lane's boots after {@code s.bootsAfter} items.
-     * With {@code s.minBuilds} own builds of the archetype the champion's own frequency orders the items: every champion's
+     * ({@code groups}: item -> its groups), up to {@code s.trunkItems}; then in the order they are bought
+     * ({@link #order}), the lane's boots after {@code s.bootsAfter} items.
+     * With {@code s.minBuilds} own builds of the archetype the champion's own frequency picks the items: every champion's
      * would put another lane's items in (docs/reconstrucao.md: 62.8% -> 71.5% of a held-out build's items).
      */
     public static List<String> trunk(Lane l, Set<String> boots, Set<String> parts, Map<String, List<String>> groups, Settings s) {
@@ -353,10 +444,11 @@ public final class TrackModel {
                 taken.addAll(groups.getOrDefault(i.name, List.of()));
             }
         }
+        List<String> bought = order(l, items, s);
         if (l.boots != null) {
-            items.add(Math.min(s.bootsAfter, items.size()), l.boots);
+            bought.add(Math.min(s.bootsAfter, bought.size()), l.boots);
         }
-        return items;
+        return bought;
     }
 
     /** The finished candidates a slot of the trunk may swap to: the lane's next items by share that fit the rest. */

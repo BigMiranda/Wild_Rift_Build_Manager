@@ -64,6 +64,37 @@ O tronco somava ao campeão todos os do mesmo arquétipo. O Ornn, com 81 builds,
 suporte. Agora, com `minimo_builds` builds próprias no arquétipo, a ordem é a das builds dele. Deixando cada build de fora
 e prevendo os itens dela (1.069 builds): **62,8% → 71,5%** de acerto (z 15,7). Com menos builds, nada muda.
 
+## A ordem de compra no tronco (23/12/2026)
+
+A frequência escolhia os itens e também os ordenava: o Ornn saía com o Coração de Aço, que acumula, por último (23:00).
+Agora a frequência só escolhe **quais** itens entram (o núcleo continua sendo os 2 mais frequentes), e a **ordem** vem das
+partidas: o jogo enche os espaços da tela final na ordem das compras, menos a bota, que fica sempre no último (o caminho
+que o usuário anotar numa partida vale no lugar). De cada par de itens, conta quem veio antes, nas builds do campeão,
+puxadas para as de todos quando são poucas. Item que vale mais quanto mais tempo se tem (lido de `efeitos_itens`, nunca
+pelo nome) não passa do 2º lugar (`ordem` em `trilho_7_3h.yml`). O tronco, a página do campeão, a guia do trilho e o site
+usam a mesma regra (`TrackModel.order`).
+
+Medido deixando cada build real de fora (1.317 builds, `TrackOrderReportTest`):
+
+| | antes | depois |
+|---|---|---|
+| itens da build que estão no tronco | 69,9% | 69,9% (os mesmos) |
+| pares na ordem certa (2.732) | 69,4% | **88,3%** |
+| 1º item igual ao da partida | 42,7% | 54,7% (62,0% com 8+ builds próprias) |
+| item de acúmulo: lugar médio no tronco | 2,35 | 1,34 |
+| item de acúmulo do 3º em diante | 29 de 83 | 0 |
+
+Exemplos: Ornn, antes `Desespero Eterno > Armadura de Espinhos > ... > Coração de Aço`, agora `Coração de Aço >
+Desespero Eterno > Mobilização Blindada > Coração Congelado > Armadura de Espinhos > Duplaguarda`; Kai'Sa (ao acertar)
+só troca os dois primeiros (Mata-Cráquens antes da Guinsoo); magos passam o Rabadon para o fim.
+
+Limites:
+- A "ordem certa" é a dos espaços da tela final: um item feito de um componente guarda o espaço de quando foi começado, e
+  um item vendido abre espaço para outro depois.
+- O lugar da bota continua estimado (depois de 2 itens).
+- O pedido original falava em 71,5% de acerto dos itens (outra base de builds, 1.069); a escolha não mudou, então o acerto
+  é o mesmo antes e depois.
+
 ## Andamento
 
 ✅ **Os lugares** (`frontend/src/routes.js`, puro; `casca.css`, os estilos da casca e das telas novas). Cinco lugares no
@@ -101,9 +132,10 @@ garante), e nenhum nome se repete: "Casos reais" mostrava o título de outra tel
 `LiveEndPanel.jsx`, está no `MatchIntake.jsx`; a página do campeão não conta partida de colega como sua, e o trilho não dá
 a ela o peso das próprias.
 
+✅ **A ordem de compra** (23/12, seção acima) e as larguras: o draft e a gaveta passavam da tela do celular; as tabelas da
+Lista de partidas e dos troncos rolam dentro de si perto de 1.024 px. O site saiu com a ordem nova e os perfis de ameaça.
+
 ### O que falta
 
-- **Os perfis de ameaça** guardados são de uma regra de luta antiga (a parte 7 da Rodada 39 mudou o nível nas lutas). A
-  rotina diária os refaz; exportar o site antes disso sai sem eles.
 - **O nome** "Forja" vale na tela; o repositório e os documentos antigos continuam com o nome de antes.
 - **As versões públicas antigas** (servidor da Rodada 11 e site da 11.b) continuam no código, sem uso.

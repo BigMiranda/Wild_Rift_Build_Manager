@@ -63,11 +63,11 @@ function AccountRanks() {
               {queue(now.lendaria, 'lendaria')}
               {past.length > 1 && (
                 <details className="small"><summary>{t('elo.history', { n: past.length })}</summary>
-                  <table className="data"><tbody>
+                  <div className="table-wrap"><table className="data"><tbody>
                     {(a.historico ?? []).map((r) => (
                       <tr key={r.id}><td>{r.coletado_em?.slice(0, 16).replace('T', ' ')}</td><td>{t(`elo.${r.fila}`)}</td><td>{r.rotulo}</td><td>{r.pontos}</td><td>{t('elo.games', { n: r.partidas ?? '—', pct: r.vitorias_pct ?? '—' })}</td></tr>
                     ))}
-                  </tbody></table>
+                  </tbody></table></div>
                 </details>
               )}
             </div>
@@ -168,7 +168,7 @@ export default function RealMatches() {
           <button type="button" className="link" onClick={() => setF({ meu: '', qualquer: '', resultado: '', tipo: '', patch: '', de: '', ate: '', estado: '', conta: '' })}>{t('rm.f.clear')}</button>
         </div>
         {rows && (
-          <table className="data rm-table">
+          <div className="table-wrap"><table className="data rm-table">
             <thead><tr>{COLUMNS.map((c) => head(c.key))}<th>{t('rm.col.times')}</th><th /></tr></thead>
             <tbody>
               {sorted.map((m) => (
@@ -193,7 +193,7 @@ export default function RealMatches() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
         )}
         {rows && !all.length && <p className="muted">{t('rm.none')}</p>}
       </section>
