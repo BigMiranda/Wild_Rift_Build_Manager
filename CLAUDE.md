@@ -9,7 +9,8 @@ over time, price stats in gold, simulate fights, and train small AI policies in 
 game (no ADB, screen reading or automation). The one exception, decided by the user on 2026-12-01, is the match-history
 collector `tools/coletor/` (`tools/coletor/LEIA-ME.md`): a separate script, run only by hand, that drives a phone over adb
 (a secondary account logged in) through the main account's finished matches and saves their end-of-match screens into
-`capturas/coletadas/`. Keep it out of the app and never run it during the user's own games. The README (Portuguese, long) is the authoritative description of every
+`capturas/coletadas/`. Keep it out of the app and never run it during the user's own games. Friends' accounts are collected only with their permission (`colegas` in the
+collector's config, `docs/coletor-rapido.md`). The README (Portuguese, long) is the authoritative description of every
 game rule that is modeled — read the relevant section before changing a formula.
 
 Language conventions: code, identifiers and code comments are in **English**; README, `docs/`, seed YAML content, UI
@@ -357,6 +358,16 @@ Backend: Spring Boot 2.7 (web + jdbc), Java 11, package `com.ornnplanner`. **No 
   `capturas/coletadas/elo/elo.json`; `AccountRankService` keeps it in table `elo_conta` (schema v50, dropped by the
   export) and a match's elo is its account's in its queue at the first capture after it (Partidas › Lista).
   `coletar --da-mais-antiga` collects from the bottom of the history up (the app's "Da mais antiga").
+  The fast collector and the friends' accounts (`docs/coletor-rapido.md`): `tools/coletor/agente/Agent.java` runs on the phone
+  through `app_process` (versioned `agente.jar`; rebuild with `agente/compilar.py`, a test compares the source's hash),
+  `motor.py` talks to it, `rapido.py` does the match's steps with it, and `coletor.py` falls back to plain adb. Accounts:
+  `contas` (the user's) and `colegas` (friends who gave permission) in the config; a run takes several (`--todas`, `--colegas`,
+  `--conta` repeated), recovers from a lost screen, and refuses to go on with the main account logged in. A match is identified by its
+  account and minute; two accounts' records of one minute are the same match only when their golds agree
+  (`ImportedMatchService.sameGolds`). `partida_importada.colega = 1` marks a friend's match: it feeds what is about the game
+  (tracks, calibration, items' impact, `RealMatchReportService.EVERYONE`) and never what is about the user (default reports,
+  win factors, applications, `mine` in the tracks). `forgetFriend` / `coletor.py esquecer` erases everything of a friend: a new
+  table or file that keeps something of a match must be erased there too.
   The reports in words (`docs/rodada-29.md`, "Depois: os relatórios por escrito"): every cell opens its explanation in
   the drawer (`frontend/src/reportText.js`, pure, `npm test`; texts `i18n-r29.js`), account tabs (the focus measures per
   account in `relatorio_partidas.yml › contas` order the conclusions), and the lane duels (`RealLaneReportModel`: each

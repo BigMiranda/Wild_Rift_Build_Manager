@@ -126,7 +126,13 @@ public class RealMatchReportService {
         return report(all, null);
     }
 
-    /** The report over one of the user's accounts ("principal" or another's name; null = every account). */
+    /** As the account: every match, the colleagues' too (in those nobody is "the user"). */
+    public static final String EVERYONE = "*";
+
+    /**
+     * The report over one account ("principal", another of the user's, or a colleague's, who is then the one it speaks
+     * to); null = the user's accounts together; {@link #EVERYONE} = also the colleagues'.
+     */
     public Map<String, Object> report(boolean all, String account) {
         List<RealMatchReportModel.Match> matches = matches(all, account);
         keepHolders(all, account, matches);
@@ -134,7 +140,8 @@ public class RealMatchReportService {
         out.put("partidas", matches.size());
         out.put("todas", all);
         out.put("conta", account);
-        out.put("contas", jdbc.queryForList("SELECT DISTINCT COALESCE(conta, 'principal') FROM partida_importada WHERE resultado IS NOT NULL "
+        out.put("colegas", jdbc.queryForList("SELECT DISTINCT conta FROM partida_importada WHERE resultado IS NOT NULL AND colega = 1 ORDER BY 1", String.class));
+        out.put("contas", jdbc.queryForList("SELECT DISTINCT COALESCE(conta, 'principal') FROM partida_importada WHERE resultado IS NOT NULL AND colega IS NULL "
                 + "ORDER BY COALESCE(conta, 'principal') <> 'principal', 1", String.class));
         Map<String, Object> s = new LinkedHashMap<>();
         s.put("fisica_min", settings.physicalMin);
@@ -178,11 +185,12 @@ public class RealMatchReportService {
         Map<String, Object> out = new LinkedHashMap<>();
         for (RealMatchReportModel.Match m : matches) {
             Map<String, Object> x = new LinkedHashMap<>();
-            List<Map<String, Object>> rows = jdbc.queryForList("SELECT data_hora, tipo, conta FROM partida_importada WHERE id = ?", m.id);
+            List<Map<String, Object>> rows = jdbc.queryForList("SELECT data_hora, tipo, conta, colega FROM partida_importada WHERE id = ?", m.id);
             if (!rows.isEmpty()) {
                 x.put("data_hora", rows.get(0).get("data_hora"));
                 x.put("tipo", rows.get(0).get("tipo"));
                 x.put("conta", rows.get(0).get("conta"));
+                x.put("colega", rows.get(0).get("colega"));
             }
             m.players.stream().filter(p -> p.me).findFirst().ifPresent(p -> {
                 x.put("campeao", p.champion);
@@ -233,14 +241,20 @@ public class RealMatchReportService {
         planner.itemViews().forEach(i -> byName.put(i.name, i));
         Map<String, Double> prices = planner.referenceData().statPrices;
         List<RealMatchReportModel.Match> out = new ArrayList<>();
-        boolean one = account != null && !account.isBlank();
+        boolean everyone = account != null && EVERYONE.equals(account.trim());
+        boolean one = account != null && !account.isBlank() && !everyone;
         String sql = "SELECT id FROM partida_importada WHERE resultado IS NOT NULL"
                 + (all ? "" : " AND COALESCE(estado, 'confirmada') = 'confirmada'")
-                + (one ? " AND COALESCE(conta, 'principal') = ?" : "") + " ORDER BY id";
+                + (one ? " AND COALESCE(conta, 'principal') = ?" : everyone ? "" : " AND colega IS NULL") + " ORDER BY id";
+        java.util.Set<Long> friends = everyone
+                ? new java.util.HashSet<>(jdbc.queryForList("SELECT id FROM partida_importada WHERE colega = 1", Long.class)) : java.util.Set.of();
         List<Long> ids = one ? jdbc.queryForList(sql, Long.class, account.trim()) : jdbc.queryForList(sql, Long.class);
         for (long id : ids) {
             RealMatchReportModel.Match m = read(id, byName, prices);
             if (m != null) {
+                if (friends.contains(id)) {
+                    m.players.forEach(p -> p.me = false);
+                }
                 out.add(m);
             }
         }

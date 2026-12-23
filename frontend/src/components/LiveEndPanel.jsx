@@ -8,11 +8,12 @@ import ChampionGroups from './ChampionGroups.jsx';
 import { ChampionAvatar } from './ChampionAvatar.jsx';
 import WinFactorsPanel from './WinFactorsPanel.jsx';
 import CalibrationPanel from './CalibrationPanel.jsx';
+import Colleagues, { linkIn } from './Colleagues.jsx';
 
 const fmt = (v) => (v == null ? '—' : Number(v).toLocaleString('pt-BR'));
 
 /** The risk warning of the collector (the prompt's text): the button only works with the box ticked, every session. */
-function Warning({ onCancel, onGo }) {
+function Warning({ friends, onCancel, onGo }) {
   const [ok, setOk] = useState(false);
   return (
     <div className="modal-backdrop">
@@ -23,6 +24,7 @@ function Warning({ onCancel, onGo }) {
           <li><b>{t('end.warn.tos')}</b></li>
           <li>{t('end.warn.usb')}</li>
           <li>{t('end.warn.never')}</li>
+          {friends && <li>{t('end.warn.friends')}</li>}
           <li>{t('end.warn.invasive')}</li>
         </ul>
         <label className="check"><input type="checkbox" checked={ok} onChange={(e) => setOk(e.target.checked)} />{t('end.warn.ack')}</label>
@@ -106,7 +108,8 @@ export default function LiveEndPanel({ onOpenGame, startOpen = false }) {
   // also the older matches not collected yet: goes down the whole list, skipping the collected ones
   const [history, setHistory] = useState(true);
   const [oldest, setOldest] = useState(false);
-  const [account, setAccount] = useState('principal');
+  const [chosen, setChosen] = useState(['principal']);
+  const [tips, setTips] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const timer = useRef(null);
@@ -175,7 +178,7 @@ export default function LiveEndPanel({ onOpenGame, startOpen = false }) {
       const c = await api.get('/api/partidas-importadas/coletor/verificar');
       setCheck(c);
       if (!c.ok) return;
-      follow(await api.post('/api/partidas-importadas/coletor', { entendoOsRiscos: true, limite: Number(limit) || 5, historico: history, conta: account, maisAntigas: oldest }));
+      follow(await api.post('/api/partidas-importadas/coletor', { entendoOsRiscos: true, limite: Number(limit) || 5, historico: history, contas: picked, maisAntigas: oldest, dicas: tips || null }));
     } catch (e) {
       setError(e.message);
     }
@@ -204,11 +207,11 @@ export default function LiveEndPanel({ onOpenGame, startOpen = false }) {
   };
   const unimported = folders.filter((f) => f.lida && !f.importada && !f.repetida).length;
   // the user's other accounts (name -> profile link); the screen edits the smurf's, the file may hold more
-  const linkOf = (c, name) => {
-    const v = c?.contas?.[name];
-    return ((v && typeof v === 'object' ? v.link_perfil : v) ?? '').trim();
-  };
-  const accounts = ['principal', ...Object.keys(config?.contas ?? {}).filter((n) => linkOf(config, n))];
+  const linkOf = (c, name) => linkIn(c?.contas, name);
+  const friends = Object.keys(savedConfig?.colegas ?? {}).filter((n) => linkIn(savedConfig.colegas, n)).sort((a, b) => a.localeCompare(b));
+  const accounts = ['principal', ...Object.keys(config?.contas ?? {}).filter((n) => linkOf(config, n)), ...friends];
+  const picked = accounts.filter((a) => chosen.includes(a));
+  const pick = (a, on) => setChosen(on ? [...chosen, a] : chosen.filter((x) => x !== a));
   const configDirty = !!config && !!savedConfig && ((config.link_perfil ?? '').trim() !== (savedConfig.link_perfil ?? '').trim()
     || (config.retencao_dias ?? null) !== (savedConfig.retencao_dias ?? null) || linkOf(config, 'smurf') !== linkOf(savedConfig, 'smurf'));
   const saveConfig = async () => {
@@ -216,6 +219,16 @@ export default function LiveEndPanel({ onOpenGame, startOpen = false }) {
     setConfig(c);
     setSavedConfig(c);
   };
+  /** The colleagues' links saved at once, apart from the fields being typed (which stay as they are). */
+  const saveFriends = async (part) => {
+    const c = await api.put('/api/partidas-importadas/config', { ...savedConfig, ...part });
+    setSavedConfig(c);
+    setConfig((now) => ({ ...now, colegas: c.colegas }));
+  };
+  const reloadConfig = () => api.get('/api/partidas-importadas/config').then((c) => {
+    setSavedConfig(c);
+    setConfig((now) => ({ ...now, colegas: c.colegas }));
+  }).catch(() => {});
   const saveConfigClick = () => saveConfig().catch((e) => setError(e.message));
 
   return (
@@ -236,14 +249,24 @@ export default function LiveEndPanel({ onOpenGame, startOpen = false }) {
           <label className="field small" title={t('end.oldestHelp')}>
             <input type="checkbox" checked={oldest} onChange={(e) => setOldest(e.target.checked)} /> {t('end.oldest')}
           </label>
+          <label className="field small" title={t('end.tipsHelp')}>{t('end.tips')}
+            <select value={tips} onChange={(e) => setTips(e.target.value)}>
+              {['', 'uteis', 'essenciais', 'nenhuma'].map((k) => <option key={k} value={k}>{t(`end.tips.${k || 'auto'}`)}</option>)}
+            </select>
+          </label>
           {accounts.length > 1 && (
-            <label className="field small">{t('end.account')}
-              <select value={account} onChange={(e) => setAccount(e.target.value)}>
-                {accounts.map((a) => <option key={a} value={a}>{a === 'principal' ? t('end.mainAccount') : a}</option>)}
-              </select>
-            </label>
+            <fieldset className="end-accounts small" title={t('end.accountsHelp')}>
+              <legend>{t('end.accounts')}</legend>
+              {accounts.map((a) => (
+                <label key={a} className="check">
+                  <input type="checkbox" checked={picked.includes(a)} onChange={(e) => pick(a, e.target.checked)} />
+                  {a === 'principal' ? t('end.mainAccount') : a}{friends.includes(a) && <small className="muted"> {t('col.tag')}</small>}
+                </label>
+              ))}
+              <button type="button" className="link" onClick={() => setChosen(accounts)}>{t('end.accountsAll')}</button>
+            </fieldset>
           )}
-          <button disabled={collecting} onClick={() => setWarning(true)}>📱 {t('end.collect')}</button>
+          <button disabled={collecting || !picked.length} onClick={() => setWarning(true)}>📱 {t('end.collect')}</button>
           <button disabled={collecting || unimported === 0} onClick={() => importAll(false)} title={t('real.importAllHelp')}>{t('real.importAll', { n: unimported })}</button>
           <button disabled={collecting || imported.length === 0} onClick={() => importAll(true)} title={t('real.rereadHelp')}>{t('real.reread')}</button>
           {collecting && <button onClick={() => api.post(`/api/partidas-importadas/coletor/${job.id}/parar`)}>{t('rc.stop')}</button>}
@@ -266,6 +289,7 @@ export default function LiveEndPanel({ onOpenGame, startOpen = false }) {
             <small className="muted">{t('end.linkWhere', { path: config.caminho })}</small>
           </div>
         )}
+        {config && <Colleagues config={savedConfig} busy={collecting} onConfig={saveFriends} onChanged={() => { reload(); reloadConfig(); }} />}
         <h4>{t('end.folders')}</h4>
         <details className="small">
         <summary>{t('real.foldersCount', { n: folders.length, u: unimported })}</summary>
@@ -273,7 +297,7 @@ export default function LiveEndPanel({ onOpenGame, startOpen = false }) {
           {folders.map((f) => (
             <li key={f.pasta}>
               <button className="link" onClick={() => (f.importada ? setEditing(f.importada) : openFolder(f))}>{when(f.data_hora) ?? f.pasta.split('/').pop()}</button>
-              {' '}<span className="muted">{f.tipo ? `${f.tipo} · ` : ''}{t(`end.origin.${f.origem}`)} · {f.lida ? t('end.read') : t('end.unread')}{f.importada ? ` · ${t('end.imported')}` : ''}{f.repetida ? ` · ${t('end.repeated')}` : ''}</span>
+              {' '}<span className="muted">{f.colega ? `${f.conta} · ` : ''}{f.tipo ? `${f.tipo} · ` : ''}{t(`end.origin.${f.origem}`)} · {f.lida ? t('end.read') : t('end.unread')}{f.importada ? ` · ${t('end.imported')}` : ''}{f.repetida ? ` · ${t('end.repeated')}` : ''}</span>
               {f.lida && <button className="link" onClick={() => openFolder(f, true)}>{t('end.readAgain')}</button>}
             </li>
           ))}
@@ -317,7 +341,7 @@ export default function LiveEndPanel({ onOpenGame, startOpen = false }) {
               {m.fonte === 'importada' ? (
                 <>
                   {' '}<span className={`real-state ${m.estado ?? 'confirmada'}`}>{t(`real.state.${m.estado ?? 'confirmada'}`)}</span>
-                  {' '}<span className="muted">{m.tipo ? `${m.tipo} · ` : ''}{m.patch ? `${m.patch} · ` : ''}</span>
+                  {' '}{m.colega ? <><small className="tag" title={t('col.tagHelp')}>{m.conta} · {t('col.tag')}</small>{' '}</> : null}<span className="muted">{m.tipo ? `${m.tipo} · ` : ''}{m.patch ? `${m.patch} · ` : ''}</span>
                   <span className={`real-list-result ${m.resultado ?? ''}`}>{m.resultado ? t(`end.${m.resultado === 'vitoria' ? 'win' : 'loss'}`) : '—'}</span>
                   {m.meu_campeao ? ` · ${m.meu_campeao}` : ''}{' '}
                   <span className="real-list-team" title={`${m.aliados} × ${m.inimigos}`}>
@@ -336,7 +360,7 @@ export default function LiveEndPanel({ onOpenGame, startOpen = false }) {
         <WinFactorsPanel tipo={filter.tipo} patch={filter.patch} version={trained} />
         <CalibrationPanel />
       </details>
-      {warning && <Warning onCancel={() => setWarning(false)} onGo={startCollect} />}
+      {warning && <Warning friends={picked.some((a) => friends.includes(a))} onCancel={() => setWarning(false)} onGo={startCollect} />}
     </section>
   );
 }

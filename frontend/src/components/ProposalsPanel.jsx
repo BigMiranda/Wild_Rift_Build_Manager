@@ -79,7 +79,7 @@ export default function ProposalsPanel({ m, onApply }) {
       <div className="row small">
         <label className="field-inline">{t('wi.player')}{' '}
           <select value={jogador} onChange={(e) => { setJogador(e.target.value); setEstimate(null); }}>
-            {players.map((p) => <option key={p.jogador} value={p.jogador}>{p.campeao} · {p.jogador}{p.jogador === m.meu ? ` (${t('pr.me')})` : ''}</option>)}
+            {players.map((p) => <option key={p.jogador} value={p.jogador}>{p.campeao} · {p.jogador}{p.jogador === m.meu ? ` (${m.partida?.colega ? m.partida.conta : t('pr.me')})` : ''}</option>)}
           </select>
         </label>
         <label className="field-inline">{t('wi.mode')}{' '}

@@ -107,7 +107,7 @@ public class ApplicationService {
     public List<Map<String, Object>> matchesOf(String champion) {
         List<Map<String, Object>> out = new ArrayList<>();
         for (RealCalibrationService.Ready r : calibration.matches()) {
-            RealCalibrationService.Player me = r.me == null ? null
+            RealCalibrationService.Player me = r.me == null || r.friend ? null   // a colleague's match is not the user's
                     : r.players.stream().filter(p -> p.key.equals(r.me)).findFirst().orElse(null);
             if (me == null || champion == null || !champion.equalsIgnoreCase(me.champion)) {
                 continue;

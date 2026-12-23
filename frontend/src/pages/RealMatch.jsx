@@ -98,7 +98,7 @@ function PotentialChart({ m, players }) {
     const total = DAMAGE_TYPES.reduce((s, k) => s + d[k], 0);
     return (
       <div className="chart-tip small">
-        <strong>{d.name}{d.key === m.meu ? ` (${t('rm.open.me')})` : ''}</strong>
+        <strong>{d.name}{d.key === m.meu ? ` (${m.partida?.colega ? m.partida.conta : t('rm.open.me')})` : ''}</strong>
         <div>{t('rm.potential.total')}: {num(total)}</div>
         {DAMAGE_TYPES.map((k) => <div key={k}>· {t(`real.sb.dmg.${k}`)}: {num(d[k])}</div>)}
         <div>{t('rm.potential.real')}: {num(d.real)}</div>
@@ -370,6 +370,7 @@ export default function RealMatch({ id: routeId }) {
         <div className="rm-head-info">
           <strong>{when(p.data_hora) ?? p.pasta}</strong>
           <span>{p.tipo ?? '—'}</span>
+          {p.colega ? <span className="tag" title={t('col.tagHelp')}>{t('col.matchOf', { name: p.conta })}</span> : null}
           <span>{t('real.patch')} {p.patch ?? '—'}</span>
           <span title={m.duracao?.fonte}>{m.duracao?.minutos != null ? t('rm.minutes', { n: m.duracao.minutos }) : '—'}</span>
           <span className="rm-kills">{kills('a')} × {kills('i')}</span>

@@ -156,6 +156,192 @@ class RecollectTest(unittest.TestCase):
         self.assertFalse(ix.stale('2026-11-30T23:51', None, '2026-12-01'))
 
 
+CFG = {'link_perfil': 'https://eu', 'contas': {'smurf': 'https://smurf'}, 'colegas': {'Ana': 'https://ana', 'Beto': {'link_perfil': 'https://beto'}}}
+
+
+class Args:
+    """The command line's defaults."""
+    conta, todas, colegas, sem_dicas, todas_as_dicas, dicas = None, False, False, False, False, None
+
+    def __init__(self, **kw):
+        self.__dict__.update(kw)
+
+
+class FriendsTest(unittest.TestCase):
+    """The accounts of friends who gave permission: apart from the user's own in the configuration, in the index and in
+    what is erased."""
+
+    def setUp(self):
+        self.dir = tempfile.mkdtemp()
+        self.env = os.environ.get('COLETOR_CONFIG')
+        os.environ['COLETOR_CONFIG'] = os.path.join(self.dir, 'config', 'config.yml')
+        os.makedirs(os.path.join(self.dir, 'config'))
+        import yaml
+        with open(os.environ['COLETOR_CONFIG'], 'w', encoding='utf-8') as f:
+            yaml.safe_dump(CFG, f)
+        self.out = os.path.join(self.dir, 'coletadas')
+        os.makedirs(self.out)
+
+    def tearDown(self):
+        if self.env is None:
+            del os.environ['COLETOR_CONFIG']
+        else:
+            os.environ['COLETOR_CONFIG'] = self.env
+        shutil.rmtree(self.dir, ignore_errors=True)
+
+    def folder(self, name, golds=None, **manifest):
+        path = os.path.join(self.out, name)
+        os.makedirs(path)
+        with open(os.path.join(path, 'manifesto.json'), 'w', encoding='utf-8') as f:
+            json.dump(dict({'coletado_em': '2026-12-20T10:00:00', 'arquivos': []}, **manifest), f)
+        if golds:
+            cells = {k: [{'coluna': 'Total de ouro', 'valor': float(g)}] for k, g in golds.items()}
+            with open(os.path.join(path, 'dados.json'), 'w', encoding='utf-8') as f:
+                json.dump({'dados': {'geral': cells}}, f)
+        return path
+
+    def test_friends_are_not_the_users_accounts(self):
+        self.assertEqual({'principal': 'https://eu', 'smurf': 'https://smurf'}, coletor.accounts(CFG))
+        self.assertEqual({'Ana': 'https://ana', 'Beto': 'https://beto'}, coletor.friends(CFG))
+        self.assertEqual(['principal', 'smurf', 'Ana', 'Beto'], list(coletor.everyone(CFG)))
+        self.assertEqual('https://beto', coletor.profile_link(CFG, 'Beto'))
+        with self.assertRaises(coletor.Stop):   # one name for two people would mix their matches
+            coletor.friends({'link_perfil': 'https://eu', 'contas': {'Ana': 'https://x'}, 'colegas': {'Ana': 'https://y'}})
+        with self.assertRaises(coletor.Stop):   # and one profile under two names would bring each match twice
+            coletor.friends({'link_perfil': 'https://eu', 'colegas': {'Ana': 'https://eu'}})
+
+    def test_which_accounts_a_run_takes(self):
+        self.assertEqual(['principal'], coletor.chosen(CFG, Args()))
+        self.assertEqual(['Beto', 'smurf'], coletor.chosen(CFG, Args(conta=['Beto', 'smurf', 'Beto'])))
+        self.assertEqual(['Ana', 'Beto'], coletor.chosen(CFG, Args(colegas=True)))
+        self.assertEqual(['principal', 'smurf', 'Ana', 'Beto'], coletor.chosen(CFG, Args(todas=True)))
+        with self.assertRaises(coletor.Stop):   # before the phone is touched, not after an hour
+            coletor.chosen(CFG, Args(conta=['principal', 'Caio']))
+
+    def test_how_many_tooltips(self):
+        self.assertEqual('uteis', coletor.tips_for(Args(), False))
+        self.assertEqual('essenciais', coletor.tips_for(Args(), True))
+        self.assertEqual('uteis', coletor.tips_for(Args(dicas='uteis'), True))
+        self.assertEqual('nenhuma', coletor.tips_for(Args(sem_dicas=True), False))
+
+    def test_two_peoples_matches_of_the_same_minute(self):
+        ix = coletor.Index(self.out)
+        key = np.zeros((27, 230), dtype=np.float32)
+        golds = dict(zip(['a%d' % n for n in range(1, 6)] + ['i%d' % n for n in range(1, 6)], range(9000, 10000, 100)))
+        self.folder('2026-12-20_100000', golds, conta='principal', data_hora='2026-12-19T21:10')
+        ix.add('2026-12-20_100000', key, '2026-12-19T21:10', 'Ranqueadas')
+        # known in the user's list, new in the friend's
+        self.assertEqual('pula', coletor.decide(ix, '2026-12-19T21:10', key, None, True))
+        self.assertEqual('novo', coletor.decide(ix, '2026-12-19T21:10', key, None, True, account='Ana'))
+        # the friend's gold is one of the ten: they played it together; another gold, or none read: another match
+        self.assertEqual('2026-12-20_100000', ix.seen_by_another('2026-12-19T21:10', 9300, 'Ana')['pasta'])
+        self.assertIsNone(ix.seen_by_another('2026-12-19T21:10', 9333, 'Ana'))
+        self.assertIsNone(ix.seen_by_another('2026-12-19T21:10', None, 'Ana'))
+        self.assertIsNone(ix.seen_by_another('2026-12-19T21:11', 9300, 'Ana'))
+        self.assertIsNone(ix.seen_by_another('2026-12-19T21:10', 9300))   # its own entry is not "another"
+
+    def test_a_friend_is_erased_and_nobody_else(self):
+        ix = coletor.Index(self.out)
+        key = np.zeros((2, 2), dtype=np.float32)
+        self.folder('p1', conta='principal', tambem_de=['Ana', 'Beto'])
+        self.folder('p2', conta='Ana', colega=True)
+        self.folder('p3', conta='Beto', colega=True)
+        self.folder('p4', conta='smurf')
+        for name, account in (('p1', None), ('p1', 'Ana'), ('p2', 'Ana'), ('p2', 'Beto'), ('p3', 'Beto'), ('p4', 'smurf')):
+            ix.add(name, key, '2026-12-19T21:1%s' % name[1], None, account)
+        os.makedirs(os.path.join(self.out, 'elo'))
+        for n in ('ana.webp', 'smurf.webp'):
+            open(os.path.join(self.out, 'elo', n), 'w').close()
+        with open(os.path.join(self.out, 'elo', 'elo.json'), 'w', encoding='utf-8') as f:
+            json.dump([{'conta': 'Ana', 'arquivo': 'ana.webp'}, {'conta': 'smurf', 'arquivo': 'smurf.webp'}], f)
+        self.assertEqual({'p2'}, coletor.forget('Ana', self.out))
+        self.assertEqual(['elo', 'indice.json', 'p1', 'p3', 'p4'], sorted(os.listdir(self.out)))
+        # Beto's entry pointed to Ana's folder: it goes too, so that his side is collected
+        self.assertEqual([('p1', 'principal'), ('p3', 'Beto'), ('p4', 'smurf')], [(i['pasta'], i['conta']) for i in coletor.Index(self.out).items])
+        with open(os.path.join(self.out, 'p1', 'manifesto.json'), encoding='utf-8') as f:
+            self.assertEqual(['Beto'], json.load(f)['tambem_de'])
+        self.assertEqual(['elo.json', 'smurf.webp'], sorted(os.listdir(os.path.join(self.out, 'elo'))))
+        for own in ('principal', 'smurf'):
+            with self.assertRaises(coletor.Stop):
+                coletor.forget(own, self.out)
+        self.assertTrue(os.path.isdir(os.path.join(self.out, 'p4')))
+
+    def test_the_main_account_logged_in_stops_the_run(self):
+        # the profile's bar says which account is open on the phone ("aberta"): the main one takes no automation
+        coletor.guard_main(CFG, 'principal', 'outra', False)
+        coletor.guard_main(CFG, 'smurf', 'aberta', False)
+        coletor.guard_main(CFG, 'principal', 'aberta', True)
+        with self.assertRaises(coletor.Fatal):
+            coletor.guard_main(CFG, 'principal', 'aberta', False)
+
+
+class RunTest(unittest.TestCase):
+    """What a run leaves behind when it is stopped, and one collector at a time."""
+
+    def setUp(self):
+        self.dir = tempfile.mkdtemp()
+        self.out, coletor.OUT = coletor.OUT, self.dir
+
+    def tearDown(self):
+        coletor.OUT = self.out
+        shutil.rmtree(self.dir, ignore_errors=True)
+
+    def test_a_match_cut_in_the_middle_is_thrown_away(self):
+        for name, files in (('2026-12-20_100000', ['manifesto.json']), ('2026-12-20_110000', [coletor.UNFINISHED, '01-placar.webp'])):
+            os.makedirs(os.path.join(self.dir, name))
+            for f in files:
+                open(os.path.join(self.dir, name, f), 'w').close()
+        coletor.clean_unfinished()
+        self.assertEqual(['2026-12-20_100000'], os.listdir(self.dir))
+
+    def test_only_one_collector_on_the_phone(self):
+        with coletor.Lock():
+            with self.assertRaises(coletor.Stop):
+                with coletor.Lock():
+                    pass
+        with coletor.Lock():
+            pass   # let go of
+
+    def test_the_index_is_never_left_half_written(self):
+        ix = coletor.Index(self.dir)
+        ix.add('a', np.zeros((2, 2), dtype=np.float32), '2026-12-19T21:10', None)
+        self.assertEqual(['indice.json'], os.listdir(self.dir))
+        self.assertEqual(1, len(coletor.Index(self.dir).items))
+
+
+class FastTest(unittest.TestCase):
+    """The program on the phone (agente/, motor.py, rapido.py)."""
+
+    def test_the_program_kept_is_the_one_in_the_source(self):
+        # agente.jar is versioned (nobody needs the Android SDK to collect): built from this very Agent.java
+        sys.path.insert(0, os.path.join(HERE, 'agente'))
+        import compilar
+        with open(os.path.join(HERE, 'agente', 'agente.txt'), encoding='utf-8') as f:
+            self.assertEqual(f.read().strip(), compilar.source_mark(), 'rode tools/coletor/agente/compilar.py')
+
+    def test_a_tooltip_belongs_to_the_bar_tapped(self):
+        import rapido
+        # an ally's opens to the right of the bar, an enemy's to the left (13,000 collected ones)
+        self.assertTrue(rapido.belongs((583, 200, 1130, 640), (600, 346), 'a'))
+        self.assertTrue(rapido.belongs((659, 200, 1200, 640), (600, 346), 'a'))
+        self.assertFalse(rapido.belongs((783, 200, 1330, 640), (600, 346), 'a'))   # the next column's
+        self.assertTrue(rapido.belongs((1340, 200, 1891, 640), (1838, 346), 'i'))
+        self.assertFalse(rapido.belongs((1140, 200, 1691, 640), (1838, 346), 'i'))
+
+    def test_the_picture_of_the_wire_comes_back_the_same(self):
+        import zlib
+        import motor
+        rng = np.random.default_rng(1)
+        img = rng.integers(0, 255, (300, 40, 3), dtype=np.uint8)
+        bands = []
+        for y in range(0, 300, 128):   # as the agent packs: each row minus the one above, per band
+            b = img[y:y + 128].astype(np.int16)
+            d = b.copy()
+            d[1:] -= b[:-1]
+            bands.append(zlib.compress((d & 255).astype(np.uint8).tobytes()))
+        self.assertTrue(np.array_equal(img, np.asarray(motor.Motor.image(bands, 40))))
+
+
 @unittest.skipUnless(os.path.isdir(ROWS), 'sem capturas/casos-leitor/linhas (as prints não são versionadas)')
 class RowTest(unittest.TestCase):
 
@@ -288,10 +474,6 @@ class StaleTooltipTest(unittest.TestCase):
         self.assertEqual([(1838, 346), (900, 120), (1838, 504), (900, 120), (1376, 120), (2000, 120), (1838, 504)], taps)
 
 
-if __name__ == '__main__':
-    unittest.main()
-
-
 ELO_CASES = os.path.join(coletor.ROOT, 'capturas', 'casos-leitor', 'elo')
 
 
@@ -326,3 +508,7 @@ class EloTest(unittest.TestCase):
             mask[y, 20 - half] = mask[y, 20 + half] = True
         self.assertEqual(4, elo.roman(mask, [(2, 5, 0, h), (11, 30, 0, h)], h))
         self.assertEqual(2, elo.roman(mask, [(2, 5, 0, h), (2, 5, 0, h)], h))
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -255,6 +255,8 @@ public class RealCalibrationService {
         public List<String> unknown = new ArrayList<>();
         /** The account the match was collected from (null = the main one; Rodada 29). */
         public String account;
+        /** A colleague's match: `me` is the colleague, not the user. */
+        public boolean friend;
     }
 
     /** The mean of a match's fights: each player's measures and the user's side's advantage. */
@@ -293,7 +295,7 @@ public class RealCalibrationService {
         Map<String, Long> ids = new LinkedHashMap<>();
         planner.itemViews().forEach(i -> ids.put(i.name, i.id));
         List<Ready> out = new ArrayList<>();
-        for (Map<String, Object> m : jdbc.queryForList("SELECT id, data_hora, resultado, meu_lado, meu_indice, graficos, conta FROM partida_importada "
+        for (Map<String, Object> m : jdbc.queryForList("SELECT id, data_hora, resultado, meu_lado, meu_indice, graficos, conta, colega FROM partida_importada "
                 + "WHERE estado = 'confirmada' ORDER BY data_hora, id")) {
             out.add(ready(m, ids));
         }
@@ -303,7 +305,7 @@ public class RealCalibrationService {
     public Ready match(long id) {
         Map<String, Long> ids = new LinkedHashMap<>();
         planner.itemViews().forEach(i -> ids.put(i.name, i.id));
-        return ready(jdbc.queryForMap("SELECT id, data_hora, resultado, meu_lado, meu_indice, graficos, conta FROM partida_importada WHERE id = ?", id), ids);
+        return ready(jdbc.queryForMap("SELECT id, data_hora, resultado, meu_lado, meu_indice, graficos, conta, colega FROM partida_importada WHERE id = ?", id), ids);
     }
 
     @SuppressWarnings("unchecked")
@@ -312,6 +314,7 @@ public class RealCalibrationService {
         r.id = ((Number) m.get("id")).longValue();
         r.date = m.get("data_hora") == null ? null : String.valueOf(m.get("data_hora"));
         r.account = m.get("conta") == null ? null : String.valueOf(m.get("conta"));
+        r.friend = m.get("colega") != null;
         String mySide = m.get("meu_lado") == null ? "a" : String.valueOf(m.get("meu_lado"));
         r.won = "vitoria".equals(m.get("resultado"));
         r.me = m.get("meu_indice") == null ? null : mySide + m.get("meu_indice");

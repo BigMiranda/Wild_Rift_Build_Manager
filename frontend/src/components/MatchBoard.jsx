@@ -105,7 +105,7 @@ export function GameBoard({ m, cat, onItem, onPlayer, onFix }) {
         <button type="button" className="gm-card-portrait" onClick={() => onPlayer?.(k)} title={t('gm.playerHelp')}><Portrait p={p} /></button>
         <div className="gm-card-name">
           <span className="gm-champ">{p.champ ?? '?'}</span>
-          <small>{k === m.meu ? t('calib.you') : k === opp ? t('rm.opponent') : m.rotas?.[k] ?? ''}</small>
+          <small>{k === m.meu ? (m.partida?.colega ? m.partida.conta : t('calib.you')) : k === opp ? t('rm.opponent') : m.rotas?.[k] ?? ''}</small>
         </div>
         <div className="gm-card-mid">
           <div className="gm-kda">

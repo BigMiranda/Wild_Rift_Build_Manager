@@ -551,7 +551,8 @@ CREATE TABLE IF NOT EXISTS partida_importada (
     patch       TEXT,                             -- by the date (calendario_patches.yml) or the user's
     patch_manual INTEGER,                         -- 1 = the user set the patch
     live_game_id INTEGER,                         -- the followed match (live_game) it is the same as
-    conta       TEXT                              -- the user's account it was collected from (null = the main one)
+    conta       TEXT,                             -- the account it was collected from (null = the user's main one)
+    colega      INTEGER                           -- 1 = a colleague's account (with their permission), never "the user"
 );
 CREATE INDEX IF NOT EXISTS partida_importada_data_hora ON partida_importada (data_hora);
 CREATE TABLE IF NOT EXISTS partida_importada_jogador (

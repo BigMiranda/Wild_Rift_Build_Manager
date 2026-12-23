@@ -76,6 +76,29 @@ def read_date(img, models=None):
         return None
 
 
+def read_gold(img, models=None):
+    """The player's gold (15003) from the row's gold crop, or None. The coin after the number is not a digit: the
+    number is what comes before the first glyph that is far from every digit's model."""
+    models = models or load_models()
+    if models is None:
+        return None
+    chars, m = models
+    digits = [i for i, c in enumerate(chars) if c.isdigit()]
+    mask = text_mask(img)
+    # the thousands' dot is too small to be a glyph here, and the coin is wider than any digit
+    gs = [g for g in glyphs(mask) if (g[3] - g[2]) >= 12]
+    gs = [g for g in gs if g[1] - g[0] <= 1.15 * (g[3] - g[2])]
+    if not gs:
+        return None
+    top = int(np.median([g[2] for g in gs]))
+    h = int(np.median([g[3] for g in gs])) - top
+    s = ''
+    for g in gs:
+        f = features(mask, g, top, h)
+        s += chars[digits[int(np.argmin(np.abs(m[digits] - f).sum(axis=1)))]]
+    return int(s) if 3 <= len(s) <= 5 else None
+
+
 def train(folder, truth_path):
     truth = json.load(open(truth_path, encoding='utf-8'))
     samples = {}

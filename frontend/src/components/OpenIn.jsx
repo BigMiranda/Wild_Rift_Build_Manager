@@ -67,7 +67,7 @@ export default function OpenIn({ m }) {
     <div className="rm-open row small">
       <strong>{t('rm.open.title')}</strong>
       <select value={who} onChange={(e) => setWho(e.target.value)} aria-label={t('rm.open.player')}>
-        {players.map((p) => <option key={p.jogador} value={p.jogador}>{p.campeao} · {p.jogador}{p.jogador === m.meu ? ` (${t('rm.open.me')})` : ''}</option>)}
+        {players.map((p) => <option key={p.jogador} value={p.jogador}>{p.campeao} · {p.jogador}{p.jogador === m.meu ? ` (${m.partida?.colega ? m.partida.conta : t('rm.open.me')})` : ''}</option>)}
       </select>
       <button type="button" disabled={!!busy} onClick={() => arena('duelo')} title={t('rm.open.duelHelp')}>{t('rm.open.duel')}</button>
       <button type="button" disabled={!!busy} onClick={() => arena('time')} title={t('rm.open.teamHelp')}>{t('rm.open.team')}</button>

@@ -133,6 +133,8 @@ def match_rows(db):
     con.row_factory = sqlite3.Row
     out = []
     for m in con.execute('SELECT * FROM partida_importada WHERE resultado IS NOT NULL ORDER BY coalesce(data_hora, coletado_em)'):
+        if 'colega' in m.keys() and m['colega']:
+            continue   # a colleague's match: what weighs in the user's victories is read in the user's own
         players = []
         for p in con.execute('SELECT lado, n, campeao, medidas FROM partida_importada_jogador WHERE partida_id = ? ORDER BY lado, n', (m['id'],)):
             players.append({'lado': p['lado'], 'n': p['n'], 'campeao': p['campeao'], 'medidas': json.loads(p['medidas'] or '{}')})

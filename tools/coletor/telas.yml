@@ -23,8 +23,34 @@ esperas:
   voltar: 3
   temporada: 3       # do toque no emblema do perfil até a tela da temporada (ou o hall das temporadas)
 
+# O ritmo do motor rápido (tools/coletor/rapido.py, 22/12/2026): em vez de esperar um tempo fixo, o programa no celular
+# olha a `caixa` da tela quadro a quadro. `comeca`: até quantos ms esperar que ela comece a mudar depois do toque;
+# `para`: quantos ms parada para valer como pronta; `no_maximo`: o limite; `pixels`: quantos precisam mudar para contar
+# (de um a cada quatro). Os tempos acima ficam para o modo antigo (coletar --sem-motor).
+ritmo:
+  tela_ate: 10         # segundos até desistir de uma tela que não aparece
+  brilho_da_aba: [60, 1140, 420, 1268]   # o brilho animado embaixo da aba aberta (Dados): nunca é uma mudança
+  placar: {caixa: [200, 200, 2560, 1120], comeca: 400, para: 400, no_maximo: 4000, pixels: 60}
+  tela: {caixa: [200, 200, 2560, 1120], comeca: 2500, para: 120, no_maximo: 4000, pixels: 60}
+  lista: {caixa: [1050, 216, 2200, 1120], comeca: 200, para: 150, no_maximo: 2000, pixels: 400}
+  menu: {caixa: [2250, 130, 2560, 760], comeca: 600, para: 60, no_maximo: 1200, pixels: 50}
+  # os números e as barras contam até ~1 s depois da troca; depois das dicas o coletor confere se a print estava parada
+  visao: {caixa: [240, 210, 2560, 1100], comeca: 900, para: 120, no_maximo: 3000, pixels: 4}
+  jogador: {caixa: [200, 200, 2560, 1140], comeca: 500, para: 90, no_maximo: 2000, pixels: 4}
+  grafico: {caixa: [200, 200, 2560, 1140], comeca: 500, para: 100, no_maximo: 2500, pixels: 4}
+  fechar: {caixa: [200, 200, 2560, 1140], comeca: 400, para: 50, no_maximo: 1000, pixels: 4}
+  # uma dica: `folga` entre o toque que fecha a anterior e o toque na barra (com menos de 40 ms o jogo engole o segundo)
+  dica: {folga: 40, para: 25, no_maximo: 900, pixels: 60}
+  dica_devagar: {folga: 200, para: 150, no_maximo: 1200, pixels: 4}
+
 perfil:
   aba_partidas: [436, 1208]
+  # o nome da conta, no estandarte da aba Geral: diz de quem é o perfil aberto
+  nome: [170, 158, 600, 196]
+  aba_geral: [122, 1207]
+
+# Um toque em qualquer lugar tira o jogo da economia de energia; este ponto não é um botão no saguão nem nas telas daqui.
+economia_toque: [1378, 1000]
 
 # O elo (tools/coletor/elo.py, 14/12/2026): no perfil (aba Geral), os emblemas das duas filas ficam embaixo à direita,
 # no mesmo lugar em qualquer conta; o da direita abre "Estatísticas da temporada". Na conta aberta no celular a tela
@@ -59,6 +85,8 @@ lista:
   # A data e hora da partida (a identidade dela: a chave do índice) e o rótulo do tipo (Ranqueadas, Ranqueadas
   # Lendárias...), lidos por tools/coletor/linha.py.
   data: {x: [1810, 2180], dy: [-70, -20]}
+  # O ouro do jogador na partida: com a data, diz se a partida é a mesma que outra conta já trouxe.
+  ouro: {x: [1360, 1545], dy: [-66, -24]}
   tipo: {x: [395, 760], dy: [14, 56]}
   # O retrato do campeão jogado (coletar --campeao): a skin dele, comparada às referências de referencias/campeoes/.
   retrato: {x: [250, 340], dy: [-75, 15]}
@@ -94,6 +122,7 @@ estatisticas:
         menu: [2370, 178]
         layout: cinco
         dicas: [1, 2, 3, 5]
+        essenciais: [1, 2, 3]
         titulos: ["Dano causado", "Total de dano sofrido", "Total de cura e Escudo", "Participação em confrontos de equipe", "Total de ouro"]
       equipe:  # controle forte e leve; dragões, barão, ancião e arauto em que participou; os que roubou
         menu: [2370, 266]
@@ -104,11 +133,13 @@ estatisticas:
         menu: [2370, 354]
         layout: cinco
         dicas: [3, 4, 5]
+        essenciais: [3]
         titulos: ["Dano", "Multiplicador de conversão de dano", "Abates de Campeões", "Abates solo", "Dano a estruturas"]
       dano_sofrido:  # todo o dano sofrido de cada inimigo
         menu: [2370, 442]
         layout: cinco
         dicas: [2]
+        essenciais: [2]
         titulos: ["Total de dano sofrido", "Dano pré-mitigação sofrido", "Dano sofrido por morte", "Taxa de mitigação de dano", "Mortes de alto valor"]
       ouro:  # abate, recompensa e assistência; tropas e não tropas; épicos e outros; torres e objetivos
         menu: [2370, 530]
@@ -165,6 +196,10 @@ conferir:
   lista: [340, 1180, 540, 1240]
   partida: [220, 1100, 310, 1190]
   estatisticas: [296, 22, 584, 66]
+  # "Modo de economia de energia ativado..." (economia.png) e a barra de abas do perfil: com oito abas é a conta aberta
+  # no celular, com sete é a de outra pessoa (barra-conta-aberta.png, barra-outra-conta.png). Pela máscara do texto.
+  economia: [720, 795, 2040, 845]
+  barra: [0, 1180, 2756, 1240]
   # O título "ESTATÍSTICAS DA TEMPORADA": comparado pela máscara do texto (titulo-temporada.png, elo.py referencia),
   # porque o fundo é a skin escolhida pela conta.
   temporada: [260, 30, 900, 92]

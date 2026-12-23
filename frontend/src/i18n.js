@@ -9,6 +9,7 @@ import { EN33, PT33 } from './i18n-r33.js';
 import { ENREC, PTREC } from './i18n-recebidos.js';
 import { EN34, PT34 } from './i18n-r34.js';
 import { EN35, PT35 } from './i18n-r35.js';
+import { ENC, PTC } from './i18n-colegas.js';
 
 /**
  * Minimal i18n: the language lives in module state, set by App before each render, so plain functions (t, statLabel,
@@ -6706,6 +6707,8 @@ Object.assign(EN, EN34);
 Object.assign(PT, PT34);
 Object.assign(EN, EN35);
 Object.assign(PT, PT35);
+Object.assign(EN, ENC);
+Object.assign(PT, PTC);
 
 /** Translates a key, replacing {placeholders}. Falls back to pt, then to the key itself. */
 export function t(key, vars) {

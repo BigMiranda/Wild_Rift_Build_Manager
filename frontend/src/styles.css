@@ -2478,3 +2478,7 @@ td.wi-down { background: rgba(224, 96, 96, .12); }
 .rec-row { width: 100%; padding: 11px 6px; background: none; border: 0; color: inherit; text-align: left; font: inherit; overflow-wrap: anywhere; }
 .rec-item { padding: 4px 6px 18px; display: grid; gap: 12px; }
 .rec-text { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 75ch; margin: 0; }
+.end-accounts { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; border: 1px solid var(--line, rgba(255,255,255,.15)); border-radius: 6px; padding: 2px 10px 6px; margin: 0; }
+.end-accounts .check { display: inline-flex; gap: 4px; align-items: center; }
+.colleagues ul { margin: 4px 0 8px; }
+.colleagues .link.danger { color: var(--bad, #e06050); }

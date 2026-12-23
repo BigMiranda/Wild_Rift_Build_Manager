@@ -102,7 +102,7 @@ function AccountRanks() {
 export default function RealMatches() {
   const [rows, setRows] = useState(null);
   const [error, setError] = useState(null);
-  const [f, setF] = useState({ meu: '', qualquer: '', resultado: '', tipo: '', patch: '', de: '', ate: '', estado: '' });
+  const [f, setF] = useState({ meu: '', qualquer: '', resultado: '', tipo: '', patch: '', de: '', ate: '', estado: '', conta: '' });
   const [order, setOrder] = useState({ key: 'data', desc: true });
   const load = () => api.get('/api/partidas-reais').then(setRows).catch((e) => setError(e.message));
   useEffect(() => { load(); }, []);
@@ -111,12 +111,17 @@ export default function RealMatches() {
   const champions = useMemo(() => [...new Set(all.flatMap((m) => Object.values(m.campeoes ?? {}).filter(Boolean)))].sort(), [rows]);
   const types = useMemo(() => [...new Set(all.map((m) => m.tipo).filter(Boolean))].sort(), [rows]);
   const patches = useMemo(() => [...new Set(all.map((m) => m.patch).filter(Boolean))].sort(), [rows]);
+  const accounts = useMemo(() => [...new Set(all.map((m) => m.conta ?? 'principal'))].sort((a, b) => (a !== 'principal') - (b !== 'principal') || a.localeCompare(b)), [rows]);
+  const anyFriend = all.some((m) => m.colega);
+  // "=name" is one account; own / friends are the two kinds
+  const ofAccount = (m) => !f.conta || (f.conta === 'own' ? !m.colega : f.conta === 'friends' ? !!m.colega : `=${m.conta ?? 'principal'}` === f.conta);
   const has = (m, c) => Object.values(m.campeoes ?? {}).some((x) => x && x.toLowerCase() === c.toLowerCase());
   const shown = all.filter((m) => (!f.meu || (m.meu_campeao ?? '').toLowerCase() === f.meu.toLowerCase())
     && (!f.qualquer || has(m, f.qualquer))
     && (!f.resultado || m.resultado === f.resultado)
     && (!f.tipo || m.tipo === f.tipo)
     && (!f.patch || m.patch === f.patch)
+    && ofAccount(m)
     && (!f.estado || (m.estado ?? 'confirmada') === f.estado)
     && (!f.de || (m.data_hora ?? '') >= f.de)
     && (!f.ate || (m.data_hora ?? '').slice(0, 10) <= f.ate));
@@ -155,12 +160,20 @@ export default function RealMatches() {
           <select value={f.patch} onChange={(e) => set({ patch: e.target.value })}>
             <option value="">{t('real.patch')}</option>{patches.map((k) => <option key={k} value={k}>{k}</option>)}
           </select>
+          {accounts.length > 1 && (
+            <select value={f.conta} onChange={(e) => set({ conta: e.target.value })}>
+              <option value="">{t('rm.f.account')}</option>
+              {anyFriend && <option value="own">{t('rm.f.own')}</option>}
+              {anyFriend && <option value="friends">{t('rm.f.friends')}</option>}
+              {accounts.map((a) => <option key={a} value={`=${a}`}>{a === 'principal' ? t('end.mainAccount') : a}</option>)}
+            </select>
+          )}
           <select value={f.estado} onChange={(e) => set({ estado: e.target.value })}>
             <option value="">{t('real.state')}</option>{STATES.map((k) => <option key={k} value={k}>{t(`real.state.${k}`)}</option>)}
           </select>
           <label className="field-inline">{t('rm.f.from')} <input type="date" value={f.de} onChange={(e) => set({ de: e.target.value })} /></label>
           <label className="field-inline">{t('rm.f.to')} <input type="date" value={f.ate} onChange={(e) => set({ ate: e.target.value })} /></label>
-          <button type="button" className="link" onClick={() => setF({ meu: '', qualquer: '', resultado: '', tipo: '', patch: '', de: '', ate: '', estado: '' })}>{t('rm.f.clear')}</button>
+          <button type="button" className="link" onClick={() => setF({ meu: '', qualquer: '', resultado: '', tipo: '', patch: '', de: '', ate: '', estado: '', conta: '' })}>{t('rm.f.clear')}</button>
         </div>
         {rows && (
           <table className="data rm-table">
@@ -171,7 +184,7 @@ export default function RealMatches() {
                   onAuxClick={(e) => { if (e.button === 1) openInNewTab(`/partidas/${m.id}`); }}>
                   <td><RouteLink to={`/partidas/${m.id}`}>{when(m.data_hora) ?? m.coletado_em?.slice(0, 16).replace('T', ' ')}</RouteLink></td>
                   <td><span className={`real-list-result ${m.resultado ?? ''}`}>{m.resultado ? t(`end.${m.resultado === 'vitoria' ? 'win' : 'loss'}`) : '—'}</span></td>
-                  <td>{m.meu_campeao ? <><ChampionAvatar name={m.meu_campeao} size={20} /> {m.meu_campeao}</> : '—'}{m.conta && <small className="tag" title={t('end.account')}> {m.conta}</small>}{m.elo?.rotulo && <small className="tag rank-tag" title={t('elo.matchHelp', { quando: m.elo.coletado_em?.slice(0, 16).replace('T', ' ') })}> {m.elo.rotulo}</small>}</td>
+                  <td>{m.meu_campeao ? <><ChampionAvatar name={m.meu_campeao} size={20} /> {m.meu_campeao}</> : '—'}{m.conta && <small className="tag" title={t(m.colega ? 'col.tagHelp' : 'end.account')}> {m.conta}{m.colega ? ` · ${t('col.tag')}` : ''}</small>}{m.elo?.rotulo && <small className="tag rank-tag" title={t('elo.matchHelp', { quando: m.elo.coletado_em?.slice(0, 16).replace('T', ' ') })}> {m.elo.rotulo}</small>}</td>
                   <td>{m.tipo ?? '—'}</td>
                   <td>{m.patch ?? '—'}</td>
                   <td>{m.duracao != null ? t('rm.minutes', { n: m.duracao }) : '—'}</td>

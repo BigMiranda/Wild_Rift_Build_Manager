@@ -410,7 +410,7 @@ export default function RealMatchEditor({ id, onClose, onSaved, games = [], embe
               <button type="button" className={`real-champ${champs[k] ? '' : ' missing'}`} title={t('real.sb.champFix')} onClick={() => toggle(k, 'champ')}>
                 {champs[k] || t('real.sb.whoIs')}
               </button>
-              {k === me && <span className="real-you">{t('calib.you')}</span>}
+              {k === me && <span className="real-you">{m.colega ? m.conta : t('calib.you')}</span>}
               <span className="real-kda muted">{kills != null ? t('real.sb.kills', { n: kills }) : ''}{part != null ? ` · ${part}% ${t('real.sb.part')}` : ''}</span>
             </div>
             <div className="real-player-gear">

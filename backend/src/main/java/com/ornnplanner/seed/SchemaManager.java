@@ -240,6 +240,11 @@ public class SchemaManager {
         if (tableExists("partida_importada") && !columnExists("partida_importada", "conta")) {
             jdbc.execute("ALTER TABLE partida_importada ADD COLUMN conta TEXT");
         }
+        // (22/12/2026) a colleague's match, collected with their permission: `conta` is their name in the collector's
+        // configuration; also by the column alone
+        if (tableExists("partida_importada") && !columnExists("partida_importada", "colega")) {
+            jdbc.execute("ALTER TABLE partida_importada ADD COLUMN colega INTEGER");
+        }
         // v50 (Rodada 29, after: the elo): elo_conta (the user's elo per account and capture) is a new table, created
         // by schema.sql.
         if (tableExists("build_guide") && !columnExists("build_guide", "saidas")) {
