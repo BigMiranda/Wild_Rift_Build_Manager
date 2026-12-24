@@ -164,7 +164,7 @@ function Run({ run }) {
   );
 }
 
-/** Admin › Patches › Impacto: what a patch changes, and for whom, before running campaigns. */
+/** The impact tool (Laboratório › Patches, local only): what a patch changes, and for whom, before running campaigns. */
 export default function PatchImpact() {
   const [info, setInfo] = useState(null);
   const [form, setForm] = useState({ de: '', para: '', orcamento: 'completo', extra: '' });
@@ -217,8 +217,7 @@ export default function PatchImpact() {
   };
   const patches = info?.patches ?? [];
   return (
-    <div className="main patch-impact">
-      <h2>{t('imp.title')}</h2>
+    <div className="patch-impact">
       <p className="muted">{t('imp.intro')}</p>
       {error && <div className="error">{error}</div>}
       <section className="panel">

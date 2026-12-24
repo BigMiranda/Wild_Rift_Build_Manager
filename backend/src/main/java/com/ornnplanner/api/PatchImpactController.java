@@ -2,6 +2,7 @@ package com.ornnplanner.api;
 
 import com.ornnplanner.arena.impact.ImpactModel;
 import com.ornnplanner.arena.impact.PatchImpactService;
+import com.ornnplanner.arena.impact.PatchNotes;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -20,9 +21,17 @@ import java.util.Map;
 public class PatchImpactController {
 
     private final PatchImpactService impact;
+    private final PatchNotes notes;
 
-    public PatchImpactController(PatchImpactService impact) {
+    public PatchImpactController(PatchImpactService impact, PatchNotes notes) {
         this.impact = impact;
+        this.notes = notes;
+    }
+
+    /** Each patch in words, with what the newest complete run measured (the site exports this one). */
+    @GetMapping("/notas")
+    public List<Map<String, Object>> notes() {
+        return notes.list();
     }
 
     /** The patches, the default pair, the budgets, the job's state and the saved runs. */

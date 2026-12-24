@@ -48,7 +48,10 @@ duelos:
   # os adversários de rota mais comuns (pela presença na meta; sem meta, a ordem alfabética da rota)
   adversarios: 3
   minutos: [8, 15]
-  largadas: 3
+  # todas as largadas distintas (4 distâncias x 4 desvios): com 3, o acaso de uma luta passava por mudança do patch
+  # (7.3i: o Fizz, que só mudou contra monstros, "perdia" 15 pontos). O erro do Δ sai delas, pareado, e uma luta ou
+  # força abaixo de 2 erros é lida como acaso.
+  largadas: 16
   duracao: 30
   # o mesmo cérebro dos dois lados, sem depender de qual IA existe (como a efetividade)
   cerebro: tactical_stand
@@ -75,6 +78,6 @@ estimativa_s:
   contexto: 4         # subir os seeds de um patch (uma vez por lado)
   indice: 1           # um índice (defensivo e ofensivo) de uma build num minuto
   habilidades: 0.1    # o dano das habilidades de uma build
-  duelo: 0.05         # um duelo de rota (todas as largadas) num minuto
+  duelo: 0.3          # um duelo de rota (todas as largadas) num minuto
   nota: 10            # a nota robusta de uma build
   item: 0.1           # o ouro efetivo de um item

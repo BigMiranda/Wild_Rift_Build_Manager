@@ -52,7 +52,7 @@ const Tracks = lazy(() => import('./pages/Tracks.jsx'));
 const Learned = lazy(() => import('./pages/Learned.jsx'));
 const Admin = lazy(() => import('./pages/Admin.jsx'));
 const KitsReview = lazy(() => import('./pages/KitsReview.jsx'));
-const PatchImpact = lazy(() => import('./pages/PatchImpact.jsx'));
+const Patches = lazy(() => import('./pages/Patches.jsx'));
 const Inbox = lazy(() => import('./pages/Inbox.jsx'));
 const Community = lazy(() => import('./pages/Community.jsx'));
 const About = lazy(() => import('./pages/About.jsx'));
@@ -307,7 +307,7 @@ function Shell({ meta, items, reload, error, settingsBox }) {
       {pane('laboratorio/aprendizado', () => <Learned />)}
       {pane('laboratorio/catalogo', () => <Admin meta={meta} items={items} onChanged={reload} />)}
       {pane('laboratorio/fichas', () => <KitsReview />)}
-      {pane('laboratorio/patches', () => <PatchImpact />)}
+      {pane('laboratorio/patches', () => <Patches onReadItem={readItem} />)}
       {pane('laboratorio/recebidos', () => <Inbox items={items} />)}
       {pane('laboratorio/comunidade', () => main(<Community />))}
       {pane('laboratorio/sobre', about)}

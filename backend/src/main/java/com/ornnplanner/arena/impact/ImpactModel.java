@@ -294,6 +294,8 @@ public final class ImpactModel {
         public Map<String, Measures> champions = new TreeMap<>();
         /** Side a's race (0..100) of each duel, in the request's order (null = could not run). */
         public List<Double> duels = new ArrayList<>();
+        /** The same start by start: both patches fight the same starts, so their Δ is read in pairs. */
+        public List<double[]> duelStarts = new ArrayList<>();
         public List<ItemMeasure> items = new ArrayList<>();
         /** Seconds and counts of each kind of measure (the next estimate reads them). */
         public Map<String, Double> seconds = new LinkedHashMap<>();
@@ -309,6 +311,8 @@ public final class ImpactModel {
         public Double before;
         public Double after;
         public Double delta;
+        /** The standard error of the Δ over the starts (null = not known): a fight turns on little. */
+        public Double error;
     }
 
     public static class AbilityDelta {
@@ -342,6 +346,10 @@ public final class ImpactModel {
         public Double scoreAfter;
         /** The weighted mean of the parts (null = nothing measured). */
         public Double force;
+        /** The standard error of the force that comes from the duels (null = none measured): under twice it, it is luck. */
+        public Double noise;
+        /** The same of the duels' part alone. */
+        public Double duelsNoise;
         /** Δ of the win rate in points, through the calibration (null = no calibration: read the force). */
         public Double predictedWin;
         public String phrase;
@@ -396,6 +404,7 @@ public final class ImpactModel {
             d.before = b;
             d.after = a;
             d.delta = b == null || a == null ? null : a - b;
+            d.error = i < before.duelStarts.size() && i < after.duelStarts.size() ? pairedError(before.duelStarts.get(i), after.duelStarts.get(i)) : null;
             duels.computeIfAbsent(j.a, k -> new ArrayList<>()).add(d);
             // the opponent's view of the same duel (second order): the race the other way round
             DuelDelta r = new DuelDelta();
@@ -404,6 +413,7 @@ public final class ImpactModel {
             r.before = b == null ? null : 100 - b;
             r.after = a == null ? null : 100 - a;
             r.delta = d.delta == null ? null : -d.delta;
+            r.error = d.error;
             duels.computeIfAbsent(j.b + "|reverso", k -> new ArrayList<>()).add(r);
         }
         List<Row> rows = new ArrayList<>();
@@ -481,6 +491,9 @@ public final class ImpactModel {
                 }
             }
             row.force = w > 0 ? s / w : null;
+            row.duelsNoise = meanError(mine);
+            double dw = o.weights.getOrDefault(DUELS, 1.0);
+            row.noise = row.duelsNoise == null || w <= 0 || dw <= 0 ? null : row.duelsNoise * dw / w;
             Double slope = row.role == null ? null : o.slopes.get(row.role);
             row.predictedWin = row.force == null || slope == null ? null : slope * row.force;
             Double score = row.parts.get(SCORE);
@@ -493,6 +506,36 @@ public final class ImpactModel {
                 .thenComparingDouble(r -> r.force == null ? 0 : -round(r.force, 6))
                 .thenComparing(r -> r.champion));
         return rows;
+    }
+
+    /** The standard error of the mean Δ of the same starts fought with the two patches; null under two starts. */
+    static Double pairedError(double[] before, double[] after) {
+        if (before == null || after == null || before.length != after.length || before.length < 2) {
+            return null;
+        }
+        int n = before.length;
+        double mean = 0;
+        for (int i = 0; i < n; i++) {
+            mean += (after[i] - before[i]) / n;
+        }
+        double s = 0;
+        for (int i = 0; i < n; i++) {
+            s += Math.pow(after[i] - before[i] - mean, 2);
+        }
+        return Math.sqrt(s / (n - 1) / n);
+    }
+
+    /** The standard error of the mean of the duels' Δ, each duel on its own. */
+    private static Double meanError(List<DuelDelta> duels) {
+        double s = 0;
+        int n = 0;
+        for (DuelDelta d : duels) {
+            if (d.error != null) {
+                s += d.error * d.error;
+                n++;
+            }
+        }
+        return n == 0 ? null : Math.sqrt(s) / n;
     }
 
     /** The app's defensive score of a scenario (the "por_vida" rate): how much of the reference's rate the build cancels. */
@@ -593,7 +636,7 @@ public final class ImpactModel {
             }
         }
         for (DuelDelta d : r.duels) {
-            if (d.delta != null && Math.abs(d.delta) >= threshold) {
+            if (d.delta != null && Math.abs(d.delta) >= Math.max(threshold, d.error == null ? 0 : 2 * d.error)) {
                 bits.add(new Object[] {Math.abs(d.delta), String.format(Locale.ROOT, "%s pts na corrida contra %s aos %.0f min",
                         signed(d.delta, ""), d.opponent, d.minute)});
             }

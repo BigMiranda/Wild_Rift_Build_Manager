@@ -5,6 +5,7 @@ import { mmss, n0 } from '../format.js';
 import { PUBLIC } from '../publicMode.js';
 import { useBuild } from '../buildContext.jsx';
 import { loadLine, loadPage, setEnemies, useIndex, useLoaded } from '../campeoes.js';
+import { loadNotes, touched } from '../patchNotes.js';
 import { adaptPath, enemiesOf, holds, myMatches, withItems } from '../championPage.js';
 import { navigate, navigateFrom } from '../router.js';
 import { findSpell, pageSlots, runeIcon, spellIcon } from '../runes.js';
@@ -87,6 +88,15 @@ function Change({ change, rule, on, itemsById }) {
       )}
     </li>
   );
+}
+
+/** The newest patch touched this champion or an item of its build: said once, with the way to the change. */
+function PatchLine({ name, items, itemsById }) {
+  const { value } = useLoaded(loadNotes, 'notas-patch');
+  const last = value?.[0];
+  const names = last ? touched(last, name, items.map((i) => itemsById.get(i.id)?.name)) : [];
+  if (!names.length) return null;
+  return <p className="cp-patch"><RouteLink to="/laboratorio/patches" back={name}>{t('patch.changed', { patch: last.patch, names: names.join(', ') })}</RouteLink></p>;
 }
 
 function Numbers({ line, minute, setMinute, damage }) {
@@ -207,6 +217,7 @@ export default function Champion({ code, onReadItem }) {
             {page.dano && <span className={`dmg dmg-${page.dano}`}>{t(`cp.damage.${page.dano}`)}</span>}
           </p>
           <p className="muted">{t(`cp.origin.${page.origem}`, { n: page.builds })}</p>
+          <PatchLine name={page.nome} items={path?.itens ?? []} itemsById={itemsById} />
         </div>
       </header>
 

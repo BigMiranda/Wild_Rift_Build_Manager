@@ -78,6 +78,9 @@ mudam se a nota disser.
     isso como dedução no doc.
 - **Fora do modelo:** o que a base não modela (Nexo, torres, monstros da selva, modos de jogo) só vai para a tabela,
   com a situação "fora do modelo".
+- **As mudanças em palavras:** ponha o patch no alto de `notas_patches.yml` (Laboratório › Patches; no site, Mais ›
+  Patches), em pt e en, com `nao_medido: true` no que o simulador não tem. O `PatchNotesTest` confere que são os mesmos
+  campeões e itens que mudaram nos seeds.
 - **Campeões sem ficha na Arena:** atualize os status e, se a nota mudar dano ou recarga de habilidade, os textos e a
   tabela `niveis` lidos pelo `AbilityParser`.
 
@@ -96,6 +99,9 @@ mudam se a nota disser.
   /api/impacto-patch/rodar` com o backend no banco real). Registre no doc o ranking, os itens e runas, as campanhas a
   refazer, a previsão e o tempo gasto, e confira com a leitura esperada pela nota: se a ferramenta disser o contrário,
   investigue antes de confiar.
+- **O que é guardado por patch:** os perfis de ameaça somem do app e do site até serem medidos no patch novo. Meça-os
+  numa cópia do banco antes de exportar o site (`POST /api/perfis-ameaca/rodar` com todos os campeões, uns 15 a 40 min) e
+  leve as linhas de `perfil_luta` do patch novo para o banco real.
 
 ## Parte 4 — Documentação
 

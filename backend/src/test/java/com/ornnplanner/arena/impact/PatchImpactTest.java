@@ -131,6 +131,31 @@ class PatchImpactTest {
         assertEquals(first, second);
     }
 
+    @Test
+    void aDuelsDeltaCarriesItsLuck() {
+        ImpactModel.Affected a = new ImpactModel.Affected();
+        a.champion = "Alfa";
+        a.kind = ImpactModel.DIRECT;
+        ImpactModel.ProbeRequest req = new ImpactModel.ProbeRequest();
+        req.duels.add(new ImpactModel.DuelJob("Alfa", "Rival", 8));
+        ImpactModel.ProbeResult before = new ImpactModel.ProbeResult();
+        ImpactModel.ProbeResult after = new ImpactModel.ProbeResult();
+        before.duels.add(50.0);
+        before.duelStarts.add(new double[] {50, 50, 50, 50});
+        // one start of the four turned: a Δ of 15, all of it luck
+        after.duels.add(65.0);
+        after.duelStarts.add(new double[] {50, 50, 50, 110});
+        ImpactModel.Row row = ImpactModel.rank(List.of(a), req, before, after, Map.of(), new ImpactModel.RankOptions()).get(0);
+        assertEquals(15, row.duels.get(0).error, 1e-9, "sd 30 over 2");
+        assertEquals(15, row.noise, 1e-9, "the duels are the only part");
+        assertFalse(row.phrase.contains("corrida"), row.phrase);
+        // the same Δ in every start is the patch's
+        after.duelStarts.set(0, new double[] {65, 65, 65, 65});
+        row = ImpactModel.rank(List.of(a), req, before, after, Map.of(), new ImpactModel.RankOptions()).get(0);
+        assertEquals(0, row.noise, 1e-9);
+        assertTrue(row.phrase.contains("+15 pts na corrida contra Rival"), row.phrase);
+    }
+
     private static ImpactModel.OffensiveReading offense(double buildTime, double refTime) {
         ImpactModel.OffensiveReading r = new ImpactModel.OffensiveReading();
         r.build = new com.ornnplanner.arena.OffenseModel.Measures();

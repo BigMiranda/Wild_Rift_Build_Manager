@@ -160,7 +160,10 @@ public class ImpactProbe {
         }
         if (!req.duels.isEmpty()) {
             long t0 = System.nanoTime();
-            out.duels = duels(req, byName, out);
+            out.duelStarts = duels(req, byName, out);
+            for (double[] starts : out.duelStarts) {
+                out.duels.add(starts == null ? null : java.util.Arrays.stream(starts).average().orElse(0));
+            }
             out.seconds.merge("duelo", (System.nanoTime() - t0) / 1e9, Double::sum);
             out.counts.merge("duelo", req.duels.size(), Integer::sum);
         }
@@ -261,10 +264,10 @@ public class ImpactProbe {
         return out;
     }
 
-    /** The lane duels: side a's race (0..100), the mean over the starts, run in parallel. */
-    private List<Double> duels(ImpactModel.ProbeRequest req, Map<String, ImpactModel.Target> byName, ImpactModel.ProbeResult out) {
+    /** The lane duels: side a's race (0..100) in each start, run in parallel (null = could not run). */
+    private List<double[]> duels(ImpactModel.ProbeRequest req, Map<String, ImpactModel.Target> byName, ImpactModel.ProbeResult out) {
         Map<String, Arena.Input> prepared = new LinkedHashMap<>();
-        List<Callable<Double>> jobs = new ArrayList<>();
+        List<Callable<double[]>> jobs = new ArrayList<>();
         for (ImpactModel.DuelJob d : req.duels) {
             Arena.Input a;
             Arena.Input b;
@@ -277,11 +280,11 @@ public class ImpactProbe {
                 continue;
             }
             jobs.add(() -> {
-                double s = 0;
+                double[] s = new double[req.starts];
                 for (int k = 0; k < req.starts; k++) {
-                    s += tables.race(List.of(a), List.of(b), k, req.duration);
+                    s[k] = tables.race(List.of(a), List.of(b), k, req.duration);
                 }
-                return s / req.starts;
+                return s;
             });
         }
         return ArenaService.parallel(jobs);

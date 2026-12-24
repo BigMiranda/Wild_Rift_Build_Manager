@@ -1,0 +1,57 @@
+# As mudanças de cada patch em palavras (Laboratório › Patches; no site, Mais › Patches), do mais novo para o mais velho.
+# Escrito à mão a partir de docs/patches/<patch>.md: o app não lê estes números para calcular nada (os da luta estão nos
+# seeds do patch). PatchNotesTest confere que são os mesmos campeões e itens que mudaram nos seeds.
+#
+#   o            o que muda: [pt, en]
+#   de, para     os valores: um texto, ou [pt, en] quando a língua muda o texto
+#   lado         bom | ruim | misto (para quem joga com ele)
+#   nao_medido   true: o simulador não tem essa parte (monstros, alvo de um aliado...), e o impacto não a mostra
+patches:
+- patch: "7.3i"
+  anterior: "7.3h"
+  data: "2026-12-23"
+  fonte:
+  - https://wildrift.leagueoflegends.com/pt-br/news/game-updates/wild-rift-patch-notes-7-3i/
+  - https://wildrift.leagueoflegends.com/en-us/news/game-updates/wild-rift-patch-notes-7-3i/
+  campeoes:
+  - nome: Alistar
+    linhas:
+    - {o: [Velocidade de Movimento, Move Speed], de: "340", para: "345", lado: bom}
+    - {o: ["Urro Triunfante: cura própria, do nível 1 ao 15", "Triumphant Roar: self heal, level 1 to 15"], de: "27–160", para: "30–226", lado: bom, nao_medido: true}
+    - {o: ["Urro Triunfante: cura dos aliados, do nível 1 ao 15", "Triumphant Roar: ally heal, level 1 to 15"], de: "54–320", para: "45–339", lado: misto, nao_medido: true}
+  - nome: Diana
+    linhas:
+    - {o: ["Cascata Lívida: escudo", "Pale Cascade: shield"], de: "50/70/90/110", para: "50/80/110/140", lado: bom}
+  - nome: Ezreal
+    linhas:
+    - {o: ["Disparo Místico: dano", "Mystic Shot: damage"], de: ["135% DdA + 30% PdH", "135% AD + 30% AP"], para: ["125% DdA + 40% PdH", "125% AD + 40% AP"], lado: misto}
+    - {o: ["Fluxo Essencial: recarga", "Essence Flux: cooldown"], de: "10 s", para: "7 s", lado: bom}
+    - {o: ["Fluxo Essencial: dano", "Essence Flux: damage"], de: ["60% DdA adicional + 75–90% PdH", "60% bonus AD + 75–90% AP"], para: ["85% DdA adicional + 90% PdH", "85% bonus AD + 90% AP"], lado: bom}
+  - nome: Fizz
+    linhas:
+    - {o: ["Tridente da Pedra do Mar: dano contra monstros", "Seastone Trident: damage to monsters"], de: "100%", para: "85%", lado: ruim, nao_medido: true}
+  - nome: Kayle
+    linhas:
+    - {o: ["Ascensão Divina: alcance a partir do nível 5", "Divine Ascent: range from level 5"], de: "525", para: "550", lado: bom}
+    - {o: ["Ascensão Divina: alcance a partir do nível 13", "Divine Ascent: range from level 13"], de: "575", para: "600", lado: bom, nao_medido: true}
+  - nome: Milio
+    linhas:
+    - {o: ["Abraços Quentinhos: escudo", "Warm Hugs: shield"], de: ["30% PdH", "30% AP"], para: ["40% PdH", "40% AP"], lado: bom}
+  - nome: Seraphine
+    linhas:
+    - {o: ["Nota Aguda: recarga", "High Note: cooldown"], de: "11/9/7/5 s", para: "9/8/7/6 s", lado: misto}
+    - {o: ["Nota Aguda: dano", "High Note: damage"], de: "60/75/90/105", para: "60/85/110/135", lado: bom}
+    - {o: ["Ritmo Contagiante: duração da Lentidão", "Beat Drop: slow duration"], de: "1 s", para: ["1,2 s", "1.2 s"], lado: bom}
+  - nome: Ziggs
+    linhas:
+    - {o: [Armadura por nível, Armor per level], de: "4", para: "5", lado: bom}
+  itens:
+  - nome: Ápice da Tempestade
+    linhas:
+    - {o: [Preço, Price], de: "2800", para: "2900", lado: ruim}
+  - nome: Virtude Radiante
+    linhas:
+    - {o: ["Luz-guia: cura por segundo", "Guiding Light: healing per second"], de: ["2,5% da Vida máxima", "2.5% max Health"], para: ["2% da Vida máxima", "2% max Health"], lado: ruim}
+  - nome: Juramento do Cavaleiro
+    linhas:
+    - {o: ["Sacrifício: dano do aliado que passa para você", "Sacrifice: ally damage sent to you"], de: "12%", para: "10%", lado: ruim, nao_medido: true}

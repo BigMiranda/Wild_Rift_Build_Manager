@@ -19,7 +19,7 @@ const CAIXA = {
   campeoes: LOCAL.campeoes,
   build: BUILD,
   arena: LOCAL.arena,
-  laboratorio: ['inicio', 'draft', 'fichas', 'sobre'],
+  laboratorio: ['inicio', 'draft', 'patches', 'fichas', 'sobre'],
 };
 
 /** The public server of Rodada 11 (kept, not published): it has no champion page. */

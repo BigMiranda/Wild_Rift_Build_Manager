@@ -162,6 +162,8 @@ def exportar_api(app, out, campeoes, por_campeao):
     # step 4: the sheets screen (the sheets, their proof of life; the visitor's marks live in the browser)
     api.copiar('/api/arena/kits/review', opcional=True)
     api.copiar('/api/arena/kits/proof', opcional=True)
+    # the patch in words and what it did to who it changed (the impact tool itself stays local)
+    api.copiar('/api/impacto-patch/notas', opcional=True)
     api.gravar('/api/aprendizado/suspeitas', [])   # the calibration's suspicions stay local
     # step 5: the draft's formats and lanes (its lists run in the browser over dados/draft.json)
     api.copiar('/api/draft/formatos', opcional=True)

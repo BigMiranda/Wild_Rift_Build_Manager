@@ -162,6 +162,13 @@ tipo, dano, o que tem, perfil de ameaça, propósito, tempo de poder e rotas. Um
   continuam com a classe oficial: uma palavra trocada nunca manda uma IA treinar de novo.
 - Perfil de ameaça e tempo de poder são medidos, e propósito e rotas vêm de outras regras: dá para denunciar, não corrigir ali.
 
+✅ **O patch no site** (24/12, pedido do usuário). Mais › Patches abre com o patch em palavras: cada campeão e item que mudou,
+o antes e o depois, e o que a simulação mediu (dano das habilidades, dano e resistência da build, lutas na rota com a
+margem do acaso). O veredito só diz "mais forte" ou "mais fraco" quando passa da margem, e "medido em parte" quando a
+simulação não tem alguma das mudanças. Cada item mostra em quais builds do site ele está, e a página do campeão avisa quando o
+patch novo mexeu nele ou na build dele. No app local, a ferramenta de medir fica recolhida embaixo. Semente
+`notas_patches.yml`, `arena/impact/PatchNotes`, `pages/Patches.jsx`.
+
 ### O que falta
 
 - **O nome** "Forja" vale na tela; o repositório e os documentos antigos continuam com o nome de antes.
