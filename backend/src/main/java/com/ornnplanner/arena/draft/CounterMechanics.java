@@ -98,7 +98,7 @@ public class CounterMechanics {
     @Autowired
     @SuppressWarnings("unchecked")
     public CounterMechanics(@Value("${planner.seed.counter:classpath:seed/contra_mecanicas_7_3f.yml}") Resource file,
-                            @Value("${planner.seed.kits:classpath:seed/kits_7_3h.yml}") Resource kitsFile,
+                            @Value("${planner.seed.kits:classpath:seed/kits_7_3i.yml}") Resource kitsFile,
                             ChampionProfiles profiles, CombatCatalog combat, PlannerService planner, @Lazy ProgressionService progression,
                             com.ornnplanner.seed.ChampionCatalog champions) {
         try (InputStream in = file.getInputStream(); InputStream k = kitsFile.getInputStream()) {

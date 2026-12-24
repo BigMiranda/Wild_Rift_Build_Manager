@@ -38,7 +38,7 @@ class StackedIconsTest {
         // every catalogued item is an icon the reader names, and every `efeito` is an effect of the item with a rate
         com.fasterxml.jackson.databind.ObjectMapper json = new com.fasterxml.jackson.databind.ObjectMapper();
         Map<?, ?> items = json.readValue(CountedStats.class.getResourceAsStream("/seed/icones/manifest.json"), Map.class);
-        ItemEffectCatalog effects = new ItemEffectCatalog(new ClassPathResource("seed/efeitos_itens_7_3h.yml"),
+        ItemEffectCatalog effects = new ItemEffectCatalog(new ClassPathResource("seed/efeitos_itens_7_3i.yml"),
                 new ClassPathResource("seed/precos_status.yml"));
         for (String n : c.all().get("icones").keySet()) {
             assertTrue(items.containsKey(n), "item fora dos ícones: " + n);

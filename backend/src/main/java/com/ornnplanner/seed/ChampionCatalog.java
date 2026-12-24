@@ -14,7 +14,7 @@ import java.util.Map;
 @Component
 public class ChampionCatalog extends ChampionBook {
 
-    public ChampionCatalog(@Value("${planner.seed.champions:classpath:seed/campeoes_7_3h.yml}") Resource file,
+    public ChampionCatalog(@Value("${planner.seed.champions:classpath:seed/campeoes_7_3i.yml}") Resource file,
                            @Value("${planner.seed.prices}") Resource pricesFile) {
         super(SeedYaml.load(file), SeedYaml.load(pricesFile), icons());
     }

@@ -93,10 +93,14 @@ export function levelText(text, entries, level) {
 
 const tableRows = (niveis) => Object.entries(niveis ?? {}).map(([label, vals]) => [label, Array.isArray(vals) ? vals : [vals]]);
 
+/** A row that no formula reads: a cost or a cooldown may start with the very number of the damage (Annie's Q: 70). */
+const NOT_A_VALUE = /(?:^|\|)(?:Custo|Tempo de Recarga)/;
+
 /** Value of a rank-1 number at another rank, from the first table row starting with it (and a percent sign or not). */
 function byRank(rows, value, pct, rank, labelHint, own) {
   if (own) return value;   // it goes by the champion's level, not by the rank
   const match = (row) => {
+    if (NOT_A_VALUE.test(row[0])) return false;
     const first = String(row[1][0]);
     return first.includes('%') === pct && Math.abs(parseNum(first) - value) < 1e-6;
   };

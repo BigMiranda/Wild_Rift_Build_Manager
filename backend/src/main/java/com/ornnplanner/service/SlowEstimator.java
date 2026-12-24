@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class SlowEstimator extends SlowBook {
 
-    public SlowEstimator(@Value("${planner.seed.kits:classpath:seed/kits_7_3h.yml}") Resource kitsFile,
+    public SlowEstimator(@Value("${planner.seed.kits:classpath:seed/kits_7_3i.yml}") Resource kitsFile,
                          @Value("${planner.seed.slows:classpath:seed/lentidao_7_3f.yml}") Resource slowFile) {
         super(SeedYaml.load(kitsFile), SeedYaml.load(slowFile));
     }

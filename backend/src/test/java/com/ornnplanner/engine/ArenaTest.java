@@ -36,8 +36,8 @@ class ArenaTest {
     @BeforeAll
     @SuppressWarnings("unchecked")
     static void load() throws Exception {
-        catalog = new CombatCatalog(com.ornnplanner.seed.SeedYaml.load(new ClassPathResource("seed/combate_7_3h.yml")));
-        try (InputStream in = new ClassPathResource("seed/kits_7_3h.yml").getInputStream()) {
+        catalog = new CombatCatalog(com.ornnplanner.seed.SeedYaml.load(new ClassPathResource("seed/combate_7_3i.yml")));
+        try (InputStream in = new ClassPathResource("seed/kits_7_3i.yml").getInputStream()) {
             Map<String, Object> root = new Yaml().load(in);
             kits = (Map<String, Object>) root.get("campeoes");
             map = (Map<String, Object>) root.get("mapa");

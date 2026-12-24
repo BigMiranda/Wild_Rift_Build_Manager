@@ -11,7 +11,7 @@ import org.springframework.core.io.Resource;
 public class NucleoBeans {
 
     @Bean
-    public CombatCatalog combatCatalog(@Value("${planner.seed.combat:classpath:seed/combate_7_3h.yml}") Resource file) {
+    public CombatCatalog combatCatalog(@Value("${planner.seed.combat:classpath:seed/combate_7_3i.yml}") Resource file) {
         return new CombatCatalog(SeedYaml.load(file));
     }
 

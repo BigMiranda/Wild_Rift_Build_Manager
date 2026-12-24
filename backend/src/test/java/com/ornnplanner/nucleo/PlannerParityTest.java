@@ -57,13 +57,13 @@ class PlannerParityTest {
     /** The seed files the planner reads, under the tree's names (the app's current ones). */
     static Map<String, Object> seeds() {
         Map<String, Object> m = new LinkedHashMap<>();
-        m.put("runas", SeedYaml.load(new ClassPathResource("seed/runas_7_3h.yml")));
-        m.put("feiticos", SeedYaml.load(new ClassPathResource("seed/feiticos_7_3h.yml")));
+        m.put("runas", SeedYaml.load(new ClassPathResource("seed/runas_7_3i.yml")));
+        m.put("feiticos", SeedYaml.load(new ClassPathResource("seed/feiticos_7_3i.yml")));
         m.put("precos", SeedYaml.load(new ClassPathResource("seed/precos_status.yml")));
-        m.put("campeoes", SeedYaml.load(new ClassPathResource("seed/campeoes_7_3h.yml")));
-        m.put("efeitos_itens", SeedYaml.load(new ClassPathResource("seed/efeitos_itens_7_3h.yml")));
+        m.put("campeoes", SeedYaml.load(new ClassPathResource("seed/campeoes_7_3i.yml")));
+        m.put("efeitos_itens", SeedYaml.load(new ClassPathResource("seed/efeitos_itens_7_3i.yml")));
         m.put("regras_loja", SeedYaml.load(new ClassPathResource("seed/regras_loja.yml")));
-        m.put("kits", SeedYaml.load(new ClassPathResource("seed/kits_7_3h.yml")));
+        m.put("kits", SeedYaml.load(new ClassPathResource("seed/kits_7_3i.yml")));
         m.put("lentidao", SeedYaml.load(new ClassPathResource("seed/lentidao_7_3f.yml")));
         m.put("objetivos", SeedYaml.load(new ClassPathResource("seed/objetivos_7_3d.yml")));
         m.put("retratos", new LinkedHashMap<String, Object>());
@@ -181,7 +181,7 @@ class PlannerParityTest {
             }
         }
         assertTrue(shop.size() > 30, "items: " + shop.size());
-        Map<String, Object> runes = SeedYaml.load(new ClassPathResource("seed/runas_7_3h.yml"));
+        Map<String, Object> runes = SeedYaml.load(new ClassPathResource("seed/runas_7_3i.yml"));
         @SuppressWarnings("unchecked")
         List<String> keystones = new ArrayList<>(((Map<String, Object>) runes.get("fundamentais")).keySet());
         @SuppressWarnings("unchecked")

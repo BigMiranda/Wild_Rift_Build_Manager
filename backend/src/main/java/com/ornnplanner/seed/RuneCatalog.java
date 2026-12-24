@@ -12,8 +12,8 @@ import org.springframework.stereotype.Component;
 @Component
 public class RuneCatalog extends RuneBook {
 
-    public RuneCatalog(@Value("${planner.seed.runes:classpath:seed/runas_7_3h.yml}") Resource runesFile,
-                       @Value("${planner.seed.spells:classpath:seed/feiticos_7_3h.yml}") Resource spellsFile,
+    public RuneCatalog(@Value("${planner.seed.runes:classpath:seed/runas_7_3i.yml}") Resource runesFile,
+                       @Value("${planner.seed.spells:classpath:seed/feiticos_7_3i.yml}") Resource spellsFile,
                        @Value("${planner.seed.prices}") Resource pricesFile) {
         super(SeedYaml.load(runesFile), SeedYaml.load(spellsFile), SeedYaml.load(pricesFile));
     }

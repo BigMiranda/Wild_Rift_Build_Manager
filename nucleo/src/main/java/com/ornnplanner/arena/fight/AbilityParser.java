@@ -323,6 +323,9 @@ public final class AbilityParser {
         return rows;
     }
 
+    /** A row that no formula reads: a cost or a cooldown may start with the very number of the damage (Annie's Q: 70). */
+    private static final Pattern NOT_A_VALUE = Pattern.compile("(?:^|\\|)(?:Custo|Tempo de Recarga)");
+
     /** Values of a rank-1 number at every rank, from the first table row starting with it (else the number itself). */
     @SuppressWarnings("unchecked")
     private static double[] byRank(List<Object[]> rows, String number, boolean pct, String labelHint) {
@@ -334,7 +337,8 @@ public final class AbilityParser {
         for (Object[] row : rows) {
             List<Object> vals = (List<Object>) row[1];
             String first = String.valueOf(vals.get(0));
-            if (first.contains("%") == pct && Math.abs(parseNum(first) - value) < 1e-6) {
+            if (first.contains("%") == pct && Math.abs(parseNum(first) - value) < 1e-6
+                    && !NOT_A_VALUE.matcher(String.valueOf(row[0])).find()) {
                 if (chosen == null || labelHint != null && String.valueOf(row[0]).contains(labelHint)) {
                     chosen = row;
                 }

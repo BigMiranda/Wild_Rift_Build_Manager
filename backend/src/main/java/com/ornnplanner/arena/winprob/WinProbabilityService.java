@@ -80,7 +80,7 @@ public class WinProbabilityService {
 
     public WinProbabilityService(JdbcTemplate jdbc, MatchService matches, DraftTablesService tables, DraftCatalog catalog, ArenaService arena,
                                  @Value("${planner.seed.vitoria:classpath:seed/vitoria_7_3h.yml}") Resource seedFile,
-                                 @Value("${planner.seed.champions:classpath:seed/campeoes_7_3h.yml}") String championsFile) {
+                                 @Value("${planner.seed.champions:classpath:seed/campeoes_7_3i.yml}") String championsFile) {
         this.jdbc = jdbc;
         this.matches = matches;
         this.tables = tables;

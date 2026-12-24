@@ -20,8 +20,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class PlainTest {
 
-    private static final String[] SEEDS = {"seed/campeoes_7_3h.yml", "seed/runas_7_3h.yml", "seed/feiticos_7_3h.yml",
-            "seed/efeitos_itens_7_3h.yml", "seed/loja_7_3h.yml", "seed/kits_7_3h.yml"};
+    private static final String[] SEEDS = {"seed/campeoes_7_3i.yml", "seed/runas_7_3i.yml", "seed/feiticos_7_3i.yml",
+            "seed/efeitos_itens_7_3i.yml", "seed/loja_7_3i.yml", "seed/kits_7_3i.yml"};
 
     @Test
     void theSameAsTheJdkOnEveryNameOfTheSeeds() {
@@ -44,7 +44,7 @@ class PlainTest {
     @Test
     @SuppressWarnings("unchecked")
     void theRuneSlugsAreTheOnesOfTheCompatibilityForm() {
-        Map<String, Object> runes = SeedYaml.load(new ClassPathResource("seed/runas_7_3h.yml"));
+        Map<String, Object> runes = SeedYaml.load(new ClassPathResource("seed/runas_7_3i.yml"));
         List<String> names = new ArrayList<>(((Map<String, Object>) runes.get("fundamentais")).keySet());
         names.addAll(((Map<String, Object>) runes.get("runas")).keySet());
         for (String n : names) {

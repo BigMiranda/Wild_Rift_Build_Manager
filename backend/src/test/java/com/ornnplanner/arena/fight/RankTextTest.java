@@ -31,7 +31,7 @@ class RankTextTest {
 
     @BeforeAll
     static void load() throws Exception {
-        try (InputStream in = new ClassPathResource("seed/campeoes_7_3h.yml").getInputStream()) {
+        try (InputStream in = new ClassPathResource("seed/campeoes_7_3i.yml").getInputStream()) {
             Map<String, Object> root = new Yaml().load(in);
             champions = cast(root.get("campeoes"));
         }

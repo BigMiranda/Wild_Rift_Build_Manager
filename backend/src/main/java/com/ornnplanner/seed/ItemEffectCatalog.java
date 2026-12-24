@@ -15,7 +15,7 @@ import java.util.TreeSet;
 @Component
 public class ItemEffectCatalog extends ItemEffectBook {
 
-    public ItemEffectCatalog(@Value("${planner.seed.itemEffects:classpath:seed/efeitos_itens_7_3h.yml}") Resource file,
+    public ItemEffectCatalog(@Value("${planner.seed.itemEffects:classpath:seed/efeitos_itens_7_3i.yml}") Resource file,
                              @Value("${planner.seed.prices}") Resource pricesFile) {
         super(SeedYaml.load(file), SeedYaml.load(pricesFile));
     }

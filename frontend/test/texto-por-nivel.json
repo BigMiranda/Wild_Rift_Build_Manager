@@ -75,20 +75,20 @@
   }
 }, {
   "onde" : "Alistar · P",
-  "texto" : "Ao sofrer dano, Alistar cura a si próprio em 27 ({nível}) e a Campeões aliados próximos em 54 ({nível}).\nArremessar Campeões ao ar ou atordoá-los usando as habilidades de Alistar reduz o Tempo de Recarga em 10s.",
+  "texto" : "Ao sofrer dano, Alistar cura a si próprio em 30 ({nível}) e a Campeões aliados próximos em 45 ({nível}).\nArremessar Campeões ao ar ou atordoá-los usando as habilidades de Alistar reduz o Tempo de Recarga em 10s.",
   "por_nivel" : [ {
-    "trecho" : "27 ({nível})",
-    "nv15" : 160,
-    "fonte" : "WR"
+    "trecho" : "30 ({nível})",
+    "nv15" : 226,
+    "fonte" : "nota do 7.3i"
   }, {
-    "trecho" : "54 ({nível})",
-    "nv15" : 320,
-    "fonte" : "WR"
+    "trecho" : "45 ({nível})",
+    "nv15" : 339,
+    "fonte" : "nota do 7.3i"
   } ],
   "niveis" : {
-    "1" : "Ao sofrer dano, Alistar cura a si próprio em ~27 e a Campeões aliados próximos em ~54.\nArremessar Campeões ao ar ou atordoá-los usando as habilidades de Alistar reduz o Tempo de Recarga em 10s.",
-    "6" : "Ao sofrer dano, Alistar cura a si próprio em ~74,5 e a Campeões aliados próximos em ~149.\nArremessar Campeões ao ar ou atordoá-los usando as habilidades de Alistar reduz o Tempo de Recarga em 10s.",
-    "15" : "Ao sofrer dano, Alistar cura a si próprio em ~160 e a Campeões aliados próximos em ~320.\nArremessar Campeões ao ar ou atordoá-los usando as habilidades de Alistar reduz o Tempo de Recarga em 10s."
+    "1" : "Ao sofrer dano, Alistar cura a si próprio em ~30 e a Campeões aliados próximos em ~45.\nArremessar Campeões ao ar ou atordoá-los usando as habilidades de Alistar reduz o Tempo de Recarga em 10s.",
+    "6" : "Ao sofrer dano, Alistar cura a si próprio em ~100 e a Campeões aliados próximos em ~150.\nArremessar Campeões ao ar ou atordoá-los usando as habilidades de Alistar reduz o Tempo de Recarga em 10s.",
+    "15" : "Ao sofrer dano, Alistar cura a si próprio em ~226 e a Campeões aliados próximos em ~339.\nArremessar Campeões ao ar ou atordoá-los usando as habilidades de Alistar reduz o Tempo de Recarga em 10s."
   }
 }, {
   "onde" : "Alistar · 3",
@@ -382,16 +382,16 @@
   }
 }, {
   "onde" : "Fizz · P",
-  "texto" : "Seus ataques causam mais 24 de Dano Mágico (24 ({nível}) + 45%{PdH}) ao longo de 3s.\nCausa 100% de dano contra monstros.",
+  "texto" : "Seus ataques causam mais 24 de Dano Mágico (24 ({nível}) + 45%{PdH}) ao longo de 3s.\nCausa 85% de dano contra monstros.",
   "por_nivel" : [ {
     "trecho" : "24 ({nível})",
     "nv15" : 80,
     "fonte" : "WR"
   } ],
   "niveis" : {
-    "1" : "Seus ataques causam mais 24 de Dano Mágico (~24 + 45%{PdH}) ao longo de 3s.\nCausa 100% de dano contra monstros.",
-    "6" : "Seus ataques causam mais 24 de Dano Mágico (~44 + 45%{PdH}) ao longo de 3s.\nCausa 100% de dano contra monstros.",
-    "15" : "Seus ataques causam mais 24 de Dano Mágico (~80 + 45%{PdH}) ao longo de 3s.\nCausa 100% de dano contra monstros."
+    "1" : "Seus ataques causam mais 24 de Dano Mágico (~24 + 45%{PdH}) ao longo de 3s.\nCausa 85% de dano contra monstros.",
+    "6" : "Seus ataques causam mais 24 de Dano Mágico (~44 + 45%{PdH}) ao longo de 3s.\nCausa 85% de dano contra monstros.",
+    "15" : "Seus ataques causam mais 24 de Dano Mágico (~80 + 45%{PdH}) ao longo de 3s.\nCausa 85% de dano contra monstros."
   }
 }, {
   "onde" : "Galio · P",
@@ -677,7 +677,7 @@
   }
 }, {
   "onde" : "Kayle · P",
-  "texto" : "Kayle ascende conforme sobe de nível.\nNível 1: ataques concedem 4% de Velocidade de Ataque (4% + 1%{PdH}) por 5s, acumulando até 5 vezes. O máximo de acúmulos concede 8% de Velocidade de Movimento.\nNível 5: o Alcance de Ataque é aumentado para 525.\nNível 9: o máximo de acúmulos faz com que os ataques de Kayle disparem ondas de chamas, causando o dano passivo de Lâmina de Fogo Estelar.\nNível 13: o Alcance de Ataque é aumentado para 575 e o efeito de acúmulo máximo se torna permanente.",
+  "texto" : "Kayle ascende conforme sobe de nível.\nNível 1: ataques concedem 4% de Velocidade de Ataque (4% + 1%{PdH}) por 5s, acumulando até 5 vezes. O máximo de acúmulos concede 8% de Velocidade de Movimento.\nNível 5: o Alcance de Ataque é aumentado para 550.\nNível 9: o máximo de acúmulos faz com que os ataques de Kayle disparem ondas de chamas, causando o dano passivo de Lâmina de Fogo Estelar.\nNível 13: o Alcance de Ataque é aumentado para 600 e o efeito de acúmulo máximo se torna permanente.",
   "por_nivel" : [ {
     "trecho" : "4%",
     "nv15" : 7,
@@ -685,9 +685,9 @@
     "fonte" : "USU"
   } ],
   "niveis" : {
-    "1" : "Kayle ascende conforme sobe de nível.\nNível 1: ataques concedem ~4% de Velocidade de Ataque (~4% + 1%{PdH}) por 5s, acumulando até 5 vezes. O máximo de acúmulos concede 8% de Velocidade de Movimento.\nNível 5: o Alcance de Ataque é aumentado para 525.\nNível 9: o máximo de acúmulos faz com que os ataques de Kayle disparem ondas de chamas, causando o dano passivo de Lâmina de Fogo Estelar.\nNível 13: o Alcance de Ataque é aumentado para 575 e o efeito de acúmulo máximo se torna permanente.",
-    "6" : "Kayle ascende conforme sobe de nível.\nNível 1: ataques concedem ~5% de Velocidade de Ataque (~5% + 1%{PdH}) por 5s, acumulando até 5 vezes. O máximo de acúmulos concede 8% de Velocidade de Movimento.\nNível 5: o Alcance de Ataque é aumentado para 525.\nNível 9: o máximo de acúmulos faz com que os ataques de Kayle disparem ondas de chamas, causando o dano passivo de Lâmina de Fogo Estelar.\nNível 13: o Alcance de Ataque é aumentado para 575 e o efeito de acúmulo máximo se torna permanente.",
-    "15" : "Kayle ascende conforme sobe de nível.\nNível 1: ataques concedem ~7% de Velocidade de Ataque (~7% + 1%{PdH}) por 5s, acumulando até 5 vezes. O máximo de acúmulos concede 8% de Velocidade de Movimento.\nNível 5: o Alcance de Ataque é aumentado para 525.\nNível 9: o máximo de acúmulos faz com que os ataques de Kayle disparem ondas de chamas, causando o dano passivo de Lâmina de Fogo Estelar.\nNível 13: o Alcance de Ataque é aumentado para 575 e o efeito de acúmulo máximo se torna permanente."
+    "1" : "Kayle ascende conforme sobe de nível.\nNível 1: ataques concedem ~4% de Velocidade de Ataque (~4% + 1%{PdH}) por 5s, acumulando até 5 vezes. O máximo de acúmulos concede 8% de Velocidade de Movimento.\nNível 5: o Alcance de Ataque é aumentado para 550.\nNível 9: o máximo de acúmulos faz com que os ataques de Kayle disparem ondas de chamas, causando o dano passivo de Lâmina de Fogo Estelar.\nNível 13: o Alcance de Ataque é aumentado para 600 e o efeito de acúmulo máximo se torna permanente.",
+    "6" : "Kayle ascende conforme sobe de nível.\nNível 1: ataques concedem ~5% de Velocidade de Ataque (~5% + 1%{PdH}) por 5s, acumulando até 5 vezes. O máximo de acúmulos concede 8% de Velocidade de Movimento.\nNível 5: o Alcance de Ataque é aumentado para 550.\nNível 9: o máximo de acúmulos faz com que os ataques de Kayle disparem ondas de chamas, causando o dano passivo de Lâmina de Fogo Estelar.\nNível 13: o Alcance de Ataque é aumentado para 600 e o efeito de acúmulo máximo se torna permanente.",
+    "15" : "Kayle ascende conforme sobe de nível.\nNível 1: ataques concedem ~7% de Velocidade de Ataque (~7% + 1%{PdH}) por 5s, acumulando até 5 vezes. O máximo de acúmulos concede 8% de Velocidade de Movimento.\nNível 5: o Alcance de Ataque é aumentado para 550.\nNível 9: o máximo de acúmulos faz com que os ataques de Kayle disparem ondas de chamas, causando o dano passivo de Lâmina de Fogo Estelar.\nNível 13: o Alcance de Ataque é aumentado para 600 e o efeito de acúmulo máximo se torna permanente."
   }
 }, {
   "onde" : "Kayn · P",
