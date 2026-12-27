@@ -101,6 +101,8 @@ trocado numa dica). Campeões, itens, runas e feitiços iguais; um item a mais, 
 
 - **Várias contas numa execução**, uma depois da outra. Se a lista de uma não abre, as outras seguem, e o resumo do fim diz
   onde parou.
+- **O fim da lista é visto pelas linhas (27/12/2026):** no fim o jogo faz a lista quicar, e o coletor tomava isso por mais
+  linhas e rolava sem parar. Agora ele compara a data e a posição das linhas: se não mudaram em duas roladas, acabou.
 - **Uma tela que não veio não derruba a coleta:** o coletor joga fora a partida pela metade, abre o perfil de novo pelo
   link e continua; depois de duas falhas na mesma partida, pula ela; depois de três seguidas, desiste da conta.
 - **A economia de energia do jogo** (a tela que escurece sozinha) é reconhecida, e um toque a tira.

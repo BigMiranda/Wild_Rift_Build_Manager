@@ -348,7 +348,25 @@ class RankedTest(unittest.TestCase):
         self.assertEqual((['2026-12-20T22:00'], {'2026-12-20T23:00': 'Personalizado', '2026-12-20T21:00': 'Normal'}), self.go_down(rows, False))
         self.assertEqual((['2026-12-20T23:00', '2026-12-20T22:00', '2026-12-20T21:00'], {}), self.go_down(rows, True))
 
-    def go_down(self, rows, every):
+    def test_the_end_of_the_list_is_seen_by_its_rows(self):
+        # at the end the list bounces: every swipe "moves" the screen, and the rows are the same (27/12/2026, forever)
+        rows = {100: ('2026-12-20T23:00', 'Normal'), 300: ('2026-12-20T22:00', 'Normal')}
+        swipes = []
+
+        def bounce(*a):
+            swipes.append(1)
+            if len(swipes) > 20:
+                raise AssertionError('rolou sem fim')
+            return True
+        self.assertEqual([], self.go_down(rows, False, bounce)[0])
+        self.assertEqual(3, len(swipes))
+        swipes.clear()
+        self.assertEqual([], self.go_down({}, False, bounce)[0])   # a list with nothing ends too
+        self.assertTrue(coletor.same_rows([(100, 'a'), (300, None)], [(108, 'a'), (296, None)]))
+        self.assertFalse(coletor.same_rows([(100, 'a')], [(300, 'a')]))   # the same match further up: it moved
+        self.assertFalse(coletor.same_rows([(100, 'a')], [(100, 'b')]))
+
+    def go_down(self, rows, every, scroll=lambda *a: False):
         """One account's list on a phone that is not there, with the 20:00 match already collected."""
         from unittest import mock
         with tempfile.TemporaryDirectory() as d:
@@ -368,7 +386,7 @@ class RankedTest(unittest.TestCase):
             run.match = match
             with mock.patch.multiple(coletor, find_buttons=lambda *a: sorted(rows), match_key=lambda s, i, y, *a: (None, key),
                                      read_row=lambda s, i, y, *a: rows[y], gold_crop=lambda *a: None, ref_path=lambda n: None,
-                                     scroll=lambda *a: False), \
+                                     scroll=scroll), \
                     mock.patch.object(coletor.Image, 'open', lambda *a: None), mock.patch.object(linha, 'read_gold', lambda *a: None):
                 run.go_down('principal')
             return taken, run.skipped.get('principal', {})

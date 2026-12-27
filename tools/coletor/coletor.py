@@ -1269,6 +1269,12 @@ def decide(index, date, key, kind, history, before=None, mine=(), account=None):
     return 'de novo' if again else 'novo'
 
 
+def same_rows(a, b):
+    """Whether two looks at the list show the same rows at the same place: [(y, date)]. At its end the list bounces, and a
+    screen that moved and came back is not a list that went on (27/12/2026: it scrolled the last screen forever)."""
+    return len(a) == len(b) and all(da == db and abs(ya - yb) <= 15 for (ya, da), (yb, db) in zip(a, b))
+
+
 def past_oldest(index, dates, account=None):
     """Whether every date read on the screen is older than the oldest match collected of this account (an empty index
     never is: another account's matches do not bound this one's list)."""
@@ -1510,6 +1516,7 @@ class Run:
         bounded = args.historico and not args.dia and not args.recoletar and not args.ate_o_fim and not oldest_first
         button = Image.open(ref_path('botao'))
         seen_bottom, climbs, failures = 0, 0, 0
+        shown = None  # the rows before the last scroll
         last = None   # the date of the match just collected: the list comes back where it was left
         mine = set()  # the folders of this run: back on the list, the match just collected is not the end of the new ones
         tried = {}    # how many times a match failed: after two it is left for another run
@@ -1519,7 +1526,8 @@ class Run:
             new_here = None
             stop_here = False
             rows = find_buttons(screens, img, button, p.sx, p.sy)
-            dates = [d for d in (read_row(screens, img, y, p.sx, p.sy, self.types)[0] for y in rows) if d]
+            here = [(y, read_row(screens, img, y, p.sx, p.sy, self.types)[0]) for y in rows]
+            dates = [d for _y, d in here if d]
             if last and dates and max(dates) < last and climbs < 6 and not oldest_first:
                 # back lower than where the match was (every row older than it): up a little, never the whole list
                 scroll(p, screens, 'subir')
@@ -1573,12 +1581,15 @@ class Run:
                 print(stop_here)
                 break
             if new_here is None:
-                if not scroll(p, screens, 'subir' if oldest_first else 'rolar'):
-                    seen_bottom += 1
-                    if seen_bottom >= 2:
-                        print('topo da lista: fim' if oldest_first else 'fim da lista')
-                        break
+                stayed = shown is not None and same_rows(here, shown)
+                shown = here
+                moved = scroll(p, screens, 'subir' if oldest_first else 'rolar')
+                seen_bottom = seen_bottom + 1 if stayed or not moved else 0
+                if seen_bottom >= (2 if here else 5):   # no row at all may be a list still loading
+                    print('topo da lista: fim' if oldest_first else 'fim da lista')
+                    break
                 continue
+            shown = None
             date = new_here[2]
             try:
                 folder = self.match(account, friend, img, *new_here)
