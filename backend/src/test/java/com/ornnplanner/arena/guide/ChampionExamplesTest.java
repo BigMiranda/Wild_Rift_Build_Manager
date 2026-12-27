@@ -94,6 +94,21 @@ class ChampionExamplesTest {
         assertFalse(Guide.holds(c, ctx));
     }
 
+    /** Smite only for who is played mostly in the jungle: a laner's matches spread over several pairs. */
+    @Test
+    void smiteNeedsMoreThanHalfOfTheMatches() {
+        List<String> smite = List.of("Flash", "Golpear");
+        List<String> ignite = List.of("Flash", "Incendiar");
+        List<String> exhaust = List.of("Exaustão", "Flash");
+        List<String> ghostSmite = List.of("Fantasma", "Golpear");
+        assertEquals(ignite, ChampionExamples.pair(Map.of(smite, 6, ignite, 6, exhaust, 4)));   // the most used pair, not a majority
+        assertEquals(ignite, ChampionExamples.pair(Map.of(smite, 4, ignite, 3, exhaust, 1)));   // half is not enough
+        assertEquals(smite, ChampionExamples.pair(Map.of(smite, 5, ignite, 3, exhaust, 1)));
+        assertEquals(smite, ChampionExamples.pair(Map.of(smite, 4, ghostSmite, 3, ignite, 5)));   // two jungle pairs against one of lane
+        assertEquals(null, ChampionExamples.pair(null));
+        assertEquals(null, ChampionExamples.pair(Map.of()));
+    }
+
     private static Guide.Node node(String decision) {
         Guide.Node n = new Guide.Node();
         n.decision = decision;

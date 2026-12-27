@@ -39,6 +39,8 @@ public class ChampionExamples {
     private static final Logger log = LoggerFactory.getLogger(ChampionExamples.class);
     private static final ObjectMapper JSON = new ObjectMapper();
     private static final long KEEP_MS = 600_000;
+    /** The jungle's spell, as the pt-BR game names it. */
+    private static final String SMITE = "Golpear";
 
     public static class Example {
         public String campeao;
@@ -186,8 +188,8 @@ public class ChampionExamples {
         BuildData.RunePage own = page(top(pages.get(name)));
         v.runePage = own != null ? own : page(top(peerPages.get(sub)));
         v.runasDe = own != null ? "campeao" : v.runePage != null ? "subclasse" : null;
-        List<String> fs = top(spells.get(name));
-        fs = fs != null ? fs : top(peerSpells.get(sub));
+        List<String> fs = pair(spells.get(name));
+        fs = fs != null ? fs : pair(peerSpells.get(sub));
         if (fs != null) {
             v.feiticos = new ArrayList<>(fs);
         }
@@ -230,8 +232,8 @@ public class ChampionExamples {
                     }
                 });
         out.from = out.pages.isEmpty() ? null : own ? "campeao" : "subclasse";
-        List<String> fs = top(spells.get(champion));
-        fs = fs != null ? fs : top(bySubclass(spells).get(sub));
+        List<String> fs = pair(spells.get(champion));
+        fs = fs != null ? fs : pair(bySubclass(spells).get(sub));
         if (fs != null) {
             out.spells.addAll(fs);
         }
@@ -288,6 +290,27 @@ public class ChampionExamples {
     private String subclass(String champion) {
         List<String> s = profiles.subclassesOf(champion);
         return s == null || s.isEmpty() ? "" : s.get(0);
+    }
+
+    /**
+     * The most used pair of spells of where the champion is played most: with Smite only when more than half of its matches
+     * had it. A laner's matches spread over several pairs while a jungler's have one, so the plain count gave Smite to
+     * champions played mostly in a lane.
+     */
+    static List<String> pair(Map<List<String>, Integer> counts) {
+        if (counts == null) {
+            return null;
+        }
+        int all = counts.values().stream().mapToInt(Integer::intValue).sum();
+        int smite = counts.entrySet().stream().filter(e -> e.getKey().contains(SMITE)).mapToInt(Map.Entry::getValue).sum();
+        boolean jungle = 2 * smite > all;
+        Map<List<String>, Integer> there = new LinkedHashMap<>();
+        counts.forEach((k, n) -> {
+            if (k.contains(SMITE) == jungle) {
+                there.put(k, n);
+            }
+        });
+        return top(there);
     }
 
     /** The most counted (the first in alphabetical order among equals, so the same matches give the same answer). */

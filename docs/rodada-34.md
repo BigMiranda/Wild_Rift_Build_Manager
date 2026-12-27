@@ -217,14 +217,21 @@ guia não viu, contra a build mais usada):
 | Ganho médio | +1,6 ponto |
 | Ganham por mais que a sorte (z 2) | 55 |
 | Perdem por mais que a sorte | nenhuma |
-| A build principal muda | 75 campeões (+3,0 em média; Amumu e Vi não confirmaram) |
+| A build principal muda | 73 campeões (+3,0 em média; Amumu e Vi não confirmaram) |
 | Mudam conforme o inimigo | 9 (só Aurora acima da sorte) |
-| Passam nos quatro pontos da prova | 23 |
+| Passam nos quatro pontos da prova | 22 |
 
-Nos outros 69 a build principal é a mais usada, com as runas e os feitiços reais. O que mais aparece nas trocas é
+Nos outros 71 a build principal é a mais usada, com as runas e os feitiços reais. O que mais aparece nas trocas é
 penetração de segundo item (Lembranças do Lorde Dominik em 14 campeões, Cajado do Vazio em 6). Conferido nas 144: nenhuma
 saída com runa ou item que nenhum jogador real do campeão tenha usado, todas pelo mesmo plano, e nenhum mago, tanque ou
 controlador medido como atirador. Foram guardadas no app como guias da IA e marcadas para o site, a pedido do usuário.
+
+**O Golpear só para quem joga mais na selva.** Quem joga na rota divide as partidas entre vários pares de feitiços e quem
+joga na selva tem um só, então a contagem simples dava Golpear a 7 campeões em que ele não é maioria: Yone, Gwen, Shen,
+Volibear, Dr. Mundo, Skarner e Rumble. Agora o par sai com Golpear só quando mais da metade das partidas reais dele o
+tem; senão, é o par mais usado sem ele (`ChampionExamples.pair`). As 7 guias foram refeitas, e a tabela acima já as
+conta: Dr. Mundo e Rumble voltaram à build mais usada, e nas outras cinco a build principal ficou a mesma. As builds
+delas ainda juntam partidas de rota e de selva.
 
 **A escolha ainda balança.** A rodada anterior, do mesmo dia e com 161 partidas, deu quase os mesmos totais (+1,5; 52; 74),
 mas a build mais usada mudou em 68 campeões com as 52 partidas novas. Nos 76 em que ela ficou igual, 17 trocaram de build
