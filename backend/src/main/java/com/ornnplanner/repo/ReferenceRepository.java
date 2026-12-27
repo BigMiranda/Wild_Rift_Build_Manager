@@ -24,6 +24,21 @@ public class ReferenceRepository {
         return generation.get();
     }
 
+    /** Bumped when a unit is written: a unit read before that is not used any more. */
+    private final java.util.concurrent.atomic.AtomicLong unitGeneration = new java.util.concurrent.atomic.AtomicLong();
+    /** The units already read. Every fighter of every fight asks for one, and the database has a single connection. */
+    private final java.util.Map<String, CachedUnit> unitCache = new java.util.concurrent.ConcurrentHashMap<>();
+
+    private static final class CachedUnit {
+        final long generation;
+        final UnitProfile unit;
+
+        CachedUnit(long generation, UnitProfile unit) {
+            this.generation = generation;
+            this.unit = unit;
+        }
+    }
+
     public ReferenceRepository(JdbcTemplate jdbc) {
         this.jdbc = jdbc;
     }
@@ -44,7 +59,34 @@ public class ReferenceRepository {
         return units;
     }
 
+    /** A unit by its code: always a copy of its own (a ragdoll's stats are rewritten by who asks). */
     public Optional<UnitProfile> findUnit(String code) {
+        if (code == null) {
+            return Optional.empty();
+        }
+        long at = unitGeneration.get();   // before the read: a write in between makes this entry stale
+        CachedUnit c = unitCache.get(code);
+        if (c == null || c.generation != at) {
+            Optional<UnitProfile> read = readUnit(code);
+            if (read.isEmpty()) {
+                return read;
+            }
+            c = new CachedUnit(at, read.get());
+            unitCache.put(code, c);
+        }
+        return Optional.of(copy(c.unit));
+    }
+
+    private static UnitProfile copy(UnitProfile from) {
+        UnitProfile u = new UnitProfile();
+        u.code = from.code;
+        u.name = from.name;
+        u.livingForge = from.livingForge;
+        from.stats.forEach((stat, g) -> u.stats.put(stat, new StatGrowth(g.base, g.growth)));
+        return u;
+    }
+
+    private Optional<UnitProfile> readUnit(String code) {
         List<UnitProfile> units = jdbc.query("SELECT * FROM unit WHERE code = ?", (rs, n) -> {
             UnitProfile u = new UnitProfile();
             u.code = rs.getString("code");
@@ -66,6 +108,7 @@ public class ReferenceRepository {
         jdbc.update("DELETE FROM unit_stat WHERE unit_code = ?", u.code);
         u.stats.forEach((stat, g) -> jdbc.update(
                 "INSERT INTO unit_stat (unit_code, stat, base, growth) VALUES (?,?,?,?)", u.code, stat, g.base, g.growth));
+        unitGeneration.incrementAndGet();
     }
 
     public List<ForgeTier> findForgeTiers() {

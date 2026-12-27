@@ -44,6 +44,10 @@ public class RealItemSimService {
     private final RealMatchReportService reports;
     private final int seeds;
     private final int threads;
+    /** How many times a match may fail before the job leaves it for another start. */
+    static final int TRIES = 3;
+    private final Map<Long, Integer> failures = new java.util.concurrent.ConcurrentHashMap<>();
+    private volatile String lastFailure;
 
     /** The job's state, read by the screen. */
     public static class State {
@@ -101,7 +105,9 @@ public class RealItemSimService {
     }
 
     List<Long> missing() {
-        List<Long> done = jdbc.queryForList("SELECT partida_id FROM partida_item_simulado WHERE regras = ?", Long.class, rules());
+        // a row that kept an error (written before 25/12/2026) is a match still to fight
+        List<Long> done = jdbc.queryForList("SELECT partida_id FROM partida_item_simulado WHERE regras = ? "
+                + "AND json_extract(resultado, '$.erro') IS NULL", Long.class, rules());
         List<Long> out = new ArrayList<>(ids());
         out.removeAll(done);
         return out;
@@ -116,16 +122,36 @@ public class RealItemSimService {
             jdbc.update("DELETE FROM partida_item_simulado");
         }
         List<Long> todo = missing();
+        String givenUp = giveUp(todo);
         stop = false;
         state.running = true;
         state.stopping = false;
-        state.error = null;
+        state.error = givenUp;
         state.done = 0;
         state.total = todo.size();
         state.current = null;
         state.startedAt = now();
         worker.submit(() -> run(todo));
         return state();
+    }
+
+    /**
+     * Takes out of {@code todo} the matches that already failed {@link #TRIES} times; when only those are left, says so
+     * (the next start tries them again).
+     */
+    private String giveUp(List<Long> todo) {
+        List<Long> bad = new ArrayList<>();
+        for (long id : todo) {
+            if (failures.getOrDefault(id, 0) >= TRIES) {
+                bad.add(id);
+            }
+        }
+        todo.removeAll(bad);
+        if (!todo.isEmpty() || bad.isEmpty()) {
+            return null;
+        }
+        failures.clear();
+        return bad.size() + " partida(s) falharam " + TRIES + " vezes: " + bad + " (" + lastFailure + ")";
     }
 
     /** Stops when the match on the way is done (it is saved; what is done stays). */
@@ -167,11 +193,14 @@ public class RealItemSimService {
                 try {
                     result = fightMatch(id, pool);
                 } catch (Exception e) {
+                    // nothing is saved: the match is still missing, and the next start fights it again
                     log.warn("Impacto dos itens: a partida {} falhou: {}", id, e.getMessage());
-                    result = new LinkedHashMap<>();
-                    result.put("erro", String.valueOf(e.getMessage()));
+                    failures.merge(id, 1, Integer::sum);
+                    lastFailure = String.valueOf(e.getMessage());
+                    continue;
                 }
                 save(id, result);
+                failures.remove(id);
                 synchronized (this) {
                     state.done++;
                 }
@@ -258,6 +287,9 @@ public class RealItemSimService {
         double seconds = 0;
         for (Map<String, Object> row : jdbc.queryForList("SELECT partida_id, resultado FROM partida_item_simulado WHERE regras = ?", rules())) {
             Map<String, Object> res = parse(row.get("resultado"));
+            if (res.containsKey("erro")) {
+                continue;   // still to fight: it counts in "faltam"
+            }
             if (!(res.get("itens") instanceof List)) {
                 out++;
                 continue;

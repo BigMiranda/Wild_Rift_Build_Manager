@@ -101,7 +101,8 @@ and reads the `moitas` from hand-picked seeds (`docs/rodada-12.md`, which also h
 ## Architecture
 
 Backend: Spring Boot 2.7 (web + jdbc), Java 11, package `com.ornnplanner`. **No JPA** — SQLite via plain
-`JdbcTemplate`, Hikari pool of 1 connection (single writer).
+`JdbcTemplate`, Hikari pool of 1 connection (single writer): fights, jobs and screens share it, so never query per
+fight what can be cached, never commit row by row (`docs/rodada-29.md`, "A fila do banco").
 
 - `engine/` — pure calculation, no Spring: `TimelineEngine` (gold/XP over time → when each purchase happens, level,
   effective stats; its Javadoc documents the rules), `GoldPricing` (gold value per stat point, methodology from

@@ -1078,3 +1078,15 @@ sempre que o PC ligar entre 6 da manhã e parando 20h00 sempre". Troca a retomad
 - **Limite conhecido:** os perfis e as respostas guardam as lutas por patch, sem a ficha na chave. Se uma ficha mudar dentro
   do mesmo patch, as lutas já guardadas não são refeitas.
 - **Estado e log:** `backend/data/rotina/estado.json` e `backend/data/logs/rotina-diaria.log`.
+- **A fila do banco (25/12/2026):** o banco tem uma conexão só. Em 24 e 25/12 as partidas simuladas pararam porque
+  alguém esperou por ela mais de 30 s, com o Unity ocupando o processador (as falhas começaram 3 min depois dele) e o app
+  em prioridade baixa. Reproduzir o erro exato não deu; o que se mediu numa cópia foi o uso da conexão, e ele caiu assim:
+  - os status do campeão ficam na memória (`ReferenceRepository.findUnit`): cada lutador de cada luta os lia de novo;
+  - as amostras do aprendizado vão em lotes de até 500, numa transação (`SampleStore`): uma gravação por linha prendia a
+    conexão por segundos (499 linhas: 7,5 s; numa transação só, 0,04 s), e a tabela só é aparada a cada 1.000 linhas;
+  - quem espera espera até 5 min (`hikari.connection-timeout`), em vez de derrubar um trabalho de horas;
+  - no impacto dos itens, a partida que falha continua faltando e é refeita (antes o erro ficava gravado como resultado);
+    na terceira falha seguida o trabalho diz quais são e para.
+
+  Na cópia, com as partidas e o impacto dos itens juntos e o PC ocupado: conexão em uso em 92% → 57% das leituras, fila
+  média de 6,5 → 1,6 lutas, 5 → 13 partidas no mesmo tempo. Testes: `DatabaseLineTest` e `RealItemSimRetryTest`.
