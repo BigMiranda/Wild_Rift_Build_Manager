@@ -91,7 +91,11 @@ public class ExitMeasureService {
             Double length = c.measures.get("duracao");
             double dps = dealt != null && length != null && length > 0 ? dealt / length : Double.NaN;
             // a case's score is 0-1; the qualities read 0-100
-            out.add(ExitQualities.Fight.of(c.kase.opponent, c.kase.type, c.kase.minute, 100 * c.score, c.survived, dps));
+            ExitQualities.Fight f = ExitQualities.Fight.of(c.kase.opponent, c.kase.type, c.kase.minute, 100 * c.score, c.survived, dps);
+            f.key = r.seed + "|" + c.kase.key();
+            f.enemies.addAll(c.kase.enemies);
+            f.enemies.add(c.kase.opponent);
+            out.add(f);
         }
         return out;
     }

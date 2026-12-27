@@ -438,10 +438,11 @@ fight what can be cached, never commit row by row (`docs/rodada-29.md`, "A fila 
   (`Slot.guideExit`), the simulated match (`MatchModel.Slot.guideExit`) and the what-if (`Change.saida`) play an exit.
   `ExitQualities` (pure) + `ExitMeasureService`: each exit on the real cases (its plan through `RealCaseService.withPlan`,
   cache key unchanged without one), `POST /api/guias/saidas/medir`. `GuideCampaignService` (Admin › Campanhas, "Campanha de
-  guias", `/api/guias/campanha`): trunks x styles x item swaps, kept when not dominated and far enough, branches on the lane
-  opponent's profile label (else subclass) only past luck (paired z); the proof (`GuideProofReportTest`,
-  `-Dguide.proof=<db>`) gates the campaign for the others (`aprendizado › guias_prova`); a failed proof gives fallback
-  guides (style exits, no branches). Real match tab "Guias" (`GET /api/partidas-reais/{id}/guias`); applications report
+  guias", `/api/guias/campanha`): the track's trunk with the real players' most used page and
+  spells (`ChampionExamples.loadouts`; always an exit, "A mais usada"; the trunks alone have no runes) against their other
+  keystones, second items, boots and archetypes, all played by the same plan and read by one purpose, the best ones fought again on new matches; the main exit and each branch (lane opponent or enemy team) only past luck (paired
+  z); saved private. The proof (`GuideProofReportTest`, `-Dguide.proof=<db>`; `aprendizado › guias_prova`), against the trunk
+  on opponents the guide did not see, gates the campaign for the others. Real match tab "Guias" (`GET /api/partidas-reais/{id}/guias`); applications report
   `por_saida`.
 - Rodada 35 (`docs/rodada-35.md`, partial): players' levels as limitations over any brain (`arena/SkillLevel`,
   `SkillLevels`, seed `niveis_ia_7_3h.yml`: reaction to a threat, distraction, aim, vision, discipline, resources), drawn by

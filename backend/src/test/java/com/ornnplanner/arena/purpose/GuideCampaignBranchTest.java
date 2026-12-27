@@ -40,7 +40,7 @@ class GuideCampaignBranchTest {
 
     @Test
     void aBranchNeedsMoreThanLuck() {
-        double[] base = {50, 52, 48, 51, 49, 50, 53, 47, 50, 51};
+        double[] base = {50, 52, 48, 51, 49, 50, 53, 47, 50, 51, 50, 52, 48, 51, 49, 50, 53, 47};
         double[] better = new double[base.length];
         double[] noisy = new double[base.length];
         for (int i = 0; i < base.length; i++) {
@@ -60,7 +60,7 @@ class GuideCampaignBranchTest {
 
     @Test
     void theTreeSendsEachAnswerToItsExit() {
-        double[] base = {50, 52, 48, 51, 49, 50, 53, 47, 50, 51};
+        double[] base = {50, 52, 48, 51, 49, 50, 53, 47, 50, 51, 50, 52, 48, 51, 49, 50, 53, 47};
         double[] better = base.clone();
         for (int i = 0; i < better.length; i++) {
             better[i] += 12;
@@ -75,6 +75,79 @@ class GuideCampaignBranchTest {
         List<Guide.Exit> exits = List.of(main.exit, other.exit);
         assertEquals("o", Guide.exitsOn(tree, exits, ctx("A")).get(0).id);
         assertEquals("m", Guide.exitsOn(tree, exits, ctx("C")).get(0).id);
+    }
+
+    /** A question on the enemy team: the fights are told apart by their own key, and the count goes into the condition. */
+    @Test
+    void aBranchCanAskAboutTheEnemyTeam() {
+        GuideCampaignService.Candidate main = candidate("m", "Principal", new double[0], new double[0]);
+        GuideCampaignService.Candidate other = candidate("o", "Com resistência mágica", new double[0], new double[0]);
+        for (int i = 0; i < 40; i++) {
+            boolean magic = i % 2 == 0;
+            for (GuideCampaignService.Candidate c : List.of(main, other)) {
+                ExitQualities.Fight f = ExitQualities.Fight.of("A", "rota", 12, 50 + i % 5 + (c == other && magic ? 8 + i % 3 : 0), true, 100);
+                f.key = "1|" + i;
+                f.enemies.addAll(magic ? List.of("M1", "M2", "M3") : List.of("F1"));
+                c.fights.add(f);
+            }
+        }
+        List<GuideCampaignService.Candidate> kept = List.of(main, other);
+        List<GuideCampaignService.Branch> bs = GuideCampaignService.branchesBy(kept,
+                f -> f.enemies.size() >= 3 ? List.of("inimigos_dano:magico:3") : List.of(), new GuideCampaignService.Rules());
+        assertEquals(1, bs.size());
+        assertEquals(20, bs.get(0).n, "each fight counts once, though all have the same opponent, type and minute");
+        Guide.Node q = GuideCampaignService.tree(bs, kept).get(0);
+        assertEquals("inimigos_dano", q.cond.type);
+        assertEquals("magico", q.cond.value);
+        assertEquals(3, q.cond.count);
+    }
+
+    /** Only what real players of the champion hold is tried; with none of them seen, what the archetype's players hold. */
+    @Test
+    void anItemNobodyBuysOnTheChampionIsNotTried() {
+        GuideCampaignService.Rules r = new GuideCampaignService.Rules();
+        com.ornnplanner.arena.track.TrackModel.Lane l = new com.ornnplanner.arena.track.TrackModel.Lane();
+        com.ornnplanner.arena.track.TrackModel.ItemShare item = new com.ornnplanner.arena.track.TrackModel.ItemShare();
+        item.share = 0.5;
+        l.ownBuilds = 3;
+        assertEquals(false, GuideCampaignService.held(l, item, r), "popular in the archetype, never on the champion");
+        item.own = 1;
+        assertTrue(GuideCampaignService.held(l, item, r));
+        l.ownBuilds = 10;
+        assertEquals(false, GuideCampaignService.held(l, item, r), "one build in ten is not a habit");
+        l.ownBuilds = 0;
+        item.own = 0;
+        assertTrue(GuideCampaignService.held(l, item, r));
+    }
+
+    /** Another archetype's trunk filled with items nobody bought on the champion is not a candidate. */
+    @Test
+    void anArchetypeWithItemsNobodyBuysOnTheChampionIsNotTried() {
+        com.ornnplanner.arena.track.TrackModel.Lane l = new com.ornnplanner.arena.track.TrackModel.Lane();
+        l.archetype = "mago_continuo";
+        l.ownBuilds = 2;
+        for (int own = 0; own < 2; own++) {
+            com.ornnplanner.arena.track.TrackModel.ItemShare i = new com.ornnplanner.arena.track.TrackModel.ItemShare();
+            i.name = own == 0 ? "Peers" : "Own";
+            i.own = own;
+            l.items.add(i);
+        }
+        com.ornnplanner.arena.track.TrackModel.Track t = new com.ornnplanner.arena.track.TrackModel.Track();
+        t.lanes.add(l);
+        assertTrue(GuideCampaignService.played(t, "mago_continuo", java.util.List.of("Own")));
+        assertEquals(false, GuideCampaignService.played(t, "mago_continuo", java.util.List.of("Own", "Peers")));
+        l.ownBuilds = 1;
+        assertEquals(false, GuideCampaignService.played(t, "mago_continuo", java.util.List.of("Own")));
+    }
+
+    @Test
+    void theGainIsReadOnTheCasesBothFought() {
+        GuideCampaignService.Candidate a = candidate("a", "a", new double[] {60, 62}, new double[0]);
+        GuideCampaignService.Candidate b = candidate("b", "b", new double[] {50, 50, 90}, new double[0]);
+        double[] g = GuideCampaignService.paired(a.fights, b.fights);
+        assertEquals(11, g[0], 1e-9);
+        assertEquals(1, g[1], 1e-9);
+        assertEquals(2, g[2], 1e-9);
     }
 
     static Guide.Context ctx(String opponent) {

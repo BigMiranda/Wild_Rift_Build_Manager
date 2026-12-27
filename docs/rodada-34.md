@@ -161,3 +161,68 @@ A campanha dos outros campeões espera a prova passar, ou o "forçar" do usuári
   da classe), e não as medidas do propósito: o cache dos casos reais não tem o cérebro na chave. A Rodada 30 não tem
   IA de time.
 - As réguas (estrelas dos casos, pesos, distância mínima, z dos ramos) são EST, a rever com o usuário.
+
+## Depois: guias que rendem (27/12/2026)
+
+O usuário pediu para rodar a campanha mesmo com a prova reprovada, ver se ela serve nos outros campeões e dizer o que
+melhorar "para conseguirmos criar guias úteis, ao menos melhores que as de hoje".
+
+**Por que a campanha antiga não dava guia útil:**
+- Cada pergunta era decidida com cerca de 8 lutas (4 adversários). A diferença entre duas builds varia de 5 a 15
+  pontos de uma luta para outra, então só um ganho enorme passava da sorte, e o que passava era quase sempre sorte: os
+  ramos que nasceram na prova dos outros campeões pioraram nas partidas não vistas (Hecarim −0,6, Kog'Maw −0,5,
+  Maokai −1,0).
+- Só o terceiro item era trocado, e aos minutos dos casos (10 e 18) ele mal está na mão. Botas e segundo item, nunca.
+- Cada saída era lida pelo propósito do próprio estilo. Dois propósitos são duas réguas, e as notas não se comparam.
+- Só perguntava sobre o adversário de rota, nunca sobre o time inimigo.
+
+**O experimento** (10 campeões, 15 mil lutas, 128 por troca, escolha conferida em adversários que ela não viu): trocar o
+segundo item muda a nota em até 5 pontos e o sinal se repete em partidas novas; trocar a build conforme o adversário,
+por cima da melhor escolha, não rendeu nada (+0,0).
+
+**Um erro no meio do caminho:** os troncos do trilho não têm página de runas. A primeira versão comparava a "build mais
+usada" **sem runa nenhuma** com saídas que tinham runa (e, em 21 campeões, com outro jeito de jogar). A campanha
+inteira deu +4,3 pontos em média, com absurdos como +23 no Twisted Fate só pela Agilidade nos Pés, e 64 das 106 runas
+propostas não apareciam em nenhuma partida real do campeão. Nada disso foi guardado. A versão abaixo é a corrigida.
+
+O contexto existe e vai na direção certa, mas é pequeno: resistência mágica contra 3 ou mais mágicos rende +0,9 ponto a
+mais que contra os outros times. Nas 161 partidas reais também é fraco: só a resistência mágica contra time mágico
+aparece (tanques z 2,7, assassinos 2,6, lutadores 2,3), e a conta toda mal passa do que a sorte daria.
+
+**A montagem nova** (`GuideCampaignService`, seed `guias_7_3h.yml › campanha`):
+1. Parte da build que os jogadores mais usam: o tronco do trilho com a página de runas e os feitiços mais usados nas
+   partidas reais (do campeão, senão da subclasse; `ChampionExamples.loadouts`). Ela é sempre uma das saídas: "A mais
+   usada". Primeiro se escolhe o jeito de jogar em que ela vai melhor, e todas as saídas jogam por ele.
+2. Testa nela só o que jogadores reais usam: as outras runas principais do campeão, outros itens de segundo item (em
+   duas builds do campeão, ou em uma quando ele tem menos de 8), outras botas e os outros arquétipos dele (duas
+   builds, e só com itens que alguém comprou nele).
+   Todas pela mesma régua.
+3. 64 lutas por candidata. As 4 melhores, e a melhor runa junto com o melhor item, lutam de novo em partidas novas.
+4. A principal é a de maior ganho que passa da sorte (z 2) e se repete nas partidas novas. Senão, é a mais usada.
+5. Um ramo pergunta sobre o adversário de rota ou sobre o time inimigo (3 ou mais de um tipo de dano, 2 ou mais de uma
+   classe) e pede z 2,5 em 16 lutas ou mais.
+6. A saída tem o nome do que muda ("Com Ecos de Helia de 2º item") e mostra o ganho, o erro e as lutas.
+7. A guia nasce **privada**. Antes ela nascia marcada para o site.
+
+**A prova mudou:** o primeiro ponto compara a guia com a build mais usada (antes, com a própria saída principal, o que
+reprovava toda guia sem ramos), em partidas **e adversários** que ela não viu, e pede z 2. Os outros três são os mesmos.
+
+**O resultado nos 144 campeões** (27/12/2026, partidas e adversários que a guia não viu, contra a build mais usada):
+
+| | |
+|---|---|
+| Ganho médio | +1,8 ponto |
+| Ganham por mais que a sorte (z 2) | 61 |
+| Perdem por mais que a sorte | nenhuma |
+| A build principal muda | 77 campeões (+3,3 em média; só a Katarina não confirmou, −0,8 ± 1,3) |
+| Mudam conforme o inimigo | 9 (só Aurora e Syndra acima da sorte) |
+| Passam nos quatro pontos da prova | 35 |
+
+Nos outros 67 a guia é a build mais usada, com as runas e os feitiços reais. No Ornn nada ganhou dela, e ele não passa na
+prova. O que mais rende é penetração cedo (Lembrete Mortal, Lembranças do Lorde Dominik ou Cajado do Vazio de segundo
+item). Conferido nas 144: nenhuma saída com runa ou item que nenhum jogador real do campeão tenha usado, e todas pelo
+mesmo plano. As 144 foram guardadas no app como guias da IA e marcadas para o site, a pedido do usuário.
+
+**Limite:** tudo isso é dentro do simulador, que ainda não acompanha as partidas reais ao nível de cada jogador. O apoio
+de fora é modesto: os itens que ele prefere de segundo item tendem a ser os mais usados por jogadores reais (correlação
+de postos 0,32 ± 0,13 em 10 campeões).

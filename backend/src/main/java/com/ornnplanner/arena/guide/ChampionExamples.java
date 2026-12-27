@@ -194,6 +194,50 @@ public class ChampionExamples {
         return v.itens.isEmpty() && v.runePage == null ? null : v;
     }
 
+    /** What real players of a champion take: a page per keystone, the most used first, and its most used spells. */
+    public static class Loadouts {
+        public List<BuildData.RunePage> pages = new ArrayList<>();
+        /** In how many matches each page's keystone was seen. */
+        public List<Integer> seen = new ArrayList<>();
+        public List<String> spells = new ArrayList<>();
+        /** campeao = the first page is the champion's own; subclasse = its peers'; null = no page known. */
+        public String from;
+    }
+
+    /**
+     * The rune pages of the confirmed matches for the guides: the champion's own keystones (the first one, then those seen
+     * at least twice), and its subclass peers' when it has no page of its own.
+     */
+    public Loadouts loadouts(String champion) {
+        Map<String, Map<List<String>, Integer>> pages = new TreeMap<>();
+        Map<String, Map<List<String>, Integer>> spells = new TreeMap<>();
+        count(pages, spells);
+        Loadouts out = new Loadouts();
+        boolean own = pages.containsKey(champion);
+        String sub = subclass(champion);
+        Map<List<String>, Integer> counts = own ? pages.get(champion) : bySubclass(pages).getOrDefault(sub, Map.of());
+        Map<String, Map<List<String>, Integer>> byKeystone = new TreeMap<>();
+        counts.forEach((page, n) -> byKeystone.computeIfAbsent(page.get(0), k -> new LinkedHashMap<>()).put(page, n));
+        Map<String, Integer> total = new TreeMap<>();
+        byKeystone.forEach((k, v) -> total.put(k, v.values().stream().mapToInt(Integer::intValue).sum()));
+        total.entrySet().stream()
+                .sorted(java.util.Comparator.comparingInt((Map.Entry<String, Integer> e) -> -e.getValue()).thenComparing(Map.Entry::getKey))
+                .forEach(e -> {
+                    BuildData.RunePage page = page(top(byKeystone.get(e.getKey())));
+                    if (page != null && (out.pages.isEmpty() || e.getValue() >= 2)) {
+                        out.pages.add(page);
+                        out.seen.add(e.getValue());
+                    }
+                });
+        out.from = out.pages.isEmpty() ? null : own ? "campeao" : "subclasse";
+        List<String> fs = top(spells.get(champion));
+        fs = fs != null ? fs : top(bySubclass(spells).get(sub));
+        if (fs != null) {
+            out.spells.addAll(fs);
+        }
+        return out;
+    }
+
     /** The rune pages (five names) and pairs of spells of the confirmed players, counted by champion. */
     private void count(Map<String, Map<List<String>, Integer>> pages, Map<String, Map<List<String>, Integer>> spells) {
         try {

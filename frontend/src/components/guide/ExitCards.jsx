@@ -143,6 +143,7 @@ export default function ExitCards({ doc, onPath, editable, unit, drawer, change,
                 {[e.runePage?.keystone, e.proposito, e.plano, e.postura].filter(Boolean).join(' · ') || (e.caminho?.length ? e.caminho.join(' · ') : t('g34.noStyle'))}
               </small>
               {(e.regras ?? []).length > 0 && <ul className="gx-rules">{e.regras.map((r, i) => <li key={i}>{ruleText(r)}</li>)}</ul>}
+              {e.qualidades?.ganho && <small className="gx-gain">{t('g34.gain', { p: `${e.qualidades.ganho.pontos > 0 ? '+' : ''}${n1(e.qualidades.ganho.pontos)}`, e: n1(e.qualidades.ganho.erro), n: e.qualidades.ganho.lutas })}</small>}
               <Qualities q={e.qualidades} />
               <div className="gx-actions">
                 <button type="button" className="gm-link" onClick={() => drawer.open({ title: t('g.path.play'), render: () => <HowToPlayCard unitCode={unit} keystone={e.runePage?.keystone} rules={e.regras} /> })}>{t('g.path.play')}</button>

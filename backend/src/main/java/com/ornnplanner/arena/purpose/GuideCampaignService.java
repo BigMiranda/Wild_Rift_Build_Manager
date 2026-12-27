@@ -31,20 +31,24 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Rodada 34, parts 5 and 6: the AI builds a champion's guide. (1) the trunks of its track (Rodada 33: one per archetype,
- * never the simulator's choice); (2) the exits: each trunk with its likeliest styles (purpose, plan, the style's
- * keystone and secondary rune), measured on the real cases, kept when different enough and not dominated in everything
- * (`ExitQualities.keep`); (3) the branches: a question on the lane opponent's threat-profile label sends to another exit
- * only when that exit beats the main one on the same fights of that label by more than luck explains (z on the paired
- * difference, seed `campanha`), at most 3 questions per path; (4) the AI's notes and a sentence per branch. The guide is
- * saved as the champion's "da IA" guide (the same one is replaced). The proof (part 6) measures, on seeds the guide did
- * not see, whether it beats its own main exit alone, whether the AI in use beats the tactical rules on its bank, whether
- * 70% of its items are on the track and whether it has 3 named exits; the campaign for the other champions runs only
- * when the proof is kept as passed (table aprendizado, {@link #PROOF_KEY}).
+ * Rodada 34, parts 5 and 6, remade on 27/12/2026 (docs/rodada-34.md, "Depois: guias que rendem"): the AI builds a
+ * champion's guide. (1) the most used build: the first trunk of its track (Rodada 33) with the page and the spells real
+ * players take the most, played by the plan it does best with; (2) what to try on it, only what real players use: their
+ * other keystones, other items as the second one, other boots, the champion's other archetypes, all by the same plan and
+ * read by one purpose; (3) every candidate is fought on the training seed and the best ones, with the best
+ * page and the best items together, again on a confirmation seed: the main exit is the one with the largest gain over
+ * the trunk that luck does not explain and the new matches repeat (else the trunk itself, which is always an exit); (4) a
+ * branch, a question on the lane opponent or on the enemy team, sends to another exit only when that exit beats the main
+ * one on those same fights by the seed's z; (5) the AI's notes, the gain of each exit and a sentence per branch. The
+ * guide is saved, private, as the champion's "da IA" guide (the same one is replaced). The proof measures, on matches and
+ * lane opponents the guide did not see, whether it beats the trunk, whether the AI in use beats the tactical rules on its
+ * bank, whether 70% of its items are on the track and whether it has 3 named exits; the campaign for the other champions
+ * runs only when the proof is kept as passed (table aprendizado, {@link #PROOF_KEY}).
  */
 @Service
 public class GuideCampaignService {
@@ -65,11 +69,14 @@ public class GuideCampaignService {
     private final JdbcTemplate jdbc;
     private final com.ornnplanner.service.PlannerService planner;
     private final com.ornnplanner.arena.fight.ChampionProfiles championProfiles;
+    private final com.ornnplanner.arena.guide.ChampionExamples examples;
 
     public GuideCampaignService(ExitMeasureService exits, RealCaseService cases, @Lazy GuideService guides, GuideMeasureService measure,
                                 GuideSettings settings, TrunkService trunks, TrackService tracks, @Lazy StyleService styles,
                                 @Lazy LeagueService league, JdbcTemplate jdbc,
-                                com.ornnplanner.service.PlannerService planner, com.ornnplanner.arena.fight.ChampionProfiles championProfiles) {
+                                com.ornnplanner.service.PlannerService planner, com.ornnplanner.arena.fight.ChampionProfiles championProfiles,
+                                @Lazy com.ornnplanner.arena.guide.ChampionExamples examples) {
+        this.examples = examples;
         this.planner = planner;
         this.championProfiles = championProfiles;
         this.exits = exits;
@@ -87,23 +94,51 @@ public class GuideCampaignService {
     /** The seed's `campanha` block, with defaults. */
     static final class Rules {
         int trunks = 3;
-        int stylesPerTrunk = 2;
-        int itemVariants = 2;
-        double z = 2.0;
-        int minFights = 8;
+        /** Ways to play the most used build tried before anything else (every exit then plays the best one). */
+        int plans = 3;
+        /** Other keystones real players of the champion take. */
+        int pages = 3;
+        int itemVariants = 6;
+        int bootVariants = 2;
+        /**
+         * An item is tried only when real players of the champion hold it: two of its builds, when it has this many in the
+         * archetype, else one; a champion with none reads this part of the archetype's.
+         */
+        int ownBuilds = 8;
+        double minShare = 0.1;
+        int finalists = 4;
+        double mainZ = 2.0;
+        double mainMargin = 1.0;
+        double z = 2.5;
+        int minFights = 16;
         double margin = 2.0;
         int maxQuestions = 3;
         long trainSeed = 1;
+        long confirmSeed = 3;
         long testSeed = 2;
         double onTrack = 0.7;
         int namedExits = 3;
         String budget = "rapido";
+        /** The cases of the campaign (seed `casos`; null = the budget named above). */
+        Map<String, Object> cases;
 
+        @SuppressWarnings("unchecked")
         static Rules of(Map<String, Object> m) {
             Rules r = new Rules();
             r.trunks = (int) num(m.get("troncos"), r.trunks);
-            r.stylesPerTrunk = (int) num(m.get("estilos_por_tronco"), r.stylesPerTrunk);
+            r.plans = (int) num(m.get("planos"), r.plans);
+            r.pages = (int) num(m.get("variantes_de_runa"), r.pages);
+            r.ownBuilds = (int) num(m.get("builds_do_campeao"), r.ownBuilds);
             r.itemVariants = (int) num(m.get("variantes_de_item"), r.itemVariants);
+            r.bootVariants = (int) num(m.get("variantes_de_bota"), r.bootVariants);
+            r.minShare = num(m.get("parcela_minima"), r.minShare);
+            r.finalists = (int) num(m.get("finalistas"), r.finalists);
+            r.mainZ = num(m.get("z_principal"), r.mainZ);
+            r.mainMargin = num(m.get("margem_principal"), r.mainMargin);
+            r.confirmSeed = (long) num(m.get("semente_confirma"), r.confirmSeed);
+            if (m.get("casos") instanceof Map) {
+                r.cases = (Map<String, Object>) m.get("casos");
+            }
             r.z = num(m.get("z_ramo"), r.z);
             r.minFights = (int) num(m.get("lutas_minimas_ramo"), r.minFights);
             r.margin = num(m.get("margem_ramo"), r.margin);
@@ -123,9 +158,16 @@ public class GuideCampaignService {
         return Rules.of(settings.block("campanha"));
     }
 
-    /** A candidate exit: the exit and its fights on the training seed. */
+    private RealCaseModel.Budget budgetFor(Rules r) {
+        return r.cases != null ? RealCaseService.budgetOf(r.cases) : cases.budget(r.budget);
+    }
+
+    /** A candidate exit: the exit, what it changes in the trunk and its fights (the screening's, then the confirmation's). */
     static final class Candidate {
         Guide.Exit exit;
+        String change;
+        Double gain;
+        Double error;
         List<ExitQualities.Fight> fights;
         Map<String, Object> qualities;
     }
@@ -215,63 +257,90 @@ public class GuideCampaignService {
         return out;
     }
 
-    /** The candidate exits: each trunk alone (its page, the likeliest style's plan) and with each of its likeliest styles. */
-    List<Guide.Exit> candidates(String champion, List<TrunkService.Trunk> ks, Rules r) {
-        List<StyleService.Style> ss = new ArrayList<>(styles.styles(champion));
-        ss.sort(Comparator.comparingDouble((StyleService.Style s) -> -s.prior).thenComparing(s -> s.key));
+    /**
+     * The candidate exits, the most used build first: the first trunk's items with the page and the spells real players of
+     * the champion take the most; then its other archetypes' trunks, their other keystones, and {@link #swaps}. All of
+     * them play {@code style} (null = none): what changes between two exits is the build, never the way to play it.
+     */
+    List<Guide.Exit> candidates(String champion, List<TrunkService.Trunk> ks, StyleService.Style style, Rules r) {
+        com.ornnplanner.arena.guide.ChampionExamples.Loadouts real = examples.loadouts(champion);
+        BuildData.RunePage page = real.pages.isEmpty() ? null : real.pages.get(0);
+        TrackModel.Track track = tracks.track(champion);
+        Map<Long, com.ornnplanner.engine.Model.ItemDef> byId = planner.referenceData().items;
         List<Guide.Exit> out = new ArrayList<>();
         Set<String> seen = new LinkedHashSet<>();
         for (int i = 0; i < ks.size() && i < r.trunks; i++) {
             TrunkService.Trunk k = ks.get(i);
-            BuildData.Build b = k.build;
-            List<Long> items = new ArrayList<>();
-            b.steps.forEach(st -> {
-                if (st.itemId != null && !items.contains(st.itemId)) {
-                    items.add(st.itemId);
+            List<Long> items = itemsOf(k);
+            if (i > 0) {
+                List<String> names = items.stream().map(byId::get).filter(d -> d != null && (d.finished() || d.boots()))
+                        .map(d -> d.name).collect(java.util.stream.Collectors.toList());
+                if (!played(track, k.archetype, names)) {
+                    continue;
                 }
-            });
-            StyleService.Style top = ss.isEmpty() ? null : ss.get(0);
-            add(out, seen, exitOf(k, b, items, null, top));
-            for (int s = 0; s < ss.size() && s < r.stylesPerTrunk; s++) {
-                add(out, seen, exitOf(k, b, items, ss.get(s), ss.get(s)));
+                add(out, seen, exitOf(k, items, page, real.spells, style, "Build de " + k.archetypeName));
+                continue;
             }
-            // the track's next items in the third finished slot (still on the track: the archetype's frequent items)
-            for (List<Long> swapped : swaps(champion, k, items, r.itemVariants)) {
-                Guide.Exit e = exitOf(k, b, swapped, null, top);
-                e.nome = e.nome + " · variação";
-                add(out, seen, e);
+            add(out, seen, exitOf(k, items, page, real.spells, style, null));
+            for (int p = 1; p < real.pages.size() && p <= r.pages; p++) {
+                add(out, seen, exitOf(k, items, real.pages.get(p), real.spells, style, "Com " + real.pages.get(p).keystone));
             }
+            swaps(champion, k, items, r).forEach((change, swapped) ->
+                    add(out, seen, exitOf(k, swapped, page, real.spells, style, change)));
+        }
+        return out;
+    }
+
+    private static List<Long> itemsOf(TrunkService.Trunk k) {
+        List<Long> items = new ArrayList<>();
+        k.build.steps.forEach(st -> {
+            if (st.itemId != null && !items.contains(st.itemId)) {
+                items.add(st.itemId);
+            }
+        });
+        return items;
+    }
+
+    /** The champion's styles with a plan of their own, the likeliest first (at least one, maybe null). */
+    private List<StyleService.Style> plansOf(String champion, Rules r) {
+        List<StyleService.Style> ss = new ArrayList<>(styles.styles(champion));
+        ss.sort(Comparator.comparingDouble((StyleService.Style s) -> -s.prior).thenComparing(s -> s.key));
+        List<StyleService.Style> out = new ArrayList<>();
+        Set<String> seen = new LinkedHashSet<>();
+        for (StyleService.Style s : ss) {
+            if (out.size() < r.plans && s.plan != null && seen.add(s.plan)) {
+                out.add(s);
+            }
+        }
+        if (out.isEmpty()) {
+            out.add(ss.isEmpty() ? null : ss.get(0));
         }
         return out;
     }
 
     /**
-     * The trunk with its third finished non-boots item (the last one held at the cases' minutes; the core, the first two,
-     * stays) swapped for the archetype's next most frequent ones.
+     * What to try on a trunk, by the change in words: an item real builds of the archetype hold as the second finished
+     * one (the others wait and the last falls out), and the archetype's other boots. The second is the item whose choice
+     * the fights feel (the first two are in hand at the cases' minutes); never two of an exclusive group.
      */
-    List<List<Long>> swaps(String champion, TrunkService.Trunk k, List<Long> items, int max) {
-        List<List<Long>> out = new ArrayList<>();
+    Map<String, List<Long>> swaps(String champion, TrunkService.Trunk k, List<Long> items, Rules r) {
+        Map<String, List<Long>> out = new LinkedHashMap<>();
         TrackModel.Track t = tracks.track(champion);
-        if (t == null || max <= 0) {
+        if (t == null) {
             return out;
         }
-        Map<String, com.ornnplanner.engine.Model.ItemDef> byName = new HashMap<>();
         Map<Long, com.ornnplanner.engine.Model.ItemDef> byId = planner.referenceData().items;
+        Map<String, com.ornnplanner.engine.Model.ItemDef> byName = new HashMap<>();
         byId.values().forEach(d -> byName.put(d.name, d));
-        int last = -1;
-        int seen = 0;
-        for (int i = 0; i < items.size() && seen < 3; i++) {
+        List<Integer> slots = new ArrayList<>();   // the finished items that are not boots
+        int boots = -1;
+        for (int i = 0; i < items.size(); i++) {
             com.ornnplanner.engine.Model.ItemDef d = byId.get(items.get(i));
-            if (d != null && d.finished() && !d.boots()) {
-                last = i;
-                seen++;
+            if (d != null && d.boots()) {
+                boots = i;
+            } else if (d != null && d.finished()) {
+                slots.add(i);
             }
-        }
-        if (seen < 3) {
-            return out;   // no third item: the core alone is the trunk
-        }
-        if (last < 0) {
-            return out;
         }
         for (TrackModel.Lane l : t.lanes) {
             if (!l.archetype.equals(k.archetype)) {
@@ -279,20 +348,82 @@ public class GuideCampaignService {
             }
             List<TrackModel.ItemShare> shares = new ArrayList<>(l.items);
             shares.sort(Comparator.comparingDouble((TrackModel.ItemShare x) -> -x.share).thenComparing(x -> x.name));
+            int nItems = 0;
+            int nBoots = 0;
             for (TrackModel.ItemShare sh : shares) {
                 com.ornnplanner.engine.Model.ItemDef d = byName.get(sh.name);
-                if (out.size() >= max) {
-                    break;
-                }
-                if (d == null || !d.finished() || d.boots() || items.contains(d.id)) {
+                if (d == null || !held(l, sh, r)) {
                     continue;
                 }
-                List<Long> v = new ArrayList<>(items);
-                v.set(last, d.id);
-                out.add(v);
+                if (d.boots()) {
+                    if (boots < 0 || nBoots >= r.bootVariants || d.components.isEmpty() || sameLine(d, byId.get(items.get(boots)))) {
+                        continue;
+                    }
+                    List<Long> v = new ArrayList<>(items);
+                    v.set(boots, d.id);
+                    out.put("Com " + d.name, v);
+                    nBoots++;
+                    continue;
+                }
+                if (!d.finished() || slots.size() < 3 || nItems >= r.itemVariants
+                        || d.id == items.get(slots.get(0)) || d.id == items.get(slots.get(1))) {
+                    continue;
+                }
+                List<Long> queue = new ArrayList<>();
+                queue.add(items.get(slots.get(0)));
+                queue.add(d.id);
+                for (int s = 1; s < slots.size() && queue.size() < slots.size(); s++) {
+                    long other = items.get(slots.get(s));
+                    if (other != d.id && !exclusive(byId.get(other), d)) {
+                        queue.add(other);
+                    }
+                }
+                if (exclusive(byId.get(queue.get(0)), d)) {
+                    continue;
+                }
+                List<Long> v = new ArrayList<>();
+                int next = 0;
+                for (int i = 0; i < items.size(); i++) {
+                    if (!slots.contains(i)) {
+                        v.add(items.get(i));
+                    } else if (next < queue.size()) {
+                        v.add(queue.get(next++));
+                    }
+                }
+                out.put("Com " + d.name + " de 2º item", v);
+                nItems++;
             }
         }
         return out;
+    }
+
+    /**
+     * Whether real players of the champion play another archetype of its track: two of its builds, and every item of the
+     * trunk bought on it at least once (a short trunk is filled with the items of the archetype's other champions).
+     */
+    static boolean played(TrackModel.Track track, String archetype, List<String> items) {
+        return track != null && track.lanes.stream().anyMatch(l -> l.archetype.equals(archetype) && l.ownBuilds >= 2)
+                && items.stream().allMatch(name -> track.lanes.stream().flatMap(l -> l.items.stream())
+                        .anyMatch(i -> i.name.equals(name) && i.own >= 1));
+    }
+
+    /** Whether real players of the champion hold an item in the archetype (none of them seen: the archetype's players do). */
+    static boolean held(TrackModel.Lane l, TrackModel.ItemShare item, Rules r) {
+        if (l.ownBuilds >= r.ownBuilds) {
+            return item.own >= 2;
+        }
+        return l.ownBuilds > 0 ? item.own >= 1 : item.share >= r.minShare;
+    }
+
+    /** One pair of boots is the other's upgrade. */
+    private static boolean sameLine(com.ornnplanner.engine.Model.ItemDef a, com.ornnplanner.engine.Model.ItemDef b) {
+        return b != null && (a.id == b.id || a.components.stream().anyMatch(c -> c.itemId == b.id)
+                || b.components.stream().anyMatch(c -> c.itemId == a.id));
+    }
+
+    private static boolean exclusive(com.ornnplanner.engine.Model.ItemDef a, com.ornnplanner.engine.Model.ItemDef b) {
+        return a != null && a.exclusiveGroups != null && b.exclusiveGroups != null
+                && a.exclusiveGroups.stream().anyMatch(b.exclusiveGroups::contains);
     }
 
     private static void add(List<Guide.Exit> out, Set<String> seen, Guide.Exit e) {
@@ -303,18 +434,15 @@ public class GuideCampaignService {
         }
     }
 
-    /** An exit from a trunk, with a style's page (null = the trunk's own) and a style's purpose and plan. */
-    private Guide.Exit exitOf(TrunkService.Trunk k, BuildData.Build b, List<Long> items, StyleService.Style page, StyleService.Style play) {
+    /** An exit: the items, page and spells given, played by a style's plan; {@code change} = what it changes in the most used build. */
+    private Guide.Exit exitOf(TrunkService.Trunk k, List<Long> items, BuildData.RunePage page, List<String> spells,
+                              StyleService.Style play, String change) {
+        BuildData.Build b = k.build;
         Guide.Exit e = new Guide.Exit();
         e.itens = new ArrayList<>(items);
-        e.runePage = b.runePage == null ? new BuildData.RunePage() : JSON.convertValue(b.runePage, BuildData.RunePage.class);
-        if (page != null && page.keystone != null) {
-            e.runePage.keystone = page.keystone;
-            if (page.secondary != null) {
-                e.runePage.secondaryRune = page.secondary;
-            }
-        }
-        e.feiticos = b.spells == null ? new ArrayList<>() : new ArrayList<>(b.spells);
+        BuildData.RunePage p = page != null ? page : b.runePage;
+        e.runePage = p == null ? new BuildData.RunePage() : JSON.convertValue(p, BuildData.RunePage.class);
+        e.feiticos = !spells.isEmpty() ? new ArrayList<>(spells) : b.spells == null ? new ArrayList<>() : new ArrayList<>(b.spells);
         if (play != null) {
             e.proposito = play.purpose;
             e.plano = play.plan;
@@ -325,9 +453,12 @@ public class GuideCampaignService {
                 e.regras.add(rule);
             }
         }
-        e.nome = k.archetypeName + (page != null && page.keystone != null ? " · " + page.keystone : "");
+        e.nome = change != null ? change : k.archetypeName;
         e.origem = "ia";
         e.qualidades.put("tronco", k.archetypeName);
+        if (change != null) {
+            e.qualidades.put("mudanca", change);
+        }
         return e;
     }
 
@@ -361,9 +492,55 @@ public class GuideCampaignService {
         };
     }
 
-    /** Key of a fight across exits: the same case (opponent, type, minute). */
+    /** The questions of a fight: the lane opponent's ({@link #questions}) and the enemy team's, as "type:value:count". */
+    private java.util.function.Function<ExitQualities.Fight, List<String>> questionsOf() {
+        java.util.function.Function<String, List<String>> lane = questions();
+        Map<String, List<String>> kept = new HashMap<>();
+        return f -> {
+            List<String> out = new ArrayList<>(kept.computeIfAbsent(f.opponent, lane));
+            Map<String, Integer> n = new TreeMap<>();
+            for (String e : f.enemies) {
+                TrackModel.Track t = tracks.track(e);
+                if (t != null) {
+                    n.merge("inimigos_dano:" + t.damage, 1, Integer::sum);
+                    n.merge("inimigos_classe:" + t.cls, 1, Integer::sum);
+                }
+            }
+            n.forEach((q, c) -> {
+                int need = q.startsWith("inimigos_dano") ? 3 : 2;
+                if (c >= need) {
+                    out.add(q + ":" + need);
+                }
+            });
+            return out;
+        };
+    }
+
+    /** {mean, standard error, n} of a's score minus b's on the cases both fought. */
+    static double[] paired(List<ExitQualities.Fight> a, List<ExitQualities.Fight> b) {
+        Map<String, Double> other = new HashMap<>();
+        b.forEach(f -> other.put(caseKey(f), f.score));
+        List<Double> d = new ArrayList<>();
+        for (ExitQualities.Fight f : a) {
+            Double o = other.get(caseKey(f));
+            if (o != null) {
+                d.add(f.score - o);
+            }
+        }
+        double mean = 0;
+        for (double x : d) {
+            mean += x / d.size();
+        }
+        double var = 0;
+        for (double x : d) {
+            var += (x - mean) * (x - mean);
+        }
+        return new double[] {mean, d.size() < 2 ? 0 : Math.sqrt(var / (d.size() - 1) / d.size()), d.size()};
+    }
+
+    /** Key of a fight across exits: the same case (its own key; without one, opponent, type and minute). */
     private static String caseKey(ExitQualities.Fight f) {
-        return f.opponent + "|" + f.type + "|" + String.format(Locale.ROOT, "%.1f", f.minute);
+        return f.key != null ? f.key : f.opponent + "|" + f.type + "|" + String.format(Locale.ROOT, "%.1f", f.minute);
     }
 
     /**
@@ -371,15 +548,20 @@ public class GuideCampaignService {
      * one on that label's fights, if its z passes the seed's and the gain passes the margin; the best `maxQuestions`.
      */
     static List<Branch> branches(List<Candidate> kept, java.util.function.Function<String, List<String>> labels, Rules r) {
+        return branchesBy(kept, f -> labels == null ? null : labels.apply(f.opponent), r);
+    }
+
+    /** The same with the questions of a whole fight (its lane opponent and its enemy team). */
+    static List<Branch> branchesBy(List<Candidate> kept, java.util.function.Function<ExitQualities.Fight, List<String>> labels, Rules r) {
         Candidate main = kept.get(0);
         Map<String, Double> mainScore = new HashMap<>();
         main.fights.forEach(f -> mainScore.put(caseKey(f), f.score));
         Map<String, List<String>> labelsOf = new HashMap<>();
         Set<String> all = new TreeSet<>();
         for (ExitQualities.Fight f : main.fights) {
-            List<String> ls = labelsOf.computeIfAbsent(f.opponent, o -> {
+            List<String> ls = labelsOf.computeIfAbsent(caseKey(f), o -> {
                 try {
-                    List<String> x = labels == null ? null : labels.apply(o);
+                    List<String> x = labels.apply(f);
                     return x == null ? List.of() : x;
                 } catch (RuntimeException e) {
                     return List.of();
@@ -394,7 +576,7 @@ public class GuideCampaignService {
                 List<Double> d = new ArrayList<>();
                 for (ExitQualities.Fight f : kept.get(i).fights) {
                     Double m = mainScore.get(caseKey(f));
-                    if (m != null && labelsOf.getOrDefault(f.opponent, List.of()).contains(label)) {
+                    if (m != null && labelsOf.getOrDefault(caseKey(f), List.of()).contains(label)) {
                         d.add(f.score - m);
                     }
                 }
@@ -438,9 +620,17 @@ public class GuideCampaignService {
             int colon = b.label.indexOf(':');
             q.cond.type = colon < 0 ? "adversario_perfil" : b.label.substring(0, colon);
             q.cond.value = colon < 0 ? b.label : b.label.substring(colon + 1);
+            int count = q.cond.value.lastIndexOf(':');
+            if (q.cond.type.startsWith("inimigos_") && count > 0) {
+                q.cond.count = Integer.valueOf(q.cond.value.substring(count + 1));
+                q.cond.value = q.cond.value.substring(0, count);
+            }
             q.then = new ArrayList<>(List.of(leaf(kept.get(b.to).exit.id)));
             q.otherwise = tail;
-            q.note = String.format(Locale.ROOT, "Adversário de rota com %s \"%s\": %s rende %+.1f pontos de nota dos casos sobre %s, em %d lutas pareadas (z %.1f).",
+            q.note = q.cond.count != null
+                    ? String.format(Locale.ROOT, "%d ou mais inimigos \"%s\": %s rende %+.1f pontos de nota dos casos sobre %s, em %d lutas pareadas (z %.1f).",
+                    q.cond.count, q.cond.value, kept.get(b.to).exit.nome, b.gain, kept.get(0).exit.nome, b.n, Math.min(b.z, 99))
+                    : String.format(Locale.ROOT, "Adversário de rota com %s \"%s\": %s rende %+.1f pontos de nota dos casos sobre %s, em %d lutas pareadas (z %.1f).",
                     "adversario_subclasse".equals(q.cond.type) ? "a subclasse" : "o perfil", q.cond.value, kept.get(b.to).exit.nome, b.gain, kept.get(0).exit.nome, b.n, Math.min(b.z, 99));
             tail = new ArrayList<>(List.of(q));
         }
@@ -473,81 +663,163 @@ public class GuideCampaignService {
             throw new IllegalStateException(champion + " não tem trilho (Rodada 33): sem troncos, sem guia.");
         }
         BuildData.Build base = ks.get(0).build;
-        List<Guide.Exit> cand = candidates(champion, ks, r);
-        RealCaseModel.Budget budget = cases.budget(r.budget);
+        RealCaseModel.Budget budget = budgetFor(r);
         ExitQualities.Rules qr = exits.rules();
-        List<Candidate> measured = new ArrayList<>();
-        int fights = 0;
-        for (int i = 0; i < cand.size() && (j == null || !j.stop); i++) {
-            Guide.Exit e = cand.get(i);
-            if (j != null) {
-                j.stage = champion + ": saída candidata " + (i + 1) + " de " + cand.size() + " (" + e.nome + ")";
-            }
-            RealCaseService.Report rep = cases.measure(exits.buildOf(base, e), e.proposito, null, budget, seed, (d, t) -> { },
+        // every exit is read by one purpose: two purposes are two rulers, and their notes do not compare
+        List<StyleService.Style> ways = plansOf(champion, r);
+        String purpose = ways.get(0) == null ? null : ways.get(0).purpose;
+        int[] fights = {0};
+        java.util.function.BiConsumer<Candidate, Long> fight = (c, s) -> {
+            RealCaseService.Report rep = cases.measure(exits.buildOf(base, c.exit), purpose, null, budget, s, (d, t) -> { },
                     () -> j != null && j.stop);
+            c.fights.addAll(ExitMeasureService.fights(rep));
+            fights[0] += rep.fights;
+        };
+        // 0. how to play it: the plan the most used build does best with, the same for every exit
+        StyleService.Style style = ways.get(0);
+        double best = -1;
+        for (int i = 0; ways.size() > 1 && i < ways.size() && (j == null || !j.stop); i++) {
             Candidate c = new Candidate();
-            c.exit = e;
-            c.fights = ExitMeasureService.fights(rep);
-            c.qualities = ExitQualities.of(c.fights, guides.profileReader(), qr);
-            fights += rep.fights;
+            c.exit = candidates(champion, ks, ways.get(i), r).get(0);
+            c.fights = new ArrayList<>();
+            if (j != null) {
+                j.stage = champion + ": o jeito de jogar " + (i + 1) + " de " + ways.size() + " (" + ways.get(i).planName + ")";
+            }
+            fight.accept(c, seed);
+            double mean = c.fights.stream().mapToDouble(f -> f.score).average().orElse(-1);
+            if (mean > best) {
+                best = mean;
+                style = ways.get(i);
+            }
+        }
+        List<Guide.Exit> cand = candidates(champion, ks, style, r);
+        // 1. the screening: every candidate on the training seed
+        List<Candidate> measured = new ArrayList<>();
+        for (int i = 0; i < cand.size() && (j == null || !j.stop); i++) {
+            Candidate c = new Candidate();
+            c.exit = cand.get(i);
+            c.fights = new ArrayList<>();
+            Object change = c.exit.qualidades.get("mudanca");
+            c.change = change != null ? String.valueOf(change) : i == 0 ? null : c.exit.nome;
+            if (j != null) {
+                j.stage = champion + ": saída candidata " + (i + 1) + " de " + cand.size() + " (" + c.exit.nome + ")";
+            }
+            fight.accept(c, seed);
             measured.add(c);
         }
-        measured.removeIf(c -> c.fights.isEmpty());
-        if (measured.isEmpty()) {
+        if (measured.isEmpty() || measured.get(0).fights.isEmpty()) {
             throw new IllegalStateException(champion + ": nenhuma saída candidata lutou.");
         }
-        measured.sort(Comparator.comparingDouble((Candidate c) -> -num(c.qualities.get("efetividade"), 0)).thenComparing(c -> c.exit.id));
-        List<Map<String, Object>> qs = new ArrayList<>();
-        measured.forEach(c -> qs.add(c.qualities));
-        List<Candidate> kept = new ArrayList<>();
-        ExitQualities.Rules keepRules = qr;
-        if (fallback) {
-            keepRules = ExitQualities.Rules.of(settings.block("qualidades"));
-            keepRules.minDistance = 0;
+        Candidate trunk = measured.get(0);
+        measured.removeIf(c -> c.fights.isEmpty());
+        measured.forEach(c -> c.gain = c == trunk ? 0 : paired(c.fights, trunk.fights)[0]);
+        List<Candidate> order = new ArrayList<>(measured);
+        order.remove(trunk);
+        order.sort(Comparator.comparingDouble((Candidate c) -> -c.gain).thenComparing(c -> c.exit.id));
+        // 2. the confirmation: the best of the screening, and the best page with the best items, on another seed
+        List<Candidate> finalists = new ArrayList<>();
+        for (Candidate c : order) {
+            if (c.gain > 0 && finalists.size() < r.finalists) {
+                finalists.add(c);
+            }
         }
-        for (int i : ExitQualities.keep(qs, keepRules, settings.maxExits)) {
-            kept.add(measured.get(i));
+        Candidate page = finalists.stream().filter(c -> c.exit.itens.equals(trunk.exit.itens)).findFirst().orElse(null);
+        Candidate items = finalists.stream().filter(c -> !c.exit.itens.equals(trunk.exit.itens)).findFirst().orElse(null);
+        if (page != null && items != null) {
+            Candidate both = new Candidate();
+            both.exit = JSON.convertValue(page.exit, Guide.Exit.class);
+            both.exit.itens = new ArrayList<>(items.exit.itens);
+            both.exit.id = "ia-" + (cand.size() + 1);
+            both.change = items.change + " · " + page.change.replaceFirst("^Com ", "");
+            both.exit.nome = both.change;
+            both.fights = new ArrayList<>();
+            fight.accept(both, seed);
+            measured.add(both);
+            finalists.add(both);
         }
-        // the branches may also send to a candidate close to a kept one but not dominated: a significant gain in a
-        // context earns it a place (it joins the exits)
-        List<Candidate> pool = new ArrayList<>(kept);
+        if (j != null) {
+            j.stage = champion + ": conferindo as " + finalists.size() + " melhores em partidas novas";
+        }
+        Map<Candidate, Double> confirmed = new HashMap<>();
+        List<ExitQualities.Fight> screened = new ArrayList<>(trunk.fights);
+        fight.accept(trunk, r.confirmSeed);
+        List<ExitQualities.Fight> fresh = trunk.fights.subList(screened.size(), trunk.fights.size());
+        for (Candidate c : finalists) {
+            int before = c.fights.size();
+            fight.accept(c, r.confirmSeed);
+            confirmed.put(c, paired(c.fights.subList(before, c.fights.size()), fresh)[0]);
+            double[] g = paired(c.fights, trunk.fights);
+            c.gain = g[0];
+            c.error = g[1];
+        }
+        if (j != null && j.stop) {
+            throw new IllegalStateException(champion + ": parado antes de terminar.");
+        }
+        // 3. the main exit: the largest gain over the trunk that luck does not explain and the new matches repeat
+        List<Candidate> good = new ArrayList<>();
+        for (Candidate c : finalists) {
+            if (confirmed.get(c) > 0 && c.gain >= r.mainMargin && c.gain >= r.mainZ * c.error) {
+                good.add(c);
+            }
+        }
+        good.sort(Comparator.comparingDouble((Candidate c) -> -c.gain).thenComparing(c -> c.exit.id));
         for (Candidate c : measured) {
-            boolean dominated = false;
-            for (Candidate o : measured) {
-                if (o != c && ExitQualities.dominated(c.qualities, o.qualities)) {
-                    dominated = true;
-                    break;
-                }
-            }
-            if (!pool.contains(c) && !dominated) {
-                pool.add(c);
-            }
+            c.qualities = ExitQualities.of(c.fights, guides.profileReader(), qr);
         }
-        List<Branch> bs = fallback ? new ArrayList<>() : branches(pool, questions(), r);
+        List<Candidate> kept = new ArrayList<>();
+        kept.add(good.isEmpty() ? trunk : good.get(0));
+        // 4. the branches: only among what was fought on both seeds
+        List<Candidate> pool = new ArrayList<>(kept);
+        if (!pool.contains(trunk)) {
+            pool.add(trunk);
+        }
+        finalists.stream().filter(c -> !pool.contains(c)).forEach(pool::add);
+        List<Branch> bs = fallback ? new ArrayList<>() : branchesBy(pool, questionsOf(), r);
         for (Branch b : bs) {
-            if (!kept.contains(pool.get(b.to)) && kept.size() < settings.maxExits) {
+            if (!kept.contains(pool.get(b.to))) {
                 kept.add(pool.get(b.to));
             }
         }
-        bs.removeIf(b -> !kept.contains(pool.get(b.to)));
-        // the names, unique, from the qualities
+        // the build real players use the most is always an exit, then the other gains that held
+        if (!kept.contains(trunk)) {
+            kept.add(trunk);
+        }
+        for (Candidate c : good) {
+            if (!kept.contains(c) && kept.size() < settings.maxExits) {
+                kept.add(c);
+            }
+        }
         Set<String> names = new LinkedHashSet<>();
         for (Candidate c : kept) {
-            Object trunk = c.exit.qualidades.get("tronco");
+            Object trunkName = c.exit.qualidades.get("tronco");
             exits.apply(c.exit, c.qualities);
-            c.exit.qualidades.put("tronco", trunk);
-            String name = c.exit.nome;
-            for (int n = 2; !names.add(name); n++) {
-                name = c.exit.nome + " (" + n + ")";
+            c.exit.qualidades.put("tronco", trunkName);
+            c.exit.proposito = purpose;
+            String wanted = c == trunk ? "A mais usada" : c.change;
+            c.exit.nome = wanted;
+            for (int n = 2; !names.add(c.exit.nome); n++) {
+                c.exit.nome = wanted + " (" + n + ")";
             }
-            c.exit.nome = name;
+            c.exit.nomeManual = true;   // the name says what changes in the build: a new measure must not replace it
+            if (c != trunk) {
+                Map<String, Object> gain = new LinkedHashMap<>();
+                gain.put("pontos", round1(c.gain));
+                gain.put("erro", round1(c.error));
+                gain.put("lutas", c.fights.size());
+                c.exit.qualidades.put("ganho", gain);
+            }
         }
         GuideService.View g = new GuideService.View();
         g.unitCode = base.unitCode;
         g.name = champion + " · guia da IA";
         g.origem = "ia";
-        g.publico = true;
+        g.publico = false;   // the user decides what goes to the site
         g.nodes = tree(bs, pool);
+        Candidate main = kept.get(0);
+        if (main != trunk) {
+            leafOf(g.nodes).note = String.format(new Locale("pt", "BR"), "Rende %+.1f pontos (erro de %.1f) sobre a build mais usada, em %d lutas do simulador.",
+                    main.gain, main.error, main.fights.size());
+        }
         g.saidas = new ArrayList<>();
         kept.forEach(c -> g.saidas.add(c.exit));
         g.notaIa = kept.get(0).exit.notaIa;
@@ -569,24 +841,9 @@ public class GuideCampaignService {
             Map<String, Object> axes = new LinkedHashMap<>();
             ExitQualities.AXES.forEach(a -> axes.put(a, c.qualities.get(a)));
             row.put("qualidades", axes);
-            String fate = kept.contains(c) ? "fica" : null;
-            for (int o = 0; o < measured.size() && fate == null; o++) {
-                if (o != i && ExitQualities.dominated(c.qualities, measured.get(o).qualities)) {
-                    fate = "dominada por " + measured.get(o).exit.nome;
-                }
-            }
-            if (fate == null) {
-                double near = Double.MAX_VALUE;
-                String who = null;
-                for (Candidate k2 : kept) {
-                    double d = ExitQualities.distance(c.qualities, k2.qualities);
-                    if (d < near) {
-                        near = d;
-                        who = k2.exit.nome;
-                    }
-                }
-                fate = String.format(Locale.ROOT, "perto demais de %s (distância %.1f)", who, near);
-            }
+            String fate = kept.contains(c) ? "fica" : c.error == null ? "não passou da triagem"
+                    : "não ganhou da mais usada por mais que a sorte";
+            row.put("ganho", c.gain == null ? null : round1(c.gain));
             row.put("destino", fate);
             fates.add(row);
         }
@@ -595,13 +852,19 @@ public class GuideCampaignService {
         List<String> texts = new ArrayList<>();
         g.nodes.forEach(n -> collectNotes(n, texts));
         out.put("ramos", texts);
-        out.put("lutas", fights);
+        out.put("lutas", fights[0]);
         out.put("segundos", Math.round((System.nanoTime() - t0) / 1e8) / 10.0);
         return out;
     }
 
+    /** The exit when no question holds: the end of the chain. */
+    private static Guide.Node leafOf(List<Guide.Node> nodes) {
+        Guide.Node n = nodes.get(0);
+        return "condicao".equals(n.kind) ? leafOf(n.otherwise) : n;
+    }
+
     private static void collectNotes(Guide.Node n, List<String> out) {
-        if (n.note != null) {
+        if (n.note != null && "condicao".equals(n.kind)) {
             out.add(n.note);
         }
         n.then.forEach(x -> collectNotes(x, out));
@@ -616,6 +879,7 @@ public class GuideCampaignService {
         for (GuideService.View old : guides.list(g.unitCode)) {
             if ("ia".equals(old.origem)) {
                 g.id = old.id;
+                g.publico = old.publico;
                 break;
             }
         }
@@ -637,9 +901,28 @@ public class GuideCampaignService {
         return cache.computeIfAbsent(id, x -> exits.buildOf(base, g.saidas.stream().filter(e -> e.id.equals(x)).findFirst().orElseThrow()));
     }
 
+    /** The meta's presence without the lane opponents the guide was built on (null = too few others in the lane: all). */
+    private Map<String, Map<String, Double>> unseen(String champion, String lane, RealCaseModel.Budget budget) {
+        Map<String, Map<String, Double>> all = cases.presence();
+        Map<String, Double> rest = new LinkedHashMap<>(all.getOrDefault(lane, Map.of()));
+        rest.remove(champion);
+        if (budget.opponents <= 0) {
+            return null;
+        }
+        for (RealCaseModel.Case k : RealCaseModel.cases(champion, lane, all, budget, 1)) {
+            rest.remove(k.opponent);
+        }
+        if (rest.size() < budget.opponents) {
+            return null;
+        }
+        Map<String, Map<String, Double>> out = new LinkedHashMap<>(all);
+        out.put(lane, rest);
+        return out;
+    }
+
     /**
-     * Part 6: the guide built on the training seed and measured on the proof seed (cases it did not see) against its
-     * own main exit alone; the AI in use against the tactical rules (its newest bank matrix); the share of its items on
+     * Part 6: the guide built on the training seeds and measured on the proof seed (cases and lane opponents it did not
+     * see) against the build real players use the most, its trunk; the AI in use against the tactical rules (its newest bank matrix); the share of its items on
      * the track; its named exits. Passed only if all four hold; kept in aprendizado.
      */
     public Map<String, Object> proof(String champion, Job j) {
@@ -648,19 +931,23 @@ public class GuideCampaignService {
         Map<String, Object> built = build(champion, r.trainSeed, j);
         GuideService.View g = (GuideService.View) built.get("guia");
         BuildData.Build base = (BuildData.Build) built.get("base");
-        RealCaseModel.Budget budget = cases.budget(r.budget);
+        RealCaseModel.Budget budget = budgetFor(r);
         String lane = cases.laneOf(champion);
+        String purpose = g.saidas.get(0).proposito;
+        // lane opponents the guide did not see either, when the lane has enough of them
+        Map<String, Map<String, Double>> presence = unseen(champion, lane, budget);
         if (j != null) {
             j.stage = champion + ": a guia nas partidas da prova";
         }
         Map<String, BuildData.Build> cache = new ConcurrentHashMap<>();
-        RealCaseService.Report guideRep = cases.measure(k -> exitFor(g, base, k, lane, cache), base, null, lane, budget, r.testSeed,
-                null, null, (d, t) -> { }, () -> j != null && j.stop);
+        RealCaseService.Report guideRep = cases.measure(k -> exitFor(g, base, k, lane, cache), base, purpose, lane, budget, r.testSeed,
+                presence, null, (d, t) -> { }, () -> j != null && j.stop);
         if (j != null) {
-            j.stage = champion + ": a saída principal sozinha nas mesmas partidas";
+            j.stage = champion + ": a build mais usada nas mesmas partidas";
         }
-        BuildData.Build mainBuild = exits.buildOf(base, g.saidas.get(0));
-        RealCaseService.Report mainRep = cases.measure(k -> mainBuild, base, null, lane, budget, r.testSeed, null, null,
+        Guide.Exit used = g.saidas.stream().filter(e -> !e.qualidades.containsKey("ganho")).findFirst().orElse(g.saidas.get(0));
+        BuildData.Build mainBuild = exits.buildOf(base, used);
+        RealCaseService.Report mainRep = cases.measure(k -> mainBuild, base, purpose, lane, budget, r.testSeed, presence, null,
                 (d, t) -> { }, () -> j != null && j.stop);
         Map<String, Double> mainScore = new HashMap<>();
         mainRep.cells.forEach(c -> {
@@ -682,8 +969,8 @@ public class GuideCampaignService {
         }
         double se = diffs.size() < 2 ? 0 : Math.sqrt(var / (diffs.size() - 1) / diffs.size());
         boolean branched = g.nodes.stream().anyMatch(n -> "condicao".equals(n.kind));
-        // 1. the guide beats its main exit alone (a guide with no branch is its main exit: it does not beat it)
-        boolean beats = branched && mean > 0;
+        // 1. the guide beats the build real players use the most (its trunk) by more than luck explains
+        boolean beats = mean > 0 && mean >= r.mainZ * se;
         // 2. the AI in use beats the tactical rules on its newest bank matrix (the champion's, else its class's)
         Map<String, Object> ai = aiAgainstTactical(champion);
         boolean aiBeats = Boolean.TRUE.equals(ai.get("ganha"));

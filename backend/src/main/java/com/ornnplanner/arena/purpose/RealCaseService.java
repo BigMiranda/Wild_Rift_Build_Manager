@@ -196,7 +196,12 @@ public class RealCaseService {
     @SuppressWarnings("unchecked")
     public RealCaseModel.Budget budget(String name) {
         Map<String, Object> all = (Map<String, Object>) seed.getOrDefault("orcamentos", Map.of());
-        Map<String, Object> b = (Map<String, Object>) all.getOrDefault(name == null ? "rapido" : name, all.get("rapido"));
+        return budgetOf((Map<String, Object>) all.getOrDefault(name == null ? "rapido" : name, all.get("rapido")));
+    }
+
+    /** A budget written in a seed (`orcamentos` here, `campanha.casos` of the guides). */
+    @SuppressWarnings("unchecked")
+    static RealCaseModel.Budget budgetOf(Map<String, Object> b) {
         RealCaseModel.Budget out = new RealCaseModel.Budget();
         if (b == null) {
             return out;

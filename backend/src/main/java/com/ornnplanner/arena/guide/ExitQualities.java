@@ -33,6 +33,9 @@ public final class ExitQualities {
         public boolean survived;
         /** Damage dealt per second over the fight (NaN = not measured). */
         public double dps = Double.NaN;
+        /** The case it was fought on (null = opponent, type and minute say it) and the enemy team, the lane opponent included. */
+        public String key;
+        public List<String> enemies = new ArrayList<>();
 
         public static Fight of(String opponent, String type, double minute, double score, boolean survived, double dps) {
             Fight f = new Fight();
