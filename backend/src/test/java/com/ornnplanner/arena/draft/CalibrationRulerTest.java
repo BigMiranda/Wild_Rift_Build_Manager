@@ -88,6 +88,18 @@ class CalibrationRulerTest {
         assertTrue((Boolean) crit.get("acompanha"), crit.toString());
     }
 
+    /** What the simulator adds to class, gold and experience: a lot when it sees the real shares, nothing when it is noise. */
+    @Test
+    void theCombinedLineTellsWhatTheSimulatorAdds() {
+        Map<String, Object> good = CalibrationRuler.ruler(world(30, 0.08, 0.03, 5), List.of("dano"), 200, 7);
+        double[] adds = (double[]) ((Map<String, Object>) good.get("dano")).get("soma_ic");
+        assertTrue(adds[0] > 0, java.util.Arrays.toString(adds));
+        Map<String, Object> blind = CalibrationRuler.ruler(world(30, 0.02, 3, 5), List.of("dano"), 200, 7);
+        double[] none = (double[]) ((Map<String, Object>) blind.get("dano")).get("soma_ic");
+        assertTrue(none[0] <= 0 && none[1] < 0.05, java.util.Arrays.toString(none));
+        assertNotNull(row(good, "combinada").get("erro_medio"));
+    }
+
     /** Without a second set of seeds there is no noise figure; the same input gives the same numbers. */
     @Test
     void noSecondSeedsNoNoiseAndDeterministic() {
@@ -98,6 +110,15 @@ class CalibrationRulerTest {
         assertNull(((Map<String, Object>) a.get("dano")).get("ruido"));
         assertEquals(row(a, "simulado").get("spearman"), row(b, "simulado").get("spearman"));
         assertArrayEquals((double[]) row(a, "regressao").get("ic"), (double[]) row(b, "regressao").get("ic"));
+    }
+
+    /** The gold is on two screens: the reading that lost digits gives way to the whole one. */
+    @Test
+    void aReadingThatLostDigitsGivesWayToTheWholeOne() {
+        assertEquals(14114.0, RealCalibrationModel.wholeReading(14.1, 14114.0));
+        assertEquals(11227.0, RealCalibrationModel.wholeReading(11227.0, 1.0));
+        assertEquals(9000.0, RealCalibrationModel.wholeReading(null, 9000));
+        assertNull(RealCalibrationModel.wholeReading(null, null));
     }
 
     /** The least squares recovers a known line. */

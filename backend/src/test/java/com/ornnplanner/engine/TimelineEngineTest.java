@@ -275,6 +275,27 @@ class TimelineEngineTest {
         assertTrue(r.series.stream().anyMatch(p -> p.stepIndex == 1));
     }
 
+    /** What a fight reads (one instant) is the very point the whole timeline has there. */
+    @Test
+    void onePointIsTheSameAsInTheWholeTimeline() throws Exception {
+        com.fasterxml.jackson.databind.ObjectMapper json = com.ornnplanner.seed.NucleoJson.mapper();
+        EngineInput in = new EngineInput();
+        in.unit = ornn();
+        in.goldPerMin = 400;
+        in.xpPerMin = 500;
+        in.itemIds = List.of(clothArmor.id, amaranth.id, ruby.id);
+        TimelineResult whole = new TimelineEngine(ref).run(in);
+        for (double minute : new double[] {0, 1, 3.5, 7, 12.25, 1000}) {
+            Model.MinutePoint there = null;
+            for (Model.MinutePoint p : whole.series) {
+                if (p.minute <= minute + 1e-9) {
+                    there = p;
+                }
+            }
+            assertEquals(json.writeValueAsString(there), json.writeValueAsString(new TimelineEngine(ref).pointAt(in, minute)), "minute " + minute);
+        }
+    }
+
     @Test
     void bonusScopeConditionalPassiveLikeTheShopDuplaguarda() {
         StatLine armor = StatLine.percent(ARMOR, "Tolerância", 0.3, ARMOR, RefScope.BONUS);

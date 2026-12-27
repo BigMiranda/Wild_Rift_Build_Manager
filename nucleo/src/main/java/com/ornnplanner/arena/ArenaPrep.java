@@ -164,9 +164,33 @@ public class ArenaPrep {
 
     // ------------------------------------------------------------------ the preparation
 
+    /** A champion made from its build at a minute: the costly part of the preparation, not changed by a fight. */
+    public static final class Made {
+        final FighterForge.ArenaBuild build;
+        final Map<String, Map<String, Double>> forms;
+
+        Made(FighterForge.ArenaBuild build, Map<String, Map<String, Double>> forms) {
+            this.build = build;
+            this.forms = forms;
+        }
+    }
+
+    /**
+     * Where many scenarios that repeat the same champions keep them: the champion of the k-th slot, made by
+     * {@code make} when it is not there yet. Everything else (places, brains, the automatic choice) is of each scenario.
+     */
+    public interface Shelf {
+        Made of(int slot, java.util.function.Supplier<Made> make);
+    }
+
     /** The arena's champions for a scenario (builds resolved once; training reuses them for every fight). */
-    @SuppressWarnings("unchecked")
     public List<Arena.Input> prepare(Scenario sc) {
+        return prepare(sc, null);
+    }
+
+    /** As above, with the champions other scenarios already made (null = none). */
+    @SuppressWarnings("unchecked")
+    public List<Arena.Input> prepare(Scenario sc, Shelf shelf) {
         if (sc.fighters == null || sc.fighters.isEmpty()) {
             throw fail("O cenário não tem campeões.");
         }
@@ -231,20 +255,25 @@ public class ArenaPrep {
             c.holdItems = slot.holdItems;
             c.extraItems = slot.extraItems;
             // The champion's name decides its sheet; the sheet's form effects are switched by the arena itself.
-            Map<String, Object> kit = (Map<String, Object>) kits.get(combat.championName(c));
+            Map<String, Object> kit = (Map<String, Object>) kits.get(combat.championName(build));
             Set<String> forms = new LinkedHashSet<>();
             if (kit != null && kit.get("efeitos_de_forma") instanceof Map) {
                 forms.addAll(((Map<String, Object>) kit.get("efeitos_de_forma")).keySet());
             }
-            FighterForge.ArenaBuild ab = combat.arenaBuild(c, forms);
+            java.util.function.Supplier<Made> make = () -> {
+                FighterForge.ArenaBuild x = combat.arenaBuild(c, forms);
+                x.fighter.team = slot.team;
+                return new Made(x, forms.isEmpty() ? new LinkedHashMap<>() : combat.formDeltas(x, forms));
+            };
+            Made made = shelf == null ? make.get() : shelf.of(inputs.size(), make);
+            FighterForge.ArenaBuild ab = made.build;
             Fighter f = ab.fighter;
-            f.team = slot.team;
             Arena.Input in = new Arena.Input();
             in.f = f;
             in.triggers = ab.triggers;
             in.build = build.name;
             in.kit = kit;
-            in.forms = forms.isEmpty() ? new LinkedHashMap<>() : combat.formDeltas(c, forms);
+            in.forms = made.forms;
             in.target = slot.target;
             in.team = plan(sc, slot.team);
             in.followTeam = slot.followTeam;

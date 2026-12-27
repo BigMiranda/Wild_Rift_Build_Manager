@@ -118,6 +118,8 @@ public class FighterForge {
     public static class ArenaBuild {
         public Fighter fighter;
         public List<Triggered> triggers = new ArrayList<>();
+        /** The combatant it came from, resolved (the form effects read it again). */
+        private Resolved from;
     }
 
     /** The planner's point of the build at the minute: its sheet's stats, with the build's own switches. */
@@ -146,9 +148,13 @@ public class FighterForge {
 
     /** The champion's name of a combatant's build (decides its ability sheet). */
     public String championName(Combatant c) {
-        Resolved r = resolve(c);
-        Map<String, Object> champ = champions.find(r.build.unitCode).orElse(null);
-        return champ == null ? r.build.unitCode : String.valueOf(champ.get("nome"));
+        return championName(resolve(c).build);
+    }
+
+    /** The champion's name of a build. */
+    public String championName(Build build) {
+        Map<String, Object> champ = champions.find(build.unitCode).orElse(null);
+        return champ == null ? build.unitCode : String.valueOf(champ.get("nome"));
     }
 
     /**
@@ -163,6 +169,7 @@ public class FighterForge {
         Build base = variant(r.build, all, null, formsOff);
         MinutePoint p0 = planner.snapshot(base, r.items, r.level, r.minute, r.extra, r.edits);
         ArenaBuild out = new ArenaBuild();
+        out.from = r;
         out.fighter = fighter(r, base, p0);
         // The planner's sheet with every effect the fight decides off (the fighter's start) and all of them on at once.
         out.fighter.sheetAllOff = new LinkedHashMap<>(p0.total);
@@ -373,8 +380,8 @@ public class FighterForge {
      * What each form effect (Noxian Might, Overheat, All Out...) changes in the fighter's stats at the minute: stats
      * with it on minus with it off.
      */
-    public Map<String, Map<String, Double>> formDeltas(Combatant c, java.util.Set<String> forms) {
-        Resolved r = resolve(c);
+    public Map<String, Map<String, Double>> formDeltas(ArenaBuild of, java.util.Set<String> forms) {
+        Resolved r = of.from;
         Map<String, Map<String, Double>> out = new LinkedHashMap<>();
         Map<String, Boolean> allOff = new LinkedHashMap<>();
         forms.forEach(f -> allOff.put(f, false));

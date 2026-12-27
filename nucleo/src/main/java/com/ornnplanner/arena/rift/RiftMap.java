@@ -9,7 +9,6 @@ import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.PriorityQueue;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -345,18 +344,89 @@ public final class RiftMap {
         return out;
     }
 
+    /** The cells still to visit, nearest first, then by index: a binary heap without an object per cell. */
+    private static final class Frontier {
+        private double[] cost = new double[1024];
+        private int[] cell = new int[1024];
+        private int size;
+
+        boolean isEmpty() {
+            return size == 0;
+        }
+
+        private static boolean before(double c1, int i1, double c2, int i2) {
+            return c1 < c2 || c1 == c2 && i1 < i2;
+        }
+
+        void add(double c, int i) {
+            if (size == cost.length) {
+                cost = Arrays.copyOf(cost, size * 2);
+                cell = Arrays.copyOf(cell, size * 2);
+            }
+            int k = size++;
+            while (k > 0) {
+                int parent = (k - 1) >>> 1;
+                if (!before(c, i, cost[parent], cell[parent])) {
+                    break;
+                }
+                cost[k] = cost[parent];
+                cell[k] = cell[parent];
+                k = parent;
+            }
+            cost[k] = c;
+            cell[k] = i;
+        }
+
+        int poll() {
+            int top = cell[0];
+            double c = cost[--size];
+            int i = cell[size];
+            int k = 0;
+            while (2 * k + 1 < size) {
+                int child = 2 * k + 1;
+                if (child + 1 < size && before(cost[child + 1], cell[child + 1], cost[child], cell[child])) {
+                    child++;
+                }
+                if (!before(cost[child], cell[child], c, i)) {
+                    break;
+                }
+                cost[k] = cost[child];
+                cell[k] = cell[child];
+                k = child;
+            }
+            cost[k] = c;
+            cell[k] = i;
+            return top;
+        }
+    }
+
+    /** A search's working arrays, one set per thread. */
+    private static final class Scratch {
+        private double[] best = new double[0];
+        private int[] came = new int[0];
+        private final Frontier open = new Frontier();
+    }
+
+    private static final ThreadLocal<Scratch> SCRATCH = ThreadLocal.withInitial(Scratch::new);
+
     private double[][] search(int from, int to) {
-        double[] best = new double[solid.length];
-        int[] came = new int[solid.length];
+        Scratch scratch = SCRATCH.get();
+        if (scratch.best.length != solid.length) {
+            scratch.best = new double[solid.length];
+            scratch.came = new int[solid.length];
+        }
+        double[] best = scratch.best;
+        int[] came = scratch.came;
         Arrays.fill(best, Double.MAX_VALUE);
         Arrays.fill(came, -1);
-        PriorityQueue<double[]> open = new PriorityQueue<>((p, q) -> p[0] != q[0] ? Double.compare(p[0], q[0]) : Double.compare(p[1], q[1]));
+        Frontier open = scratch.open;
+        open.size = 0;
         best[from] = 0;
-        open.add(new double[] {0, from});
+        open.add(0, from);
         int tx = to % cells;
         int ty = to / cells;
         while (!open.isEmpty()) {
-            int i = (int) open.poll()[1];
+            int i = open.poll();
             if (i == to) {
                 break;
             }
@@ -377,7 +447,7 @@ public final class RiftMap {
                 if (cost < best[n] - 1e-9) {
                     best[n] = cost;
                     came[n] = i;
-                    open.add(new double[] {cost + DetMath.hypot(nx - tx, ny - ty), n});
+                    open.add(cost + DetMath.hypot(nx - tx, ny - ty), n);
                 }
             }
         }

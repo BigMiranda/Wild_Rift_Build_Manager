@@ -98,7 +98,8 @@ public final class Planejador implements com.ornnplanner.engine.BuildPlanner {
     public com.ornnplanner.engine.Model.MinutePoint snapshot(Build build, List<Long> items, int level, double minute,
                                                              Map<Long, ItemDef> extra,
                                                              Map<Long, com.ornnplanner.engine.Model.ItemEdit> edits) {
-        return timeline.snapshot(build, reference(), unit(build), items, level, minute, extra, edits, () -> calculate(build));
+        return timeline.snapshot(build, reference(), unit(build), items, level, minute, extra, edits,
+                at -> timeline.pointAt(build, reference(), unit(build), at));
     }
 
     @Override

@@ -251,13 +251,18 @@ public class WinProbabilityService {
 
     /** As above, some champions with a build of their own (a guide's core, for instance). */
     public MatchService.Draft draftOf(Pick p, Map<String, BuildData.Build> own) {
+        return draftOf(p, own, null);
+    }
+
+    /** As above, sharing the champions of a batch of matches. */
+    public MatchService.Draft draftOf(Pick p, Map<String, BuildData.Build> own, MatchService.Pool pool) {
         List<BuildData.Build> chosen = new ArrayList<>();
         List<String> styles = new ArrayList<>();
         for (String n : p.names) {
             chosen.add(own.containsKey(n) ? own.get(n) : buildOf(n));
             styles.add(null);
         }
-        return matches.draftOf(chosen, p.names, p.teams, p.roles, styles);
+        return matches.draftOf(chosen, p.names, p.teams, p.roles, styles, pool);
     }
 
     /** Generates {@code n} simulated matches now, on all cores (the job's body; the report runs it directly). */
@@ -273,11 +278,12 @@ public class WinProbabilityService {
         AtomicInteger done = new AtomicInteger();
         AtomicInteger kept = new AtomicInteger();
         List<Callable<Boolean>> jobs = new ArrayList<>();
+        MatchService.Pool pool = new MatchService.Pool();
         for (int k = 0; k < n; k++) {
             Pick p = draw(pools, rnd, null);
             long matchSeed = base * 100_000 + offset + k;
             jobs.add(() -> {
-                MatchService.Draft d = draftOf(p);
+                MatchService.Draft d = draftOf(p, Map.of(), pool);
                 MacroPolicy script = matches.scripted();
                 MatchService.Forked f = matches.run(d, matchSeed, limit, script, script, null, false);
                 com.ornnplanner.learn.Samples.Match m = MatchService.matchSample(f.result, d.slots());

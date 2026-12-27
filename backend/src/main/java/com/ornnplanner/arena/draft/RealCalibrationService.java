@@ -257,6 +257,11 @@ public class RealCalibrationService {
         public String account;
         /** A colleague's match: `me` is the colleague, not the user. */
         public boolean friend;
+        /**
+         * The champions already made for this match's fights: a player holding some items at a minute is the same champion
+         * whatever the seed, and the same when another player leaves an item out.
+         */
+        final Map<List<Object>, com.ornnplanner.arena.ArenaPrep.Made> made = new java.util.concurrent.ConcurrentHashMap<>();
     }
 
     /** The mean of a match's fights: each player's measures and the user's side's advantage. */
@@ -403,7 +408,8 @@ public class RealCalibrationService {
                 }
             }
             Object gold = ((Map<String, Object>) general.getOrDefault("Total de ouro", Map.of())).get("valor");
-            p.gold = gold instanceof Number ? ((Number) gold).doubleValue() : null;
+            Object again = ((Map<String, Object>) ((Map<String, Object>) measures.getOrDefault("ouro", Map.of())).getOrDefault("Total de ouro", Map.of())).get("valor");
+            p.gold = RealCalibrationModel.wholeReading(gold, again);
             if (exp instanceof Number) {
                 expSum += ((Number) exp).doubleValue();
                 expN++;
@@ -686,7 +692,11 @@ public class RealCalibrationService {
                     int part = i * 10 + g;
                     fs.add(pool.submit(() -> {
                         List<Samples.Fight> rows = Collections.synchronizedList(new ArrayList<>());
-                        arena.runMeasured(scenario(r, seed, st, who, withoutKey, withoutItem, part), rows::add);
+                        ArenaSetup.Scenario sc = scenario(r, seed, st, who, withoutKey, withoutItem, part);
+                        arena.runMeasured(sc, (k, make) -> {
+                            ArenaSetup.Slot slot = sc.fighters.get(k);
+                            return r.made.computeIfAbsent(List.of(who.get(k).key, slot.minute, slot.holdItems), x -> make.get());
+                        }, rows::add);
                         return rows;
                     }));
                     weights.add(st.weight);
@@ -1075,6 +1085,7 @@ public class RealCalibrationService {
                 }
                 Fought f = fight(r, seeds, null, null, pool);
                 Fought second = noise ? fight(r, seeds, seeds, null, null, pool) : null;
+                r.made.clear();   // the next matches do not use them
                 unknown.addAll(r.unknown);
                 boolean predictedWin = f.advantage > 0;
                 if (predictedWin == r.won) {

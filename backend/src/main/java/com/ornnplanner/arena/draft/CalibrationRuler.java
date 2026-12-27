@@ -15,6 +15,9 @@ import java.util.Random;
  *   <li>{@code ouro} and {@code exp}: the player's share of its team's gold and experience;</li>
  *   <li>{@code regressao}: a small linear regression of the real share on the three.</li>
  * </ul>
+ * And {@code combinada}: the same regression with the simulated share beside the three. It is no baseline (it needs the
+ * simulator); {@code soma_ic} is the interval of what it gains over {@code regressao}: whether the simulator knows
+ * something that class, gold and experience do not.
  * The noise: the simulator against itself (two sets of seeds), the ceiling it can reach. The interval: a bootstrap of
  * the matches. Spearman is counted pooled (every player of every match, as Rodada 24 did) and inside each team (the
  * mean over the teams of the five players' Spearman: the order "Cada item de fora" reads).
@@ -22,6 +25,8 @@ import java.util.Random;
 public final class CalibrationRuler {
 
     public static final List<String> BASELINES = List.of("classe", "ouro", "exp", "regressao");
+    /** The regression with the simulator's share as a fourth column. */
+    static final String COMBINED = "combinada";
 
     private CalibrationRuler() {
     }
@@ -65,6 +70,7 @@ public final class CalibrationRuler {
         for (String b : BASELINES) {
             series.put(b, new ArrayList<>());
         }
+        series.put(COMBINED, new ArrayList<>());
         boolean noise = !teams.isEmpty() && teams.stream().allMatch(t -> t.simB.get(m) != null);
         List<double[]> simB = new ArrayList<>();
         for (Team t : teams) {
@@ -73,6 +79,7 @@ public final class CalibrationRuler {
             for (String b : BASELINES) {
                 series.get(b).add(base.get(b));
             }
+            series.get(COMBINED).add(base.get(COMBINED));
             if (noise) {
                 simB.add(t.simB.get(m));
             }
@@ -102,6 +109,7 @@ public final class CalibrationRuler {
             draws.put(k, new double[bootstrap]);
         }
         double[] diff = new double[bootstrap];
+        double[] adds = new double[bootstrap];
         Random rnd = new Random(seed);
         int ok = 0;
         for (int i = 0; i < bootstrap && !matches.isEmpty(); i++) {
@@ -128,6 +136,7 @@ public final class CalibrationRuler {
                 draws.get(e.getKey())[ok] = e.getValue();
             }
             diff[ok] = best == null ? 0 : one.get("simulado") - one.get(best);
+            adds[ok] = one.get(COMBINED) - one.get("regressao");
             ok++;
         }
         for (Map.Entry<String, List<double[]>> e : series.entrySet()) {
@@ -142,6 +151,7 @@ public final class CalibrationRuler {
         }
         row.put("melhor_linha", best);
         row.put("diferenca_ic", ok == 0 || best == null ? null : interval(Arrays.copyOf(diff, ok)));
+        row.put("soma_ic", ok == 0 ? null : interval(Arrays.copyOf(adds, ok)));
         Double ceiling = noise ? pooledPair(teams, series.get("simulado"), simB) : null;
         row.put("ruido", ceiling == null ? null : RealCalibrationModel.round(ceiling, 3));
         return row;
@@ -163,11 +173,21 @@ public final class CalibrationRuler {
         out.put("classe", RealCalibrationModel.shares(cls));
         out.put("ouro", shareOf(t.gold));
         out.put("exp", shareOf(t.xp));
-        // the regression, fitted on the other matches' players (their class shares by the same leave-out means)
+        out.put("regressao", regression(all, t, m, byClass, overall, out, false));
+        out.put(COMBINED, regression(all, t, m, byClass, overall, out, true));
+        return out;
+    }
+
+    /**
+     * The regression, fitted on the other matches' players (their class shares by the same leave-out means); with
+     * {@code sim}, the simulated share is one more column (the matches without it stay out of the fit).
+     */
+    private static double[] regression(List<Team> all, Team t, String m, Map<String, double[]> byClass, double overall,
+                                       Map<String, double[]> own, boolean sim) {
         List<double[]> x = new ArrayList<>();
         List<Double> y = new ArrayList<>();
         for (Team o : all) {
-            if (o.match == t.match || o.real.get(m) == null) {
+            if (o.match == t.match || o.real.get(m) == null || sim && o.sim.get(m) == null) {
                 continue;
             }
             double[] oc = new double[o.cls.length];
@@ -180,21 +200,22 @@ public final class CalibrationRuler {
             double[] ox = shareOf(o.xp);
             for (int i = 0; i < oc.length; i++) {
                 if (o.present == null || o.present[i]) {
-                    x.add(new double[] {1, ocs[i], og[i], ox[i]});
+                    x.add(sim ? new double[] {1, ocs[i], og[i], ox[i], o.sim.get(m)[i]} : new double[] {1, ocs[i], og[i], ox[i]});
                     y.add(o.real.get(m)[i]);
                 }
             }
         }
         double[] beta = leastSquares(x, y);
-        double[] g = out.get("ouro");
-        double[] e = out.get("exp");
-        double[] c = out.get("classe");
-        double[] reg = new double[cls.length];
+        double[] c = own.get("classe");
+        double[] g = own.get("ouro");
+        double[] e = own.get("exp");
+        double[] s = sim ? t.sim.get(m) : null;
+        double[] reg = new double[c.length];
         for (int i = 0; i < reg.length; i++) {
-            reg[i] = beta == null ? c[i] : beta[0] + beta[1] * c[i] + beta[2] * g[i] + beta[3] * e[i];
+            reg[i] = beta == null || sim && s == null ? c[i]
+                    : beta[0] + beta[1] * c[i] + beta[2] * g[i] + beta[3] * e[i] + (sim ? beta[4] * s[i] : 0);
         }
-        out.put("regressao", RealCalibrationModel.shares(reg));
-        return out;
+        return RealCalibrationModel.shares(reg);
     }
 
     /** class -> {sum of real shares, count} over the teams of every other match. */

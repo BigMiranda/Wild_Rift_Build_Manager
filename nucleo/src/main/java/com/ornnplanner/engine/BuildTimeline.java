@@ -69,15 +69,24 @@ public final class BuildTimeline {
     }
 
     /**
+     * The build's timeline at one minute: the series' point at or right before it, without the slow estimate (null when
+     * the build has no series: no XP to calculate).
+     */
+    public Model.MinutePoint pointAt(Build build, ReferenceData ref, UnitProfile unit, double minute) {
+        applyItemEffects(build, ref);
+        return new TimelineEngine(ref).pointAt(input(build, unit), minute);
+    }
+
+    /**
      * Stats of the build's champion holding {@code items} at a level and game minute, whatever the purchases and the
      * gold (same runes, champion effects and choices): every item is bought at once and the XP gives the level.
      * {@code ref} is the caller's own copy; {@code extra} are synthetic items held by their own ids, {@code edits}
-     * items held differently (passives off, flat stats on top); {@code full} gives the build's own timeline (when a
-     * timed item was bought), asked only when one is held.
+     * items held differently (passives off, flat stats on top); {@code own} gives the build's own timeline at a minute
+     * (when a timed item was bought; {@link #pointAt}), asked only when one is held.
      */
     public Model.MinutePoint snapshot(Build build, ReferenceData ref, UnitProfile unit, List<Long> items, int level,
                                       double minute, Map<Long, Model.ItemDef> extra, Map<Long, Model.ItemEdit> edits,
-                                      java.util.function.Supplier<TimelineResult> full) {
+                                      java.util.function.DoubleFunction<Model.MinutePoint> own) {
         if (extra != null) {
             ref.items.putAll(extra);
         }
@@ -120,19 +129,12 @@ public final class BuildTimeline {
         in.assumeSmallItems = false;
         in.goldPerMin = 1e9;
         in.shopRules = ShopRuleCheck.NONE;   // a hypothetical inventory: held as given
-        in.acquiredAt = acquiredAt(build, items, t, ref, full);
+        in.acquiredAt = acquiredAt(build, items, t, ref, own);
         double from = ref.xpTable.getOrDefault(level, 0.0);
         Double to = ref.xpTable.get(level + 1);
         in.xpPerMin = (to == null ? from + 1 : (from + to) / 2) / t;
         in.matchEnd = t;
-        TimelineResult r = new TimelineEngine(ref).run(in);
-        Model.MinutePoint best = r.series.get(0);
-        for (Model.MinutePoint p : r.series) {
-            if (p.minute <= t + 1e-9) {
-                best = p;
-            }
-        }
-        return best;
+        return new TimelineEngine(ref).pointAt(in, t);
     }
 
     /** Whether when an item was bought changes what it gives (Rodada 13): stacks by time held or per minute, an evolution by time, kept stacks. */
@@ -156,7 +158,7 @@ public final class BuildTimeline {
      * {@code minute} (a kept component's purchase included), else {@code minute}. Null when none matters.
      */
     private static Map<Long, Double> acquiredAt(Build build, List<Long> items, double minute, ReferenceData ref,
-                                                java.util.function.Supplier<TimelineResult> full) {
+                                                java.util.function.DoubleFunction<Model.MinutePoint> own) {
         Map<Long, Double> out = null;
         for (Long id : items) {
             if (timed(ref.items.get(id))) {
@@ -169,12 +171,7 @@ public final class BuildTimeline {
         if (out == null || build.steps == null || build.steps.isEmpty() || build.goldPerMin <= 0) {
             return out;
         }
-        Model.MinutePoint at = null;
-        for (Model.MinutePoint p : full.get().series) {
-            if (p.minute <= minute + 1e-9) {
-                at = p;
-            }
-        }
+        Model.MinutePoint at = own.apply(minute);
         if (at != null) {
             for (Model.ItemContribution c : at.contributions) {
                 if (!c.rune && out.containsKey(c.itemId)) {
@@ -271,8 +268,63 @@ public final class BuildTimeline {
     public void applyItemEffects(Build build, ReferenceData ref) {
         BuildData.ItemSetup setup = build.itemSetup != null ? build.itemSetup : new BuildData.ItemSetup();
         Map<String, List<double[]>> rates = periods(setup.rates);
-        ref.items.replaceAll((id, item) -> itemEffects.apply(item, setup.options, setup.conditional, rates));
-        itemEffects.timing(ref.items);
+        List<Object> choices = choices(setup, rates);
+        Model.ItemDef[] shop = ref.items.values().toArray(new Model.ItemDef[0]);
+        Applied known = applied.get(choices);
+        if (known == null || !known.of(shop)) {
+            ref.items.replaceAll((id, item) -> itemEffects.apply(item, setup.options, setup.conditional, rates));
+            itemEffects.timing(ref.items);
+            if (applied.size() >= APPLIED_MAX) {
+                applied.clear();
+            }
+            applied.put(choices, new Applied(shop, ref.items));
+            return;
+        }
+        ref.items.putAll(known.items);
+    }
+
+    /**
+     * The shop with a build's choices applied, kept: the same few choices come back at every minute, trigger and fight.
+     * What is kept is only read (the same instances the timelines already share), and it only serves the very items it
+     * was made from.
+     */
+    private static final class Applied {
+        private final Model.ItemDef[] shop;
+        private final Map<Long, Model.ItemDef> items;
+
+        Applied(Model.ItemDef[] shop, Map<Long, Model.ItemDef> items) {
+            this.shop = shop;
+            this.items = new LinkedHashMap<>(items);
+        }
+
+        boolean of(Model.ItemDef[] now) {
+            if (now.length != shop.length) {
+                return false;
+            }
+            for (int i = 0; i < now.length; i++) {
+                if (now[i] != shop[i]) {
+                    return false;
+                }
+            }
+            return true;
+        }
+    }
+
+    private static final int APPLIED_MAX = 256;
+    private final Map<List<Object>, Applied> applied = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** A copy of the choices that decide the items' lines, comparable by value. */
+    private static List<Object> choices(BuildData.ItemSetup setup, Map<String, List<double[]>> rates) {
+        Map<String, List<List<Double>>> by = new LinkedHashMap<>();
+        rates.forEach((name, list) -> {
+            List<List<Double>> periods = new ArrayList<>();
+            for (double[] p : list) {
+                periods.add(List.of(p[0], p[1]));
+            }
+            by.put(name, periods);
+        });
+        return java.util.Arrays.asList(setup.options == null ? null : new LinkedHashMap<>(setup.options),
+                setup.conditional == null ? null : new LinkedHashMap<>(setup.conditional), by);
     }
 
     private static Map<String, List<double[]>> periods(Map<String, List<BuildData.RatePeriod>> raw) {

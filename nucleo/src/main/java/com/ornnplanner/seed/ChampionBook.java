@@ -235,6 +235,13 @@ public class ChampionBook {
     /** Ability upgraded at each level 1..15 by the priority rule. */
     public static List<String> planFromOrder(List<Integer> order) {
         List<Integer> prio = validOrder(order);
+        // there are only a few orders, and every timeline asks for the plan at every level
+        return new ArrayList<>(PLANS.computeIfAbsent(new ArrayList<>(prio), ChampionBook::plan));
+    }
+
+    private static final Map<List<Integer>, List<String>> PLANS = new java.util.concurrent.ConcurrentHashMap<>();
+
+    private static List<String> plan(List<Integer> prio) {
         int[] r = new int[3];
         List<String> plan = new ArrayList<>();
         int learned = 0;

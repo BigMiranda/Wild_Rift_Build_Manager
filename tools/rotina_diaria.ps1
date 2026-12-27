@@ -25,7 +25,7 @@ param(
     [int]$FolgaMinutos = 10,
     [int]$EsperaMinutos = 10,
     [int]$Lote = 60,
-    [int]$AjustarACada = 1000,
+    [int]$AjustarACada = 3000,
     [int]$TetoPartidas = 6000,
     [string]$Dados,
     [string[]]$So,

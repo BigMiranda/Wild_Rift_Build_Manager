@@ -165,6 +165,23 @@ public class TimelineEngine {
     /** The ultimate's base cooldown by level of the run in progress (null = not known). */
     private List<Double> ultCooldowns;
 
+    /** The one minute asked ({@link #pointAt}); NaN = the whole timeline. */
+    private double only = Double.NaN;
+
+    /**
+     * The point at or right before a minute, as {@link #run} would have it in its series, without the rest: no other
+     * point, no stats or efficiency of each purchase. It is what a fight reads (a build at one instant).
+     */
+    public MinutePoint pointAt(EngineInput in, double minute) {
+        only = minute;
+        try {
+            List<MinutePoint> series = run(in).series;
+            return series.isEmpty() ? null : series.get(0);
+        } finally {
+            only = Double.NaN;
+        }
+    }
+
     public TimelineResult run(EngineInput in) {
         TimelineResult result = new TimelineResult();
         result.unitCode = in.unit.code;
@@ -500,12 +517,14 @@ public class TimelineEngine {
                     }
                     extraGold.sort(java.util.Comparator.comparingDouble(e -> e[0]));
                 }
-                step.stats = snapshot(in.unit, inventory, step.level, step.minute);
-                StatSnapshot beforeSnap = snapshot(in.unit, before, step.level, step.minute);
-                step.efficiency = efficiency(bought, step, beforeSnap);
-                for (PassiveDetail p : step.stats.passives) {
-                    if (p.purchaseIndex == pos && p.staticFallback) {
-                        step.warnings.add("Passiva '" + p.passive + "' não tem ref_type: usado valor estático " + fmt(p.value) + ".");
+                if (Double.isNaN(only)) {
+                    step.stats = snapshot(in.unit, inventory, step.level, step.minute);
+                    StatSnapshot beforeSnap = snapshot(in.unit, before, step.level, step.minute);
+                    step.efficiency = efficiency(bought, step, beforeSnap);
+                    for (PassiveDetail p : step.stats.passives) {
+                        if (p.purchaseIndex == pos && p.staticFallback) {
+                            step.warnings.add("Passiva '" + p.passive + "' não tem ref_type: usado valor estático " + fmt(p.value) + ".");
+                        }
                     }
                 }
                 result.steps.add(step);
@@ -1624,6 +1643,22 @@ public class TimelineEngine {
         return i < 0 ? label : label.substring(0, i);
     }
 
+    /** The series' last time at or before a minute (its first one when all come later), with the series' own joins. */
+    private static double lastUpTo(List<Double> times, double minute) {
+        double best = Double.NaN;
+        double prev = -1;
+        for (double t : times) {
+            if (Math.abs(t - prev) < 1e-9) {
+                continue;
+            }
+            prev = t;
+            if (Double.isNaN(best) || t <= minute + 1e-9) {
+                best = t;
+            }
+        }
+        return best;
+    }
+
     /** One point per minute (plus every purchase instant) so builds can be charted and overlaid. */
     private void buildSeries(EngineInput in, TimelineResult result, List<List<Owned>> inventoryAfterStep) {
         double lastPurchase = result.steps.isEmpty() ? 0 : result.steps.get(result.steps.size() - 1).minute;
@@ -1640,6 +1675,9 @@ public class TimelineEngine {
             }
         }
         times.sort(Double::compare);
+        if (!Double.isNaN(only)) {
+            times = List.of(lastUpTo(times, only));
+        }
 
         double prev = -1;
         for (double t : times) {

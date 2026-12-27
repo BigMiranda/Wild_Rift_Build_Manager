@@ -550,6 +550,11 @@ public class Arena {
         /** Cooldown end already given back by {@code ao_acertar.devolve_recarga}, by slot (once per cast). */
         final Map<String, Double> refunded = new LinkedHashMap<>();
 
+        /** Read at every step, fixed for the fight: the sheet's radius, attack reach and abilities (in SLOTS order; null = no sheet). */
+        final double kitRadius;
+        final double kitRange;
+        List<Map<String, Object>> sheet;
+
         U(int idx, Input in) {
             this.idx = idx;
             this.in = in;
@@ -558,6 +563,15 @@ public class Arena {
             for (String name : in.activeCooldowns.keySet()) {
                 if (actives.size() < ActionSpace.ACTIVES && (f.items.containsKey(name) || f.spells.contains(name))) {
                     actives.add(name);
+                }
+            }
+            kitRadius = num(kit("raio"), 80);
+            kitRange = num(kit("alcance"), 175);
+            Map<String, Object> abs = map(kit("habilidades"));
+            if (abs != null) {
+                sheet = new ArrayList<>(4);
+                for (String slot : ActionSpace.SLOTS) {
+                    sheet.add(map(abs.get(slot)));
                 }
             }
             delayOn = new boolean[f.delays.size()];
@@ -669,7 +683,7 @@ public class Arena {
         }
 
         double radius() {
-            return num(kit("raio"), 80);
+            return kitRadius;
         }
 
         Object kit(String key) {
@@ -677,7 +691,7 @@ public class Arena {
         }
 
         double attackRange() {
-            return num(kit("alcance"), 175) + buff("alcance") + (empowered != null && now < empoweredUntil ? empoweredRange : 0);
+            return kitRange + buff("alcance") + (empowered != null && now < empoweredUntil ? empoweredRange : 0);
         }
 
         double attackSpeed() {
@@ -4050,6 +4064,12 @@ public class Arena {
     }
 
     private Map<String, Object> ability(U u, String slot) {
+        if (u.kitForm == null && u.sheet != null) {
+            int k = slotIndex(slot);
+            if (k >= 0) {
+                return u.sheet.get(k);
+            }
+        }
         Map<String, Object> abs = map(u.kit("habilidades"));
         if (u.kitForm != null) {
             Map<String, Object> form = map(map(u.kit("formas")).get(u.kitForm));
@@ -4061,7 +4081,7 @@ public class Arena {
         if (abs != null) {
             return map(abs.get(slot));
         }
-        int i = "R".equals(slot) ? 3 : "1".equals(slot) ? 0 : "2".equals(slot) ? 1 : "3".equals(slot) ? 2 : -1;
+        int i = slotIndex(slot);
         if (i < 0 || i >= u.f.abilities.size()) {
             return null;
         }
@@ -4078,6 +4098,11 @@ public class Arena {
         m.put("recarga", cd);
         m.put("_parsed", a);
         return m;
+    }
+
+    /** The slot's place in {@link ActionSpace#SLOTS} (1, 2, 3, R), or -1. */
+    private static int slotIndex(String slot) {
+        return "R".equals(slot) ? 3 : "1".equals(slot) ? 0 : "2".equals(slot) ? 1 : "3".equals(slot) ? 2 : -1;
     }
 
     private double cooldown(U u, String slot, Map<String, Object> ab) {
@@ -11925,7 +11950,13 @@ public class Arena {
     }
 
     private static double sum(Map<String, Double> pool) {
-        return pool.values().stream().mapToDouble(Double::doubleValue).reduce(0, Double::sum);
+        double total = 0;
+        if (!pool.isEmpty()) {
+            for (double v : pool.values()) {
+                total += v;
+            }
+        }
+        return total;
     }
 
     static double dist(double ax, double ay, double bx, double by) {

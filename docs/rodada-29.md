@@ -1066,7 +1066,7 @@ sempre que o PC ligar entre 6 da manhã e parando 20h00 sempre". Troca a retomad
   3. **Respostas aos perfis.** No fim, reescreve `seed/respostas_<patch>.yml`, que aparece no git como alterado.
   4. **Tabelas do draft,** uma rota por vez, e a calibração dele na partida inteira.
   5. **Calibração com as partidas reais,** só no conjunto de ajuste. O de teste nunca roda aqui.
-  6. **Partidas simuladas** em lotes de 60. A cada 1.000, ajusta a probabilidade de vitória e reaprende. Para em 6.000.
+  6. **Partidas simuladas** em lotes de 60. A cada 3.000 (eram 1.000 até 27/12), ajusta a probabilidade de vitória e reaprende. Para em 6.000.
 - **Ao lado,** com 3 núcleos: o impacto dos itens nas partidas reais.
 - **Nada é refeito à toa:** cada trabalho fica marcado com a impressão dos dados do jogo (fichas, campeões, itens, runas,
   feitiços, objetivos) e só recomeça quando eles mudam.
@@ -1090,3 +1090,70 @@ sempre que o PC ligar entre 6 da manhã e parando 20h00 sempre". Troca a retomad
 
   Na cópia, com as partidas e o impacto dos itens juntos e o PC ocupado: conexão em uso em 92% → 57% das leituras, fila
   média de 6,5 → 1,6 lutas, 5 → 13 partidas no mesmo tempo. Testes: `DatabaseLineTest` e `RealItemSimRetryTest`.
+
+## Depois: a mesma simulação com muito menos processador (27/12/2026)
+
+O usuário pediu meios de deixar a simulação "100 vezes mais efetiva". O que se achou, tudo medido em cópias do banco. O
+critério de cada mudança: o resultado tem de ser **idêntico** (impressão digital das partidas e das lutas).
+
+| O que | Antes | Agora | Ganho |
+|---|---|---|---|
+| Luta avulsa (segundos simulados por segundo, 1 thread) | 2.959 | 7.630 | 2,6x |
+| Partida inteira (segundos de processador) | 12,6 | 1,17 | cerca de 10x |
+| Impacto dos itens, 1 partida real (4 threads) | 89,5 s | 17,4 s | 5,1x |
+
+Na partida inteira, o "antes" é o de um lote de 36 partidas com o PC livre e o "agora" o de 160, já em regime (o de uma
+rodada longa). As mesmas 160 partidas, jogadas pelo código antigo e pelo novo, dão a mesma impressão (`662fbae4f68b`); o
+impacto dos itens de uma partida real também.
+
+- **O app rodava sem o compilador bom do Java.** O `spring-boot:run` liga a JVM com `TieredStopAtLevel=1`, para abrir mais
+  rápido. `optimizedLaunch=false` no `pom.xml` desliga isso: sozinho, 2,6x em toda luta. Vale ao reiniciar o app.
+- **A luta lê um instante da build, não a linha do tempo toda** (`TimelineEngine.pointAt`).
+- **Partidas do mesmo lote dividem os lutadores prontos** (`MatchService.Pool`): a mesma build no mesmo momento é o mesmo
+  lutador. No impacto dos itens, os 9 que não perderam o item também (`ArenaPrep.Shelf`): montá-los era metade do tempo.
+- **Menos trabalho repetido:** a rota no mapa sem criar objetos (`RiftMap`), a posição das tropas uma vez por passo, a
+  ficha do campeão lida uma vez.
+- **Tentado e desfeito:** `DetMath.hypot` no lugar de `Math.hypot` no `Match`. Em 36 partidas nada mudou; em 160, mudou (a
+  última casa de uma conta muda a partida). E não era mais rápido.
+
+**Quantas partidas bastam.** Com 14.195 partidas guardadas, o modelo da probabilidade de vitória foi ajustado com cada
+vez mais delas e lido nas mesmas 3.000 de fora (uma logística com o relógio, feita só para esta medida):
+
+| Partidas no ajuste | Acerto | Perda (log) | Distância do modelo de 11 mil |
+|---|---|---|---|
+| 1.000 | 72,1% | 0,5402 | 5,2 pontos |
+| 4.000 | 72,5% | 0,5338 | 2,6 pontos |
+| 8.000 | 72,7% | 0,5323 | 1,2 ponto |
+| 11.000 | 72,6% | 0,5319 | — |
+
+Mais partidas quase não ensinam mais nada. Por isso a rotina reajusta a cada 3.000, e não a cada 1.000: cada reajuste
+leva de 4 a 5 minutos.
+
+**A simulação sabe algo que ouro e classe não sabem?** Sozinha ela continua perdendo para o ouro no dano. A pergunta nova
+é se ela **soma**. Uma regressão por classe, ouro e EXP, sem e com a simulação, deixando cada partida de fora (101
+partidas do conjunto de ajuste, última calibração):
+
+| Medida | Só a simulação | Classe + ouro + EXP | Com a simulação junto | Ganho (intervalo de 95%) |
+|---|---|---|---|---|
+| Dano | 0,454 | 0,700 | 0,716 | 0,000 a +0,029 |
+| Dano sofrido | 0,617 | 0,579 | 0,632 | +0,035 a +0,070 |
+| Cura e escudo | 0,481 | 0,543 | 0,658 | +0,085 a +0,148 |
+
+Ela soma com folga no dano sofrido e na cura, e quase nada no dano. A calibração ganhou essa leitura (`combinada` e
+`soma_ic` em `CalibrationRuler`; coluna "o que ela soma" na tela), que aparece na próxima calibração. O critério e o
+veredito não mudaram: a simulação ainda não "acompanha" as partidas reais. Os números de cima já usam o ouro lido
+certo (abaixo) nas linhas sem a simulação; as lutas são as da última calibração.
+
+**Um erro que mudava as lutas: o ouro lido pela metade.** Em 29 jogadores o "Total de ouro" da primeira aba foi lido como
+14,1 (ou 1) em vez de 14.114, e em 8 faltava: 33 partidas, 20 das 101 da calibração. As lutas a 1/3 e a 2/3 da partida
+usam esse ouro para saber que itens o jogador já tinha, então ele lutava quase sem nada. O jogo mostra o mesmo número na aba
+do ouro; vale agora a leitura inteira (`RealCalibrationModel.wholeReading`). As últimas calibrações e o impacto dos itens
+dessas partidas foram feitos com o erro: só mudam quando forem refeitos.
+
+**O que não deu:** 100 vezes. E velocidade não é acerto: as lutas são as mesmas de antes. O que falta para acertar mais o
+dano é o que a Arena não vê (farm, rotação, quem está em qual luta). O que sobra de tempo na luta é, na maior parte, ler
+mapas de texto a cada decisão (`Observation`, `Arena.observe`): o próximo lugar a mexer.
+
+Testes: `TimelineEngineTest` (o ponto igual ao da linha do tempo), `MatchForkTest` (o lote dividido joga as mesmas
+partidas, também ao mesmo tempo) e `CalibrationRulerTest` (a linha combinada e a
+leitura inteira do ouro).

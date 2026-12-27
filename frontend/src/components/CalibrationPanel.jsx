@@ -50,7 +50,7 @@ function DamageTypes({ r }) {
 /**
  * Rodada 25, part 0: the ruler. The simulated Spearman with its bootstrap interval, the best of the baselines that
  * need no simulator (the class's mean share, the gold and experience shares, their regression), the difference and the
- * simulator against itself (the noise), per measure; inside the team is the order the item swaps read.
+ * simulator against itself (the noise), per measure, and what the simulator adds to that regression; inside the team is the order the item swaps read.
  */
 function Ruler({ r }) {
   if (!r.regua) return null;
@@ -64,6 +64,7 @@ function Ruler({ r }) {
           <th title={t('calib.insideHelp')}>{t('calib.inside')}</th>
           <th className="l" title={t('calib.baseHelp')}>{t('calib.base')}</th>
           <th title={t('calib.diffHelp')}>{t('calib.diff')}</th>
+          <th title={t('calib.addsHelp')}>{t('calib.adds')}</th>
           <th title={t('calib.noiseHelp')}>{t('calib.noise')}</th>
         </tr></thead>
         <tbody>{MEASURES.map((m) => {
@@ -79,6 +80,7 @@ function Ruler({ r }) {
                 {best ? <>{t(`calib.b.${best}`)} {rho(x[best]?.spearman)} <span className="muted">{ic(x[best]?.ic)}</span></> : '—'}
               </td>
               <td className={x.diferenca_ic?.[0] > 0 ? 'good' : x.diferenca_ic?.[1] < 0 ? 'bad' : ''}>{ic(x.diferenca_ic) || '—'}</td>
+              <td className={x.soma_ic?.[0] > 0 ? 'good' : ''} title={x.combinada ? `${t('calib.b.regressao')} ${rho(x.regressao?.spearman)} → ${rho(x.combinada.spearman)}` : undefined}>{ic(x.soma_ic) || '—'}</td>
               <td>{rho(x.ruido)}</td>
             </tr>
           );

@@ -1,5 +1,6 @@
 package com.ornnplanner.arena.rift;
 
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -135,6 +136,9 @@ public final class Match {
 
     /** A wave on the march, as one batch: how many of each kind and their health. */
     static final class Wave {
+        /** Its place on the map at {@code atAlong} (kept while it does not walk). */
+        double[] at;
+        double atAlong;
         final int team;
         final String lane;
         double along;
@@ -1488,8 +1492,11 @@ public final class Match {
             if (w.team != team || w.hp.isEmpty()) {
                 continue;
             }
-            double[] at = onLane(w.lane, w.team, w.along);
-            if (Math.hypot(at[0] - tw.x, at[1] - tw.y) <= reach) {
+            if (w.at == null || w.atAlong != w.along) {   // every structure asks each wave's place, every step
+                w.at = onLane(w.lane, w.team, w.along);
+                w.atAlong = w.along;
+            }
+            if (Math.hypot(w.at[0] - tw.x, w.at[1] - tw.y) <= reach) {
                 return true;
             }
         }

@@ -204,7 +204,7 @@ public class PlannerService implements com.ornnplanner.engine.BuildPlanner {
                                                              Map<Long, ItemDef> extra,
                                                              Map<Long, com.ornnplanner.engine.Model.ItemEdit> edits) {
         return timeline.snapshot(build, referenceData(), resolveUnit(build), items, level, minute, extra, edits,
-                () -> calculate(build));
+                at -> timeline.pointAt(build, referenceData(), resolveUnit(build), at));
     }
 
     /** The shop's items (a copy), for the fight's assembly. */

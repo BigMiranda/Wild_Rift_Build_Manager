@@ -178,14 +178,22 @@ public class MatchService {
         final Model.ReferenceData ref = planner.referenceData();
         final Map<String, Arena.Input> inputs = new java.util.concurrent.ConcurrentHashMap<>();
 
+        /** The champions other drafts of the same batch already made (null = this draft alone). */
+        final Pool pool;
+
         Draft(List<MatchModel.Slot> slots, List<BuildData.Build> chosen, List<String> roles, List<String> names, List<String> left) {
+            this(slots, chosen, roles, names, left, null);
+        }
+
+        Draft(List<MatchModel.Slot> slots, List<BuildData.Build> chosen, List<String> roles, List<String> names, List<String> left, Pool pool) {
+            this.pool = pool;
             this.slots = slots;
             this.chosen = chosen;
             this.roles = roles;
             this.names = names;
             this.left = left;
             for (BuildData.Build b : chosen) {
-                steps.add(planner.calculate(b).steps);
+                steps.add(pool == null ? planner.calculate(b).steps : pool.steps.computeIfAbsent(b, x -> planner.calculate(x).steps));
             }
         }
 
@@ -209,6 +217,42 @@ public class MatchService {
 
         public int fightersMade() {
             return inputs.size();
+        }
+    }
+
+    /**
+     * The champions made for a batch of matches that share their builds (the very same objects, not changed while it
+     * lasts): the same build at the same moment is the same fighter in every match, and making one costs more than its
+     * fights. It lives as long as the batch, so a new AI or catalog is seen by the next one. Two generations bound it:
+     * when the young one fills up it becomes the old one, and what is asked again comes back from there.
+     */
+    public static final class Pool {
+        static final int GENERATION = 2500;
+        final Map<BuildData.Build, List<Model.TimelineStep>> steps = new java.util.concurrent.ConcurrentHashMap<>();
+        private Map<List<Object>, Arena.Input> young = new java.util.concurrent.ConcurrentHashMap<>();
+        private Map<List<Object>, Arena.Input> old = Map.of();
+
+        Arena.Input get(List<Object> key, java.util.function.Supplier<Arena.Input> make) {
+            Map<List<Object>, Arena.Input> y;
+            Map<List<Object>, Arena.Input> o;
+            synchronized (this) {
+                if (young.size() >= GENERATION) {
+                    old = young;
+                    young = new java.util.concurrent.ConcurrentHashMap<>();
+                }
+                y = young;
+                o = old;
+            }
+            Arena.Input in = y.get(key);
+            if (in == null) {
+                in = o.get(key);
+                if (in == null) {
+                    in = make.get();
+                }
+                Arena.Input first = y.putIfAbsent(key, in);
+                in = first != null ? first : in;
+            }
+            return in;
         }
     }
 
@@ -451,6 +495,11 @@ public class MatchService {
      * lane style; no guide. The champions must be playable (sheet A or B).
      */
     public Draft draftOf(List<BuildData.Build> chosen, List<String> names, List<Integer> teams, List<String> roles, List<String> styles) {
+        return draftOf(chosen, names, teams, roles, styles, null);
+    }
+
+    /** As above, with the champions of a batch of matches ({@link Pool}). */
+    public Draft draftOf(List<BuildData.Build> chosen, List<String> names, List<Integer> teams, List<String> roles, List<String> styles, Pool pool) {
         List<MatchModel.Slot> slots = new ArrayList<>();
         for (int i = 0; i < chosen.size(); i++) {
             MatchModel.Slot s = new MatchModel.Slot();
@@ -460,7 +509,7 @@ public class MatchService {
             s.style = styles.get(i);
             slots.add(s);
         }
-        return new Draft(slots, new ArrayList<>(chosen), new ArrayList<>(roles), new ArrayList<>(names), new ArrayList<>());
+        return new Draft(slots, new ArrayList<>(chosen), new ArrayList<>(roles), new ArrayList<>(names), new ArrayList<>(), pool);
     }
 
     /** The match role of a champion's first lane (barao | selva | meio | dupla | suporte), "barao" when it has none. */
@@ -516,6 +565,7 @@ public class MatchService {
         final List<List<Model.TimelineStep>> steps;
         final Model.ReferenceData ref;
         final Map<String, Arena.Input> inputs;
+        final Pool pool;
         final List<String> roles;
         final Map<Long, com.ornnplanner.arena.guide.GuideService.View> guideViews = new java.util.HashMap<>();
         final double[] lastRead;
@@ -534,6 +584,7 @@ public class MatchService {
             this.steps = new ArrayList<>(d.steps);
             this.ref = d.ref;
             this.inputs = d.inputs;
+            this.pool = d.pool;
             this.roles = d.roles;
             this.lastRead = new double[d.slots.size()];
             java.util.Arrays.fill(lastRead, -1);
@@ -722,14 +773,30 @@ public class MatchService {
         private Arena.Input input(int seat, int done, int level, double minute) {
             // everything that makes the fighter: the slot's minute is rounded the same way below
             String key = seat + "|" + orderKey(seat) + "|" + prefix(seat, done) + "|" + level + "|" + Math.max(1, Math.round(minute));
-            return inputs.computeIfAbsent(key, k -> {
-                Slot other = new Slot();
-                other.team = 1 - slots.get(seat).team;
-                other.dummy = new ArenaModel.Dummy();
-                Scenario sc = new Scenario();
-                sc.fighters = List.of(slot(seat, done, level, minute), other);
-                return arena.prepare(sc).get(0);
-            });
+            Arena.Input known = inputs.get(key);
+            if (known != null) {
+                return known;
+            }
+            MatchModel.Slot me = slots.get(seat);
+            if (pool == null || me.guideId != null || forkedSeat(seat)) {
+                return inputs.computeIfAbsent(key, k -> made(seat, done, level, minute));
+            }
+            // the same build at the same moment, whatever the match: all that the slot below reads (the seat only
+            // seeds the draws of a players' level)
+            List<Object> shared = java.util.Arrays.asList(chosen.get(seat), me.buildId, me.team, prefix(seat, done), level,
+                    Math.max(1, Math.round(minute)), me.brain, me.skill, me.skill == null ? 0 : seat);
+            Arena.Input in = pool.get(shared, () -> made(seat, done, level, minute));
+            inputs.put(key, in);
+            return in;
+        }
+
+        private Arena.Input made(int seat, int done, int level, double minute) {
+            Slot other = new Slot();
+            other.team = 1 - slots.get(seat).team;
+            other.dummy = new ArenaModel.Dummy();
+            Scenario sc = new Scenario();
+            sc.fighters = List.of(slot(seat, done, level, minute), other);
+            return arena.prepare(sc).get(0);
         }
 
         @Override

@@ -142,6 +142,41 @@ class MatchForkTest {
         assertEquals(one, two);
     }
 
+    /** The champions a batch of matches shares (the pool) change nothing: the same matches, also played at the same time. */
+    @Test
+    void aBatchThatSharesItsChampionsPlaysTheSameMatches() throws Exception {
+        MacroPolicy script = matches.scripted();
+        List<BuildData.Build> chosen = new ArrayList<>();
+        List<String> names = new ArrayList<>();
+        List<Integer> teams = new ArrayList<>();
+        for (MatchModel.Slot s : request.slots) {
+            BuildData.Build b = builds.findBuild(s.buildId).orElseThrow();
+            chosen.add(b);
+            names.add(b.name);
+            teams.add(s.team);
+        }
+        List<String> roles = matches.draft(request).roles();
+        List<String> styles = java.util.Collections.nCopies(chosen.size(), null);
+        List<String> alone = new ArrayList<>();
+        for (int k = 0; k < 3; k++) {
+            alone.add(print(matches.run(matches.draftOf(chosen, names, teams, roles, styles), 20 + k, 12, script, script, null, false)));
+        }
+        MatchService.Pool pool = new MatchService.Pool();
+        java.util.concurrent.ExecutorService ex = java.util.concurrent.Executors.newFixedThreadPool(3);
+        try {
+            List<java.util.concurrent.Future<String>> together = new ArrayList<>();
+            for (int k = 0; k < 3; k++) {
+                long seed = 20 + k;
+                together.add(ex.submit(() -> print(matches.run(matches.draftOf(chosen, names, teams, roles, styles, pool), seed, 12, script, script, null, false))));
+            }
+            for (int k = 0; k < 3; k++) {
+                assertEquals(alone.get(k), together.get(k).get(), "seed " + (20 + k));
+            }
+        } finally {
+            ex.shutdownNow();
+        }
+    }
+
     @Test
     void theMatchKeepsAStateEveryFiveMinutes() {
         MatchService.Draft d = matches.draft(request);

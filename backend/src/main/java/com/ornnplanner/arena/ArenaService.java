@@ -423,6 +423,11 @@ public class ArenaService {
         return runMeasured(prepare(sc), sc, listener);
     }
 
+    /** As above, with the champions its caller keeps between scenarios ({@link ArenaPrep.Shelf}). */
+    public ArenaModel.Result runMeasured(Scenario sc, ArenaPrep.Shelf shelf, java.util.function.Consumer<com.ornnplanner.learn.Samples.Fight> listener) {
+        return runMeasured(prep().prepare(sc, shelf), sc, listener);
+    }
+
     public ArenaModel.Result runMeasured(List<Arena.Input> inputs, Scenario sc,
                                          java.util.function.Consumer<com.ornnplanner.learn.Samples.Fight> listener) {
         return arena(sc).sampleKind("caso").withoutFrames().measured(listener)

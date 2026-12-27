@@ -45,6 +45,16 @@ public final class RealCalibrationModel {
         return out;
     }
 
+    /**
+     * The same number read on two screens (null = not read): a misreading loses digits (14.114 read as 14,1, or 11.700 as
+     * 1), it never makes them up, so the larger one is the whole number.
+     */
+    static Double wholeReading(Object one, Object other) {
+        Double a = one instanceof Number ? (Double) ((Number) one).doubleValue() : null;
+        Double b = other instanceof Number ? (Double) ((Number) other).doubleValue() : null;
+        return a == null ? b : b == null ? a : (Double) Math.max(a, b);
+    }
+
     /** Ranks from 1, ties sharing their mean rank. */
     static double[] ranks(double[] v) {
         Integer[] idx = new Integer[v.length];

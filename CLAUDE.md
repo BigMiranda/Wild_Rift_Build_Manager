@@ -277,7 +277,7 @@ fight what can be cached, never commit row by row (`docs/rodada-29.md`, "A fila 
   The daily routine (`tools/rotina_diaria.ps1`, scheduled by `tools/agendar_rotina_diaria.ps1` at logon, 06:00 and 20:00;
   `-Remover` deletes it) works from 6h to 20h with the PC on and stops everything at 20h: it starts the :8080 backend from
   the checkout if it is not up and drives the app's own jobs over HTTP, in order: stale AIs, threat profiles, responses,
-  draft tables, the real calibration (adjustment set only), then simulated matches with a refit every 1,000; the items'
+  draft tables, the real calibration (adjustment set only), then simulated matches with a refit every 3,000; the items'
   impact runs at the side. Each step is marked with a hash of the game-data seeds and only runs again when it changes
   (`backend/data/rotina/estado.json`, log `backend/data/logs/rotina-diaria.log`). It never runs the collector. A pause (tray
   or app) lasts until resumed or the next logon. Details in `docs/rodada-29.md`, "A rotina diária".
@@ -398,6 +398,11 @@ fight what can be cached, never commit row by row (`docs/rodada-29.md`, "A fila 
   The simulated match plays every champion with a sheet (`MatchService.hasSheet`); sheets C or D play with a warning
   (`MatchModel.Result.estimated`, `/api/match/meta` › `estimated`), while the Discovery's matches keep only A or B
   (`MatchService.playable`).
+  Speed (27/12, `docs/rodada-29.md`, "Depois: a mesma simulação com muito menos processador"): what repeats is made once and the
+  results stay identical (compare fingerprints before and after). A `Fighter` is shared by fights running at the same time
+  (`MatchService.Pool` for a batch of matches, `ArenaPrep.Shelf` for a real match's fights): a fight must never write on it. A
+  fight reads one instant by `TimelineEngine.pointAt`. `spring-boot:run` needs `optimizedLaunch=false` (else C1 only, 2.6x
+  slower). `CalibrationRuler`'s `combinada` / `soma_ic`: what the simulator adds to class, gold and XP (no part of the verdict).
 - Rodada 30 (`docs/rodada-30.md`): team-fight AIs, objective `liga_time` (`AutoBrain.TEAM_OBJECTIVE`), beside the lane ones
   that do not change. Their own bank (`ia_validacao_time_7_3h.yml`: `time5` / `time3`, 112 fights, cells = the enemy
   team's dominant class x type; `LeagueModel.teamBank`, `LeagueService.teamBank` / `teamScenario`, success = the team

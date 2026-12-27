@@ -61,6 +61,10 @@
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <!-- "optimized" is for a fast start: it stops the JIT at its first level, and the fights run 2.6 x slower -->
+                    <optimizedLaunch>false</optimizedLaunch>
+                </configuration>
             </plugin>
             <!-- Rodada 36: the fight core (../nucleo, no Spring) is compiled with the app, from its own folder. -->
             <plugin>
