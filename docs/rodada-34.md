@@ -196,32 +196,40 @@ aparece (tanques z 2,7, assassinos 2,6, lutadores 2,3), e a conta toda mal passa
 2. Testa nela só o que jogadores reais usam: as outras runas principais do campeão, outros itens de segundo item (em
    duas builds do campeão, ou em uma quando ele tem menos de 8), outras botas e os outros arquétipos dele (duas
    builds, e só com itens que alguém comprou nele).
-   Todas pela mesma régua.
+   Todas pela mesma régua: o propósito da build mais usada (a de suporte protege, a de tanque segura a linha). Medir
+   pelo estilo mais provável, como antes, lia 13 controladores e 10 tanques como atiradores.
 3. 64 lutas por candidata. As 4 melhores, e a melhor runa junto com o melhor item, lutam de novo em partidas novas.
 4. A principal é a de maior ganho que passa da sorte (z 2) e se repete nas partidas novas. Senão, é a mais usada.
 5. Um ramo pergunta sobre o adversário de rota ou sobre o time inimigo (3 ou mais de um tipo de dano, 2 ou mais de uma
    classe) e pede z 2,5 em 16 lutas ou mais.
 6. A saída tem o nome do que muda ("Com Ecos de Helia de 2º item") e mostra o ganho, o erro e as lutas.
-7. A guia nasce **privada**. Antes ela nascia marcada para o site.
+7. A árvore mostra as runas, os feitiços e as compras em ordem de cada caminho, e a pergunta vem onde a build muda.
+8. A guia nasce **privada**. Antes ela nascia marcada para o site.
 
 **A prova mudou:** o primeiro ponto compara a guia com a build mais usada (antes, com a própria saída principal, o que
 reprovava toda guia sem ramos), em partidas **e adversários** que ela não viu, e pede z 2. Os outros três são os mesmos.
 
-**O resultado nos 144 campeões** (27/12/2026, partidas e adversários que a guia não viu, contra a build mais usada):
+**O resultado nos 144 campeões** (27/12/2026, com 213 partidas reais; medido em partidas simuladas e adversários que a
+guia não viu, contra a build mais usada):
 
 | | |
 |---|---|
-| Ganho médio | +1,8 ponto |
-| Ganham por mais que a sorte (z 2) | 61 |
+| Ganho médio | +1,6 ponto |
+| Ganham por mais que a sorte (z 2) | 55 |
 | Perdem por mais que a sorte | nenhuma |
-| A build principal muda | 77 campeões (+3,3 em média; só a Katarina não confirmou, −0,8 ± 1,3) |
-| Mudam conforme o inimigo | 9 (só Aurora e Syndra acima da sorte) |
-| Passam nos quatro pontos da prova | 35 |
+| A build principal muda | 75 campeões (+3,0 em média; Amumu e Vi não confirmaram) |
+| Mudam conforme o inimigo | 9 (só Aurora acima da sorte) |
+| Passam nos quatro pontos da prova | 23 |
 
-Nos outros 67 a guia é a build mais usada, com as runas e os feitiços reais. No Ornn nada ganhou dela, e ele não passa na
-prova. O que mais rende é penetração cedo (Lembrete Mortal, Lembranças do Lorde Dominik ou Cajado do Vazio de segundo
-item). Conferido nas 144: nenhuma saída com runa ou item que nenhum jogador real do campeão tenha usado, e todas pelo
-mesmo plano. As 144 foram guardadas no app como guias da IA e marcadas para o site, a pedido do usuário.
+Nos outros 69 a build principal é a mais usada, com as runas e os feitiços reais. O que mais aparece nas trocas é
+penetração de segundo item (Lembranças do Lorde Dominik em 14 campeões, Cajado do Vazio em 6). Conferido nas 144: nenhuma
+saída com runa ou item que nenhum jogador real do campeão tenha usado, todas pelo mesmo plano, e nenhum mago, tanque ou
+controlador medido como atirador. Foram guardadas no app como guias da IA e marcadas para o site, a pedido do usuário.
+
+**A escolha ainda balança.** A rodada anterior, do mesmo dia e com 161 partidas, deu quase os mesmos totais (+1,5; 52; 74),
+mas a build mais usada mudou em 68 campeões com as 52 partidas novas. Nos 76 em que ela ficou igual, 17 trocaram de build
+principal mesmo assim: há várias trocas quase empatadas, e a que sai em primeiro muda. O ganho sobre a mais usada é o que
+se repete; qual das trocas é a melhor, nem sempre.
 
 **Limite:** tudo isso é dentro do simulador, que ainda não acompanha as partidas reais ao nível de cada jogador. O apoio
 de fora é modesto: os itens que ele prefere de segundo item tendem a ser os mais usados por jogadores reais (correlação
