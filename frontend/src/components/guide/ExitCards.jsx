@@ -7,6 +7,7 @@ import ItemIcon from '../ItemIcon.jsx';
 import HowToPlayCard from '../HowToPlayCard.jsx';
 import Icon from './GuideIcons.jsx';
 import { PUBLIC } from '../../publicMode.js';
+import { planName, purposeName } from '../../guideWords.js';
 
 /** Stars 0.0 to 5.0 as text ("4,3 ★"), or a dash. */
 export const starsText = (v) => (v == null ? '—' : `${n1(v)} ★`);
@@ -83,7 +84,7 @@ function MeasureExits({ doc, change }) {
 }
 
 /** A rule of an exit in words: "trocar e recuar até o minuto 6". */
-export function ruleText(r, planName = (k) => k) {
+export function ruleText(r) {
   const from = r.de_minuto != null ? t('g34.rule.from', { m: n1(r.de_minuto) }) : '';
   const until = r.ate_minuto != null ? t('g34.rule.until', { m: n1(r.ate_minuto) }) : '';
   return [planName(r.plano), from, until].filter(Boolean).join(' ') + (r.nota ? ` — ${r.nota}` : '');
@@ -140,9 +141,9 @@ export default function ExitCards({ doc, onPath, editable, unit, drawer, change,
               </div>
               <div className="gd-icons">{(e.itens ?? []).map((id, i) => <span key={`${id}-${i}`} title={itemName(id)}><ItemIcon id={id} size={28} /></span>)}</div>
               <small className="gx-style">
-                {[e.runePage?.keystone, e.proposito, e.plano, e.postura].filter(Boolean).join(' · ') || (e.caminho?.length ? e.caminho.join(' · ') : t('g34.noStyle'))}
+                {[e.runePage?.keystone, e.proposito && purposeName(e.proposito), e.plano && planName(e.plano)].filter(Boolean).join(' · ') || (e.caminho?.length ? e.caminho.join(' · ') : t('g34.noStyle'))}
               </small>
-              {(e.regras ?? []).length > 0 && <ul className="gx-rules">{e.regras.map((r, i) => <li key={i}>{ruleText(r)}</li>)}</ul>}
+              {(e.regras ?? []).some((r) => r.plano !== e.plano || r.de_minuto != null || r.ate_minuto != null || r.nota) && <ul className="gx-rules">{e.regras.map((r, i) => <li key={i}>{ruleText(r)}</li>)}</ul>}
               {e.qualidades?.ganho && <small className="gx-gain">{t('g34.gain', { p: `${e.qualidades.ganho.pontos > 0 ? '+' : ''}${n1(e.qualidades.ganho.pontos)}`, e: n1(e.qualidades.ganho.erro), n: e.qualidades.ganho.lutas })}</small>}
               <Qualities q={e.qualidades} />
               <div className="gx-actions">

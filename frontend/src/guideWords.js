@@ -32,6 +32,9 @@ const name = (prefix, v) => {
   return s === `${prefix}.${v}` ? String(v ?? '—').replace(/_/g, ' ') : s;
 };
 export const purposeName = (v) => name('g.purp', v);
+/** A threat profile's label and a game plan, by their keys (the seeds' names). */
+export const profileName = (v) => name('g34.profile', v);
+export const planName = (v) => name('g34.plan', v);
 export const styleName = (v) => name('g.style', v);
 export const mechName = (v) => name('guide.mech', v);
 export const powerName = (v) => name('g.pow', v);
@@ -71,7 +74,7 @@ export function wayText(c, itemName = (id) => `item ${id}`) {
   if (type.endsWith('_classe') || type.endsWith('_subclasse')) return many(or(v));
   if (type.endsWith('_poder')) return many(or(v.map(powerName)));
   if (type.endsWith('_mecanica')) return many(t('g.w.with', { v: or(v.map(mechName)) }));
-  if (type.endsWith('_perfil')) return many(t('g.w.with', { v: or(v.map((x) => x.replace(/_/g, ' '))) }));
+  if (type.endsWith('_perfil')) return many(t('g.w.with', { v: or(v.map(profileName)) }));
   return `${type || '?'} ${c.value ?? ''}`.replace(/_/g, ' ');
 }
 

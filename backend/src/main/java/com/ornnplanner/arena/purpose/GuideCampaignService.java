@@ -70,12 +70,14 @@ public class GuideCampaignService {
     private final com.ornnplanner.service.PlannerService planner;
     private final com.ornnplanner.arena.fight.ChampionProfiles championProfiles;
     private final com.ornnplanner.arena.guide.ChampionExamples examples;
+    private final PurposeService purposes;
 
     public GuideCampaignService(ExitMeasureService exits, RealCaseService cases, @Lazy GuideService guides, GuideMeasureService measure,
                                 GuideSettings settings, TrunkService trunks, TrackService tracks, @Lazy StyleService styles,
                                 @Lazy LeagueService league, JdbcTemplate jdbc,
                                 com.ornnplanner.service.PlannerService planner, com.ornnplanner.arena.fight.ChampionProfiles championProfiles,
-                                @Lazy com.ornnplanner.arena.guide.ChampionExamples examples) {
+                                @Lazy com.ornnplanner.arena.guide.ChampionExamples examples, PurposeService purposes) {
+        this.purposes = purposes;
         this.examples = examples;
         this.planner = planner;
         this.championProfiles = championProfiles;
@@ -301,10 +303,26 @@ public class GuideCampaignService {
         return items;
     }
 
-    /** The champion's styles with a plan of their own, the likeliest first (at least one, maybe null). */
-    private List<StyleService.Style> plansOf(String champion, Rules r) {
+    /**
+     * The purpose the guide is read by: the one the most used build serves (its archetype's: a support's protects, a tank's
+     * holds the line), else the first the champion's own profile has. Never the likeliest style's, which may be another role.
+     */
+    private String purposeOf(String champion, String archetype) {
+        String byBuild = purposes.model().ofArchetype(archetype);
+        if (byBuild != null) {
+            return byBuild;
+        }
+        PurposeModel.Champion c = purposes.champion(champion);
+        List<PurposeModel.Fit> fits = c == null ? List.of() : purposes.model().purposesOf(c, List.of(), List.of());
+        fits = fits.isEmpty() ? purposes.purposesOf(champion) : fits;
+        return fits.isEmpty() ? null : fits.get(0).key;
+    }
+
+    /** The champion's styles with a plan of their own, those of the purpose first, then the likeliest (at least one, maybe null). */
+    private List<StyleService.Style> plansOf(String champion, String purpose, Rules r) {
         List<StyleService.Style> ss = new ArrayList<>(styles.styles(champion));
-        ss.sort(Comparator.comparingDouble((StyleService.Style s) -> -s.prior).thenComparing(s -> s.key));
+        ss.sort(Comparator.comparing((StyleService.Style s) -> !java.util.Objects.equals(s.purpose, purpose))
+                .thenComparingDouble(s -> -s.prior).thenComparing(s -> s.key));
         List<StyleService.Style> out = new ArrayList<>();
         Set<String> seen = new LinkedHashSet<>();
         for (StyleService.Style s : ss) {
@@ -627,11 +645,8 @@ public class GuideCampaignService {
             }
             q.then = new ArrayList<>(List.of(leaf(kept.get(b.to).exit.id)));
             q.otherwise = tail;
-            q.note = q.cond.count != null
-                    ? String.format(Locale.ROOT, "%d ou mais inimigos \"%s\": %s rende %+.1f pontos de nota dos casos sobre %s, em %d lutas pareadas (z %.1f).",
-                    q.cond.count, q.cond.value, kept.get(b.to).exit.nome, b.gain, kept.get(0).exit.nome, b.n, Math.min(b.z, 99))
-                    : String.format(Locale.ROOT, "Adversário de rota com %s \"%s\": %s rende %+.1f pontos de nota dos casos sobre %s, em %d lutas pareadas (z %.1f).",
-                    "adversario_subclasse".equals(q.cond.type) ? "a subclasse" : "o perfil", q.cond.value, kept.get(b.to).exit.nome, b.gain, kept.get(0).exit.nome, b.n, Math.min(b.z, 99));
+            q.note = String.format(new Locale("pt", "BR"), "\"%s\" rende %+.1f pontos sobre \"%s\", em %d lutas pareadas do simulador (z %.1f).",
+                    kept.get(b.to).exit.nome, b.gain, kept.get(0).exit.nome, b.n, Math.min(b.z, 99));
             tail = new ArrayList<>(List.of(q));
         }
         return tail;
@@ -666,8 +681,8 @@ public class GuideCampaignService {
         RealCaseModel.Budget budget = budgetFor(r);
         ExitQualities.Rules qr = exits.rules();
         // every exit is read by one purpose: two purposes are two rulers, and their notes do not compare
-        List<StyleService.Style> ways = plansOf(champion, r);
-        String purpose = ways.get(0) == null ? null : ways.get(0).purpose;
+        String purpose = purposeOf(champion, ks.get(0).archetype);
+        List<StyleService.Style> ways = plansOf(champion, purpose, r);
         int[] fights = {0};
         java.util.function.BiConsumer<Candidate, Long> fight = (c, s) -> {
             RealCaseService.Report rep = cases.measure(exits.buildOf(base, c.exit), purpose, null, budget, s, (d, t) -> { },
@@ -822,6 +837,8 @@ public class GuideCampaignService {
         }
         g.saidas = new ArrayList<>();
         kept.forEach(c -> g.saidas.add(c.exit));
+        Map<Long, com.ornnplanner.engine.Model.ItemDef> byId = planner.referenceData().items;
+        g.nodes = withSteps(g.nodes, g.saidas, id -> byId.containsKey(id) && byId.get(id).boots());
         g.notaIa = kept.get(0).exit.notaIa;
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("campeao", champion);
@@ -855,6 +872,49 @@ public class GuideCampaignService {
         out.put("lutas", fights[0]);
         out.put("segundos", Math.round((System.nanoTime() - t0) / 1e8) / 10.0);
         return out;
+    }
+
+    /**
+     * The tree with what each way buys: before each exit its runes, its spells and its items in order, so the guide reads
+     * as a build and not only as the name of one. What every way of a question starts with goes before the question.
+     */
+    static List<Guide.Node> withSteps(List<Guide.Node> nodes, List<Guide.Exit> exits, java.util.function.LongPredicate boots) {
+        return Guide.normalize(steps(nodes, exits, boots, ""));
+    }
+
+    private static List<Guide.Node> steps(List<Guide.Node> nodes, List<Guide.Exit> exits, java.util.function.LongPredicate boots, String way) {
+        List<Guide.Node> out = new ArrayList<>();
+        for (Guide.Node n : nodes) {
+            if ("condicao".equals(n.kind)) {
+                n.then = steps(n.then, exits, boots, way + n.id + "-");
+                n.otherwise = steps(n.otherwise, exits, boots, way);
+            } else if ("saida".equals(n.decision)) {
+                Guide.Exit e = exits.stream().filter(x -> x.id.equals(n.exit)).findFirst().orElse(null);
+                n.id = way + n.id;   // two ways may arrive at the same exit
+                String id = n.id + "-";
+                if (e != null && e.runePage != null && e.runePage.keystone != null) {
+                    step(out, id + "r", "runas").runePage = e.runePage;
+                }
+                if (e != null && e.feiticos != null && !e.feiticos.isEmpty()) {
+                    step(out, id + "f", "feiticos").spells = new ArrayList<>(e.feiticos);
+                }
+                for (int i = 0; e != null && i < e.itens.size(); i++) {
+                    long item = e.itens.get(i);
+                    step(out, id + i, boots.test(item) ? "bota" : "item").itemId = item;
+                }
+            }
+            out.add(n);
+        }
+        return out;
+    }
+
+    private static Guide.Node step(List<Guide.Node> out, String id, String decision) {
+        Guide.Node n = new Guide.Node();
+        n.id = id;
+        n.kind = "decisao";
+        n.decision = decision;
+        out.add(n);
+        return n;
     }
 
     /** The exit when no question holds: the end of the chain. */

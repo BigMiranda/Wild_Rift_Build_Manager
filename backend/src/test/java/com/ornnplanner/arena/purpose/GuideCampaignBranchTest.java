@@ -140,6 +140,43 @@ class GuideCampaignBranchTest {
         assertEquals(false, GuideCampaignService.played(t, "mago_continuo", java.util.List.of("Own")));
     }
 
+    /** Each way shows its runes, spells and purchases; what both start with comes before the question. */
+    @Test
+    void theTreeShowsWhatEachWayBuys() {
+        java.util.List<com.ornnplanner.arena.guide.Guide.Exit> exits = new java.util.ArrayList<>();
+        for (int k = 0; k < 2; k++) {
+            com.ornnplanner.arena.guide.Guide.Exit e = new com.ornnplanner.arena.guide.Guide.Exit();
+            e.id = "e" + k;
+            e.itens = new java.util.ArrayList<>(java.util.List.of(1L, 2L, 10L + k));
+            e.runePage = new com.ornnplanner.engine.BuildData.RunePage();
+            e.runePage.keystone = "Conquistador";
+            e.feiticos = new java.util.ArrayList<>(java.util.List.of("Flash", "Incendiar"));
+            exits.add(e);
+        }
+        com.ornnplanner.arena.guide.Guide.Node[] leaves = new com.ornnplanner.arena.guide.Guide.Node[2];
+        for (int k = 0; k < 2; k++) {
+            leaves[k] = new com.ornnplanner.arena.guide.Guide.Node();
+            leaves[k].id = "ia-e" + k;
+            leaves[k].decision = "saida";
+            leaves[k].exit = "e" + k;
+        }
+        com.ornnplanner.arena.guide.Guide.Node q = new com.ornnplanner.arena.guide.Guide.Node();
+        q.id = "q";
+        q.kind = "condicao";
+        q.cond = new com.ornnplanner.arena.guide.Guide.Condition();
+        q.cond.type = "inimigos_dano";
+        q.cond.value = "magico";
+        q.then = new java.util.ArrayList<>(java.util.List.of(leaves[1]));
+        q.otherwise = new java.util.ArrayList<>(java.util.List.of(leaves[0]));
+        java.util.List<com.ornnplanner.arena.guide.Guide.Node> tree = GuideCampaignService.withSteps(java.util.List.of(q), exits, id -> id == 2L);
+        assertEquals(java.util.List.of("runas", "feiticos", "item", "bota"),
+                tree.subList(0, 4).stream().map(n -> n.decision).collect(java.util.stream.Collectors.toList()));
+        assertEquals(5, tree.size());
+        assertEquals(java.util.List.of(11L), java.util.List.of(tree.get(4).then.get(0).itemId));
+        assertEquals("e1", tree.get(4).then.get(1).exit);
+        assertEquals(10L, tree.get(4).otherwise.get(0).itemId);
+    }
+
     @Test
     void theGainIsReadOnTheCasesBothFought() {
         GuideCampaignService.Candidate a = candidate("a", "a", new double[] {60, 62}, new double[0]);
