@@ -53,6 +53,11 @@ public final class LiveGameModel {
         public List<Event> events = new ArrayList<>();
         /** Rodada 24: the user marked it a real match (one played, not a simulation): it joins Partidas reais. */
         public boolean real;
+        /**
+         * The user's plan for this match, what the OBS page shows (frontend livePlan.js): {me: their card on the ally side,
+         * nodes: a guide's tree, choice: the way taken by hand in each fork, answers: what the draft decided, guideId, hidden}.
+         */
+        public Map<String, Object> plan;
         public String createdAt;
         public String updatedAt;
 

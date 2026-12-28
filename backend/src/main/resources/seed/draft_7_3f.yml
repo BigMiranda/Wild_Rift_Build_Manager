@@ -121,6 +121,7 @@ nota:
     marcada_minimo: 0.3       # uma rota marcada pelo usuário pesa ao menos isto da melhor rota do campeão
     indefinido: 0.05          # pick indefinido: o peso das rotas fora das dele
     encaixe_minimo: 0.08      # um candidato com as rotas abertas abaixo disto sai da lista (rotas cheias)
+    partidas_do_meta: 10      # quantas partidas reais o meta importado vale na rota provável (EST): Golpear = selva, item de suporte = suporte
     incerto_abaixo: 0.6       # a tela mostra "?" quando nenhuma rota de um pick passa disto
   # Calibração (Parte 3): composições sorteadas lutam 5x5; a regressão dá os pesos de composição. Vazio = os de cima.
   calibracao: {}

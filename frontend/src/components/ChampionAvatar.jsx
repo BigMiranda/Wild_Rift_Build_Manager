@@ -14,11 +14,11 @@ export const championIcon = (name) => (name ? asset(`/api/champions/icons/${cham
  * A champion's portrait (the LoL PC square icon, bundled with the app); initials on a color derived from the name when
  * there is none (a Wild Rift-only champion, a test ragdoll) or it fails to load.
  */
-export function ChampionAvatar({ name, src, size = 40 }) {
+export function ChampionAvatar({ name, src, size = 40, eager = false }) {
   const url = src ?? championIcon(name);
   const [failed, setFailed] = useState(null);
   if (url && failed !== url) {
-    return <img className="champ-avatar champ-photo" src={url} alt="" width={size} height={size} loading="lazy"
+    return <img className="champ-avatar champ-photo" src={url} alt="" width={size} height={size} loading={eager ? 'eager' : 'lazy'}
       onError={() => setFailed(url)} />;
   }
   let h = 0;

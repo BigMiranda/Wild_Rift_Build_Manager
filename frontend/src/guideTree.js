@@ -17,7 +17,7 @@ export const SUBJECTS = {
     'inimigos_campeao', 'inimigos_grupo', 'inimigos_poder'],
   aliados: ['aliados_classe', 'aliados_subclasse', 'aliados_dano', 'aliados_mecanica', 'aliado_campeao', 'aliados_grupo', 'aliados_poder'],
   poder: ['meu_poder', 'se_demorar'],
-  momento: ['ouro', 'minuto', 'meu_pico'],
+  momento: ['ouro', 'minuto', 'meu_pico', 'situacao'],
   rota: ['rota'],
 };
 export const subjectOf = (c) => Object.keys(SUBJECTS).find((k) => SUBJECTS[k].includes(c?.type)) ?? 'outro';

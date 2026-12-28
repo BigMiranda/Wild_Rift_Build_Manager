@@ -60,6 +60,7 @@ export function wayText(c, itemName = (id) => `item ${id}`) {
     case 'minuto': return `${t(c.op === '<' ? 'g.minuteBefore' : 'g.minuteFrom')} ${c.number ?? 0} min`;
     case 'se_demorar': return t(`g.late.${c.value}`);
     case 'meu_pico': return t(c.count === 1 ? 'g.w.peakOne' : 'g.w.peak', { level: c.number ?? 1, items: c.count ?? 0 });
+    case 'situacao': return cap(String(c.value ?? '—'));
     case 'item_adversario': return cap(t('g.w.item', { v: c.itemId ? itemName(c.itemId) : '—' }));
     case 'inimigos_arquetipo': return many(t('g.w.build', { v: archName(c.value) }));
     case 'adversario_campeao': return or(v);

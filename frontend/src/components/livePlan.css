@@ -1,0 +1,55 @@
+/* The user's plan in Ao vivo (LivePlanPanel). Colors only from the forge theme; the way the match is on is told by light. */
+.lp { display: grid; gap: 10px; }
+.lp-head { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+.lp-head h4 { margin: 0; }
+.lp-from { margin-left: auto; display: inline-flex; gap: 6px; align-items: center; font-size: 13px; color: var(--forja-cinzas-2); }
+.lp-from select { max-width: 260px; }
+.lp-msg { margin: 0; }
+.lp-who { display: flex; gap: 4px; align-items: center; }
+.lp-who button { padding: 2px; line-height: 0; opacity: .5; }
+.lp-who strong { margin-right: 4px; }
+.lp-who:has(strong) button { opacity: 1; }
+.lp-who button.on { opacity: 1; box-shadow: var(--forja-brilho); }
+
+.lp-now { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; padding: 10px 12px; border-radius: var(--forja-raio-grande); background: var(--forja-carvao-fundo); }
+.lp-next { display: inline-flex; gap: 10px; align-items: center; }
+.lp-next > span { display: grid; line-height: 1.25; }
+.lp-next .primary { min-height: 44px; }
+.lp-choices, .lp-foe { display: inline-flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+.lp-choices button { min-height: 40px; }
+.lp-choices button.on { background: var(--forja-brasa); color: var(--forja-brasa-tinta); border-color: var(--forja-brasa); }
+.lp-foe button:not(.link) { padding: 2px; line-height: 0; }
+.lp-foe button.watched { box-shadow: var(--forja-brilho); }
+
+.lp-tree { overflow-x: auto; padding-bottom: 2px; }
+.lp-list { display: grid; gap: 6px; justify-items: start; }
+.lp-list.off { opacity: .55; }
+.lp-steps { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+.lp-item { position: relative; padding: 2px; line-height: 0; border: 1px solid transparent; background: none; }
+.lp-item:hover { background: var(--forja-ferro-3); }
+.lp-item.bought .item-icon { opacity: .45; }
+.lp-item.bought::after { content: '✓'; position: absolute; right: 1px; bottom: 1px; font-size: 12px; line-height: 15px; width: 15px; border-radius: 50%; background: var(--forja-bom); color: var(--forja-carvao); }
+.lp-item.next { border-color: var(--forja-brasa); box-shadow: var(--forja-brilho); }
+.lp-load { padding: 3px 5px; line-height: 0; background: none; border: 1px solid var(--forja-borda); }
+.lp-add { min-width: 34px; min-height: 34px; }
+.lp-if { background: none; border: 1px dashed var(--forja-borda-forte); color: var(--forja-cinzas-2); font-size: 13px; padding: 5px 10px; justify-self: start; }
+.lp-ways { display: grid; gap: 6px; padding-left: 14px; border-left: 2px solid var(--forja-borda); }
+.lp-way { display: grid; gap: 4px; padding: 6px 8px; border-radius: var(--forja-raio); }
+.lp-way.active { background: var(--forja-brasa-suave); }
+.lp-way-head { display: flex; gap: 4px; align-items: center; }
+.lp-way-name { font-weight: 600; background: none; border: 0; padding: 3px 4px; text-align: left; }
+.lp-way.active > .lp-way-head > .lp-way-name { color: var(--forja-brasa-viva); }
+.lp-mini { background: none; border: 0; padding: 3px 7px; color: var(--forja-apagado); }
+
+.lp-menu.gdoc { min-height: 0; width: min(420px, 100%); padding: 10px 12px; background: var(--forja-ferro-2); border: 1px solid var(--forja-borda-forte); }
+.lp-menu-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.lp-cond { padding: 5px 8px; align-items: center; font-size: 13.5px; }
+.lp-cond input { padding: 5px 8px; }
+.lp-cond input[type='number'] { width: 62px; }
+.lp-obs { flex-wrap: wrap; gap: 8px; align-items: center; }
+.lp-obs code { padding: 5px 8px; background: var(--forja-carvao-fundo); border-radius: var(--forja-raio); user-select: all; }
+
+/* what real players do, while the user has not told (the ten cards) */
+.live-likely { display: inline-flex; flex-wrap: wrap; gap: 2px; align-items: center; opacity: .62; }
+.live-likely small { font-size: 11px; margin-right: 3px; }
+@media (max-width: 640px) { .lp-from { margin-left: 0; } .lp-from select { max-width: 190px; } }

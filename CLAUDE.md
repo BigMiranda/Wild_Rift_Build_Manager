@@ -639,6 +639,13 @@ keep these in sync with the Java side when a rule changes.
   from the site and corrected in the local app: `arena/guide/ClassificationService` (`aprendizado › classificacao_correcoes`,
   `/api/classificacoes`, local only), a layer over `CounterMechanics` and `GuideService` only: the fights, the AIs and the
   tracks keep `ChampionProfiles`' official class. A node's explanation is about its whole branch (`guideTree.branchAt`).
+- **Ao vivo and the OBS page** (`docs/ao-vivo-obs.md`, local only: never in `PublicApi`, never on the site): the followed match
+  suggests from the real matches alone (`arena/progressao/RealProgression`, `LikelyService`, `POST /api/draft/provaveis`; leave-one-out top-3 62%
+  against 17% before, `RealProgressionReportTest`, `-Dlive.report=`; the Atlas, the AIs' banks and the draft tables keep the old model); the likely
+  lane also reads the real matches (`DraftPrep.withReal`). The user's plan is `game.plan`, a small guide (`frontend/src/livePlan.js`,
+  pure; `LivePlanPanel.jsx`; condition `situacao` = the user's own words, always "no" in a reading), kept in the private guide "Meus planos" by
+  opponent, and tried by the guide campaign (`GuideCampaignService.ownBuilds`). `#/obs` (`pages/Obs.jsx`) is one link that draws itself by
+  the source's size (`shapeOf`), polling `GET /api/draft/obs?desde=`.
 
 ## Branch work and design docs
 

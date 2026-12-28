@@ -1,6 +1,8 @@
 package com.ornnplanner.arena.draft;
 
 import com.ornnplanner.arena.fight.ChampionProfiles;
+import com.ornnplanner.arena.guide.ChampionExamples;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -28,7 +30,8 @@ public class DraftService {
     /** Rodada 38: the rule is the core's; the app gives it its profiles, meta, tables and mechanics. */
     private final DraftPrep prep;
 
-    public DraftService(DraftCatalog catalog, ChampionProfiles profiles, MetaStats meta, DraftTablesService tables, CounterMechanics mechanics) {
+    public DraftService(DraftCatalog catalog, ChampionProfiles profiles, MetaStats meta, DraftTablesService tables, CounterMechanics mechanics,
+                        ObjectProvider<ChampionExamples> examples) {
         this.catalog = catalog;
         this.profiles = profiles;
         this.meta = meta;
@@ -38,6 +41,12 @@ public class DraftService {
             @Override
             protected List<DraftModel.Champ> baseChamps() {
                 return DraftService.champs(DraftService.this.profiles);
+            }
+
+            @Override
+            protected RealLanes realLanes(String champion) {
+                ChampionExamples e = examples.getIfAvailable();
+                return e == null ? null : e.lanes(champion);
             }
 
             @Override

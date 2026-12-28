@@ -2,9 +2,12 @@ package com.ornnplanner.arena.purpose;
 
 import com.ornnplanner.arena.guide.ExitQualities;
 import com.ornnplanner.arena.guide.Guide;
+import com.ornnplanner.arena.guide.GuideService;
+import com.ornnplanner.engine.Model;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -200,5 +203,44 @@ class GuideCampaignBranchTest {
     @SuppressWarnings("unused")
     private static Map<String, Object> none() {
         return Map.of();
+    }
+
+    private static Guide.Node step(long item) {
+        Guide.Node n = new Guide.Node();
+        n.kind = "decisao";
+        n.decision = "item";
+        n.itemId = item;
+        return n;
+    }
+
+    /** Ao vivo's plans are tried beside the most used build: whole, without repeating, and never the AI's own guides. */
+    @Test
+    void theUsersPlansAreCandidates() {
+        Map<Long, Model.ItemDef> byId = new HashMap<>();
+        for (long id = 1; id <= 9; id++) {
+            Model.ItemDef d = new Model.ItemDef();
+            d.id = id;
+            d.name = "i" + id;
+            d.section = id == 9 ? "basico" : "aprimorado";
+            d.tabs = id >= 7 && id <= 8 ? List.of("Botas") : List.of();
+            byId.put(id, d);
+        }
+        Guide.Node ahead = new Guide.Node();
+        ahead.kind = "condicao";
+        ahead.cond = new Guide.Condition();
+        ahead.cond.type = "ouro";
+        ahead.cond.value = "frente";
+        ahead.then = List.of(step(4), step(5), step(9));      // a component is no part of a build
+        ahead.otherwise = List.of(step(3));                   // two finished items say too little
+        GuideService.View mine = new GuideService.View();
+        mine.name = "Meus planos";
+        mine.nodes = List.of(step(1), step(8), ahead);
+        GuideService.View ai = new GuideService.View();
+        ai.origem = "ia";
+        ai.nodes = List.of(step(1), step(2), step(3), step(4));
+        List<GuideCampaignService.Own> got = GuideCampaignService.ownBuilds(List.of(ai, mine), List.of(1L, 7L, 2L, 3L, 6L), byId, 4);
+        assertEquals(1, got.size());
+        assertEquals(List.of(1L, 8L, 4L, 5L, 2L), got.get(0).items, "completed by the most used build, with its own boots only");
+        assertEquals(0, GuideCampaignService.ownBuilds(List.of(mine), List.of(1L), byId, 0).size());
     }
 }

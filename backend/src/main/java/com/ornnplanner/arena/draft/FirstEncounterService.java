@@ -8,6 +8,7 @@ import com.ornnplanner.arena.ArenaService;
 import com.ornnplanner.arena.AutoBrain;
 import com.ornnplanner.arena.discovery.CampaignService;
 import com.ornnplanner.arena.progressao.ProgressionService;
+import com.ornnplanner.arena.progressao.RealProgression;
 import com.ornnplanner.engine.Model;
 import com.ornnplanner.repo.BuildRepository;
 import com.ornnplanner.service.PlannerService;
@@ -37,12 +38,12 @@ public class FirstEncounterService {
     private final PlannerService planner;
     private final ArenaService arena;
     private final CampaignService campaign;
-    private final ProgressionService progression;
+    private final RealProgression progression;
     private final DraftTablesService tables;
     private final DraftService draft;
 
     public FirstEncounterService(DraftCatalog catalog, PlannerService planner, ArenaService arena, @Lazy CampaignService campaign,
-                                 @Lazy ProgressionService progression, DraftTablesService tables, DraftService draft) {
+                                 @Lazy RealProgression progression, DraftTablesService tables, DraftService draft) {
         this.catalog = catalog;
         this.planner = planner;
         this.arena = arena;

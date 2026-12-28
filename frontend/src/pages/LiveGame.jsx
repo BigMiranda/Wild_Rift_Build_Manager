@@ -15,7 +15,9 @@ import {
 } from '../liveGame.js';
 import LivePanels from '../components/LivePanels.jsx';
 import LiveGuidePanel from '../components/LiveGuidePanel.jsx';
+import LivePlanPanel from '../components/LivePlanPanel.jsx';
 import LiveMapPanel from '../components/LiveMapPanel.jsx';
+import { useLikely } from '../useLikely.js';
 import LiveSituationPanel from '../components/LiveSituationPanel.jsx';
 import RouteLink from '../components/RouteLink.jsx';
 import VoiceBar from '../components/VoiceBar.jsx';
@@ -63,6 +65,8 @@ export default function LiveGame() {
   const [setupOpen, setSetupOpen] = useState(true);
   // Rodada 20.b: the draft's lists and the lanes' distribution of the board as it is (the cards show the likely lane)
   const draft = useDraftSuggestions(game, [], !!game);
+  // what real players do, for what the user did not tell (local only: it reads the real matches)
+  const likely = useLikely(CAIXA ? null : game);
 
   useEffect(() => {
     loadChampions().then(setChampions).catch(() => {});
@@ -116,6 +120,11 @@ export default function LiveGame() {
     return () => clearTimeout(saveTimer.current);
   }, [game, saved]);
 
+  /** A change the user did not make (the plan following the draft): saved, with no undo step. */
+  const quiet = (fn) => {
+    setGame((g) => (g ? fn(g) : g));
+    setSaved(false);
+  };
   const undo = () => {
     if (!history.length) return;
     setGame(history[history.length - 1]);
@@ -290,6 +299,7 @@ export default function LiveGame() {
                     <SpellRuneIcons player={p} size={16} />
                     {(p.items ?? []).map((id, k) => <ItemIcon key={`${id}-${k}`} id={id} size={18} />)}
                     {(p.components ?? []).length > 0 && <small className="muted">+{p.components.length}</small>}
+                    <LikelyRest player={p} card={likely?.[side]?.[i]} />
                   </span>
                 </span>
               </button>
@@ -309,6 +319,10 @@ export default function LiveGame() {
   };
 
   const fmt = formatOf(game, formats);
+  const planPanel = !CAIXA && (
+    <LivePlanPanel game={game} likely={likely} items={items} profiles={profiles} onChange={change} onQuiet={quiet}
+      onBuy={(side, player, item) => event({ kind: 'compra', side, player, item })} onOpenPlayer={(side, index) => setEditing({ side, index, tab: 'itens' })} />
+  );
   return (
     <div className="main live">
       <details className="panel live-setup" open={setupOpen} onToggle={(e) => setSetupOpen(e.currentTarget.open)}>
@@ -377,6 +391,7 @@ export default function LiveGame() {
             {team(enemy)}
           </div>
           <DraftPanel game={game} onChange={change} root={draft} />
+          {planPanel}
           {CAIXA && <LiveGuidePanel game={game} ally={ally} enemy={enemy} selected={selected} profiles={profiles} items={items} minute={0} />}
           <div className="stage-nav">
             <button type="button" onClick={() => goStage('carregamento')} title={t('stage.skipDraftHelp')}>{t('stage.skipDraft')}</button>
@@ -387,7 +402,8 @@ export default function LiveGame() {
 
       {stage === 'carregamento' && (
         <>
-          <LoadingStage game={game} draftData={draft.data} ally={ally} enemy={enemy} onChange={change}
+          {planPanel}
+          <LoadingStage game={game} likely={likely} draftData={draft.data} ally={ally} enemy={enemy} onChange={change}
             onEdit={(side, index, tab) => setEditing({ side, index, tab })}
             voice={CAIXA ? null : <div className="live-bar ld-voice"><VoiceBar game={game} champions={champions} items={items} onApply={change} onUndo={history.length ? undo : null} /></div>} />
           {CAIXA && <LiveGuidePanel game={game} ally={ally} enemy={enemy} selected={selected} profiles={profiles} items={items} minute={0} />}
@@ -429,6 +445,7 @@ export default function LiveGame() {
             </div>
             <VoiceBar game={game} champions={champions} items={items} onApply={change} onUndo={history.length ? undo : null} />
           </div>
+          {planPanel}
           {sel && <p className="live-sel small">{t('live.selected', { name: sel.champion })}</p>}
           <LiveMapPanel game={game} onChange={change} now={now} ally={ally} />
           <LiveSituationPanel game={game} ally={ally} enemy={enemy} selected={selected} now={now} />
@@ -552,6 +569,19 @@ export default function LiveGame() {
         </div>
       )}
     </div>
+  );
+}
+
+/** What the user did not tell of a card, by what real players do: spells, keystone and the next items, dimmed. */
+function LikelyRest({ player, card }) {
+  if (!player.champion || card?.champion !== player.champion) return null;
+  const rest = { spells: (player.spells ?? []).length ? [] : card.spells, runes: player.runes?.keystone ? null : card.runePage };
+  return (
+    <span className="live-likely" title={card.matches ? t('live.likelyHelp', { n: card.matches }) : t('live.likelyRule')}>
+      <SpellRuneIcons player={rest} size={15} />
+      {(card.items ?? []).filter((x) => !x.bought).map((x) => <ItemIcon key={x.itemId} id={x.itemId} size={17} />)}
+      <small className="muted">{t('live.likely')}</small>
+    </span>
   );
 }
 

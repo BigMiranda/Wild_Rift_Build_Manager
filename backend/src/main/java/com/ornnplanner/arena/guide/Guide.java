@@ -231,7 +231,8 @@ public final class Guide {
      * set out to do, a purpose of the seed or the user's own words); the power timing: adversario_poder, inimigos_poder,
      * aliados_poder (count) and meu_poder (value: keys separated by commas, any of them: a shape of the curve, a mark or
      * a peak of the seed poder_medido), se_demorar (value: nos | eles | parelho, who gains if the match goes long) and
-     * meu_pico (number: my level, count: my finished items; both must be there).
+     * meu_pico (number: my level, count: my finished items; both must be there) and situacao (value: the user's own
+     * words, "ele não vai de Liandry": only the user says it holds, in Ao vivo; every reading takes it as false).
      */
     public static class Condition {
         public String type;
@@ -691,6 +692,8 @@ public final class Guide {
                 return n + "inimigos do grupo " + c.value;
             case "aliados_grupo":
                 return n + "aliados do grupo " + c.value;
+            case "situacao":
+                return c.value == null ? "?" : c.value;
             default:
                 return c.type;
         }
@@ -924,7 +927,7 @@ public final class Guide {
         if ("meu_poder".equals(type) || "se_demorar".equals(type)) {
             return "poder";
         }
-        return "ouro".equals(type) || "minuto".equals(type) || "meu_pico".equals(type) ? "momento" : type;
+        return "ouro".equals(type) || "minuto".equals(type) || "meu_pico".equals(type) || "situacao".equals(type) ? "momento" : type;
     }
 
     /**

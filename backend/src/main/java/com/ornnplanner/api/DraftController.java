@@ -5,6 +5,7 @@ import com.ornnplanner.arena.draft.DraftModel;
 import com.ornnplanner.arena.draft.DraftService;
 import com.ornnplanner.arena.draft.DraftTablesService;
 import com.ornnplanner.arena.draft.FirstEncounterService;
+import com.ornnplanner.arena.draft.LikelyService;
 import com.ornnplanner.arena.draft.LiveBuildsService;
 import com.ornnplanner.arena.draft.LoadoutService;
 import com.ornnplanner.arena.draft.TipsService;
@@ -42,9 +43,14 @@ public class DraftController {
     private final LiveBuildsService builds;
     private final TipsService tips;
     private final LoadoutService loadout;
+    private final LikelyService likely;
+    private String obsVersion;
+    private Map<String, List<LikelyService.Card>> obsLikely;
 
     public DraftController(LiveGameRepository games, DraftCatalog catalog, VoiceAliases aliases, DraftService draft, DraftTablesService tables,
-                           FirstEncounterService encounter, LiveBuildsService builds, TipsService tips, LoadoutService loadout) {
+                           FirstEncounterService encounter, LiveBuildsService builds, TipsService tips, LoadoutService loadout,
+                           LikelyService likely) {
+        this.likely = likely;
         this.loadout = loadout;
         this.tips = tips;
         this.encounter = encounter;
@@ -87,7 +93,7 @@ public class DraftController {
     @PostMapping("/encontro")
     public FirstEncounterService.Result encounter(@RequestBody PlayerRequest q) {
         try {
-            return encounter.run(draft.resolved(q.game), q.side, q.index);
+            return encounter.run(likely.filled(q.game), q.side, q.index);
         } catch (IllegalArgumentException e) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
         }
@@ -100,7 +106,7 @@ public class DraftController {
     @PostMapping("/builds")
     public LiveBuildsService.Result builds(@RequestBody PlayerRequest q, @RequestParam(defaultValue = "true") boolean medir) {
         try {
-            return builds.run(draft.resolved(q.game), q.side, q.index, medir);
+            return builds.run(likely.filled(q.game), q.side, q.index, medir);
         } catch (IllegalArgumentException e) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
         }
@@ -119,11 +125,40 @@ public class DraftController {
         }
     }
 
+    /** The ten cards' likely lane, spells, runes and build, by the real matches (what the user did not tell). */
+    @PostMapping("/provaveis")
+    public Map<String, List<LikelyService.Card>> likely(@RequestBody LiveGameModel.Game g) {
+        return likely.run(g);
+    }
+
+    /**
+     * What the OBS page draws ({@code #/obs}), asked every second: the last saved match and its ten likely cards.
+     * {@code desde} = the version the page already has: the answer is then only the version, with no work done.
+     */
+    @GetMapping("/obs")
+    public synchronized Map<String, Object> obs(@RequestParam(required = false) String desde) {
+        Map<String, Object> out = new LinkedHashMap<>();
+        LiveGameModel.Game g = games.latest().orElse(null);
+        String version = g == null ? "-" : g.id + "@" + g.updatedAt;
+        out.put("versao", version);
+        if (g == null || version.equals(desde)) {
+            return out;
+        }
+        if (!version.equals(obsVersion)) {
+            catalog.upgrade(g);
+            obsLikely = likely.run(g);
+            obsVersion = version;
+        }
+        out.put("jogo", g);
+        out.put("provaveis", obsLikely);
+        return out;
+    }
+
     /** Parte 6: tips against each chosen enemy (templates with measured numbers, each with its source). */
     @PostMapping("/dicas")
     public TipsService.Result tips(@RequestBody PlayerRequest q) {
         try {
-            return tips.run(draft.resolved(q.game), q.side, q.index, q.against);
+            return tips.run(likely.filled(q.game), q.side, q.index, q.against);
         } catch (IllegalArgumentException e) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
         }

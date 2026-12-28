@@ -1,5 +1,7 @@
 package com.ornnplanner.arena.draft;
 
+import com.ornnplanner.arena.guide.ChampionExamples;
+import com.ornnplanner.engine.BuildData;
 import org.junit.jupiter.api.Test;
 import org.springframework.core.io.ClassPathResource;
 
@@ -50,5 +52,29 @@ class LoadoutTest {
         assertEquals(List.of("Flash", "Incendiar"), r.byLane.get(0).spells, "Ignite is a support pair and its own");
         // a fixed lane: one lane, weighted = robust = it
         assertEquals(r.byLane.get(0).spells, r.robust.spells);
+    }
+
+    /** What real players take goes over the rules, per lane, and only with enough of the champion's own matches. */
+    @Test
+    void realPlayersWinOverTheRulesLaneByLane() {
+        LoadoutService.Result r = LoadoutService.recommend(cfg(), lanes("Selva", 0.7, "Barão", 0.3), List.of("Flash", "Teleporte"),
+                "Conquistador", List.of("Lutador"));
+        BuildData.RunePage page = new BuildData.RunePage();
+        page.keystone = "Eletrocutar";
+        LoadoutService.fromReal(r, lane -> {
+            ChampionExamples.Loadouts l = new ChampionExamples.Loadouts();
+            l.matches = "Selva".equals(lane) ? 10 : LoadoutService.MIN_MATCHES - 1;
+            l.from = "campeao";
+            l.spells.addAll(List.of("Flash", "Golpear"));
+            l.pages.add(page);
+            return l;
+        }, cfg());
+        assertEquals("reais", r.source);
+        assertEquals("Eletrocutar", r.weighted.keystone);
+        assertEquals(List.of("Golpear", "Flash"), r.weighted.spells, "in the order the lane lists them");
+        assertEquals(10, r.weighted.matches);
+        assertEquals(page, r.standardPage);
+        assertEquals("Conquistador", r.byLane.get(1).keystone, "too few matches in the lane: the rule stays");
+        assertFalse(r.byLane.get(1).spells.contains("Golpear"));
     }
 }

@@ -349,7 +349,7 @@ public class ProgressionService {
         return seq;
     }
 
-    private ProgressionModel.Trajectory trajectory(String champ, String source, double weight, List<Long> seq) {
+    ProgressionModel.Trajectory trajectory(String champ, String source, double weight, List<Long> seq) {
         ProgressionModel.Trajectory t = new ProgressionModel.Trajectory();
         t.champion = champ;
         t.source = source;
@@ -500,7 +500,12 @@ public class ProgressionService {
     /** As above, leaning to an archetype (a key of the classification; null = the champion's usual one). */
     public Answer answer(String champion, List<Long> held, List<Long> components, List<String> enemies, Boolean support,
                          String archetype, Integer k) {
-        ProgressionModel m = model();
+        return answer(model(), champion, held, components, enemies, support, archetype, k);
+    }
+
+    /** The same answer over another set of known builds (the live match reads only real ones: {@link RealProgression}). */
+    Answer answer(ProgressionModel m, String champion, List<Long> held, List<Long> components, List<String> enemies, Boolean support,
+                  String archetype, Integer k) {
         ProgressionModel.Context ctx = context(m, champion, held, components, enemies, support);
         if (archetype != null) {
             ctx.archetype = archetype;

@@ -4,6 +4,7 @@ import com.ornnplanner.engine.BuildData;
 
 import com.ornnplanner.arena.discovery.CampaignService;
 import com.ornnplanner.arena.fight.ChampionProfiles;
+import com.ornnplanner.arena.guide.ChampionExamples;
 import com.ornnplanner.repo.BuildRepository;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
@@ -34,6 +35,10 @@ public class LoadoutService {
         /** The keystone is the champion's own (its standard page) or the lane's rule for its class. */
         public boolean ownKeystone;
         public double score;
+        /** The whole page of real players, when it was counted (null = only the keystone is known). */
+        public BuildData.RunePage page;
+        /** In how many of the champion's confirmed matches it was counted (0 = the seed's rule). */
+        public int matches;
     }
 
     public static class Result {
@@ -48,6 +53,7 @@ public class LoadoutService {
         /** The champion's standard page and spells (campaign, else its first saved build). */
         public BuildData.RunePage standardPage;
         public List<String> standardSpells = new ArrayList<>();
+        /** reais = counted in the confirmed matches (byLane's {@link Pick#matches}); EST = the seed's rules. */
         public String source = "EST";
     }
 
@@ -56,14 +62,18 @@ public class LoadoutService {
     private final ChampionProfiles profiles;
     private final CampaignService campaign;
     private final DraftTablesService tables;
+    private final ChampionExamples examples;
+    /** Fewer matches of a champion in the jungle or in a lane than this say nothing: the seed's rule answers. */
+    static final int MIN_MATCHES = 3;
 
     public LoadoutService(DraftCatalog catalog, DraftService draft, ChampionProfiles profiles, @Lazy CampaignService campaign,
-                          DraftTablesService tables) {
+                          DraftTablesService tables, ChampionExamples examples) {
         this.catalog = catalog;
         this.draft = draft;
         this.profiles = profiles;
         this.campaign = campaign;
         this.tables = tables;
+        this.examples = examples;
     }
 
     /** The loading recommendation for a card of a game (its lane chances from the draft's distribution). */
@@ -86,14 +96,56 @@ public class LoadoutService {
             }
         }
         BuildData.Build std = campaign.standardBuild(tables.unitOf(p.champion));
-        Result r = recommend(catalog.section("carregamento"), lanes, std.spells, std.runePage == null ? null : std.runePage.keystone,
+        // what its real players take in any lane (with none, its peers'), before the simulator's standard build
+        ChampionExamples.Loadouts any = examples.loadouts(p.champion);
+        BuildData.RunePage page = any.pages.isEmpty() ? std.runePage : any.pages.get(0);
+        List<String> pair = any.spells.size() == 2 ? any.spells : std.spells;
+        Result r = recommend(catalog.section("carregamento"), lanes, pair, page == null ? null : page.keystone,
                 profiles.classesOf(p.champion));
         r.champion = p.champion;
         r.side = side;
         r.index = index;
-        r.standardPage = std.runePage;
-        r.standardSpells = std.spells;
+        r.standardPage = page;
+        r.standardSpells = pair;
+        fromReal(r, lane -> examples.loadouts(p.champion, "Selva".equals(lane)), new LinkedHashMap<>(catalog.section("carregamento")));
         return r;
+    }
+
+    /**
+     * What real players of the champion take goes over the rules: per lane, the pages and pairs of its confirmed matches
+     * (the jungle's apart from the lanes'), when there are {@link #MIN_MATCHES}. The weighted one is then the likeliest
+     * lane's, and the standard page is the one real players use.
+     */
+    @SuppressWarnings("unchecked")
+    static void fromReal(Result r, java.util.function.Function<String, ChampionExamples.Loadouts> of, Map<String, Object> cfg) {
+        Map<String, Object> order = (Map<String, Object>) cfg.getOrDefault("feiticos_por_rota", Map.of());
+        for (Pick k : r.byLane) {
+            ChampionExamples.Loadouts l = of.apply(k.lane);
+            if (l.matches < MIN_MATCHES || l.spells.size() != 2) {
+                continue;
+            }
+            k.spells = laneOrder(sorted(l.spells), k.lane, order);
+            k.matches = l.matches;
+            if (!l.pages.isEmpty() && "campeao".equals(l.from)) {
+                k.page = l.pages.get(0);
+                k.keystone = k.page.keystone;
+                k.ownKeystone = true;
+            }
+        }
+        Pick main = r.byLane.isEmpty() ? null : r.byLane.get(0);
+        if (main == null || main.matches == 0) {
+            return;
+        }
+        r.source = "reais";
+        r.weighted.spells = new ArrayList<>(main.spells);
+        r.weighted.keystone = main.keystone;
+        r.weighted.ownKeystone = main.ownKeystone;
+        r.weighted.page = main.page;
+        r.weighted.matches = main.matches;
+        if (main.page != null) {
+            r.standardPage = main.page;
+        }
+        r.standardSpells = new ArrayList<>(main.spells);
     }
 
     /**

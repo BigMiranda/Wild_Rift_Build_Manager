@@ -74,6 +74,9 @@ campanha:
   # arquétipo, ou de uma, quando ele tem menos. Sem nenhuma, o que está nesta parte das builds do arquétipo.
   variantes_de_item: 6
   variantes_de_bota: 2
+  # As builds das guias que o usuário escreveu (os planos guardados no Ao vivo, as feitas à mão), nunca as da IA: entram
+  # como candidatas e passam pela mesma régua das outras. Um caminho com menos itens é completado pela build mais usada.
+  planos_do_usuario: 4
   builds_do_campeao: 8
   parcela_minima: 0.1
   # As melhores da triagem lutam de novo em partidas novas (semente_confirma). A principal é a de maior ganho sobre a

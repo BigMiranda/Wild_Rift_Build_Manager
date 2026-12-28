@@ -198,6 +198,7 @@ export function ConditionPicker({ subject, cond, items, onChange, onHelp, unitCo
   const [picking, setPicking] = useState(null);   // 'champion' | 'item' | { type } (a champion for a list of champions)
   const [minute, setMinute] = useState(cond?.type === 'minuto' ? cond.number ?? 10 : 10);
   const [own, setOwn] = useState(cond?.type === 'proposito' && !PURPOSES.includes(cond.value) ? cond.value ?? '' : '');
+  const [said, setSaid] = useState(cond?.type === 'situacao' ? cond.value ?? '' : '');
   const [count, setCount] = useState(cond?.count ?? 1);
   const team = subject === 'inimigos' || subject === 'aliados';
 
@@ -300,6 +301,13 @@ export function ConditionPicker({ subject, cond, items, onChange, onHelp, unitCo
                 <Chip key={op} on={cond?.type === 'minuto' && cond.op === op} onClick={() => onChange({ type: 'minuto', op, number: minute })}>{t(k)} {minute} min</Chip>
               ))}
             </div>
+          </section>
+          <section><h6>{t('g.ownSituation')}</h6>
+            <form className="gm-inline" onSubmit={(e) => { e.preventDefault(); if (said.trim()) onChange({ type: 'situacao', op: '>=', value: said.trim() }); }}>
+              <input value={said} maxLength={60} placeholder={t('g.ownSituationPh')} aria-label={t('g.ownSituation')} onChange={(e) => setSaid(e.target.value)} />
+              <button type="submit" disabled={!said.trim()}>{t('g.use')}</button>
+            </form>
+            <p className="gm-none">{t('g.ownSituationHelp')}</p>
           </section>
         </>
       );

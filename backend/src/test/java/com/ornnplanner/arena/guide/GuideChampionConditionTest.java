@@ -52,6 +52,17 @@ class GuideChampionConditionTest {
         return e;
     }
 
+    /** Ao vivo: a situation in the user's own words is only for a click; no reading (fights, matches) takes that way. */
+    @Test
+    void aSituationInTheUsersWordsIsNeverReadAsTrue() {
+        Guide.Condition c = new Guide.Condition();
+        c.type = "situacao";
+        c.value = "ele não vai fazer Liandry";
+        assertFalse(Guide.holds(c, new Guide.Context()));
+        assertEquals("ele não vai fazer Liandry", Guide.describe(c));
+        assertEquals("momento", Guide.subject(c));
+    }
+
     @Test
     void theReadingExplainsAChampionInAGroup() {
         Guide.Context ctx = new Guide.Context();

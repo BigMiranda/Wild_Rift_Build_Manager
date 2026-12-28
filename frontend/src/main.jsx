@@ -1,6 +1,6 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
-import { STATIC } from './publicMode.js';
+import { PUBLIC, STATIC } from './publicMode.js';
 import './styles.css';
 import './casca.css';
 
@@ -10,6 +10,8 @@ const root = createRoot(document.getElementById('root'));
 const show = (App) => root.render(<React.StrictMode><App /></React.StrictMode>);
 if (STATIC) {
   import('./site/StaticApp.jsx').then((m) => show(m.default));
+} else if (!PUBLIC && window.location.hash.startsWith('#/obs')) {
+  import('./pages/Obs.jsx').then((m) => show(m.default));   // the page OBS shows: no shell, a transparent background
 } else {
   import('./App.jsx').then((m) => show(m.default));
 }

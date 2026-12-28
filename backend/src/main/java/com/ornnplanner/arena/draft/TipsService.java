@@ -5,6 +5,7 @@ import com.ornnplanner.arena.ArenaService;
 import com.ornnplanner.arena.discovery.CampaignService;
 import com.ornnplanner.arena.fight.ChampionProfiles;
 import com.ornnplanner.arena.progressao.ProgressionService;
+import com.ornnplanner.arena.progressao.RealProgression;
 import com.ornnplanner.engine.Stats;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
@@ -64,14 +65,14 @@ public class TipsService {
     private final LiveBuildsService builds;
     private final FirstEncounterService encounter;
     private final DraftTablesService tables;
-    private final ProgressionService progression;
+    private final RealProgression progression;
     private final ChampionProfiles profiles;
     private final org.springframework.jdbc.core.JdbcTemplate jdbc;
     private static final com.fasterxml.jackson.databind.ObjectMapper JSON = new com.fasterxml.jackson.databind.ObjectMapper()
             .configure(com.fasterxml.jackson.databind.DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
     public TipsService(ArenaService arena, LiveBuildsService builds, FirstEncounterService encounter, DraftTablesService tables,
-                       @Lazy ProgressionService progression, ChampionProfiles profiles,
+                       @Lazy RealProgression progression, ChampionProfiles profiles,
                        org.springframework.jdbc.core.JdbcTemplate jdbc) {
         this.jdbc = jdbc;
         this.arena = arena;

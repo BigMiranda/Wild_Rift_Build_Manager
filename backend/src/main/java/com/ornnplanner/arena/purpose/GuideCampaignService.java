@@ -102,6 +102,8 @@ public class GuideCampaignService {
         int pages = 3;
         int itemVariants = 6;
         int bootVariants = 2;
+        /** How many builds of the user's own guides (Ao vivo's plans, by hand) are tried beside the trunks. */
+        int ownPlans = 4;
         /**
          * An item is tried only when real players of the champion hold it: two of its builds, when it has this many in the
          * archetype, else one; a champion with none reads this part of the archetype's.
@@ -133,6 +135,7 @@ public class GuideCampaignService {
             r.ownBuilds = (int) num(m.get("builds_do_campeao"), r.ownBuilds);
             r.itemVariants = (int) num(m.get("variantes_de_item"), r.itemVariants);
             r.bootVariants = (int) num(m.get("variantes_de_bota"), r.bootVariants);
+            r.ownPlans = (int) num(m.get("planos_do_usuario"), r.ownPlans);
             r.minShare = num(m.get("parcela_minima"), r.minShare);
             r.finalists = (int) num(m.get("finalistas"), r.finalists);
             r.mainZ = num(m.get("z_principal"), r.mainZ);
@@ -289,8 +292,70 @@ public class GuideCampaignService {
             }
             swaps(champion, k, items, r).forEach((change, swapped) ->
                     add(out, seen, exitOf(k, swapped, page, real.spells, style, change)));
+            for (Own o : ownBuilds(guides.list(league.unitOf(champion)), items, byId, r.ownPlans)) {
+                add(out, seen, exitOf(k, o.items, o.page == null ? page : o.page, o.spells == null ? real.spells : o.spells, style, o.name));
+            }
         }
         return out;
+    }
+
+    /** A build the user wrote: a path of one of their guides. */
+    static final class Own {
+        String name;
+        List<Long> items = new ArrayList<>();
+        BuildData.RunePage page;
+        List<String> spells;
+    }
+
+    /**
+     * The builds of the user's own guides (never the AI's): each path's purchases, the likeliest paths first, one of each.
+     * A path with fewer items than the most used build is completed with that build's, so the fights compare whole builds;
+     * one under three finished items says too little to be tried. They pass by the same ruler as every candidate.
+     */
+    static List<Own> ownBuilds(List<GuideService.View> views, List<Long> trunk, Map<Long, com.ornnplanner.engine.Model.ItemDef> byId, int max) {
+        List<Own> all = new ArrayList<>();
+        Set<List<Long>> seen = new LinkedHashSet<>();
+        for (GuideService.View g : views) {
+            if ("ia".equals(g.origem)) {
+                continue;
+            }
+            List<Guide.Path> paths = new ArrayList<>(Guide.paths(g.nodes));
+            paths.sort(Comparator.comparingDouble((Guide.Path p) -> -p.weight));
+            for (Guide.Path p : paths) {
+                Own o = new Own();
+                int finished = 0;
+                for (Guide.Node n : p.decisions) {
+                    if ("runas".equals(n.decision) && n.runePage != null) {
+                        o.page = n.runePage;
+                    } else if ("feiticos".equals(n.decision) && n.spells != null && n.spells.size() == 2) {
+                        o.spells = n.spells;
+                    }
+                    com.ornnplanner.engine.Model.ItemDef d = n.itemId == null || "venda".equals(n.decision) ? null : byId.get(n.itemId);
+                    if (d != null && (d.finished() || d.boots()) && !o.items.contains(d.id) && fits(d, o.items, byId)) {
+                        o.items.add(d.id);
+                        finished += d.boots() ? 0 : 1;
+                    }
+                }
+                if (finished < 3) {
+                    continue;
+                }
+                for (Long id : trunk) {
+                    if (o.items.size() < trunk.size() && !o.items.contains(id) && byId.get(id) != null && fits(byId.get(id), o.items, byId)) {
+                        o.items.add(id);
+                    }
+                }
+                if (seen.add(o.items) && all.size() < max) {
+                    o.name = "Plano feito à mão " + (all.size() + 1);
+                    all.add(o);
+                }
+            }
+        }
+        return all;
+    }
+
+    /** Whether an item goes with the ones held: one pair of boots, one of each exclusive group. */
+    private static boolean fits(com.ornnplanner.engine.Model.ItemDef d, List<Long> held, Map<Long, com.ornnplanner.engine.Model.ItemDef> byId) {
+        return held.stream().map(byId::get).noneMatch(x -> x != null && (d.boots() && x.boots() || exclusive(x, d)));
     }
 
     private static List<Long> itemsOf(TrunkService.Trunk k) {

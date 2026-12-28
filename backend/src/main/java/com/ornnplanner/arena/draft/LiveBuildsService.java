@@ -9,6 +9,7 @@ import com.ornnplanner.arena.AutoBrain;
 import com.ornnplanner.arena.EffectModel;
 import com.ornnplanner.arena.EffectTestService;
 import com.ornnplanner.arena.progressao.ProgressionService;
+import com.ornnplanner.arena.progressao.RealProgression;
 import com.ornnplanner.engine.Model;
 import com.ornnplanner.repo.BuildRepository;
 import com.ornnplanner.service.PlannerService;
@@ -34,14 +35,14 @@ import java.util.concurrent.Callable;
 @Service
 public class LiveBuildsService {
 
-    private final ProgressionService progression;
+    private final RealProgression progression;
     private final PlannerService planner;
     private final ArenaService arena;
     private final DraftTablesService tables;
     private final FirstEncounterService encounter;
     private final EffectTestService effect;
 
-    public LiveBuildsService(@Lazy ProgressionService progression, PlannerService planner, ArenaService arena, DraftTablesService tables,
+    public LiveBuildsService(@Lazy RealProgression progression, PlannerService planner, ArenaService arena, DraftTablesService tables,
                              FirstEncounterService encounter, @Lazy EffectTestService effect) {
         this.progression = progression;
         this.planner = planner;

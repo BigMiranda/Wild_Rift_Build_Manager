@@ -137,8 +137,68 @@ public abstract class DraftPrep {
 
     /** The champions of an elo with their lane chances. */
     public List<DraftModel.Champ> champs(String elo, DraftModel.Weights w) {
-        return withLanes(baseChamps(), meta(elo), w, minShare(), unseenSeedLane());
+        return laned(meta(elo), w);
     }
+
+    /** What the real matches show of where a champion plays (the app's own; the site has none). */
+    public static class RealLanes {
+        public int matches;
+        /** With the jungle's spell. */
+        public int jungle;
+        /** With a support item, without that spell. */
+        public int support;
+    }
+
+    protected RealLanes realLanes(String champion) {
+        return null;
+    }
+
+    private List<DraftModel.Champ> laned(Map<String, Map<String, DraftModel.Meta>> meta, DraftModel.Weights w) {
+        List<DraftModel.Champ> out = withLanes(baseChamps(), meta, w, minShare(), unseenSeedLane());
+        double worth = num(lanesCfg().get("partidas_do_meta"), 10);
+        for (DraftModel.Champ c : out) {
+            withReal(c, realLanes(c.name), worth, minShare());
+        }
+        return out;
+    }
+
+    /**
+     * A champion's lane chances with its real matches: the spell tells the jungle and the item the support; what is left
+     * goes to the other lanes in the proportion they had. The meta counts as {@code worth} matches.
+     */
+    static void withReal(DraftModel.Champ c, RealLanes r, double worth, double minShare) {
+        if (r == null || r.matches <= 0) {
+            return;
+        }
+        double rest = 0;
+        for (Map.Entry<String, Double> e : c.lanePrior.entrySet()) {
+            rest += JUNGLE.equals(e.getKey()) || SUPPORT.equals(e.getKey()) ? 0 : e.getValue();
+        }
+        int others = r.matches - r.jungle - r.support;
+        if (others > 0 && rest <= 0) {
+            return;   // it plays a lane nothing here names: the meta stays
+        }
+        Map<String, Double> out = new LinkedHashMap<>();
+        Map<String, Double> seen = new LinkedHashMap<>();
+        for (Map.Entry<String, Double> e : c.lanePrior.entrySet()) {
+            seen.put(e.getKey(), JUNGLE.equals(e.getKey()) || SUPPORT.equals(e.getKey()) || rest <= 0 ? 0.0 : others * e.getValue() / rest);
+        }
+        seen.put(JUNGLE, (double) r.jungle);
+        seen.put(SUPPORT, (double) r.support);
+        for (Map.Entry<String, Double> e : seen.entrySet()) {
+            double share = (worth * c.lanePrior.getOrDefault(e.getKey(), 0.0) + e.getValue()) / (worth + r.matches);
+            if (share > 0) {
+                out.put(e.getKey(), share);
+            }
+            if (share >= minShare && !c.possibleLanes.contains(e.getKey())) {
+                c.possibleLanes.add(e.getKey());
+            }
+        }
+        c.lanePrior = out;
+    }
+
+    private static final String JUNGLE = "Selva";
+    private static final String SUPPORT = "Suporte";
 
     /** Rodada 20.b: each champion's possible lanes (the seed's plus the meta's above the minimum), for the screen's prefill. */
     public Map<String, List<String>> possibleLanes(String elo) {
@@ -287,7 +347,7 @@ public abstract class DraftPrep {
         };
         Map<String, Map<String, DraftModel.Meta>> mt = meta(g.elo);
         Map<String, List<String>> labels = w.counterProfile == 0 ? new LinkedHashMap<>() : profileLabels();
-        DraftModel model = new DraftModel(withLanes(baseChamps(), mt, w, minShare(), unseenSeedLane()), mt, m, w, catalog.lanes())
+        DraftModel model = new DraftModel(laned(mt, w), mt, m, w, catalog.lanes())
                 .withPunish(punish())
                 .withProfiles(labels);
         // Rodada 20.b: the duo's partners by the most likely assignment of each team

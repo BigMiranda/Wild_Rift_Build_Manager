@@ -22,6 +22,7 @@ public class LiveGameRepository {
 
     static final ObjectMapper JSON = com.ornnplanner.seed.NucleoJson.mapper().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
     private final JdbcTemplate jdbc;
+    private volatile LiveGameModel.Game onAir;
 
     public LiveGameRepository(JdbcTemplate jdbc) {
         this.jdbc = jdbc;
@@ -57,6 +58,17 @@ public class LiveGameRepository {
         }, id).stream().findFirst();
     }
 
+    /** The match on the air (the OBS page's): the last one saved; empty when there is none. */
+    public Optional<LiveGameModel.Game> latest() {
+        LiveGameModel.Game g = onAir;
+        if (g == null) {
+            List<Long> ids = jdbc.queryForList("SELECT id FROM live_game ORDER BY updated_at DESC, id DESC LIMIT 1", Long.class);
+            g = ids.isEmpty() ? null : find(ids.get(0)).orElse(null);
+            onAir = g;
+        }
+        return Optional.ofNullable(g);
+    }
+
     public LiveGameModel.Game save(LiveGameModel.Game g) {
         String now = Instant.now().toString();
         if (g.name == null || g.name.isBlank()) {
@@ -82,11 +94,13 @@ public class LiveGameRepository {
             }
         }
         g.updatedAt = now;
+        onAir = read(write(g));   // the page asks every second: from memory, never the database
         return g;
     }
 
     public void delete(long id) {
         jdbc.update("DELETE FROM live_game WHERE id = ?", id);
+        onAir = null;
     }
 
     /** A deep copy of a build (through JSON), to change it without touching the original. */

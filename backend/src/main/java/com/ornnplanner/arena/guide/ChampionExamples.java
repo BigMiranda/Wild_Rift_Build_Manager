@@ -19,6 +19,9 @@ import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
+import com.ornnplanner.arena.draft.DraftPrep;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -125,7 +128,7 @@ public class ChampionExamples {
         Map<String, TrunkService.Champion> tracked = ts == null ? Map.of() : ts.stored().champions;
         Map<String, Map<List<String>, Integer>> pages = new TreeMap<>();
         Map<String, Map<List<String>, Integer>> spells = new TreeMap<>();
-        count(pages, spells);
+        count(pages, spells, null);
         Map<String, Map<List<String>, Integer>> peerPages = bySubclass(pages);
         Map<String, Map<List<String>, Integer>> peerSpells = bySubclass(spells);
 
@@ -204,6 +207,8 @@ public class ChampionExamples {
         public List<String> spells = new ArrayList<>();
         /** campeao = the first page is the champion's own; subclasse = its peers'; null = no page known. */
         public String from;
+        /** The champion's own matches these were counted in. */
+        public int matches;
     }
 
     /**
@@ -211,9 +216,20 @@ public class ChampionExamples {
      * at least twice), and its subclass peers' when it has no page of its own.
      */
     public Loadouts loadouts(String champion) {
+        return loadouts(champion, null);
+    }
+
+    /**
+     * The same, only from who played it in the jungle (true: the matches with Smite) or in a lane (false: without it); null
+     * = every match. A lane asked with no match of the champion there answers empty: the caller has its own rule.
+     */
+    public Loadouts loadouts(String champion, Boolean jungle) {
         Map<String, Map<List<String>, Integer>> pages = new TreeMap<>();
         Map<String, Map<List<String>, Integer>> spells = new TreeMap<>();
-        count(pages, spells);
+        count(pages, spells, jungle);
+        if (jungle != null && !spells.containsKey(champion)) {
+            return new Loadouts();
+        }
         Loadouts out = new Loadouts();
         boolean own = pages.containsKey(champion);
         String sub = subclass(champion);
@@ -237,12 +253,62 @@ public class ChampionExamples {
         if (fs != null) {
             out.spells.addAll(fs);
         }
+        out.matches = spells.getOrDefault(champion, Map.of()).values().stream().mapToInt(Integer::intValue).sum();
         return out;
     }
 
-    /** The rune pages (five names) and pairs of spells of the confirmed players, counted by champion. */
-    private void count(Map<String, Map<List<String>, Integer>> pages, Map<String, Map<List<String>, Integer>> spells) {
+    /** What a confirmed player took: the page (five names) and the pair, empty when not read whole. */
+    private static class Setup {
+        String champion;
+        List<String> page = List.of();
+        List<String> pair = List.of();
+        /** It ended with a support item (the starter or what it becomes). */
+        boolean support;
+    }
+
+    /** Where the confirmed matches show a champion: with Smite = the jungle, with a support item = support. */
+    public DraftPrep.RealLanes lanes(String champion) {
+        DraftPrep.RealLanes out = new DraftPrep.RealLanes();
+        for (Setup s : setups()) {
+            if (s.champion.equals(champion) && !s.pair.isEmpty()) {
+                boolean jungle = s.pair.contains(SMITE);
+                out.matches++;
+                out.jungle += jungle ? 1 : 0;
+                out.support += !jungle && s.support ? 1 : 0;
+            }
+        }
+        return out;
+    }
+
+    private List<Setup> setups;
+    private long setupsAt;
+    private static final long SETUPS_MS = 60_000;
+
+    /** The rune pages and pairs of spells of the confirmed players, counted by champion ({@code jungle}: see loadouts). */
+    private void count(Map<String, Map<List<String>, Integer>> pages, Map<String, Map<List<String>, Integer>> spells, Boolean jungle) {
+        for (Setup s : setups()) {
+            if (jungle != null && (s.pair.isEmpty() || s.pair.contains(SMITE) != jungle)) {
+                continue;
+            }
+            if (!s.page.isEmpty()) {
+                pages.computeIfAbsent(s.champion, k -> new LinkedHashMap<>()).merge(s.page, 1, Integer::sum);
+            }
+            if (!s.pair.isEmpty()) {
+                spells.computeIfAbsent(s.champion, k -> new LinkedHashMap<>()).merge(s.pair, 1, Integer::sum);
+            }
+        }
+    }
+
+    /** Every confirmed player's setup, read again after a minute (the live match asks for ten at a time). */
+    private synchronized List<Setup> setups() {
+        long now = System.currentTimeMillis();
+        if (setups != null && now - setupsAt < SETUPS_MS) {
+            return setups;
+        }
+        List<Setup> out = new ArrayList<>();
         try {
+            Set<String> supportItems = new HashSet<>(jdbc.queryForList("SELECT name FROM item WHERE section = 'preparacao' OR (section = 'evolucao' "
+                    + "AND item_group IN (SELECT name FROM item WHERE section = 'preparacao'))", String.class));
             jdbc.query("SELECT campeao, medidas FROM partida_importada_jogador WHERE confirmado = 1", rs -> {
                 String champion = rs.getString(1);
                 String raw = rs.getString(2);
@@ -251,21 +317,25 @@ public class ChampionExamples {
                 }
                 try {
                     JsonNode gear = JSON.readTree(raw).path("equipamento");
+                    Setup s = new Setup();
+                    s.champion = champion;
                     List<String> page = names(gear.path("runas"));
-                    if (page.size() == 5) {
-                        pages.computeIfAbsent(champion, k -> new LinkedHashMap<>()).merge(page, 1, Integer::sum);
-                    }
+                    s.page = page.size() == 5 ? page : List.of();
                     List<String> pair = names(gear.path("feiticos")).stream().sorted().collect(Collectors.toList());
-                    if (pair.size() == 2) {
-                        spells.computeIfAbsent(champion, k -> new LinkedHashMap<>()).merge(pair, 1, Integer::sum);
-                    }
+                    s.pair = pair.size() == 2 ? pair : List.of();
+                    s.support = names(gear.path("itens")).stream().anyMatch(supportItems::contains);
+                    out.add(s);
                 } catch (java.io.IOException e) {
                     log.debug("Unreadable measures of a player of {}", champion);
                 }
             });
+            setups = out;
+            setupsAt = now;
         } catch (DataAccessException e) {
             log.debug("No real matches to read the pages from: {}", e.getMessage());   // a copy without that table
+            return out;
         }
+        return out;
     }
 
     private static List<String> names(JsonNode list) {

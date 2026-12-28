@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -404,5 +405,24 @@ class DraftModelTest {
                 .punishes("Barão2", "Barão3", "Barão") - without.punishes("Barão2", "Barão3", "Barão"), 1e-9);
         // the measured advantage stays: the strong counter is still the strongest
         assertTrue(with.punishes("Barão6", "Barão5", "Barão") > with.punishes("Barão2", "Barão3", "Barão"));
+    }
+
+    /** The real matches correct the meta's lane: the spell tells the jungle, the item the support, the rest keeps its proportion. */
+    @Test
+    void theRealMatchesCorrectTheLikelyLane() {
+        DraftModel.Champ c = new DraftModel.Champ();
+        c.possibleLanes = new ArrayList<>(List.of("Barão", "Suporte"));
+        c.lanePrior = new LinkedHashMap<>(Map.of("Suporte", 0.8, "Barão", 0.2));
+        DraftPrep.withReal(c, null, 10, 0.1);
+        assertEquals(0.8, c.lanePrior.get("Suporte"), 1e-9);
+        DraftPrep.RealLanes r = new DraftPrep.RealLanes();
+        r.matches = 90;
+        r.jungle = 10;
+        r.support = 10;
+        DraftPrep.withReal(c, r, 10, 0.1);
+        assertEquals(0.18, c.lanePrior.get("Suporte"), 1e-9);
+        assertEquals(0.72, c.lanePrior.get("Barão"), 1e-9);
+        assertEquals(0.10, c.lanePrior.get("Selva"), 1e-9);
+        assertTrue(c.possibleLanes.contains("Selva"));
     }
 }

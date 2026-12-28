@@ -51,6 +51,7 @@ function LoadoutRec({ game, side, index, onApply }) {
     <li key={label} className="ld-rec" title={title}>
       <span className="ld-rec-label">{label}</span>
       <Loadout spells={x.spells} keystone={x.keystone} />
+      {x.matches > 0 && <small className="muted">{t('stage.reals', { n: x.matches })}</small>}
       <button type="button" onClick={() => apply(x)}>{t('stage.apply')}</button>
     </li>
   );
@@ -69,7 +70,7 @@ function LoadoutRec({ game, side, index, onApply }) {
  * the ally the recommended spells and keystone even before the lane is fixed. What is left blank can be filled in the
  * match.
  */
-export default function LoadingStage({ game, draftData, ally, enemy, onChange, onEdit, voice }) {
+export default function LoadingStage({ game, draftData, ally, enemy, onChange, onEdit, voice, likely }) {
   const [held, setHeld] = useState(null); // {side, index}: the champion tapped, waiting for a lane
   const [recFor, setRecFor] = useState(null); // the ally card whose recommendation is open
   const place = (side, index, lane) => {
@@ -125,7 +126,9 @@ export default function LoadingStage({ game, draftData, ally, enemy, onChange, o
                     </button>
                     <span className="ld-setup">
                       <button type="button" className="ld-sr" onClick={() => onEdit(side, i, 'feiticos')} title={t('stage.spellsRunes')}>
-                        {(p.spells ?? []).length || p.runes?.keystone ? <SpellRuneIcons player={p} size={22} /> : t('stage.spellsRunes')}
+                        {(p.spells ?? []).length || p.runes?.keystone ? <SpellRuneIcons player={p} size={22} />
+                          : likely?.[side]?.[i]?.champion === p.champion ? <span className="live-likely"><SpellRuneIcons player={{ spells: likely[side][i].spells, runes: likely[side][i].runePage }} size={22} /></span>
+                            : t('stage.spellsRunes')}
                       </button>
                       {side === ally && !CAIXA && (
                         <button type="button" className={recFor === i ? 'active' : ''} onClick={() => setRecFor(recFor === i ? null : i)}>{t('stage.rec')}</button>
@@ -154,10 +157,10 @@ export default function LoadingStage({ game, draftData, ally, enemy, onChange, o
             <strong className="small">{t('stage.recTitle', { name: tm.players[recFor].champion })}</strong>
             <LoadoutRec game={game} side={side} index={recFor} onApply={(x, data) => onChange(updatePlayer(game, side, recFor, (pl) => {
               pl.spells = [...x.spells];
-              const own = data.standardPage && data.standardPage.keystone === x.keystone;
+              const page = x.page ?? data.standardPage;
+              const own = page && page.keystone === x.keystone;
               pl.runes = own
-                ? { keystone: x.keystone, primary: data.standardPage.primary, secondary: data.standardPage.secondary,
-                  primaryRunes: [...(data.standardPage.primaryRunes ?? [])], secondaryRune: data.standardPage.secondaryRune }
+                ? { keystone: x.keystone, primary: page.primary, secondary: page.secondary, primaryRunes: [...(page.primaryRunes ?? [])], secondaryRune: page.secondaryRune }
                 : { ...(pl.runes ?? {}), keystone: x.keystone };
             }))} />
           </div>
