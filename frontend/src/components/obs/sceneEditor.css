@@ -1,0 +1,40 @@
+/* The editor of the one OBS scene (SceneEditor): the page in small, and what turns each piece on. */
+.se { display: grid; gap: 10px; }
+.se h4 { margin: 0; }
+.se-head, .se-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.se-head { justify-content: space-between; }
+.se-hint { margin: 0; }
+.se-row button.on { background: var(--forja-brasa); color: var(--forja-brasa-tinta); border-color: var(--forja-brasa); }
+.se-range { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; }
+
+.se-stage { position: relative; width: 100%; overflow: hidden; border-radius: var(--forja-raio); touch-action: none;
+  background: repeating-conic-gradient(var(--forja-ferro-2) 0 25%, var(--forja-ferro-3) 0 50%) 0 0 / 22px 22px; }
+.se-canvas { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; }
+.se-canvas.off { opacity: .25; }
+.se-box { position: absolute; box-sizing: border-box; cursor: grab; border: 1px solid transparent; }
+.se-box:hover, .se-box:focus-visible { border-color: var(--forja-cinzas-2); }
+.se-box.hole { border: 1px dashed var(--forja-borda-forte); }
+.se-box.sel { border: 2px solid var(--forja-brasa); z-index: 2; }
+.se-box.drag { cursor: grabbing; background: var(--forja-brasa-suave); }
+.se-box > span { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 2px 8px; border-radius: 4px; font-size: 12px; white-space: nowrap; pointer-events: none;
+  background: var(--forja-carvao); color: var(--forja-cinzas); }
+.se-box > i { position: absolute; right: -1px; bottom: -1px; width: 18px; height: 18px; background: var(--forja-brasa); clip-path: polygon(100% 0, 100% 100%, 0 100%); opacity: .55; cursor: nwse-resize; }
+.se-box:hover > i, .se-box.sel > i { opacity: 1; }
+
+.se-pieces { list-style: none; margin: 0; padding: 0; display: grid; }
+.se-pieces li { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; padding: 5px 8px; border-bottom: 1px solid var(--forja-borda); min-height: 40px; }
+.se-pieces li.sel { background: var(--forja-brasa-suave); }
+.se-name { display: inline-flex; align-items: center; gap: 7px; min-width: 170px; flex: 1; }
+.se-area { width: 130px; background: transparent; }
+.se-hole { flex: none; width: 13px; height: 13px; border: 1px dashed var(--forja-cinzas-2); }
+.se-prop, .se-wh { display: inline-flex; align-items: center; gap: 5px; }
+.se-wh input { width: 74px; }
+.se-pieces select { max-width: 200px; }
+.se-ticker { display: grid; gap: 6px; }
+.se-ticker textarea { display: block; width: 100%; box-sizing: border-box; margin-top: 4px; resize: vertical; }
+.se-steps { margin: 0; padding-left: 20px; display: grid; gap: 8px; }
+.se code { padding: 5px 8px; background: var(--forja-carvao-fundo); border-radius: var(--forja-raio); user-select: all; }
+.se-table { margin-top: 4px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.se-table th, .se-table td { padding: 3px 10px 3px 0; text-align: left; }
+.se-row input[type='password'] { min-width: 240px; }
+.se h5 { margin: 12px 0 2px; }

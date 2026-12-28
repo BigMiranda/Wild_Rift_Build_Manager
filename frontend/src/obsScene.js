@@ -1,0 +1,139 @@
+/**
+ * The one OBS page the app controls (`#/obs/cena`, docs/ao-vivo-obs.md), pure: what the user chose (`scene`) and where
+ * everything goes (`layoutScene`). The page covers the whole canvas and leaves see-through areas for what OBS shows under
+ * it (the game, the camera, whatever the user adds); every other area is worked out from the game's own proportion.
+ *
+ * A piece dragged by hand keeps its `rect`: fractions [x, y, w, h] of the canvas (the map's cover: of the game), so it
+ * holds when the canvas changes. No rect = automatic.
+ */
+export const CANVAS = [1920, 1080];
+export const CORNERS = ['cima-esq', 'cima-dir', 'baixo-esq', 'baixo-dir'];
+export const MAP_SHOWS = ['decisao', 'cobrir', 'frase'];
+/** The game's width over its height, by what shows it. */
+export const PROPORTIONS = { celular: 2.17, longo: 2.22, dezesseis: 16 / 9, tablet: 4 / 3 };
+
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const num = (v, d) => (Number.isFinite(Number(v)) && v !== '' && v != null ? Number(v) : d);
+const rectOf = (r) => (Array.isArray(r) && r.length === 4 && r.every((v) => Number.isFinite(v)) && r[2] > 0 && r[3] > 0 ? r : null);
+
+export const newArea = (nome, extra = {}) => ({ id: `a${Date.now().toString(36)}`, nome, on: true, proporcao: 16 / 9, tamanho: 20, canto: 'baixo-esq', rect: null, fonte: null, ...extra });
+
+/** The scene as saved, whole: what is missing or broken takes the default. */
+export function readScene(saved) {
+  const s = saved ?? {};
+  const piece = (k, d) => ({ ...d, ...(s[k] ?? {}), on: s[k]?.on ?? d.on, rect: rectOf(s[k]?.rect) });
+  const tela = Array.isArray(s.tela) && s.tela.every((v) => v >= 200 && v <= 8000) ? s.tela.map(Math.round) : CANVAS;
+  return {
+    tela,
+    oculta: !!s.oculta,
+    modelo: s.modelo === 'coluna' ? 'coluna' : 'cheio',
+    lado: s.lado === 'direita' ? 'direita' : 'esquerda',   // where the game sits when there is a column
+    tamanho: clamp(num(s.tamanho, 78), 60, 90),
+    jogo: { fonte: s.jogo?.fonte ?? null, proporcao: clamp(num(s.jogo?.proporcao, PROPORTIONS.celular), 0.4, 4), rect: rectOf(s.jogo?.rect) },
+    letreiro: { ...piece('letreiro', { on: true, partida: true, ritmo: 70 }), frases: (s.letreiro?.frases ?? []).map(String) },
+    build: piece('build', { on: true }),
+    mapa: piece('mapa', { on: true, mostra: 'decisao', frase: '' }),
+    decisao: piece('decisao', { on: true }),
+    livres: (Array.isArray(s.livres) ? s.livres : [newArea('Câmera', { id: 'camera', on: false, canto: 'baixo-esq' })])
+      .map((a) => ({ ...newArea('', a), proporcao: clamp(num(a.proporcao, 16 / 9), 0.2, 6), tamanho: clamp(num(a.tamanho, 20), 5, 60), rect: rectOf(a.rect) })),
+  };
+}
+
+const px = (r, box) => ({ x: Math.round(box.x + r[0] * box.w), y: Math.round(box.y + r[1] * box.h), w: Math.round(r[2] * box.w), h: Math.round(r[3] * box.h) });
+/** A box of the canvas as what a piece's `rect` keeps. */
+export const toRect = (b, box) => [(b.x - box.x) / box.w, (b.y - box.y) / box.h, b.w / box.w, b.h / box.h].map((v) => Math.round(v * 1e4) / 1e4);
+
+/** The game's place: as wide as it fits while the bars asked for have room, in the canvas or beside the column. */
+function gameBox(s, W, H) {
+  if (s.jogo.rect) return px(s.jogo.rect, { x: 0, y: 0, w: W, h: H });
+  const top = s.letreiro.on ? H * 0.05 : 0;
+  const low = s.build.on ? H * 0.09 : 0;
+  const w = Math.min(s.modelo === 'coluna' ? (W * s.tamanho) / 100 : W, (H - top - low) * s.jogo.proporcao);
+  const h = w / s.jogo.proporcao;
+  const rest = H - h;
+  // the ticker takes what it needs to be read; the rest is the build's
+  const y = s.letreiro.on ? (s.build.on ? clamp(rest * 0.44, top, H * 0.078) : s.modelo === 'coluna' ? H * 0.078 : rest) : s.build.on ? 0 : rest / 2;
+  const x = s.modelo === 'coluna' ? (s.lado === 'esquerda' ? 0 : W - w) : (W - w) / 2;
+  return { x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(h) };
+}
+
+/**
+ * Where everything goes, in px of the canvas: { w, h, game, areas (the see-through ones besides the game), blocks (what
+ * the app draws) }. Each area and block is { id, x, y, w, h, over (it sits over the game), auto (not placed by hand) }.
+ */
+export function layoutScene(scene) {
+  const s = scene;
+  const [W, H] = s.tela;
+  const all = { x: 0, y: 0, w: W, h: H };
+  const game = gameBox(s, W, H);
+  const areas = [];
+  const blocks = [];
+  const under = game.y + game.h;
+  const sides = [{ x: 0, w: game.x }, { x: game.x + game.w, w: W - game.x - game.w }];
+  const side = sides.reduce((a, b) => (b.w > a.w ? b : a));
+  const column = side.w >= W * 0.12 ? side : null;
+  const put = (list, id, piece, box, extra = {}) => {
+    const by = piece.rect ? px(piece.rect, extra.in ?? all) : box;
+    if (by && by.w > 0 && by.h > 0) list.push({ id, x: Math.round(by.x), y: Math.round(by.y), w: Math.round(by.w), h: Math.min(Math.round(by.h), H - Math.round(by.y)), over: !!extra.over, auto: !piece.rect, ...(extra.more ?? {}) });
+  };
+  const top = game.y >= H * 0.03 ? { x: 0, y: 0, w: W, h: game.y } : null;
+  if (s.letreiro.on) put(blocks, 'letreiro', s.letreiro, top ?? { x: 0, y: 0, w: W, h: H * 0.05 }, { over: !top });
+  const low = H - under >= H * 0.05 ? { x: column ? game.x : 0, y: under, w: column ? game.w : W, h: H - under } : null;
+  if (s.build.on) put(blocks, 'build', s.build, low ?? { x: 0, y: H * 0.91, w: W, h: H * 0.09 }, { over: !low });
+  if (s.mapa.on) put(blocks, 'mapa', s.mapa, { x: game.x, y: game.y, w: game.w * 0.19, h: game.h * 0.4 }, { over: true, in: game });
+
+  // the column: the see-through areas on top, one under the other, and the next decision in what is left
+  const gap = Math.round(W * 0.008);
+  const from = top && s.letreiro.on ? game.y : 0;
+  let y = from + gap;
+  const stack = {};
+  for (const a of s.livres.filter((x) => x.on)) {
+    if (a.rect) {
+      put(areas, a.id, a, null);
+    } else if (column && s.modelo === 'coluna') {
+      const w = Math.min(column.w - 2 * gap, (H - y - gap) * a.proporcao);
+      put(areas, a.id, a, { x: column.x + (column.w - w) / 2, y, w, h: w / a.proporcao });
+      y += w / a.proporcao + gap;
+    } else {
+      const w = (W * a.tamanho) / 100;
+      const h = w / a.proporcao;
+      const used = stack[a.canto] ?? 0;
+      const [v, hz] = a.canto.split('-');
+      put(areas, a.id, a, { x: hz === 'esq' ? game.x : game.x + game.w - w, y: v === 'cima' ? game.y + used : under - h - used, w, h }, { over: true });
+      stack[a.canto] = used + h + gap;
+    }
+  }
+  if (s.decisao.on && (s.decisao.rect || (column && s.modelo === 'coluna' && H - y > H * 0.15))) {
+    put(blocks, 'decisao', s.decisao, column && { x: column.x, y, w: column.w, h: H - y });
+  }
+  return { w: W, h: H, game, areas, blocks };
+}
+
+/** What the build's block shows by its shape: 'barra' (one line), 'largo' (two lines), 'pe' (standing) or 'plano' (room for every way). */
+export const barShape = (w, h) => (w / h >= 6.5 ? 'barra' : w / h >= 2.2 ? 'largo' : w / h <= 0.6 ? 'pe' : 'plano');
+
+/**
+ * A box being dragged, snapped to the lines nearby (the canvas and the other boxes): `moving` = which edges follow the
+ * pointer: 'tudo' or any of 'n', 's', 'e', 'w'. Never leaves the canvas or gets smaller than `min`.
+ */
+export function snapBox(box, moving, lines, { W, H, near = 12, min = 40 }) {
+  const xs = [0, W, W / 2, ...lines.flatMap((b) => [b.x, b.x + b.w])];
+  const ys = [0, H, H / 2, ...lines.flatMap((b) => [b.y, b.y + b.h])];
+  const pull = (v, all) => all.reduce((best, l) => (Math.abs(l - v) < Math.abs(best - v) || best === v ? (Math.abs(l - v) <= near ? l : best) : best), v);
+  let { x, y, w, h } = box;
+  if (moving === 'tudo') {
+    const snap = (at, size, all) => {
+      const a = pull(at, all);
+      const b = pull(at + size, all);
+      return a !== at && (b === at + size || Math.abs(a - at) <= Math.abs(b - at - size)) ? a : b - size;
+    };
+    x = clamp(snap(x, w, xs), 0, Math.max(0, W - w));
+    y = clamp(snap(y, h, ys), 0, Math.max(0, H - h));
+    return { x, y, w, h };
+  }
+  if (moving.includes('e')) w = clamp(pull(x + w, xs), x + min, W) - x;
+  if (moving.includes('s')) h = clamp(pull(y + h, ys), y + min, H) - y;
+  if (moving.includes('w')) { const r = x + w; x = clamp(pull(x, xs), 0, r - min); w = r - x; }
+  if (moving.includes('n')) { const b = y + h; y = clamp(pull(y, ys), 0, b - min); h = b - y; }
+  return { x, y, w, h };
+}

@@ -3,7 +3,9 @@ import { t } from '../../i18n.js';
 import { unzoom } from '../../zoom.js';
 import { findRune, pageSlots, runeIcon } from '../../runes.js';
 import { askText, momentText, wayText } from '../../guideWords.js';
-import { chainOf, choicesTo, edgePath, layoutTree, minorRunes, SIZE, subjectOf } from '../../guideTree.js';
+import { chainOf, choicesTo, edgePath, isPurchase, layoutTree, minorRunes, placeOf, SIZE, slotsOf, stepsTo, subjectOf } from '../../guideTree.js';
+import { dragSource, dropPlace } from '../../dragSteps.js';
+import { slotText } from './Slots.jsx';
 import ItemIcon from '../ItemIcon.jsx';
 import Icon from './GuideIcons.jsx';
 import { Loadout } from './GuideMenus.jsx';
@@ -48,7 +50,7 @@ const MinorRunes = ({ page }) => (
  * the "+" of a line adds there. `menu` is the open menu ({ key, body }), placed beside the box it belongs to.
  */
 export default function GuideCanvas({
-  nodes, choice, setChoice, collapsed, setCollapsed, start = {}, editable, itemName, buildName, exitName, onOpen, onHelp, menu, onClose,
+  nodes, choice, setChoice, collapsed, setCollapsed, start = {}, editable, itemName, buildName, exitName, onOpen, onHelp, onMove, byId, menu, onClose,
 }) {
   const scroller = useRef(null);
   const menuRef = useRef(null);
@@ -158,6 +160,15 @@ export default function GuideCanvas({
 
   const open = (b) => onOpen({ ...b, key: `${b.kind}:${b.key}`, box: b });
   const at = (b) => ({ left: b.x - (b.w ?? 0) / 2, top: b.y, width: b.w, height: b.h });
+  /** A step's place among the finished items of the way that leads to it, lit or not (only what buys an item of the shop). */
+  const slotOf = (b) => {
+    if (!byId || b.node.itemId == null || !isPurchase(b.node)) return null;
+    const p = placeOf(nodes, b.node.id);
+    const before = (stepsTo(nodes, p.addr, p.index, choice) ?? []).filter((n) => n.itemId != null && isPurchase(n)).map((n) => n.itemId);
+    return slotsOf([...before, b.node.itemId], byId).at(-1);
+  };
+  /** A step dropped on another: before or after it, in its list. */
+  const dropOn = (b) => (held, after) => { const p = placeOf(nodes, b.node.id); onMove(held, p.addr, p.index + (after ? 1 : 0)); };
   const count = (n) => (n === 0 ? t('g.steps0') : n === 1 ? t('g.steps1') : t('g.steps', { n }));
 
   return (
@@ -191,7 +202,8 @@ export default function GuideCanvas({
                   const label = b.empty ? (b.addr ? t('g.addWay') : t('g.addFirst')) : b.all && b.end ? t(b.addr ? 'g.addAfter' : 'g.addAll') : null;
                   return (
                     <button key={key} type="button" data-opens className={`gt-add${b.end ? ' end' : ''}${isOpen ? ' open' : ''}${label ? ' labelled' : ''}`}
-                      style={{ left: b.x, top: b.y }} aria-label={label ?? t('g.add')} title={label ?? t('g.add')} onClick={() => open(b)}>
+                      style={{ left: b.x, top: b.y }} aria-label={label ?? t('g.add')} title={label ?? t('g.add')} onClick={() => open(b)}
+                      {...(onMove ? dropPlace((held) => onMove(held, b.addr, b.index), null) : {})}>
                       <Icon name="plus" size={12} />{label && <span>{label}</span>}
                     </button>
                   );
@@ -225,8 +237,9 @@ export default function GuideCanvas({
                   <Fragment key={key}>
                   {b.order === 1 && <span className="gt-shop" style={{ left: b.x - SIZE.w / 2, top: b.y - 17 }}>{t('g.shopStarts')}</span>}
                   <button type="button" data-opens={editable || undefined} tabIndex={editable ? 0 : -1}
-                    className={`gt-step${b.on ? ' on' : ''}${isOpen ? ' open' : ''}${editable ? '' : ' still'} d-${b.node.decision ?? 'item'}`} style={at(b)} onClick={() => editable && open(b)}>
-                    <span className="gt-step-main"><StepBody n={b.node} itemName={itemName} buildName={buildName} exitName={exitName} />{b.order && <span className="gt-order">{b.order}</span>}</span>
+                    className={`gt-step${b.on ? ' on' : ''}${isOpen ? ' open' : ''}${editable ? '' : ' still'} d-${b.node.decision ?? 'item'}`} style={at(b)} onClick={() => editable && open(b)}
+                    {...(editable && onMove ? { ...dragSource({ tree: 'guia', id: b.node.id, itemId: b.node.itemId ?? null }), ...dropPlace(dropOn(b), 'y') } : {})}>
+                    <span className="gt-step-main"><StepBody n={b.node} itemName={itemName} buildName={buildName} exitName={exitName} />{(slotText(slotOf(b)) || b.order) && <span className="gt-order">{slotText(slotOf(b)) || b.order}</span>}</span>
                     {b.node.runePage && minorRunes(b.node.runePage).length > 0 && <MinorRunes page={b.node.runePage} />}
                     {b.node.note && <span className="gt-note">{b.node.note}</span>}
                   </button>

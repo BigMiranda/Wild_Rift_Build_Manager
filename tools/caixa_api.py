@@ -207,7 +207,8 @@ def exportar_api(app, out, campeoes, por_campeao):
     for c in campeoes:
         codigo = c['code']
         q = urllib.parse.quote(codigo)
-        lista = [sem_datas(g) for g in app.get(f'/api/guides?unit={q}') if g.get('publico')]
+        # the loose proposals are the user's drafts: they never go out
+        lista = [{**sem_datas(g), 'hipoteses': []} for g in app.get(f'/api/guides?unit={q}') if g.get('publico')]
         nome, saidas = por_campeao.get(codigo, (c['nome'], []))
         lista += [guia_de_saida(codigo, nome, s, ids.de(BASE_GUIA, s['id'])) for s, _ in saidas]
         api.gravar(f'/api/guides?unit={codigo}', lista)

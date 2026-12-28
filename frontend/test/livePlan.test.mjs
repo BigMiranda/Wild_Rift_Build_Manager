@@ -181,3 +181,49 @@ test('a página do OBS: o formato pelo tamanho, e o tamanho da árvore', () => {
   assert.deepEqual(treeSize(p.nodes), { cols: 3, rows: 3 });
   assert.deepEqual(watchedItems(p.nodes), [LIANDRY]);
 });
+
+// ---------------------------------------------------------------- posições, arrastar e hipóteses
+const { kindOf, moveTo, slotsOf, stepsTo } = await import('../src/guideTree.js');
+const { dragItem, looseToWay, mergeLoose, newLoose, wayToLoose } = await import('../src/livePlan.js');
+const ids = (l) => l.map((n) => n.itemId ?? n.cond?.type ?? n.decision);
+
+test('cada compra diz a posição: item completo, bota e componente', () => {
+  const comp = { id: 50, section: 'componente', tabs: [] };
+  const map = new Map([...byId, [50, comp]]);
+  assert.equal(kindOf(comp), 'componente');
+  assert.deepEqual(slotsOf([ROOKERN, 50, BOTAS, VAZIO, 50, ABISSAL], map).map((s) => `${s.kind[0]}${s.n ?? ''}`), ['i1', 'c2', 'b', 'i2', 'c3', 'i3']);
+});
+
+test('arrastar: na mesma lista, entre caminhos e sem repetir o item no destino', () => {
+  const list = [newStep(ROOKERN), newStep(VAZIO), newStep(ABISSAL)];
+  assert.deepEqual(ids(moveTo(list, list[0].id, null, 3)), [VAZIO, ABISSAL, ROOKERN]);
+  assert.deepEqual(ids(moveTo(list, list[2].id, null, 0)), [ABISSAL, ROOKERN, VAZIO]);
+  assert.equal(moveTo(list, list[1].id, null, 1), list, 'soltar no próprio lugar não muda nada');
+  assert.equal(moveTo(list, list[1].id, null, 2), list);
+  const p = plan();
+  const coracao = p.nodes.find((n) => n.itemId === ROOKERN);
+  const out = dragItem(p.nodes, coracao.id, { id: p.liandry, side: 'then' }, 1);
+  assert.equal(out.some((n) => n.itemId === ROOKERN), false, 'saiu do tronco');
+  assert.deepEqual(ids(stepsTo(out, { id: p.liandry, side: 'then' }, 9, {})).slice(-3), [NATUREZA, ROOKERN, AMARANTO]);
+  const twice = dragItem([newStep(VAZIO), ...list], list[1].id, null, 4);
+  assert.deepEqual(ids(twice), [ROOKERN, ABISSAL, VAZIO]);
+});
+
+test('hipótese solta vira caminho sem motivo, que só vale com um clique', () => {
+  const p = plan();
+  const solta = newLoose('ideia', [CORACAO, NATUREZA]);
+  const r = looseToWay(p.nodes, solta);
+  const g = match(r.nodes);
+  assert.deepEqual(order(readPlan(r.nodes, factsOf(g, null, byId), {})), order(read(g, p)), 'sozinha não muda o plano');
+  const chosen = readPlan(r.nodes, factsOf(g, null, byId), { [r.fork]: r.id });
+  assert.deepEqual(order(chosen), [CORACAO, NATUREZA]);
+  assert.equal(chosen.page.keystone, page.keystone, 'as runas do plano continuam antes dela');
+  const way = waysOf(r.nodes.find((n) => n.id === r.fork)).find((w) => w.id === r.id);
+  assert.deepEqual(ids(wayToLoose(way, 'volta').nodes), [CORACAO, NATUREZA]);
+});
+
+test('a hipótese guardada no guia troca a de mesmo id e some se ficar vazia', () => {
+  const a = newLoose('a', [ROOKERN]);
+  const b = newLoose('b', [VAZIO]);
+  assert.deepEqual(mergeLoose([a, b], [{ ...a, nome: 'a2' }, newLoose('vazia')]).map((x) => x.nome), ['b', 'a2']);
+});

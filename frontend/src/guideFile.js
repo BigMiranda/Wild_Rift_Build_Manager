@@ -10,6 +10,7 @@ export function guideToFile(doc) {
     nodes: doc.nodes ?? [],
   };
   if (doc.saidas?.length) g.saidas = doc.saidas;
+  if (doc.hipoteses?.length) g.hipoteses = doc.hipoteses;
   if (doc.pre_partida) g.pre_partida = doc.pre_partida;
   return JSON.stringify(g, null, 2);
 }
@@ -37,6 +38,7 @@ export function guideFromFile(text) {
   if (!unitCode || !Array.isArray(g.nodes)) throw new Error('O arquivo não é uma guia (falta o campeão ou a árvore).');
   const out = { unitCode, name: g.name ?? g.nome ?? '', nodes: g.nodes };
   if (Array.isArray(g.saidas) && g.saidas.length) out.saidas = g.saidas;
+  if (Array.isArray(g.hipoteses) && g.hipoteses.length) out.hipoteses = g.hipoteses;
   if (g.pre_partida) out.pre_partida = g.pre_partida;
   return out;
 }

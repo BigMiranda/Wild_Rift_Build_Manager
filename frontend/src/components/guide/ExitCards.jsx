@@ -128,7 +128,7 @@ export default function ExitCards({ doc, onPath, editable, unit, drawer, change,
               <div className="gx-title">
                 {editable && !e.derivada
                   ? <input className="gx-name" value={e.nome ?? ''} placeholder={t('g34.unnamed')} aria-label={t('g34.name')} onChange={(ev) => set(e.id, { nome: ev.target.value, nome_manual: true })} />
-                  : <b>{e.nome || t('g34.unnamed')}</b>}
+                  : <b>{(e.nome ?? '').replace(/\bo item (\d+)/g, (all, id) => itemName(Number(id)) || all) || t('g34.unnamed')}</b>}
                 {lit && <span className="gx-now">{t('g34.now')}</span>}
               </div>
               <div className="gx-notes">

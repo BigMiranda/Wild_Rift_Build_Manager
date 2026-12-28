@@ -685,7 +685,7 @@ input[aria-invalid="true"] { border-color: var(--error); }
 }
 
 /* ---------------------------------------------------------------- champion reference */
-.champ-avatar.champ-photo { background: #1D1714; padding: 0; }
+.champ-avatar.champ-photo { background: #1D1714; padding: 0; border-width: 1px; }
 .champ-panel > summary { cursor: pointer; }
 .champ-panel > summary .muted { margin-left: 6px; }
 .champ-body { display: grid; grid-template-columns: minmax(240px, 300px) 1fr; gap: 16px; margin-top: 10px; }

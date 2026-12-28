@@ -56,12 +56,22 @@ public class GuideService implements com.ornnplanner.arena.ArenaService.GuideRea
         public Double notaIa;
         /** usuario | ia: who made the guide (a guide the AI made is published as "da IA"). */
         public String origem = "usuario";
+        /** The user's loose proposals: builds with no place in the tree yet, kept to be tried (never published). */
+        public List<Loose> hipoteses = new ArrayList<>();
         /** Read only: the warning beside the AI's notes while the real calibration does not follow (null = none). */
         @com.fasterxml.jackson.annotation.JsonProperty("aviso_ia")
         public String avisoIa;
         /** Read only: an old guide's paths as exits (when it has none of its own). */
         @com.fasterxml.jackson.annotation.JsonProperty("saidas_derivadas")
         public List<Guide.Exit> saidasDerivadas;
+    }
+
+    /** A proposal outside the tree: a name and its steps. */
+    @com.fasterxml.jackson.annotation.JsonIgnoreProperties(ignoreUnknown = true)
+    public static class Loose {
+        public String id;
+        public String nome;
+        public List<Guide.Node> nodes = new ArrayList<>();
     }
 
     /** A match to read a guide against: builds (saved) of the enemies, the lane opponent among them, gold and minute. */
@@ -240,6 +250,9 @@ public class GuideService implements com.ornnplanner.arena.ArenaService.GuideRea
         notes.put("usuario", GuideStars.clamp(v.notaUsuario));
         notes.put("ia", GuideStars.clamp(v.notaIa));
         notes.put("origem", "ia".equals(v.origem) ? "ia" : "usuario");
+        if (v.hipoteses != null && !v.hipoteses.isEmpty()) {
+            notes.put("hipoteses", v.hipoteses);
+        }
         g.notas = write(notes);
         return decorate(view(repo.saveGuide(g)));
     }
@@ -283,6 +296,9 @@ public class GuideService implements com.ornnplanner.arena.ArenaService.GuideRea
                 v.notaUsuario = n.get("usuario") instanceof Number ? ((Number) n.get("usuario")).doubleValue() : null;
                 v.notaIa = n.get("ia") instanceof Number ? ((Number) n.get("ia")).doubleValue() : null;
                 v.origem = "ia".equals(n.get("origem")) ? "ia" : "usuario";
+                if (n.get("hipoteses") != null) {
+                    v.hipoteses = JSON.convertValue(n.get("hipoteses"), new TypeReference<List<Loose>>() { });
+                }
             } catch (Exception e) {
                 v.origem = "usuario";
             }

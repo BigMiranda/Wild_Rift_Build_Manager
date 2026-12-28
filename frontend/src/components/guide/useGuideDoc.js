@@ -5,7 +5,7 @@ import { absorbPre } from '../../guideTree.js';
 const body = (d) => ({
   id: d.id ?? null, unitCode: d.unitCode, name: d.name, nodes: d.nodes, pre_partida: d.pre_partida ?? [], publico: !!d.publico,
   // Rodada 34: the exits and the guide's own stars
-  saidas: d.saidas ?? [], nota_usuario: d.nota_usuario ?? null, nota_ia: d.nota_ia ?? null, origem: d.origem ?? 'usuario',
+  saidas: d.saidas ?? [], hipoteses: d.hipoteses ?? [], nota_usuario: d.nota_usuario ?? null, nota_ia: d.nota_ia ?? null, origem: d.origem ?? 'usuario',
 });
 let opened = 0;
 const hasContent = (d) => d.nodes.length > 0 || (d.pre_partida ?? []).length > 0 || !!d.name?.trim();

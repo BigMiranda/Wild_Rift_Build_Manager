@@ -242,5 +242,13 @@ class GuideCampaignBranchTest {
         assertEquals(1, got.size());
         assertEquals(List.of(1L, 8L, 4L, 5L, 2L), got.get(0).items, "completed by the most used build, with its own boots only");
         assertEquals(0, GuideCampaignService.ownBuilds(List.of(mine), List.of(1L), byId, 0).size());
+        // a loose proposal, with no place in the tree, is tried too, after the tree's own
+        GuideService.Loose idea = new GuideService.Loose();
+        idea.nome = "Hipótese 1";
+        idea.nodes = List.of(step(6), step(5), step(3));
+        mine.hipoteses = List.of(idea);
+        got = GuideCampaignService.ownBuilds(List.of(ai, mine), List.of(1L, 7L, 2L, 3L, 6L), byId, 4);
+        assertEquals(2, got.size());
+        assertEquals(List.of(6L, 5L, 3L), got.get(1).items.subList(0, 3));
     }
 }

@@ -1,0 +1,332 @@
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { api } from '../../api.js';
+import { t } from '../../i18n.js';
+import { unzoom } from '../../zoom.js';
+import { CORNERS, layoutScene, MAP_SHOWS, newArea, PROPORTIONS, readScene, snapBox, toRect } from '../../obsScene.js';
+import { alignObs, connectObs, readObs, undoAlign } from '../../obsSocket.js';
+import Fold from '../Fold.jsx';
+import SceneView from './SceneView.jsx';
+import './sceneEditor.css';
+
+const link = (path) => `${window.location.origin}${window.location.pathname}${path}`;
+
+/** The scene as the app keeps it: { scene, change(fn or patch) }; each change is saved a moment later. */
+export function useScene() {
+  const [scene, setScene] = useState(null);
+  const [error, setError] = useState(null);
+  const timer = useRef(null);
+  const waiting = useRef(null);
+  useEffect(() => {
+    let live = true;
+    api.get('/api/draft/cena').then((s) => live && setScene(readScene(s))).catch((e) => live && setError(e.message));
+    return () => { live = false; };
+  }, []);
+  const send = () => {
+    clearTimeout(timer.current);
+    const s = waiting.current;
+    waiting.current = null;
+    if (s) api.put('/api/draft/cena', s).then(() => setError(null)).catch((e) => setError(e.message));
+  };
+  useEffect(() => send, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const change = (patch) => setScene((s) => {
+    const next = readScene({ ...s, ...(typeof patch === 'function' ? patch(s) : patch) });
+    waiting.current = next;
+    clearTimeout(timer.current);
+    timer.current = setTimeout(send, 300);
+    return next;
+  });
+  return { scene, change, error };
+}
+
+/**
+ * "Cena do OBS": the one OBS page, controlled from here. The preview is the page itself; each piece is turned on and off,
+ * dragged and resized over it, and what is not placed by hand arranges itself around the game.
+ */
+export default function SceneEditor({ game, likely, byId, children }) {
+  const { scene, change, error } = useScene();
+  const [sel, setSel] = useState(null);
+  if (!scene) return <section className="panel se"><h4>{t('scene.title')}</h4><p className="small muted">{error ?? t('scene.loading')}</p></section>;
+  const plan = layoutScene(scene);
+  const nameOf = (id) => (id === 'jogo' ? t('scene.p.jogo') : scene.livres.find((a) => a.id === id)?.nome ?? t(`scene.p.${id}`));
+  /** One piece's own fields, wherever it lives. */
+  const piece = (id, patch) => change((s) => (s.livres.some((a) => a.id === id)
+    ? { livres: s.livres.map((a) => (a.id === id ? { ...a, ...patch } : a)) } : { [id]: { ...s[id], ...patch } }));
+  const place = (id, box) => piece(id, { rect: toRect(box, id === 'mapa' ? plan.game : { x: 0, y: 0, w: plan.w, h: plan.h }) });
+  const pieces = ['letreiro', 'mapa', 'build', ...(scene.modelo === 'coluna' ? ['decisao'] : [])];
+  const manual = [scene.jogo, ...pieces.map((k) => scene[k]), ...scene.livres].some((p) => p.rect);
+  const allAuto = () => change((s) => ({
+    jogo: { ...s.jogo, rect: null }, letreiro: { ...s.letreiro, rect: null }, build: { ...s.build, rect: null },
+    mapa: { ...s.mapa, rect: null }, decisao: { ...s.decisao, rect: null }, livres: s.livres.map((a) => ({ ...a, rect: null })),
+  }));
+  const isAuto = (id) => !(id === 'jogo' ? scene.jogo : scene[id] ?? scene.livres.find((a) => a.id === id))?.rect;
+  const reset = (id) => !isAuto(id) && <button type="button" className="link" onClick={() => piece(id, { rect: null })}>{t('scene.auto')}</button>;
+
+  return (
+    <section className="panel se" aria-label={t('scene.title')}>
+      <div className="se-head">
+        <h4>{t('scene.title')}</h4>
+        <button type="button" className={scene.oculta ? '' : 'active'} aria-pressed={!scene.oculta} onClick={() => change({ oculta: !scene.oculta })}>{t(scene.oculta ? 'plan.obs.off' : 'plan.obs.on')}</button>
+      </div>
+      {error && <p className="notice error">{error}</p>}
+      <Stage {...{ scene, plan, game, likely, byId, sel, setSel, place, nameOf }} />
+      <p className="small muted se-hint">{t('scene.hint')} {manual && <button type="button" className="link" onClick={allAuto}>{t('scene.allAuto')}</button>}</p>
+
+      <div className="se-row" role="group" aria-label={t('scene.model')}>
+        {['cheio', 'coluna'].map((k) => <button key={k} type="button" className={scene.modelo === k ? 'on' : ''} aria-pressed={scene.modelo === k} onClick={() => change({ modelo: k })}>{t(`scene.m.${k}`)}</button>)}
+      </div>
+      {scene.modelo === 'coluna' && (
+        <div className="se-row">
+          <label className="se-range">{t('scene.size', { n: scene.tamanho })}<input type="range" min="60" max="88" value={scene.tamanho} onChange={(e) => change({ tamanho: Number(e.target.value) })} /></label>
+          <button type="button" onClick={() => change({ lado: scene.lado === 'esquerda' ? 'direita' : 'esquerda' })}>{t(`scene.side.${scene.lado}`)} ⇄</button>
+        </div>
+      )}
+
+      <ul className="se-pieces">
+        <li className={sel === 'jogo' ? 'sel' : ''}>
+          <span className="se-name"><i className="se-hole" /> {t('scene.p.jogo')}</span>
+          <Proportion value={scene.jogo.proporcao} onChange={(proporcao) => piece('jogo', { proporcao, rect: null })} />
+          {reset('jogo')}
+        </li>
+        {pieces.map((id) => (
+          <li key={id} className={sel === id ? 'sel' : ''}>
+            <label className="se-name"><input type="checkbox" checked={scene[id].on} onChange={(e) => piece(id, { on: e.target.checked })} /> {t(`scene.p.${id}`)}</label>
+            {id === 'mapa' && scene.mapa.on && (
+              <select value={scene.mapa.mostra} aria-label={t('scene.mapShows')} onChange={(e) => piece('mapa', { mostra: e.target.value })}>
+                {MAP_SHOWS.map((k) => <option key={k} value={k}>{t(`scene.map.${k}`)}</option>)}
+              </select>
+            )}
+            {id === 'mapa' && scene.mapa.on && scene.mapa.mostra === 'frase' && <input value={scene.mapa.frase} maxLength={60} aria-label={t('scene.map.frase')} onChange={(e) => piece('mapa', { frase: e.target.value })} />}
+            {reset(id)}
+          </li>
+        ))}
+        {scene.livres.map((a) => (
+          <li key={a.id} className={sel === a.id ? 'sel' : ''}>
+            <span className="se-name">
+              <input type="checkbox" checked={a.on} aria-label={a.nome} onChange={(e) => piece(a.id, { on: e.target.checked })} /><i className="se-hole" />
+              <input className="se-area" value={a.nome} maxLength={30} aria-label={t('scene.areaName')} onChange={(e) => piece(a.id, { nome: e.target.value })} />
+            </span>
+            {a.on && <Proportion value={a.proporcao} onChange={(proporcao) => piece(a.id, { proporcao, rect: null })} area />}
+            {a.on && !a.rect && scene.modelo === 'cheio' && (
+              <>
+                <select value={a.canto} aria-label={t('scene.corner')} onChange={(e) => piece(a.id, { canto: e.target.value })}>{CORNERS.map((k) => <option key={k} value={k}>{t(`scene.c.${k}`)}</option>)}</select>
+                <input type="range" min="8" max="45" value={a.tamanho} aria-label={t('scene.areaSize')} title={t('scene.areaSize')} onChange={(e) => piece(a.id, { tamanho: Number(e.target.value) })} />
+              </>
+            )}
+            {reset(a.id)}
+            <button type="button" className="lp-mini" title={t('scene.removeArea')} aria-label={t('scene.removeArea')} onClick={() => change((s) => ({ livres: s.livres.filter((x) => x.id !== a.id) }))}>✕</button>
+          </li>
+        ))}
+      </ul>
+      <button type="button" onClick={() => change((s) => ({ livres: [...s.livres, newArea(t('scene.newArea', { n: s.livres.length + 1 }))] }))}>+ {t('scene.addArea')}</button>
+
+      {scene.letreiro.on && <TickerFields letreiro={scene.letreiro} onChange={(patch) => piece('letreiro', patch)} />}
+      <Setup {...{ scene, plan, change, piece, nameOf }} />
+      {children}
+    </section>
+  );
+}
+
+/** The page in small, with a box over each piece: a click picks it, a drag moves it, the corner resizes it. */
+function Stage({ scene, plan, game, likely, byId, sel, setSel, place, nameOf }) {
+  const ref = useRef(null);
+  const [k, setK] = useState(0);
+  const [drag, setDrag] = useState(null);   // { id, box }
+  useLayoutEffect(() => {
+    const el = ref.current;
+    const read = () => setK(el.clientWidth / plan.w);
+    read();
+    const ro = new ResizeObserver(read);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [plan.w]);
+  const boxes = [{ id: 'jogo', ...plan.game }, ...plan.areas, ...plan.blocks];
+  const at = (b) => (drag?.id === b.id ? drag.box : b);
+  const hole = (id) => id === 'jogo' || plan.areas.some((a) => a.id === id);
+  const locked = (id) => (id === 'jogo' ? scene.jogo.proporcao : scene.livres.find((a) => a.id === id && a.fonte)?.proporcao);
+  const start = (e, b, moving) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    e.stopPropagation();
+    setSel(b.id);
+    const from = { x: e.clientX, y: e.clientY };
+    const lines = boxes.filter((x) => x.id !== b.id);
+    let last = null;
+    const move = (m) => {
+      const dx = unzoom(m.clientX - from.x) / k;
+      const dy = unzoom(m.clientY - from.y) / k;
+      if (!last && Math.hypot(dx, dy) * k < 4) return;
+      const raw = moving === 'tudo' ? { ...b, x: b.x + dx, y: b.y + dy } : { ...b, w: b.w + dx, h: b.h + dy };
+      last = snapBox(raw, moving, lines, { W: plan.w, H: plan.h });
+      const p = moving !== 'tudo' && locked(b.id);
+      if (p) {
+        const w = Math.min(last.w, (plan.h - b.y) * p);
+        last = { ...last, w, h: w / p };
+      }
+      setDrag({ id: b.id, box: last });
+    };
+    const up = () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      setDrag(null);
+      if (last) place(b.id, last);
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+  };
+  const keys = (e, b) => {
+    const by = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+    if (!by) return;
+    e.preventDefault();
+    const n = e.shiftKey ? 20 : 2;
+    place(b.id, snapBox({ ...b, x: b.x + by[0] * n, y: b.y + by[1] * n }, 'tudo', [], { W: plan.w, H: plan.h, near: 0 }));
+  };
+  return (
+    <div className="se-stage" ref={ref} style={{ aspectRatio: `${plan.w} / ${plan.h}` }}>
+      {k > 0 && (
+        <>
+          <div className={`se-canvas${scene.oculta ? ' off' : ''}`} style={{ width: plan.w, height: plan.h, transform: `scale(${k})` }}>
+            <SceneView scene={scene} game={game} likely={likely} byId={byId} />
+          </div>
+          {boxes.map((b) => {
+            const p = at(b);
+            return (
+              <div key={b.id} role="button" tabIndex={0} aria-label={nameOf(b.id)} className={`se-box${hole(b.id) ? ' hole' : ''}${sel === b.id ? ' sel' : ''}${drag?.id === b.id ? ' drag' : ''}`}
+                style={{ left: p.x * k, top: p.y * k, width: p.w * k, height: p.h * k }}
+                onPointerDown={(e) => start(e, b, 'tudo')} onFocus={() => setSel(b.id)} onKeyDown={(e) => keys(e, b)}>
+                {(hole(b.id) || sel === b.id) && <span>{nameOf(b.id)}</span>}
+                <i onPointerDown={(e) => start(e, b, 'se')} aria-hidden="true" />
+              </div>
+            );
+          })}
+        </>
+      )}
+    </div>
+  );
+}
+
+/** Width over height, by what shows it, or by the source's own numbers. */
+function Proportion({ value, onChange, area = false }) {
+  const list = area ? { dezesseis: 16 / 9, quatro: 4 / 3, um: 1, pe: 9 / 16 } : PROPORTIONS;
+  const known = Object.keys(list).find((k) => Math.abs(list[k] - value) < 0.006);
+  const [own, setOwn] = useState(null);   // { w, h } while typed
+  const give = (next) => {
+    setOwn(next);
+    const p = Number(next.w) / Number(next.h);
+    if (Number(next.w) > 0 && Number(next.h) > 0 && p >= 0.2 && p <= 6) onChange(p);
+  };
+  return (
+    <span className="se-prop">
+      <select value={own ? 'outra' : known ?? 'outra'} aria-label={t('scene.prop')} onChange={(e) => { if (e.target.value === 'outra') setOwn({ w: '', h: '' }); else { setOwn(null); onChange(list[e.target.value]); } }}>
+        {Object.keys(list).map((k) => <option key={k} value={k}>{t(`scene.r.${k}`)}</option>)}
+        <option value="outra">{known || own ? t('scene.r.outra') : t('scene.r.medida', { v: value.toFixed(2) })}</option>
+      </select>
+      {own && (
+        <span className="se-wh">
+          <input type="number" min="1" value={own.w} placeholder="2400" aria-label={t('scene.width')} onChange={(e) => give({ ...own, w: e.target.value })} /> ×{' '}
+          <input type="number" min="1" value={own.h} placeholder="1080" aria-label={t('scene.height')} onChange={(e) => give({ ...own, h: e.target.value })} />
+        </span>
+      )}
+    </span>
+  );
+}
+
+function TickerFields({ letreiro, onChange }) {
+  return (
+    <div className="se-ticker">
+      <label>{t('scene.lines')}
+        <textarea rows={3} maxLength={2000} value={letreiro.frases.join('\n')} placeholder={t('scene.linesPh')} onChange={(e) => onChange({ frases: e.target.value.split('\n') })} />
+      </label>
+      <div className="se-row">
+        <label><input type="checkbox" checked={letreiro.partida} onChange={(e) => onChange({ partida: e.target.checked })} /> {t('scene.withMatch')}</label>
+        <label className="se-range">{t('scene.pace')}<input type="range" min="20" max="220" step="10" value={letreiro.ritmo} onChange={(e) => onChange({ ritmo: Number(e.target.value) })} /></label>
+      </div>
+    </div>
+  );
+}
+
+/** What is done once in OBS: the page's source, and the sources that go under the see-through areas (by hand or by OBS itself). */
+function Setup({ scene, plan, change, piece, nameOf }) {
+  const [copied, setCopied] = useState(false);
+  const [password, setPassword] = useState('');
+  const [state, setState] = useState(null);     // what OBS has: { scene, canvas, sources }
+  const [moved, setMoved] = useState(null);
+  const [msg, setMsg] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const obs = useRef(null);
+  useEffect(() => () => obs.current?.close(), []);
+  const address = link('#/obs/cena');
+  const areas = [{ id: 'jogo', ...plan.game }, ...plan.areas];
+  const sourceOf = (id) => (id === 'jogo' ? scene.jogo.fonte : scene.livres.find((a) => a.id === id)?.fonte) ?? '';
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(address);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch { /* no clipboard: the address is on the screen */ }
+  };
+  const run = async (fn) => {
+    setBusy(true);
+    setMsg(null);
+    try {
+      await fn();
+    } catch (e) {
+      setMsg(t(e.message === 'senha' ? 'scene.o.password' : e.message === 'fora' ? 'scene.o.away' : 'scene.o.error', { msg: e.message }));
+      if (e.message === 'fora') setState(null);
+    } finally {
+      setBusy(false);
+    }
+  };
+  const connect = () => run(async () => {
+    obs.current?.close();
+    obs.current = await connectObs(password);
+    const got = await readObs(obs.current);
+    setState(got);
+    change({ tela: got.canvas });
+  });
+  /** A source chosen for an area also tells its real proportion. */
+  const choose = (id, name) => {
+    const s = state.sources.find((x) => x.name === name);
+    const p = s && s.w > 0 && s.h > 0 ? { proporcao: s.w / s.h, rect: null } : {};
+    piece(id, { fonte: name || null, ...p });
+  };
+  const align = () => run(async () => {
+    const now = await readObs(obs.current);
+    setState(now);
+    const done = await alignObs(obs.current, now, areas.map((a) => ({ name: sourceOf(a.id), box: a })).filter((p) => p.name));
+    setMoved(done);
+    setMsg(done.length ? t('scene.o.done', { names: done.map((m) => m.name).join(', ') }) : t('scene.o.none'));
+  });
+  const undo = () => run(async () => { await undoAlign(obs.current, moved); setMoved(null); setMsg(t('scene.o.undone')); });
+  return (
+    <Fold title={t('scene.once')}>
+      <ol className="se-steps small">
+        <li>{t('scene.s.source', { w: scene.tela[0], h: scene.tela[1] })}
+          <div className="se-row"><code>{address}</code><button type="button" onClick={copy}>{t(copied ? 'plan.obs.copied' : 'plan.obs.copy')}</button><a href="#/obs/cena" target="_blank" rel="noreferrer">{t('plan.obs.open')}</a></div>
+        </li>
+        <li>{t('scene.s.order')}</li>
+        <li>{t('scene.s.place')}
+          <table className="se-table">
+            <thead><tr><th>{t('scene.area')}</th><th>X</th><th>Y</th><th>{t('scene.width')}</th><th>{t('scene.height')}</th>{state && <th>{t('scene.o.source')}</th>}</tr></thead>
+            <tbody>
+              {areas.map((a) => (
+                <tr key={a.id}><td>{nameOf(a.id)}</td><td>{a.x}</td><td>{a.y}</td><td>{a.w}</td><td>{a.h}</td>
+                  {state && <td><select value={sourceOf(a.id)} aria-label={t('scene.o.sourceOf', { name: nameOf(a.id) })} onChange={(e) => choose(a.id, e.target.value)}><option value="">—</option>{state.sources.map((s) => <option key={s.id} value={s.name}>{s.name}</option>)}</select></td>}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </li>
+      </ol>
+      <h5>{t('scene.o.title')}</h5>
+      <p className="small muted">{t('scene.o.help')}</p>
+      <form className="se-row" onSubmit={(e) => { e.preventDefault(); connect(); }}>
+        <input type="password" autoComplete="off" value={password} placeholder={t('scene.o.passwordPh')} aria-label={t('scene.o.passwordPh')} onChange={(e) => setPassword(e.target.value)} />
+        <button type="submit" disabled={busy}>{t(state ? 'scene.o.again' : 'scene.o.connect')}</button>
+        {state && <button type="button" className="primary" disabled={busy || !areas.some((a) => sourceOf(a.id))} onClick={align}>{t('scene.o.align')}</button>}
+        {moved?.length > 0 && <button type="button" disabled={busy} onClick={undo}>{t('scene.o.undo')}</button>}
+      </form>
+      {state && <p className="small muted">{t('scene.o.on', { name: state.scene })}</p>}
+      {msg && <p className="small" role="status">{msg}</p>}
+    </Fold>
+  );
+}

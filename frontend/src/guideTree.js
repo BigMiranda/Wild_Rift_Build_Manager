@@ -19,6 +19,7 @@ export const SUBJECTS = {
   poder: ['meu_poder', 'se_demorar'],
   momento: ['ouro', 'minuto', 'meu_pico', 'situacao'],
   rota: ['rota'],
+  hipotese: ['hipotese'],
 };
 export const subjectOf = (c) => Object.keys(SUBJECTS).find((k) => SUBJECTS[k].includes(c?.type)) ?? 'outro';
 
@@ -28,6 +29,20 @@ export const newStep = (itemId, decision = 'item', extra = {}) => ({ id: newId()
 export const isCond = (n) => n?.kind === 'condicao';
 /** Whether a step buys something (the runes and the play instructions do not). */
 export const isPurchase = (n) => !isCond(n) && (n.itemId != null || n.decision === 'build');
+/** What an item of the catalog is in a build: 'bota', 'componente' or 'item' (a finished one). */
+export const kindOf = (it) => ((it?.tabs ?? []).includes('Botas') ? 'bota' : it?.section && it.section !== 'aprimorado' ? 'componente' : 'item');
+/**
+ * The place of each purchase of an order (item ids): { kind, n }: the n-th finished item, the boots (n null) or a
+ * component, whose n is the finished item it is on the way to.
+ */
+export function slotsOf(ids, byId) {
+  let done = 0;
+  return (ids ?? []).map((id) => {
+    const kind = kindOf(byId.get(id));
+    if (kind === 'item') done += 1;
+    return { kind, n: kind === 'bota' ? null : kind === 'item' ? done : done + 1 };
+  });
+}
 /** Rodada 38: whether a step sets the loadout (runes or spells). */
 export const isLoadout = (n) => !isCond(n) && (n?.decision === 'runas' || n?.decision === 'feiticos');
 
@@ -175,6 +190,16 @@ export function moveStep(nodes, id, by) {
     [out[p.index], out[to]] = [out[to], out[p.index]];
     return out;
   });
+}
+
+/** A step dragged to a place of any list (`index` as the list is seen, the step still in it). Forks do not move. */
+export function moveTo(nodes, id, addr, index) {
+  const p = placeOf(nodes, id);
+  const n = findNode(nodes, id);
+  if (!p || isCond(n) || !listOf(nodes, addr)) return nodes;
+  const same = (p.addr?.id ?? null) === (addr?.id ?? null) && (p.addr?.side ?? null) === (addr?.side ?? null);
+  const to = same && p.index < index ? index - 1 : index;
+  return same && to === p.index ? nodes : insertAt(removeStep(nodes, id), addr, to, n);
 }
 
 /**

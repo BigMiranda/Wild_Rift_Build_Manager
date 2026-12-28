@@ -11,7 +11,7 @@ export const championSlug = (name) => String(name ?? '').normalize('NFD').replac
 export const championIcon = (name) => (name ? asset(`/api/champions/icons/${championSlug(name)}.png`) : null);
 
 /**
- * A champion's portrait (the LoL PC square icon, bundled with the app); initials on a color derived from the name when
+ * A champion's portrait (Wild Rift's own round art, cut from the real matches by tools/retratos_wild_rift.py); initials on a color derived from the name when
  * there is none (a Wild Rift-only champion, a test ragdoll) or it fails to load.
  */
 export function ChampionAvatar({ name, src, size = 40, eager = false }) {

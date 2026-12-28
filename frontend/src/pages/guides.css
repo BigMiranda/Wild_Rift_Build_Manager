@@ -5,7 +5,7 @@
 .gdoc {
   --g-bg: var(--forja-carvao); --g-card: var(--forja-ferro); --g-hover: var(--forja-ferro-3); --g-line: rgba(255, 255, 255, .1); --g-line-2: rgba(255, 255, 255, .17);
   --g-text: var(--forja-cinzas); --g-soft: var(--forja-cinzas-2); --g-faint: var(--forja-apagado); --g-ink: #E2D8CC;
-  --s-proposito: #b795d6; --s-estilo: #7fa9cf; --s-adversario: #d98c80; --s-inimigos: #d2a071; --s-aliados: #86b394; --s-momento: #cdb66d; --s-poder: #c98fb0; --s-rota: #9b9a95; --s-outro: #9b9a95;
+  --s-proposito: #b795d6; --s-estilo: #7fa9cf; --s-adversario: #d98c80; --s-inimigos: #d2a071; --s-aliados: #86b394; --s-momento: #cdb66d; --s-poder: #c98fb0; --s-rota: #9b9a95; --s-hipotese: #7fb7b2; --s-outro: #9b9a95;
   background: var(--g-bg); color: var(--g-text); border-radius: 8px; padding: 28px clamp(14px, 4vw, 52px) 32px; line-height: 1.5;
   font-family: ui-sans-serif, 'Segoe UI Variable Text', 'Segoe UI', -apple-system, 'Helvetica Neue', sans-serif; min-height: 70vh;
 }
@@ -36,7 +36,6 @@
 .gdoc .gd-name:focus-visible { outline: 0; }
 .gd-title .gd-name::placeholder { color: rgba(255, 255, 255, .22); }
 .gd-title p { margin: 4px 0 0; color: var(--g-faint); font-size: 13.5px; max-width: 70ch; }
-.gd-title .champ-avatar { border-radius: 8px; }
 .gd-matchbtn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--g-line-2) !important; padding: 6px 11px !important; white-space: nowrap; font-size: 13px !important; }
 .gd-matchbtn.on { background: var(--g-hover) !important; }
 .gd-options { position: relative; }
@@ -176,7 +175,7 @@
 .gdoc .gt-head.on { color: var(--g-text); }
 .gm-dot { flex: none; width: 8px; height: 8px; border-radius: 2px; background: var(--tone); }
 .s-proposito { --tone: var(--s-proposito); } .s-estilo { --tone: var(--s-estilo); } .s-adversario { --tone: var(--s-adversario); } .s-inimigos { --tone: var(--s-inimigos); }
-.s-aliados { --tone: var(--s-aliados); } .s-momento { --tone: var(--s-momento); } .s-poder { --tone: var(--s-poder); } .s-rota { --tone: var(--s-rota); } .s-outro { --tone: var(--s-outro); }
+.s-aliados { --tone: var(--s-aliados); } .s-momento { --tone: var(--s-momento); } .s-poder { --tone: var(--s-poder); } .s-rota { --tone: var(--s-rota); } .s-hipotese { --tone: var(--s-hipotese); } .s-outro { --tone: var(--s-outro); }
 .gt-way { display: flex; align-items: stretch; border-radius: 7px; background: color-mix(in srgb, var(--tone) 9%, var(--g-bg)); color: var(--g-soft); border: 1px solid transparent; }
 .gt-way.else { background: var(--g-card); }
 .gt-way.on { background: color-mix(in srgb, var(--tone) 25%, var(--g-bg)); color: var(--g-text); }
@@ -218,7 +217,6 @@
 .gm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 4px; max-height: 190px; overflow-y: auto; }
 .gm-grid.champs { max-height: 230px; }
 .gdoc .gm-grid button { padding: 2px; line-height: 0; display: grid; place-items: center; }
-.gm-grid .champ-avatar { border-radius: 5px; }
 .gm-chips { display: flex; flex-wrap: wrap; gap: 5px; }
 .gdoc .gm-chip { font-size: 12.5px; padding: 3px 9px; background: rgba(255, 255, 255, .07); border-radius: 5px; }
 .gdoc .gm-chip.on { background: var(--forja-brasa); color: var(--forja-brasa-tinta); }
@@ -294,3 +292,11 @@
   .gt-menu-body { max-height: 66vh; }
 }
 @media (prefers-reduced-motion: reduce) { .gdoc * { transition: none !important; } }
+
+/* a step being dragged: the places to drop show, and the one under it is lit */
+html.dragging-step .gdoc .gt-add { opacity: .9; border-color: var(--forja-brasa); }
+.gdoc .gt-add[data-drop] { opacity: 1; background: var(--forja-brasa); color: var(--forja-brasa-tinta); }
+.gdoc .gt-step[data-drop]::before { content: ''; position: absolute; left: 0; right: 0; top: auto; bottom: auto; width: auto; height: 3px; background: var(--forja-brasa); }
+.gdoc .gt-step[data-drop='before']::before { top: -6px; }
+.gdoc .gt-step[data-drop='after']::before { bottom: -6px; }
+.gd-loose { margin-top: 18px; }

@@ -8,8 +8,11 @@ import { loadChampions } from '../championList.js';
 import { wayText, momentText } from '../guideWords.js';
 import {
   addWay, afterLoadout, branchAt, branchWithBuild, buildOfPath, chainOf, choicesOf, choicesTo, countPaths, findNode, follow, goldOf, insertAt, listOf, loadoutOn, moveStep, newCondition, newStep,
-  placeOf, removeFork, removeStep, removeWay, stepsOfBuild, stepsTo, subjectOf, updateNode, varyStep, withIds,
+  moveTo, kindOf, isPurchase, placeOf, removeFork, removeStep, removeWay, slotsOf, stepsOfBuild, stepsTo, subjectOf, updateNode, varyStep, withIds,
 } from '../guideTree.js';
+import { looseToWay } from '../livePlan.js';
+import LooseBuilds from '../components/guide/LooseBuilds.jsx';
+import { SlotStrip, slotText } from '../components/guide/Slots.jsx';
 import { emptyRunePage } from '../runes.js';
 import RuneEditor from '../components/RuneEditor.jsx';
 import SpellEditor from '../components/SpellEditor.jsx';
@@ -39,8 +42,6 @@ import { guideFileName, guideFromFile, guideToFile } from '../guideFile.js';
 import './guides.css';
 
 const pathsText = (n) => (n === 1 ? t('g.path1') : t('g.paths', { n }));
-/** What a decision of an item is: boots, a component or a whole item. */
-const kindOf = (it) => ((it?.tabs ?? []).includes('Botas') ? 'bota' : it?.section && it.section !== 'aprimorado' ? 'componente' : 'item');
 
 /**
  * Build › Guias: a champion's guides as documents. The home lists them; an open guide is a page with its title, the tree
@@ -248,6 +249,19 @@ function GuidePage({ guide, champion, unit, draft: openBuild, items, itemsById, 
     branchAt(nodes, b.node ? { id: b.node.id, side: 'then' } : { id: chainOf(b.fork).at(-1).id, side: 'otherwise' }),
     follow(nodes, { ...choice, ...choicesTo(nodes, b.fork.id, b.way) }).steps);
 
+  /** A step dropped in the tree: its own moves; a loose proposal's item is copied. */
+  const moveHere = (held, addr, index) => {
+    setMenu(null);
+    if (held.tree === 'guia') setNodes(moveTo(nodes, held.id, addr, index));
+    else if (held.itemId != null) setNodes(insertAt(nodes, addr, index, newStep(held.itemId, kindOf(itemsById.get(held.itemId)))));
+  };
+  const idsOf = (steps) => (steps ?? []).filter((x) => x.itemId != null && isPurchase(x)).map((x) => x.itemId);
+  /** Where the item being chosen goes in its path: what is bought before it, the place and what comes after in its list. */
+  const strip = (addr, index, now = null) => (
+    <SlotStrip before={idsOf(stepsTo(nodes, addr, index, choice))} now={now} byId={itemsById}
+      after={idsOf(follow((listOf(nodes, addr) ?? []).slice(now == null ? index : index + 1), choice).steps)} />
+  );
+
   // ---------------------------------------------------------------- the menus
   const go = (patch) => setMenu((m) => ({ ...m, ...patch }));
   const back = (patch) => <button type="button" className="gm-link" onClick={() => go(patch)}><Icon name="back" /> {t('g.back')}</button>;
@@ -306,6 +320,7 @@ function GuidePage({ guide, champion, unit, draft: openBuild, items, itemsById, 
       return {
         title: null,
         body: (
+          <>{strip(box.addr, index)}
           <InsertMenu key={index} items={items} draft={openBuild} builds={ownBuilds} empty={(listOf(nodes, box.addr) ?? []).length === 0}
             onOpenBuild={canUseOpen ? () => useOpenAt(box.addr, index) : null} onSell={heldThere.length ? () => go({ view: 'sell' }) : null} onSubject={(subject) => go({ view: 'cond', subject })}
             onItem={(it) => put(box.addr, index, newStep(it.id, kindOf(it)))}
@@ -315,6 +330,7 @@ function GuidePage({ guide, champion, unit, draft: openBuild, items, itemsById, 
               setNodes(insertAt(nodes, box.addr, index, n));
               setMenu(s.decision === 'estilo' || s.decision === 'momento' ? { kind: 'step', key: `step:${n.id}`, box: { key: n.id } } : null);
             }} />
+          </>
         ),
       };
     }
@@ -323,7 +339,7 @@ function GuidePage({ guide, champion, unit, draft: openBuild, items, itemsById, 
       const at = n && placeOf(nodes, n.id);
       if (!at) return null;
       const size = listOf(nodes, at.addr).length;
-      if (view === 'swap') return { title: t('g.replace'), body: <>{back({ view: null })}<ItemPicker items={items} onPick={(it) => { updateStep(n.id, { itemId: it.id, decision: kindOf(it) }); setMenu(null); }} /></> };
+      if (view === 'swap') return { title: t('g.replace'), body: <>{back({ view: null })}{strip(at.addr, at.index, n.itemId)}<ItemPicker items={items} onPick={(it) => { updateStep(n.id, { itemId: it.id, decision: kindOf(it) }); setMenu(null); }} /></> };
       if (view === 'vary') return { title: t('g.vary'), body: <>{back({ view: null })}<SubjectList onPick={(subject) => go({ view: 'cond', subject })} /></> };
       if (view === 'cond') {
         return {
@@ -334,7 +350,7 @@ function GuidePage({ guide, champion, unit, draft: openBuild, items, itemsById, 
       const tip = n.decision === 'estilo';
       const bought = n.itemId != null;
       return {
-        title: tip ? t('g.addTip') : bought ? itemName(n.itemId) : n.decision === 'runas' ? n.runePage?.keystone ?? t('guide.runes')
+        title: tip ? t('g.addTip') : bought ? `${slotText(slotsOf([...idsOf(stepsTo(nodes, at.addr, at.index, choice)), n.itemId], itemsById).at(-1))} · ${itemName(n.itemId)}` : n.decision === 'runas' ? n.runePage?.keystone ?? t('guide.runes')
           : n.decision === 'feiticos' ? (n.spells ?? []).join(' + ') || t('g.spells')
           : n.decision === 'momento' ? t('moment.title') : n.decision === 'venda' ? t('g.sellName', { name: itemName(n.sells) })
           : n.decision === 'ajustes' ? t('g.setup') : n.buildName ?? buildName(n.buildId),
@@ -540,7 +556,18 @@ function GuidePage({ guide, champion, unit, draft: openBuild, items, itemsById, 
 
       <GuideCanvas nodes={nodes} choice={choice} setChoice={setChoice} collapsed={collapsed} setCollapsed={setCollapsed} editable={editable}
         start={{ page: runes, spells, own: !!(own.page || own.spells) }}
-        itemName={itemName} buildName={buildName} exitName={exitName} onOpen={setMenu} onHelp={!PUBLIC || CAIXA ? helpWay : undefined} onClose={close} menu={open ? { key: menu.key, ...open } : null} />
+        itemName={itemName} buildName={buildName} exitName={exitName} byId={itemsById} onMove={editable ? moveHere : undefined} onOpen={setMenu} onHelp={!PUBLIC || CAIXA ? helpWay : undefined} onClose={close} menu={open ? { key: menu.key, ...open } : null} />
+
+      {editable && (
+        <div className="gd-loose">
+          <LooseBuilds list={doc.hipoteses ?? []} items={items} byId={itemsById} onChange={(hipoteses) => change({ hipoteses })}
+            onToWay={(x) => {
+              const r = looseToWay(nodes, x);
+              change({ nodes: r.nodes, hipoteses: doc.hipoteses.filter((y) => y.id !== x.id) });
+              setChoice((c) => ({ ...c, ...choicesTo(r.nodes, r.fork, r.id) }));
+            }} />
+        </div>
+      )}
 
       <footer className="gd-path">
         <div>
@@ -548,7 +575,7 @@ function GuidePage({ guide, champion, unit, draft: openBuild, items, itemsById, 
           <div className="gd-icons">
             {buys.length === 0 && <span className="gm-none">{t('g.path.empty')}</span>}
             {timed.map((n) => (n.itemId != null
-              ? <span key={n.id} title={itemName(n.itemId)}><ItemIcon id={n.itemId} size={32} /><i>{buys.indexOf(n) + 1}</i></span>
+              ? <span key={n.id} title={itemName(n.itemId)}><ItemIcon id={n.itemId} size={32} /><i>{slotText(slotsOf(idsOf(path.steps), itemsById)[path.steps.filter((x) => x.itemId != null && isPurchase(x)).indexOf(n)]) || buys.indexOf(n) + 1}</i></span>
               : n.decision === 'momento' ? <span key={n.id} className="gd-when" title={momentText(n)}>{n.atMinute != null ? mmss(n.atMinute) : `+${mmss(n.afterMinutes ?? 0)}`}</span>
                 : n.decision === 'venda' ? <span key={n.id} className="gd-sold" title={t('g.sellName', { name: itemName(n.sells) })}><ItemIcon id={n.sells} size={32} /></span>
                   : <span key={n.id} className="gd-called">{n.buildName ?? buildName(n.buildId)}</span>))}

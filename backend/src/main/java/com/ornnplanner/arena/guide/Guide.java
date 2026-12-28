@@ -232,7 +232,8 @@ public final class Guide {
      * aliados_poder (count) and meu_poder (value: keys separated by commas, any of them: a shape of the curve, a mark or
      * a peak of the seed poder_medido), se_demorar (value: nos | eles | parelho, who gains if the match goes long) and
      * meu_pico (number: my level, count: my finished items; both must be there) and situacao (value: the user's own
-     * words, "ele não vai de Liandry": only the user says it holds, in Ao vivo; every reading takes it as false).
+     * words, "ele não vai de Liandry": only the user says it holds, in Ao vivo; every reading takes it as false) and
+     * hipotese (value: its name; a way with no reason yet, kept to be tried: read as situacao is).
      */
     public static class Condition {
         public String type;
@@ -694,6 +695,8 @@ public final class Guide {
                 return n + "aliados do grupo " + c.value;
             case "situacao":
                 return c.value == null ? "?" : c.value;
+            case "hipotese":
+                return c.value == null || c.value.isBlank() ? "hipótese" : "hipótese: " + c.value;
             default:
                 return c.type;
         }

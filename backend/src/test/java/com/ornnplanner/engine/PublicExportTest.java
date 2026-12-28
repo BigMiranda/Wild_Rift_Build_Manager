@@ -58,7 +58,20 @@ class PublicExportTest {
             arena.save(scenario("Pública contra o boneco", publicBuild));
             arena.save(scenario("Com a secreta", privateBuild));
             GuideService guides = ctx.getBean(GuideService.class);
-            guides.save(guide("Guia aberta", true));
+            GuideService.View openGuide = guide("Guia aberta", true);
+            GuideService.Loose idea = new GuideService.Loose();
+            idea.id = "h1";
+            idea.nome = "Ideia minha";
+            openGuide.hipoteses = List.of(idea);
+            assertEquals("Ideia minha", guides.save(openGuide).hipoteses.get(0).nome, "a guide keeps its loose proposals");
+            // the OBS scene: kept, with a version the page asks by
+            com.ornnplanner.api.ObsSceneStore scene = ctx.getBean(com.ornnplanner.api.ObsSceneStore.class);
+            String before = scene.version();
+            scene.write(java.util.Map.of("letreiro", java.util.Map.of("frases", List.of("frase minha"))));
+            org.junit.jupiter.api.Assertions.assertNotEquals(before, scene.version());
+            assertEquals(scene.read(), new com.ornnplanner.api.ObsSceneStore(ctx.getBean(org.springframework.jdbc.core.JdbcTemplate.class)).read(), "read back from the database");
+            org.junit.jupiter.api.Assertions.assertThrows(org.springframework.web.server.ResponseStatusException.class,
+                    () -> scene.write(java.util.Map.of("letreiro", "x".repeat(20_000))));
             // Rodada 34: a group of the library goes with the guides
             com.ornnplanner.arena.guide.Guide.Group grp = new com.ornnplanner.arena.guide.Guide.Group();
             grp.nome = "Curas fortes";
@@ -172,6 +185,8 @@ class PublicExportTest {
         JsonNode guides = get("/api/guides?unit=ORNN");
         assertEquals(1, guides.size());
         assertEquals("Guia aberta", guides.get(0).path("name").asText());
+        assertEquals(0, guides.get(0).path("hipoteses").size(), "loose proposals stay here");
+        assertEquals(404, PublicTestSupport.call(port, "GET", "/api/draft/cena", null, "X-Forwarded-For", "203.0.113.20").statusCode());
         // Rodada 34: the exits and the notes go out with the guide, and the groups' library too
         assertEquals("Versátil e segura", guides.get(0).path("saidas").get(0).path("nome").asText());
         assertEquals(3.7, guides.get(0).path("saidas").get(0).path("nota_ia").asDouble(), 1e-9);

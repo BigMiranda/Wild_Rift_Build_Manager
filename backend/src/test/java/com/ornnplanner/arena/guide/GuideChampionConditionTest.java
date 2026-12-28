@@ -61,6 +61,12 @@ class GuideChampionConditionTest {
         assertFalse(Guide.holds(c, new Guide.Context()));
         assertEquals("ele não vai fazer Liandry", Guide.describe(c));
         assertEquals("momento", Guide.subject(c));
+        // a hypothesis (a way with no reason yet) is read the same way, and is a question of its own
+        c.type = "hipotese";
+        c.value = "Coração cedo";
+        assertFalse(Guide.holds(c, new Guide.Context()));
+        assertEquals("hipótese: Coração cedo", Guide.describe(c));
+        assertEquals("hipotese", Guide.subject(c));
     }
 
     @Test

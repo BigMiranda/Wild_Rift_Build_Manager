@@ -1,11 +1,12 @@
 /**
  * The user's plan for the match being followed (Partidas > Ao vivo), what the OBS page draws. A small guide: the same nodes
  * as a guide's tree (guideTree.js), kept in the match (`game.plan`):
- *   { me: their card on the ally side, nodes, choice: { fork id: way id | 'else' } (the way clicked), auto, from, hidden }
+ *   { me: their card on the ally side, nodes, choice: { fork id: way id | 'else' } (the way clicked), auto, from, hidden,
+ *     hipoteses: [{ id, nome, nodes }] (loose proposals, with no place in the plan yet) }
  * `auto` = the user has not touched it yet, so it follows the draft (their saved plan for this opponent, else what real
  * players buy). Pure: the screen and the OBS page read the same path from the same match.
  */
-import { editList, isCond, isPurchase, listOf, loadoutOn, newCondition, newStep, placeOf, updateNode, withIds } from './guideTree.js';
+import { editList, findNode, isCond, isPurchase, listOf, loadoutOn, moveTo, newCondition, newId, newStep, placeOf, updateNode, withIds } from './guideTree.js';
 import { holds } from './guideShape.js';
 import { clockSeconds, enemyOf, teamKey } from './liveGame.js';
 
@@ -218,6 +219,32 @@ export function swapItem(nodes, id, itemId) {
 export function putItem(nodes, addr, index, itemId) {
   return editList(nodes, addr, (l) => [...l.slice(0, index), newStep(itemId), ...l.slice(index).filter((n) => isCond(n) || n.itemId !== itemId)]);
 }
+
+/** A purchase dragged to another place of the plan; the list it lands on keeps one of each item. */
+export function dragItem(nodes, id, addr, index) {
+  const n = findNode(nodes, id);
+  const out = moveTo(nodes, id, addr, index);
+  return out === nodes || n.itemId == null ? out : editList(out, addr, (l) => l.filter((x) => isCond(x) || x.id === id || x.itemId !== n.itemId));
+}
+
+// ---------------------------------------------------------------- loose proposals ("hipóteses soltas")
+
+/** A proposal with no place yet: a name and a list of purchases. */
+export const newLoose = (n, itemIds = []) => ({ id: newId(), nome: `${n}`, nodes: itemIds.map((i) => newStep(i)) });
+
+/** A loose proposal as a way of the plan, before its first purchase: a way with no reason, chosen only by a click. */
+export function looseToWay(nodes, loose) {
+  const list = nodes ?? [];
+  const at = list.findIndex((n) => isCond(n) || n.itemId != null);
+  const r = addIf(list, null, at < 0 ? list.length : at, { type: 'hipotese', value: loose.nome });
+  return { ...r, nodes: updateNode(r.nodes, r.id, (n) => ({ ...n, then: withIds(loose.nodes, true) })) };
+}
+
+/** The other way around: a way's purchases kept apart as a loose proposal. */
+export const wayToLoose = (way, nome) => ({ id: newId(), nome, nodes: buysOf(way, 12).map((i) => newStep(i)) });
+
+/** The guide's proposals with the plan's: the same one (by id) is replaced. */
+export const mergeLoose = (kept, own) => [...(kept ?? []).filter((x) => !(own ?? []).some((y) => y.id === x.id)), ...(own ?? [])].filter((x) => x.nodes?.length);
 
 /** A way taken out; the last one out leaves only the default. */
 export function dropWay(nodes, condId) {

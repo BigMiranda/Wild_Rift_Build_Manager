@@ -308,7 +308,8 @@ public class GuideCampaignService {
     }
 
     /**
-     * The builds of the user's own guides (never the AI's): each path's purchases, the likeliest paths first, one of each.
+     * The builds of the user's own guides (never the AI's): each path's purchases, the likeliest paths first, then the
+     * guide's loose proposals, one of each.
      * A path with fewer items than the most used build is completed with that build's, so the fights compare whole builds;
      * one under three finished items says too little to be tried. They pass by the same ruler as every candidate.
      */
@@ -321,6 +322,7 @@ public class GuideCampaignService {
             }
             List<Guide.Path> paths = new ArrayList<>(Guide.paths(g.nodes));
             paths.sort(Comparator.comparingDouble((Guide.Path p) -> -p.weight));
+            g.hipoteses.forEach(h -> paths.addAll(Guide.paths(h.nodes)));
             for (Guide.Path p : paths) {
                 Own o = new Own();
                 int finished = 0;

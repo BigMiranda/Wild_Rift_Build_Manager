@@ -1,0 +1,41 @@
+/* A purchase and its place (Slots.jsx): the plan of a match, the guides and the loose proposals. */
+.slot-item { position: relative; display: grid; justify-items: center; gap: 1px; padding: 3px 3px 1px; border: 1px solid transparent; background: none; cursor: grab; line-height: 1; }
+.slot-item small { font-size: 11px; line-height: 14px; color: var(--forja-cinzas-2); font-variant-numeric: tabular-nums; }
+.slot-item:hover, .slot-item.open { background: var(--forja-ferro-3); }
+.slot-item.open { border-color: var(--forja-cinzas-2); }
+.slot-item.bought .item-icon { opacity: .45; }
+.slot-item.bought::after { content: '✓'; position: absolute; right: 2px; bottom: 16px; font-size: 12px; line-height: 15px; width: 15px; border-radius: 50%; background: var(--forja-bom); color: var(--forja-carvao); }
+.slot-item.next { border-color: var(--forja-brasa); box-shadow: var(--forja-brilho); }
+.slot-item.next small { color: var(--forja-brasa-viva); }
+/* where it would land */
+[data-drop]::before { content: ''; position: absolute; top: 0; bottom: 0; width: 3px; border-radius: 2px; background: var(--forja-brasa); }
+.slot-item[data-drop='before']::before { left: -4px; }
+.slot-item[data-drop='after']::before { right: -4px; }
+.lp-add[data-drop], .lb-add[data-drop] { border-color: var(--forja-brasa); color: var(--forja-brasa-viva); }
+.lp-add[data-drop]::before, .lb-add[data-drop]::before, .lp-steps[data-drop]::before, .lb-items[data-drop]::before { content: none; }
+.lp-steps[data-drop], .lb-items[data-drop] { background: var(--forja-brasa-suave); border-radius: var(--forja-raio); }
+html.dragging-step .lp-add, html.dragging-step .lb-add { border-style: dashed; border-color: var(--forja-brasa); }
+
+.slot-strip { padding: 8px 10px; margin-bottom: 8px; border-radius: var(--forja-raio); background: var(--forja-carvao-fundo); }
+.slot-strip p { margin: 0 0 6px; font-weight: 600; }
+.slot-strip p small { font-weight: 400; color: var(--forja-cinzas-2); }
+.slot-strip > div { display: flex; flex-wrap: wrap; gap: 5px; }
+.slot-strip span { display: grid; justify-items: center; opacity: .75; }
+.slot-strip small { font-size: 10.5px; line-height: 13px; color: var(--forja-cinzas-2); }
+.slot-strip .here { opacity: 1; }
+.slot-strip .here b { display: grid; place-items: center; width: 24px; height: 24px; box-sizing: border-box; border: 2px dashed var(--forja-brasa); border-radius: 5px; color: var(--forja-brasa-viva); }
+.slot-strip .here .item-icon { box-shadow: 0 0 0 2px var(--forja-brasa); }
+.slot-strip .here small { color: var(--forja-brasa-viva); font-weight: 600; }
+
+/* loose proposals */
+.lb { display: grid; gap: 8px; }
+.lb-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.lb-head h5 { margin: 0; font-size: 14px; }
+.lb-head p { margin: 0; flex: 1 1 240px; }
+.lb-one { display: grid; gap: 5px; padding: 8px 10px; border: 1px dashed var(--forja-borda-forte); border-radius: var(--forja-raio); }
+.lb-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.lb-bar input { flex: 1; min-width: 130px; background: transparent; font-weight: 600; }
+.lb-items { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+.lb-add, .gdoc .lb-add { min-width: 34px; min-height: 34px; border: 1px dashed var(--forja-borda-forte); justify-content: center; }
+.lb-menu.gdoc, .lp-menu.gdoc { scroll-margin: 10px; }
+.lb-menu.gdoc { min-height: 0; padding: 10px 12px; background: var(--forja-ferro-2); border: 1px solid var(--forja-borda-forte); }

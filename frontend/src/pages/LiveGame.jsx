@@ -15,9 +15,11 @@ import {
 } from '../liveGame.js';
 import LivePanels from '../components/LivePanels.jsx';
 import LiveGuidePanel from '../components/LiveGuidePanel.jsx';
-import LivePlanPanel from '../components/LivePlanPanel.jsx';
+import LivePlanPanel, { ObsBox } from '../components/LivePlanPanel.jsx';
+import SceneEditor from '../components/obs/SceneEditor.jsx';
 import LiveMapPanel from '../components/LiveMapPanel.jsx';
 import { useLikely } from '../useLikely.js';
+import { meIn } from '../livePlan.js';
 import LiveSituationPanel from '../components/LiveSituationPanel.jsx';
 import RouteLink from '../components/RouteLink.jsx';
 import VoiceBar from '../components/VoiceBar.jsx';
@@ -61,6 +63,7 @@ export default function LiveGame() {
   const saveTimer = useRef(null);
   const route = useRoute();
   const [panel, setPanel] = useState(null);
+  const [sideTab, setSideTab] = useState('plano'); // plano | cena
   // the match's settings stay folded once the match has champions (the cards and the clock come first on a phone)
   const [setupOpen, setSetupOpen] = useState(true);
   // Rodada 20.b: the draft's lists and the lanes' distribution of the board as it is (the cards show the likely lane)
@@ -175,6 +178,7 @@ export default function LiveGame() {
     return out;
   }, [game, formats, champions]);
 
+  const byId = useMemo(() => new Map(items.map((i) => [i.id, i])), [items]);
   if (!game) {
     return (
       <div className="main live">
@@ -204,6 +208,7 @@ export default function LiveGame() {
             </ul>
           )}
         </section>
+        {!CAIXA && <SceneHome byId={byId} />}
       </div>
     );
   }
@@ -319,12 +324,26 @@ export default function LiveGame() {
   };
 
   const fmt = formatOf(game, formats);
-  const planPanel = !CAIXA && (
-    <LivePlanPanel game={game} likely={likely} items={items} profiles={profiles} onChange={change} onQuiet={quiet}
-      onBuy={(side, player, item) => event({ kind: 'compra', side, player, item })} onOpenPlayer={(side, index) => setEditing({ side, index, tab: 'itens' })} />
+  const picked = game[teamKey(ally)].players.some((p) => p.champion);
+  const side = !CAIXA && (
+    <aside className={`live-side ${stage}`} aria-label={t(`side.${sideTab}`)}>
+      <div className="live-side-tabs" role="tablist">
+        {['plano', 'cena'].map((k) => <button key={k} type="button" role="tab" aria-selected={sideTab === k} onClick={() => setSideTab(k)}>{t(`side.${k}`)}</button>)}
+      </div>
+      {sideTab === 'plano' && !picked && <section className="panel"><p className="muted">{t('side.noPick')}</p></section>}
+      {sideTab === 'plano' && (
+        <LivePlanPanel game={game} likely={likely} items={items} profiles={profiles} onChange={change} onQuiet={quiet}
+          onBuy={(s, player, item) => event({ kind: 'compra', side: s, player, item })} onOpenPlayer={(s, index) => setEditing({ side: s, index, tab: 'itens' })} />
+      )}
+      {sideTab === 'cena' && (
+        <SceneEditor game={game} likely={likely} byId={byId}>
+          {meIn(game, likely) && <ObsBox hidden={!!game.plan.hidden} onToggle={() => change({ ...game, plan: { ...game.plan, hidden: !game.plan.hidden } })} />}
+        </SceneEditor>
+      )}
+    </aside>
   );
   return (
-    <div className="main live">
+    <div className={`main live${side ? ' split' : ''}`}>
       <details className="panel live-setup" open={setupOpen} onToggle={(e) => setSetupOpen(e.currentTarget.open)}>
         <summary className="live-setup-sum">
           <button type="button" onClick={(e) => { e.preventDefault(); setGame(null); setHistory([]); }}>‹ {t('live.games')}</button>
@@ -382,6 +401,8 @@ export default function LiveGame() {
       </nav>
       {error && <div className="notice error" onClick={() => setError(null)}>{error}</div>}
 
+      <div className={side ? 'live-two' : undefined}>
+      <div>
       {stage === 'draft' && (
         <>
           {fmt?.fearless && <SeriesStrip game={game} onChange={change} onAdd={(k) => setSeriesAdd(k)} />}
@@ -391,7 +412,6 @@ export default function LiveGame() {
             {team(enemy)}
           </div>
           <DraftPanel game={game} onChange={change} root={draft} />
-          {planPanel}
           {CAIXA && <LiveGuidePanel game={game} ally={ally} enemy={enemy} selected={selected} profiles={profiles} items={items} minute={0} />}
           <div className="stage-nav">
             <button type="button" onClick={() => goStage('carregamento')} title={t('stage.skipDraftHelp')}>{t('stage.skipDraft')}</button>
@@ -402,7 +422,6 @@ export default function LiveGame() {
 
       {stage === 'carregamento' && (
         <>
-          {planPanel}
           <LoadingStage game={game} likely={likely} draftData={draft.data} ally={ally} enemy={enemy} onChange={change}
             onEdit={(side, index, tab) => setEditing({ side, index, tab })}
             voice={CAIXA ? null : <div className="live-bar ld-voice"><VoiceBar game={game} champions={champions} items={items} onApply={change} onUndo={history.length ? undo : null} /></div>} />
@@ -445,7 +464,6 @@ export default function LiveGame() {
             </div>
             <VoiceBar game={game} champions={champions} items={items} onApply={change} onUndo={history.length ? undo : null} />
           </div>
-          {planPanel}
           {sel && <p className="live-sel small">{t('live.selected', { name: sel.champion })}</p>}
           <LiveMapPanel game={game} onChange={change} now={now} ally={ally} />
           <LiveSituationPanel game={game} ally={ally} enemy={enemy} selected={selected} now={now} />
@@ -476,6 +494,9 @@ export default function LiveGame() {
           <p><RouteLink to="/partidas/lista">{t('live.toMatches')}</RouteLink></p>
         </>
       )}
+      </div>
+      {side}
+      </div>
 
       {editing && (
         <LivePlayerEditor
@@ -569,6 +590,17 @@ export default function LiveGame() {
         </div>
       )}
     </div>
+  );
+}
+
+/** The OBS scene before any match is open: it is set once, and the ticker is worth changing at any time. */
+function SceneHome({ byId }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <details className="panel live-scene-home" onToggle={(e) => setOpen(e.currentTarget.open)}>
+      <summary>{t('scene.title')}</summary>
+      {open && <SceneEditor game={null} likely={null} byId={byId} />}
+    </details>
   );
 }
 

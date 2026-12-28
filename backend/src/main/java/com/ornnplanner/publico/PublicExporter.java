@@ -441,6 +441,8 @@ public class PublicExporter {
         ex.add("de que print cada item foi transcrito (item.capture)");
         n = delete(c, "build_guide", "publico = 0");
         ex.add(n + " guia(s) não marcada(s)");
+        exec(c, "UPDATE build_guide SET notas = json_remove(notas, '$.hipoteses') WHERE json_valid(notas)");
+        ex.add("as hipóteses soltas das guias (propostas ainda não testadas)");
         if (tableExists(c, "community_guide")) {
             n = delete(c, "community_guide", "status <> 'aprovada'");
             ex.add(n + " guia(s) da comunidade não aprovada(s) (candidatas e recusadas)");

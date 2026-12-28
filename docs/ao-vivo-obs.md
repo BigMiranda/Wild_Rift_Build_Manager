@@ -46,7 +46,60 @@ guardou contra aquele adversário, e segue o draft até ele mudar algo.
 - **"Guardar no meu guia"** põe o plano em "Meus planos", guia privada do campeão, um caminho por adversário. Na próxima
   partida contra ele, o plano já aparece.
 
-## A página do OBS
+### Em dois lados, com as posições à vista
+
+Em tela larga (1000 px ou mais) a tela tem dois lados: à esquerda a partida, à direita "Meu plano" e "Cena do OBS", que
+ficam parados enquanto a partida rola. Em tela estreita vira uma coluna só.
+
+- **Posição**: cada item diz "1º", "2º"…, "Bota" ou "p/ o 3º" (componente), contando só os itens completos do caminho
+  (`guideTree.slotsOf`, `components/guide/Slots.jsx`). Ao escolher ou trocar um item, uma faixa em cima da loja mostra a
+  build com o lugar aberto. As guias usam o mesmo, em todos os ramos.
+- **Arrastar** (`dragSteps.js`, `guideTree.moveTo`): os itens mudam de lugar no plano e na árvore das guias, dentro do
+  mesmo caminho ou de um para outro. Soltar em qualquer ponto de um caminho põe o item no fim dele.
+
+### Hipóteses
+
+- **Caminho sem motivo**: "+ Hipótese" abre outro caminho com só um nome (condição `hipotese`, uma pergunta própria na
+  árvore, "Hipóteses"). Nenhuma leitura a escolhe sozinha: na partida vale com um clique; nas simulações, sempre "não".
+- **Solta**: uma build sem lugar no plano (`game.plan.hipoteses` na partida, `hipoteses` na guia, dentro de
+  `build_guide.notas`, sem mudar o banco). "Virar caminho" a põe no plano; ⤓ tira um caminho e guarda como solta;
+  "Guardar no meu guia" leva as duas coisas. O item arrastado do plano para ela é copiado.
+- A campanha de guias testa as soltas junto com os caminhos do usuário (`ownBuilds`). O site nunca as recebe
+  (`PublicExporter`, `caixa_api.py`).
+
+## A cena única do OBS
+
+Ideia do usuário: em vez de várias fontes ajustadas no OBS, **uma** fonte Navegador por cima de tudo, com áreas
+invisíveis onde o OBS mostra o jogo e a câmera, e o resto controlado pelo app. Link `#/obs/cena`; editor na aba "Cena do
+OBS" do Ao vivo (e na lista de partidas, para arrumar antes de abrir uma).
+
+- `frontend/src/obsScene.js` (puro, `test/obsScene.test.mjs`): o que o usuário escolheu (`readScene`) e onde tudo vai
+  (`layoutScene`). A conta parte da proporção do jogo, que nunca é esticada: num celular 19,5:9 em 1920 × 1080 sobram 84
+  px em cima (letreiro) e 111 embaixo (runas e build). Dois formatos: jogo na largura toda, ou menor com uma coluna
+  (câmera em cima, próxima decisão embaixo). A peça arrastada à mão guarda o lugar em frações da tela; "voltar ao
+  automático" desfaz.
+- `components/obs/SceneView.jsx` é o desenho, o mesmo na página e na prévia do editor (`SceneEditor.jsx`). As peças
+  (`components/obs/pieces.jsx`) também servem às fontes separadas. A página inteira muda de tamanho por igual: se a fonte
+  for esticada, sobram bordas em vez de runas ovais.
+- O mapa coberto mostra a próxima decisão, só os campeões ou uma frase. O letreiro repete as frases do usuário e, se ele
+  quiser, a partida (confronto, runa, próximo item). A cor de fundo é a do tema.
+- A cena fica em `aprendizado › obs_cena` (`api/ObsSceneStore`, `GET` / `PUT /api/draft/cena`); a versão que a página
+  pergunta a cada segundo junta a da partida e a da cena.
+- **Alinhar sozinho** (`obsSocket.js`): o OBS 28 ou mais novo traz um servidor WebSocket. Com ele ligado e a senha
+  digitada pelo usuário (só na memória da página, nunca salva nem mandada ao servidor do app), o app lê o tamanho da tela
+  e das fontes, o usuário diz qual fonte vai em cada área, e "Alinhar no OBS" as põe no lugar sem esticar. "Desfazer"
+  devolve a posição anterior. Testado com um OBS falso e com o exemplo de senha da documentação dele; **ainda não com um
+  OBS de verdade**. Sem isso, o editor mostra X, Y, largura e altura para copiar.
+
+Isto não toca no jogo: conversa só com o OBS, no mesmo computador, e só quando o usuário clica.
+
+## Fotos dos campeões
+
+`tools/retratos_wild_rift.py` junta os recortes das partidas confirmadas (`capturas/retratos/`) por aparência e faz de
+cada campeão um retrato redondo com a arte do Wild Rift (`seed/campeoes-wr/`, 144 campeões). `/api/champions/icons`
+serve esses e, na falta, os antigos de `seed/campeoes/`, que o leitor de partidas continua usando para comparar.
+
+## As fontes separadas
 
 `#/obs` (`pages/Obs.jsx`), um link só: mostra a última partida salva e pergunta ao app a cada segundo
 (`GET /api/draft/obs?desde=`, que responde só a versão quando nada mudou). O desenho sai do tamanho da fonte:

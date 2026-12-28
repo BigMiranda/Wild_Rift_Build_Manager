@@ -106,7 +106,7 @@ a.cb-tile:hover { background: var(--forja-ferro); }
 .cb-grid.small .cb-tile { flex-direction: column; gap: 5px; text-align: center; }
 .cb-grid.small .cb-name { max-width: 100%; font-size: 12px; font-weight: 500; }
 .cb-tile[aria-pressed="true"] { background: var(--forja-brasa-suave); border-color: var(--forja-brasa); }
-.champ-photo { border-radius: 8px; }
+.champ-photo { border-radius: 50%; }
 
 /* ---- the champion's page */
 .cp-back { margin-bottom: 14px; padding: 4px 0; }

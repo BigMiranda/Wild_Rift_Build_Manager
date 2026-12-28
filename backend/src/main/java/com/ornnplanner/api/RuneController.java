@@ -40,10 +40,14 @@ public class RuneController {
         return icon("seed/runas/", file, request);
     }
 
-    /** The champions' portraits (LoL PC square icons, {@code tools/campeoes_retratos.py}). */
+    /**
+     * The champions' portraits: Wild Rift's own art, cut from the real matches ({@code tools/retratos_wild_rift.py}), else
+     * the LoL PC square icon ({@code tools/campeoes_retratos.py}, which the matches' reader compares with and stays as it is).
+     */
     @GetMapping("/api/champions/icons/{file}")
     public ResponseEntity<Resource> championIcon(@PathVariable String file, WebRequest request) throws IOException {
-        return icon("seed/campeoes/", file, request);
+        boolean own = FILE.matcher(file).matches() && new ClassPathResource("seed/campeoes-wr/" + file).exists();
+        return icon(own ? "seed/campeoes-wr/" : "seed/campeoes/", file, request);
     }
 
     @GetMapping("/api/spells/icons/{file}")

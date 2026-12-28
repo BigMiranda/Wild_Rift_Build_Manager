@@ -44,12 +44,14 @@ public class DraftController {
     private final TipsService tips;
     private final LoadoutService loadout;
     private final LikelyService likely;
+    private final ObsSceneStore scene;
     private String obsVersion;
     private Map<String, List<LikelyService.Card>> obsLikely;
 
     public DraftController(LiveGameRepository games, DraftCatalog catalog, VoiceAliases aliases, DraftService draft, DraftTablesService tables,
                            FirstEncounterService encounter, LiveBuildsService builds, TipsService tips, LoadoutService loadout,
-                           LikelyService likely) {
+                           LikelyService likely, ObsSceneStore scene) {
+        this.scene = scene;
         this.likely = likely;
         this.loadout = loadout;
         this.tips = tips;
@@ -132,16 +134,22 @@ public class DraftController {
     }
 
     /**
-     * What the OBS page draws ({@code #/obs}), asked every second: the last saved match and its ten likely cards.
-     * {@code desde} = the version the page already has: the answer is then only the version, with no work done.
+     * What the OBS pages draw ({@code #/obs} and {@code #/obs/cena}), asked every second: the last saved match, its ten
+     * likely cards and the scene. {@code desde} = the version the page already has: the answer is then only the version,
+     * with no work done.
      */
     @GetMapping("/obs")
     public synchronized Map<String, Object> obs(@RequestParam(required = false) String desde) {
         Map<String, Object> out = new LinkedHashMap<>();
         LiveGameModel.Game g = games.latest().orElse(null);
         String version = g == null ? "-" : g.id + "@" + g.updatedAt;
-        out.put("versao", version);
-        if (g == null || version.equals(desde)) {
+        String whole = version + "|" + scene.version();
+        out.put("versao", whole);
+        if (whole.equals(desde)) {
+            return out;
+        }
+        out.put("cena", scene.read());
+        if (g == null) {
             return out;
         }
         if (!version.equals(obsVersion)) {
@@ -152,6 +160,17 @@ public class DraftController {
         out.put("jogo", g);
         out.put("provaveis", obsLikely);
         return out;
+    }
+
+    /** The scene of the one OBS page: which pieces show, where the see-through areas are, the ticker (frontend obsScene.js). */
+    @GetMapping("/cena")
+    public Map<String, Object> scene() {
+        return scene.read();
+    }
+
+    @PutMapping("/cena")
+    public Map<String, Object> scene(@RequestBody Map<String, Object> next) {
+        return scene.write(next);
     }
 
     /** Parte 6: tips against each chosen enemy (templates with measured numbers, each with its source). */

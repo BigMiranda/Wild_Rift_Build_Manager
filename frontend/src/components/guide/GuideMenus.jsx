@@ -200,6 +200,7 @@ export function ConditionPicker({ subject, cond, items, onChange, onHelp, unitCo
   const [own, setOwn] = useState(cond?.type === 'proposito' && !PURPOSES.includes(cond.value) ? cond.value ?? '' : '');
   const [said, setSaid] = useState(cond?.type === 'situacao' ? cond.value ?? '' : '');
   const [count, setCount] = useState(cond?.count ?? 1);
+  const [hyp, setHyp] = useState(cond?.type === 'hipotese' ? cond.value ?? '' : '');
   const team = subject === 'inimigos' || subject === 'aliados';
 
   const pick = (type, value, extra = {}) => {
@@ -268,6 +269,13 @@ export function ConditionPicker({ subject, cond, items, onChange, onHelp, unitCo
             <p className="gm-none">{t('g.ownWordsHelp')}</p>
           </section>
         </>
+      );
+    case 'hipotese':
+      return (
+        <form className="gm-inline" onSubmit={(e) => { e.preventDefault(); onChange({ type: 'hipotese', op: '>=', value: hyp.trim() }); }}>
+          <input value={hyp} maxLength={60} placeholder={t('plan.cond.hypPh')} aria-label={t('g.w.hypothesis')} onChange={(e) => setHyp(e.target.value)} />
+          <button type="submit">{t(cond ? 'g.use' : 'plan.hypOpen')}</button>
+        </form>
       );
     case 'estilo': return group(t('g.subj.estilo'), 'estilo', LANE_STYLES, styleName);
     case 'rota': return group(t('g.subj.rota'), 'rota', LANES);

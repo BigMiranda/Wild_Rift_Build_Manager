@@ -1,0 +1,91 @@
+import { useId, useLayoutEffect, useRef, useState } from 'react';
+import { t } from '../../i18n.js';
+import { factsOf, likelyNodes, loadoutNow, meIn, readPlan } from '../../livePlan.js';
+import { barShape, layoutScene } from '../../obsScene.js';
+import { Bar, Board, Square, Strip, Versus, Whole } from './pieces.jsx';
+
+/** What the pieces read of a match: the user, the plan's reading, the loadout and the items' names; null = not told who they are. */
+export function matchOf(game, likely, byId) {
+  const me = game ? meIn(game, likely) : null;
+  if (!me) return null;
+  const nodes = game.plan.nodes?.length ? game.plan.nodes : likelyNodes(me);
+  const read = readPlan(nodes, factsOf(game, likely, byId), game.plan.choice);
+  return { me, nodes, read, load: loadoutNow(me, read), name: (id) => byId.get(id)?.name ?? '' };
+}
+
+/**
+ * The whole scene, in px of its canvas: the background with its see-through areas, then the blocks. The page OBS shows and
+ * the editor's preview are this same drawing.
+ */
+export default function SceneView({ scene, game, likely, byId }) {
+  const id = useId();
+  const { w, h, game: hole, areas, blocks } = layoutScene(scene);
+  const m = matchOf(game, likely, byId);
+  const decided = blocks.some((b) => b.id === 'decisao' || (b.id === 'mapa' && scene.mapa.mostra === 'decisao'));
+  const draw = (b) => {
+    if (b.id === 'letreiro') return <Ticker {...b} lines={tickerLines(scene.letreiro, m)} pace={scene.letreiro.ritmo} />;
+    if (b.id === 'mapa' && scene.mapa.mostra !== 'decisao') return <Cover {...b} text={scene.mapa.mostra === 'frase' ? scene.mapa.frase : null} m={m} />;
+    if (!m) return b.id === 'mapa' ? <Cover {...b} text={t('plan.obs.waiting')} /> : null;
+    // the next decision is said once: in the column when there is one, else over the map
+    if (b.id === 'mapa' && blocks.some((x) => x.id === 'decisao')) return <Cover {...b} m={m} />;
+    if (b.id === 'mapa' || b.id === 'decisao') return <Square w={b.w} h={b.h} {...m} />;
+    const shape = barShape(b.w, b.h);
+    if (shape === 'largo') return <Board w={b.w} h={b.h} decided={decided} {...m} />;
+    return shape === 'barra' ? <Bar w={b.w} h={b.h} decided={decided} {...m} /> : shape === 'pe' ? <Strip w={b.w} h={b.h} standing {...m} /> : <Whole w={b.w} h={b.h} {...m} />;
+  };
+  return (
+    <div className="ob-cena" style={{ width: w, height: h }}>
+      <svg width={w} height={h} aria-hidden="true">
+        <mask id={id}>
+          <rect width={w} height={h} fill="#fff" />
+          {[hole, ...areas].map((a, i) => <rect key={i} x={a.x} y={a.y} width={a.w} height={a.h} fill="#000" />)}
+        </mask>
+        <rect className="ob-fundo" width={w} height={h} mask={`url(#${id})`} />
+        <rect className="ob-moldura" x={hole.x} y={hole.y} width={hole.w} height={hole.h} />
+        {areas.map((a) => <rect key={a.id} className="ob-moldura area" x={a.x} y={a.y} width={a.w} height={a.h} />)}
+      </svg>
+      {blocks.map((b) => (
+        <div key={b.id} className={`ob-bloco ${b.id}`} style={{ left: b.x, top: b.y, width: b.w, height: b.h }}>{draw(b)}</div>
+      ))}
+    </div>
+  );
+}
+
+/** The user's lines, and what the match says by itself. */
+function tickerLines(l, m) {
+  const own = l.frases.map((x) => x.trim()).filter(Boolean);
+  if (!l.partida || !m) return own;
+  const { me, read, load, name } = m;
+  return [
+    ...own,
+    me.opponent ? `${me.player.champion} × ${me.opponent.player.champion}` : me.player.champion,
+    load.page?.keystone && `${t('scene.t.rune')}: ${load.page.keystone}`,
+    read.next ? `${t('plan.next')}: ${name(read.next.itemId)}` : read.items.length > 0 && t('plan.done'),
+  ].filter(Boolean);
+}
+
+/** A line of text going by for ever: the group is repeated as many times as it takes to fill the width. */
+function Ticker({ w, h, lines, pace }) {
+  const one = useRef(null);
+  const [len, setLen] = useState(0);
+  const text = lines.join('|');
+  useLayoutEffect(() => { setLen(one.current?.offsetWidth ?? 0); }, [text, h]);
+  if (!lines.length) return null;
+  const copies = len ? Math.ceil(w / len) + 1 : 1;
+  const group = (k) => <span key={k} ref={k === 0 ? one : undefined} aria-hidden={k > 0}>{lines.map((x, i) => <b key={i}>{x}<i /></b>)}</span>;
+  return (
+    <div className="ob ob-letreiro" style={{ fontSize: h * 0.46 }}>
+      <p style={len ? { '--len': `${-len}px`, animationDuration: `${len / Math.max(10, pace)}s` } : undefined}>{Array.from({ length: copies }, (_, k) => group(k))}</p>
+    </div>
+  );
+}
+
+/** The map covered: a text, else who plays whom, else only closed. */
+function Cover({ w, h, text, m }) {
+  const u = Math.min(w, h) / 100;
+  return (
+    <div className="ob ob-quadro ob-wait" style={{ '--u': `${u}px` }}>
+      {text ? <p>{text}</p> : m && <Versus me={m.me} size={34 * u} />}
+    </div>
+  );
+}
