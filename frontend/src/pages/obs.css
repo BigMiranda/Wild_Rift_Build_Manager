@@ -62,7 +62,7 @@ html.obs, html.obs body { zoom: 1 !important; }   /* the app's reading zoom woul
 .ob-cena > svg { position: absolute; inset: 0; display: block; }
 .ob-fundo { fill: var(--forja-carvao); }
 .ob-moldura { fill: none; stroke: var(--forja-borda); stroke-width: 2; }
-.ob-moldura.area { stroke: var(--forja-brasa); stroke-width: 4; }
+.ob-vao { position: absolute; box-sizing: border-box; border: 3px solid var(--forja-brasa); }
 .ob-bloco { position: absolute; overflow: hidden; background: var(--forja-carvao); }
 .ob-bloco.mapa { border-right: 2px solid var(--forja-borda); border-bottom: 2px solid var(--forja-borda); box-sizing: border-box; }
 .ob-letreiro { display: flex; align-items: center; overflow: hidden; background: var(--forja-carvao-fundo); }

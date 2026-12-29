@@ -156,13 +156,33 @@ export function buy(p, itemId, items = []) {
   }
   p.components = comps;
   // boots bought over boots: the old ones were part of the recipe (an upgrade) or are sold (a swap)
-  if (it && (it.tabs ?? []).includes('Botas')) {
-    p.items = (p.items ?? []).filter((id) => !(byId.get(id)?.tabs ?? []).includes('Botas'));
-  } else {
-    p.items = (p.items ?? []).filter((id) => !recipe.includes(id));
-  }
-  if (!p.items.includes(itemId) || !it) p.items = [...p.items, itemId];
+  const boots = it && (it.tabs ?? []).includes('Botas');
+  const spent = (id) => id !== itemId && (boots ? (byId.get(id)?.tabs ?? []).includes('Botas') : recipe.includes(id));
+  const held = p.items ?? [];
+  // what replaces something keeps its place in the order: the boots bought second are still the second purchase
+  const at = held.findIndex(spent);
+  const rest = held.filter((id) => !spent(id));
+  if (rest.includes(itemId) && it) p.items = rest;
+  else p.items = at < 0 ? [...rest, itemId] : [...rest.slice(0, at), itemId, ...rest.slice(at)];
   return p;
+}
+
+/** The purchase order with one moved: from its place to before the one at `to` (the length = the end). */
+export function moveItem(ids, from, to) {
+  const rest = ids.filter((_, k) => k !== from);
+  rest.splice(to > from ? to - 1 : to, 0, ids[from]);
+  return rest;
+}
+
+/** An item chosen for the place of another: it takes that place in the order (if it was already held, it moves there). */
+export function swapItem(p, at, itemId, items = []) {
+  const it = items.find((i) => i.id === itemId);
+  if (at == null || at >= (p.items ?? []).length || !isFinished(it)) return buy(p, itemId, items);
+  const old = p.items[at];
+  const bought = buy({ ...p, items: p.items.filter((_, k) => k !== at) }, itemId, items);
+  if (old === itemId) return { ...p };
+  const before = p.items.slice(0, at).filter((id) => bought.items.includes(id) && id !== itemId).length;
+  return { ...bought, items: moveItem(bought.items, bought.items.indexOf(itemId), bought.items.indexOf(itemId) < before ? before + 1 : before) };
 }
 
 /** Every component id of an item, down the tree (`components`: [{itemId, quantity}], as /api/items sends them). */

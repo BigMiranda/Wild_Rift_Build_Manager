@@ -41,12 +41,16 @@ export default function SceneView({ scene, game, likely, byId }) {
           {[hole, ...areas].map((a, i) => <rect key={i} x={a.x} y={a.y} width={a.w} height={a.h} fill="#000" />)}
         </mask>
         <rect className="ob-fundo" width={w} height={h} mask={`url(#${id})`} />
-        <rect className="ob-moldura" x={hole.x} y={hole.y} width={hole.w} height={hole.h} />
-        {areas.map((a) => <rect key={a.id} className="ob-moldura area" x={a.x} y={a.y} width={a.w} height={a.h} />)}
+        <mask id={`${id}j`}>
+          <rect width={w} height={h} fill="#fff" />
+          {areas.map((a) => <rect key={a.id} x={a.x} y={a.y} width={a.w} height={a.h} fill="#000" />)}
+        </mask>
+        <rect className="ob-moldura" x={hole.x} y={hole.y} width={hole.w} height={hole.h} mask={`url(#${id}j)`} />
       </svg>
       {blocks.map((b) => (
         <div key={b.id} className={`ob-bloco ${b.id}`} style={{ left: b.x, top: b.y, width: b.w, height: b.h }}>{draw(b)}</div>
       ))}
+      {areas.map((a) => <div key={a.id} className="ob-vao" style={{ left: a.x, top: a.y, width: a.w, height: a.h }} />)}
     </div>
   );
 }

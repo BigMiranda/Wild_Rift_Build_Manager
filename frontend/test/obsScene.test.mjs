@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-const { barShape, layoutScene, newArea, readScene, snapBox, toRect } = await import('../src/obsScene.js');
+const { barShape, giveWay, layoutScene, newArea, readScene, snapBox, toRect } = await import('../src/obsScene.js');
 const { alignObs, authOf, backTo, connectObs, readObs, undoAlign } = await import('../src/obsSocket.js');
 
 const at = (list, id) => list.find((x) => x.id === id);
@@ -28,6 +28,7 @@ test('todo formato, proporção e tela: nada sai da tela e o jogo não estica', 
           assert.ok(Math.abs(p.game.w / p.game.h - proporcao) < 0.02, name);
           for (const b of [p.game, ...p.areas, ...p.blocks]) assert.ok(inside(b, ...tela), `${name} ${b.id ?? 'jogo'} ${JSON.stringify(b)}`);
           for (const b of p.blocks) if (!b.over) assert.equal(cross(b, p.game), false, `${name} ${b.id}`);
+          for (const b of p.blocks) if (b.id !== 'mapa') for (const a of p.areas) assert.equal(cross(b, a), false, `${name} ${b.id} por cima de ${a.id}`);
         }
       }
     }
@@ -43,6 +44,32 @@ test('coluna: câmera em cima e a próxima decisão no resto, dos dois lados', (
     assert.equal(cross(cam, p.game), false);
     assert.equal(d.x < p.game.x, lado === 'direita');
   }
+});
+
+test('a câmera embaixo encosta na borda e a barra de baixo encolhe para o lado livre', () => {
+  // a cena do usuário: build em cima, letreiro embaixo na largura toda, câmera quadrada
+  const saved = (canto, on = true) => readScene({
+    jogo: { proporcao: 2.17, rect: [0, 0.1028, 1, 0.8194] }, letreiro: { rect: [0, 0.9222, 1, 0.0778] }, build: { rect: [0, 0, 1, 0.1028] },
+    livres: [newArea('Câmera', { id: 'camera', on, proporcao: 1, tamanho: 20, canto })],
+  });
+  const left = layoutScene(saved('baixo-esq'));
+  const cam = at(left.areas, 'camera');
+  assert.deepEqual([cam.x, cam.y, cam.w, cam.h], [0, 696, 384, 384]);
+  const bar = at(left.blocks, 'letreiro');
+  assert.deepEqual([bar.x, bar.w, bar.y, bar.h], [384, 1536, 996, 84]);
+  assert.equal(bar.whole.w, 1920);
+  assert.equal(at(left.blocks, 'build').w, 1920, 'a barra que ela não toca fica inteira');
+  const right = at(layoutScene(saved('baixo-dir')).blocks, 'letreiro');
+  assert.deepEqual([right.x, right.w], [0, 1536]);
+  assert.equal(at(layoutScene(saved('baixo-esq', false)).blocks, 'letreiro').w, 1920, 'sem câmera, volta a ser inteira');
+});
+
+test('abrir espaço: o maior pedaço que sobra, sem afinar uma barra', () => {
+  const bar = { x: 0, y: 1000, w: 1920, h: 80 };
+  assert.deepEqual(giveWay(bar, [{ x: 500, y: 900, w: 300, h: 180 }]), { x: 800, y: 1000, w: 1120, h: 80 });
+  assert.deepEqual(giveWay(bar, [{ x: 0, y: 800, w: 400, h: 208 }]), { x: 0, y: 1008, w: 1920, h: 72 }, 'encostou pouco: só baixa um pouco');
+  assert.deepEqual(giveWay(bar, [{ x: 0, y: 0, w: 1920, h: 1080 }]), bar, 'sem sobra: fica como estava');
+  assert.deepEqual(giveWay({ x: 0, y: 0, w: 400, h: 900 }, [{ x: 0, y: 0, w: 400, h: 300 }]), { x: 0, y: 300, w: 400, h: 600 });
 });
 
 test('a peça posta à mão fica onde foi posta e volta ao automático', () => {

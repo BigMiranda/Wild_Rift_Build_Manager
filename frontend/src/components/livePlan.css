@@ -67,4 +67,12 @@
   .live-side { position: sticky; top: calc(var(--sticky-top, 0px) + var(--stages, 0px)); max-height: calc(var(--view-h, 100vh) - var(--sticky-top, 0px) - var(--stages, 0px) - 8px); overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
   .live-two .live-teams { gap: 6px; }
 }
+/* the purchase order over the shop stays in sight while the shop scrolls */
+.live-order { position: sticky; top: 0; z-index: 3; margin-bottom: 8px; background: var(--forja-carvao); border-radius: var(--forja-raio); }
+.live-order .buildbar-list { gap: 0; }
+.live-order .buildbar-item { padding: 2px 9px; }
+.live-order .buildbar-actions button { min-width: 24px; min-height: 26px; padding: 0 5px; font-size: 18px; line-height: 1; }
+.live-order .buildbar-item[data-drop='before'] { box-shadow: -3px 0 0 var(--forja-brasa); }
+.live-order .buildbar-item[data-drop='after'] { box-shadow: 3px 0 0 var(--forja-brasa); }
+.live-order .buildbar-item.selected { border-color: var(--forja-brasa); background: var(--forja-brasa-suave); }
 @media (max-width: 999px) { .live-side:not(.draft) { order: -1; } }

@@ -57,6 +57,12 @@ ficam parados enquanto a partida rola. Em tela estreita vira uma coluna só.
 - **Arrastar** (`dragSteps.js`, `guideTree.moveTo`): os itens mudam de lugar no plano e na árvore das guias, dentro do
   mesmo caminho ou de um para outro. Soltar em qualquer ponto de um caminho põe o item no fim dele.
 
+### A ordem de compra na ficha
+
+Na aba Itens da ficha de cada campeão (`components/HeldItems.jsx`), a build é uma barra como a da loja da Build: arrastar ou
+‹ › muda a ordem, ✕ tira, e um clique num item faz o próximo da loja entrar no lugar dele. A bota aprimorada fica no lugar
+da bota que ela substitui, em vez de ir para o fim (`liveGame.js`: `buy`, `moveItem`, `swapItem`).
+
 ### Hipóteses
 
 - **Caminho sem motivo**: "+ Hipótese" abre outro caminho com só um nome (condição `hipotese`, uma pergunta própria na
@@ -81,6 +87,15 @@ OBS" do Ao vivo (e na lista de partidas, para arrumar antes de abrir uma).
 - `components/obs/SceneView.jsx` é o desenho, o mesmo na página e na prévia do editor (`SceneEditor.jsx`). As peças
   (`components/obs/pieces.jsx`) também servem às fontes separadas. A página inteira muda de tamanho por igual: se a fonte
   for esticada, sobram bordas em vez de runas ovais.
+- **As barras abrem espaço para a câmera** (`giveWay`): a área invisível encosta na borda da tela, e o letreiro, a build ou a
+  decisão que passaria por cima dela encolhe para o maior pedaço livre, também quando os dois foram postos à mão. O mapa
+  coberto não encolhe, porque ele tapa aquele lugar de propósito.
+- **Tamanho livre**: toda peça se puxa pelos quatro lados e pelos cantos; Shift no canto mantém a proporção. Se a área ficar
+  fora da proporção da imagem, o OBS mostra a imagem inteira e sobra uma faixa (a tela avisa). A peça menor fica sempre
+  por cima da maior na prévia, para o jogo não roubar o clique da câmera.
+- **Ctrl+Z / Ctrl+Y** (`undoKeys.js`), com botões na prévia: até 100 passos; um controle deslizante arrastado é um passo só.
+  Na partida, Ctrl+Z desfaz a última mudança dela; com a cena aberta ao lado, vale a que mudou por último. Num campo de
+  texto, a tecla continua sendo do texto.
 - O mapa coberto mostra a próxima decisão, só os campeões ou uma frase. O letreiro repete as frases do usuário e, se ele
   quiser, a partida (confronto, runa, próximo item). A cor de fundo é a do tema.
 - A cena fica em `aprendizado › obs_cena` (`api/ObsSceneStore`, `GET` / `PUT /api/draft/cena`); a versão que a página

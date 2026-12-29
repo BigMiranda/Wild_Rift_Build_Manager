@@ -57,9 +57,35 @@ function gameBox(s, W, H) {
   return { x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(h) };
 }
 
+const crosses = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+
+/**
+ * What is left of a box after giving way to the see-through areas it would cover: the biggest piece beside, above or
+ * under each one. A bar (one line) gives up width before it gets too thin to read. Nothing left = the box as it was.
+ */
+export function giveWay(box, areas) {
+  const thin = box.w / box.h >= 4 ? box.h * 0.6 : 1;
+  let b = box;
+  for (const a of areas) {
+    if (!crosses(b, a)) continue;
+    const right = b.x + b.w;
+    const under = b.y + b.h;
+    const left = [
+      { ...b, w: a.x - b.x },
+      { ...b, x: a.x + a.w, w: right - a.x - a.w },
+      { ...b, h: a.y - b.y },
+      { ...b, y: a.y + a.h, h: under - a.y - a.h },
+    ].filter((r) => r.w >= 40 && r.h >= thin);
+    if (!left.length) return box;
+    b = left.reduce((x, y) => (y.w * y.h > x.w * x.h ? y : x));
+  }
+  return b;
+}
+
 /**
  * Where everything goes, in px of the canvas: { w, h, game, areas (the see-through ones besides the game), blocks (what
- * the app draws) }. Each area and block is { id, x, y, w, h, over (it sits over the game), auto (not placed by hand) }.
+ * the app draws) }. Each area and block is { id, x, y, w, h, over (it sits over the game), auto (not placed by hand) };
+ * a block that gave way to an area (the camera) also has `whole`, its box before that.
  */
 export function layoutScene(scene) {
   const s = scene;
@@ -99,14 +125,21 @@ export function layoutScene(scene) {
       const h = w / a.proporcao;
       const used = stack[a.canto] ?? 0;
       const [v, hz] = a.canto.split('-');
-      put(areas, a.id, a, { x: hz === 'esq' ? game.x : game.x + game.w - w, y: v === 'cima' ? game.y + used : under - h - used, w, h }, { over: true });
+      put(areas, a.id, a, { x: hz === 'esq' ? 0 : W - w, y: v === 'cima' ? used : H - h - used, w, h }, { over: true });
       stack[a.canto] = used + h + gap;
     }
   }
   if (s.decisao.on && (s.decisao.rect || (column && s.modelo === 'coluna' && H - y > H * 0.15))) {
     put(blocks, 'decisao', s.decisao, column && { x: column.x, y, w: column.w, h: H - y });
   }
-  return { w: W, h: H, game, areas, blocks };
+  // nothing is drawn over the camera and the like; the map's cover stays, for it hides that place on purpose
+  const clear = blocks.map((b) => {
+    if (b.id === 'mapa') return b;
+    const { x, y: oy, w, h } = b;
+    const free = giveWay({ x, y: oy, w, h }, areas);
+    return free.x === x && free.y === oy && free.w === w && free.h === h ? b : { ...b, ...free, whole: { x, y: oy, w, h } };
+  });
+  return { w: W, h: H, game, areas, blocks: clear };
 }
 
 /** What the build's block shows by its shape: 'barra' (one line), 'largo' (two lines), 'pe' (standing) or 'plano' (room for every way). */

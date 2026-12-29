@@ -648,7 +648,8 @@ keep these in sync with the Java side when a rule changes.
   the source's size (`shapeOf`), polling `GET /api/draft/obs?desde=`. `#/obs/cena` is the one source over everything, with see-through
   areas for the game and the camera: `obsScene.js` (pure: the choices and the layout from the game's proportion), `components/obs/`
   (the drawing shared by the page and the editor), `ObsSceneStore` (`/api/draft/cena`), `obsSocket.js` (OBS's own WebSocket, only on
-  the user's click; the password is never kept). A hypothesis is a way with condition `hipotese` (never read as true) or a loose build
+  the user's click; the password is never kept). Bars give way to the see-through areas (`giveWay`); Ctrl+Z goes through
+  `undoKeys.js` (`useUndoKeys`: of the places on the screen, the one changed last). A hypothesis is a way with condition `hipotese` (never read as true) or a loose build
   (`hipoteses` of the plan and of a guide, inside `notas`; never exported). A purchase's place is `guideTree.slotsOf`; drags are
   `dragSteps.js` + `guideTree.moveTo`. Champion portraits are Wild Rift's own art (`tools/retratos_wild_rift.py` -> `seed/campeoes-wr/`);
   `seed/campeoes/` stays for the match reader.

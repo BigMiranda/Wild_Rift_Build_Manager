@@ -14,12 +14,26 @@
 .se-box { position: absolute; box-sizing: border-box; cursor: grab; border: 1px solid transparent; }
 .se-box:hover, .se-box:focus-visible { border-color: var(--forja-cinzas-2); }
 .se-box.hole { border: 1px dashed var(--forja-borda-forte); }
-.se-box.sel { border: 2px solid var(--forja-brasa); z-index: 2; }
+.se-box.sel { border: 2px solid var(--forja-brasa); }
 .se-box.drag { cursor: grabbing; background: var(--forja-brasa-suave); }
 .se-box > span { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 2px 8px; border-radius: 4px; font-size: 12px; white-space: nowrap; pointer-events: none;
   background: var(--forja-carvao); color: var(--forja-cinzas); }
 .se-box > i { position: absolute; right: -1px; bottom: -1px; width: 18px; height: 18px; background: var(--forja-brasa); clip-path: polygon(100% 0, 100% 100%, 0 100%); opacity: .55; cursor: nwse-resize; }
 .se-box:hover > i, .se-box.sel > i { opacity: 1; }
+/* the other corners: a square on the picked piece */
+.se-box > u.nw, .se-box > u.ne, .se-box > u.sw { width: 16px; height: 16px; z-index: 1; }
+.se-box > u.nw { left: -3px; top: -3px; cursor: nwse-resize; } .se-box > u.ne { right: -3px; top: -3px; cursor: nesw-resize; } .se-box > u.sw { left: -3px; bottom: -3px; cursor: nesw-resize; }
+.se-box.sel > u.nw::after, .se-box.sel > u.ne::after, .se-box.sel > u.sw::after { width: 10px; height: 10px; }
+.se-undo { display: inline-flex; gap: 4px; margin-left: auto; }
+.se-undo button { min-width: 40px; font-size: 17px; }
+/* the sides: a strip to pull, with a mark in the middle of the picked piece */
+.se-box > u { position: absolute; display: grid; place-items: center; }
+.se-box > u.n, .se-box > u.s { left: 0; right: 0; height: 9px; cursor: ns-resize; }
+.se-box > u.e, .se-box > u.w { top: 0; bottom: 0; width: 11px; cursor: ew-resize; }
+.se-box > u.n { top: -2px; } .se-box > u.s { bottom: -2px; } .se-box > u.e { right: -2px; } .se-box > u.w { left: -2px; }
+.se-box.sel > u::after { content: ''; background: var(--forja-brasa); border-radius: 2px; }
+.se-box.sel > u.n::after, .se-box.sel > u.s::after { width: 28px; height: 5px; }
+.se-box.sel > u.e::after, .se-box.sel > u.w::after { width: 5px; height: min(28px, 70%); }
 
 .se-pieces { list-style: none; margin: 0; padding: 0; display: grid; }
 .se-pieces li { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; padding: 5px 8px; border-bottom: 1px solid var(--forja-borda); min-height: 40px; }

@@ -3,6 +3,7 @@ import { api } from '../../api.js';
 import { t } from '../../i18n.js';
 import { unzoom } from '../../zoom.js';
 import { CORNERS, layoutScene, MAP_SHOWS, newArea, PROPORTIONS, readScene, snapBox, toRect } from '../../obsScene.js';
+import { newHistory, record, travel, useUndoKeys } from '../../undoKeys.js';
 import { alignObs, connectObs, readObs, undoAlign } from '../../obsSocket.js';
 import Fold from '../Fold.jsx';
 import SceneView from './SceneView.jsx';
@@ -10,15 +11,24 @@ import './sceneEditor.css';
 
 const link = (path) => `${window.location.origin}${window.location.pathname}${path}`;
 
-/** The scene as the app keeps it: { scene, change(fn or patch) }; each change is saved a moment later. */
+/** The steps already done outlive the editor (the user goes to "Meu plano" and back), while the scene is still the same. */
+let kept = null;
+
+/** The scene as the app keeps it: { scene, change(fn or patch), undo, redo }; each change is saved a moment later. */
 export function useScene() {
-  const [scene, setScene] = useState(null);
+  const [steps, setSteps] = useState(null);     // { past, now, future, at } of the scene
+  const last = useRef(null);
+  const changed = useRef(0);
   const [error, setError] = useState(null);
   const timer = useRef(null);
   const waiting = useRef(null);
   useEffect(() => {
     let live = true;
-    api.get('/api/draft/cena').then((s) => live && setScene(readScene(s))).catch((e) => live && setError(e.message));
+    api.get('/api/draft/cena').then((s) => {
+      if (!live) return;
+      const now = readScene(s);
+      show(kept && JSON.stringify(kept.now) === JSON.stringify(now) ? kept : newHistory(now));
+    }).catch((e) => live && setError(e.message));
     return () => { live = false; };
   }, []);
   const send = () => {
@@ -28,14 +38,24 @@ export function useScene() {
     if (s) api.put('/api/draft/cena', s).then(() => setError(null)).catch((e) => setError(e.message));
   };
   useEffect(() => send, []); // eslint-disable-line react-hooks/exhaustive-deps
-  const change = (patch) => setScene((s) => {
-    const next = readScene({ ...s, ...(typeof patch === 'function' ? patch(s) : patch) });
-    waiting.current = next;
+  const show = (h) => { last.current = h; kept = h; setSteps(h); };
+  const go = (h) => {
+    if (h === last.current) return;
+    show(h);
+    changed.current = Date.now();
+    waiting.current = h.now;
     clearTimeout(timer.current);
     timer.current = setTimeout(send, 300);
-    return next;
-  });
-  return { scene, change, error };
+  };
+  const change = (patch) => {
+    const s = last.current.now;
+    go(record(last.current, readScene({ ...s, ...(typeof patch === 'function' ? patch(s) : patch) }), Date.now()));
+  };
+  return {
+    scene: steps?.now ?? null, change, error, at: changed.current,
+    undo: steps?.past.length ? () => go(travel(last.current, true)) : null,
+    redo: steps?.future.length ? () => go(travel(last.current, false)) : null,
+  };
 }
 
 /**
@@ -43,8 +63,10 @@ export function useScene() {
  * dragged and resized over it, and what is not placed by hand arranges itself around the game.
  */
 export default function SceneEditor({ game, likely, byId, children }) {
-  const { scene, change, error } = useScene();
+  const { scene, change, error, undo, redo, at } = useScene();
   const [sel, setSel] = useState(null);
+  const box = useRef(null);
+  useUndoKeys(box, { undo, redo, at });
   if (!scene) return <section className="panel se"><h4>{t('scene.title')}</h4><p className="small muted">{error ?? t('scene.loading')}</p></section>;
   const plan = layoutScene(scene);
   const nameOf = (id) => (id === 'jogo' ? t('scene.p.jogo') : scene.livres.find((a) => a.id === id)?.nome ?? t(`scene.p.${id}`));
@@ -61,10 +83,16 @@ export default function SceneEditor({ game, likely, byId, children }) {
   const isAuto = (id) => !(id === 'jogo' ? scene.jogo : scene[id] ?? scene.livres.find((a) => a.id === id))?.rect;
   const reset = (id) => !isAuto(id) && <button type="button" className="link" onClick={() => piece(id, { rect: null })}>{t('scene.auto')}</button>;
 
+  /** A see-through area drawn out of its source's proportion: OBS fits the whole picture in it, with a strip left over. */
+  const loose = (b, p) => b && Math.abs(b.w / b.h / p - 1) > 0.03 && <span className="small muted" title={t('scene.gapHelp')}>{t('scene.gap')}</span>;
   return (
-    <section className="panel se" aria-label={t('scene.title')}>
+    <section className="panel se" aria-label={t('scene.title')} ref={box}>
       <div className="se-head">
         <h4>{t('scene.title')}</h4>
+        <span className="se-undo">
+          <button type="button" disabled={!undo} title={`${t('live.undo')} (Ctrl+Z)`} aria-label={t('live.undo')} onClick={() => undo()}>↶</button>
+          <button type="button" disabled={!redo} title={`${t('g.redo')} (Ctrl+Y)`} aria-label={t('g.redo')} onClick={() => redo()}>↷</button>
+        </span>
         <button type="button" className={scene.oculta ? '' : 'active'} aria-pressed={!scene.oculta} onClick={() => change({ oculta: !scene.oculta })}>{t(scene.oculta ? 'plan.obs.off' : 'plan.obs.on')}</button>
       </div>
       {error && <p className="notice error">{error}</p>}
@@ -85,6 +113,7 @@ export default function SceneEditor({ game, likely, byId, children }) {
         <li className={sel === 'jogo' ? 'sel' : ''}>
           <span className="se-name"><i className="se-hole" /> {t('scene.p.jogo')}</span>
           <Proportion value={scene.jogo.proporcao} onChange={(proporcao) => piece('jogo', { proporcao, rect: null })} />
+          {loose(plan.game, scene.jogo.proporcao)}
           {reset('jogo')}
         </li>
         {pieces.map((id) => (
@@ -112,6 +141,7 @@ export default function SceneEditor({ game, likely, byId, children }) {
                 <input type="range" min="8" max="45" value={a.tamanho} aria-label={t('scene.areaSize')} title={t('scene.areaSize')} onChange={(e) => piece(a.id, { tamanho: Number(e.target.value) })} />
               </>
             )}
+            {a.on && a.rect && loose(plan.areas.find((x) => x.id === a.id), a.proporcao)}
             {reset(a.id)}
             <button type="button" className="lp-mini" title={t('scene.removeArea')} aria-label={t('scene.removeArea')} onClick={() => change((s) => ({ livres: s.livres.filter((x) => x.id !== a.id) }))}>✕</button>
           </li>
@@ -126,7 +156,7 @@ export default function SceneEditor({ game, likely, byId, children }) {
   );
 }
 
-/** The page in small, with a box over each piece: a click picks it, a drag moves it, the corner resizes it. */
+/** The page in small, with a box over each piece: a click picks it, a drag moves it, any side or corner resizes it (Shift keeps the proportion). */
 function Stage({ scene, plan, game, likely, byId, sel, setSel, place, nameOf }) {
   const ref = useRef(null);
   const [k, setK] = useState(0);
@@ -139,10 +169,12 @@ function Stage({ scene, plan, game, likely, byId, sel, setSel, place, nameOf }) 
     ro.observe(el);
     return () => ro.disconnect();
   }, [plan.w]);
-  const boxes = [{ id: 'jogo', ...plan.game }, ...plan.areas, ...plan.blocks];
+  // the biggest first: a small piece is always over a big one, so that the picked game never covers the camera
+  const boxes = [{ id: 'jogo', ...plan.game }, ...plan.areas, ...plan.blocks].sort((a, b) => b.w * b.h - a.w * a.h);
   const at = (b) => (drag?.id === b.id ? drag.box : b);
   const hole = (id) => id === 'jogo' || plan.areas.some((a) => a.id === id);
-  const locked = (id) => (id === 'jogo' ? scene.jogo.proporcao : scene.livres.find((a) => a.id === id && a.fonte)?.proporcao);
+  /** What Shift keeps: the source's proportion in a see-through area, else the piece's own. */
+  const ratio = (b) => (b.id === 'jogo' ? scene.jogo.proporcao : scene.livres.find((a) => a.id === b.id)?.proporcao) ?? b.w / b.h;
   const start = (e, b, moving) => {
     if (e.button !== 0) return;
     e.preventDefault();
@@ -155,12 +187,23 @@ function Stage({ scene, plan, game, likely, byId, sel, setSel, place, nameOf }) 
       const dx = unzoom(m.clientX - from.x) / k;
       const dy = unzoom(m.clientY - from.y) / k;
       if (!last && Math.hypot(dx, dy) * k < 4) return;
-      const raw = moving === 'tudo' ? { ...b, x: b.x + dx, y: b.y + dy } : { ...b, w: b.w + dx, h: b.h + dy };
+      // a bar that gave way to the camera moves whole, and gives way again where it lands
+      const c = moving === 'tudo' ? b.whole ?? b : b;
+      const raw = { x: c.x, y: c.y, w: c.w, h: c.h };
+      if (moving === 'tudo') { raw.x += dx; raw.y += dy; }
+      else {
+        if (moving.includes('e')) raw.w += dx;
+        if (moving.includes('s')) raw.h += dy;
+        if (moving.includes('w')) { raw.x += dx; raw.w -= dx; }
+        if (moving.includes('n')) { raw.y += dy; raw.h -= dy; }
+      }
       last = snapBox(raw, moving, lines, { W: plan.w, H: plan.h });
-      const p = moving !== 'tudo' && locked(b.id);
-      if (p) {
-        const w = Math.min(last.w, (plan.h - b.y) * p);
-        last = { ...last, w, h: w / p };
+      if (m.shiftKey && moving.length === 2) {
+        const p = ratio(b);
+        const north = moving.includes('n');
+        const left = moving.includes('w');
+        const w = Math.min(last.w, (north ? c.y + c.h : plan.h - c.y) * p);
+        last = { x: left ? c.x + c.w - w : c.x, y: north ? c.y + c.h - w / p : c.y, w, h: w / p };
       }
       setDrag({ id: b.id, box: last });
     };
@@ -178,7 +221,8 @@ function Stage({ scene, plan, game, likely, byId, sel, setSel, place, nameOf }) 
     if (!by) return;
     e.preventDefault();
     const n = e.shiftKey ? 20 : 2;
-    place(b.id, snapBox({ ...b, x: b.x + by[0] * n, y: b.y + by[1] * n }, 'tudo', [], { W: plan.w, H: plan.h, near: 0 }));
+    const c = b.whole ?? b;
+    place(b.id, snapBox({ x: c.x + by[0] * n, y: c.y + by[1] * n, w: c.w, h: c.h }, 'tudo', [], { W: plan.w, H: plan.h, near: 0 }));
   };
   return (
     <div className="se-stage" ref={ref} style={{ aspectRatio: `${plan.w} / ${plan.h}` }}>
@@ -194,6 +238,7 @@ function Stage({ scene, plan, game, likely, byId, sel, setSel, place, nameOf }) 
                 style={{ left: p.x * k, top: p.y * k, width: p.w * k, height: p.h * k }}
                 onPointerDown={(e) => start(e, b, 'tudo')} onFocus={() => setSel(b.id)} onKeyDown={(e) => keys(e, b)}>
                 {(hole(b.id) || sel === b.id) && <span>{nameOf(b.id)}</span>}
+                {['n', 's', 'e', 'w', 'nw', 'ne', 'sw'].map((d) => <u key={d} className={d} onPointerDown={(e) => start(e, b, d)} aria-hidden="true" />)}
                 <i onPointerDown={(e) => start(e, b, 'se')} aria-hidden="true" />
               </div>
             );

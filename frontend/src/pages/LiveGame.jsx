@@ -16,6 +16,7 @@ import {
 import LivePanels from '../components/LivePanels.jsx';
 import LiveGuidePanel from '../components/LiveGuidePanel.jsx';
 import LivePlanPanel, { ObsBox } from '../components/LivePlanPanel.jsx';
+import { useUndoKeys } from '../undoKeys.js';
 import SceneEditor from '../components/obs/SceneEditor.jsx';
 import LiveMapPanel from '../components/LiveMapPanel.jsx';
 import { useLikely } from '../useLikely.js';
@@ -61,6 +62,8 @@ export default function LiveGame() {
   const [saved, setSaved] = useState(true);
   const [, tick] = useState(0);
   const saveTimer = useRef(null);
+  const root = useRef(null);
+  const changedAt = useRef(0);
   const route = useRoute();
   const [panel, setPanel] = useState(null);
   const [sideTab, setSideTab] = useState('plano'); // plano | cena
@@ -104,6 +107,7 @@ export default function LiveGame() {
   /** Every change: the previous state goes to the undo history and the game is saved a moment later. */
   const change = (next) => {
     if (game) setHistory((h) => pushHistory(h, game));
+    changedAt.current = Date.now();
     setGame(next);
     setSaved(false);
   };
@@ -133,7 +137,10 @@ export default function LiveGame() {
     setGame(history[history.length - 1]);
     setHistory((h) => h.slice(0, -1));
     setSaved(false);
+    changedAt.current = Date.now();
   };
+  // Ctrl+Z undoes the match's last change too; with the scene open beside it, whichever was changed last
+  useUndoKeys(root, { undo: history.length ? undo : null, at: changedAt.current });
   const open = async (id) => {
     setError(null);
     setHistory([]);
@@ -343,7 +350,7 @@ export default function LiveGame() {
     </aside>
   );
   return (
-    <div className={`main live${side ? ' split' : ''}`}>
+    <div ref={root} className={`main live${side ? ' split' : ''}`}>
       <details className="panel live-setup" open={setupOpen} onToggle={(e) => setSetupOpen(e.currentTarget.open)}>
         <summary className="live-setup-sum">
           <button type="button" onClick={(e) => { e.preventDefault(); setGame(null); setHistory([]); }}>‹ {t('live.games')}</button>

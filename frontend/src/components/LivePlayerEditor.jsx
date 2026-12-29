@@ -6,7 +6,8 @@ import { ChampionAvatar } from './ChampionAvatar.jsx';
 import ItemIcon from './ItemIcon.jsx';
 import ShopBrowser from './ShopBrowser.jsx';
 import RuneEditor from './RuneEditor.jsx';
-import { LANES, buy } from '../liveGame.js';
+import { LANES, isFinished, swapItem } from '../liveGame.js';
+import HeldItems from './HeldItems.jsx';
 import PickLanes from './PickLanes.jsx';
 import ProfileTags, { useProfileFilter } from './ProfileTags.jsx';
 
@@ -75,6 +76,7 @@ export default function LivePlayerEditor({ player, side, champions, lanesOf, pos
   const [tab, setTab] = useState(startTab ?? (player.champion ? 'itens' : 'campeao'));
   const [runes, setRunes] = useState(false);
   const [startMode, setStartMode] = useState(false);
+  const [swap, setSwap] = useState(null);   // the place in the order the next item of the shop takes
   const tiles = useMemo(() => buildTiles(items), [items]);
   const byId = useMemo(() => new Map(items.map((i) => [i.id, i])), [items]);
   useEffect(() => {
@@ -189,14 +191,8 @@ export default function LivePlayerEditor({ player, side, champions, lanesOf, pos
 
       {tab === 'itens' && (
         <>
+          <HeldItems ids={player.items ?? []} byId={byId} swap={swap} onSwap={setSwap} onChange={(list) => set({ items: list })} />
           <div className="live-held">
-            <span className="muted small">{t('live.items')}</span>
-            {(player.items ?? []).map((id, k) => (
-              <button key={`${id}-${k}`} type="button" className="chip-item" title={t('picker.remove', { name: byId.get(id)?.name ?? id })}
-                onClick={() => set({ items: player.items.filter((_, j) => j !== k) })}>
-                <ItemIcon id={id} size={22} /> {byId.get(id)?.name ?? id} ✕
-              </button>
-            ))}
             {(player.components ?? []).length > 0 && <span className="muted small">{t('live.components')}</span>}
             {(player.components ?? []).map((id, k) => (
               <button key={`c${id}-${k}`} type="button" className="chip-item live-comp" onClick={() => set({ components: player.components.filter((_, j) => j !== k) })}>
@@ -228,7 +224,8 @@ export default function LivePlayerEditor({ player, side, champions, lanesOf, pos
                     setStartMode(false);
                     return;
                   }
-                  onChange({ ...player, ...buyInto(player, id, items) });
+                  onChange({ ...player, ...swapItem(JSON.parse(JSON.stringify(player)), swap, id, items) });
+                  if (isFinished(items.find((i) => i.id === id))) setSwap(null);
                 },
               })}
             />
@@ -247,11 +244,6 @@ export default function LivePlayerEditor({ player, side, champions, lanesOf, pos
       )}
     </div>
   );
-}
-
-/** A purchase made in the editor (the same rule as the quick action). */
-function buyInto(player, id, items) {
-  return buy(JSON.parse(JSON.stringify(player)), id, items);
 }
 
 /** Small row of a player's spells and runes, for the cards. */
