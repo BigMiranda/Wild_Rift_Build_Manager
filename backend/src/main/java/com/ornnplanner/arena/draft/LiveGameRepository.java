@@ -72,7 +72,8 @@ public class LiveGameRepository {
     public LiveGameModel.Game save(LiveGameModel.Game g) {
         String now = Instant.now().toString();
         if (g.name == null || g.name.isBlank()) {
-            g.name = "Partida " + now.substring(0, 16).replace('T', ' ');
+            // the user's own clock: the stored moments stay in UTC
+            g.name = "Partida " + java.time.LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"));
         }
         if (g.id == null) {
             GeneratedKeyHolder key = new GeneratedKeyHolder();

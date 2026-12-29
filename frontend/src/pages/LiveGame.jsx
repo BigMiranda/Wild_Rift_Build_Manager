@@ -596,10 +596,18 @@ export default function LiveGame() {
 /** The OBS scene before any match is open: it is set once, and the ticker is worth changing at any time. */
 function SceneHome({ byId }) {
   const [open, setOpen] = useState(false);
+  // the preview shows what the OBS page shows: the last match saved
+  const [last, setLast] = useState(null);
+  useEffect(() => {
+    if (!open) return undefined;
+    let live = true;
+    api.get('/api/draft/obs').then((d) => { if (live) setLast(d); }).catch(() => {});
+    return () => { live = false; };
+  }, [open]);
   return (
     <details className="panel live-scene-home" onToggle={(e) => setOpen(e.currentTarget.open)}>
       <summary>{t('scene.title')}</summary>
-      {open && <SceneEditor game={null} likely={null} byId={byId} />}
+      {open && <SceneEditor game={last?.jogo ?? null} likely={last?.provaveis ?? null} byId={byId} />}
     </details>
   );
 }
