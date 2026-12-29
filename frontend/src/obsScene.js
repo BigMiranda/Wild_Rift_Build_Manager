@@ -8,8 +8,8 @@
  */
 export const CANVAS = [1920, 1080];
 export const CORNERS = ['cima-esq', 'cima-dir', 'baixo-esq', 'baixo-dir'];
-/** What the page shows: the match, the draft over everything, out of a match (the ranks), or a pause over everything. */
-export const SCREENS = ['partida', 'draft', 'fora', 'pausa'];
+/** What the page shows: by itself (onAir), the match, the draft over everything, out of a match (the ranks), or a pause over everything. */
+export const SCREENS = ['auto', 'partida', 'draft', 'fora', 'pausa'];
 export const PAUSE_MAX = 180;
 export const MAP_SHOWS = ['decisao', 'cobrir', 'frase'];
 /** The game's width over its height, by what shows it. */
@@ -25,6 +25,8 @@ export const newArea = (nome, extra = {}) => ({ id: `a${Date.now().toString(36)}
 export function readScene(saved) {
   const s = saved ?? {};
   const piece = (k, d) => ({ ...d, ...(s[k] ?? {}), on: s[k]?.on ?? d.on, rect: rectOf(s[k]?.rect) });
+  // until 29/12 "by itself" was a mark on the match's screen, and only for the draft
+  const screen = (k) => (!SCREENS.includes(k) || (k === 'partida' && s.draft?.auto) ? 'auto' : k);
   const tela = Array.isArray(s.tela) && s.tela.every((v) => v >= 200 && v <= 8000) ? s.tela.map(Math.round) : CANVAS;
   return {
     tela,
@@ -39,12 +41,12 @@ export function readScene(saved) {
     decisao: piece('decisao', { on: true }),
     // what is on air now (never undone by Ctrl+Z) and each screen's own options
     ar: {
-      tela: SCREENS.includes(s.ar?.tela) ? s.ar.tela : 'partida',
-      antes: SCREENS.includes(s.ar?.antes) && s.ar.antes !== 'pausa' ? s.ar.antes : 'partida',   // where the pause goes back to
+      tela: screen(s.ar?.tela),
+      antes: s.ar?.antes === 'pausa' ? 'auto' : screen(s.ar?.antes),   // where the pause goes back to
       ate: Number.isFinite(s.ar?.ate) ? s.ar.ate : null,   // when the pause ends (ms)
       fila: !!s.ar?.fila,
     },
-    draft: { auto: !!s.draft?.auto, camera: !!s.draft?.camera },
+    draft: { camera: !!s.draft?.camera },
     fora: { conta: s.fora?.conta ?? null },
     pausa: { minutos: clamp(Math.round(num(s.pausa?.minutos, 10)), 1, PAUSE_MAX), frase: String(s.pausa?.frase ?? ''), camera: !!s.pausa?.camera },
     livres: (Array.isArray(s.livres) ? s.livres : [newArea('Câmera', { id: 'camera', on: false, canto: 'baixo-esq' })])
@@ -155,8 +157,15 @@ export function layoutScene(scene) {
   return { w: W, h: H, game, areas, blocks: clear };
 }
 
-/** What the page draws now: the chosen screen, or the draft by itself in the match's draft stage. `stage` null = no match. */
-export const onAir = (scene, stage) => (scene.ar.tela === 'partida' && scene.draft.auto && stage === 'draft' ? 'draft' : scene.ar.tela);
+/**
+ * The screen on air: the one chosen, or by itself: the phone's stage while its reader is on (docs/ao-vivo-celular.md),
+ * else the stage of the followed match. The loading screen is the match's: the game shows it.
+ */
+export function onAir(scene, stage, reader = null) {
+  if (scene.ar.tela !== 'auto') return scene.ar.tela;
+  const now = reader?.ligado && reader.etapa ? reader.etapa : stage;
+  return now === 'draft' || now === 'fora' ? now : 'partida';
+}
 
 /** What each screen keeps of the layout: { areas, blocks, game (its area stays open), cover (the box of what covers everything) }. */
 export function screenOf(scene, plan, shown) {

@@ -81,7 +81,7 @@ export function useScene(on = true) {
  * "Cena do OBS": the one OBS page, controlled from here. The preview is the page itself; each piece is turned on and off,
  * dragged and resized over it, and what is not placed by hand arranges itself around the game.
  */
-export default function SceneEditor({ sc, game, likely, byId, children }) {
+export default function SceneEditor({ sc, game, likely, byId, reader, children }) {
   const { scene, change, error, undo, redo, at } = sc;
   const [sel, setSel] = useState(null);
   const box = useRef(null);
@@ -187,7 +187,7 @@ function Stage({ scene, plan, elos, game, likely, byId, sel, setSel, place, name
     return () => ro.disconnect();
   }, [plan.w]);
   // the biggest first: a small piece is always over a big one, so that the picked game never covers the camera
-  const seen = screenOf(scene, plan, onAir(scene, game && stageOf(game)));   // only what this screen shows can be dragged
+  const seen = screenOf(scene, plan, onAir(scene, game && stageOf(game), reader));   // only what this screen shows can be dragged
   const boxes = [...(seen.game ? [{ id: 'jogo', ...plan.game }] : []), ...seen.areas, ...seen.blocks].sort((a, b) => b.w * b.h - a.w * a.h);
   const at = (b) => (drag?.id === b.id ? drag.box : b);
   const hole = (id) => id === 'jogo' || plan.areas.some((a) => a.id === id);
@@ -247,7 +247,7 @@ function Stage({ scene, plan, elos, game, likely, byId, sel, setSel, place, name
       {k > 0 && (
         <>
           <div className={`se-canvas${scene.oculta ? ' off' : ''}`} style={{ width: plan.w, height: plan.h, transform: `scale(${k})` }}>
-            <SceneView scene={scene} game={game} likely={likely} byId={byId} elos={elos} />
+            <SceneView scene={scene} game={game} likely={likely} byId={byId} elos={elos} reader={reader} />
           </div>
           {boxes.map((b) => {
             const p = at(b);

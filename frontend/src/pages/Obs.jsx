@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Component, useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '../api.js';
 import { setLanguage, loadSettings, t } from '../i18n.js';
 import { shapeOf } from '../livePlan.js';
@@ -9,12 +9,41 @@ import SceneView, { matchOf } from '../components/obs/SceneView.jsx';
 import './obs.css';
 
 /**
+ * OBS keeps this page open for days: when the app has a newer one (`app` = its main script), it loads itself again. Once
+ * for each version, so that a kept old copy never makes it load for ever.
+ */
+function renew(app) {
+  if (!import.meta.env.PROD || !app) return;
+  const name = app.split('/').pop();
+  if ([...document.scripts].some((s) => s.src.endsWith(name)) || sessionStorage.getItem('obs.app') === name) return;
+  sessionStorage.setItem('obs.app', name);
+  window.location.reload();
+}
+
+/**
  * The pages for OBS (local only, docs/ao-vivo-obs.md). `#/obs/cena` is one source over everything, controlled by the app
  * (obsScene.js). `#/obs` is one address added once for each place, drawn by the source's own size (livePlan.shapeOf).
  * Both only read: the last match saved in Ao vivo and the scene, asked every second (the answer is a version until
  * something changes). If the app goes down the last picture stays.
  */
 export default function Obs() {
+  return <Standing><Page /></Standing>;
+}
+
+/** Nobody looks at this page to load it again: one that fails to draw something tries again by itself, a little later. */
+class Standing extends Component {
+  state = { failed: false };
+
+  static getDerivedStateFromError() { return { failed: true }; }
+
+  componentDidCatch() { this.timer = setTimeout(() => this.setState({ failed: false }), 2000); }
+
+  componentWillUnmount() { clearTimeout(this.timer); }
+
+  render() { return this.state.failed ? null : this.props.children; }
+}
+
+function Page() {
   setLanguage(loadSettings());
   const whole = window.location.hash.startsWith('#/obs/cena');
   const [items, setItems] = useState(null);
@@ -51,6 +80,7 @@ export default function Obs() {
     const ask = async () => {
       try {
         const d = await api.get(`/api/draft/obs${version.current ? `?desde=${encodeURIComponent(version.current)}` : ''}`);
+        if (live) renew(d.app);
         if (live && d.versao !== version.current) {
           version.current = d.versao;
           setData(d);
@@ -75,7 +105,7 @@ export default function Obs() {
     const k = Math.min(w / scene.tela[0], h / scene.tela[1]);
     return (
       <div style={{ position: 'fixed', left: (w - scene.tela[0] * k) / 2, top: (h - scene.tela[1] * k) / 2, transform: `scale(${k})`, transformOrigin: '0 0' }}>
-        <SceneView scene={scene} game={data.jogo} likely={data.provaveis} byId={byId} elos={data.elos} />
+        <SceneView scene={scene} game={data.jogo} likely={data.provaveis} byId={byId} elos={data.elos} reader={data.leitor} />
       </div>
     );
   }

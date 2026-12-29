@@ -1,8 +1,8 @@
 # Ao vivo: sugestões das partidas reais, meu plano e a página do OBS (28/12/2026)
 
 Pedido do usuário: um layout dinâmico no OBS com a build e as runas da partida, acompanhando o draft e o plano que ele
-monta. Só no app local (nem o site nem a versão pública têm estas rotas), sem ler a tela do jogo: tudo é informado com
-o mouse no PC.
+monta. Só no app local (nem o site nem a versão pública têm estas rotas). Tudo é informado com o mouse no PC ou, desde 29/12, lido
+do celular (`docs/ao-vivo-celular.md`).
 
 ## O que a tela sugeria antes, e agora
 
@@ -57,13 +57,15 @@ ficam parados enquanto a partida rola. Em tela estreita vira uma coluna só.
 - **Arrastar** (`dragSteps.js`, `guideTree.moveTo`): os itens mudam de lugar no plano e na árvore das guias, dentro do
   mesmo caminho ou de um para outro. Soltar em qualquer ponto de um caminho põe o item no fim dele.
 
-### No ar: partida, draft, fora de partida e pausa
+### No ar: automático, partida, draft, fora de partida e pausa
 
 A faixa "No ar" (`components/obs/Broadcast.jsx`) fica no topo de todo o Ao vivo, na lista e dentro de qualquer partida: ela
 é da transmissão, não de uma partida. Abrir, fechar ou criar partidas não mexe nela, com uma exceção: criar uma partida
-quando a tela é "Fora de partida" volta para "Partida" e tira o "na fila".
+quando a tela é "Fora de partida" volta para o Automático e tira o "na fila".
 
-- **Partida**: a cena de sempre. Com "Mostrar o draft sozinho", a etapa Draft põe a tela de draft no ar e a etapa seguinte a tira.
+- **Automático** (o padrão; era a marca "Mostrar o draft sozinho"): segue o celular com a leitura ligada; sem ela, a etapa da
+  partida aberta. Qualquer outra tela escolhida à mão vale até voltar para ele.
+- **Partida**: a cena de sempre.
 - **Draft** (`DraftView.jsx`): cobre a cena inteira com os dois times, os banimentos e, no meio, o último campeão escolhido ou
   banido. Quem é o último fica na partida (`lastPick`), marcado por `liveGame.js › markLast` a cada mudança: trocar a ordem
   das fichas ou fixar uma rota não conta, e um campeão tirado perde o destaque.
@@ -159,4 +161,5 @@ se vencerem por mais que a sorte. Nenhuma campanha foi rodada com isto ainda.
 
 ## Fora, por escolha do usuário
 
-O leitor de runas da tela de carregamento ("Sem leitor por enquanto").
+Nada: o leitor de runas da tela de carregamento, recusado em 28/12 ("Sem leitor por enquanto"), foi pedido em 29/12
+(`docs/ao-vivo-celular.md`).

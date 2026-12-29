@@ -64,12 +64,20 @@ test('a câmera embaixo encosta na borda e a barra de baixo encolhe para o lado 
   assert.equal(at(layoutScene(saved('baixo-esq', false)).blocks, 'letreiro').w, 1920, 'sem câmera, volta a ser inteira');
 });
 
-test('o que vai ao ar: a partida, o draft (sozinho só na etapa), fora de partida e a pausa', () => {
+test('o que vai ao ar: sozinho pela etapa ou pelo celular, e a escolha à mão sempre vale', () => {
   const s = (ar, more = {}) => readScene({ ar, livres: [newArea('Câmera', { id: 'camera', proporcao: 1, tamanho: 20 })], ...more });
-  assert.equal(readScene({}).ar.tela, 'partida');
-  const auto = { draft: { auto: true } };
-  assert.deepEqual([onAir(s({}, auto), 'draft'), onAir(s({}, auto), 'partida'), onAir(s({}, auto), null), onAir(s({ tela: 'fora' }, auto), 'draft'), onAir(s({ tela: 'draft' }), null)],
-    ['draft', 'partida', 'partida', 'fora', 'draft']);
+  const auto = s({ tela: 'auto' });
+  assert.equal(readScene({}).ar.tela, 'auto');
+  assert.deepEqual([onAir(auto, 'draft'), onAir(auto, 'carregamento'), onAir(auto, 'partida'), onAir(auto, null)], ['draft', 'partida', 'partida', 'partida']);
+  // o celular manda na etapa enquanto a leitura está ligada
+  const phone = (etapa, ligado = true) => onAir(auto, 'draft', { ligado, etapa });
+  assert.deepEqual([phone('fora'), phone('draft'), phone('carregamento'), phone('partida'), phone(null), phone('fora', false)],
+    ['fora', 'draft', 'partida', 'partida', 'draft', 'draft']);
+  assert.deepEqual(['partida', 'draft', 'fora', 'pausa'].map((tela) => onAir(s({ tela }), 'draft', { ligado: true, etapa: 'fora' })), ['partida', 'draft', 'fora', 'pausa']);
+  // a marca antiga ("mostrar o draft sozinho") vira o Automático
+  const old = s({ tela: 'partida', antes: 'partida' }, { draft: { auto: true, camera: true } });
+  assert.deepEqual([old.ar.tela, old.ar.antes, old.draft], ['auto', 'auto', { camera: true }]);
+  assert.equal(readScene(readScene({ ar: { tela: 'partida' } })).ar.tela, 'partida');
   const seen = (scene) => screenOf(scene, layoutScene(scene), onAir(scene, 'partida'));
   const out = seen(s({ tela: 'fora' }));
   assert.deepEqual([out.game, out.blocks.map((b) => b.id).sort(), out.areas.length], [true, ['build', 'letreiro'], 1], 'sem o mapa coberto');
@@ -82,7 +90,7 @@ test('o que vai ao ar: a partida, o draft (sozinho só na etapa), fora de partid
 test('a contagem da pausa: segundos inteiros, zero quando acaba', () => {
   assert.deepEqual([secondsLeft(10_000, 0), secondsLeft(10_000, 9_001), secondsLeft(10_000, 10_000), secondsLeft(null, 5)], [10, 1, 0, 0]);
   assert.deepEqual([countdown(605), countdown(59), countdown(4500)], ['10:05', '0:59', '75:00']);
-  assert.deepEqual([readScene({ pausa: { minutos: 999 } }).pausa.minutos, readScene({ ar: { tela: 'pausa', antes: 'pausa' } }).ar.antes], [180, 'partida']);
+  assert.deepEqual([readScene({ pausa: { minutos: 999 } }).pausa.minutos, readScene({ ar: { tela: 'pausa', antes: 'pausa' } }).ar.antes], [180, 'auto']);
 });
 
 test('abrir espaço: o maior pedaço que sobra, sem afinar uma barra', () => {

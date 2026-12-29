@@ -2,6 +2,7 @@
 export const PT20 = {
   'sub.simulacoes.draft': 'Draft e partida',
   'live.title': 'Draft e partida',
+  'live.helpApp': 'Do draft ao fim da partida: ligue "Ler do celular" e ela se preenche sozinha, ou informe por toque ou voz. O que você corrigir à mão fica.',
   'live.help': 'Para quem assiste a uma partida (replay, transmissão, campeonato, coaching): você informa o que vê, por toque ou voz, e a tela acompanha do draft até o fim. Nada lê o jogo nem automatiza o cliente.',
   'live.new': 'Nova partida',
   'live.games': 'Partidas',
@@ -315,6 +316,7 @@ export const PT20 = {
 export const EN20 = {
   'sub.simulacoes.draft': 'Draft and match',
   'live.title': 'Draft and match',
+  'live.helpApp': 'From the draft to the end of the match: turn on "Read from the phone" and it fills itself, or tell it by touch or voice. What you correct by hand stays.',
   'live.help': 'For whoever watches a match (replay, stream, championship, coaching): you tell what you see, by touch or voice, and the screen follows it from the draft to the end. Nothing reads the game or automates the client.',
   'live.new': 'New match',
   'live.games': 'Matches',

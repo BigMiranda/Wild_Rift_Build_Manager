@@ -185,8 +185,9 @@ export function likelyNodes(me) {
   ].filter(Boolean);
 }
 
-/** Two trees that say the same (ids apart). */
-export const sameNodes = (a, b) => JSON.stringify(bare(a)) === JSON.stringify(bare(b));
+/** Two trees that say the same: ids apart, and with the empty fields apart too (the server's answer leaves them out). */
+export const sameNodes = (a, b) => JSON.stringify(bare(a), noEmpty) === JSON.stringify(bare(b), noEmpty);
+const noEmpty = (key, value) => value ?? undefined;
 const bare = (nodes) => (nodes ?? []).map(({ id, ...n }) => (n.kind === 'condicao' ? { ...n, then: bare(n.then), otherwise: bare(n.otherwise) } : n));
 
 // ---------------------------------------------------------------- editing

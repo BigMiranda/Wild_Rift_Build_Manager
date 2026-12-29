@@ -6,11 +6,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 A personal, 100% local tool for League of Legends: Wild Rift (originally focused on Ornn): plan item purchase order
 over time, price stats in gold, simulate fights, and train small AI policies in a 2D "Arena". The app never touches the
-game (no ADB, screen reading or automation). The one exception, decided by the user on 2026-12-01, is the match-history
+game (no ADB, screen reading or automation), with two exceptions decided by the user. The first (2026-12-01) is the match-history
 collector `tools/coletor/` (`tools/coletor/LEIA-ME.md`): a separate script, run only by hand, that drives a phone over adb
 (a secondary account logged in) through the main account's finished matches and saves their end-of-match screens into
 `capturas/coletadas/`. Keep it out of the app and never run it during the user's own games. Friends' accounts are collected only with their permission (`colegas` in the
-collector's config, `docs/coletor-rapido.md`). The README (Portuguese, long) is the authoritative description of every
+collector's config, `docs/coletor-rapido.md`). The second (2026-12-29) is the live reader `tools/aovivo/` (`docs/ao-vivo-celular.md`), run by
+the app only while the user keeps "Ler do celular" on, during their own matches: it reads the draft and taps the ten
+keystones of the loading screen, nothing else. Never widen what either taps. The README (Portuguese, long) is the authoritative description of every
 game rule that is modeled — read the relevant section before changing a formula.
 
 Language conventions: code, identifiers and code comments are in **English**; README, `docs/`, seed YAML content, UI
@@ -649,10 +651,13 @@ keep these in sync with the Java side when a rule changes.
   areas for the game and the camera: `obsScene.js` (pure: the choices and the layout from the game's proportion), `components/obs/`
   (the drawing shared by the page and the editor), `ObsSceneStore` (`/api/draft/cena`), `obsSocket.js` (OBS's own WebSocket, only on
   the user's click; the password is never kept). Bars give way to the see-through areas (`giveWay`); Ctrl+Z goes through
-  `undoKeys.js` (`useUndoKeys`: of the places on the screen, the one changed last). What is on air (`scene.ar`: match, draft, out of a
+  `undoKeys.js` (`useUndoKeys`: of the places on the screen, the one changed last). What is on air (`scene.ar`: automatic, match, draft, out of a
   match with the account's ranks, pause; `Broadcast.jsx`, `obsScene.onAir` / `screenOf`) belongs to the stream, not to a match, and is no undo step. A hypothesis is a way with condition `hipotese` (never read as true) or a loose build
   (`hipoteses` of the plan and of a guide, inside `notas`; never exported). A purchase's place is `guideTree.slotsOf`; drags are
-  `dragSteps.js` + `guideTree.moveTo`. Champion portraits are Wild Rift's own art (`tools/retratos_wild_rift.py` -> `seed/campeoes-wr/`);
+  `dragSteps.js` + `guideTree.moveTo`. The phone's reader (`docs/ao-vivo-celular.md`): `tools/aovivo/seguir.py` (`tela.py` pure over a screenshot, `texto.py` = Windows' OCR), run by
+  `arena/draft/LiveReaderService`; `LiveReading` (pure) writes only what changed, `rebase` joins it with what the screen saves; the
+  opponents' unconfirmed picks travel beside the match (`leitor.previas`), an ally's never leaves the reader; players' names are
+  never read. The OBS page loads itself again when the app has a newer build (`app` of `/api/draft/obs`). Champion portraits are Wild Rift's own art (`tools/retratos_wild_rift.py` -> `seed/campeoes-wr/`);
   `seed/campeoes/` stays for the match reader.
 
 ## Branch work and design docs

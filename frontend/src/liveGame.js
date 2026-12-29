@@ -66,6 +66,9 @@ export function cannotBan(g, formats, side, index, name) {
   return null;
 }
 
+/** The lane real players give a card's champion (`likely` = /api/draft/provaveis: five per side, null where nobody was picked yet). */
+export const likelyLane = (likely, side, champion) => (likely?.[side] ?? []).find((c) => c?.champion === champion)?.lane ?? null;
+
 export const teamKey = (side) => (side === RED ? 'red' : 'blue');
 export const enemyOf = (side) => (side === RED ? BLUE : RED);
 

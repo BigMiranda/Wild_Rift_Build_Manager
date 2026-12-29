@@ -9,7 +9,7 @@ import './sceneEditor.css';
  * a match or a pause, each with its few options. It belongs to the stream, not to a match: opening and closing matches
  * leaves it as it is.
  */
-export default function Broadcast({ sc, game }) {
+export default function Broadcast({ sc, game, live }) {
   const { scene, change, air, elos, error } = sc;
   if (!scene) return error ? <p className="notice error">{error}</p> : null;
   const { ar } = scene;
@@ -21,9 +21,9 @@ export default function Broadcast({ sc, game }) {
   const go = (k) => {
     if (k === 'pausa') { if (ar.tela !== 'pausa') pause(scene.pausa.minutos); } else air({ tela: k });
   };
-  const drawn = onAir(scene, game && stageOf(game));
+  const drawn = onAir(scene, game && stageOf(game), live?.reader);
   const camera = scene.livres.some((a) => a.on) && (
-    <label><input type="checkbox" checked={!!scene[ar.tela]?.camera} onChange={(e) => set(ar.tela, { camera: e.target.checked })} /> {t('air.camera')}</label>
+    <label><input type="checkbox" checked={!!scene[drawn]?.camera} onChange={(e) => set(drawn, { camera: e.target.checked })} /> {t('air.camera')}</label>
   );
   const account = elos.find((x) => x.conta === scene.fora.conta) ?? elos[0];
   return (
@@ -36,11 +36,9 @@ export default function Broadcast({ sc, game }) {
         <button type="button" className={scene.oculta ? '' : 'active'} aria-pressed={!scene.oculta} onClick={() => change({ oculta: !scene.oculta })}>{t(scene.oculta ? 'plan.obs.off' : 'plan.obs.on')}</button>
       </div>
       <div className="se-air-more">
-        {ar.tela === 'partida' && (
-          <label title={t('air.draftHelp')}><input type="checkbox" checked={scene.draft.auto} onChange={(e) => set('draft', { auto: e.target.checked })} /> {t('air.draftAuto')}{drawn === 'draft' && <b> · {t('air.draftNow')}</b>}</label>
-        )}
-        {ar.tela === 'draft' && camera}
-        {ar.tela === 'fora' && (
+        {ar.tela === 'auto' && <span>{t('air.now')} <b>{t(`air.${drawn}`)}</b></span>}
+        {drawn === 'draft' && camera}
+        {drawn === 'fora' && (
           <>
             <label className="se-queue"><input type="checkbox" checked={ar.fila} onChange={(e) => air({ fila: e.target.checked })} /> {t('air.queueing')}</label>
             {elos.length > 1 && (
@@ -54,8 +52,23 @@ export default function Broadcast({ sc, game }) {
         )}
         {ar.tela === 'pausa' && <PauseFields {...{ scene, air, set, pause, camera }} />}
       </div>
+      {live && <PhoneReader {...live} />}
       {error && <p className="notice error">{error}</p>}
     </section>
+  );
+}
+
+/** The phone's reader (docs/ao-vivo-celular.md): on or off, and what it sees now. */
+function PhoneReader({ reader, turn, error }) {
+  const on = !!reader?.ligado;
+  return (
+    <div className="se-air-phone">
+      <button type="button" className={on ? 'active' : ''} aria-pressed={on} title={t('phone.help')} onClick={() => turn(!on)}>{t(on ? 'phone.on' : 'phone.off')}</button>
+      <span role="status" className={reader?.aviso ? 'se-warn' : 'muted'}>
+        {reader?.aviso ?? (on ? t(`phone.s.${reader.etapa ?? 'olhando'}`, { n: reader.runas }) : t('phone.idle'))}
+      </span>
+      {error && <span className="se-warn">{error}</span>}
+    </div>
   );
 }
 

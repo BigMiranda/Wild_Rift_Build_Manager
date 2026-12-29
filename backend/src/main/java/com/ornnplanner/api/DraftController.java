@@ -7,6 +7,7 @@ import com.ornnplanner.arena.draft.DraftService;
 import com.ornnplanner.arena.draft.DraftTablesService;
 import com.ornnplanner.arena.draft.FirstEncounterService;
 import com.ornnplanner.arena.draft.LikelyService;
+import com.ornnplanner.arena.draft.LiveReaderService;
 import com.ornnplanner.arena.draft.LiveBuildsService;
 import com.ornnplanner.arena.draft.LoadoutService;
 import com.ornnplanner.arena.draft.TipsService;
@@ -48,6 +49,8 @@ public class DraftController {
     private final LikelyService likely;
     private final ObsSceneStore scene;
     private final ObjectProvider<AccountRankService> ranks;   // none in the public version
+    private final ObjectProvider<LiveReaderService> reader;   // neither here
+    private final String page = pageScript();
     private List<Map<String, Object>> standing = List.of();
     private long standingAt;
     private String obsVersion;
@@ -55,7 +58,9 @@ public class DraftController {
 
     public DraftController(LiveGameRepository games, DraftCatalog catalog, VoiceAliases aliases, DraftService draft, DraftTablesService tables,
                            FirstEncounterService encounter, LiveBuildsService builds, TipsService tips, LoadoutService loadout,
-                           LikelyService likely, ObsSceneStore scene, ObjectProvider<AccountRankService> ranks) {
+                           LikelyService likely, ObsSceneStore scene, ObjectProvider<AccountRankService> ranks,
+                           ObjectProvider<LiveReaderService> reader) {
+        this.reader = reader;
         this.ranks = ranks;
         this.scene = scene;
         this.likely = likely;
@@ -141,21 +146,25 @@ public class DraftController {
 
     /**
      * What the OBS pages draw ({@code #/obs} and {@code #/obs/cena}), asked every second: the last saved match, its ten
-     * likely cards, the scene and the accounts' ranks. {@code desde} = the version the page already has: the answer is then only the version,
-     * with no work done.
+     * likely cards, the scene, the accounts' ranks and the phone's reader. {@code desde} = the version the page already
+     * has: the answer is then only the version, with no work done. {@code app} = the script of the app's page now: OBS
+     * keeps a page open for days, and one of an older app loads itself again.
      */
     @GetMapping("/obs")
     public synchronized Map<String, Object> obs(@RequestParam(required = false) String desde) {
         Map<String, Object> out = new LinkedHashMap<>();
         LiveGameModel.Game g = games.latest().orElse(null);
         String version = g == null ? "-" : g.id + "@" + g.updatedAt;
-        String whole = version + "|" + scene.version() + "|" + Integer.toHexString(ranks().hashCode());
+        LiveReaderService.State reading = reading();
+        String whole = version + "|" + scene.version() + "|" + Integer.toHexString(ranks().hashCode()) + "|" + reading.versao;
         out.put("versao", whole);
+        out.put("app", page);
         if (whole.equals(desde)) {
             return out;
         }
         out.put("cena", scene.read());
         out.put("elos", ranks());
+        out.put("leitor", reading);
         if (g == null) {
             return out;
         }
@@ -167,6 +176,36 @@ public class DraftController {
         out.put("jogo", g);
         out.put("provaveis", obsLikely);
         return out;
+    }
+
+    /** The main script the built page asks for (its name changes with every build); null = no built page (development). */
+    private static String pageScript() {
+        try (java.io.InputStream in = DraftController.class.getResourceAsStream("/static/index.html")) {
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("src=\"([^\"]+\\.js)\"")
+                    .matcher(in == null ? "" : new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8));
+            return m.find() ? m.group(1) : null;
+        } catch (java.io.IOException e) {
+            return null;
+        }
+    }
+
+    private LiveReaderService.State reading() {
+        LiveReaderService r = reader.getIfAvailable();
+        return r == null ? new LiveReaderService.State() : r.state();
+    }
+
+    /** The phone's reader (docs/ao-vivo-celular.md): on or off by the user's click only. */
+    @PostMapping("/leitor")
+    public LiveReaderService.State reader(@RequestParam boolean ligado) {
+        LiveReaderService r = reader.getIfAvailable();
+        if (r == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
+        try {
+            return ligado ? r.start() : r.stop();
+        } catch (java.io.IOException e) {
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Não consegui abrir o leitor (Python): " + e.getMessage());
+        }
     }
 
     /** The user's accounts' ranks at the last collection, the newest first (what the scene shows out of a match). */
@@ -332,6 +371,7 @@ public class DraftController {
     public LiveGameModel.Game update(@PathVariable long id, @RequestBody LiveGameModel.Game g) {
         g.id = id;
         catalog.upgrade(g);
+        reader.ifAvailable(r -> r.rebase(g));
         try {
             return games.save(g);
         } catch (IllegalArgumentException e) {

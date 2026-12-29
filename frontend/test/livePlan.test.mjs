@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 globalThis.localStorage ??= { getItem: () => null, setItem: () => {} };
-const { emptyGame, addEvent, setClock } = await import('../src/liveGame.js');
+const { emptyGame, addEvent, likelyLane, setClock } = await import('../src/liveGame.js');
 const { addIf, buysOf, dropWay, factsOf, keepPlan, likelyNodes, loadoutNow, meIn, planAgainst, planNodes, putItem, readPlan, reduceBy, sameNodes, shapeOf, swapItem, treeSize, watchedItems, waysOf, withLoadout } = await import('../src/livePlan.js');
 const { insertAt, newCondition, newStep, updateNode } = await import('../src/guideTree.js');
 
@@ -226,4 +226,16 @@ test('a hipótese guardada no guia troca a de mesmo id e some se ficar vazia', (
   const a = newLoose('a', [ROOKERN]);
   const b = newLoose('b', [VAZIO]);
   assert.deepEqual(mergeLoose([a, b], [{ ...a, nome: 'a2' }, newLoose('vazia')]).map((x) => x.nome), ['b', 'a2']);
+});
+
+test('a rota provável de quem já foi escolhido, com lugares ainda vazios antes dele', () => {
+  const likely = { azul: [null, null, { champion: 'Lucian', lane: 'Dragão' }, null, null] };   // os lugares vazios vêm nulos
+  assert.deepEqual([likelyLane(likely, 'azul', 'Lucian'), likelyLane(likely, 'azul', 'Zed'), likelyLane(likely, 'vermelho', 'Zed'), likelyLane(null, 'azul', 'Zed')], ['Dragão', null, null, null]);
+});
+
+test('o plano que volta do servidor, sem os campos vazios, é o mesmo plano', () => {
+  const sent = [{ id: 'a', kind: 'decisao', decision: 'runas', itemId: null, runePage: { keystone: 'Conquistador' } }, { id: 'b', kind: 'decisao', decision: 'item', itemId: ROOKERN }];
+  const back = [{ id: 'c', kind: 'decisao', decision: 'runas', runePage: { keystone: 'Conquistador' } }, { id: 'd', kind: 'decisao', decision: 'item', itemId: ROOKERN }];
+  assert.ok(sameNodes(sent, back));   // senão o Ao vivo o salvava de novo sem parar
+  assert.ok(!sameNodes(sent, [back[0], { ...back[1], itemId: VAZIO }]));
 });

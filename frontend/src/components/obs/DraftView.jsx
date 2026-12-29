@@ -1,19 +1,19 @@
 import { t } from '../../i18n.js';
-import { BLUE, NO_BAN, bannedChampions, enemyOf, teamKey } from '../../liveGame.js';
+import { BLUE, NO_BAN, bannedChampions, enemyOf, likelyLane, teamKey } from '../../liveGame.js';
 import { ChampionAvatar } from '../ChampionAvatar.jsx';
 import '../../pages/obs.css';
 
 /**
  * The draft over the whole scene (the game is covered): the two teams as they are being told in Ao vivo, the ally on the
- * left, their bans, and the last champion told, big in the middle and lit in its place.
+ * left, their bans, and the last champion told, big in the middle and lit in its place. `shown` = the opponents' champions
+ * on the phone's screen and not confirmed, by card (the reader's; an ally's is never shown).
  */
-export default function DraftView({ x = 0, y = 0, w, h, game, likely }) {
+export default function DraftView({ x = 0, y = 0, w, h, game, likely, shown }) {
   const ally = game?.allySide ?? BLUE;
   const last = game?.lastPick ?? null;
   const started = ['blue', 'red'].some((k) => game?.[k]?.players?.some((p) => p.champion) || bannedChampions(game?.[k]).length);
   // the unit: a hundredth of the height, less when the box is narrow for it
   const u = Math.min(h / 100, w / 150);
-  const laneOf = (side, champion) => (likely?.[side] ?? []).find((c) => c.champion === champion)?.lane;
   const lit = (side, kind, name) => !!last && last.side === side && last.kind === kind && last.champion === name;
   const team = (side, end) => {
     const tm = game?.[teamKey(side)] ?? { players: [], bans: [] };
@@ -25,10 +25,12 @@ export default function DraftView({ x = 0, y = 0, w, h, game, likely }) {
           {[0, 1, 2, 3, 4].map((i) => {
             const p = tm.players?.[i];
             const name = p?.champion;
+            const maybe = end && !name ? shown?.[i] : null;
             return (
-              <li key={`${i}${name ?? ''}`} className={`${name ? 'in' : 'open'}${name && lit(side, 'pick', name) ? ' last' : ''}`}>
-                {name ? <ChampionAvatar eager name={name} size={Math.round(12.5 * u)} /> : <i>{i + 1}</i>}
-                {name && <p><strong>{name}</strong><small>{p.lane ?? laneOf(side, name)}</small></p>}
+              <li key={`${i}${name ?? maybe ?? ''}`} className={`${name ? 'in' : maybe ? 'maybe' : 'open'}${name && lit(side, 'pick', name) ? ' last' : ''}`}>
+                {name ? <ChampionAvatar eager name={name} size={Math.round(12.5 * u)} /> : maybe ? <ChampionAvatar eager name={maybe} size={Math.round(12.5 * u)} /> : <i>{i + 1}</i>}
+                {name && <p><strong>{name}</strong><small>{p.lane ?? likelyLane(likely, side, name)}</small></p>}
+                {maybe && <p><strong>{maybe}</strong><small>{t('draftv.maybe')}</small></p>}
               </li>
             );
           })}

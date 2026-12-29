@@ -31,17 +31,20 @@
 .se-air-main > button:last-child { margin-left: auto; }
 .se-air-more { min-height: 34px; }
 .se-air-more label { display: inline-flex; align-items: center; gap: 6px; }
+.se-air-phone { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding-top: 8px; border-top: 1px solid var(--forja-borda); }
+.se-warn { color: var(--forja-erro, #e0675c); }
 .se-air b { color: var(--forja-brasa-viva); }
 .se-left { min-width: 62px; font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--forja-brasa-viva); }
 .se-min { display: inline-flex; gap: 4px; }
 .se-min input { width: 62px; }
 .se-text { width: 190px; }
-@media (min-width: 1000px) { .se-air { position: sticky; top: var(--topo, 94px); z-index: 4; } }
 .se-seg { display: inline-flex; }
 .se-seg button { border-radius: 0; margin-left: -1px; }
 .se-seg button:first-child { border-radius: var(--forja-raio) 0 0 var(--forja-raio); margin-left: 0; }
 .se-seg button:last-child { border-radius: 0 var(--forja-raio) var(--forja-raio) 0; }
 .se-seg button.on { background: var(--forja-brasa); color: var(--forja-brasa-tinta); border-color: var(--forja-brasa); }
+.se-air .se-seg { max-width: 100%; }
+@media (max-width: 560px) { .se-air .se-seg { flex-wrap: wrap; } .se-air .se-seg button { flex: 1 1 30%; } }
 .se-undo { display: inline-flex; gap: 4px; margin-left: auto; }
 .se-undo button { min-width: 40px; font-size: 17px; }
 /* the sides: a strip to pull, with a mark in the middle of the picked piece */

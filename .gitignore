@@ -43,5 +43,6 @@ tools/aprender/saida/
 
 # o coletor do histórico (tools/coletor/): os recortes das telas do jogo (o link do perfil fica fora do projeto)
 tools/coletor/referencias/
+tools/aovivo/__pycache__/
 tools/coletor/__pycache__/
 tools/leitor/__pycache__/

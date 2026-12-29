@@ -19,6 +19,7 @@ import LivePlanPanel, { ObsBox } from '../components/LivePlanPanel.jsx';
 import { useUndoKeys } from '../undoKeys.js';
 import SceneEditor, { useScene } from '../components/obs/SceneEditor.jsx';
 import Broadcast from '../components/obs/Broadcast.jsx';
+import { useReader } from '../useReader.js';
 import LiveMapPanel from '../components/LiveMapPanel.jsx';
 import { useLikely } from '../useLikely.js';
 import { meIn } from '../livePlan.js';
@@ -76,14 +77,30 @@ export default function LiveGame() {
   const likely = useLikely(CAIXA ? null : game);
   // the stream's scene and what is on air: of the whole screen, not of a match (matches open and close under it)
   const sc = useScene(!CAIXA);
-  const [last, setLast] = useState(null);   // what the OBS page shows while no match is open here: the last one saved
+  // the phone's reader and the last match saved (what the OBS page shows while no match is open here)
+  const live = useReader(!CAIXA);
+  const last = live.data;
   const closed = !game;
+  useEffect(() => { if (closed) live.again(); }, [closed]); // eslint-disable-line react-hooks/exhaustive-deps
+  const savedAt = useRef(0);
+  // the match the reader is writing opens by itself, and each thing it writes shows here while nothing waits to be saved
+  // (what is typed meanwhile is saved first; the server joins both: LiveReaderService.rebase)
+  const reads = live.reader?.ligado ? live.reader.jogo : null;
   useEffect(() => {
-    if (CAIXA || !closed) return undefined;
-    let live = true;
-    api.get('/api/draft/obs').then((d) => { if (live) setLast(d); }).catch(() => {});
-    return () => { live = false; };
-  }, [closed]);
+    if (reads == null || game?.id === reads) return;
+    (async () => {
+      try {
+        if (game && !saved) await save();
+        await open(reads);
+        api.get('/api/draft/jogos').then(setList).catch(() => {});
+      } catch (e) { setError(e.message); }
+    })();
+  }, [reads]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    const g = last?.jogo;
+    if (reads == null || !saved || !g || g.id !== game?.id || g.updatedAt === game.updatedAt || Date.parse(g.updatedAt) < savedAt.current) return;
+    setGame(g);
+  }, [last, saved]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     loadChampions().then(setChampions).catch(() => {});
@@ -129,6 +146,7 @@ export default function LiveGame() {
     saveTimer.current = setTimeout(async () => {
       try {
         const out = await save();
+        savedAt.current = Date.parse(out.updatedAt);
         if (!game.id) setGame((g) => (g ? { ...g, id: out.id, name: out.name } : g));
         setSaved(true);
         api.get('/api/draft/jogos').then(setList).catch(() => {});
@@ -174,7 +192,7 @@ export default function LiveGame() {
     if (id == null) {
       setSetupOpen(true);
       // a match was found: out of a match and in queue are over
-      if (sc.scene?.ar.tela === 'fora') sc.air({ tela: 'partida', fila: false });
+      if (sc.scene?.ar.tela === 'fora') sc.air({ tela: 'auto', fila: false });
       setGame(emptyGame());
       setSaved(false);
       return;
@@ -217,10 +235,10 @@ export default function LiveGame() {
   if (!game) {
     return (
       <div className="main live">
-        {!CAIXA && <Broadcast sc={sc} game={last?.jogo ?? null} />}
+        {!CAIXA && <Broadcast sc={sc} game={last?.jogo ?? null} live={live} />}
         <section className="panel">
           <h3>{t('live.title')}</h3>
-          <p className="muted small">{t('live.help')}</p>
+          <p className="muted small">{t(CAIXA ? 'live.help' : 'live.helpApp')}</p>
           <div className="row">
             <button type="button" className="primary live-big" onClick={() => open(null)}>{t('live.new')}</button>
           </div>
@@ -323,7 +341,8 @@ export default function LiveGame() {
         </div>
         {tm.players.map((p, i) => {
           const isSel = selected?.side === side && selected?.index === i;
-          const pred = !p.champion ? game.predictions?.[`${side}:${i}`] : null;
+          const shown = !p.champion && side === enemy && reads === game.id ? live.reader.previas[i] : null;   // on the phone, not confirmed
+          const pred = !p.champion ? shown ?? game.predictions?.[`${side}:${i}`] : null;
           return (
             <div key={i} className={`live-card${isSel ? ' selected' : ''}${p.champion ? '' : ' empty'}`}>
               <button type="button" className="live-card-main" aria-pressed={isSel}
@@ -372,7 +391,7 @@ export default function LiveGame() {
           onBuy={(s, player, item) => event({ kind: 'compra', side: s, player, item })} onOpenPlayer={(s, index) => setEditing({ side: s, index, tab: 'itens' })} />
       )}
       {sideTab === 'cena' && (
-        <SceneEditor sc={sc} game={game} likely={likely} byId={byId}>
+        <SceneEditor sc={sc} game={game} likely={likely} byId={byId} reader={live.reader}>
           {meIn(game, likely) && <ObsBox hidden={!!game.plan.hidden} onToggle={() => change({ ...game, plan: { ...game.plan, hidden: !game.plan.hidden } })} />}
         </SceneEditor>
       )}
@@ -380,7 +399,7 @@ export default function LiveGame() {
   );
   return (
     <div ref={root} className={`main live${side ? ' split' : ''}`}>
-      {!CAIXA && <Broadcast sc={sc} game={game} />}
+      {!CAIXA && <Broadcast sc={sc} game={game} live={live} />}
       <details className="panel live-setup" open={setupOpen} onToggle={(e) => setSetupOpen(e.currentTarget.open)}>
         <summary className="live-setup-sum">
           <button type="button" onClick={(e) => { e.preventDefault(); leave(); }}>‹ {t('live.games')}</button>
@@ -636,7 +655,7 @@ function SceneHome({ sc, last, byId }) {
   return (
     <details className="panel live-scene-home" onToggle={(e) => setOpen(e.currentTarget.open)}>
       <summary>{t('scene.title')}</summary>
-      {open && <SceneEditor sc={sc} game={last?.jogo ?? null} likely={last?.provaveis ?? null} byId={byId} />}
+      {open && <SceneEditor sc={sc} game={last?.jogo ?? null} likely={last?.provaveis ?? null} byId={byId} reader={last?.leitor} />}
     </details>
   );
 }
