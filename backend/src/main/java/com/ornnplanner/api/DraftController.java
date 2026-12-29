@@ -1,5 +1,6 @@
 package com.ornnplanner.api;
 
+import com.ornnplanner.arena.draft.AccountRankService;
 import com.ornnplanner.arena.draft.DraftCatalog;
 import com.ornnplanner.arena.draft.DraftModel;
 import com.ornnplanner.arena.draft.DraftService;
@@ -12,6 +13,7 @@ import com.ornnplanner.arena.draft.TipsService;
 import com.ornnplanner.arena.draft.LiveGameModel;
 import com.ornnplanner.arena.draft.LiveGameRepository;
 import com.ornnplanner.arena.draft.VoiceAliases;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -45,12 +47,16 @@ public class DraftController {
     private final LoadoutService loadout;
     private final LikelyService likely;
     private final ObsSceneStore scene;
+    private final ObjectProvider<AccountRankService> ranks;   // none in the public version
+    private List<Map<String, Object>> standing = List.of();
+    private long standingAt;
     private String obsVersion;
     private Map<String, List<LikelyService.Card>> obsLikely;
 
     public DraftController(LiveGameRepository games, DraftCatalog catalog, VoiceAliases aliases, DraftService draft, DraftTablesService tables,
                            FirstEncounterService encounter, LiveBuildsService builds, TipsService tips, LoadoutService loadout,
-                           LikelyService likely, ObsSceneStore scene) {
+                           LikelyService likely, ObsSceneStore scene, ObjectProvider<AccountRankService> ranks) {
+        this.ranks = ranks;
         this.scene = scene;
         this.likely = likely;
         this.loadout = loadout;
@@ -135,7 +141,7 @@ public class DraftController {
 
     /**
      * What the OBS pages draw ({@code #/obs} and {@code #/obs/cena}), asked every second: the last saved match, its ten
-     * likely cards and the scene. {@code desde} = the version the page already has: the answer is then only the version,
+     * likely cards, the scene and the accounts' ranks. {@code desde} = the version the page already has: the answer is then only the version,
      * with no work done.
      */
     @GetMapping("/obs")
@@ -143,12 +149,13 @@ public class DraftController {
         Map<String, Object> out = new LinkedHashMap<>();
         LiveGameModel.Game g = games.latest().orElse(null);
         String version = g == null ? "-" : g.id + "@" + g.updatedAt;
-        String whole = version + "|" + scene.version();
+        String whole = version + "|" + scene.version() + "|" + Integer.toHexString(ranks().hashCode());
         out.put("versao", whole);
         if (whole.equals(desde)) {
             return out;
         }
         out.put("cena", scene.read());
+        out.put("elos", ranks());
         if (g == null) {
             return out;
         }
@@ -160,6 +167,17 @@ public class DraftController {
         out.put("jogo", g);
         out.put("provaveis", obsLikely);
         return out;
+    }
+
+    /** The user's accounts' ranks at the last collection, the newest first (what the scene shows out of a match). */
+    @GetMapping("/elos")
+    public synchronized List<Map<String, Object>> ranks() {
+        AccountRankService s = ranks.getIfAvailable();
+        if (s != null && System.currentTimeMillis() - standingAt > 10_000) {   // the pages ask every second
+            standing = s.standing();
+            standingAt = System.currentTimeMillis();
+        }
+        return standing;
     }
 
     /** The scene of the one OBS page: which pieces show, where the see-through areas are, the ticker (frontend obsScene.js). */

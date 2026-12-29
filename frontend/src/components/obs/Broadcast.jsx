@@ -1,0 +1,83 @@
+import { t } from '../../i18n.js';
+import { stageOf } from '../../liveGame.js';
+import { countdown, onAir, PAUSE_MAX, SCREENS } from '../../obsScene.js';
+import { useSecondsLeft } from './OffAir.jsx';
+import './sceneEditor.css';
+
+/**
+ * What is on air in the one OBS page, at hand in the whole Ao vivo (the list and any match): the match, the draft, out of
+ * a match or a pause, each with its few options. It belongs to the stream, not to a match: opening and closing matches
+ * leaves it as it is.
+ */
+export default function Broadcast({ sc, game }) {
+  const { scene, change, air, elos, error } = sc;
+  if (!scene) return error ? <p className="notice error">{error}</p> : null;
+  const { ar } = scene;
+  const set = (key, patch) => change((s) => ({ [key]: { ...s[key], ...patch } }));
+  const pause = (minutes) => {
+    set('pausa', { minutos: minutes });
+    air({ tela: 'pausa', ate: Date.now() + minutes * 60000, antes: ar.tela === 'pausa' ? ar.antes : ar.tela });
+  };
+  const go = (k) => {
+    if (k === 'pausa') { if (ar.tela !== 'pausa') pause(scene.pausa.minutos); } else air({ tela: k });
+  };
+  const drawn = onAir(scene, game && stageOf(game));
+  const camera = scene.livres.some((a) => a.on) && (
+    <label><input type="checkbox" checked={!!scene[ar.tela]?.camera} onChange={(e) => set(ar.tela, { camera: e.target.checked })} /> {t('air.camera')}</label>
+  );
+  const account = elos.find((x) => x.conta === scene.fora.conta) ?? elos[0];
+  return (
+    <section className={`se-air${scene.oculta ? '' : ' on-air'}`} aria-label={t('air.title')}>
+      <div className="se-air-main">
+        <strong>{t('air.title')}</strong>
+        <span className="se-seg" role="group" aria-label={t('air.title')}>
+          {SCREENS.map((k) => <button key={k} type="button" className={ar.tela === k ? 'on' : ''} aria-pressed={ar.tela === k} title={t(`air.${k}Help`)} onClick={() => go(k)}>{t(`air.${k}`)}</button>)}
+        </span>
+        <button type="button" className={scene.oculta ? '' : 'active'} aria-pressed={!scene.oculta} onClick={() => change({ oculta: !scene.oculta })}>{t(scene.oculta ? 'plan.obs.off' : 'plan.obs.on')}</button>
+      </div>
+      <div className="se-air-more">
+        {ar.tela === 'partida' && (
+          <label title={t('air.draftHelp')}><input type="checkbox" checked={scene.draft.auto} onChange={(e) => set('draft', { auto: e.target.checked })} /> {t('air.draftAuto')}{drawn === 'draft' && <b> · {t('air.draftNow')}</b>}</label>
+        )}
+        {ar.tela === 'draft' && camera}
+        {ar.tela === 'fora' && (
+          <>
+            <label className="se-queue"><input type="checkbox" checked={ar.fila} onChange={(e) => air({ fila: e.target.checked })} /> {t('air.queueing')}</label>
+            {elos.length > 1 && (
+              <select value={scene.fora.conta ?? ''} aria-label={t('air.account')} onChange={(e) => set('fora', { conta: e.target.value || null })}>
+                <option value="">{t('air.accountLast', { name: elos[0].conta })}</option>
+                {elos.map((x) => <option key={x.conta} value={x.conta}>{x.conta}</option>)}
+              </select>
+            )}
+            <span className="muted">{account ? t('air.from', { when: whenOf(account.coletado_em) }) : t('air.noRank')}{!scene.build.on && ` ${t('air.needsBar')}`}</span>
+          </>
+        )}
+        {ar.tela === 'pausa' && <PauseFields {...{ scene, air, set, pause, camera }} />}
+      </div>
+      {error && <p className="notice error">{error}</p>}
+    </section>
+  );
+}
+
+const whenOf = (iso) => `${iso.slice(8, 10)}/${iso.slice(5, 7)} ${iso.slice(11, 16)}`;
+
+function PauseFields({ scene, air, set, pause, camera }) {
+  const { ar, pausa } = scene;
+  const left = useSecondsLeft(ar.ate);
+  return (
+    <>
+      <output className="se-left">{left > 0 ? countdown(left) : t('air.backNow')}</output>
+      <button type="button" className="primary" onClick={() => air({ tela: ar.antes, ate: null })}>{t('air.back')}</button>
+      <span className="se-seg" role="group" aria-label={t('air.restart')}>
+        {[5, 10, 15].map((n) => <button key={n} type="button" title={t('air.restart')} onClick={() => pause(n)}>{t('air.min', { n })}</button>)}
+      </span>
+      <form className="se-min" onSubmit={(e) => { e.preventDefault(); const n = Number(e.currentTarget.elements.min.value); if (n >= 1) pause(Math.min(PAUSE_MAX, Math.round(n))); }}>
+        <input key={pausa.minutos} name="min" type="number" min="1" max={PAUSE_MAX} defaultValue={pausa.minutos} aria-label={t('air.minutes')} />
+        <button type="submit">{t('air.restartShort')}</button>
+      </form>
+      <button type="button" onClick={() => air({ ate: Math.max(Date.now(), ar.ate ?? 0) + 60000 })}>{t('air.more')}</button>
+      <input className="se-text" value={pausa.frase} maxLength={60} placeholder={t('air.pauseText')} aria-label={t('air.pauseTextLabel')} onChange={(e) => set('pausa', { frase: e.target.value })} />
+      {camera}
+    </>
+  );
+}

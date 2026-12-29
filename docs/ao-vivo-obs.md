@@ -57,6 +57,28 @@ ficam parados enquanto a partida rola. Em tela estreita vira uma coluna só.
 - **Arrastar** (`dragSteps.js`, `guideTree.moveTo`): os itens mudam de lugar no plano e na árvore das guias, dentro do
   mesmo caminho ou de um para outro. Soltar em qualquer ponto de um caminho põe o item no fim dele.
 
+### No ar: partida, draft, fora de partida e pausa
+
+A faixa "No ar" (`components/obs/Broadcast.jsx`) fica no topo de todo o Ao vivo, na lista e dentro de qualquer partida: ela
+é da transmissão, não de uma partida. Abrir, fechar ou criar partidas não mexe nela, com uma exceção: criar uma partida
+quando a tela é "Fora de partida" volta para "Partida" e tira o "na fila".
+
+- **Partida**: a cena de sempre. Com "Mostrar o draft sozinho", a etapa Draft põe a tela de draft no ar e a etapa seguinte a tira.
+- **Draft** (`DraftView.jsx`): cobre a cena inteira com os dois times, os banimentos e, no meio, o último campeão escolhido ou
+  banido. Quem é o último fica na partida (`lastPick`), marcado por `liveGame.js › markLast` a cada mudança: trocar a ordem
+  das fichas ou fixar uma rota não conta, e um campeão tirado perde o destaque.
+- **Fora de partida** (`OffAir.jsx › Ranks`): sem o mapa coberto e sem a decisão; ficam o letreiro e, no lugar da build, os
+  elos da conta nas duas filas, com o saldo da temporada, e "Na fila" quando o usuário liga. Os números são os da última coleta
+  (`AccountRankService.standing`), da conta coletada por último ou da escolhida. O jogo só mostra o total de partidas e a
+  porcentagem, sem as casas decimais: quando mais de um número de vitórias cabe nela, o saldo é o do meio e leva um "~".
+  Um elo ainda sem nome no catálogo usa o último nome lido com os mesmos pontos, ou não aparece.
+- **Pausa** (`OffAir.jsx › Pause`): cobre a cena inteira com uma frase e a contagem, que começa no clique. Em zero vira
+  "Voltando já" até o usuário voltar, e a cena retorna para a tela de antes.
+
+Draft e pausa cobrem também a câmera, a não ser que "Deixar a câmera à vista" esteja ligado em cada uma. O que está no ar fica em
+`cena.ar` e não entra no Ctrl+Z: desfazer um arraste nunca tira a pausa do ar. As regras são puras (`obsScene.js`: `onAir`,
+`screenOf`, `secondsLeft`). Voltar para a lista agora salva antes a última mudança da partida.
+
 ### A ordem de compra na ficha
 
 Na aba Itens da ficha de cada campeão (`components/HeldItems.jsx`), a build é uma barra como a da loja da Build: arrastar ou

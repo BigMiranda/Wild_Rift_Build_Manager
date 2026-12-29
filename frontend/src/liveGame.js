@@ -332,6 +332,31 @@ export function nextTurn(g, fmt) {
   return null;
 }
 
+/**
+ * A change of the match with its last champion told marked (`lastPick`: {side, kind, champion}, what the OBS draft screen
+ * lights): the one that was not on that side's picks or bans before. A card moved or a lane fixed changes nothing; the last
+ * one taken off leaves no mark.
+ */
+export function markLast(before, after) {
+  if (!before || !after) return after;
+  const list = (g, side, kind) => (kind === 'ban' ? bannedChampions(g[teamKey(side)]) : picks(g, side));
+  let last = after.lastPick ?? null;
+  let found = null;
+  for (const kind of ['ban', 'pick']) {
+    for (const side of [BLUE, RED]) {
+      const old = list(before, side, kind);
+      for (const champion of list(after, side, kind)) {
+        const k = old.indexOf(champion);
+        if (k >= 0) old.splice(k, 1);
+        else found = { side, kind, champion };
+      }
+    }
+  }
+  if (found) last = found;
+  else if (last && !list(after, last.side, last.kind).includes(last.champion)) last = null;
+  return JSON.stringify(last) === JSON.stringify(after.lastPick ?? null) ? after : { ...after, lastPick: last };
+}
+
 /** What fills a turn: the ban (a champion or NO_BAN) or the pick's champion, or null. */
 export function turnValue(g, tn) {
   const team = g[teamKey(tn.side)];

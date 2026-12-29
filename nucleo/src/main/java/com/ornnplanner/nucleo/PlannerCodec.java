@@ -24,7 +24,7 @@ public final class PlannerCodec extends FightCodecBase {
         FIELDS.put("com.ornnplanner.engine.Model.UnitProfile", java.util.List.of("code", "name", "livingForge", "stats"));
         FIELDS.put("com.ornnplanner.engine.Model.ForgeTier", java.util.List.of("minLevel", "pct"));
         FIELDS.put("com.ornnplanner.arena.ArenaSetup.Scenario", java.util.List.of("precaution", "id", "name", "note", "fighters", "actions", "duration", "teams", "safeZone", "rift", "objectives"));
-        FIELDS.put("com.ornnplanner.arena.draft.LiveGameModel.Game", java.util.List.of("id", "name", "version", "mode", "fearless", "fearlessScope", "series", "stage", "notices", "allySide", "elo", "blue", "red", "predictions", "clock", "events", "real", "plan", "createdAt", "updatedAt"));
+        FIELDS.put("com.ornnplanner.arena.draft.LiveGameModel.Game", java.util.List.of("id", "name", "version", "mode", "fearless", "fearlessScope", "series", "stage", "notices", "allySide", "elo", "blue", "red", "predictions", "clock", "events", "real", "plan", "lastPick", "createdAt", "updatedAt"));
         FIELDS.put("com.ornnplanner.arena.draft.DraftModel.Champ", java.util.List.of("name", "lanes", "lanePrior", "possibleLanes", "subclasses", "classes", "physical", "magic", "frontline", "control", "initiation", "longRange", "healShield", "early", "logPower"));
         FIELDS.put("com.ornnplanner.arena.draft.DraftModel.Meta", java.util.List.of("presence", "ban", "win"));
         FIELDS.put("com.ornnplanner.arena.draft.DraftModel.Pick", java.util.List.of("side", "champion", "lane", "lanes", "predicted", "slot"));
@@ -507,6 +507,7 @@ public final class PlannerCodec extends FightCodecBase {
         m.put("events", list(x.events, v0 -> encLiveGameModelEvent(v0)));
         m.put("real", x.real);
         m.put("plan", x.plan);
+        m.put("lastPick", x.lastPick);
         m.put("createdAt", x.createdAt);
         m.put("updatedAt", x.updatedAt);
         return m;
@@ -572,6 +573,9 @@ public final class PlannerCodec extends FightCodecBase {
         }
         if (m.containsKey("plan")) {
             x.plan = treeMap(m.get("plan"));
+        }
+        if (m.containsKey("lastPick")) {
+            x.lastPick = treeMap(m.get("lastPick"));
         }
         if (m.containsKey("createdAt")) {
             x.createdAt = str(m.get("createdAt"));

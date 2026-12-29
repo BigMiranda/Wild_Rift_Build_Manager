@@ -11,13 +11,14 @@ import ItemIcon from '../components/ItemIcon.jsx';
 import LivePlayerEditor, { ChampionGrid, SpellRuneIcons } from '../components/LivePlayerEditor.jsx';
 import {
   BLUE, NO_BAN, RED, STAGES, addEvent, applyLikely, bannedChampions, cannotBan, clockSeconds, clone, emptyGame, enemyOf, formatOf,
-  mmssOf, parseClock, pushHistory, seriesBanned, setClock, stageOf, teamKey, toggleClock, updatePlayer,
+  markLast, mmssOf, parseClock, pushHistory, seriesBanned, setClock, stageOf, teamKey, toggleClock, updatePlayer,
 } from '../liveGame.js';
 import LivePanels from '../components/LivePanels.jsx';
 import LiveGuidePanel from '../components/LiveGuidePanel.jsx';
 import LivePlanPanel, { ObsBox } from '../components/LivePlanPanel.jsx';
 import { useUndoKeys } from '../undoKeys.js';
-import SceneEditor from '../components/obs/SceneEditor.jsx';
+import SceneEditor, { useScene } from '../components/obs/SceneEditor.jsx';
+import Broadcast from '../components/obs/Broadcast.jsx';
 import LiveMapPanel from '../components/LiveMapPanel.jsx';
 import { useLikely } from '../useLikely.js';
 import { meIn } from '../livePlan.js';
@@ -73,6 +74,16 @@ export default function LiveGame() {
   const draft = useDraftSuggestions(game, [], !!game);
   // what real players do, for what the user did not tell (local only: it reads the real matches)
   const likely = useLikely(CAIXA ? null : game);
+  // the stream's scene and what is on air: of the whole screen, not of a match (matches open and close under it)
+  const sc = useScene(!CAIXA);
+  const [last, setLast] = useState(null);   // what the OBS page shows while no match is open here: the last one saved
+  const closed = !game;
+  useEffect(() => {
+    if (CAIXA || !closed) return undefined;
+    let live = true;
+    api.get('/api/draft/obs').then((d) => { if (live) setLast(d); }).catch(() => {});
+    return () => { live = false; };
+  }, [closed]);
 
   useEffect(() => {
     loadChampions().then(setChampions).catch(() => {});
@@ -108,16 +119,17 @@ export default function LiveGame() {
   const change = (next) => {
     if (game) setHistory((h) => pushHistory(h, game));
     changedAt.current = Date.now();
-    setGame(next);
+    setGame(markLast(game, next));
     setSaved(false);
   };
+  const save = () => (game.id ? api.put(`/api/draft/jogos/${game.id}`, game) : api.post('/api/draft/jogos', game));
   useEffect(() => {
     if (!game || saved) return undefined;
     clearTimeout(saveTimer.current);
     saveTimer.current = setTimeout(async () => {
       try {
-        const out = game.id ? await api.put(`/api/draft/jogos/${game.id}`, game) : await api.post('/api/draft/jogos', game);
-        if (!game.id) setGame((g) => ({ ...g, id: out.id, name: out.name }));
+        const out = await save();
+        if (!game.id) setGame((g) => (g ? { ...g, id: out.id, name: out.name } : g));
         setSaved(true);
         api.get('/api/draft/jogos').then(setList).catch(() => {});
       } catch (e) {
@@ -141,12 +153,28 @@ export default function LiveGame() {
   };
   // Ctrl+Z undoes the match's last change too; with the scene open beside it, whichever was changed last
   useUndoKeys(root, { undo: history.length ? undo : null, at: changedAt.current });
+  /** Back to the list: a change of the last moment is saved first, not lost with the screen. */
+  const leave = async () => {
+    clearTimeout(saveTimer.current);
+    try {
+      if (!saved) {
+        await save();
+        api.get('/api/draft/jogos').then(setList).catch(() => {});
+      }
+      setGame(null);
+      setHistory([]);
+    } catch (e) {
+      setError(e.message);
+    }
+  };
   const open = async (id) => {
     setError(null);
     setHistory([]);
     setSelected(null);
     if (id == null) {
       setSetupOpen(true);
+      // a match was found: out of a match and in queue are over
+      if (sc.scene?.ar.tela === 'fora') sc.air({ tela: 'partida', fila: false });
       setGame(emptyGame());
       setSaved(false);
       return;
@@ -189,6 +217,7 @@ export default function LiveGame() {
   if (!game) {
     return (
       <div className="main live">
+        {!CAIXA && <Broadcast sc={sc} game={last?.jogo ?? null} />}
         <section className="panel">
           <h3>{t('live.title')}</h3>
           <p className="muted small">{t('live.help')}</p>
@@ -215,7 +244,7 @@ export default function LiveGame() {
             </ul>
           )}
         </section>
-        {!CAIXA && <SceneHome byId={byId} />}
+        {!CAIXA && <SceneHome sc={sc} last={last} byId={byId} />}
       </div>
     );
   }
@@ -343,7 +372,7 @@ export default function LiveGame() {
           onBuy={(s, player, item) => event({ kind: 'compra', side: s, player, item })} onOpenPlayer={(s, index) => setEditing({ side: s, index, tab: 'itens' })} />
       )}
       {sideTab === 'cena' && (
-        <SceneEditor game={game} likely={likely} byId={byId}>
+        <SceneEditor sc={sc} game={game} likely={likely} byId={byId}>
           {meIn(game, likely) && <ObsBox hidden={!!game.plan.hidden} onToggle={() => change({ ...game, plan: { ...game.plan, hidden: !game.plan.hidden } })} />}
         </SceneEditor>
       )}
@@ -351,9 +380,10 @@ export default function LiveGame() {
   );
   return (
     <div ref={root} className={`main live${side ? ' split' : ''}`}>
+      {!CAIXA && <Broadcast sc={sc} game={game} />}
       <details className="panel live-setup" open={setupOpen} onToggle={(e) => setSetupOpen(e.currentTarget.open)}>
         <summary className="live-setup-sum">
-          <button type="button" onClick={(e) => { e.preventDefault(); setGame(null); setHistory([]); }}>‹ {t('live.games')}</button>
+          <button type="button" onClick={(e) => { e.preventDefault(); leave(); }}>‹ {t('live.games')}</button>
           <strong className="live-setup-name">{game.name ?? t('live.name')}</strong>
           <small className="muted">{fmt?.name ?? game.mode}{game.fearless ? ' · Fearless' : ''} · {t('live.allyIs', { side: t(`live.side.${ally}`) })} · {saved ? t('live.saved') : t('live.saving')}</small>
           <span className="live-setup-gear" aria-hidden="true">⚙</span>
@@ -600,21 +630,13 @@ export default function LiveGame() {
   );
 }
 
-/** The OBS scene before any match is open: it is set once, and the ticker is worth changing at any time. */
-function SceneHome({ byId }) {
+/** The OBS scene with no match open: it is set once, and the ticker is worth changing at any time. */
+function SceneHome({ sc, last, byId }) {
   const [open, setOpen] = useState(false);
-  // the preview shows what the OBS page shows: the last match saved
-  const [last, setLast] = useState(null);
-  useEffect(() => {
-    if (!open) return undefined;
-    let live = true;
-    api.get('/api/draft/obs').then((d) => { if (live) setLast(d); }).catch(() => {});
-    return () => { live = false; };
-  }, [open]);
   return (
     <details className="panel live-scene-home" onToggle={(e) => setOpen(e.currentTarget.open)}>
       <summary>{t('scene.title')}</summary>
-      {open && <SceneEditor game={last?.jogo ?? null} likely={last?.provaveis ?? null} byId={byId} />}
+      {open && <SceneEditor sc={sc} game={last?.jogo ?? null} likely={last?.provaveis ?? null} byId={byId} />}
     </details>
   );
 }

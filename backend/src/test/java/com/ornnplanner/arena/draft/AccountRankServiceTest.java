@@ -75,4 +75,34 @@ class AccountRankServiceTest {
         assertNull(elo.get(5L), "no capture after it yet");
         assertTrue(AccountRankService.queueOf("Ranqueadas Lendárias").equals("lendaria"));
     }
+
+    @Test
+    void theStandingGivesTheNewestAccountFirstWithWinsAndLosses() throws Exception {
+        AccountRankService s = service();
+        s.importCaptures();
+        List<Map<String, Object>> all = s.standing();
+        assertEquals("smurf", all.get(0).get("conta"));
+        assertEquals("principal", all.get(1).get("conta"));
+        Map<String, Object> ranked = queue(all.get(0), "ranqueada");
+        assertEquals("Mestre I", ranked.get("rotulo"));
+        assertEquals(51, ranked.get("vitorias"));   // 70 games at 72%: 51 is the only count that shows 72
+        assertEquals(19, ranked.get("derrotas"));
+        assertEquals(true, ranked.get("exato"));
+        assertEquals(null, queue(all.get(0), "lendaria").get("rotulo"), "a label still to name never shows");
+        assertEquals(false, queue(all.get(1), "lendaria").get("exato"), "351 games at 53%: more than one count fits");
+    }
+
+    @Test
+    void theRateIsCutNotRounded() {
+        org.junit.jupiter.api.Assertions.assertArrayEquals(new int[]{6, 6}, AccountRankService.wins(11, 54));
+        org.junit.jupiter.api.Assertions.assertArrayEquals(new int[]{80, 81}, AccountRankService.wins(111, 72));
+        org.junit.jupiter.api.Assertions.assertArrayEquals(new int[]{5, 5}, AccountRankService.wins(5, 100));
+        org.junit.jupiter.api.Assertions.assertNull(AccountRankService.wins(2, 71), "a misread number gives no count");
+        org.junit.jupiter.api.Assertions.assertNull(AccountRankService.wins(0, 0));
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> queue(Map<String, Object> account, String queue) {
+        return ((Map<String, Map<String, Object>>) account.get("filas")).get(queue);
+    }
 }

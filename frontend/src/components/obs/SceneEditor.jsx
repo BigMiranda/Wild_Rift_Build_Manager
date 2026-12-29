@@ -2,7 +2,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { api } from '../../api.js';
 import { t } from '../../i18n.js';
 import { unzoom } from '../../zoom.js';
-import { CORNERS, layoutScene, MAP_SHOWS, newArea, PROPORTIONS, readScene, snapBox, toRect } from '../../obsScene.js';
+import { stageOf } from '../../liveGame.js';
+import { CORNERS, layoutScene, MAP_SHOWS, newArea, onAir, PROPORTIONS, readScene, screenOf, snapBox, toRect } from '../../obsScene.js';
 import { newHistory, record, travel, useUndoKeys } from '../../undoKeys.js';
 import { alignObs, connectObs, readObs, undoAlign } from '../../obsSocket.js';
 import Fold from '../Fold.jsx';
@@ -14,15 +15,25 @@ const link = (path) => `${window.location.origin}${window.location.pathname}${pa
 /** The steps already done outlive the editor (the user goes to "Meu plano" and back), while the scene is still the same. */
 let kept = null;
 
-/** The scene as the app keeps it: { scene, change(fn or patch), undo, redo }; each change is saved a moment later. */
-export function useScene() {
+/**
+ * The scene as the app keeps it: { scene, elos, change(fn or patch), air(patch), undo, redo }; each change is saved a moment
+ * later. `air` changes what is on air: it is no step of the history, and undoing a drag never takes the pause off.
+ */
+export function useScene(on = true) {
   const [steps, setSteps] = useState(null);     // { past, now, future, at } of the scene
   const last = useRef(null);
   const changed = useRef(0);
   const [error, setError] = useState(null);
   const timer = useRef(null);
   const waiting = useRef(null);
+  const [elos, setElos] = useState([]);
+  const out = steps?.now.ar.tela === 'fora';
+  // the ranks change with a collection: read again each time they go on air
   useEffect(() => {
+    if (on) api.get('/api/draft/elos').then(setElos).catch(() => {});
+  }, [on, out]);
+  useEffect(() => {
+    if (!on) return undefined;
     let live = true;
     api.get('/api/draft/cena').then((s) => {
       if (!live) return;
@@ -30,7 +41,7 @@ export function useScene() {
       show(kept && JSON.stringify(kept.now) === JSON.stringify(now) ? kept : newHistory(now));
     }).catch((e) => live && setError(e.message));
     return () => { live = false; };
-  }, []);
+  }, [on]); // eslint-disable-line react-hooks/exhaustive-deps
   const send = () => {
     clearTimeout(timer.current);
     const s = waiting.current;
@@ -39,10 +50,10 @@ export function useScene() {
   };
   useEffect(() => send, []); // eslint-disable-line react-hooks/exhaustive-deps
   const show = (h) => { last.current = h; kept = h; setSteps(h); };
-  const go = (h) => {
+  const go = (h, step = true) => {
     if (h === last.current) return;
     show(h);
-    changed.current = Date.now();
+    if (step) changed.current = Date.now();
     waiting.current = h.now;
     clearTimeout(timer.current);
     timer.current = setTimeout(send, 300);
@@ -51,10 +62,18 @@ export function useScene() {
     const s = last.current.now;
     go(record(last.current, readScene({ ...s, ...(typeof patch === 'function' ? patch(s) : patch) }), Date.now()));
   };
+  const air = (patch) => {
+    const h = last.current;
+    go({ ...h, now: readScene({ ...h.now, ar: { ...h.now.ar, ...patch } }) }, false);
+  };
+  const step = (back) => {
+    const h = travel(last.current, back);
+    go({ ...h, now: { ...h.now, ar: last.current.now.ar } });
+  };
   return {
-    scene: steps?.now ?? null, change, error, at: changed.current,
-    undo: steps?.past.length ? () => go(travel(last.current, true)) : null,
-    redo: steps?.future.length ? () => go(travel(last.current, false)) : null,
+    scene: steps?.now ?? null, elos, change, air, error, at: changed.current,
+    undo: steps?.past.length ? () => step(true) : null,
+    redo: steps?.future.length ? () => step(false) : null,
   };
 }
 
@@ -62,8 +81,8 @@ export function useScene() {
  * "Cena do OBS": the one OBS page, controlled from here. The preview is the page itself; each piece is turned on and off,
  * dragged and resized over it, and what is not placed by hand arranges itself around the game.
  */
-export default function SceneEditor({ game, likely, byId, children }) {
-  const { scene, change, error, undo, redo, at } = useScene();
+export default function SceneEditor({ sc, game, likely, byId, children }) {
+  const { scene, change, error, undo, redo, at } = sc;
   const [sel, setSel] = useState(null);
   const box = useRef(null);
   useUndoKeys(box, { undo, redo, at });
@@ -93,10 +112,8 @@ export default function SceneEditor({ game, likely, byId, children }) {
           <button type="button" disabled={!undo} title={`${t('live.undo')} (Ctrl+Z)`} aria-label={t('live.undo')} onClick={() => undo()}>↶</button>
           <button type="button" disabled={!redo} title={`${t('g.redo')} (Ctrl+Y)`} aria-label={t('g.redo')} onClick={() => redo()}>↷</button>
         </span>
-        <button type="button" className={scene.oculta ? '' : 'active'} aria-pressed={!scene.oculta} onClick={() => change({ oculta: !scene.oculta })}>{t(scene.oculta ? 'plan.obs.off' : 'plan.obs.on')}</button>
       </div>
-      {error && <p className="notice error">{error}</p>}
-      <Stage {...{ scene, plan, game, likely, byId, sel, setSel, place, nameOf }} />
+      <Stage {...{ scene, plan, elos: sc.elos, game, likely, byId, sel, setSel, place, nameOf }} />
       <p className="small muted se-hint">{t('scene.hint')} {manual && <button type="button" className="link" onClick={allAuto}>{t('scene.allAuto')}</button>}</p>
 
       <div className="se-row" role="group" aria-label={t('scene.model')}>
@@ -157,7 +174,7 @@ export default function SceneEditor({ game, likely, byId, children }) {
 }
 
 /** The page in small, with a box over each piece: a click picks it, a drag moves it, any side or corner resizes it (Shift keeps the proportion). */
-function Stage({ scene, plan, game, likely, byId, sel, setSel, place, nameOf }) {
+function Stage({ scene, plan, elos, game, likely, byId, sel, setSel, place, nameOf }) {
   const ref = useRef(null);
   const [k, setK] = useState(0);
   const [drag, setDrag] = useState(null);   // { id, box }
@@ -170,7 +187,8 @@ function Stage({ scene, plan, game, likely, byId, sel, setSel, place, nameOf }) 
     return () => ro.disconnect();
   }, [plan.w]);
   // the biggest first: a small piece is always over a big one, so that the picked game never covers the camera
-  const boxes = [{ id: 'jogo', ...plan.game }, ...plan.areas, ...plan.blocks].sort((a, b) => b.w * b.h - a.w * a.h);
+  const seen = screenOf(scene, plan, onAir(scene, game && stageOf(game)));   // only what this screen shows can be dragged
+  const boxes = [...(seen.game ? [{ id: 'jogo', ...plan.game }] : []), ...seen.areas, ...seen.blocks].sort((a, b) => b.w * b.h - a.w * a.h);
   const at = (b) => (drag?.id === b.id ? drag.box : b);
   const hole = (id) => id === 'jogo' || plan.areas.some((a) => a.id === id);
   /** What Shift keeps: the source's proportion in a see-through area, else the piece's own. */
@@ -229,7 +247,7 @@ function Stage({ scene, plan, game, likely, byId, sel, setSel, place, nameOf }) 
       {k > 0 && (
         <>
           <div className={`se-canvas${scene.oculta ? ' off' : ''}`} style={{ width: plan.w, height: plan.h, transform: `scale(${k})` }}>
-            <SceneView scene={scene} game={game} likely={likely} byId={byId} />
+            <SceneView scene={scene} game={game} likely={likely} byId={byId} elos={elos} />
           </div>
           {boxes.map((b) => {
             const p = at(b);

@@ -130,6 +130,64 @@ public class AccountRankService {
         return out;
     }
 
+    /**
+     * Each account's ranks now, the one captured last first, as the OBS scene shows them out of a match: {conta, coletado_em,
+     * filas: queue -> {rotulo, pontos, partidas, vitorias_pct, vitorias, derrotas, exato}}. A label still to name takes the
+     * newest named one of the same queue, season and points; else it stays out (null).
+     */
+    public List<Map<String, Object>> standing() {
+        List<Map<String, Object>> out = new ArrayList<>();
+        Map<String, Map<String, Object>> byAccount = new LinkedHashMap<>();
+        List<Map<String, Object>> rows = jdbc.queryForList("SELECT * FROM elo_conta ORDER BY coletado_em DESC, id DESC");
+        for (Map<String, Object> r : rows) {
+            Map<String, Object> acc = byAccount.computeIfAbsent(String.valueOf(r.get("conta")), k -> {
+                Map<String, Object> a = new LinkedHashMap<>();
+                a.put("conta", k);
+                a.put("coletado_em", r.get("coletado_em"));
+                a.put("filas", new LinkedHashMap<String, Object>());
+                out.add(a);
+                return a;
+            });
+            @SuppressWarnings("unchecked")
+            Map<String, Object> queues = (Map<String, Object>) acc.get("filas");
+            String queue = String.valueOf(r.get("fila"));
+            if (queues.containsKey(queue)) {
+                continue;
+            }
+            Map<String, Object> q = new LinkedHashMap<>();
+            Map<String, Object> named = unnamed(r) ? rows.stream().filter(x -> !unnamed(x) && x.get("elo") != null
+                    && java.util.stream.Stream.of("conta", "fila", "temporada", "pontos").allMatch(k -> java.util.Objects.equals(x.get(k), r.get(k))))
+                    .findFirst().orElse(null) : r;
+            q.put("rotulo", named == null ? null : label(named.get("elo"), named.get("divisao")));
+            q.put("pontos", r.get("pontos"));
+            q.put("partidas", r.get("partidas"));
+            q.put("vitorias_pct", r.get("vitorias_pct"));
+            if (r.get("partidas") != null && r.get("vitorias_pct") != null) {
+                int games = ((Number) r.get("partidas")).intValue();
+                int[] wins = wins(games, ((Number) r.get("vitorias_pct")).intValue());
+                if (wins != null) {
+                    int w = (wins[0] + wins[1]) / 2;
+                    q.put("vitorias", w);
+                    q.put("derrotas", games - w);
+                    q.put("exato", wins[0] == wins[1]);
+                }
+            }
+            queues.put(queue, q);
+        }
+        return out;
+    }
+
+    private static boolean unnamed(Map<String, Object> r) {
+        return r.get("elo") != null && String.valueOf(r.get("elo")).matches("elo-\\d+");
+    }
+
+    /** The fewest and the most wins the screen's rate allows (the game cuts the decimals: 6 of 11 shows 54%), or null when none fits. */
+    static int[] wins(int games, int rate) {
+        int lo = (games * rate + 99) / 100;
+        int hi = Math.min(games, (games * (rate + 1) + 99) / 100 - 1);
+        return games <= 0 || lo > hi ? null : new int[]{lo, hi};
+    }
+
     /** The queue of a match's type: "Ranqueadas Lendárias" → lendaria, "Ranqueadas" → ranqueada, else none. */
     public static String queueOf(Object kind) {
         if (kind == null) {

@@ -8,6 +8,9 @@
  */
 export const CANVAS = [1920, 1080];
 export const CORNERS = ['cima-esq', 'cima-dir', 'baixo-esq', 'baixo-dir'];
+/** What the page shows: the match, the draft over everything, out of a match (the ranks), or a pause over everything. */
+export const SCREENS = ['partida', 'draft', 'fora', 'pausa'];
+export const PAUSE_MAX = 180;
 export const MAP_SHOWS = ['decisao', 'cobrir', 'frase'];
 /** The game's width over its height, by what shows it. */
 export const PROPORTIONS = { celular: 2.17, longo: 2.22, dezesseis: 16 / 9, tablet: 4 / 3 };
@@ -34,6 +37,16 @@ export function readScene(saved) {
     build: piece('build', { on: true }),
     mapa: piece('mapa', { on: true, mostra: 'decisao', frase: '' }),
     decisao: piece('decisao', { on: true }),
+    // what is on air now (never undone by Ctrl+Z) and each screen's own options
+    ar: {
+      tela: SCREENS.includes(s.ar?.tela) ? s.ar.tela : 'partida',
+      antes: SCREENS.includes(s.ar?.antes) && s.ar.antes !== 'pausa' ? s.ar.antes : 'partida',   // where the pause goes back to
+      ate: Number.isFinite(s.ar?.ate) ? s.ar.ate : null,   // when the pause ends (ms)
+      fila: !!s.ar?.fila,
+    },
+    draft: { auto: !!s.draft?.auto, camera: !!s.draft?.camera },
+    fora: { conta: s.fora?.conta ?? null },
+    pausa: { minutos: clamp(Math.round(num(s.pausa?.minutos, 10)), 1, PAUSE_MAX), frase: String(s.pausa?.frase ?? ''), camera: !!s.pausa?.camera },
     livres: (Array.isArray(s.livres) ? s.livres : [newArea('Câmera', { id: 'camera', on: false, canto: 'baixo-esq' })])
       .map((a) => ({ ...newArea('', a), proporcao: clamp(num(a.proporcao, 16 / 9), 0.2, 6), tamanho: clamp(num(a.tamanho, 20), 5, 60), rect: rectOf(a.rect) })),
   };
@@ -141,6 +154,24 @@ export function layoutScene(scene) {
   });
   return { w: W, h: H, game, areas, blocks: clear };
 }
+
+/** What the page draws now: the chosen screen, or the draft by itself in the match's draft stage. `stage` null = no match. */
+export const onAir = (scene, stage) => (scene.ar.tela === 'partida' && scene.draft.auto && stage === 'draft' ? 'draft' : scene.ar.tela);
+
+/** What each screen keeps of the layout: { areas, blocks, game (its area stays open), cover (the box of what covers everything) }. */
+export function screenOf(scene, plan, shown) {
+  if (shown === 'draft' || shown === 'pausa') {
+    const all = { x: 0, y: 0, w: plan.w, h: plan.h };
+    return scene[shown].camera ? { areas: plan.areas, blocks: [], game: false, cover: giveWay(all, plan.areas) } : { areas: [], blocks: [], game: false, cover: all };
+  }
+  // out of a match there is no map to cover nor decision to say: the ticker, and the ranks in the build's place
+  const blocks = shown === 'fora' ? plan.blocks.filter((b) => b.id === 'letreiro' || b.id === 'build') : plan.blocks;
+  return { areas: plan.areas, blocks, game: true, cover: null };
+}
+
+/** The whole seconds left until a moment (0 = over, or no moment), and how they are written. */
+export const secondsLeft = (until, now) => Math.max(0, Math.ceil(((until ?? 0) - now) / 1000));
+export const countdown = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
 /** What the build's block shows by its shape: 'barra' (one line), 'largo' (two lines), 'pe' (standing) or 'plano' (room for every way). */
 export const barShape = (w, h) => (w / h >= 6.5 ? 'barra' : w / h >= 2.2 ? 'largo' : w / h <= 0.6 ? 'pe' : 'plano');

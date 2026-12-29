@@ -58,6 +58,8 @@ public final class LiveGameModel {
          * nodes: a guide's tree, choice: the way taken by hand in each fork, answers: what the draft decided, guideId, hidden}.
          */
         public Map<String, Object> plan;
+        /** The last champion told in the draft, lit in the OBS draft screen: {side, kind: pick | ban, champion}; null = none yet. */
+        public Map<String, Object> lastPick;
         public String createdAt;
         public String updatedAt;
 

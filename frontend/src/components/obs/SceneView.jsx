@@ -1,7 +1,10 @@
 import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { t } from '../../i18n.js';
 import { factsOf, likelyNodes, loadoutNow, meIn, readPlan } from '../../livePlan.js';
-import { barShape, layoutScene } from '../../obsScene.js';
+import { stageOf } from '../../liveGame.js';
+import { barShape, layoutScene, onAir, screenOf } from '../../obsScene.js';
+import DraftView from './DraftView.jsx';
+import { Pause, Ranks } from './OffAir.jsx';
 import { Bar, Board, Square, Strip, Versus, Whole } from './pieces.jsx';
 
 /** What the pieces read of a match: the user, the plan's reading, the loadout and the items' names; null = not told who they are. */
@@ -17,13 +20,18 @@ export function matchOf(game, likely, byId) {
  * The whole scene, in px of its canvas: the background with its see-through areas, then the blocks. The page OBS shows and
  * the editor's preview are this same drawing.
  */
-export default function SceneView({ scene, game, likely, byId }) {
+export default function SceneView({ scene, game, likely, byId, elos }) {
   const id = useId();
-  const { w, h, game: hole, areas, blocks } = layoutScene(scene);
-  const m = matchOf(game, likely, byId);
+  const plan = layoutScene(scene);
+  const { w, h, game: hole } = plan;
+  const shown = onAir(scene, game && stageOf(game));
+  const { areas, blocks, game: open, cover } = screenOf(scene, plan, shown);
+  const out = shown === 'fora';
+  const m = out ? null : matchOf(game, likely, byId);
   const decided = blocks.some((b) => b.id === 'decisao' || (b.id === 'mapa' && scene.mapa.mostra === 'decisao'));
   const draw = (b) => {
     if (b.id === 'letreiro') return <Ticker {...b} lines={tickerLines(scene.letreiro, m)} pace={scene.letreiro.ritmo} />;
+    if (out) return <Ranks w={b.w} h={b.h} account={(elos ?? []).find((x) => x.conta === scene.fora.conta) ?? elos?.[0]} queueing={scene.ar.fila} />;
     if (b.id === 'mapa' && scene.mapa.mostra !== 'decisao') return <Cover {...b} text={scene.mapa.mostra === 'frase' ? scene.mapa.frase : null} m={m} />;
     if (!m) return b.id === 'mapa' ? <Cover {...b} text={t('plan.obs.waiting')} /> : null;
     // the next decision is said once: in the column when there is one, else over the map
@@ -38,18 +46,20 @@ export default function SceneView({ scene, game, likely, byId }) {
       <svg width={w} height={h} aria-hidden="true">
         <mask id={id}>
           <rect width={w} height={h} fill="#fff" />
-          {[hole, ...areas].map((a, i) => <rect key={i} x={a.x} y={a.y} width={a.w} height={a.h} fill="#000" />)}
+          {[...(open ? [hole] : []), ...areas].map((a, i) => <rect key={i} x={a.x} y={a.y} width={a.w} height={a.h} fill="#000" />)}
         </mask>
         <rect className="ob-fundo" width={w} height={h} mask={`url(#${id})`} />
         <mask id={`${id}j`}>
           <rect width={w} height={h} fill="#fff" />
           {areas.map((a) => <rect key={a.id} x={a.x} y={a.y} width={a.w} height={a.h} fill="#000" />)}
         </mask>
-        <rect className="ob-moldura" x={hole.x} y={hole.y} width={hole.w} height={hole.h} mask={`url(#${id}j)`} />
+        {open && <rect className="ob-moldura" x={hole.x} y={hole.y} width={hole.w} height={hole.h} mask={`url(#${id}j)`} />}
       </svg>
       {blocks.map((b) => (
         <div key={b.id} className={`ob-bloco ${b.id}`} style={{ left: b.x, top: b.y, width: b.w, height: b.h }}>{draw(b)}</div>
       ))}
+      {shown === 'draft' && <DraftView {...cover} game={game} likely={likely} />}
+      {shown === 'pausa' && <Pause {...cover} until={scene.ar.ate} text={scene.pausa.frase} />}
       {areas.map((a) => <div key={a.id} className="ob-vao" style={{ left: a.x, top: a.y, width: a.w, height: a.h }} />)}
     </div>
   );

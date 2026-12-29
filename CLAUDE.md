@@ -649,7 +649,8 @@ keep these in sync with the Java side when a rule changes.
   areas for the game and the camera: `obsScene.js` (pure: the choices and the layout from the game's proportion), `components/obs/`
   (the drawing shared by the page and the editor), `ObsSceneStore` (`/api/draft/cena`), `obsSocket.js` (OBS's own WebSocket, only on
   the user's click; the password is never kept). Bars give way to the see-through areas (`giveWay`); Ctrl+Z goes through
-  `undoKeys.js` (`useUndoKeys`: of the places on the screen, the one changed last). A hypothesis is a way with condition `hipotese` (never read as true) or a loose build
+  `undoKeys.js` (`useUndoKeys`: of the places on the screen, the one changed last). What is on air (`scene.ar`: match, draft, out of a
+  match with the account's ranks, pause; `Broadcast.jsx`, `obsScene.onAir` / `screenOf`) belongs to the stream, not to a match, and is no undo step. A hypothesis is a way with condition `hipotese` (never read as true) or a loose build
   (`hipoteses` of the plan and of a guide, inside `notas`; never exported). A purchase's place is `guideTree.slotsOf`; drags are
   `dragSteps.js` + `guideTree.moveTo`. Champion portraits are Wild Rift's own art (`tools/retratos_wild_rift.py` -> `seed/campeoes-wr/`);
   `seed/campeoes/` stays for the match reader.

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-const { barShape, giveWay, layoutScene, newArea, readScene, snapBox, toRect } = await import('../src/obsScene.js');
+const { barShape, countdown, giveWay, onAir, screenOf, secondsLeft, layoutScene, newArea, readScene, snapBox, toRect } = await import('../src/obsScene.js');
 const { alignObs, authOf, backTo, connectObs, readObs, undoAlign } = await import('../src/obsSocket.js');
 
 const at = (list, id) => list.find((x) => x.id === id);
@@ -62,6 +62,27 @@ test('a câmera embaixo encosta na borda e a barra de baixo encolhe para o lado 
   const right = at(layoutScene(saved('baixo-dir')).blocks, 'letreiro');
   assert.deepEqual([right.x, right.w], [0, 1536]);
   assert.equal(at(layoutScene(saved('baixo-esq', false)).blocks, 'letreiro').w, 1920, 'sem câmera, volta a ser inteira');
+});
+
+test('o que vai ao ar: a partida, o draft (sozinho só na etapa), fora de partida e a pausa', () => {
+  const s = (ar, more = {}) => readScene({ ar, livres: [newArea('Câmera', { id: 'camera', proporcao: 1, tamanho: 20 })], ...more });
+  assert.equal(readScene({}).ar.tela, 'partida');
+  const auto = { draft: { auto: true } };
+  assert.deepEqual([onAir(s({}, auto), 'draft'), onAir(s({}, auto), 'partida'), onAir(s({}, auto), null), onAir(s({ tela: 'fora' }, auto), 'draft'), onAir(s({ tela: 'draft' }), null)],
+    ['draft', 'partida', 'partida', 'fora', 'draft']);
+  const seen = (scene) => screenOf(scene, layoutScene(scene), onAir(scene, 'partida'));
+  const out = seen(s({ tela: 'fora' }));
+  assert.deepEqual([out.game, out.blocks.map((b) => b.id).sort(), out.areas.length], [true, ['build', 'letreiro'], 1], 'sem o mapa coberto');
+  const pause = seen(s({ tela: 'pausa' }));
+  assert.deepEqual([pause.game, pause.blocks, pause.areas, pause.cover], [false, [], [], { x: 0, y: 0, w: 1920, h: 1080 }]);
+  const beside = seen(s({ tela: 'pausa' }, { pausa: { camera: true } }));
+  assert.deepEqual([beside.areas.length, beside.cover], [1, { x: 384, y: 0, w: 1536, h: 1080 }], 'com a câmera à vista, fica ao lado dela');
+});
+
+test('a contagem da pausa: segundos inteiros, zero quando acaba', () => {
+  assert.deepEqual([secondsLeft(10_000, 0), secondsLeft(10_000, 9_001), secondsLeft(10_000, 10_000), secondsLeft(null, 5)], [10, 1, 0, 0]);
+  assert.deepEqual([countdown(605), countdown(59), countdown(4500)], ['10:05', '0:59', '75:00']);
+  assert.deepEqual([readScene({ pausa: { minutos: 999 } }).pausa.minutos, readScene({ ar: { tela: 'pausa', antes: 'pausa' } }).ar.antes], [180, 'partida']);
 });
 
 test('abrir espaço: o maior pedaço que sobra, sem afinar uma barra', () => {

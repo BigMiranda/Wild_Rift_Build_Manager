@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-const { buy, moveItem, swapItem } = await import('../src/liveGame.js');
+const { NO_BAN, buy, clone, emptyGame, markLast, moveItem, swapItem } = await import('../src/liveGame.js');
 
 const done = (id, components = []) => ({ id, section: 'aprimorado', tabs: ['Defesa'], components: components.map((itemId) => ({ itemId, quantity: 1 })) });
 const items = [
@@ -33,4 +33,20 @@ test('trocar um item: o novo entra no lugar dele', () => {
   assert.deepEqual(swapItem(p(1, 5, 2), 0, 6, items).items, [6, 2], 'só uma bota');
   assert.deepEqual(swapItem(p(1, 2), 0, 9, items), { items: [1, 2], components: [9, 9] }, 'um componente não ocupa o lugar');
   assert.deepEqual(swapItem(p(1), null, 2, items).items, [1, 2]);
+});
+
+test('o último campeão escolhido ou banido fica marcado', () => {
+  const step = (g, fn) => { const next = clone(g); fn(next); return markLast(g, next); };
+  let g = step(emptyGame(), (x) => { x.blue.players[0].champion = 'Ornn'; });
+  assert.deepEqual(g.lastPick, { side: 'azul', kind: 'pick', champion: 'Ornn' });
+  g = step(g, (x) => { x.red.bans = ['Mordekaiser']; });
+  assert.deepEqual(g.lastPick, { side: 'vermelho', kind: 'ban', champion: 'Mordekaiser' });
+  g = step(g, (x) => { x.red.bans.push(NO_BAN); x.blue.players[0].lane = 'Barão'; });
+  assert.equal(g.lastPick.champion, 'Mordekaiser', 'rota e "sem banimento" não mudam a marca');
+  g = step(g, (x) => { x.blue.bans = ['Mordekaiser']; });
+  assert.equal(g.lastPick.side, 'azul', 'o banimento às cegas pode repetir');
+  g = step(g, (x) => { x.blue.players = [x.blue.players[1], x.blue.players[0], ...x.blue.players.slice(2)]; });
+  assert.equal(g.lastPick.kind, 'ban', 'trocar a ordem das fichas não é uma escolha');
+  g = step(g, (x) => { x.blue.bans = []; });
+  assert.equal(g.lastPick, null, 'tirado, não fica destacado');
 });

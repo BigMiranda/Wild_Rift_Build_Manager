@@ -24,6 +24,24 @@
 .se-box > u.nw, .se-box > u.ne, .se-box > u.sw { width: 16px; height: 16px; z-index: 1; }
 .se-box > u.nw { left: -3px; top: -3px; cursor: nwse-resize; } .se-box > u.ne { right: -3px; top: -3px; cursor: nesw-resize; } .se-box > u.sw { left: -3px; bottom: -3px; cursor: nesw-resize; }
 .se-box.sel > u.nw::after, .se-box.sel > u.ne::after, .se-box.sel > u.sw::after { width: 10px; height: 10px; }
+/* what is on air, at hand in the whole Ao vivo */
+.se-air { display: grid; gap: 8px; padding: 10px 12px; margin: 0 0 12px; font-size: 13.5px; background: var(--forja-ferro); border: 1px solid var(--forja-borda); border-radius: var(--forja-raio); }
+.se-air.on-air { border-color: var(--forja-brasa); }
+.se-air-main, .se-air-more { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.se-air-main > button:last-child { margin-left: auto; }
+.se-air-more { min-height: 34px; }
+.se-air-more label { display: inline-flex; align-items: center; gap: 6px; }
+.se-air b { color: var(--forja-brasa-viva); }
+.se-left { min-width: 62px; font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--forja-brasa-viva); }
+.se-min { display: inline-flex; gap: 4px; }
+.se-min input { width: 62px; }
+.se-text { width: 190px; }
+@media (min-width: 1000px) { .se-air { position: sticky; top: var(--topo, 94px); z-index: 4; } }
+.se-seg { display: inline-flex; }
+.se-seg button { border-radius: 0; margin-left: -1px; }
+.se-seg button:first-child { border-radius: var(--forja-raio) 0 0 var(--forja-raio); margin-left: 0; }
+.se-seg button:last-child { border-radius: 0 var(--forja-raio) var(--forja-raio) 0; }
+.se-seg button.on { background: var(--forja-brasa); color: var(--forja-brasa-tinta); border-color: var(--forja-brasa); }
 .se-undo { display: inline-flex; gap: 4px; margin-left: auto; }
 .se-undo button { min-width: 40px; font-size: 17px; }
 /* the sides: a strip to pull, with a mark in the middle of the picked piece */
