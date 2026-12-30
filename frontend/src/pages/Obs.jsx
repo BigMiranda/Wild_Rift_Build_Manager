@@ -105,7 +105,7 @@ function Page() {
     const k = Math.min(w / scene.tela[0], h / scene.tela[1]);
     return (
       <div style={{ position: 'fixed', left: (w - scene.tela[0] * k) / 2, top: (h - scene.tela[1] * k) / 2, transform: `scale(${k})`, transformOrigin: '0 0' }}>
-        <SceneView scene={scene} game={data.jogo} likely={data.provaveis} byId={byId} elos={data.elos} mine={data.minhas} reader={data.leitor} />
+        <SceneView scene={scene} game={data.jogo} likely={data.provaveis} byId={byId} elos={data.elos} mine={data.minhas} reader={data.leitor} sound />
       </div>
     );
   }

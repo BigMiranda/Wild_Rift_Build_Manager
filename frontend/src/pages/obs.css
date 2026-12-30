@@ -143,6 +143,16 @@ html.obs, html.obs body { zoom: 1 !important; }   /* the app's reading zoom woul
 .ob-fila { display: inline-flex; align-items: center; gap: calc(var(--u) * 12); padding: calc(var(--u) * 12) calc(var(--u) * 24); border-radius: calc(var(--u) * 40); background: var(--forja-brasa); color: var(--forja-brasa-tinta); font-size: calc(var(--u) * 26); font-weight: 700; white-space: nowrap; }
 .ob-fila i { width: .55em; height: .55em; border-radius: 50%; background: currentColor; animation: ob-pulsa 1.4s ease-in-out infinite; }
 @keyframes ob-pulsa { 50% { opacity: .25; } }
+/* the fire between two screens */
+.ob-queima { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+.ob-queima canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ob-marca { position: absolute; left: 50%; top: 50%; overflow: visible; opacity: 0; transform: translate(-50%, -50%); animation: ob-marca var(--fica) ease-in-out var(--entra) both; }
+.ob-marca path, .ob-marca rect { fill: var(--forja-brasa-viva); }
+.ob-queima.metal .ob-marca .bigorna { fill: var(--forja-carvao-fundo); }
+.ob-marca .martelo path { fill: var(--forja-cinzas); } .ob-marca .martelo rect { fill: var(--forja-borda-forte); }
+.ob-marca .martelo { transform-origin: 188px 30px; animation: ob-martelo .5s cubic-bezier(.6, 0, .9, .5) var(--golpe) both; }
+@keyframes ob-marca { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.86); } 30%, 75% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(1.06); } }
+@keyframes ob-martelo { 0% { transform: rotate(0deg); } 25% { transform: rotate(38deg); } 64% { transform: translateY(40px) rotate(0deg); } 78% { transform: translateY(26px) rotate(9deg); } 100% { transform: translateY(40px) rotate(0deg); } }
 /* the pause over everything */
 .ob-pausa { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--u) * 5); padding: 0 6%; box-sizing: border-box; text-align: center; background: var(--forja-carvao); }
 .ob-pausa p { font-family: var(--forja-fonte-titulo); font-size: calc(var(--u) * 9); line-height: 1.1; }

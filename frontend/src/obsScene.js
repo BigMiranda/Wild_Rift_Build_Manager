@@ -6,6 +6,8 @@
  * A piece dragged by hand keeps its `rect`: fractions [x, y, w, h] of the canvas (the map's cover: of the game), so it
  * holds when the canvas changes. No rect = automatic.
  */
+import { CHOICES } from './obsBurn.js';
+
 export const CANVAS = [1920, 1080];
 export const CORNERS = ['cima-esq', 'cima-dir', 'baixo-esq', 'baixo-dir'];
 /** What the page shows: by itself (onAir), the match, the draft over everything, out of a match (the ranks), or a pause over everything. */
@@ -58,6 +60,8 @@ export function readScene(saved) {
     },
     draft: { camera: !!s.draft?.camera },
     fora: { conta: s.fora?.conta ?? null, favoritos: FAVORITES.includes(s.fora?.favoritos) ? s.fora.favoritos : 'tres', campeao: s.fora?.campeao ?? null },
+    // from one screen to the next: which fire, and how loud (0-100)
+    transicao: { tipo: CHOICES.includes(s.transicao?.tipo) ? s.transicao.tipo : 'variar', som: s.transicao?.som ?? true, volume: clamp(Math.round(num(s.transicao?.volume, 50)), 0, 100) },
     pausa: { minutos: clamp(Math.round(num(s.pausa?.minutos, 10)), 1, PAUSE_MAX), frase: String(s.pausa?.frase ?? ''), camera: !!s.pausa?.camera },
     livres: (Array.isArray(s.livres) ? s.livres : [newArea('Câmera', { id: 'camera', on: false, canto: 'baixo-esq' })])
       .map((a) => ({ ...newArea('', a), proporcao: clamp(num(a.proporcao, 16 / 9), 0.2, 6), tamanho: clamp(num(a.tamanho, 20), 5, 60), rect: rectOf(a.rect) })),

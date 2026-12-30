@@ -5,6 +5,7 @@ import { stageOf } from '../../liveGame.js';
 import { favorites } from '../../myMatches.js';
 import { numberLines } from './numberLines.js';
 import { barShape, layoutScene, onAir, screenOf } from '../../obsScene.js';
+import { useBurn } from './Burn.jsx';
 import DraftView from './DraftView.jsx';
 import { Pause, Ranks } from './OffAir.jsx';
 import { Bar, Board, Square, Strip, Versus, Whole } from './pieces.jsx';
@@ -20,13 +21,14 @@ export function matchOf(game, likely, byId) {
 
 /**
  * The whole scene, in px of its canvas: the background with its see-through areas, then the blocks. The page OBS shows and
- * the editor's preview are this same drawing.
+ * the editor's preview are this same drawing. `sound`: this is the page on air, the one that makes the transitions' noise;
+ * `test` (any new value) plays one now.
  */
-export default function SceneView({ scene, game, likely, byId, elos, mine, reader }) {
+export default function SceneView({ scene, game, likely, byId, elos, mine, reader, sound = false, test = null }) {
   const id = useId();
   const plan = layoutScene(scene);
   const { w, h, game: hole } = plan;
-  const shown = onAir(scene, game && stageOf(game), reader);
+  const { screen: shown, over } = useBurn(onAir(scene, game && stageOf(game), reader), scene.transicao, { w, h, sound, test });
   const { areas, blocks, game: open, cover } = screenOf(scene, plan, shown);
   const out = shown === 'fora';
   const m = out ? null : matchOf(game, likely, byId);
@@ -62,6 +64,7 @@ export default function SceneView({ scene, game, likely, byId, elos, mine, reade
       ))}
       {shown === 'draft' && <DraftView {...cover} game={game} likely={likely} shown={reader?.ligado && reader.jogo === game?.id ? reader.previas : null} />}
       {shown === 'pausa' && <Pause {...cover} until={scene.ar.ate} text={scene.pausa.frase} />}
+      {over}
       {areas.map((a) => <div key={a.id} className="ob-vao" style={{ left: a.x, top: a.y, width: a.w, height: a.h }} />)}
     </div>
   );

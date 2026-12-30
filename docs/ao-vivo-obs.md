@@ -81,6 +81,14 @@ quando a tela é "Fora de partida" volta para o Automático e tira o "na fila".
 - **Pausa** (`OffAir.jsx › Pause`): cobre a cena inteira com uma frase e a contagem, que começa no clique. Em zero vira
   "Voltando já" até o usuário voltar, e a cena retorna para a tela de antes.
 
+**A transição entre as telas** (`obsBurn.js`, puro; `components/obs/Burn.jsx`): 2,2 s de fogo sobre a tela inteira, com a câmera
+e o jogo. Cobre em 0,8 s, a tela troca escondida e o fogo a descobre. São três: o fogo que sobe, o golpe de martelo que abre
+em raios e o metal derretido que escorre e esfria. "Uma para cada tela" (o padrão) dá o martelo ao draft, o metal ao fora de
+partida e o fogo à partida e à pausa; dá para fixar uma ou desligar. O desenho é pintado em 384 px de largura e ampliado
+(uns 4 ms por quadro). O som (rugido, estalos, bigorna) é calculado no próprio app, sem gravação de ninguém; só a página do
+OBS toca, com volume e botão de mudo na Cena do OBS, onde "Ver e ouvir" mostra uma na prévia. Se a página não estiver sendo
+desenhada, a troca acontece assim mesmo.
+
 Draft e pausa cobrem também a câmera, a não ser que "Deixar a câmera à vista" esteja ligado em cada uma. O que está no ar fica em
 `cena.ar` e não entra no Ctrl+Z: desfazer um arraste nunca tira a pausa do ar. As regras são puras (`obsScene.js`: `onAir`,
 `screenOf`, `secondsLeft`). Voltar para a lista agora salva antes a última mudança da partida.

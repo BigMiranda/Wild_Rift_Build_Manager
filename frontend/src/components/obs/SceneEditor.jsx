@@ -5,6 +5,7 @@ import { unzoom } from '../../zoom.js';
 import { stageOf } from '../../liveGame.js';
 import { CORNERS, layoutScene, MAP_SHOWS, newArea, onAir, PROPORTIONS, readScene, screenOf, snapBox, toRect } from '../../obsScene.js';
 import { newHistory, record, travel, useUndoKeys } from '../../undoKeys.js';
+import { CHOICES } from '../../obsBurn.js';
 import { fitScene, readPicture, sortSources, trimBlack } from '../../obsFit.js';
 import { addPage, alignObs, connectObs, pictureOf, readObs, undoAlign } from '../../obsSocket.js';
 import Fold from '../Fold.jsx';
@@ -90,6 +91,7 @@ export function useScene(on = true) {
 export default function SceneEditor({ sc, game, likely, byId, reader, children }) {
   const { scene, change, error, undo, redo, at } = sc;
   const [sel, setSel] = useState(null);
+  const [test, setTest] = useState(null);   // a new value plays a transition in the preview
   const box = useRef(null);
   useUndoKeys(box, { undo, redo, at });
   if (!scene) return <section className="panel se"><h4>{t('scene.title')}</h4><p className="small muted">{error ?? t('scene.loading')}</p></section>;
@@ -119,9 +121,21 @@ export default function SceneEditor({ sc, game, likely, byId, reader, children }
           <button type="button" disabled={!redo} title={`${t('g.redo')} (Ctrl+Y)`} aria-label={t('g.redo')} onClick={() => redo()}>↷</button>
         </span>
       </div>
-      <Stage {...{ scene, plan, elos: sc.elos, mine: sc.mine, game, likely, byId, reader, sel, setSel, place, nameOf }} />
+      <Stage {...{ scene, plan, elos: sc.elos, mine: sc.mine, game, likely, byId, reader, test, sel, setSel, place, nameOf }} />
       <p className="small muted se-hint">{t('scene.hint')} {manual && <button type="button" className="link" onClick={allAuto}>{t('scene.allAuto')}</button>}</p>
 
+      <div className="se-row" role="group" aria-label={t('burn.title')}>
+        <label>{t('burn.title')}{' '}
+          <select value={scene.transicao.tipo} onChange={(e) => piece('transicao', { tipo: e.target.value })}>{CHOICES.map((k) => <option key={k} value={k}>{t(`burn.${k}`)}</option>)}</select>
+        </label>
+        {scene.transicao.tipo !== 'nao' && (
+          <>
+            <button type="button" onClick={() => setTest(Date.now())}>{t('burn.see')}</button>
+            <label title={t('burn.soundHelp')}><input type="checkbox" checked={scene.transicao.som} onChange={(e) => piece('transicao', { som: e.target.checked })} /> {t('burn.sound')}</label>
+            {scene.transicao.som && <label className="se-range">{t('burn.volume', { n: scene.transicao.volume })}<input type="range" min="5" max="100" step="5" value={scene.transicao.volume} onChange={(e) => piece('transicao', { volume: Number(e.target.value) })} /></label>}
+          </>
+        )}
+      </div>
       <div className="se-row" role="group" aria-label={t('scene.model')}>
         {['cheio', 'coluna'].map((k) => <button key={k} type="button" className={scene.modelo === k ? 'on' : ''} aria-pressed={scene.modelo === k} onClick={() => change({ modelo: k })}>{t(`scene.m.${k}`)}</button>)}
       </div>
@@ -180,7 +194,7 @@ export default function SceneEditor({ sc, game, likely, byId, reader, children }
 }
 
 /** The page in small, with a box over each piece: a click picks it, a drag moves it, any side or corner resizes it (Shift keeps the proportion). */
-function Stage({ scene, plan, elos, mine, game, likely, byId, reader, sel, setSel, place, nameOf }) {
+function Stage({ scene, plan, elos, mine, game, likely, byId, reader, test, sel, setSel, place, nameOf }) {
   const ref = useRef(null);
   const [k, setK] = useState(0);
   const [drag, setDrag] = useState(null);   // { id, box }
@@ -253,7 +267,7 @@ function Stage({ scene, plan, elos, mine, game, likely, byId, reader, sel, setSe
       {k > 0 && (
         <>
           <div className={`se-canvas${scene.oculta ? ' off' : ''}`} style={{ width: plan.w, height: plan.h, transform: `scale(${k})` }}>
-            <SceneView scene={scene} game={game} likely={likely} byId={byId} elos={elos} mine={mine} reader={reader} />
+            <SceneView scene={scene} game={game} likely={likely} byId={byId} elos={elos} mine={mine} reader={reader} test={test} />
           </div>
           {boxes.map((b) => {
             const p = at(b);
