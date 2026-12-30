@@ -12,7 +12,8 @@ collector `tools/coletor/` (`tools/coletor/LEIA-ME.md`): a separate script, run 
 `capturas/coletadas/`. Keep it out of the app and never run it during the user's own games. Friends' accounts are collected only with their permission (`colegas` in the
 collector's config, `docs/coletor-rapido.md`). The second (2026-12-29) is the live reader `tools/aovivo/` (`docs/ao-vivo-celular.md`), run by
 the app only while the user keeps "Ler do celular" on, during their own matches: it reads the draft and the match and taps the ten
-keystones of the loading screen, nothing else. Never widen what either taps. The README (Portuguese, long) is the authoritative description of every
+keystones of the loading screen, nothing else. Never widen what either taps. The phone's screen in the app (2026-12-30) is no
+third one: it only carries the user's own clicks and fingers, as scrcpy does. The README (Portuguese, long) is the authoritative description of every
 game rule that is modeled — read the relevant section before changing a formula.
 
 Language conventions: code, identifiers and code comments are in **English**; README, `docs/`, seed YAML content, UI
@@ -669,6 +670,14 @@ keep these in sync with the Java side when a rule changes.
   and OBS, `AfterMatchService` for the collected screens, `api/StageCast` = the user's clicks and mouse sent to the page), the next draft under it until
   the user leaves; "Coletar esta partida" is the user's click, never automatic. An area of the scene may carry a camera's link (private: never logged,
   versioned or exported). `PhoneMirrorService` keeps the user's scrcpy open (`planner.scrcpy`, `planner.adb`); its test uses a stand-in program.
+  The app as the stream's studio (`docs/ao-vivo-estudio.md`, package `live/`, `api/LiveStageController` `/api/aovivo`, local only; the user starts and
+  ends the stream in OBS, the app never does): the phone's screen and sound in the app and in the scene (`PhoneScreenService` runs scrcpy's own
+  server; `PhoneStream` pure, `phoneStream.js`; `#/celular`), one stream for the app, OBS and the reader (`janela.py › App`). Its touch passes on only the user's own
+  clicks (`e.isTrusted`), by the user's decision of 2026-12-30: nothing may ever tap through it by itself. `#/obs/controle` (`ObsControl.jsx`) is
+  the only page with OBS's permission to record, never one that opens a camera's site; `RecordingService` records and names each match (opt-in,
+  never touches the user's own recording, deletes nothing) and `replays.js` finds the moments in the video by the match's clock.
+  `obsStudio.js` splits the stream's sound on the user's click and puts it back. `ChatService` reads Twitch (anonymous) and YouTube (the user's key in
+  `backend/data/chave-youtube.txt`: never in git, a log or an answer). `LiveSettings` = `aprendizado › aovivo_ajustes`. The pause's cards: `pauseCards.js` and `StageReportModel` (pure).
 
 ## Branch work and design docs
 

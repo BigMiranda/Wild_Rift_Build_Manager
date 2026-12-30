@@ -1,11 +1,14 @@
-"""The phone's picture taken from scrcpy's window on this PC: while the user mirrors the phone, looking at it costs the phone
-nothing (docs/ao-vivo-celular.md). The window may be behind others, but not minimized. Windows only; with no window, `shot`
+"""The phone's picture as it already is on this PC, which costs the phone nothing (docs/ao-vivo-celular.md): the app's own
+screen of the phone (docs/ao-vivo-estudio.md, at FORJA_APP), else scrcpy's window. The window may be behind others, but not minimized. Windows only; with no window, `shot`
 is None and the reader goes back to adb.
 """
 import ctypes
+import io
 import os
 import sys
 import time
+import urllib.error
+import urllib.request
 
 import numpy as np
 from PIL import Image
@@ -25,10 +28,35 @@ def content(w, h, size=(tela.W, tela.H)):
     return x, y, x + cw, y + ch
 
 
+class App:
+    """The phone's screen inside the app: `shot` is None while the app is not showing it."""
+
+    def __init__(self, size=(tela.W, tela.H), address=None):
+        address = address if address is not None else os.environ.get('FORJA_APP', '')
+        self.size, self.next = size, 0.0
+        self.url = address.rstrip('/') + '/api/aovivo/tela/quadro' if address else None
+
+    def shot(self):
+        if not self.url or time.time() < self.next:
+            return None
+        try:
+            with urllib.request.urlopen(self.url, timeout=3) as r:
+                data = r.read()
+            if data:
+                img = Image.open(io.BytesIO(data)).convert('RGB')
+                w, h = img.size
+                if h >= 400 and w > h:
+                    return img.resize((tela.W, tela.H), Image.BILINEAR, box=content(w, h, self.size))
+        except (OSError, ValueError, urllib.error.URLError):
+            pass
+        self.next = time.time() + AGAIN
+        return None
+
+
 class Window:
     def __init__(self, size=(tela.W, tela.H), program=PROGRAM):
         self.size, self.program = size, program.lower()
-        self.hwnd, self.next = None, 0.0
+        self.hwnd, self.next, self.app = None, 0.0, App(size)
         self.on = sys.platform == 'win32'
         if self.on:
             self.user, self.gdi, self.kernel = (ctypes.WinDLL(n) for n in ('user32', 'gdi32', 'kernel32'))
@@ -70,8 +98,9 @@ class Window:
 
     def shot(self):
         """The phone's screen at 2756 x 1268, or None: no window, a minimized one, or the phone standing up in it."""
-        if not self.on:
-            return None
+        img = self.app.shot()
+        if img is not None or not self.on:
+            return img
         if not self.hwnd or not self.user.IsWindow(ctypes.c_void_p(self.hwnd)):
             self.hwnd = None
             if time.time() < self.next:

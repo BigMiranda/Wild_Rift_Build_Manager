@@ -4,6 +4,7 @@ import { factsOf, likelyNodes, loadoutNow, meIn, readPlan } from '../../livePlan
 import { bannedChampions, stageOf } from '../../liveGame.js';
 import { picksOf } from '../../obsDraft.js';
 import { favorites } from '../../myMatches.js';
+import { pauseDeck } from '../../pauseCards.js';
 import LineParts from './LineParts.jsx';
 import { numberLines } from './numberLines.js';
 import { analysisBoxes, barShape, layoutScene, linked, onAir, screenOf } from '../../obsScene.js';
@@ -12,6 +13,9 @@ import { useBurn } from './Burn.jsx';
 import Cameras, { GreenKey } from './Camera.jsx';
 import ChampionshipDraft, { DraftStrip } from './ChampionshipDraft.jsx';
 import DraftView from './DraftView.jsx';
+import { Messages, useChat } from '../ChatPanel.jsx';
+import { Clip } from '../Replays.jsx';
+import PhoneScreen from '../PhoneScreen.jsx';
 import Hammer from './Hammer.jsx';
 import { Pause, Ranks } from './OffAir.jsx';
 import { Bar, Board, Square, Strip, Versus, Whole } from './pieces.jsx';
@@ -32,7 +36,7 @@ export function matchOf(game, likely, byId) {
  * `test` (any new value) plays one now. `analysis` = the match looked back at, and `stage` what is open of it: { part, pick,
  * feed (the mouse), smooth, onPart, onPick }, the last two only where the user can click. `bought` = a purchase to try.
  */
-export default function SceneView({ scene, game, likely, byId, elos, mine, reader, facts, analysis, stage, bought = null, sound = false, test = null }) {
+export default function SceneView({ scene, game, likely, byId, elos, mine, reader, facts, analysis, report, stage, bought = null, sound = false, test = null }) {
   const id = useId();
   const plan = layoutScene(scene);
   const { w, h, game: hole } = plan;
@@ -49,6 +53,7 @@ export default function SceneView({ scene, game, likely, byId, elos, mine, reade
   const decided = blocks.some((b) => b.id === 'decisao' || (b.id === 'mapa' && scene.mapa.mostra === 'decisao'));
   const draw = (b) => {
     if (b.id === 'letreiro') return <Ticker {...b} lines={tickerLines(scene.letreiro, m, mine, byId)} pace={scene.letreiro.ritmo} />;
+    if (b.id === 'chat') return <ChatBlock w={b.w} h={b.h} air={sound} />;
     if (out) return <Ranks w={b.w} h={b.h} account={(elos ?? []).find((x) => x.conta === scene.fora.conta) ?? elos?.[0]} queueing={scene.ar.fila} favorites={favoritesOf(scene.fora, mine, byId)} />;
     if (b.id === 'mapa' && scene.mapa.mostra !== 'decisao') return <Cover {...b} text={scene.mapa.mostra === 'frase' ? scene.mapa.frase : null} m={m} />;
     if (!m) return b.id === 'mapa' ? <Cover {...b} text={t('plan.obs.waiting')} /> : null;
@@ -61,6 +66,7 @@ export default function SceneView({ scene, game, likely, byId, elos, mine, reade
   };
   return (
     <div className="ob-cena" style={{ width: w, height: h }}>
+      {scene.jogo.app && sound && <PhoneScreen volume={scene.jogo.volume / 100} className="ob-fone" style={{ left: hole.x, top: hole.y, width: hole.w, height: hole.h }} label={t('fone.title')} />}
       <svg width={w} height={h} aria-hidden="true">
         <mask id={id}>
           <rect width={w} height={h} fill="#fff" />
@@ -79,8 +85,8 @@ export default function SceneView({ scene, game, likely, byId, elos, mine, reade
       {shown === 'draft' && (scene.draft.estilo === 'campeonato'
         ? <ChampionshipDraft {...cover} {...{ areas, game, likely, facts, mine, byId, planning }} shown={previews} />
         : <DraftView {...cover} game={game} likely={likely} shown={previews} plan={planning ? matchOf(game, likely, byId) : null} />)}
-      {shown === 'analise' && <LookBack {...{ cover, areas, analysis, stage, game, likely, byId, previews, w, h }} collecting={!!reader?.coletando} />}
-      {shown === 'pausa' && <Pause {...cover} until={scene.ar.ate} text={scene.pausa.frase} />}
+      {shown === 'analise' && <LookBack {...{ cover, areas, analysis, stage, game, likely, byId, previews, w, h }} silent={sound && !scene.jogo.app} collecting={!!reader?.coletando} />}
+      {shown === 'pausa' && <Pause {...cover} until={scene.ar.ate} text={scene.pausa.frase} deck={scene.pausa.dados && pauseDeck(mine, report, scene.pausa.campeao).length ? { mine, report, champion: scene.pausa.campeao, byId } : null} />}
       {shown === 'partida' && scene.compra.on && <Purchase event={bought ?? reader?.compra} box={buyBox(blocks, hole)} byId={byId} volume={scene.compra.som && (sound || bought) ? scene.transicao.volume : 0} />}
       <GreenKey />
       <Cameras scene={scene} areas={areas} live={sound} />
@@ -116,13 +122,15 @@ function useRecent(key, seconds) {
 }
 
 /** The match that ended, with the next draft under it once it begins. */
-function LookBack({ cover, areas, analysis, stage, game, likely, byId, previews, collecting, w, h }) {
+function LookBack({ cover, areas, analysis, stage, game, likely, byId, previews, collecting, silent, w, h }) {
   if (!analysis?.jogo) return <div className="ob ob-pausa" style={{ '--u': `${h / 100}px` }}><p>{t('an.none')}</p></div>;
   const next = game && game.id !== analysis.jogo.id && ['blue', 'red'].some((k) => game[k].players.some((p) => p.champion) || bannedChampions(game[k]).length || previews?.some(Boolean));
   const boxes = analysisBoxes(cover, areas, next);
   return (
     <>
       <Analysis data={analysis} boxes={boxes} byId={byId} collecting={collecting} part={stage?.part} pick={stage?.pick} onPart={stage?.onPart} onPick={stage?.onPick} />
+      {/* on the stream the video is only heard when the page is what gives it the game's sound */}
+      {stage?.clip && <Clip clip={stage.clip} box={boxes.main} muted={silent} onEnd={stage.onClipEnd} />}
       {next && <DraftStrip box={boxes.strip} game={game} picks={picksOf(game, likely)} shown={previews} />}
       {stage?.feed && <Hammer feed={stage.feed} w={w} h={h} smooth={stage.smooth} />}
     </>
@@ -160,6 +168,13 @@ function Ticker({ w, h, lines, pace }) {
       <p style={len ? { '--len': `${-len}px`, animationDuration: `${len / Math.max(10, pace)}s` } : undefined}>{Array.from({ length: copies }, (_, k) => group(k))}</p>
     </div>
   );
+}
+
+/** Both chats' newest messages; the oldest leave by the top. With none, nothing is on the stream, and the editor shows its place. */
+function ChatBlock({ w, h, air }) {
+  const { mensagens } = useChat();
+  if (!mensagens.length) return air ? null : <div className="ob ob-chat vazio">{t('scene.p.chat')}</div>;
+  return <div className="ob ob-chat" style={{ '--u': `${Math.min(w / 100, h / 60)}px` }}><Messages list={mensagens.slice(-25)} /></div>;
 }
 
 /** The map covered: a text, else who plays whom, else only closed. */

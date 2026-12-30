@@ -82,6 +82,8 @@ quem abre a câmera é a página do OBS.
 
 ## O scrcpy que volta sozinho
 
+Desde 30/12 o app mostra o celular ele mesmo (`docs/ao-vivo-estudio.md`); isto ficou como reserva, nos detalhes daquele painel.
+
 "Abrir o scrcpy", em "No ar" (`arena/draft/PhoneMirrorService`): o app abre o scrcpy do usuário e, quando ele cai porque o
 cabo soltou, espera o celular voltar (`adb devices`) e o abre de novo. Fechar a janela é o usuário fechando: ela fica
 fechada. Com um scrcpy já aberto por fora, o app pede para fechá-lo antes. Cinco quedas rápidas seguidas e ele desiste com
@@ -99,11 +101,8 @@ partida inteira ao vivo, a coleta pela análise, a câmera de verdade no OBS e o
 2. **Jogar o draft pelo app**: é possível. Cada clique no app viraria um toque no celular, como o scrcpy já faz com o mouse:
    declarar, banir, confirmar, feitiços e runas. Muda a regra "nunca ampliar o que é tocado", e um erro ali custa uma
    partida: pede confirmação do que está na tela antes de cada toque e testes em treino personalizado.
-3. **Replays dos momentos**: a análise já dá os minutos. O caminho é a gravação local do OBS, e não a live publicada, que
-   chega com atraso e em outra qualidade. Falta ligar o relógio da partida ao da gravação e tocar o trecho na página; a
-   gravação precisa estar ligada no OBS.
-4. **Chat das duas plataformas** no app e, se ele quiser, na cena. O da Twitch pode ser lido sem entrar na conta; o do YouTube
-   pede uma autorização da conta Google, que só o usuário dá.
+3. ✅ **Replays dos momentos** e 4. ✅ **chat das duas plataformas** (30/12): `docs/ao-vivo-estudio.md`. O chat do YouTube pede só
+   uma chave de API, e não uma autorização da conta, como estava escrito aqui.
 5. **O app no lugar do OBS**: não por inteiro. Capturar a tela, comprimir o vídeo e enviá-lo sem falhar é o que o OBS faz bem, e
    uma página de navegador não faz sozinha. O que dá é ele virar o motor escondido: o app começa e encerra a live, troca telas
    e controla o áudio pelo WebSocket que já usa, e o OBS fica aberto atrás.

@@ -71,6 +71,33 @@ public class LikelyService {
      * The match with its lanes resolved and, on the cards with no spells or keystone told, the ones real players take: what
      * the fights and the tips read (before, the simulator's own build stood in for them).
      */
+    /** "Ornn x Shen": the user's champion and who has their lane on the other side; null = the match does not say who they are. */
+    public String title(LiveGameModel.Game g) {
+        Object at = g.plan == null ? null : g.plan.get("me");
+        String side = g.allySide == null ? LiveGameModel.BLUE : g.allySide;
+        List<LiveGameModel.Player> ours = g.team(side).players;
+        if (!(at instanceof Number) || ((Number) at).intValue() >= ours.size() || ours.get(((Number) at).intValue()).champion == null) {
+            return null;
+        }
+        int me = ((Number) at).intValue();
+        Map<String, List<Card>> likely = run(g);
+        String lane = lane(g, likely, side, me);
+        String foe = g.enemyOf(side);
+        List<LiveGameModel.Player> theirs = g.team(foe).players;
+        for (int i = 0; lane != null && i < theirs.size(); i++) {
+            if (theirs.get(i).champion != null && lane.equals(lane(g, likely, foe, i))) {
+                return ours.get(me).champion + " x " + theirs.get(i).champion;
+            }
+        }
+        return ours.get(me).champion;
+    }
+
+    private static String lane(LiveGameModel.Game g, Map<String, List<Card>> likely, String side, int i) {
+        String told = g.team(side).players.get(i).lane;
+        List<Card> cards = likely.get(side);
+        return told != null ? told : cards == null || i >= cards.size() || cards.get(i) == null ? null : cards.get(i).lane;
+    }
+
     public LiveGameModel.Game filled(LiveGameModel.Game told) {
         LiveGameModel.Game g = draft.resolved(told);
         for (String side : List.of(LiveGameModel.BLUE, LiveGameModel.RED)) {

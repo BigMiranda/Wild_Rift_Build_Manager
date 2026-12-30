@@ -1,23 +1,14 @@
 package com.ornnplanner.arena.draft;
 
+import com.ornnplanner.live.PhoneTools;
 import com.ornnplanner.publico.PublicMode;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.PreDestroy;
-import java.io.BufferedReader;
-import java.io.File;
 import java.io.IOException;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
-import java.util.concurrent.TimeUnit;
-import java.util.stream.Stream;
 
 /**
  * Keeps the user's own scrcpy open (local only, docs/ao-vivo-celular.md): when the cable slips and the mirror ends by
@@ -41,17 +32,14 @@ public class PhoneMirrorService {
         public int voltas;
     }
 
-    private final String program;
-    private final String adb;
+    private final PhoneTools tools;
     private final long every;
     private State state = new State();
     private Process process;
     private Thread keeper;
 
-    public PhoneMirrorService(@Value("${planner.scrcpy:}") String program, @Value("${planner.adb:}") String adb,
-                              @Value("${planner.scrcpy.every-ms:1000}") long every) {
-        this.program = program;
-        this.adb = adb;
+    public PhoneMirrorService(PhoneTools tools, @Value("${planner.scrcpy.every-ms:1000}") long every) {
+        this.tools = tools;
         this.every = every;
     }
 
@@ -69,7 +57,7 @@ public class PhoneMirrorService {
             return state();
         }
         state = new State();
-        Path scrcpy = find();
+        Path scrcpy = tools.scrcpy();
         if (scrcpy == null) {
             state.aviso = "Não achei o scrcpy. Diga onde ele está em planner.scrcpy, no application.properties.";
             return state();
@@ -102,12 +90,12 @@ public class PhoneMirrorService {
     }
 
     private void keep(Path scrcpy) {
-        Path with = adbFor(scrcpy);
+        Path with = tools.adb(scrcpy);
         boolean opened = false;
         int failed = 0;
         try {
             while (true) {
-                if (!phone(with)) {
+                if (!tools.phone(with)) {
                     tell("esperando");
                     Thread.sleep(every);
                     continue;
@@ -161,50 +149,5 @@ public class PhoneMirrorService {
             state = new State();
             state.aviso = why;
         }
-    }
-
-    /** Whether the PC sees a phone that accepted it. */
-    private boolean phone(Path with) throws IOException, InterruptedException {
-        Process p = new ProcessBuilder(with.toString(), "devices").redirectErrorStream(true).start();
-        List<String> lines = new ArrayList<>();
-        try (BufferedReader r = new BufferedReader(new InputStreamReader(p.getInputStream(), StandardCharsets.UTF_8))) {
-            r.lines().forEach(lines::add);
-        }
-        p.waitFor(10, TimeUnit.SECONDS);
-        return lines.stream().anyMatch(l -> l.endsWith("\tdevice"));
-    }
-
-    /** The one told in the configuration, else the newest of the user's Downloads. */
-    private Path find() {
-        if (!program.isBlank()) {
-            Path p = Path.of(program);
-            return Files.isRegularFile(p) ? p : null;
-        }
-        Path downloads = Path.of(System.getProperty("user.home"), "Downloads");
-        try (Stream<Path> in = Files.list(downloads)) {
-            return in.filter(d -> d.getFileName().toString().startsWith("scrcpy")).map(d -> d.resolve("scrcpy.exe")).filter(Files::isRegularFile)
-                    .max(Comparator.comparing(p -> p.toFile().lastModified())).orElse(null);
-        } catch (IOException e) {
-            return null;
-        }
-    }
-
-    /** The same adb the reader and the collector use (coletor.find_adb), else scrcpy's own. */
-    private Path adbFor(Path scrcpy) {
-        List<String> all = new ArrayList<>(List.of(adb, String.valueOf(System.getenv("ADB"))));
-        for (String d : String.valueOf(System.getenv("PATH")).split(File.pathSeparator)) {
-            all.add(d + File.separator + "adb.exe");
-        }
-        all.add(System.getenv("LOCALAPPDATA") + "\\Android\\Sdk\\platform-tools\\adb.exe");
-        for (String c : all) {
-            try {
-                if (!c.isBlank() && Files.isRegularFile(Path.of(c))) {
-                    return Path.of(c);
-                }
-            } catch (java.nio.file.InvalidPathException e) {
-                // a broken entry of the PATH
-            }
-        }
-        return scrcpy.resolveSibling("adb.exe");
     }
 }

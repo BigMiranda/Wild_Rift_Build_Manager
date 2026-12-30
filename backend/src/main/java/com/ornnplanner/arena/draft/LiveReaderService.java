@@ -62,6 +62,8 @@ public class LiveReaderService {
         public Long analise;
         /** The match's end screens are being collected: the reader waits, and comes back by itself. */
         public boolean coletando;
+        /** When the match's clock was at 0:00 (ms), by the clock as read; null = not seen yet. */
+        public Long zero;
         public int versao;
     }
 
@@ -83,15 +85,20 @@ public class LiveReaderService {
     private Map<String, Model.ItemDef> shop = Map.of();
     private final Path root;
     private final String python;
+    private final String port;
     private final State state = new State();
     private final List<Written> written = new ArrayList<>();
+    /** Where 0:00 falls by each of the newest clocks read: the middle one is kept, for one of them may be misread. */
+    private final List<Long> zeros = new ArrayList<>();
     private LiveReading.Reading last;
     private boolean played;
     private boolean resume;
     private Process process;
 
     public LiveReaderService(LiveGameRepository games, DraftCatalog catalog, RuneCatalog runes, PlannerService planner,
-                             @Value("${planner.project-root:..}") String root, @Value("${planner.python:python}") String python) {
+                             @Value("${planner.project-root:..}") String root, @Value("${planner.python:python}") String python,
+                             @Value("${server.port:8080}") String port) {
+        this.port = port;
         this.games = games;
         this.catalog = catalog;
         this.runes = runes;
@@ -112,6 +119,7 @@ public class LiveReaderService {
         s.compra = state.compra;
         s.analise = state.analise;
         s.coletando = state.coletando;
+        s.zero = state.zero;
         s.versao = state.versao;
         return s;
     }
@@ -127,6 +135,7 @@ public class LiveReaderService {
         ProcessBuilder pb = new ProcessBuilder(python, "-u", "-X", "utf8", "tools/aovivo/seguir.py").directory(root.toFile());
         pb.redirectErrorStream(true);
         pb.environment().put("PYTHONIOENCODING", "utf-8");
+        pb.environment().put("FORJA_APP", "http://127.0.0.1:" + port);     // the phone's screen, when the app shows it
         Process p = pb.start();
         process = p;
         last = null;
@@ -243,6 +252,8 @@ public class LiveReaderService {
             g = choose(r);
             last = null;
             written.clear();
+            zeros.clear();
+            state.zero = null;
         } else if (match) {
             g = games.find(state.jogo).orElse(null);
             if (g == null) {           // the user deleted it
@@ -279,6 +290,13 @@ public class LiveReaderService {
         LiveGameModel.Game g = last == null || last.n != n.path("n").asInt() || state.jogo == null ? null : games.find(state.jogo).orElse(null);
         if (g == null) {
             return;
+        }
+        if (n.path("t").asInt() > 0) {
+            zeros.add(System.currentTimeMillis() - n.path("t").asInt() * 1000L);
+            if (zeros.size() > 15) {
+                zeros.remove(0);
+            }
+            state.zero = zeros.stream().sorted().skip(zeros.size() / 2).findFirst().orElse(null);
         }
         if (shop.isEmpty()) {
             shop = new LinkedHashMap<>();

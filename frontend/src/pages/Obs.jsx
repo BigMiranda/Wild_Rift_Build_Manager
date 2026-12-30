@@ -55,8 +55,10 @@ function useFollowed(on, real) {
   feed.current ??= pointerFeed();
   const [at, setAt] = useState({ parte: 'build', alvo: null });
   const heard = useRef(0);
+  const [clip, setClip] = useState(null);
   useStageMoves(on, (m) => {
     heard.current = Date.now();
+    if ('replay' in m) setClip(m.replay);
     if ('parte' in m || 'alvo' in m) setAt((s) => ({ parte: m.parte ?? s.parte, alvo: 'alvo' in m ? m.alvo : 'parte' in m ? null : s.alvo }));
     feed.current.tell(m);
   });
@@ -64,13 +66,14 @@ function useFollowed(on, real) {
     if (!on) return undefined;
     heard.current = Date.now();
     const timer = setInterval(() => {
-      if (Date.now() - heard.current < ALONE * 1000) return;
+      if (clip || Date.now() - heard.current < ALONE * 1000) return;
       heard.current = Date.now() - (ALONE - 20) * 1000;
       setAt((s) => ({ parte: nextPart(s.parte, real), alvo: null }));
     }, 1000);
     return () => clearInterval(timer);
-  }, [on, real]);
-  return { part: at.parte, pick: at.alvo, feed: feed.current, smooth: true };
+  }, [on, real, clip]);
+  useEffect(() => { if (!on) setClip(null); }, [on]);
+  return { part: at.parte, pick: at.alvo, feed: feed.current, smooth: true, clip, onClipEnd: () => setClip(null) };
 }
 
 function Page() {
@@ -139,7 +142,7 @@ function Page() {
     const k = Math.min(w / scene.tela[0], h / scene.tela[1]);
     return (
       <div style={{ position: 'fixed', left: (w - scene.tela[0] * k) / 2, top: (h - scene.tela[1] * k) / 2, transform: `scale(${k})`, transformOrigin: '0 0' }}>
-        <SceneView scene={scene} game={data.jogo} likely={data.provaveis} byId={byId} elos={data.elos} mine={data.minhas} reader={data.leitor} facts={data.fichas} analysis={data.analise} stage={stage} sound />
+        <SceneView scene={scene} game={data.jogo} likely={data.provaveis} byId={byId} elos={data.elos} mine={data.minhas} reader={data.leitor} facts={data.fichas} analysis={data.analise} report={data.relatorio} stage={stage} sound />
       </div>
     );
   }

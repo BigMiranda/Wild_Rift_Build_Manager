@@ -1,6 +1,9 @@
 """What the live reader does with what it sees, with no phone and no picture of a player: python -m unittest tools/aovivo/test_seguir.py"""
+import http.server
+import io
 import os
 import sys
+import threading
 import unittest
 from concurrent.futures import Future
 
@@ -232,6 +235,45 @@ class SourceTest(unittest.TestCase):
         f.loading(next(screens))
         self.assertEqual((f.state.cards['eles'][4]['campeao'], f.state.cards['eles'][4]['runas']), ('Lux', []))
         self.assertIn('Celular desconectado', f.said[0])
+
+
+class AppTest(unittest.TestCase):
+    """The phone's screen as the app gives it, before scrcpy's window is looked for."""
+
+    def serve(self, answer):
+        class Page(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                self.server.asked.append(self.path)
+                self.send_response(200 if answer else 204)
+                self.end_headers()
+                self.wfile.write(answer)
+
+            def log_message(self, *_):
+                pass
+        server = http.server.HTTPServer(('127.0.0.1', 0), Page)
+        server.asked = []
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        return server, janela.App(address='http://127.0.0.1:%d' % server.server_port)
+
+    def test_a_smaller_picture_comes_in_the_screens_size(self):
+        out = io.BytesIO()
+        Image.new('RGB', (1920, 882), (200, 30, 30)).save(out, 'JPEG')
+        server, app = self.serve(out.getvalue())
+        img = app.shot()
+        self.assertEqual(img.size, (tela.W, tela.H))
+        self.assertGreater(img.getpixel((tela.W // 2, tela.H // 2))[0], 180)
+        self.assertEqual(server.asked, ['/api/aovivo/tela/quadro'])
+
+    def test_with_the_screen_off_it_is_not_asked_all_the_time(self):
+        server, app = self.serve(b'')
+        self.assertIsNone(app.shot())
+        self.assertIsNone(app.shot())
+        self.assertEqual(len(server.asked), 1)
+
+    def test_without_an_app_nothing_is_asked(self):
+        self.assertIsNone(janela.App(address='').shot())
 
 
 class TextTest(unittest.TestCase):

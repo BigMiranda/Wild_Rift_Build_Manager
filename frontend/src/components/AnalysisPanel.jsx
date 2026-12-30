@@ -5,6 +5,7 @@ import { nextPart, PARTS } from '../matchAnalysis.js';
 import { layoutScene } from '../obsScene.js';
 import { pointerFeed } from './obs/Hammer.jsx';
 import SceneView from './obs/SceneView.jsx';
+import Replays from './Replays.jsx';
 import './obs/sceneEditor.css';
 
 /** Seconds a part stays by itself while nobody touches the screen. */
@@ -18,6 +19,7 @@ const STAYS = 20;
 export default function AnalysisPanel({ sc, data, live, byId, onLeave }) {
   const { analise, jogo, provaveis, fichas } = data;
   const [at, setAt] = useState({ parte: 'build', alvo: null });
+  const [clip, setClip] = useState(null);
   const box = useRef(null);
   const [k, setK] = useState(0);
   const feed = useRef(null);
@@ -45,11 +47,12 @@ export default function AnalysisPanel({ sc, data, live, byId, onLeave }) {
     };
     send();
   };
+  const play = (c) => { touched.current = Date.now(); setClip(c); tell({ replay: c }); };
   const go = (change) => { setAt((s) => ({ ...s, ...change })); tell(change); };
-  useEffect(() => { go({ parte: 'build', alvo: null }); }, [analise.jogo.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { go({ parte: 'build', alvo: null }); play(null); }, [analise.jogo.id]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const timer = setInterval(() => {
-      if (document.hidden || Date.now() - touched.current < STAYS * 1000) return;
+      if (document.hidden || clip || Date.now() - touched.current < STAYS * 1000) return;
       touched.current = Date.now();
       go({ parte: nextPart(at.parte, analise.real), alvo: null });
     }, 1000);
@@ -91,10 +94,11 @@ export default function AnalysisPanel({ sc, data, live, byId, onLeave }) {
         {k > 0 && (
           <div className="se-canvas" style={{ width: plan.w, height: plan.h, transform: `scale(${k})` }}>
             <SceneView scene={scene} game={jogo} likely={provaveis} byId={byId} reader={live.reader} facts={fichas} analysis={analise}
-              stage={{ part: at.parte, pick: at.alvo, feed: feed.current, onPart: (p) => go({ parte: p, alvo: null }), onPick: (p) => go({ alvo: p }) }} />
+              stage={{ clip, onClipEnd: () => play(null), part: at.parte, pick: at.alvo, feed: feed.current, onPart: (p) => go({ parte: p, alvo: null }), onPick: (p) => go({ alvo: p }) }} />
           </div>
         )}
       </div>
+      <Replays analise={analise} now={clip} onPlay={play} />
       <Collect {...{ analise, live }} accounts={sc.elos} />
     </section>
   );

@@ -61,7 +61,8 @@ export function readScene(saved) {
     modelo: s.modelo === 'coluna' ? 'coluna' : 'cheio',
     lado: s.lado === 'direita' ? 'direita' : 'esquerda',   // where the game sits when there is a column
     tamanho: clamp(num(s.tamanho, 78), 60, 90),
-    jogo: { fonte: s.jogo?.fonte ?? null, proporcao: clamp(num(s.jogo?.proporcao, PROPORTIONS.celular), 0.4, 4), rect: rectOf(s.jogo?.rect) },
+    // `app`: the phone's screen drawn by the page itself (PhoneScreen), with its sound (0-100), instead of by a source under it
+    jogo: { fonte: s.jogo?.fonte ?? null, app: !!s.jogo?.app, volume: clamp(Math.round(num(s.jogo?.volume, 100)), 0, 100), proporcao: clamp(num(s.jogo?.proporcao, PROPORTIONS.celular), 0.4, 4), rect: rectOf(s.jogo?.rect) },
     letreiro: {
       ...piece('letreiro', { on: true, partida: true, ritmo: 70 }),
       frases: (s.letreiro?.frases ?? []).map(String),
@@ -74,6 +75,7 @@ export function readScene(saved) {
     build: piece('build', { on: true }),
     mapa: piece('mapa', { on: true, mostra: 'decisao', frase: '' }),
     decisao: piece('decisao', { on: true }),
+    chat: piece('chat', { on: false }),
     // what is on air now (never undone by Ctrl+Z) and each screen's own options
     ar: {
       tela: screen(s.ar?.tela),
@@ -88,7 +90,7 @@ export function readScene(saved) {
     fora: { conta: s.fora?.conta ?? null, favoritos: FAVORITES.includes(s.fora?.favoritos) ? s.fora.favoritos : 'tres', campeao: s.fora?.campeao ?? null },
     // from one screen to the next: which fire, and how loud (0-100)
     transicao: { tipo: CHOICES.includes(s.transicao?.tipo) ? s.transicao.tipo : 'variar', som: s.transicao?.som ?? true, volume: clamp(Math.round(num(s.transicao?.volume, 50)), 0, 100) },
-    pausa: { minutos: clamp(Math.round(num(s.pausa?.minutos, 10)), 1, PAUSE_MAX), frase: String(s.pausa?.frase ?? ''), camera: !!s.pausa?.camera },
+    pausa: { minutos: clamp(Math.round(num(s.pausa?.minutos, 10)), 1, PAUSE_MAX), frase: String(s.pausa?.frase ?? ''), camera: !!s.pausa?.camera, dados: s.pausa?.dados ?? true, campeao: s.pausa?.campeao ?? null },
     livres: (Array.isArray(s.livres) ? s.livres : [newArea('Câmera', { id: 'camera', on: false, canto: 'baixo-esq' })])
       .map((a) => ({ ...newArea('', a), proporcao: clamp(num(a.proporcao, 16 / 9), 0.2, 6), tamanho: clamp(num(a.tamanho, 20), 5, 60), rect: rectOf(a.rect) })),
   };
@@ -162,6 +164,8 @@ export function layoutScene(scene) {
   const low = H - under >= H * 0.05 ? { x: column ? game.x : 0, y: under, w: column ? game.w : W, h: H - under } : null;
   if (s.build.on) put(blocks, 'build', s.build, low ?? { x: 0, y: H * 0.91, w: W, h: H * 0.09 }, { over: !low });
   if (s.mapa.on) put(blocks, 'mapa', s.mapa, { x: game.x, y: game.y, w: game.w * 0.19, h: game.h * 0.4 }, { over: true, in: game });
+
+  if (s.chat.on) put(blocks, 'chat', s.chat, { x: game.x + game.w - W * 0.21, y: game.y + game.h * 0.36, w: W * 0.21, h: game.h * 0.3 }, { over: true });
 
   // the column: the see-through areas on top, one under the other, and the next decision in what is left
   const gap = Math.round(W * 0.008);

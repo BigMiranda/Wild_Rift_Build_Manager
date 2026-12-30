@@ -33,6 +33,8 @@ public final class RealMatchReportModel {
         /** Gold of the items' armor and magic resistance, by the stat prices. */
         public double armorGold;
         public double mrGold;
+        /** Gold of the items' health. */
+        public double healthGold;
         /** Damage it dealt to each enemy (after mitigation), from its "Dano causado" tooltip. */
         public Map<String, Double> dealtTo = new LinkedHashMap<>();
         /** Its damage dealt by type (fisico, magico, verdadeiro). */

@@ -17,6 +17,7 @@ import LivePanels from '../components/LivePanels.jsx';
 import LiveGuidePanel from '../components/LiveGuidePanel.jsx';
 import LivePlanPanel, { ObsBox } from '../components/LivePlanPanel.jsx';
 import { useUndoKeys } from '../undoKeys.js';
+import ChatPanel from '../components/ChatPanel.jsx';
 import SceneEditor, { useScene } from '../components/obs/SceneEditor.jsx';
 import Broadcast from '../components/obs/Broadcast.jsx';
 import AnalysisPanel from '../components/AnalysisPanel.jsx';
@@ -278,6 +279,7 @@ export default function LiveGame() {
             </ul>
           )}
         </section>
+        {!CAIXA && <ChatHome />}
         {!CAIXA && <SceneHome sc={sc} last={last} byId={byId} />}
       </div>
     );
@@ -399,15 +401,16 @@ export default function LiveGame() {
   const side = !CAIXA && (
     <aside className={`live-side ${stage}`} aria-label={t(`side.${sideTab}`)}>
       <div className="live-side-tabs" role="tablist">
-        {['plano', 'cena'].map((k) => <button key={k} type="button" role="tab" aria-selected={sideTab === k} onClick={() => setSideTab(k)}>{t(`side.${k}`)}</button>)}
+        {['plano', 'cena', 'chat'].map((k) => <button key={k} type="button" role="tab" aria-selected={sideTab === k} onClick={() => setSideTab(k)}>{t(`side.${k}`)}</button>)}
       </div>
       {sideTab === 'plano' && !picked && <section className="panel"><p className="muted">{t('side.noPick')}</p></section>}
       {sideTab === 'plano' && (
         <LivePlanPanel game={game} likely={likely} items={items} profiles={profiles} onChange={change} onQuiet={quiet}
           onBuy={(s, player, item) => event({ kind: 'compra', side: s, player, item })} onOpenPlayer={(s, index) => setEditing({ side: s, index, tab: 'itens' })} />
       )}
+      {sideTab === 'chat' && <ChatPanel />}
       {sideTab === 'cena' && (
-        <SceneEditor sc={sc} game={game} likely={likely} byId={byId} reader={live.reader} facts={last?.fichas}>
+        <SceneEditor sc={sc} game={game} likely={likely} byId={byId} reader={live.reader} facts={last?.fichas} report={last?.relatorio}>
           {meIn(game, likely) && <ObsBox hidden={!!game.plan.hidden} onToggle={() => change({ ...game, plan: { ...game.plan, hidden: !game.plan.hidden } })} />}
         </SceneEditor>
       )}
@@ -666,13 +669,19 @@ export default function LiveGame() {
   );
 }
 
+/** The chat with no match open. */
+function ChatHome() {
+  const [open, setOpen] = useState(false);
+  return <details className="panel live-scene-home" onToggle={(e) => setOpen(e.currentTarget.open)}><summary>{t('chat.title')}</summary>{open && <ChatPanel />}</details>;
+}
+
 /** The OBS scene with no match open: it is set once, and the ticker is worth changing at any time. */
 function SceneHome({ sc, last, byId }) {
   const [open, setOpen] = useState(false);
   return (
     <details className="panel live-scene-home" onToggle={(e) => setOpen(e.currentTarget.open)}>
       <summary>{t('scene.title')}</summary>
-      {open && <SceneEditor sc={sc} game={last?.jogo ?? null} likely={last?.provaveis ?? null} byId={byId} reader={last?.leitor} facts={last?.fichas} />}
+      {open && <SceneEditor sc={sc} game={last?.jogo ?? null} likely={last?.provaveis ?? null} byId={byId} reader={last?.leitor} facts={last?.fichas} report={last?.relatorio} />}
     </details>
   );
 }

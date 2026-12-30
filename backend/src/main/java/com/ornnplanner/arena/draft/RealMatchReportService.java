@@ -113,6 +113,22 @@ public class RealMatchReportService {
         return impact;
     }
 
+    /** The stage report's item rows named by id, as the stream's page draws them. */
+    @SuppressWarnings("unchecked")
+    void itemIds(Map<String, Object> report) {
+        Map<String, Long> ids = new LinkedHashMap<>();
+        planner.itemViews().forEach(i -> ids.put(i.name, i.id));
+        for (String k : List.of("itensDano", "itensVitoria")) {
+            ((List<Map<String, Object>>) report.get(k)).forEach(r -> r.put("id", ids.get(String.valueOf(r.get("item")))));
+        }
+    }
+
+    java.util.Set<String> finishedItems() {
+        java.util.Set<String> out = new java.util.HashSet<>();
+        planner.itemViews().stream().filter(Model.ItemDef::finished).forEach(i -> out.add(i.name));
+        return out;
+    }
+
     RealMatchReportModel.Settings settings() {
         return settings;
     }
@@ -342,6 +358,7 @@ public class RealMatchReportService {
                     defs.add(d);
                     p.armorGold += statGold(d, "Armor", prices);
                     p.mrGold += statGold(d, "Magic Resistance", prices);
+                    p.healthGold += statGold(d, "Max Health", prices);
                     p.kind.put(name, kindOf(d, prices));
                 }
                 // the end screen's slots are the purchase order, except the boots (always the last slot)

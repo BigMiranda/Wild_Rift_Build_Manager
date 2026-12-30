@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react';
-import { api } from '../../api.js';
 import { t } from '../../i18n.js';
 import { stageOf } from '../../liveGame.js';
 import { countdown, DRAFT_STYLES, FAVORITES, onAir, PAUSE_MAX, SCREENS } from '../../obsScene.js';
+import PhonePanel from '../PhonePanel.jsx';
+import Studio from '../Studio.jsx';
 import { ChampionChoice } from './SceneEditor.jsx';
 import { useSecondsLeft } from './OffAir.jsx';
 import './sceneEditor.css';
@@ -67,9 +67,11 @@ export default function Broadcast({ sc, game, live }) {
             <span className="muted">{account ? t('air.from', { when: whenOf(account.coletado_em) }) : t('air.noRank')}{!scene.build.on && ` ${t('air.needsBar')}`}</span>
           </>
         )}
-        {ar.tela === 'pausa' && <PauseFields {...{ scene, air, set, pause, camera }} />}
+        {ar.tela === 'pausa' && <PauseFields {...{ scene, air, set, pause, camera, mine }} />}
       </div>
       {live && <PhoneReader {...live} />}
+      {live && <PhonePanel folded />}
+      {live && <Studio />}
       {error && <p className="notice error">{error}</p>}
     </section>
   );
@@ -86,34 +88,13 @@ function PhoneReader({ reader, turn, error }) {
         {on && !reader.aviso && reader.fonte && ` ${t(`phone.f.${reader.fonte}`)}`}
       </span>
       {error && <span className="se-warn">{error}</span>}
-      <Mirror />
     </div>
-  );
-}
-
-/** scrcpy kept open by the app: it comes back by itself when the cable slips. */
-function Mirror() {
-  const [state, setState] = useState(null);
-  const on = !!state?.ligado;
-  useEffect(() => {
-    let live = true;
-    const ask = () => api.get('/api/draft/espelho').then((s) => live && setState(s)).catch(() => {});
-    ask();
-    const timer = setInterval(ask, on ? 3000 : 15000);
-    return () => { live = false; clearInterval(timer); };
-  }, [on]);
-  const turn = () => api.post(`/api/draft/espelho?ligado=${!on}`, {}).then(setState).catch((e) => setState({ aviso: e.message }));
-  return (
-    <>
-      <button type="button" className={on ? 'active' : ''} aria-pressed={on} title={t('mirror.help')} onClick={turn}>{t(on ? 'mirror.on' : 'mirror.off')}</button>
-      {(state?.aviso || on) && <span role="status" className={state.aviso ? 'se-warn' : 'muted'}>{state.aviso ?? t(`mirror.s.${state.etapa}`)}{on && state.voltas > 0 && ` ${t('mirror.back', { n: state.voltas })}`}</span>}
-    </>
   );
 }
 
 const whenOf = (iso) => `${iso.slice(8, 10)}/${iso.slice(5, 7)} ${iso.slice(11, 16)}`;
 
-function PauseFields({ scene, air, set, pause, camera }) {
+function PauseFields({ scene, air, set, pause, camera, mine }) {
   const { ar, pausa } = scene;
   const left = useSecondsLeft(ar.ate);
   return (
@@ -129,6 +110,8 @@ function PauseFields({ scene, air, set, pause, camera }) {
       </form>
       <button type="button" onClick={() => air({ ate: Math.max(Date.now(), ar.ate ?? 0) + 60000 })}>{t('air.more')}</button>
       <input className="se-text" value={pausa.frase} maxLength={60} placeholder={t('air.pauseText')} aria-label={t('air.pauseTextLabel')} onChange={(e) => set('pausa', { frase: e.target.value })} />
+      <label title={t('deck.onHelp')}><input type="checkbox" checked={pausa.dados} onChange={(e) => set('pausa', { dados: e.target.checked })} /> {t('deck.on')}</label>
+      {pausa.dados && mine.length > 0 && <ChampionChoice mine={mine} value={pausa.campeao} everyone onChange={(campeao) => set('pausa', { campeao })} />}
       {camera}
     </>
   );

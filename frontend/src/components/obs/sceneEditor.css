@@ -32,6 +32,8 @@
 .se-air-more { min-height: 34px; }
 .se-air-more label { display: inline-flex; align-items: center; gap: 6px; }
 .se-air-phone { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding-top: 8px; border-top: 1px solid var(--forja-borda); }
+.se-video { flex-basis: 100%; width: 100%; max-height: 60vh; background: #000; border-radius: 6px; }
+.se-sound { display: grid; gap: 6px; } .se-sound label { display: flex; gap: 6px; align-items: center; }
 .se-warn { color: var(--forja-erro, #e0675c); }
 .se-air b { color: var(--forja-brasa-viva); }
 .se-left { min-width: 62px; font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--forja-brasa-viva); }

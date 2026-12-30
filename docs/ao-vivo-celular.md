@@ -24,12 +24,13 @@ mudou no jogo desde a última leitura.
 O usuário espelha o celular com o scrcpy durante a live. O leitor olha a **janela do scrcpy neste PC** (`tools/aovivo/janela.py`,
 `PrintWindow` do Windows): funciona atrás de outras janelas, mas não minimizada nem com o celular em pé, e não pede nada ao
 celular. Sem ela, volta ao cabo (adb), e a linha ao lado do botão diz qual dos dois está em uso (`fonte`: `janela` | `cabo`).
-O cabo continua necessário para tocar nas runas; se ele falhar no carregamento, as cartas ainda são lidas pela janela.
+Desde 30/12 há uma fonte antes dela: a tela do celular dentro do app (`janela.py › App`, `docs/ao-vivo-estudio.md`), que serve no lugar
+do scrcpy; a linha também a chama de janela. O cabo continua necessário para tocar nas runas; se ele falhar no carregamento, as cartas ainda são lidas pela janela.
 
 Antes, tudo vinha pelo cabo, ao lado do scrcpy: no draft e no carregamento um segundo espelho da tela inteira, uns 8 quadros
 por segundo comprimidos pelo processador do celular; na partida, um print a cada 12 s. Agora o programa do celular só roda
-enquanto as runas são abertas. Trocar o scrcpy pelo app não aliviaria: ele também usa adb, com o codificador de vídeo do
-próprio aparelho, que é o jeito mais leve. O aquecimento não foi medido no aparelho.
+enquanto as runas são abertas. Trocar o scrcpy pelo app alivia só em parte, porque o programa no celular é o mesmo: o ganho é
+um fluxo só para o app, o OBS e o leitor (as medidas estão em `docs/ao-vivo-estudio.md`). O aquecimento não foi medido.
 
 ## O que é lido, e o que nunca é
 

@@ -25,7 +25,7 @@ class PhoneMirrorTest {
         Files.writeString(dir.resolve("espelho-de-teste.cmd"), "@echo off\r\n" + mirror);
         // the phone is on the cable while the file "cabo" exists
         Files.writeString(dir.resolve("adb-de-teste.cmd"), "@echo off\r\necho List of devices attached\r\nif exist \"%~dp0cabo\" echo abc\tdevice\r\n");
-        return new PhoneMirrorService(dir.resolve("espelho-de-teste.cmd").toString(), dir.resolve("adb-de-teste.cmd").toString(), 30);
+        return new PhoneMirrorService(new com.ornnplanner.live.PhoneTools(dir.resolve("espelho-de-teste.cmd").toString(), dir.resolve("adb-de-teste.cmd").toString()), 30);
     }
 
     private static PhoneMirrorService.State until(PhoneMirrorService s, Predicate<PhoneMirrorService.State> ok) throws InterruptedException {
@@ -57,6 +57,6 @@ class PhoneMirrorTest {
         assertTrue(s.start().ligado);
         PhoneMirrorService.State end = until(s, x -> !x.ligado);
         assertNotNull(end.aviso);
-        assertNotNull(new PhoneMirrorService(dir.resolve("nada.exe").toString(), "", 30).start().aviso, "sem o scrcpy no lugar dito");
+        assertNotNull(new PhoneMirrorService(new com.ornnplanner.live.PhoneTools(dir.resolve("nada.exe").toString(), ""), 30).start().aviso, "sem o scrcpy no lugar dito");
     }
 }

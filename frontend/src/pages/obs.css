@@ -208,6 +208,32 @@ html.obs, html.obs body { zoom: 1 !important; }   /* the app's reading zoom woul
 .ob-pausa p { font-family: var(--forja-fonte-titulo); font-size: calc(var(--u) * 9); line-height: 1.1; }
 .ob-pausa p.over { font-size: calc(var(--u) * 15); color: var(--forja-brasa-viva); }
 .ob-pausa strong { font-size: calc(var(--u) * 32); line-height: 1; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--forja-brasa-viva); }
+/* the phone drawn by the page: under the background, seen through the game's area */
+.ob-fone { position: absolute; object-fit: contain; }
+/* a piece of the match's video over the analysis */
+.ob-replay { position: absolute; z-index: 2; background: #000; border: 2px solid var(--forja-brasa); box-sizing: border-box; }
+.ob-replay video { display: block; width: 100%; height: 100%; object-fit: contain; }
+.ob-replay strong { position: absolute; left: 0; top: 0; padding: .35em .8em; background: var(--forja-brasa); color: var(--forja-brasa-tinta); }
+/* the pause with the analyses going by */
+.ob-pausa.split { flex-direction: row; gap: 0; padding: 0; }
+.ob-pausa-said { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--u) * 4); height: 100%; box-sizing: border-box; padding: 0 1.5%; border-right: 2px solid var(--forja-brasa); }
+.ob-deck { display: flex; flex-direction: column; text-align: left; }
+.ob-deck-card { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: calc(var(--u) * 3.4); padding: 0 calc(var(--u) * 7); animation: ob-deck var(--fica) ease-in-out both; }
+.ob-deck h2 { margin: 0 0 calc(var(--u) * 1.4); font-family: var(--forja-fonte-titulo); font-size: calc(var(--u) * 6.6); line-height: 1.08; color: var(--forja-brasa-viva); }
+.ob-pausa .ob-deck p { font-family: var(--forja-fonte); font-size: calc(var(--u) * 3.4); line-height: 1.25; color: var(--forja-cinzas-2); }
+.ob-deck ol { list-style: none; margin: 0; padding: 0; display: grid; gap: calc(var(--u) * 2); }
+.ob-deck li { display: grid; grid-template-columns: auto calc(var(--u) * 42) 1fr calc(var(--u) * 14) calc(var(--u) * 36); align-items: center; gap: calc(var(--u) * 2.4); min-height: calc(var(--u) * 10); font-size: calc(var(--u) * 4); animation: ob-deck-row .5s calc(.25s + var(--i) * .09s) ease-out both; }
+.ob-deck li > .ob-deck-name:first-child { grid-column: 1 / 3; }
+.ob-deck li.on .ob-deck-name, .ob-deck li.on small { color: var(--forja-brasa-viva); }
+.ob-deck-bar { height: calc(var(--u) * 2.6); background: var(--forja-ferro-2); border-radius: 99px; overflow: hidden; }
+.ob-deck-bar i { display: block; height: 100%; border-radius: 99px; background: var(--forja-brasa); }
+.ob-deck b { font-size: calc(var(--u) * 5.4); text-align: right; font-variant-numeric: tabular-nums; }
+.ob-deck small { font-size: calc(var(--u) * 3.6); line-height: 1.2; color: var(--forja-cinzas-2); }
+.ob-deck nav { display: flex; justify-content: center; gap: calc(var(--u) * 1.6); padding: calc(var(--u) * 3) 0; }
+.ob-deck nav i { width: calc(var(--u) * 1.8); height: calc(var(--u) * 1.8); border-radius: 50%; background: var(--forja-borda-forte); }
+.ob-deck nav i.on { background: var(--forja-brasa); }
+@keyframes ob-deck { 0% { opacity: 0; } 4%, 95% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes ob-deck-row { from { opacity: 0; transform: translateX(calc(var(--u) * 4)); } }
 /* a purchase on the anvil, and the short note of one undone or sold */
 .ob-compra, .ob-desfez { overflow: hidden; z-index: 3; }
 .ob-compra { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--u) * 1.6); padding: calc(var(--u) * 2); text-align: center; background: var(--forja-carvao); animation: ob-compra var(--fica) ease-in-out both; }

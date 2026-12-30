@@ -89,7 +89,8 @@ quando a tela é "Fora de partida" volta para o Automático e tira o "na fila".
   usuário. Não é uma build jogada: em 29/12, das últimas 30 partidas de Ornn só 5 fecharam os cinco itens, e nenhuma se
   repetiu. A bota conta sempre como a versão melhorada, e dois itens que a loja não deixa ter juntos não aparecem juntos.
 - **Pausa** (`OffAir.jsx › Pause`): cobre a cena inteira com uma frase e a contagem, que começa no clique. Em zero vira
-  "Voltando já" até o usuário voltar, e a cena retorna para a tela de antes.
+  "Voltando já" até o usuário voltar, e a cena retorna para a tela de antes. Ao lado passam as análises das partidas reais
+  (30/12, `docs/ao-vivo-estudio.md`).
 
 **A transição entre as telas** (`obsBurn.js`, puro; `components/obs/Burn.jsx`): 2,2 s de fogo sobre a tela inteira, com a câmera
 e o jogo. Cobre em 0,8 s, a tela troca escondida e o fogo a descobre. São três: o fogo que sobe, o golpe de martelo que abre

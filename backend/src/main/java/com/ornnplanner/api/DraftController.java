@@ -11,6 +11,7 @@ import com.ornnplanner.arena.draft.FirstEncounterService;
 import com.ornnplanner.arena.draft.ImportedMatchService;
 import com.ornnplanner.arena.draft.LikelyService;
 import com.ornnplanner.arena.draft.PhoneMirrorService;
+import com.ornnplanner.arena.draft.StageReportService;
 import com.ornnplanner.arena.draft.LiveReaderService;
 import com.ornnplanner.arena.draft.LiveBuildsService;
 import com.ornnplanner.arena.draft.LoadoutService;
@@ -61,6 +62,7 @@ public class DraftController {
     private final ObjectProvider<ImportedMatchService> matches;
     private final StageCast stage;
     private final ObjectProvider<PhoneMirrorService> mirror;
+    private final ObjectProvider<StageReportService> report;
     private final String page = pageScript();
     private String lookedVersion;
     private Map<String, Object> looked;
@@ -74,7 +76,8 @@ public class DraftController {
                            LikelyService likely, ObsSceneStore scene, ObjectProvider<AccountRankService> ranks,
                            ObjectProvider<LiveReaderService> reader, ObjectProvider<MyMatchesService> mine, ObjectProvider<DraftFacts> facts,
                            ObjectProvider<AfterMatchService> after, ObjectProvider<ImportedMatchService> matches, StageCast stage,
-                           ObjectProvider<PhoneMirrorService> mirror) {
+                           ObjectProvider<PhoneMirrorService> mirror, ObjectProvider<StageReportService> report) {
+        this.report = report;
         this.mirror = mirror;
         this.after = after;
         this.matches = matches;
@@ -181,6 +184,8 @@ public class DraftController {
         DraftFacts known = facts.getIfAvailable();
         String whole = version + "|" + scene.version() + "|" + Integer.toHexString(ranks().hashCode()) + "|" + reading.versao
                 + "|" + (own == null ? "-" : own.version()) + "|" + (known == null ? "-" : known.version());
+        StageReportService all = report.getIfAvailable();
+        whole += "|" + (all == null ? "-" : all.version());
         LiveGameModel.Game back = lookedBack(g, reading);
         String end = back == null ? "-" : back.id + "@" + back.updatedAt + "@" + ended(back.id);
         whole += "|" + end;
@@ -193,6 +198,7 @@ public class DraftController {
         out.put("elos", ranks());
         out.put("leitor", reading);
         out.put("minhas", own == null ? List.of() : own.rows());
+        out.put("relatorio", all == null ? Map.of() : all.report());
         if (g == null) {
             return out;
         }
