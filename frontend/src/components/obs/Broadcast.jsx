@@ -1,6 +1,7 @@
 import { t } from '../../i18n.js';
 import { stageOf } from '../../liveGame.js';
-import { countdown, onAir, PAUSE_MAX, SCREENS } from '../../obsScene.js';
+import { countdown, FAVORITES, onAir, PAUSE_MAX, SCREENS } from '../../obsScene.js';
+import { ChampionChoice } from './SceneEditor.jsx';
 import { useSecondsLeft } from './OffAir.jsx';
 import './sceneEditor.css';
 
@@ -10,7 +11,7 @@ import './sceneEditor.css';
  * leaves it as it is.
  */
 export default function Broadcast({ sc, game, live }) {
-  const { scene, change, air, elos, error } = sc;
+  const { scene, change, air, elos, mine, error } = sc;
   if (!scene) return error ? <p className="notice error">{error}</p> : null;
   const { ar } = scene;
   const set = (key, patch) => change((s) => ({ [key]: { ...s[key], ...patch } }));
@@ -46,6 +47,14 @@ export default function Broadcast({ sc, game, live }) {
                 <option value="">{t('air.accountLast', { name: elos[0].conta })}</option>
                 {elos.map((x) => <option key={x.conta} value={x.conta}>{x.conta}</option>)}
               </select>
+            )}
+            {mine.length > 0 && (
+              <>
+                <select value={scene.fora.favoritos} aria-label={t('air.fav.show')} onChange={(e) => set('fora', { favoritos: e.target.value })}>
+                  {FAVORITES.map((k) => <option key={k} value={k}>{t(`air.fav.${k}`)}</option>)}
+                </select>
+                {scene.fora.favoritos !== 'nao' && <ChampionChoice mine={mine} value={scene.fora.campeao} onChange={(campeao) => set('fora', { campeao })} />}
+              </>
             )}
             <span className="muted">{account ? t('air.from', { when: whenOf(account.coletado_em) }) : t('air.noRank')}{!scene.build.on && ` ${t('air.needsBar')}`}</span>
           </>

@@ -2,6 +2,8 @@ import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { t } from '../../i18n.js';
 import { factsOf, likelyNodes, loadoutNow, meIn, readPlan } from '../../livePlan.js';
 import { stageOf } from '../../liveGame.js';
+import { favorites } from '../../myMatches.js';
+import { numberLines } from './numberLines.js';
 import { barShape, layoutScene, onAir, screenOf } from '../../obsScene.js';
 import DraftView from './DraftView.jsx';
 import { Pause, Ranks } from './OffAir.jsx';
@@ -20,7 +22,7 @@ export function matchOf(game, likely, byId) {
  * The whole scene, in px of its canvas: the background with its see-through areas, then the blocks. The page OBS shows and
  * the editor's preview are this same drawing.
  */
-export default function SceneView({ scene, game, likely, byId, elos, reader }) {
+export default function SceneView({ scene, game, likely, byId, elos, mine, reader }) {
   const id = useId();
   const plan = layoutScene(scene);
   const { w, h, game: hole } = plan;
@@ -30,8 +32,8 @@ export default function SceneView({ scene, game, likely, byId, elos, reader }) {
   const m = out ? null : matchOf(game, likely, byId);
   const decided = blocks.some((b) => b.id === 'decisao' || (b.id === 'mapa' && scene.mapa.mostra === 'decisao'));
   const draw = (b) => {
-    if (b.id === 'letreiro') return <Ticker {...b} lines={tickerLines(scene.letreiro, m)} pace={scene.letreiro.ritmo} />;
-    if (out) return <Ranks w={b.w} h={b.h} account={(elos ?? []).find((x) => x.conta === scene.fora.conta) ?? elos?.[0]} queueing={scene.ar.fila} />;
+    if (b.id === 'letreiro') return <Ticker {...b} lines={tickerLines(scene.letreiro, m, mine, byId)} pace={scene.letreiro.ritmo} />;
+    if (out) return <Ranks w={b.w} h={b.h} account={(elos ?? []).find((x) => x.conta === scene.fora.conta) ?? elos?.[0]} queueing={scene.ar.fila} favorites={favoritesOf(scene.fora, mine, byId)} />;
     if (b.id === 'mapa' && scene.mapa.mostra !== 'decisao') return <Cover {...b} text={scene.mapa.mostra === 'frase' ? scene.mapa.frase : null} m={m} />;
     if (!m) return b.id === 'mapa' ? <Cover {...b} text={t('plan.obs.waiting')} /> : null;
     // the next decision is said once: in the column when there is one, else over the map
@@ -65,9 +67,13 @@ export default function SceneView({ scene, game, likely, byId, elos, reader }) {
   );
 }
 
-/** The user's lines, and what the match says by itself. */
-function tickerLines(l, m) {
-  const own = l.frases.map((x) => x.trim()).filter(Boolean);
+/** The favorite items beside the ranks, as chosen for the screen out of a match; null = none. */
+export const favoritesOf = (fora, mine, byId) => (fora.favoritos === 'nao' ? null
+  : favorites(mine ?? [], fora.campeao, fora.favoritos === 'cinco' ? 5 : 3, (id) => byId.get(id)?.exclusiveGroups ?? []));
+
+/** The user's lines, what their matches say, and what the match says by itself. */
+function tickerLines(l, m, mine, byId) {
+  const own = [...l.frases.map((x) => x.trim()).filter(Boolean), ...(l.numeros.on ? numberLines(mine, l.numeros, byId).filter((x) => !x.off).map((x) => x.text) : [])];
   if (!l.partida || !m) return own;
   const { me, read, load, name } = m;
   return [

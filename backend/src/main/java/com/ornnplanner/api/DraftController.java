@@ -10,6 +10,7 @@ import com.ornnplanner.arena.draft.LikelyService;
 import com.ornnplanner.arena.draft.LiveReaderService;
 import com.ornnplanner.arena.draft.LiveBuildsService;
 import com.ornnplanner.arena.draft.LoadoutService;
+import com.ornnplanner.arena.draft.MyMatchesService;
 import com.ornnplanner.arena.draft.TipsService;
 import com.ornnplanner.arena.draft.LiveGameModel;
 import com.ornnplanner.arena.draft.LiveGameRepository;
@@ -50,6 +51,7 @@ public class DraftController {
     private final ObsSceneStore scene;
     private final ObjectProvider<AccountRankService> ranks;   // none in the public version
     private final ObjectProvider<LiveReaderService> reader;   // neither here
+    private final ObjectProvider<MyMatchesService> mine;      // nor here
     private final String page = pageScript();
     private List<Map<String, Object>> standing = List.of();
     private long standingAt;
@@ -59,7 +61,8 @@ public class DraftController {
     public DraftController(LiveGameRepository games, DraftCatalog catalog, VoiceAliases aliases, DraftService draft, DraftTablesService tables,
                            FirstEncounterService encounter, LiveBuildsService builds, TipsService tips, LoadoutService loadout,
                            LikelyService likely, ObsSceneStore scene, ObjectProvider<AccountRankService> ranks,
-                           ObjectProvider<LiveReaderService> reader) {
+                           ObjectProvider<LiveReaderService> reader, ObjectProvider<MyMatchesService> mine) {
+        this.mine = mine;
         this.reader = reader;
         this.ranks = ranks;
         this.scene = scene;
@@ -146,7 +149,7 @@ public class DraftController {
 
     /**
      * What the OBS pages draw ({@code #/obs} and {@code #/obs/cena}), asked every second: the last saved match, its ten
-     * likely cards, the scene, the accounts' ranks and the phone's reader. {@code desde} = the version the page already
+     * likely cards, the scene, the accounts' ranks, the user's own real matches and the phone's reader. {@code desde} = the version the page already
      * has: the answer is then only the version, with no work done. {@code app} = the script of the app's page now: OBS
      * keeps a page open for days, and one of an older app loads itself again.
      */
@@ -156,7 +159,9 @@ public class DraftController {
         LiveGameModel.Game g = games.latest().orElse(null);
         String version = g == null ? "-" : g.id + "@" + g.updatedAt;
         LiveReaderService.State reading = reading();
-        String whole = version + "|" + scene.version() + "|" + Integer.toHexString(ranks().hashCode()) + "|" + reading.versao;
+        MyMatchesService own = mine.getIfAvailable();
+        String whole = version + "|" + scene.version() + "|" + Integer.toHexString(ranks().hashCode()) + "|" + reading.versao
+                + "|" + (own == null ? "-" : own.version());
         out.put("versao", whole);
         out.put("app", page);
         if (whole.equals(desde)) {
@@ -165,6 +170,7 @@ public class DraftController {
         out.put("cena", scene.read());
         out.put("elos", ranks());
         out.put("leitor", reading);
+        out.put("minhas", own == null ? List.of() : own.rows());
         if (g == null) {
             return out;
         }
@@ -217,6 +223,13 @@ public class DraftController {
             standingAt = System.currentTimeMillis();
         }
         return standing;
+    }
+
+    /** The user's own real matches in short lines: the favorite items and the ticker's sentences (frontend myMatches.js). */
+    @GetMapping("/minhas")
+    public List<MyMatchesService.Row> mine() {
+        MyMatchesService own = mine.getIfAvailable();
+        return own == null ? List.of() : own.rows();
     }
 
     /** The scene of the one OBS page: which pieces show, where the see-through areas are, the ticker (frontend obsScene.js). */

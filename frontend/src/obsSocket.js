@@ -1,6 +1,7 @@
 /**
  * OBS's own remote control (obs-websocket 5, in OBS since 28: Ferramentas > Configurações do servidor WebSocket), used for
- * one thing: to put the sources the user names under the scene's see-through areas (docs/ao-vivo-obs.md). It talks only to
+ * two things, each on the user's click: to read where their sources are, so that our scene fits around them (obsFit.js), and
+ * to put our page or the sources they name in place (docs/ao-vivo-obs.md). It talks only to
  * the OBS of this computer; the password stays in the page's memory and is never saved or sent to the app's server.
  */
 export const OBS_ADDRESS = 'ws://127.0.0.1:4455';
@@ -50,7 +51,14 @@ export function connectObs(password, { address = OBS_ADDRESS, Socket = globalThi
   });
 }
 
-/** What is in the scene on air: { scene, canvas: [w, h], sources: [{ id, name, w, h (as cropped), transform }] }. */
+/** Whether a source is one of our own pages. */
+async function isOurs(obs, item) {
+  if (item.inputKind !== 'browser_source') return false;
+  const { inputSettings } = await obs.call('GetInputSettings', { inputName: item.sourceName }).catch(() => ({}));
+  return /#\/obs(\/|$|\?)/.test(inputSettings?.url ?? '');
+}
+
+/** What is in the scene on air, from the bottom up: { scene, canvas: [w, h], sources: [{ id, name, kind, on, ours, w, h (as cropped), transform }] }. */
 export async function readObs(obs) {
   const [video, now] = await Promise.all([obs.call('GetVideoSettings'), obs.call('GetCurrentProgramScene')]);
   const scene = now.sceneName ?? now.currentProgramSceneName;
@@ -58,11 +66,24 @@ export async function readObs(obs) {
   return {
     scene,
     canvas: [video.baseWidth, video.baseHeight],
-    sources: sceneItems.map((i) => {
+    sources: await Promise.all([...sceneItems].sort((a, b) => (a.sceneItemIndex ?? 0) - (b.sceneItemIndex ?? 0)).map(async (i) => {
       const t = i.sceneItemTransform;
-      return { id: i.sceneItemId, name: i.sourceName, transform: t, w: t.sourceWidth - (t.cropLeft ?? 0) - (t.cropRight ?? 0), h: t.sourceHeight - (t.cropTop ?? 0) - (t.cropBottom ?? 0) };
-    }),
+      return { id: i.sceneItemId, name: i.sourceName, kind: i.inputKind ?? null, on: i.sceneItemEnabled !== false, ours: await isOurs(obs, i), transform: t, w: t.sourceWidth - (t.cropLeft ?? 0) - (t.cropRight ?? 0), h: t.sourceHeight - (t.cropTop ?? 0) - (t.cropBottom ?? 0) };
+    })),
   };
+}
+
+/** A small picture of a source, as a data address. */
+export const pictureOf = async (obs, name, width = 480) => (await obs.call('GetSourceScreenshot', { sourceName: name, imageFormat: 'png', imageWidth: width })).imageData;
+
+/** Our page as a new source on top of the scene on air; the name says it is ours, and a second one takes a number. */
+export async function addPage(obs, state, url) {
+  const { inputs = [] } = await obs.call('GetInputList');
+  const names = new Set(inputs.map((i) => i.inputName));
+  let name = 'Forja';
+  for (let i = 2; names.has(name); i++) name = `Forja ${i}`;
+  await obs.call('CreateInput', { sceneName: state.scene, inputName: name, inputKind: 'browser_source', inputSettings: { url, width: state.canvas[0], height: state.canvas[1] }, sceneItemEnabled: true });
+  return name;
 }
 
 /** The transform that makes a source fill an area without stretching. */

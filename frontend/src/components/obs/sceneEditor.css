@@ -67,6 +67,7 @@
 .se-pieces select { max-width: 200px; }
 .se-ticker { display: grid; gap: 6px; }
 .se-ticker textarea { display: block; width: 100%; box-sizing: border-box; margin-top: 4px; resize: vertical; }
+.se-lines { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
 .se-steps { margin: 0; padding-left: 20px; display: grid; gap: 8px; }
 .se code { padding: 5px 8px; background: var(--forja-carvao-fundo); border-radius: var(--forja-raio); user-select: all; }
 .se-table { margin-top: 4px; border-collapse: collapse; font-variant-numeric: tabular-nums; }

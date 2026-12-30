@@ -74,6 +74,10 @@ quando a tela é "Fora de partida" volta para o Automático e tira o "na fila".
   (`AccountRankService.standing`), da conta coletada por último ou da escolhida. O jogo só mostra o total de partidas e a
   porcentagem, sem as casas decimais: quando mais de um número de vitórias cabe nela, o saldo é o do meio e leva um "~".
   Um elo ainda sem nome no catálogo usa o último nome lido com os mesmos pontos, ou não aparece.
+  Ao lado dos elos, os **itens favoritos** (`myMatches.js › favorites`): os 3 (ou 5, ou nenhum) itens completos e a bota
+  presentes em mais partidas, nas últimas 30 do campeão mais jogado ultimamente ou do escolhido, com todas as contas do
+  usuário. Não é uma build jogada: em 29/12, das últimas 30 partidas de Ornn só 5 fecharam os cinco itens, e nenhuma se
+  repetiu. A bota conta sempre como a versão melhorada, e dois itens que a loja não deixa ter juntos não aparecem juntos.
 - **Pausa** (`OffAir.jsx › Pause`): cobre a cena inteira com uma frase e a contagem, que começa no clique. Em zero vira
   "Voltando já" até o usuário voltar, e a cena retorna para a tela de antes.
 
@@ -124,6 +128,19 @@ OBS" do Ao vivo (e na lista de partidas, para arrumar antes de abrir uma).
   quiser, a partida (confronto, runa, próximo item). A cor de fundo é a do tema.
 - A cena fica em `aprendizado › obs_cena` (`api/ObsSceneStore`, `GET` / `PUT /api/draft/cena`); a versão que a página
   pergunta a cada segundo junta a da partida e a da cena.
+- **Letreiro com as minhas partidas** ("Falar das minhas partidas", desligado de início): frases contadas das partidas reais
+  confirmadas (`myMatches.js › insights`), de todas ou só da última coleta (coletas com menos de 2 h entre uma partida e
+  outra são a mesma), do campeão mais jogado, de um escolhido ou de todos. Cada frase tem uma caixa para tirá-la do ar.
+  São contagens, não promessas: um item só é elogiado com 10 partidas ou mais de cada lado e 2 erros padrão de diferença;
+  um inimigo ("no time inimigo", não na rota), com 5 ou mais; e um número 4 vezes maior que o comum é erro de leitura e
+  fica fora. As linhas vêm de `MyMatchesService` (`GET /api/draft/minhas`): só o lado do usuário e os campeões inimigos,
+  sem nomes e nunca de um colega.
+- **Montar pela minha cena** (`obsFit.js`, puro): monta as peças em volta do que já está no OBS. Conectado, lê onde cada fonte
+  está desenhada, escolhe o jogo (a fonte já marcada como jogo, ou a maior que não é câmera nem imagem), tira dele as faixas
+  pretas, deixa as outras fontes à vista e põe a build, o letreiro e a próxima decisão nos maiores espaços vazios. O que
+  não couber fica desligado e a tela avisa. Sem conectar, serve uma imagem da cena inteira: o preto que chega à borda é
+  vazio, e o que sobra fora do jogo vira a câmera (um palpite). Nada muda no OBS, e um Ctrl+Z desfaz. "Pôr a página no
+  OBS" cria a fonte "Forja" no topo da cena no ar.
 - **Alinhar sozinho** (`obsSocket.js`): o OBS 28 ou mais novo traz um servidor WebSocket. Com ele ligado e a senha
   digitada pelo usuário (só na memória da página, nunca salva nem mandada ao servidor do app), o app lê o tamanho da tela
   e das fontes, o usuário diz qual fonte vai em cada área, e "Alinhar no OBS" as põe no lugar sem esticar. "Desfazer"

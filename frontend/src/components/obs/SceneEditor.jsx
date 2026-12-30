@@ -5,9 +5,12 @@ import { unzoom } from '../../zoom.js';
 import { stageOf } from '../../liveGame.js';
 import { CORNERS, layoutScene, MAP_SHOWS, newArea, onAir, PROPORTIONS, readScene, screenOf, snapBox, toRect } from '../../obsScene.js';
 import { newHistory, record, travel, useUndoKeys } from '../../undoKeys.js';
-import { alignObs, connectObs, readObs, undoAlign } from '../../obsSocket.js';
+import { fitScene, readPicture, sortSources, trimBlack } from '../../obsFit.js';
+import { addPage, alignObs, connectObs, pictureOf, readObs, undoAlign } from '../../obsSocket.js';
 import Fold from '../Fold.jsx';
 import SceneView from './SceneView.jsx';
+import { championsOf, FEW, lastCollection, usualChampion } from '../../myMatches.js';
+import { numberLines } from './numberLines.js';
 import './sceneEditor.css';
 
 const link = (path) => `${window.location.origin}${window.location.pathname}${path}`;
@@ -16,7 +19,7 @@ const link = (path) => `${window.location.origin}${window.location.pathname}${pa
 let kept = null;
 
 /**
- * The scene as the app keeps it: { scene, elos, change(fn or patch), air(patch), undo, redo }; each change is saved a moment
+ * The scene as the app keeps it: { scene, elos, mine (the user's own matches), change(fn or patch), air(patch), undo, redo }; each change is saved a moment
  * later. `air` changes what is on air: it is no step of the history, and undoing a drag never takes the pause off.
  */
 export function useScene(on = true) {
@@ -27,10 +30,13 @@ export function useScene(on = true) {
   const timer = useRef(null);
   const waiting = useRef(null);
   const [elos, setElos] = useState([]);
+  const [mine, setMine] = useState([]);
   const out = steps?.now.ar.tela === 'fora';
-  // the ranks change with a collection: read again each time they go on air
+  // the ranks and the matches change with a collection: read again each time they go on air
   useEffect(() => {
-    if (on) api.get('/api/draft/elos').then(setElos).catch(() => {});
+    if (!on) return;
+    api.get('/api/draft/elos').then(setElos).catch(() => {});
+    api.get('/api/draft/minhas').then(setMine).catch(() => {});
   }, [on, out]);
   useEffect(() => {
     if (!on) return undefined;
@@ -71,7 +77,7 @@ export function useScene(on = true) {
     go({ ...h, now: { ...h.now, ar: last.current.now.ar } });
   };
   return {
-    scene: steps?.now ?? null, elos, change, air, error, at: changed.current,
+    scene: steps?.now ?? null, elos, mine, change, air, error, at: changed.current,
     undo: steps?.past.length ? () => step(true) : null,
     redo: steps?.future.length ? () => step(false) : null,
   };
@@ -93,7 +99,7 @@ export default function SceneEditor({ sc, game, likely, byId, reader, children }
   const piece = (id, patch) => change((s) => (s.livres.some((a) => a.id === id)
     ? { livres: s.livres.map((a) => (a.id === id ? { ...a, ...patch } : a)) } : { [id]: { ...s[id], ...patch } }));
   const place = (id, box) => piece(id, { rect: toRect(box, id === 'mapa' ? plan.game : { x: 0, y: 0, w: plan.w, h: plan.h }) });
-  const pieces = ['letreiro', 'mapa', 'build', ...(scene.modelo === 'coluna' ? ['decisao'] : [])];
+  const pieces = ['letreiro', 'mapa', 'build', ...(scene.modelo === 'coluna' || scene.decisao.rect ? ['decisao'] : [])];
   const manual = [scene.jogo, ...pieces.map((k) => scene[k]), ...scene.livres].some((p) => p.rect);
   const allAuto = () => change((s) => ({
     jogo: { ...s.jogo, rect: null }, letreiro: { ...s.letreiro, rect: null }, build: { ...s.build, rect: null },
@@ -113,7 +119,7 @@ export default function SceneEditor({ sc, game, likely, byId, reader, children }
           <button type="button" disabled={!redo} title={`${t('g.redo')} (Ctrl+Y)`} aria-label={t('g.redo')} onClick={() => redo()}>↷</button>
         </span>
       </div>
-      <Stage {...{ scene, plan, elos: sc.elos, game, likely, byId, reader, sel, setSel, place, nameOf }} />
+      <Stage {...{ scene, plan, elos: sc.elos, mine: sc.mine, game, likely, byId, reader, sel, setSel, place, nameOf }} />
       <p className="small muted se-hint">{t('scene.hint')} {manual && <button type="button" className="link" onClick={allAuto}>{t('scene.allAuto')}</button>}</p>
 
       <div className="se-row" role="group" aria-label={t('scene.model')}>
@@ -166,7 +172,7 @@ export default function SceneEditor({ sc, game, likely, byId, reader, children }
       </ul>
       <button type="button" onClick={() => change((s) => ({ livres: [...s.livres, newArea(t('scene.newArea', { n: s.livres.length + 1 }))] }))}>+ {t('scene.addArea')}</button>
 
-      {scene.letreiro.on && <TickerFields letreiro={scene.letreiro} onChange={(patch) => piece('letreiro', patch)} />}
+      {scene.letreiro.on && <TickerFields letreiro={scene.letreiro} mine={sc.mine} byId={byId} onChange={(patch) => piece('letreiro', patch)} />}
       <Setup {...{ scene, plan, change, piece, nameOf }} />
       {children}
     </section>
@@ -174,7 +180,7 @@ export default function SceneEditor({ sc, game, likely, byId, reader, children }
 }
 
 /** The page in small, with a box over each piece: a click picks it, a drag moves it, any side or corner resizes it (Shift keeps the proportion). */
-function Stage({ scene, plan, elos, game, likely, byId, reader, sel, setSel, place, nameOf }) {
+function Stage({ scene, plan, elos, mine, game, likely, byId, reader, sel, setSel, place, nameOf }) {
   const ref = useRef(null);
   const [k, setK] = useState(0);
   const [drag, setDrag] = useState(null);   // { id, box }
@@ -247,7 +253,7 @@ function Stage({ scene, plan, elos, game, likely, byId, reader, sel, setSel, pla
       {k > 0 && (
         <>
           <div className={`se-canvas${scene.oculta ? ' off' : ''}`} style={{ width: plan.w, height: plan.h, transform: `scale(${k})` }}>
-            <SceneView scene={scene} game={game} likely={likely} byId={byId} elos={elos} reader={reader} />
+            <SceneView scene={scene} game={game} likely={likely} byId={byId} elos={elos} mine={mine} reader={reader} />
           </div>
           {boxes.map((b) => {
             const p = at(b);
@@ -293,7 +299,10 @@ function Proportion({ value, onChange, area = false }) {
   );
 }
 
-function TickerFields({ letreiro, onChange }) {
+function TickerFields({ letreiro, mine, byId, onChange }) {
+  const { numeros } = letreiro;
+  const set = (patch) => onChange({ numeros: { ...numeros, ...patch } });
+  const lines = numeros.on ? numberLines(mine, numeros, byId) : [];
   return (
     <div className="se-ticker">
       <label>{t('scene.lines')}
@@ -303,8 +312,59 @@ function TickerFields({ letreiro, onChange }) {
         <label><input type="checkbox" checked={letreiro.partida} onChange={(e) => onChange({ partida: e.target.checked })} /> {t('scene.withMatch')}</label>
         <label className="se-range">{t('scene.pace')}<input type="range" min="20" max="220" step="10" value={letreiro.ritmo} onChange={(e) => onChange({ ritmo: Number(e.target.value) })} /></label>
       </div>
+      {mine.length > 0 && (
+        <div className="se-row">
+          <label><input type="checkbox" checked={numeros.on} onChange={(e) => set({ on: e.target.checked })} /> {t('my.on')}</label>
+          {numeros.on && (
+            <>
+              <select value={numeros.quais} aria-label={t('my.which')} onChange={(e) => set({ quais: e.target.value })}>
+                <option value="todas">{t('my.todas', { n: mine.length })}</option>
+                <option value="coleta">{t('my.coleta', { n: lastCollection(mine).length })}</option>
+              </select>
+              <ChampionChoice mine={mine} value={numeros.campeao} everyone onChange={(campeao) => set({ campeao })} />
+            </>
+          )}
+        </div>
+      )}
+      {numeros.on && (lines.length ? (
+        <ul className="se-lines">
+          {lines.map((x) => (
+            <li key={x.k}><label><input type="checkbox" checked={!x.off} onChange={() => set({ fora: x.off ? numeros.fora.filter((k) => k !== x.k) : [...numeros.fora, x.k] })} /> {x.text}</label></li>
+          ))}
+        </ul>
+      ) : <p className="small muted">{t('my.few', { n: FEW })}</p>)}
     </div>
   );
+}
+
+/** Whose matches: the champion played most of late (it follows the user), one of theirs, or all. */
+export function ChampionChoice({ mine, value, everyone = false, onChange }) {
+  const list = championsOf(mine).filter(([name, n]) => n >= FEW || name === value);
+  return (
+    <select value={value ?? ''} aria-label={t('my.champion')} onChange={(e) => onChange(e.target.value || null)}>
+      <option value="">{t('my.usual', { name: usualChampion(mine) })}</option>
+      {list.map(([name, n]) => <option key={name} value={name}>{`${name} (${n})`}</option>)}
+      {everyone && <option value="todos">{t('my.everyone')}</option>}
+    </select>
+  );
+}
+
+/** The pixels of a picture (a file or a data address), at most `width` wide. */
+async function pixelsOf(source, width = 960) {
+  const img = new Image();
+  const url = typeof source === 'string' ? source : URL.createObjectURL(source);
+  try {
+    img.src = url;
+    await img.decode();
+    const w = Math.min(width, img.naturalWidth);
+    const h = Math.round((img.naturalHeight * w) / img.naturalWidth);
+    const c = Object.assign(document.createElement('canvas'), { width: w, height: h });
+    const g = c.getContext('2d', { willReadFrequently: true });
+    g.drawImage(img, 0, 0, w, h);
+    return g.getImageData(0, 0, w, h);
+  } finally {
+    if (typeof source !== 'string') URL.revokeObjectURL(url);
+  }
 }
 
 /** What is done once in OBS: the page's source, and the sources that go under the see-through areas (by hand or by OBS itself). */
@@ -359,6 +419,36 @@ function Setup({ scene, plan, change, piece, nameOf }) {
     setMoved(done);
     setMsg(done.length ? t('scene.o.done', { names: done.map((m) => m.name).join(', ') }) : t('scene.o.none'));
   });
+  /** Our pieces around what was found, in one step of the undo. */
+  const fit = (found) => {
+    const { patch, without } = fitScene(scene, found);
+    change(patch);
+    setMsg([
+      t('scene.fit.done', { game: found.game.name ?? t('scene.p.jogo'), others: found.areas.length ? found.areas.map((a) => a.name).join(', ') : t('scene.fit.nothing') }),
+      without.length && t('scene.fit.without', { names: without.map((k) => t(`scene.p.${k}`)).join(', ') }),
+    ].filter(Boolean).join(' '));
+  };
+  const fitObs = () => run(async () => {
+    const now = await readObs(obs.current);
+    setState(now);
+    const found = sortSources(now, scene.jogo.fonte);
+    if (!found.game) { setMsg(t('scene.fit.empty')); return; }
+    // the game may be drawn smaller than its own source, with black strips
+    const game = await pictureOf(obs.current, found.game.name).then((p) => pixelsOf(p)).then((px) => trimBlack(px, found.game)).catch(() => found.game);
+    fit({ canvas: now.canvas, game, areas: found.areas });
+  });
+  const fitPicture = (file) => run(async () => {
+    const px = await pixelsOf(file);
+    const [W, H] = scene.tela;
+    if (Math.abs(px.width / px.height / (W / H) - 1) > 0.02) { setMsg(t('scene.fit.shape', { w: W, h: H })); return; }
+    const found = readPicture(px, [W, H], (n) => t('scene.newArea', { n }));
+    if (found) fit(found); else setMsg(t('scene.fit.empty'));
+  });
+  const put = () => run(async () => {
+    const name = await addPage(obs.current, state, address);
+    setState(await readObs(obs.current));
+    setMsg(t('scene.fit.added', { name, scene: state.scene }));
+  });
   const undo = () => run(async () => { await undoAlign(obs.current, moved); setMoved(null); setMsg(t('scene.o.undone')); });
   return (
     <Fold title={t('scene.once')}>
@@ -385,9 +475,14 @@ function Setup({ scene, plan, change, piece, nameOf }) {
       <form className="se-row" onSubmit={(e) => { e.preventDefault(); connect(); }}>
         <input type="password" autoComplete="off" value={password} placeholder={t('scene.o.passwordPh')} aria-label={t('scene.o.passwordPh')} onChange={(e) => setPassword(e.target.value)} />
         <button type="submit" disabled={busy}>{t(state ? 'scene.o.again' : 'scene.o.connect')}</button>
-        {state && <button type="button" className="primary" disabled={busy || !areas.some((a) => sourceOf(a.id))} onClick={align}>{t('scene.o.align')}</button>}
+        {state && <button type="button" className="primary" disabled={busy} title={t('scene.fit.help')} onClick={fitObs}>{t('scene.fit.go')}</button>}
+        {state && !state.sources.some((s) => s.ours) && <button type="button" disabled={busy} title={t('scene.fit.addHelp')} onClick={put}>{t('scene.fit.add')}</button>}
+        {state && <button type="button" disabled={busy || !areas.some((a) => sourceOf(a.id))} onClick={align}>{t('scene.o.align')}</button>}
         {moved?.length > 0 && <button type="button" disabled={busy} onClick={undo}>{t('scene.o.undo')}</button>}
       </form>
+      <label className="se-row small">{t('scene.fit.picture')}
+        <input type="file" accept="image/*" disabled={busy} onChange={(e) => { const f = e.target.files[0]; e.target.value = ''; if (f) fitPicture(f); }} />
+      </label>
       {state && <p className="small muted">{t('scene.o.on', { name: state.scene })}</p>}
       {msg && <p className="small" role="status">{msg}</p>}
     </Fold>

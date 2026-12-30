@@ -131,6 +131,13 @@ html.obs, html.obs body { zoom: 1 !important; }   /* the app's reading zoom woul
 .ob-elo p { display: grid; gap: calc(var(--u) * 5); white-space: nowrap; }
 .ob-elo small { font-size: calc(var(--u) * 18); color: var(--forja-cinzas-2); }
 .ob-elo strong { font-family: var(--forja-fonte-titulo); font-size: calc(var(--u) * 36); line-height: 1; color: var(--forja-brasa-viva); }
+.ob-favoritos { display: flex; align-items: center; gap: calc(var(--u) * 16); }
+.ob-elos.standing .ob-favoritos { flex-direction: column; gap: calc(var(--u) * 6); }
+.ob-favoritos p { display: grid; gap: calc(var(--u) * 4); white-space: nowrap; }
+.ob-elos.standing .ob-favoritos p { justify-items: center; }
+.ob-favoritos small { font-size: calc(var(--u) * 18); color: var(--forja-cinzas-2); }
+.ob-favoritos span { display: flex; align-items: center; gap: calc(var(--u) * 8); }
+.ob-favoritos span > i { display: flex; padding-left: calc(var(--u) * 10); border-left: calc(var(--u) * 2) solid var(--forja-brasa); }
 .ob-saldo { font-size: calc(var(--u) * 30); line-height: 1; font-weight: 700; font-variant-numeric: tabular-nums; }
 .ob-saldo b { color: var(--forja-bom); } .ob-saldo i { font-style: normal; color: #e0675c; }
 .ob-fila { display: inline-flex; align-items: center; gap: calc(var(--u) * 12); padding: calc(var(--u) * 12) calc(var(--u) * 24); border-radius: calc(var(--u) * 40); background: var(--forja-brasa); color: var(--forja-brasa-tinta); font-size: calc(var(--u) * 26); font-weight: 700; white-space: nowrap; }

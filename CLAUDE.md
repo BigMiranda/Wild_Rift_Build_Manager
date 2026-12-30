@@ -652,7 +652,9 @@ keep these in sync with the Java side when a rule changes.
   (the drawing shared by the page and the editor), `ObsSceneStore` (`/api/draft/cena`), `obsSocket.js` (OBS's own WebSocket, only on
   the user's click; the password is never kept). Bars give way to the see-through areas (`giveWay`); Ctrl+Z goes through
   `undoKeys.js` (`useUndoKeys`: of the places on the screen, the one changed last). What is on air (`scene.ar`: automatic, match, draft, out of a
-  match with the account's ranks, pause; `Broadcast.jsx`, `obsScene.onAir` / `screenOf`) belongs to the stream, not to a match, and is no undo step. A hypothesis is a way with condition `hipotese` (never read as true) or a loose build
+  match with the account's ranks, pause; `Broadcast.jsx`, `obsScene.onAir` / `screenOf`) belongs to the stream, not to a match, and is no undo step. The favorite items beside the ranks and the ticker's sentences come from the user's own real matches (`MyMatchesService`,
+  `/api/draft/minhas`; `myMatches.js`, pure: counts only, a comparison only past luck). `obsFit.js` (pure) builds the scene around what OBS
+  already shows (its sources, or a picture). `frontend/test/nomes.test.mjs` fails on a name no file declares, which the build lets pass. A hypothesis is a way with condition `hipotese` (never read as true) or a loose build
   (`hipoteses` of the plan and of a guide, inside `notas`; never exported). A purchase's place is `guideTree.slotsOf`; drags are
   `dragSteps.js` + `guideTree.moveTo`. The phone's reader (`docs/ao-vivo-celular.md`): `tools/aovivo/seguir.py` (`tela.py` pure over a screenshot, `texto.py` = Windows' OCR), run by
   `arena/draft/LiveReaderService`; `LiveReading` (pure) writes only what changed, `rebase` joins it with what the screen saves; the

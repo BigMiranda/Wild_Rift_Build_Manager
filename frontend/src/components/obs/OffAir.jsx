@@ -1,17 +1,24 @@
 import { useEffect, useState } from 'react';
 import { currentLang, t } from '../../i18n.js';
 import { countdown, secondsLeft } from '../../obsScene.js';
+import { ChampionAvatar } from '../ChampionAvatar.jsx';
+import ItemIcon from '../ItemIcon.jsx';
 import '../../pages/obs.css';
 
 /** What the scene shows outside a match: the account's ranks in the build's place, and the pause over everything. */
 
 const num = (v) => Number(v).toLocaleString(currentLang() === 'en' ? 'en-US' : 'pt-BR');
 
-/** The account's two ranked queues (tier, points, the season's wins and losses) and "in queue", in a row or stacked. */
-export function Ranks({ w, h, account, queueing }) {
+/**
+ * The account's two ranked queues (tier, points, the season's wins and losses), the favorite items of late
+ * (myMatches.favorites) and "in queue", in a row or stacked.
+ */
+export function Ranks({ w, h, account, queueing, favorites }) {
   const queues = ['ranqueada', 'lendaria'].map((k) => [k, account?.filas?.[k]]).filter(([, q]) => q);
   const row = w / h >= 2.2;
-  const cells = queues.length + (queueing ? 0.6 : 0);
+  const pictures = favorites ? favorites.items.length + (favorites.boots ? 1 : 0) : 0;
+  // a queue is 560 wide and 190 tall; the favorites, a portrait and their pictures under or beside it
+  const cells = queues.length + (queueing ? 0.6 : 0) + (favorites ? (row ? (150 + pictures * 74) / 560 : 0.95) : 0);
   const u = row ? Math.min(h / 100, w / (Math.max(1, cells) * 560)) : Math.min(w / 380, h / (Math.max(1, cells) * 190));
   return (
     <div className={`ob ob-elos${row ? '' : ' standing'}`} style={{ '--u': `${u}px` }}>
@@ -24,6 +31,18 @@ export function Ranks({ w, h, account, queueing }) {
           </p>
         </div>
       ))}
+      {favorites && (
+        <div className="ob-favoritos">
+          <ChampionAvatar eager name={favorites.champion} size={Math.round(u * 72)} />
+          <p>
+            <small>{t('air.fav.title')}</small>
+            <span>
+              {favorites.items.map((id) => <ItemIcon eager key={id} id={id} size={Math.round(u * 58)} />)}
+              {favorites.boots && <i><ItemIcon eager id={favorites.boots} size={Math.round(u * 58)} /></i>}
+            </span>
+          </p>
+        </div>
+      )}
       {queueing && <span className="ob-fila"><i />{t('air.queueing')}</span>}
     </div>
   );

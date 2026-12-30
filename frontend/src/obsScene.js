@@ -11,6 +11,8 @@ export const CORNERS = ['cima-esq', 'cima-dir', 'baixo-esq', 'baixo-dir'];
 /** What the page shows: by itself (onAir), the match, the draft over everything, out of a match (the ranks), or a pause over everything. */
 export const SCREENS = ['auto', 'partida', 'draft', 'fora', 'pausa'];
 export const PAUSE_MAX = 180;
+/** Beside the ranks: the 3 or 5 items the user uses most and the boots, or nothing. */
+export const FAVORITES = ['tres', 'cinco', 'nao'];
 export const MAP_SHOWS = ['decisao', 'cobrir', 'frase'];
 /** The game's width over its height, by what shows it. */
 export const PROPORTIONS = { celular: 2.17, longo: 2.22, dezesseis: 16 / 9, tablet: 4 / 3 };
@@ -35,7 +37,15 @@ export function readScene(saved) {
     lado: s.lado === 'direita' ? 'direita' : 'esquerda',   // where the game sits when there is a column
     tamanho: clamp(num(s.tamanho, 78), 60, 90),
     jogo: { fonte: s.jogo?.fonte ?? null, proporcao: clamp(num(s.jogo?.proporcao, PROPORTIONS.celular), 0.4, 4), rect: rectOf(s.jogo?.rect) },
-    letreiro: { ...piece('letreiro', { on: true, partida: true, ritmo: 70 }), frases: (s.letreiro?.frases ?? []).map(String) },
+    letreiro: {
+      ...piece('letreiro', { on: true, partida: true, ritmo: 70 }),
+      frases: (s.letreiro?.frases ?? []).map(String),
+      // sentences from the user's own matches (myMatches.js): which matches, whose champion (null = the usual one), and the ones turned off
+      numeros: {
+        on: !!s.letreiro?.numeros?.on, quais: s.letreiro?.numeros?.quais === 'coleta' ? 'coleta' : 'todas', campeao: s.letreiro?.numeros?.campeao ?? null,
+        fora: (Array.isArray(s.letreiro?.numeros?.fora) ? s.letreiro.numeros.fora : []).map(String),
+      },
+    },
     build: piece('build', { on: true }),
     mapa: piece('mapa', { on: true, mostra: 'decisao', frase: '' }),
     decisao: piece('decisao', { on: true }),
@@ -47,7 +57,7 @@ export function readScene(saved) {
       fila: !!s.ar?.fila,
     },
     draft: { camera: !!s.draft?.camera },
-    fora: { conta: s.fora?.conta ?? null },
+    fora: { conta: s.fora?.conta ?? null, favoritos: FAVORITES.includes(s.fora?.favoritos) ? s.fora.favoritos : 'tres', campeao: s.fora?.campeao ?? null },
     pausa: { minutos: clamp(Math.round(num(s.pausa?.minutos, 10)), 1, PAUSE_MAX), frase: String(s.pausa?.frase ?? ''), camera: !!s.pausa?.camera },
     livres: (Array.isArray(s.livres) ? s.livres : [newArea('Câmera', { id: 'camera', on: false, canto: 'baixo-esq' })])
       .map((a) => ({ ...newArea('', a), proporcao: clamp(num(a.proporcao, 16 / 9), 0.2, 6), tamanho: clamp(num(a.tamanho, 20), 5, 60), rect: rectOf(a.rect) })),
