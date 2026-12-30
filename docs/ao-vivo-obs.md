@@ -69,6 +69,15 @@ quando a tela é "Fora de partida" volta para o Automático e tira o "na fila".
 - **Draft** (`DraftView.jsx`): cobre a cena inteira com os dois times, os banimentos e, no meio, o último campeão escolhido ou
   banido. Quem é o último fica na partida (`lastPick`), marcado por `liveGame.js › markLast` a cada mudança: trocar a ordem
   das fichas ou fixar uma rota não conta, e um campeão tirado perde o destaque.
+  **Campeonato** (30/12, `ChampionshipDraft.jsx`, `obsDraft.js` puro, `cena.draft.estilo`): o outro desenho do draft, escolhido
+  em "No ar". Escolhas e banimentos dos dois times numa faixa embaixo; em cima, uma escolha por vez (a última por 14 s, depois
+  todas em rodízio, 9 s cada) com o adversário de rota, runas e feitiços, a **build mais usada** (a da página do campeão, com de
+  quantas builds reais ela saiu) e a **contra este time**: as trocas de `quando_muda` que as builds reais mostram, acesas, com o
+  motivo. É o que os jogadores mudam, não uma prova de que é a mais forte. Na ficha do usuário vale o plano dele, se ele escreveu
+  um; o retrospecto dele aparece com 5 partidas ou mais. Ao lado, as rotas frente a frente e o que cada time tem (dano, linha de
+  frente, cura, escudos). A faixa e o palco abrem espaço para a câmera cada um por si. Os dados vêm em `fichas` de
+  `/api/draft/obs` (`arena/draft/DraftFacts`): lidos ao fundo, porque a página de um campeão leva meio minuto para ser refeita
+  depois de uma coleta e a página do OBS pergunta a cada segundo.
 - **Fora de partida** (`OffAir.jsx › Ranks`): sem o mapa coberto e sem a decisão; ficam o letreiro e, no lugar da build, os
   elos da conta nas duas filas, com o saldo da temporada, e "Na fila" quando o usuário liga. Os números são os da última coleta
   (`AccountRankService.standing`), da conta coletada por último ou da escolhida. O jogo só mostra o total de partidas e a

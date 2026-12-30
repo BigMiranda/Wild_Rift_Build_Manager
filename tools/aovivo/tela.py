@@ -8,12 +8,14 @@ size is scaled by its height, from the middle of the screen (the game's own rule
 An ally's row that still shows the lane's name ("ROTA DO MEIO") is a champion not locked yet: a preview. An enemy's row
 with a face and no champion's name over the player's name is one too.
 """
+import glob
 import json
 import os
 import re
 import unicodedata
 
 import numpy as np
+import yaml
 from PIL import Image
 
 from texto import closest, plain
@@ -46,12 +48,18 @@ FIRST = {'nos': (180, 112, 440, 152), 'eles': (2316, 112, 2576, 152)}   # "Prime
 # the loading screen: five cards per team, each lane in its column
 CARD_X = [654, 1016, 1378, 1740, 2102]
 CARD_EDGE = -160
-NAME_Y = {'nos': 408, 'eles': 1046}
+NAME_Y = {'nos': 408, 'eles': 1046}      # the name's last line; the ones above it go up by NAME_LINE
+NAME_LINE = 36
 SPELL_DX, SPELL_R, SPELL_DY = (-130, -94), 15, 8
-FRAME = (0, 60, W, 270)
+FRAME = (0, 60, W, 270)                  # the ally cards' plain blue frames; a ranked match draws the elo's over them
+RED = (0, 800, W, 890)                   # the enemy cards' red frames: the same in every mode
+CARD_RIGHT = 162
 RUNE_DX, RUNE_R, RUNE_DY = 122, 30, 2
 LINE_Y = {'nos': 536, 'eles': 1172}      # the spells' and the keystone's line
 BAR_Y, BAR_X = 1245, (492, 2264)         # the loading bar
+
+OVER = (1180, 72, 1580, 130)             # the final scoreboard's title
+RESULTS = ['VITÓRIA', 'DERROTA']
 
 
 def fit(img):
@@ -130,6 +138,13 @@ def pictures(folder, manifest, keep=lambda f: True, back=(20, 20, 24)):
     return out
 
 
+def keystones():
+    """The keystones' names, by the newest runes seed."""
+    path = max(glob.glob(os.path.join(SEED, 'runas_*.yml')), key=lambda p: (len(os.path.basename(p)), p))
+    with open(path, encoding='utf-8') as f:
+        return set(yaml.safe_load(f)['fundamentais'])
+
+
 def load(name):
     with open(os.path.join(SEED, name, 'manifest.json'), encoding='utf-8') as f:
         return json.load(f)
@@ -147,7 +162,8 @@ class Reader:
         faces = pictures('campeoes-wr', names)
         self.faces, self.rounds = Library(faces, FACE), Library(faces, ROUND)
         self.runes = [n for n, f in load('runas').items() if 'cinza' not in f and not f.startswith('arvore')]
-        self.rune_icons = Library(pictures('runas', load('runas'), lambda f: 'cinza' not in f and not f.startswith('arvore')), KEYSTONE)
+        stones = keystones()
+        self.rune_icons = Library(pictures('runas', {n: f for n, f in load('runas').items() if n in stones}), KEYSTONE)
         spells = {n: slug(n) + '.png' for n in SPELLS}
         self.spells = Library(pictures('feiticos', spells), np.ones((N, N), bool))
         self.kept = {}
@@ -207,6 +223,10 @@ class Reader:
         """The match's clock in seconds, or None."""
         return clock_of(self.text.rows(img, [CLOCK])[0])
 
+    def over(self, img):
+        """The final scoreboard is on the screen."""
+        return closest(self.words(img, 'fim', [OVER])[0], RESULTS, 0.8) is not None
+
     def draft(self, img, stage):
         """{tela, fase: previa | bans | escolhas | preparo, primeira: nos | eles | None (not on the screen), eu: the user's
         row, nos / eles: {bans: [5], picks: [5] (locked), previas: [5] (shown, not locked), rotas: [5]}}."""
@@ -250,7 +270,7 @@ class Reader:
             y, cards = LINE_Y[team], []
             for i, x in enumerate(CARD_X):
                 spells = [self.cached(('feitico', team, i, j), img, (x + d - 14, y - 8, x + d + 14, y + 20),
-                                      lambda d=d: sure(self.spells.find(img, x + d, y + SPELL_DY, SPELL_R), 0.7, 0.15)) for j, d in enumerate(SPELL_DX)]
+                                      lambda d=d: sure(self.spells.find(img, x + d, y + SPELL_DY, SPELL_R), 0.62, 0.1)) for j, d in enumerate(SPELL_DX)]
                 rune = self.cached(('fundamental', team, i), img, (x + RUNE_DX - 26, y - 26, x + RUNE_DX + 26, y + 26),
                                    lambda: sure(self.rune_icons.find(img, x + RUNE_DX, y + RUNE_DY, RUNE_R), 0.6, 0.1))
                 cards.append({'rota': LANES[i], 'feiticos': spells, 'fundamental': rune})
@@ -267,8 +287,10 @@ class Reader:
     def named(self, img, known):
         """Whose card is whose: {team: [champion or None] by lane}. A card says the skin's name ("Samira PsyOps"), so it is
         matched against the team's five champions the draft told (`known`, may have holes)."""
-        boxes = [(x - 150, NAME_Y[t] - 24, x + 150, NAME_Y[t] + 20) for t in ('nos', 'eles') for x in CARD_X]
-        texts = self.words(img, 'cartas', boxes)
+        def line(up):
+            return self.words(img, ('cartas', up), [(x - 150, NAME_Y[t] - 24 - up, x + 150, NAME_Y[t] + 20 - up) for t in ('nos', 'eles') for x in CARD_X])
+        # a long skin takes two or three lines, and the champion may be in any of them ("Lee Sin / Florescer Espiritual / ...")
+        texts = [' '.join(t) for t in zip(*(line(up) for up in (2 * NAME_LINE, NAME_LINE, 0)))]
         return {t: assign(texts[5 * k:5 * k + 5], [c for c in known.get(t) or [] if c], self.champions) for k, t in enumerate(('nos', 'eles'))}
 
 
@@ -365,8 +387,27 @@ def framed(strip):
     return good >= 4
 
 
+def red_framed(strip):
+    """The enemy cards' red frames, in some rows of the whole width: ten thin even lines, of which an open rune window hides
+    three. Measured in three ranked matches: all ten there, none anywhere in the match."""
+    a = np.asarray(strip)[::4].astype(np.int16)
+
+    def red(q):
+        line = a[:, q - 1:q + 2].mean(axis=1)
+        return line[:, 0] - line[:, 1:].max(axis=1)
+    good = 0
+    for x in CARD_X:
+        for e in (x + CARD_EDGE, x + CARD_RIGHT):
+            for q in range(e - 7, e + 8):
+                d = red(q)
+                if d.mean() > 40 and d.std() < 8 and d.mean() - min(red(q - 16).mean(), red(q + 16).mean()) > 20:   # alone, not a red place
+                    good += 1
+                    break
+    return good >= 5
+
+
 def is_loading(img):
-    return framed(img.crop(FRAME))
+    return red_framed(img.crop(RED)) or framed(img.crop(FRAME))
 
 
 def changed(base, img, cut=0.35):

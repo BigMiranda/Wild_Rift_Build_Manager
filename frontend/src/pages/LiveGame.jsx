@@ -391,7 +391,7 @@ export default function LiveGame() {
           onBuy={(s, player, item) => event({ kind: 'compra', side: s, player, item })} onOpenPlayer={(s, index) => setEditing({ side: s, index, tab: 'itens' })} />
       )}
       {sideTab === 'cena' && (
-        <SceneEditor sc={sc} game={game} likely={likely} byId={byId} reader={live.reader}>
+        <SceneEditor sc={sc} game={game} likely={likely} byId={byId} reader={live.reader} facts={last?.fichas}>
           {meIn(game, likely) && <ObsBox hidden={!!game.plan.hidden} onToggle={() => change({ ...game, plan: { ...game.plan, hidden: !game.plan.hidden } })} />}
         </SceneEditor>
       )}
@@ -655,7 +655,7 @@ function SceneHome({ sc, last, byId }) {
   return (
     <details className="panel live-scene-home" onToggle={(e) => setOpen(e.currentTarget.open)}>
       <summary>{t('scene.title')}</summary>
-      {open && <SceneEditor sc={sc} game={last?.jogo ?? null} likely={last?.provaveis ?? null} byId={byId} reader={last?.leitor} />}
+      {open && <SceneEditor sc={sc} game={last?.jogo ?? null} likely={last?.provaveis ?? null} byId={byId} reader={last?.leitor} facts={last?.fichas} />}
     </details>
   );
 }

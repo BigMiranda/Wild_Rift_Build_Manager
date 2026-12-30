@@ -15,6 +15,8 @@ export const SCREENS = ['auto', 'partida', 'draft', 'fora', 'pausa'];
 export const PAUSE_MAX = 180;
 /** Beside the ranks: the 3 or 5 items the user uses most and the boots, or nothing. */
 export const FAVORITES = ['tres', 'cinco', 'nao'];
+/** The draft's drawing: a team on each side, or a championship's (picks and bans at the bottom, obsDraft.js). */
+export const DRAFT_STYLES = ['lados', 'campeonato'];
 export const MAP_SHOWS = ['decisao', 'cobrir', 'frase'];
 /** The game's width over its height, by what shows it. */
 export const PROPORTIONS = { celular: 2.17, longo: 2.22, dezesseis: 16 / 9, tablet: 4 / 3 };
@@ -58,7 +60,7 @@ export function readScene(saved) {
       ate: Number.isFinite(s.ar?.ate) ? s.ar.ate : null,   // when the pause ends (ms)
       fila: !!s.ar?.fila,
     },
-    draft: { camera: !!s.draft?.camera },
+    draft: { camera: !!s.draft?.camera, estilo: DRAFT_STYLES.includes(s.draft?.estilo) ? s.draft.estilo : 'lados' },
     fora: { conta: s.fora?.conta ?? null, favoritos: FAVORITES.includes(s.fora?.favoritos) ? s.fora.favoritos : 'tres', campeao: s.fora?.campeao ?? null },
     // from one screen to the next: which fire, and how loud (0-100)
     transicao: { tipo: CHOICES.includes(s.transicao?.tipo) ? s.transicao.tipo : 'variar', som: s.transicao?.som ?? true, volume: clamp(Math.round(num(s.transicao?.volume, 50)), 0, 100) },
@@ -185,6 +187,8 @@ export function onAir(scene, stage, reader = null) {
 export function screenOf(scene, plan, shown) {
   if (shown === 'draft' || shown === 'pausa') {
     const all = { x: 0, y: 0, w: plan.w, h: plan.h };
+    // the championship's draft goes around the camera by itself, a piece at a time (obsDraft.stageBoxes)
+    if (shown === 'draft' && scene.draft.estilo === 'campeonato') return { areas: scene.draft.camera ? plan.areas : [], blocks: [], game: false, cover: all };
     return scene[shown].camera ? { areas: plan.areas, blocks: [], game: false, cover: giveWay(all, plan.areas) } : { areas: [], blocks: [], game: false, cover: all };
   }
   // out of a match there is no map to cover nor decision to say: the ticker, and the ranks in the build's place

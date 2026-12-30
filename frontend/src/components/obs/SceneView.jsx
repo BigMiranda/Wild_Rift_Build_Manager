@@ -7,6 +7,7 @@ import LineParts from './LineParts.jsx';
 import { numberLines } from './numberLines.js';
 import { barShape, layoutScene, onAir, screenOf } from '../../obsScene.js';
 import { useBurn } from './Burn.jsx';
+import ChampionshipDraft from './ChampionshipDraft.jsx';
 import DraftView from './DraftView.jsx';
 import { Pause, Ranks } from './OffAir.jsx';
 import { Bar, Board, Square, Strip, Versus, Whole } from './pieces.jsx';
@@ -25,13 +26,14 @@ export function matchOf(game, likely, byId) {
  * the editor's preview are this same drawing. `sound`: this is the page on air, the one that makes the transitions' noise;
  * `test` (any new value) plays one now.
  */
-export default function SceneView({ scene, game, likely, byId, elos, mine, reader, sound = false, test = null }) {
+export default function SceneView({ scene, game, likely, byId, elos, mine, reader, facts, sound = false, test = null }) {
   const id = useId();
   const plan = layoutScene(scene);
   const { w, h, game: hole } = plan;
   const { screen: shown, over } = useBurn(onAir(scene, game && stageOf(game), reader), scene.transicao, { w, h, sound, test });
   const { areas, blocks, game: open, cover } = screenOf(scene, plan, shown);
   const out = shown === 'fora';
+  const previews = reader?.ligado && reader.jogo === game?.id ? reader.previas : null;
   const m = out ? null : matchOf(game, likely, byId);
   const decided = blocks.some((b) => b.id === 'decisao' || (b.id === 'mapa' && scene.mapa.mostra === 'decisao'));
   const draw = (b) => {
@@ -63,7 +65,9 @@ export default function SceneView({ scene, game, likely, byId, elos, mine, reade
       {blocks.map((b) => (
         <div key={b.id} className={`ob-bloco ${b.id}`} style={{ left: b.x, top: b.y, width: b.w, height: b.h }}>{draw(b)}</div>
       ))}
-      {shown === 'draft' && <DraftView {...cover} game={game} likely={likely} shown={reader?.ligado && reader.jogo === game?.id ? reader.previas : null} />}
+      {shown === 'draft' && (scene.draft.estilo === 'campeonato'
+        ? <ChampionshipDraft {...cover} {...{ areas, game, likely, facts, mine, byId }} shown={previews} />
+        : <DraftView {...cover} game={game} likely={likely} shown={previews} />)}
       {shown === 'pausa' && <Pause {...cover} until={scene.ar.ate} text={scene.pausa.frase} />}
       {over}
       {areas.map((a) => <div key={a.id} className="ob-vao" style={{ left: a.x, top: a.y, width: a.w, height: a.h }} />)}

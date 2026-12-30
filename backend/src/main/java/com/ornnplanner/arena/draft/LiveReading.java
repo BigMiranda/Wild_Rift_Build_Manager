@@ -41,6 +41,8 @@ public final class LiveReading {
         public List<String> previas = new ArrayList<>();
         public Map<String, List<Card>> cartas;
         public Clock relogio;
+        /** Where the phone's screen is looked at: janela (scrcpy's window on this PC) | cabo (adb). */
+        public String fonte;
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)

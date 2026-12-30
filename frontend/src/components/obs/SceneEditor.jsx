@@ -89,7 +89,7 @@ export function useScene(on = true) {
  * "Cena do OBS": the one OBS page, controlled from here. The preview is the page itself; each piece is turned on and off,
  * dragged and resized over it, and what is not placed by hand arranges itself around the game.
  */
-export default function SceneEditor({ sc, game, likely, byId, reader, children }) {
+export default function SceneEditor({ sc, game, likely, byId, reader, facts, children }) {
   const { scene, change, error, undo, redo, at } = sc;
   const [sel, setSel] = useState(null);
   const [test, setTest] = useState(null);   // a new value plays a transition in the preview
@@ -122,7 +122,7 @@ export default function SceneEditor({ sc, game, likely, byId, reader, children }
           <button type="button" disabled={!redo} title={`${t('g.redo')} (Ctrl+Y)`} aria-label={t('g.redo')} onClick={() => redo()}>↷</button>
         </span>
       </div>
-      <Stage {...{ scene, plan, elos: sc.elos, mine: sc.mine, game, likely, byId, reader, test, sel, setSel, place, nameOf }} />
+      <Stage {...{ scene, plan, elos: sc.elos, mine: sc.mine, game, likely, byId, reader, facts, test, sel, setSel, place, nameOf }} />
       <p className="small muted se-hint">{t('scene.hint')} {manual && <button type="button" className="link" onClick={allAuto}>{t('scene.allAuto')}</button>}</p>
 
       <div className="se-row" role="group" aria-label={t('burn.title')}>
@@ -195,7 +195,7 @@ export default function SceneEditor({ sc, game, likely, byId, reader, children }
 }
 
 /** The page in small, with a box over each piece: a click picks it, a drag moves it, any side or corner resizes it (Shift keeps the proportion). */
-function Stage({ scene, plan, elos, mine, game, likely, byId, reader, test, sel, setSel, place, nameOf }) {
+function Stage({ scene, plan, elos, mine, game, likely, byId, reader, facts, test, sel, setSel, place, nameOf }) {
   const ref = useRef(null);
   const [k, setK] = useState(0);
   const [drag, setDrag] = useState(null);   // { id, box }
@@ -268,7 +268,7 @@ function Stage({ scene, plan, elos, mine, game, likely, byId, reader, test, sel,
       {k > 0 && (
         <>
           <div className={`se-canvas${scene.oculta ? ' off' : ''}`} style={{ width: plan.w, height: plan.h, transform: `scale(${k})` }}>
-            <SceneView scene={scene} game={game} likely={likely} byId={byId} elos={elos} mine={mine} reader={reader} test={test} />
+            <SceneView scene={scene} game={game} likely={likely} byId={byId} elos={elos} mine={mine} reader={reader} facts={facts} test={test} />
           </div>
           {boxes.map((b) => {
             const p = at(b);

@@ -41,6 +41,8 @@ public class LiveReaderService {
         public boolean ligado;
         /** draft | carregamento | partida | fora; null = not reading. */
         public String etapa;
+        /** Where the phone's screen is looked at: janela (scrcpy's window) | cabo (adb); null = not reading. */
+        public String fonte;
         /** A problem the user can act on. */
         public String aviso;
         /** The match it is writing. */
@@ -83,6 +85,7 @@ public class LiveReaderService {
         State s = new State();
         s.ligado = state.ligado;
         s.etapa = state.etapa;
+        s.fonte = state.fonte;
         s.aviso = state.aviso;
         s.jogo = state.jogo;
         s.previas = state.previas;
@@ -104,6 +107,7 @@ public class LiveReaderService {
         written.clear();
         state.ligado = true;
         state.etapa = null;
+        state.fonte = null;
         state.aviso = null;
         state.jogo = null;
         state.versao++;
@@ -131,6 +135,7 @@ public class LiveReaderService {
     private void ended(String why) {
         state.ligado = false;
         state.etapa = null;
+        state.fonte = null;
         state.previas = LiveReading.open();
         state.aviso = why;
         state.versao++;
@@ -205,6 +210,7 @@ public class LiveReaderService {
             last = r;
         }
         state.etapa = r.etapa;
+        state.fonte = r.fonte;
         state.previas = "draft".equals(r.etapa) ? r.previas : LiveReading.open();
         state.runas = r.cartas == null ? 0 : (int) r.cartas.values().stream().flatMap(List::stream).filter(c -> c.runas.size() == 5).count();
         state.versao++;

@@ -76,7 +76,7 @@ test('o que vai ao ar: sozinho pela etapa ou pelo celular, e a escolha à mão s
   assert.deepEqual(['partida', 'draft', 'fora', 'pausa'].map((tela) => onAir(s({ tela }), 'draft', { ligado: true, etapa: 'fora' })), ['partida', 'draft', 'fora', 'pausa']);
   // a marca antiga ("mostrar o draft sozinho") vira o Automático
   const old = s({ tela: 'partida', antes: 'partida' }, { draft: { auto: true, camera: true } });
-  assert.deepEqual([old.ar.tela, old.ar.antes, old.draft], ['auto', 'auto', { camera: true }]);
+  assert.deepEqual([old.ar.tela, old.ar.antes, old.draft], ['auto', 'auto', { camera: true, estilo: 'lados' }]);
   assert.equal(readScene(readScene({ ar: { tela: 'partida' } })).ar.tela, 'partida');
   const seen = (scene) => screenOf(scene, layoutScene(scene), onAir(scene, 'partida'));
   const out = seen(s({ tela: 'fora' }));

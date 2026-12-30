@@ -8,6 +8,7 @@ import numpy as np
 from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import janela
 import seguir
 import tela
 from texto import closest
@@ -142,6 +143,31 @@ class ScreenTest(unittest.TestCase):
         self.assertTrue(tela.is_loading(Image.fromarray(a)))
         self.assertFalse(tela.is_loading(Image.new('RGB', (tela.W, tela.H), (40, 60, 140))), 'uma tela azul não é o carregamento')
 
+    def ranked(self):
+        a = np.zeros((tela.H, tela.W, 3), np.uint8)
+        a[:] = (30, 24, 30)
+        for x in tela.CARD_X:
+            for e in (x + tela.CARD_EDGE, x + tela.CARD_RIGHT):
+                a[700:1200, e - 1:e + 2] = (170, 45, 50)
+        return a
+
+    def test_a_ranked_loading_screen_is_known_by_the_enemies_red_frames(self):
+        a = self.ranked()
+        self.assertFalse(tela.framed(Image.fromarray(a).crop(tela.FRAME)), 'a moldura do elo cobre o azul dos aliados')
+        self.assertTrue(tela.is_loading(Image.fromarray(a)))
+        for k in range(5, 10):
+            b = a.copy()
+            x0, y0, x1, y1 = tela.page_box(k)
+            b[y0:y1, x0:x1] = (12, 16, 22)
+            self.assertTrue(tela.is_loading(Image.fromarray(b)), k)
+        self.assertFalse(tela.is_loading(Image.new('RGB', (tela.W, tela.H), (170, 45, 50))), 'uma tela vermelha não é o carregamento')
+
+    def test_only_keystones_are_looked_for_beside_the_spells(self):
+        stones = tela.keystones()
+        self.assertIn('Conquistador', stones)
+        self.assertNotIn('Demolir', stones)
+        self.assertLessEqual(stones, set(tela.load('runas')))
+
     def test_a_window_open_is_a_change_of_its_place(self):
         a = self.loading()
         base = Image.fromarray(a.copy())
@@ -168,6 +194,44 @@ class ScreenTest(unittest.TestCase):
     def test_a_smaller_phone(self):
         self.assertEqual(tela.on_phone(100, 200, (tela.W, tela.H)), (100, 200))
         self.assertEqual(tela.on_phone(tela.W / 2, tela.H, (1600, 720)), (800, 720))
+
+
+class SourceTest(unittest.TestCase):
+    def follower(self, window, phone):
+        f = seguir.Follower.__new__(seguir.Follower)
+        f.state, f.source, f.told = seguir.State(), None, []
+        f.window = type('W', (), {'shot': lambda _: window[0]})()
+        f.look = f.shot = lambda rows=None: phone
+        f.tell = lambda: f.told.append(f.source)
+        return f
+
+    def test_the_phone_is_only_asked_when_scrcpys_window_shows_nothing(self):
+        window = ['janela']
+        f = self.follower(window, 'cabo')
+        self.assertEqual([f.see(), f.see(900)], ['janela'] * 2)
+        window[0] = None         # closed, minimized or standing up
+        self.assertEqual([f.see(), f.see(900)], ['cabo'] * 2)
+        self.assertEqual(f.told, ['janela', 'cabo'], 'o app só é avisado quando muda')
+
+    def test_the_phones_screen_inside_a_window_with_bars(self):
+        self.assertEqual(janela.content(2756, 1268), (0, 0, 2756, 1268))
+        self.assertEqual(janela.content(1378, 834), (0, 100, 1378, 734))
+        self.assertEqual(janela.content(1600, 634), (111, 0, 1489, 634))
+
+    def test_without_the_cable_the_cards_are_still_read(self):
+        f = self.follower(['janela'], None)
+        f.source, f.motor, f.doubt, f.said = 'janela', None, {}, []
+        screens = iter([Image.fromarray(ScreenTest().ranked())] * 2 + [Image.new('RGB', (tela.W, tela.H))])
+        f.see = lambda rows=None: next(screens)
+
+        def gone():
+            raise seguir.MotorError('device not found')
+        f.shot, f.say, f.keep, f.rest = gone, f.said.append, lambda *a: None, lambda: None
+        cards = {'eu': 0, **{t: [{'feiticos': ['Flash', 'Curar'], 'fundamental': 'Conquistador'}] * 5 for t in seguir.TEAMS}}
+        f.read = type('R', (), {'loading': lambda _, img: cards, 'named': lambda _, img, known: {t: ['Lux'] * 5 for t in seguir.TEAMS}})()
+        f.loading(next(screens))
+        self.assertEqual((f.state.cards['eles'][4]['campeao'], f.state.cards['eles'][4]['runas']), ('Lux', []))
+        self.assertIn('Celular desconectado', f.said[0])
 
 
 class TextTest(unittest.TestCase):

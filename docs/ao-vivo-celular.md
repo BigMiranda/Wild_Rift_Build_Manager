@@ -19,6 +19,18 @@ isso. Só no app local, e só enquanto o botão "Ler do celular" está ligado.
 Cada draft vira uma partida nova, que abre sozinha na tela. O que o usuário corrigir à mão fica: o leitor só escreve o que
 mudou no jogo desde a última leitura.
 
+## De onde vem a imagem (30/12/2026)
+
+O usuário espelha o celular com o scrcpy durante a live. O leitor olha a **janela do scrcpy neste PC** (`tools/aovivo/janela.py`,
+`PrintWindow` do Windows): funciona atrás de outras janelas, mas não minimizada nem com o celular em pé, e não pede nada ao
+celular. Sem ela, volta ao cabo (adb), e a linha ao lado do botão diz qual dos dois está em uso (`fonte`: `janela` | `cabo`).
+O cabo continua necessário para tocar nas runas; se ele falhar no carregamento, as cartas ainda são lidas pela janela.
+
+Antes, tudo vinha pelo cabo, ao lado do scrcpy: no draft e no carregamento um segundo espelho da tela inteira, uns 8 quadros
+por segundo comprimidos pelo processador do celular; na partida, um print a cada 12 s. Agora o programa do celular só roda
+enquanto as runas são abertas. Trocar o scrcpy pelo app não aliviaria: ele também usa adb, com o codificador de vídeo do
+próprio aparelho, que é o jeito mais leve. O aquecimento não foi medido no aparelho.
+
 ## O que é lido, e o que nunca é
 
 | Tela | Lido | Como |
@@ -27,7 +39,7 @@ mudou no jogo desde a última leitura.
 | Draft | **prévia só dos oponentes** ("ainda não confirmou") | retrato sem o nome do campeão na linha |
 | Carregamento | rota, campeão, feitiços e fundamental das dez cartas | posição da coluna, texto (tira o nome da skin), ícones |
 | Carregamento | a página inteira de runas de cada um | um toque na fundamental, a janela lida pelo OCR, um toque fora |
-| Partida | o relógio, e que a partida acabou (45 s sem relógio) | um print pequeno a cada 12 s |
+| Partida | o relógio, e que a partida acabou (o título do placar final, outro draft, ou 45 s sem relógio) | a janela do scrcpy a cada 2 s, ou um print pequeno a cada 12 s |
 
 A prévia dos aliados não sai do leitor: nem o app a recebe. Os nomes dos jogadores nunca são lidos nem guardados. Nenhum
 print é gravado, a não ser com `--gravar <pasta>`, que é para desenvolver (as imagens têm nomes de jogadores: nunca versionar).
@@ -57,7 +69,18 @@ Uma página que faltou ensinou o resto: "Aperto dos Mortos-Vivos" não cabe na j
 juntas. O ícone da fundamental confere de quem é a janela; se ele discordar do texto, valem duas leituras iguais.
 
 Antes de cada toque, um recorte daquele instante confirma que a tela ainda é a de carregamento (as cinco bordas azuis das
-cartas aliadas, acima de onde qualquer janela abre).
+cartas aliadas, acima de onde qualquer janela abre; ou as vermelhas dos inimigos, abaixo).
+
+### Por que falhou nas ranqueadas de 30/12
+
+O carregamento era reconhecido só pelas bordas azuis das cartas aliadas, vistas em treinos. Em ranqueada o enfeite do elo cobre
+essas bordas: o carregamento nunca era visto, as runas não eram abertas e "partida" só vinha depois de 45 s e duas leituras do
+relógio. Agora valem também as **bordas vermelhas das cartas inimigas** (`tela.red_framed`: dez linhas finas, bastam cinco), e o
+relógio lido duas vezes já diz que a partida começou. Conferido em três carregamentos de ranqueada gravados pelo usuário no
+OBS: reconhecidos em todos os quadros (dez bordas; sete com uma janela de runas aberta) e em nenhum quadro da partida; campeões,
+feitiços e fundamentais certos, menos uma carta sem o nome quando o draft não foi lido. O caminho inteiro (carregamento, dez
+toques, partida, fim) foi simulado com esses quadros, pela janela e pelo cabo. **Falta** uma partida de verdade com o celular
+ligado e a janela real do scrcpy. A faixa grande VITÓRIA / DERROTA não é lida pelo OCR; o título do placar final é.
 
 ## Por que as telas do OBS não trocavam
 

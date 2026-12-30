@@ -1,6 +1,6 @@
 import { t } from '../../i18n.js';
 import { stageOf } from '../../liveGame.js';
-import { countdown, FAVORITES, onAir, PAUSE_MAX, SCREENS } from '../../obsScene.js';
+import { countdown, DRAFT_STYLES, FAVORITES, onAir, PAUSE_MAX, SCREENS } from '../../obsScene.js';
 import { ChampionChoice } from './SceneEditor.jsx';
 import { useSecondsLeft } from './OffAir.jsx';
 import './sceneEditor.css';
@@ -38,6 +38,11 @@ export default function Broadcast({ sc, game, live }) {
       </div>
       <div className="se-air-more">
         {ar.tela === 'auto' && <span>{t('air.now')} <b>{t(`air.${drawn}`)}</b></span>}
+        {drawn === 'draft' && (
+          <span className="se-seg" role="group" aria-label={t('camp.style')}>
+            {DRAFT_STYLES.map((k) => <button key={k} type="button" className={scene.draft.estilo === k ? 'on' : ''} aria-pressed={scene.draft.estilo === k} title={t(`camp.s.${k}Help`)} onClick={() => set('draft', { estilo: k })}>{t(`camp.s.${k}`)}</button>)}
+          </span>
+        )}
         {drawn === 'draft' && camera}
         {drawn === 'fora' && (
           <>
@@ -75,6 +80,7 @@ function PhoneReader({ reader, turn, error }) {
       <button type="button" className={on ? 'active' : ''} aria-pressed={on} title={t('phone.help')} onClick={() => turn(!on)}>{t(on ? 'phone.on' : 'phone.off')}</button>
       <span role="status" className={reader?.aviso ? 'se-warn' : 'muted'}>
         {reader?.aviso ?? (on ? t(`phone.s.${reader.etapa ?? 'olhando'}`, { n: reader.runas }) : t('phone.idle'))}
+        {on && !reader.aviso && reader.fonte && ` ${t(`phone.f.${reader.fonte}`)}`}
       </span>
       {error && <span className="se-warn">{error}</span>}
     </div>
