@@ -2,7 +2,10 @@ import { Component, useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '../api.js';
 import { setLanguage, loadSettings, t } from '../i18n.js';
 import { shapeOf } from '../livePlan.js';
-import { readScene } from '../obsScene.js';
+import { onAir, readScene } from '../obsScene.js';
+import { stageOf } from '../liveGame.js';
+import { nextPart } from '../matchAnalysis.js';
+import { pointerFeed, useStageMoves } from '../components/obs/Hammer.jsx';
 import { setRuneCatalog } from '../runes.js';
 import { Square, Strip, Whole } from '../components/obs/pieces.jsx';
 import SceneView, { matchOf } from '../components/obs/SceneView.jsx';
@@ -24,7 +27,7 @@ function renew(app) {
  * The pages for OBS (local only, docs/ao-vivo-obs.md). `#/obs/cena` is one source over everything, controlled by the app
  * (obsScene.js). `#/obs` is one address added once for each place, drawn by the source's own size (livePlan.shapeOf).
  * Both only read: the last match saved in Ao vivo and the scene, asked every second (the answer is a version until
- * something changes). If the app goes down the last picture stays.
+ * something changes; more often in a match, for a purchase is drawn as it happens). If the app goes down the last picture stays.
  */
 export default function Obs() {
   return <Standing><Page /></Standing>;
@@ -41,6 +44,36 @@ class Standing extends Component {
   componentWillUnmount() { clearTimeout(this.timer); }
 
   render() { return this.state.failed ? null : this.props.children; }
+}
+
+/** Seconds without a word from the app before the analysis goes on by itself. */
+const ALONE = 45;
+
+/** What the user has open in the analysis and where their mouse is, as the app tells it; with the app closed, the parts pass by themselves. */
+function useFollowed(on, real) {
+  const feed = useRef(null);
+  feed.current ??= pointerFeed();
+  const [at, setAt] = useState({ parte: 'build', alvo: null });
+  const heard = useRef(0);
+  const [clip, setClip] = useState(null);
+  useStageMoves(on, (m) => {
+    heard.current = Date.now();
+    if ('replay' in m) setClip(m.replay);
+    if ('parte' in m || 'alvo' in m) setAt((s) => ({ parte: m.parte ?? s.parte, alvo: 'alvo' in m ? m.alvo : 'parte' in m ? null : s.alvo }));
+    feed.current.tell(m);
+  });
+  useEffect(() => {
+    if (!on) return undefined;
+    heard.current = Date.now();
+    const timer = setInterval(() => {
+      if (clip || Date.now() - heard.current < ALONE * 1000) return;
+      heard.current = Date.now() - (ALONE - 20) * 1000;
+      setAt((s) => ({ parte: nextPart(s.parte, real), alvo: null }));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [on, real, clip]);
+  useEffect(() => { if (!on) setClip(null); }, [on]);
+  return { part: at.parte, pick: at.alvo, feed: feed.current, smooth: true, clip, onClipEnd: () => setClip(null) };
 }
 
 function Page() {
@@ -77,18 +110,21 @@ function Page() {
   useEffect(() => {
     let live = true;
     let timer = null;
+    let playing = false;
+    let drawn = 0;
     const ask = async () => {
       try {
         const d = await api.get(`/api/draft/obs${version.current ? `?desde=${encodeURIComponent(version.current)}` : ''}`);
         if (live) renew(d.app);
         if (live && d.versao !== version.current) {
           version.current = d.versao;
+          playing = d.leitor?.etapa === 'partida';
           setData(d);
         }
       } catch { /* the app is down: the last picture stays */ }
       if (live) {
-        tick((x) => x + 1);   // the clock: a way may open by the minute
-        timer = setTimeout(ask, 1000);
+        if (Date.now() - drawn >= 1000) { drawn = Date.now(); tick((x) => x + 1); }   // the clock: a way may open by the minute
+        timer = setTimeout(ask, playing ? 350 : 1000);
       }
     };
     ask();
@@ -97,6 +133,7 @@ function Page() {
 
   const byId = useMemo(() => new Map((items ?? []).map((i) => [i.id, i])), [items]);
   const scene = useMemo(() => readScene(data?.cena), [data?.cena]);
+  const stage = useFollowed(whole && !!data?.analise && onAir(scene, data.jogo && stageOf(data.jogo), data.leitor) === 'analise', data?.analise?.real);
   if (!items) return null;
   const [w, h] = box;
   if (whole) {
@@ -105,7 +142,7 @@ function Page() {
     const k = Math.min(w / scene.tela[0], h / scene.tela[1]);
     return (
       <div style={{ position: 'fixed', left: (w - scene.tela[0] * k) / 2, top: (h - scene.tela[1] * k) / 2, transform: `scale(${k})`, transformOrigin: '0 0' }}>
-        <SceneView scene={scene} game={data.jogo} likely={data.provaveis} byId={byId} elos={data.elos} mine={data.minhas} reader={data.leitor} sound />
+        <SceneView scene={scene} game={data.jogo} likely={data.provaveis} byId={byId} elos={data.elos} mine={data.minhas} reader={data.leitor} facts={data.fichas} analysis={data.analise} report={data.relatorio} stage={stage} sound />
       </div>
     );
   }

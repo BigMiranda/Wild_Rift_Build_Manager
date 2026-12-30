@@ -19,6 +19,19 @@ isso. Só no app local, e só enquanto o botão "Ler do celular" está ligado.
 Cada draft vira uma partida nova, que abre sozinha na tela. O que o usuário corrigir à mão fica: o leitor só escreve o que
 mudou no jogo desde a última leitura.
 
+## De onde vem a imagem (30/12/2026)
+
+O usuário espelha o celular com o scrcpy durante a live. O leitor olha a **janela do scrcpy neste PC** (`tools/aovivo/janela.py`,
+`PrintWindow` do Windows): funciona atrás de outras janelas, mas não minimizada nem com o celular em pé, e não pede nada ao
+celular. Sem ela, volta ao cabo (adb), e a linha ao lado do botão diz qual dos dois está em uso (`fonte`: `janela` | `cabo`).
+Desde 30/12 há uma fonte antes dela: a tela do celular dentro do app (`janela.py › App`, `docs/ao-vivo-estudio.md`), que serve no lugar
+do scrcpy; a linha também a chama de janela. O cabo continua necessário para tocar nas runas; se ele falhar no carregamento, as cartas ainda são lidas pela janela.
+
+Antes, tudo vinha pelo cabo, ao lado do scrcpy: no draft e no carregamento um segundo espelho da tela inteira, uns 8 quadros
+por segundo comprimidos pelo processador do celular; na partida, um print a cada 12 s. Agora o programa do celular só roda
+enquanto as runas são abertas. Trocar o scrcpy pelo app alivia só em parte, porque o programa no celular é o mesmo: o ganho é
+um fluxo só para o app, o OBS e o leitor (as medidas estão em `docs/ao-vivo-estudio.md`). O aquecimento não foi medido.
+
 ## O que é lido, e o que nunca é
 
 | Tela | Lido | Como |
@@ -27,10 +40,40 @@ mudou no jogo desde a última leitura.
 | Draft | **prévia só dos oponentes** ("ainda não confirmou") | retrato sem o nome do campeão na linha |
 | Carregamento | rota, campeão, feitiços e fundamental das dez cartas | posição da coluna, texto (tira o nome da skin), ícones |
 | Carregamento | a página inteira de runas de cada um | um toque na fundamental, a janela lida pelo OCR, um toque fora |
-| Partida | o relógio, e que a partida acabou (45 s sem relógio) | um print pequeno a cada 12 s |
+| Partida | o relógio, e que a partida acabou (o título do placar final, outro draft, ou 45 s sem relógio) | a janela do scrcpy a cada segundo, ou um print pequeno a cada 12 s |
+| Partida | os acúmulos do Coração de Aço (abaixo) | o ícone na fileira de efeitos, sobre as habilidades; só pela janela |
+| Partida | ouro na mão, abates, a loja e o placar quando o usuário os abre (abaixo) | só pela janela do scrcpy |
 
 A prévia dos aliados não sai do leitor: nem o app a recebe. Os nomes dos jogadores nunca são lidos nem guardados. Nenhum
 print é gravado, a não ser com `--gravar <pasta>`, que é para desenvolver (as imagens têm nomes de jogadores: nunca versionar).
+
+## Durante a partida (30/12/2026)
+
+Pedido do usuário: anotar a progressão de ouro, nível e itens. O leitor **só olha** a janela do scrcpy; pelo cabo, sem a
+janela, nada disto é lido. No alto da tela, o ouro, os abates do usuário e os dos times. Na loja aberta, os seis itens dele. No
+placar aberto, os dez: nível, abates, ouro e itens (`tela.py`, números por modelos próprios, `glifos-placar.json`; itens
+pelos ícones da loja). Um número só vale lido igual duas vezes. `seguir.py › Progress` conta só o que mudou e `Purchases`
+separa comprou, desfez e vendeu; `LiveProgress` (Java, puro) guarda em `Game.progress` e preenche as fichas dos dez. O que
+fazer com isto está em `docs/ao-vivo-analise.md`.
+
+### Os acúmulos do Coração de Aço
+
+O jogo desenha o número o tempo todo sobre o ícone do item, na fileira de efeitos em cima das habilidades. O lugar muda com os
+outros efeitos, então o leitor procura o ícone em cada um (`tela.py › stacks`) e lê os dígitos por modelos próprios
+(`glifos-acumulos.json`, de 77 leituras em 11 partidas gravadas pelo usuário). Com uma partida de fora por vez: 64 certos, 13
+recusados, nenhum errado; numa partida sem o item, nada é lido. Na dúvida ele recusa e espera a próxima.
+
+**O milhar pode não aparecer.** No placar final, com o item no primeiro lugar, 1.764 aparece como "764" e 1.010 como "010". Nas
+gravações não há partida que passe de mil na fileira de efeitos, e por isso não se sabe se ela também corta. `Stacks` (Java, puro) decide:
+
+- na partida o dano do item não está na tela, mas o número só cresce, e até um tanto por minuto: 980 seguido de "019" é
+  1.019, e um que não caiba nisso é leitura errada;
+- visto pela primeira vez já tarde, com três dígitos, vale "pelo menos isso" e aparece com um + (109+). Com um ou dois
+  dígitos, ou cedo demais para mil, é certo;
+- com as telas do fim, **o dano do próprio item diz o milhar** (ideia do usuário): ele causa de 1,68 a 4,16 de dano por
+  acúmulo (mediana 3,15), e o milhar que mais se aproxima disso acertou 141 de 141 leituras. Pelo tempo de partida erraria 40.
+
+Ligado no meio de uma partida, o leitor espera o placar para saber qual ela é (os dez campeões): a última do app ou uma nova.
 
 ## As partes
 
@@ -57,7 +100,18 @@ Uma página que faltou ensinou o resto: "Aperto dos Mortos-Vivos" não cabe na j
 juntas. O ícone da fundamental confere de quem é a janela; se ele discordar do texto, valem duas leituras iguais.
 
 Antes de cada toque, um recorte daquele instante confirma que a tela ainda é a de carregamento (as cinco bordas azuis das
-cartas aliadas, acima de onde qualquer janela abre).
+cartas aliadas, acima de onde qualquer janela abre; ou as vermelhas dos inimigos, abaixo).
+
+### Por que falhou nas ranqueadas de 30/12
+
+O carregamento era reconhecido só pelas bordas azuis das cartas aliadas, vistas em treinos. Em ranqueada o enfeite do elo cobre
+essas bordas: o carregamento nunca era visto, as runas não eram abertas e "partida" só vinha depois de 45 s e duas leituras do
+relógio. Agora valem também as **bordas vermelhas das cartas inimigas** (`tela.red_framed`: dez linhas finas, bastam cinco), e o
+relógio lido duas vezes já diz que a partida começou. Conferido em três carregamentos de ranqueada gravados pelo usuário no
+OBS: reconhecidos em todos os quadros (dez bordas; sete com uma janela de runas aberta) e em nenhum quadro da partida; campeões,
+feitiços e fundamentais certos, menos uma carta sem o nome quando o draft não foi lido. O caminho inteiro (carregamento, dez
+toques, partida, fim) foi simulado com esses quadros, pela janela e pelo cabo. **Falta** uma partida de verdade com o celular
+ligado e a janela real do scrcpy. A faixa grande VITÓRIA / DERROTA não é lida pelo OCR; o título do placar final é.
 
 ## Por que as telas do OBS não trocavam
 
@@ -71,4 +125,4 @@ cartas aliadas, acima de onde qualquer janela abre).
 - "Na fila" continua à mão. Norra não tem retrato no projeto: a escolha dela só aparece no carregamento, pelo nome.
 - Lido só em português. Se uma atualização do jogo mudar o desenho destas telas, as posições de `tela.py` mudam junto.
 
-Testes: `python -m unittest tools/aovivo/test_seguir.py`, `LiveReadingTest`, `npm test`.
+Testes: `python -m unittest tools/aovivo/test_seguir.py`, `LiveReadingTest`, `LiveProgressTest`, `StacksTest`, `npm test`.

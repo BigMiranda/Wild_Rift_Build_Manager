@@ -17,8 +17,10 @@ import LivePanels from '../components/LivePanels.jsx';
 import LiveGuidePanel from '../components/LiveGuidePanel.jsx';
 import LivePlanPanel, { ObsBox } from '../components/LivePlanPanel.jsx';
 import { useUndoKeys } from '../undoKeys.js';
+import ChatPanel from '../components/ChatPanel.jsx';
 import SceneEditor, { useScene } from '../components/obs/SceneEditor.jsx';
 import Broadcast from '../components/obs/Broadcast.jsx';
+import AnalysisPanel from '../components/AnalysisPanel.jsx';
 import { useReader } from '../useReader.js';
 import LiveMapPanel from '../components/LiveMapPanel.jsx';
 import { useLikely } from '../useLikely.js';
@@ -86,8 +88,10 @@ export default function LiveGame() {
   // the match the reader is writing opens by itself, and each thing it writes shows here while nothing waits to be saved
   // (what is typed meanwhile is saved first; the server joins both: LiveReaderService.rebase)
   const reads = live.reader?.ligado ? live.reader.jogo : null;
+  // the match being looked back at stays on the screen: the next draft waits for the user's click
+  const looking = live.reader?.analise ?? null;
   useEffect(() => {
-    if (reads == null || game?.id === reads) return;
+    if (reads == null || game?.id === reads || looking != null) return;
     (async () => {
       try {
         if (game && !saved) await save();
@@ -95,7 +99,7 @@ export default function LiveGame() {
         api.get('/api/draft/jogos').then(setList).catch(() => {});
       } catch (e) { setError(e.message); }
     })();
-  }, [reads]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [reads, looking]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const g = last?.jogo;
     if (reads == null || !saved || !g || g.id !== game?.id || g.updatedAt === game.updatedAt || Date.parse(g.updatedAt) < savedAt.current) return;
@@ -232,6 +236,19 @@ export default function LiveGame() {
   }, [game, formats, champions]);
 
   const byId = useMemo(() => new Map(items.map((i) => [i.id, i])), [items]);
+  if (!CAIXA && last?.analise && (looking != null || sc.scene?.ar.tela === 'analise')) {
+    const done = (next) => {
+      if (sc.scene?.ar.tela === 'analise') sc.air({ tela: 'auto' });
+      live.look(null).then(() => { if (next && next !== game?.id) return open(next); }).catch((e) => setError(e.message));
+    };
+    return (
+      <div className="main live">
+        <Broadcast sc={sc} game={last.jogo ?? null} live={live} />
+        <AnalysisPanel sc={sc} data={last} live={live} byId={byId} onLeave={done} />
+        {error && <div className="notice error">{error}</div>}
+      </div>
+    );
+  }
   if (!game) {
     return (
       <div className="main live">
@@ -262,6 +279,7 @@ export default function LiveGame() {
             </ul>
           )}
         </section>
+        {!CAIXA && <ChatHome />}
         {!CAIXA && <SceneHome sc={sc} last={last} byId={byId} />}
       </div>
     );
@@ -383,15 +401,16 @@ export default function LiveGame() {
   const side = !CAIXA && (
     <aside className={`live-side ${stage}`} aria-label={t(`side.${sideTab}`)}>
       <div className="live-side-tabs" role="tablist">
-        {['plano', 'cena'].map((k) => <button key={k} type="button" role="tab" aria-selected={sideTab === k} onClick={() => setSideTab(k)}>{t(`side.${k}`)}</button>)}
+        {['plano', 'cena', 'chat'].map((k) => <button key={k} type="button" role="tab" aria-selected={sideTab === k} onClick={() => setSideTab(k)}>{t(`side.${k}`)}</button>)}
       </div>
       {sideTab === 'plano' && !picked && <section className="panel"><p className="muted">{t('side.noPick')}</p></section>}
       {sideTab === 'plano' && (
         <LivePlanPanel game={game} likely={likely} items={items} profiles={profiles} onChange={change} onQuiet={quiet}
           onBuy={(s, player, item) => event({ kind: 'compra', side: s, player, item })} onOpenPlayer={(s, index) => setEditing({ side: s, index, tab: 'itens' })} />
       )}
+      {sideTab === 'chat' && <ChatPanel />}
       {sideTab === 'cena' && (
-        <SceneEditor sc={sc} game={game} likely={likely} byId={byId} reader={live.reader}>
+        <SceneEditor sc={sc} game={game} likely={likely} byId={byId} reader={live.reader} facts={last?.fichas} report={last?.relatorio}>
           {meIn(game, likely) && <ObsBox hidden={!!game.plan.hidden} onToggle={() => change({ ...game, plan: { ...game.plan, hidden: !game.plan.hidden } })} />}
         </SceneEditor>
       )}
@@ -404,6 +423,7 @@ export default function LiveGame() {
         <summary className="live-setup-sum">
           <button type="button" onClick={(e) => { e.preventDefault(); leave(); }}>‹ {t('live.games')}</button>
           <strong className="live-setup-name">{game.name ?? t('live.name')}</strong>
+          {!CAIXA && game.id && stage === 'partida' && <button type="button" title={t('an.showHelp')} onClick={(e) => { e.preventDefault(); live.look(game.id).catch((x) => setError(x.message)); }}>{t('an.show')}</button>}
           <small className="muted">{fmt?.name ?? game.mode}{game.fearless ? ' · Fearless' : ''} · {t('live.allyIs', { side: t(`live.side.${ally}`) })} · {saved ? t('live.saved') : t('live.saving')}</small>
           <span className="live-setup-gear" aria-hidden="true">⚙</span>
         </summary>
@@ -649,13 +669,19 @@ export default function LiveGame() {
   );
 }
 
+/** The chat with no match open. */
+function ChatHome() {
+  const [open, setOpen] = useState(false);
+  return <details className="panel live-scene-home" onToggle={(e) => setOpen(e.currentTarget.open)}><summary>{t('chat.title')}</summary>{open && <ChatPanel />}</details>;
+}
+
 /** The OBS scene with no match open: it is set once, and the ticker is worth changing at any time. */
 function SceneHome({ sc, last, byId }) {
   const [open, setOpen] = useState(false);
   return (
     <details className="panel live-scene-home" onToggle={(e) => setOpen(e.currentTarget.open)}>
       <summary>{t('scene.title')}</summary>
-      {open && <SceneEditor sc={sc} game={last?.jogo ?? null} likely={last?.provaveis ?? null} byId={byId} reader={last?.leitor} />}
+      {open && <SceneEditor sc={sc} game={last?.jogo ?? null} likely={last?.provaveis ?? null} byId={byId} reader={last?.leitor} facts={last?.fichas} report={last?.relatorio} />}
     </details>
   );
 }

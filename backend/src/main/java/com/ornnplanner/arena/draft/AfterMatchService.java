@@ -1,0 +1,179 @@
+package com.ornnplanner.arena.draft;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.ornnplanner.publico.PublicMode;
+import org.springframework.context.annotation.Profile;
+import org.springframework.dao.DataAccessException;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Service;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * What the analysis after a match reads of the end screens (local only, docs/ao-vivo-analise.md): the collected match tied
+ * to a followed one, only the numbers the screen draws. Read only; the players' names are never in the database.
+ */
+@Service
+@Profile("!" + PublicMode.PROFILE)
+public class AfterMatchService {
+
+    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final List<String> TYPES = List.of("fisico", "magico", "verdadeiro");
+    private static final String GATHERS = "Coração de Aço";
+    /** The database is asked at most this often (ms): the OBS page asks for its version many times a second. */
+    private static final long EVERY = 2_000;
+
+    private final JdbcTemplate jdbc;
+    private Long game;
+    private long asked;
+    private String version = "-";
+
+    public AfterMatchService(JdbcTemplate jdbc) {
+        this.jdbc = jdbc;
+    }
+
+    /** Changes when the match of a followed one is collected or read again; "-" = not collected yet. */
+    public synchronized String version(long gameId) {
+        long now = System.currentTimeMillis();
+        if (game == null || game != gameId || now - asked > EVERY) {
+            asked = now;
+            game = gameId;
+            List<String> found = jdbc.query("SELECT id, lido_em, estado FROM partida_importada WHERE live_game_id = ? ORDER BY id DESC LIMIT 1",
+                    (rs, i) -> rs.getString(1) + "@" + rs.getString(2) + rs.getString(3), gameId);
+            version = found.isEmpty() ? "-" : found.get(0);
+        }
+        return version;
+    }
+
+    /**
+     * {id, venceu, eu (a1..i5: a = the user's side), curvas: {ouro, exp} (one point a minute, ours minus theirs), jogadores:
+     * {a1: {campeao, causou, bruto (before armor and the like), sofreu, cura, ouro, participacao, itens, runas, por (who hit
+     * them: {campeao, valor, fisico, magico, verdadeiro})}}, numeros: {itens, runas: [{nome, numeros, icone, rotulos}]}} of the
+     * match collected for a followed one; null = none yet.
+     */
+    public Map<String, Object> of(long gameId) {
+        List<Map<String, Object>> rows = jdbc.queryForList("SELECT id, resultado, meu_lado, meu_indice, graficos FROM partida_importada WHERE live_game_id = ? ORDER BY id DESC LIMIT 1", gameId);
+        if (rows.isEmpty()) {
+            return null;
+        }
+        Map<String, Object> m = rows.get(0);
+        String me = m.get("meu_indice") == null ? null : (m.get("meu_lado") == null ? "a" : m.get("meu_lado")) + String.valueOf(m.get("meu_indice"));
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("id", m.get("id"));
+        out.put("venceu", m.get("resultado") == null ? null : "vitoria".equals(m.get("resultado")));
+        out.put("eu", me);
+        JsonNode charts = tree(m.get("graficos"));
+        Map<String, Object> curves = new LinkedHashMap<>();
+        for (String k : List.of("ouro", "exp")) {
+            List<Double> points = new ArrayList<>();
+            charts.path(k).path("pontos").forEach(p -> points.add(p.isNumber() ? p.asDouble() : null));
+            curves.put(k, points);
+        }
+        out.put("curvas", curves);
+        Map<String, Object> players = new LinkedHashMap<>();
+        for (Map<String, Object> p : jdbc.queryForList("SELECT lado, n, campeao, medidas FROM partida_importada_jogador WHERE partida_id = ? ORDER BY lado, n", m.get("id"))) {
+            String key = String.valueOf(p.get("lado")) + p.get("n");
+            JsonNode read = tree(p.get("medidas"));
+            players.put(key, player(p.get("campeao"), read));
+            if (key.equals(me)) {
+                out.put("numeros", Map.of("itens", counted(read, "itens"), "runas", counted(read, "runas")));
+            }
+        }
+        out.put("jogadores", players);
+        return out;
+    }
+
+    private static Map<String, Object> player(Object champion, JsonNode m) {
+        Map<String, Object> x = new LinkedHashMap<>();
+        x.put("campeao", champion);
+        x.put("causou", number(m, "geral", "Dano causado"));
+        JsonNode dealt = m.path("dicas").path("geral").path("Dano causado").path("linhas");
+        x.put("tipos", types(dealt, number(m, "geral", "Dano causado")));
+        x.put("em", lines(dealt));
+        x.put("bruto", number(m, "dano_sofrido", "Dano pré-mitigação sofrido"));
+        x.put("sofreu", number(m, "geral", "Total de dano sofrido"));
+        x.put("cura", number(m, "geral", "Total de cura e Escudo"));
+        x.put("ouro", number(m, "geral", "Total de ouro"));
+        JsonNode share = m.path("geral").path("Participação em confrontos de equipe").path("pct");
+        x.put("participacao", share.isNumber() ? share.asDouble() : null);
+        List<Map<String, Object>> items = new ArrayList<>();
+        m.path("equipamento").path("itens").forEach(i -> {
+            Map<String, Object> one = new LinkedHashMap<>();
+            one.put("nome", i.path("nome").asText(null));
+            one.put("acumulos", !i.path("acumulos").isNumber() ? null
+                    : GATHERS.equals(i.path("nome").asText()) ? Stacks.byDamage(i.path("acumulos").asInt(), damageOf(m, GATHERS)) : (Integer) i.path("acumulos").asInt());
+            items.add(one);
+        });
+        x.put("itens", items);
+        List<String> runes = new ArrayList<>();
+        m.path("equipamento").path("runas").forEach(r -> runes.add(r.path("nome").asText(null)));
+        x.put("runas", runes);
+        x.put("por", lines(m.path("dicas").path("dano_sofrido").path("Dano pré-mitigação sofrido").path("linhas")));
+        return x;
+    }
+
+    /** A tooltip's lines, a champion each, with the damage by its type. */
+    private static List<Map<String, Object>> lines(JsonNode tooltip) {
+        List<Map<String, Object>> out = new ArrayList<>();
+        tooltip.forEach(l -> {
+            Map<String, Object> one = new LinkedHashMap<>();
+            one.put("campeao", l.path("campeao").asText(null));
+            one.put("valor", l.path("valor").asDouble());
+            TYPES.forEach(k -> one.put(k, l.path("dano").path(k).asDouble()));
+            out.add(one);
+        });
+        return out;
+    }
+
+    /** All the damage by its type; null = the lines do not add up to the total the game shows, so some was not read. */
+    private static Map<String, Double> types(JsonNode tooltip, Double total) {
+        Map<String, Double> sum = new LinkedHashMap<>();
+        tooltip.forEach(l -> TYPES.forEach(k -> sum.merge(k, l.path("dano").path(k).asDouble(), Double::sum)));
+        double all = sum.getOrDefault("fisico", 0.0) + sum.getOrDefault("magico", 0.0) + sum.getOrDefault("verdadeiro", 0.0);
+        return total == null || total <= 0 || Math.abs(all - total) > 0.02 * total ? null : sum;
+    }
+
+    /** What the game counted of an item's damage; null = not read. */
+    private static Double damageOf(JsonNode m, String item) {
+        for (JsonNode i : m.path("estatisticas").path("itens")) {
+            if (item.equals(i.path("nome").asText()) && i.path("numeros").path(0).isNumber()) {
+                return i.path("numeros").path(0).asDouble();
+            }
+        }
+        return null;
+    }
+
+    /** What the game counted for each of the user's items or runes, with the words that say what each number is. */
+    private static List<Map<String, Object>> counted(JsonNode m, String tab) {
+        Map<String, List<CountedStats.Label>> labels = CountedStats.load().all().getOrDefault(tab, Map.of());
+        List<Map<String, Object>> out = new ArrayList<>();
+        m.path("estatisticas").path(tab).forEach(i -> {
+            Map<String, Object> one = new LinkedHashMap<>();
+            String name = i.path("nome").asText();
+            List<Double> numbers = new ArrayList<>();
+            i.path("numeros").forEach(n -> numbers.add(n.isNumber() ? n.asDouble() : null));
+            one.put("nome", name);
+            one.put("numeros", numbers);
+            one.put("rotulos", labels.getOrDefault(name, List.of()));
+            out.add(one);
+        });
+        return out;
+    }
+
+    private static Double number(JsonNode m, String view, String column) {
+        JsonNode v = m.path(view).path(column).path("valor");
+        return v.isNumber() ? v.asDouble() : null;
+    }
+
+    private static JsonNode tree(Object text) {
+        try {
+            return JSON.readTree(text == null ? "{}" : String.valueOf(text));
+        } catch (java.io.IOException | DataAccessException e) {
+            return JSON.createObjectNode();
+        }
+    }
+}

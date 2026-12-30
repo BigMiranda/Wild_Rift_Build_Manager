@@ -1,0 +1,8 @@
+.fone-tela { display: block; background: #000; touch-action: none; user-select: none; }
+.fone-tela.fora { position: absolute; left: -9999px; }
+.se-air .fone { padding-top: 8px; border-top: 1px solid var(--forja-borda); }
+.fone { display: grid; gap: 8px; }
+.fone header, .fone-como { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.fone .fone-tela { width: 100%; max-height: 72vh; object-fit: contain; border-radius: 6px; cursor: pointer; }
+.fone.so { height: 100vh; padding: 8px; box-sizing: border-box; grid-template-rows: auto 1fr auto; background: #0d0b0a; }
+.fone.so .fone-tela { height: 100%; max-height: none; min-height: 0; }

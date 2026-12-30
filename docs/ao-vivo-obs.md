@@ -69,6 +69,16 @@ quando a tela é "Fora de partida" volta para o Automático e tira o "na fila".
 - **Draft** (`DraftView.jsx`): cobre a cena inteira com os dois times, os banimentos e, no meio, o último campeão escolhido ou
   banido. Quem é o último fica na partida (`lastPick`), marcado por `liveGame.js › markLast` a cada mudança: trocar a ordem
   das fichas ou fixar uma rota não conta, e um campeão tirado perde o destaque.
+  **Campeonato** (30/12, `ChampionshipDraft.jsx`, `obsDraft.js` puro, `cena.draft.estilo`): o outro desenho do draft, escolhido
+  em "No ar". Escolhas e banimentos dos dois times numa faixa embaixo; em cima, uma escolha por vez (a última por 14 s, depois
+  todas em rodízio, 9 s cada) com o adversário de rota, runas e feitiços, a **build mais usada** (a da página do campeão, com de
+  quantas builds reais ela saiu) e a **contra este time**: as trocas de `quando_muda` que as builds reais mostram, acesas, com o
+  motivo. É o que os jogadores mudam, não uma prova de que é a mais forte. Na ficha do usuário vale o plano dele, se ele escreveu
+  um; o retrospecto dele aparece com 5 partidas ou mais. Ao lado, as rotas frente a frente e o que cada time tem (dano, linha de
+  frente, cura, escudos). A faixa e o palco abrem espaço para a câmera cada um por si. Os dados vêm em `fichas` de
+  `/api/draft/obs` (`arena/draft/DraftFacts`): lidos ao fundo, porque a página de um campeão leva meio minuto para ser refeita
+  depois de uma coleta e a página do OBS pergunta a cada segundo.
+- **Análise** (30/12, `docs/ao-vivo-analise.md`): a partida que acabou, em seis partes, com o próximo draft embaixo quando ele começa.
 - **Fora de partida** (`OffAir.jsx › Ranks`): sem o mapa coberto e sem a decisão; ficam o letreiro e, no lugar da build, os
   elos da conta nas duas filas, com o saldo da temporada, e "Na fila" quando o usuário liga. Os números são os da última coleta
   (`AccountRankService.standing`), da conta coletada por último ou da escolhida. O jogo só mostra o total de partidas e a
@@ -79,7 +89,8 @@ quando a tela é "Fora de partida" volta para o Automático e tira o "na fila".
   usuário. Não é uma build jogada: em 29/12, das últimas 30 partidas de Ornn só 5 fecharam os cinco itens, e nenhuma se
   repetiu. A bota conta sempre como a versão melhorada, e dois itens que a loja não deixa ter juntos não aparecem juntos.
 - **Pausa** (`OffAir.jsx › Pause`): cobre a cena inteira com uma frase e a contagem, que começa no clique. Em zero vira
-  "Voltando já" até o usuário voltar, e a cena retorna para a tela de antes.
+  "Voltando já" até o usuário voltar, e a cena retorna para a tela de antes. Ao lado passam as análises das partidas reais
+  (30/12, `docs/ao-vivo-estudio.md`).
 
 **A transição entre as telas** (`obsBurn.js`, puro; `components/obs/Burn.jsx`): 2,2 s de fogo sobre a tela inteira, com a câmera
 e o jogo. Cobre em 0,8 s, a tela troca escondida e o fogo a descobre. São três: o fogo que sobe, o golpe de martelo que abre
@@ -87,7 +98,15 @@ em raios e o metal derretido que escorre e esfria. "Uma para cada tela" (o padr�
 partida e o fogo à partida e à pausa; dá para fixar uma ou desligar. O desenho é pintado em 384 px de largura e ampliado
 (uns 4 ms por quadro). O som (rugido, estalos, bigorna) é calculado no próprio app, sem gravação de ninguém; só a página do
 OBS toca, com volume e botão de mudo na Cena do OBS, onde "Ver e ouvir" mostra uma na prévia. Se a página não estiver sendo
-desenhada, a troca acontece assim mesmo.
+desenhada, a troca acontece assim mesmo. **O nome do canal** (`cena.transicao.nome`, até 24 letras, vazio por padrão) aparece
+sob a marca, cunhado em metal, nas três; ele fica só no banco do usuário.
+
+**O mouse de martelo** da análise (`Hammer.jsx`, `cena.mouse`): a cada clique, uma batidinha na bigorna bem mais baixa que a
+transição (`obsBurn.js › tapSound`, só na página do OBS), e atrás dele um rastro curto de lava que esfria e some
+(`sparks.js › pourTrail`, no máximo 90 px). Som, volume e rastro se ligam e desligam na Cena do OBS.
+
+**Os acúmulos do Coração de Aço** ficam sobre o item na build do usuário durante a partida, com um + quando o número pode ter
+mais mil (`docs/ao-vivo-celular.md`). Se o item não está no plano, entra na barra mesmo assim.
 
 Draft e pausa cobrem também a câmera, a não ser que "Deixar a câmera à vista" esteja ligado em cada uma. O que está no ar fica em
 `cena.ar` e não entra no Ctrl+Z: desfazer um arraste nunca tira a pausa do ar. As regras são puras (`obsScene.js`: `onAir`,
@@ -132,6 +151,8 @@ OBS" do Ao vivo (e na lista de partidas, para arrumar antes de abrir uma).
 - **Ctrl+Z / Ctrl+Y** (`undoKeys.js`), com botões na prévia: até 100 passos; um controle deslizante arrastado é um passo só.
   Na partida, Ctrl+Z desfaz a última mudança dela; com a cena aberta ao lado, vale a que mudou por último. Num campo de
   texto, a tecla continua sendo do texto.
+- **Uma área com link** (30/12): a câmera do VDO.Ninja desenhada pela própria página, sem buraco embaixo
+  (`docs/ao-vivo-analise.md`, "A câmera").
 - O mapa coberto mostra a próxima decisão, só os campeões ou uma frase. O letreiro repete as frases do usuário e, se ele
   quiser, a partida (confronto, runa, próximo item). A cor de fundo é a do tema.
 - A cena fica em `aprendizado › obs_cena` (`api/ObsSceneStore`, `GET` / `PUT /api/draft/cena`); a versão que a página

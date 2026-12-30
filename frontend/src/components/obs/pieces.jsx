@@ -1,3 +1,4 @@
+import { n0 } from '../../format.js';
 import { t } from '../../i18n.js';
 import { wayText } from '../../guideWords.js';
 import { isCond } from '../../guideTree.js';
@@ -27,7 +28,18 @@ export function Setup({ load, size, names = false }) {
   );
 }
 
-export const tile = (state, id, size, key) => <span key={key ?? id} className={`ob-item ${state}`}><ItemIcon eager id={id} size={Math.round(size)} /></span>;
+/** The runes and spells of a player as they were told or read (the loading screen), popping in over the portrait; nothing before that. */
+export function Loadout({ player, size }) {
+  const page = player?.runes?.keystone ? player.runes : null;
+  if (!page) return null;
+  return <span key={page.keystone} className="ob-carga"><Setup load={{ page, spells: player.spells }} size={size} /></span>;
+}
+
+/** What an item gathered, over its foot as the game draws it; a + after it = at least that. */
+export const Gathered = ({ stack, size }) => (stack ? <b key={stack.valor} className="ob-acumulo" style={{ fontSize: size * 0.4 }}>{n0(stack.valor)}{stack.certo ? '' : '+'}</b> : null);
+export const tile = (state, id, size, key, stack) => <span key={key ?? id} className={`ob-item ${state}${stack ? ' acumula' : ''}`}><ItemIcon eager id={id} size={Math.round(size)} /><Gathered stack={stack} size={size} /></span>;
+/** The build's line, after the items that gather something and are not in the plan. */
+const lineOf = (read, stacks) => [...[...(stacks?.keys() ?? [])].filter((id) => !read.items.some((x) => x.itemId === id)).map((id) => ({ id: `a${id}`, itemId: id, bought: true })), ...read.items];
 export const stateOf = (read, x) => (x.bought ? 'bought' : read.next?.id === x.id ? 'next' : 'later');
 
 /** Over the map: only the next purchase and the decision ahead. A tall box (the scene's column) also says who plays whom. */
@@ -81,15 +93,16 @@ export function Versus({ me, size }) {
 }
 
 /** The scene's bar under the game: the loadout, the build in the middle and, on the other end, the decision or the opponent. */
-export function Bar({ w, h, me, read, load, name, decided }) {
+export function Bar({ w, h, me, read, load, name, decided, stacks }) {
+  const line = lineOf(read, stacks);
   const d = decided ? null : read.decision;
   const foe = me.opponent?.player;
   const ends = d ? 6.6 : foe ? 1.6 + Math.min(6, foe.items?.length ?? 0) * 0.5 : 0;
-  const size = Math.min(h * 0.68, w / (7.4 + read.items.length * 1.16 + ends));
+  const size = Math.min(h * 0.68, w / (7.4 + line.length * 1.16 + ends));
   return (
     <div className="ob ob-barra" style={{ '--u': `${size / 10}px` }}>
       <span className="ob-side"><ChampionAvatar eager name={me.player.champion} size={Math.round(size)} /><Setup load={load} size={size * 0.86} /></span>
-      <span className="ob-line">{read.items.map((x) => tile(stateOf(read, x), x.itemId, size, x.id))}</span>
+      <span className="ob-line">{line.map((x) => tile(stateOf(read, x), x.itemId, size, x.id, stacks?.get(x.itemId)))}</span>
       <span className="ob-side end">
         {d ? <Ways decision={d} name={name} size={size * 0.42} max={2} /> : foe && <Versus me={{ player: foe, opponent: null }} size={size * 0.86} />}
         {!d && foe?.items?.length > 0 && <span className="ob-foe-items">{foe.items.map((id) => <ItemIcon eager key={id} id={id} size={Math.round(size * 0.46)} />)}</span>}
@@ -99,10 +112,11 @@ export function Bar({ w, h, me, read, load, name, decided }) {
 }
 
 /** A wide area under a smaller game: who plays whom and the loadout by name over the build in big pictures, with the decision when nothing else shows it. */
-export function Board({ w, h, me, read, load, name, decided }) {
+export function Board({ w, h, me, read, load, name, decided, stacks }) {
+  const line = lineOf(read, stacks);
   const d = decided ? null : read.decision;
   const foe = me.opponent?.player;
-  const size = Math.min(h * 0.46, ((d ? w * 0.6 : w) * 0.94) / Math.max(5, read.items.length * 1.2));
+  const size = Math.min(h * 0.46, ((d ? w * 0.6 : w) * 0.94) / Math.max(5, line.length * 1.2));
   const top = h * 0.24;
   return (
     <div className="ob ob-quadro-largo" style={{ '--u': `${size / 10}px`, '--h': `${h / 100}px` }}>
@@ -112,7 +126,7 @@ export function Board({ w, h, me, read, load, name, decided }) {
         {foe && <span className="ob-side end"><Versus me={{ player: foe, opponent: null }} size={top * 0.92} />{foe.items?.length > 0 && <span className="ob-foe-items">{foe.items.map((id) => <ItemIcon eager key={id} id={id} size={Math.round(top * 0.5)} />)}</span>}</span>}
       </header>
       <main>
-        <span className="ob-line">{read.items.map((x) => tile(stateOf(read, x), x.itemId, size, x.id))}</span>
+        <span className="ob-line">{line.map((x) => tile(stateOf(read, x), x.itemId, size, x.id, stacks?.get(x.itemId)))}</span>
         {d && <Ways decision={d} name={name} size={size * 0.34} max={4} />}
       </main>
     </div>
@@ -120,23 +134,24 @@ export function Board({ w, h, me, read, load, name, decided }) {
 }
 
 /** The long strip (or the same standing up): who I am, runes, spells and the build of the active way. */
-export function Strip({ w, h, me, read, load, standing }) {
+export function Strip({ w, h, me, read, load, standing, stacks }) {
+  const line = lineOf(read, stacks);
   const side = standing ? w : h;
   const long = standing ? h : w;
   // everything in one line, in portraits: the portrait, the runes and spells with their gaps (6), and the items
-  const parts = 7.1 + read.items.length * 1.14;
+  const parts = 7.1 + line.length * 1.14;
   const size = Math.min(side * 0.72, long / parts);
   return (
     <div className={`ob ob-faixa${standing ? ' standing' : ''}`} style={{ '--u': `${size / 10}px` }}>
       <ChampionAvatar eager name={me.player.champion} size={Math.round(size)} />
       <Setup load={load} size={size * 0.86} />
-      <span className="ob-line">{read.items.map((x) => tile(stateOf(read, x), x.itemId, size, x.id))}</span>
+      <span className="ob-line">{line.map((x) => tile(stateOf(read, x), x.itemId, size, x.id, stacks?.get(x.itemId)))}</span>
     </div>
   );
 }
 
 /** The whole plan: the trunk and every way of its forks, the one the match is on lit. */
-export function Whole({ w, h, me, nodes, read, load, name }) {
+export function Whole({ w, h, me, nodes, read, load, name, stacks }) {
   const { cols, rows } = treeSize(nodes);
   const head = h * 0.2;
   const size = Math.min((w * 0.94) / (Math.max(3, cols) * 1.42 + 0.4), (h * 0.96 - head) / (rows * 1.62 + 0.5), h * 0.17);
@@ -158,7 +173,7 @@ export function Whole({ w, h, me, nodes, read, load, name }) {
           </div>,
         );
       } else if (n.itemId != null) {
-        parts.push(tile(active && items.has(n.id) ? stateOf(read, items.get(n.id)) : 'off', n.itemId, size, n.id));
+        parts.push(tile(active && items.has(n.id) ? stateOf(read, items.get(n.id)) : 'off', n.itemId, size, n.id, active && items.get(n.id)?.bought ? stacks?.get(n.itemId) : null));
       }
     }
     return <div className="ob-flow">{parts}</div>;

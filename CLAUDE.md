@@ -11,8 +11,9 @@ collector `tools/coletor/` (`tools/coletor/LEIA-ME.md`): a separate script, run 
 (a secondary account logged in) through the main account's finished matches and saves their end-of-match screens into
 `capturas/coletadas/`. Keep it out of the app and never run it during the user's own games. Friends' accounts are collected only with their permission (`colegas` in the
 collector's config, `docs/coletor-rapido.md`). The second (2026-12-29) is the live reader `tools/aovivo/` (`docs/ao-vivo-celular.md`), run by
-the app only while the user keeps "Ler do celular" on, during their own matches: it reads the draft and taps the ten
-keystones of the loading screen, nothing else. Never widen what either taps. The README (Portuguese, long) is the authoritative description of every
+the app only while the user keeps "Ler do celular" on, during their own matches: it reads the draft and the match and taps the ten
+keystones of the loading screen, nothing else. Never widen what either taps. The phone's screen in the app (2026-12-30) is no
+third one: it only carries the user's own clicks and fingers, as scrcpy does. The README (Portuguese, long) is the authoritative description of every
 game rule that is modeled — read the relevant section before changing a formula.
 
 Language conventions: code, identifiers and code comments are in **English**; README, `docs/`, seed YAML content, UI
@@ -671,14 +672,32 @@ keep these in sync with the Java side when a rule changes.
   the user's click; the password is never kept). Bars give way to the see-through areas (`giveWay`); Ctrl+Z goes through
   `undoKeys.js` (`useUndoKeys`: of the places on the screen, the one changed last). What is on air (`scene.ar`: automatic, match, draft, out of a
   match with the account's ranks, pause; `Broadcast.jsx`, `obsScene.onAir` / `screenOf`) belongs to the stream, not to a match, and is no undo step. The favorite items beside the ranks and the ticker's sentences come from the user's own real matches (`MyMatchesService`,
-  `/api/draft/minhas`; `myMatches.js`, pure: counts only, a comparison only past luck; items, champions and runes drawn as pictures, `LineParts.jsx`). `obsFit.js` (pure) builds the scene around what OBS
+  `/api/draft/minhas`; `myMatches.js`, pure: counts only, a comparison only past luck; items, champions and runes drawn as pictures, `LineParts.jsx`). The draft has two drawings (`scene.draft.estilo`): `DraftView` and
+  the championship's (`ChampionshipDraft.jsx`, `obsDraft.js` pure; each champion's facts from `arena/draft/DraftFacts`, read in the background). `obsFit.js` (pure) builds the scene around what OBS
   already shows (its sources, or a picture). `obsBurn.js` (pure) paints and sounds the fire between two screens; `components/obs/Burn.jsx › useBurn` changes the screen only once it is covered. `frontend/test/nomes.test.mjs` fails on a name no file declares, which the build lets pass. A hypothesis is a way with condition `hipotese` (never read as true) or a loose build
   (`hipoteses` of the plan and of a guide, inside `notas`; never exported). A purchase's place is `guideTree.slotsOf`; drags are
   `dragSteps.js` + `guideTree.moveTo`. The phone's reader (`docs/ao-vivo-celular.md`): `tools/aovivo/seguir.py` (`tela.py` pure over a screenshot, `texto.py` = Windows' OCR), run by
-  `arena/draft/LiveReaderService`; `LiveReading` (pure) writes only what changed, `rebase` joins it with what the screen saves; the
+  `arena/draft/LiveReaderService`; it looks at scrcpy's window on this PC when
+  there is one (`janela.py`), adb only for the taps or without it; `LiveReading` (pure) writes only what changed, `rebase` joins it with what the screen saves; the
   opponents' unconfirmed picks travel beside the match (`leitor.previas`), an ally's never leaves the reader; players' names are
   never read. The OBS page loads itself again when the app has a newer build (`app` of `/api/draft/obs`). Champion portraits are Wild Rift's own art (`tools/retratos_wild_rift.py` -> `seed/campeoes-wr/`);
   `seed/campeoes/` stays for the match reader.
+  From the match to its analysis (`docs/ao-vivo-analise.md`): during a match the reader only looks at the scrcpy window (gold, kills, the shop and
+  the scoreboard when the user opens them; `glifos-placar.json`) and `LiveProgress` (pure) keeps it in `Game.progress`; a purchase is hammered on the
+  anvil (`components/obs/Purchase.jsx`). At the end the screen is `analise` (`matchAnalysis.js` pure, `components/obs/Analysis.jsx` drawn alike in the app
+  and OBS, `AfterMatchService` for the collected screens, `api/StageCast` = the user's clicks and mouse sent to the page), the next draft under it until
+  the user leaves; "Coletar esta partida" is the user's click, never automatic. An area of the scene may carry a camera's link (private: never logged,
+  versioned or exported). `PhoneMirrorService` keeps the user's scrcpy open (`planner.scrcpy`, `planner.adb`); its test uses a stand-in program.
+  Coração de Aço's number is read all match long from the user's row of effects (`tela.py › stacks`, `glifos-acumulos.json`) and may lack its
+  thousand: `Stacks` (pure) works it out by its growth live and by the item's own damage at the end (`docs/ao-vivo-celular.md`).
+  The app as the stream's studio (`docs/ao-vivo-estudio.md`, package `live/`, `api/LiveStageController` `/api/aovivo`, local only; the user starts and
+  ends the stream in OBS, the app never does): the phone's screen and sound in the app and in the scene (`PhoneScreenService` runs scrcpy's own
+  server; `PhoneStream` pure, `phoneStream.js`; `#/celular`), one stream for the app, OBS and the reader (`janela.py › App`). Its touch passes on only the user's own
+  clicks (`e.isTrusted`), by the user's decision of 2026-12-30: nothing may ever tap through it by itself. `#/obs/controle` (`ObsControl.jsx`) is
+  the only page with OBS's permission to record, never one that opens a camera's site; `RecordingService` records and names each match (opt-in,
+  never touches the user's own recording, deletes nothing) and `replays.js` finds the moments in the video by the match's clock.
+  `obsStudio.js` splits the stream's sound on the user's click and puts it back. `ChatService` reads Twitch (anonymous) and YouTube (the user's key in
+  `backend/data/chave-youtube.txt`: never in git, a log or an answer). `LiveSettings` = `aprendizado › aovivo_ajustes`. The pause's cards: `pauseCards.js` and `StageReportModel` (pure).
 
 ## Branch work and design docs
 

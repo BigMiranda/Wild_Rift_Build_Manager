@@ -1,14 +1,16 @@
 import { t } from '../../i18n.js';
 import { BLUE, NO_BAN, bannedChampions, enemyOf, likelyLane, teamKey } from '../../liveGame.js';
 import { ChampionAvatar } from '../ChampionAvatar.jsx';
+import { Loadout, Setup, stateOf, tile, Ways } from './pieces.jsx';
 import '../../pages/obs.css';
 
 /**
  * The draft over the whole scene (the game is covered): the two teams as they are being told in Ao vivo, the ally on the
  * left, their bans, and the last champion told, big in the middle and lit in its place. `shown` = the opponents' champions
- * on the phone's screen and not confirmed, by card (the reader's; an ally's is never shown).
+ * on the phone's screen and not confirmed, by card (the reader's; an ally's is never shown). `plan` = the user's plan (matchOf)
+ * in the middle, instead of the last champion.
  */
-export default function DraftView({ x = 0, y = 0, w, h, game, likely, shown }) {
+export default function DraftView({ x = 0, y = 0, w, h, game, likely, shown, plan = null }) {
   const ally = game?.allySide ?? BLUE;
   const last = game?.lastPick ?? null;
   const started = ['blue', 'red'].some((k) => game?.[k]?.players?.some((p) => p.champion) || bannedChampions(game?.[k]).length);
@@ -29,7 +31,7 @@ export default function DraftView({ x = 0, y = 0, w, h, game, likely, shown }) {
             return (
               <li key={`${i}${name ?? maybe ?? ''}`} className={`${name ? 'in' : maybe ? 'maybe' : 'open'}${name && lit(side, 'pick', name) ? ' last' : ''}`}>
                 {name ? <ChampionAvatar eager name={name} size={Math.round(12.5 * u)} /> : maybe ? <ChampionAvatar eager name={maybe} size={Math.round(12.5 * u)} /> : <i>{i + 1}</i>}
-                {name && <p><strong>{name}</strong><small>{p.lane ?? likelyLane(likely, side, name)}</small></p>}
+                {name && <p><strong>{name}</strong><small>{p.lane ?? likelyLane(likely, side, name)}</small><Loadout player={p} size={5.2 * u} /></p>}
                 {maybe && <p><strong>{maybe}</strong><small>{t('draftv.maybe')}</small></p>}
               </li>
             );
@@ -48,7 +50,7 @@ export default function DraftView({ x = 0, y = 0, w, h, game, likely, shown }) {
     <div className="ob ob-draft" style={{ inset: 'auto', left: x, top: y, width: w, height: h, '--u': `${u}px` }}>
       {team(ally, false)}
       <div className="ob-d-last" aria-live="polite">
-        {last ? (
+        {plan ? <Mine {...plan} u={u} /> : last ? (
           <div key={`${last.side}${last.kind}${last.champion}`} className={`${last.side} ${last.kind}`}>
             <span className="ob-d-face"><ChampionAvatar eager name={last.champion} size={Math.round(30 * u)} /></span>
             <strong>{last.champion}</strong>
@@ -57,6 +59,19 @@ export default function DraftView({ x = 0, y = 0, w, h, game, likely, shown }) {
         ) : !started && <p>{t('draftv.waiting')}</p>}
       </div>
       {team(enemyOf(ally), true)}
+    </div>
+  );
+}
+
+/** The user's plan in the column between the teams: the loadout, the purchases in order and the decision ahead. */
+function Mine({ me, read, load, name, u }) {
+  return (
+    <div className="ob-d-plan">
+      <h3>{t('plan.title')}</h3>
+      <Setup load={load} size={6.4 * u} />
+      <span className="itens">{read.items.map((x) => tile(stateOf(read, x), x.itemId, 11.4 * u, x.id))}</span>
+      {read.decision && <Ways decision={read.decision} name={name} size={5 * u} max={3} />}
+      {!read.items.length && <p>{me.player.champion}</p>}
     </div>
   );
 }

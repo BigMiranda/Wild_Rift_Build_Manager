@@ -1,6 +1,8 @@
 import { t } from '../../i18n.js';
 import { stageOf } from '../../liveGame.js';
-import { countdown, FAVORITES, onAir, PAUSE_MAX, SCREENS } from '../../obsScene.js';
+import { countdown, DRAFT_STYLES, FAVORITES, onAir, PAUSE_MAX, SCREENS } from '../../obsScene.js';
+import PhonePanel from '../PhonePanel.jsx';
+import Studio from '../Studio.jsx';
 import { ChampionChoice } from './SceneEditor.jsx';
 import { useSecondsLeft } from './OffAir.jsx';
 import './sceneEditor.css';
@@ -38,7 +40,13 @@ export default function Broadcast({ sc, game, live }) {
       </div>
       <div className="se-air-more">
         {ar.tela === 'auto' && <span>{t('air.now')} <b>{t(`air.${drawn}`)}</b></span>}
-        {drawn === 'draft' && camera}
+        {drawn === 'draft' && (
+          <span className="se-seg" role="group" aria-label={t('camp.style')}>
+            {DRAFT_STYLES.map((k) => <button key={k} type="button" className={scene.draft.estilo === k ? 'on' : ''} aria-pressed={scene.draft.estilo === k} title={t(`camp.s.${k}Help`)} onClick={() => set('draft', { estilo: k })}>{t(`camp.s.${k}`)}</button>)}
+          </span>
+        )}
+        {drawn === 'draft' && <label title={t('air.loadingHelp')}><input type="checkbox" checked={scene.draft.carregamento} onChange={(e) => set('draft', { carregamento: e.target.checked })} /> {t('air.loading')}</label>}
+        {(drawn === 'draft' || drawn === 'analise') && camera}
         {drawn === 'fora' && (
           <>
             <label className="se-queue"><input type="checkbox" checked={ar.fila} onChange={(e) => air({ fila: e.target.checked })} /> {t('air.queueing')}</label>
@@ -59,9 +67,11 @@ export default function Broadcast({ sc, game, live }) {
             <span className="muted">{account ? t('air.from', { when: whenOf(account.coletado_em) }) : t('air.noRank')}{!scene.build.on && ` ${t('air.needsBar')}`}</span>
           </>
         )}
-        {ar.tela === 'pausa' && <PauseFields {...{ scene, air, set, pause, camera }} />}
+        {ar.tela === 'pausa' && <PauseFields {...{ scene, air, set, pause, camera, mine }} />}
       </div>
       {live && <PhoneReader {...live} />}
+      {live && <PhonePanel folded />}
+      {live && <Studio />}
       {error && <p className="notice error">{error}</p>}
     </section>
   );
@@ -75,6 +85,7 @@ function PhoneReader({ reader, turn, error }) {
       <button type="button" className={on ? 'active' : ''} aria-pressed={on} title={t('phone.help')} onClick={() => turn(!on)}>{t(on ? 'phone.on' : 'phone.off')}</button>
       <span role="status" className={reader?.aviso ? 'se-warn' : 'muted'}>
         {reader?.aviso ?? (on ? t(`phone.s.${reader.etapa ?? 'olhando'}`, { n: reader.runas }) : t('phone.idle'))}
+        {on && !reader.aviso && reader.fonte && ` ${t(`phone.f.${reader.fonte}`)}`}
       </span>
       {error && <span className="se-warn">{error}</span>}
     </div>
@@ -83,7 +94,7 @@ function PhoneReader({ reader, turn, error }) {
 
 const whenOf = (iso) => `${iso.slice(8, 10)}/${iso.slice(5, 7)} ${iso.slice(11, 16)}`;
 
-function PauseFields({ scene, air, set, pause, camera }) {
+function PauseFields({ scene, air, set, pause, camera, mine }) {
   const { ar, pausa } = scene;
   const left = useSecondsLeft(ar.ate);
   return (
@@ -99,6 +110,8 @@ function PauseFields({ scene, air, set, pause, camera }) {
       </form>
       <button type="button" onClick={() => air({ ate: Math.max(Date.now(), ar.ate ?? 0) + 60000 })}>{t('air.more')}</button>
       <input className="se-text" value={pausa.frase} maxLength={60} placeholder={t('air.pauseText')} aria-label={t('air.pauseTextLabel')} onChange={(e) => set('pausa', { frase: e.target.value })} />
+      <label title={t('deck.onHelp')}><input type="checkbox" checked={pausa.dados} onChange={(e) => set('pausa', { dados: e.target.checked })} /> {t('deck.on')}</label>
+      {pausa.dados && mine.length > 0 && <ChampionChoice mine={mine} value={pausa.campeao} everyone onChange={(campeao) => set('pausa', { campeao })} />}
       {camera}
     </>
   );

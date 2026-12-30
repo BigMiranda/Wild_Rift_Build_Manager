@@ -2,9 +2,11 @@ package com.ornnplanner.arena.draft;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.ornnplanner.engine.Model;
 import com.ornnplanner.publico.PublicMode;
 import com.ornnplanner.seed.RuneBook;
 import com.ornnplanner.seed.RuneCatalog;
+import com.ornnplanner.service.PlannerService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -20,7 +22,10 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Predicate;
 
 /**
  * Ao vivo's reader of the phone (local only, docs/ao-vivo-celular.md): runs {@code tools/aovivo/seguir.py} while the user
@@ -41,6 +46,8 @@ public class LiveReaderService {
         public boolean ligado;
         /** draft | carregamento | partida | fora; null = not reading. */
         public String etapa;
+        /** Where the phone's screen is looked at: janela (scrcpy's window) | cabo (adb); null = not reading. */
+        public String fonte;
         /** A problem the user can act on. */
         public String aviso;
         /** The match it is writing. */
@@ -49,32 +56,53 @@ public class LiveReaderService {
         public List<String> previas = LiveReading.open();
         /** On the loading screen, how many of the ten rune pages were read. */
         public int runas;
+        /** What the user just did in the shop, for the stream's animation: {n (another one = another number), oque: comprou | desfez | vendeu, itens (ids), em (ms)}. */
+        public Map<String, Object> compra;
+        /** The match being looked back at (its end was seen, or the user opened it), until they leave or the next one begins; null = none. */
+        public Long analise;
+        /** The match's end screens are being collected: the reader waits, and comes back by itself. */
+        public boolean coletando;
+        /** When the match's clock was at 0:00 (ms), by the clock as read; null = not seen yet. */
+        public Long zero;
         public int versao;
     }
 
-    /** A reading written in the match: which one before it, and the match's moment once it was saved. */
+    /** Something the reader wrote in the match, to be written again over an older copy of it, and the match's moment once it was saved. */
     private static final class Written {
-        LiveReading.Reading before;
-        LiveReading.Reading now;
-        Instant at;
+        final Predicate<LiveGameModel.Game> change;
+        final Instant at;
+
+        Written(Predicate<LiveGameModel.Game> change, LiveGameModel.Game saved) {
+            this.change = change;
+            this.at = Instant.parse(saved.updatedAt);
+        }
     }
 
     private final LiveGameRepository games;
     private final DraftCatalog catalog;
     private final RuneBook runes;
+    private final PlannerService planner;
+    private Map<String, Model.ItemDef> shop = Map.of();
     private final Path root;
     private final String python;
+    private final String port;
     private final State state = new State();
     private final List<Written> written = new ArrayList<>();
+    /** Where 0:00 falls by each of the newest clocks read: the middle one is kept, for one of them may be misread. */
+    private final List<Long> zeros = new ArrayList<>();
     private LiveReading.Reading last;
     private boolean played;
+    private boolean resume;
     private Process process;
 
-    public LiveReaderService(LiveGameRepository games, DraftCatalog catalog, RuneCatalog runes,
-                             @Value("${planner.project-root:..}") String root, @Value("${planner.python:python}") String python) {
+    public LiveReaderService(LiveGameRepository games, DraftCatalog catalog, RuneCatalog runes, PlannerService planner,
+                             @Value("${planner.project-root:..}") String root, @Value("${planner.python:python}") String python,
+                             @Value("${server.port:8080}") String port) {
+        this.port = port;
         this.games = games;
         this.catalog = catalog;
         this.runes = runes;
+        this.planner = planner;
         this.root = Path.of(root).toAbsolutePath().normalize();
         this.python = python;
     }
@@ -83,10 +111,15 @@ public class LiveReaderService {
         State s = new State();
         s.ligado = state.ligado;
         s.etapa = state.etapa;
+        s.fonte = state.fonte;
         s.aviso = state.aviso;
         s.jogo = state.jogo;
         s.previas = state.previas;
         s.runas = state.runas;
+        s.compra = state.compra;
+        s.analise = state.analise;
+        s.coletando = state.coletando;
+        s.zero = state.zero;
         s.versao = state.versao;
         return s;
     }
@@ -95,21 +128,54 @@ public class LiveReaderService {
         if (state.ligado) {
             return state();
         }
+        if (state.coletando) {
+            resume = true;       // it starts once the phone is free
+            return state();
+        }
         ProcessBuilder pb = new ProcessBuilder(python, "-u", "-X", "utf8", "tools/aovivo/seguir.py").directory(root.toFile());
         pb.redirectErrorStream(true);
         pb.environment().put("PYTHONIOENCODING", "utf-8");
+        pb.environment().put("FORJA_APP", "http://127.0.0.1:" + port);     // the phone's screen, when the app shows it
         Process p = pb.start();
         process = p;
         last = null;
         written.clear();
+        shop = Map.of();     // the catalog may have changed since the last time
         state.ligado = true;
         state.etapa = null;
+        state.fonte = null;
         state.aviso = null;
         state.jogo = null;
+        state.compra = null;
         state.versao++;
         Thread t = new Thread(() -> listen(p), "leitor-do-celular");
         t.setDaemon(true);
         t.start();
+        return state();
+    }
+
+    /** The analysis of a match on the screens; null = left. */
+    public synchronized State look(Long game) {
+        state.analise = game;
+        state.versao++;
+        return state();
+    }
+
+    /** The collector takes the phone (only one of them at a time): the reader stops, and starts again when it is done. */
+    public synchronized State collecting(boolean on) throws IOException {
+        if (on) {
+            resume = state.ligado;
+            if (state.ligado) {
+                stop();
+            }
+            state.coletando = true;
+        } else if (state.coletando) {
+            state.coletando = false;
+            if (resume) {
+                start();
+            }
+        }
+        state.versao++;
         return state();
     }
 
@@ -131,6 +197,7 @@ public class LiveReaderService {
     private void ended(String why) {
         state.ligado = false;
         state.etapa = null;
+        state.fonte = null;
         state.previas = LiveReading.open();
         state.aviso = why;
         state.versao++;
@@ -168,6 +235,8 @@ public class LiveReaderService {
         String kind = n.path("tipo").asText();
         if ("leitura".equals(kind)) {
             read(JSON.treeToValue(n, LiveReading.Reading.class));
+        } else if ("andamento".equals(kind)) {
+            progress(n);
         } else {
             state.aviso = n.path("texto").isTextual() ? n.path("texto").asText() : null;
             state.versao++;
@@ -183,6 +252,8 @@ public class LiveReaderService {
             g = choose(r);
             last = null;
             written.clear();
+            zeros.clear();
+            state.zero = null;
         } else if (match) {
             g = games.find(state.jogo).orElse(null);
             if (g == null) {           // the user deleted it
@@ -192,22 +263,59 @@ public class LiveReaderService {
         }
         if (g != null) {
             catalog.upgrade(g);
-            Written w = new Written();
-            w.before = last;
-            w.now = r;
-            if (LiveReading.apply(g, last, r, runes) || begins || g.id == null) {
+            LiveReading.Reading before = last;
+            Predicate<LiveGameModel.Game> change = x -> LiveReading.apply(x, before, r, runes);
+            if (change.test(g) || begins || g.id == null) {
                 games.save(g);
-                w.at = Instant.parse(g.updatedAt);
-                written.add(w);
+                written.add(new Written(change, g));
             }
             state.jogo = g.id;
             played = !"draft".equals(r.etapa);
             last = r;
         }
+        if ("fora".equals(r.etapa) && "partida".equals(state.etapa) && state.jogo != null && games.find(state.jogo).filter(x -> x.progress != null).isPresent()) {
+            state.analise = state.jogo;
+        } else if ("partida".equals(r.etapa)) {
+            state.analise = null;
+        }
         state.etapa = r.etapa;
+        state.fonte = r.fonte;
         state.previas = "draft".equals(r.etapa) ? r.previas : LiveReading.open();
         state.runas = r.cartas == null ? 0 : (int) r.cartas.values().stream().flatMap(List::stream).filter(c -> c.runas.size() == 5).count();
         state.versao++;
+    }
+
+    /** A note of how the match goes ({@link LiveProgress}), into the match it is of. */
+    synchronized void progress(JsonNode n) {
+        LiveGameModel.Game g = last == null || last.n != n.path("n").asInt() || state.jogo == null ? null : games.find(state.jogo).orElse(null);
+        if (g == null) {
+            return;
+        }
+        if (n.path("t").asInt() > 0) {
+            zeros.add(System.currentTimeMillis() - n.path("t").asInt() * 1000L);
+            if (zeros.size() > 15) {
+                zeros.remove(0);
+            }
+            state.zero = zeros.stream().sorted().skip(zeros.size() / 2).findFirst().orElse(null);
+        }
+        if (shop.isEmpty()) {
+            shop = new LinkedHashMap<>();
+            planner.itemViews().forEach(i -> shop.put(i.name, i));
+        }
+        JsonNode bought = n.path("compra");
+        if (bought.isObject()) {
+            List<Long> ids = new ArrayList<>();
+            bought.path("itens").forEach(i -> ids.add(shop.containsKey(i.asText()) ? shop.get(i.asText()).id : null));
+            ids.removeIf(java.util.Objects::isNull);
+            state.versao++;
+            state.compra = Map.of("n", state.versao, "oque", bought.path("oque").asText(), "itens", ids, "em", System.currentTimeMillis());
+        }
+        catalog.upgrade(g);
+        Predicate<LiveGameModel.Game> change = x -> LiveProgress.apply(x, n, shop::get);
+        if (change.test(g)) {
+            games.save(g);
+            written.add(new Written(change, g));
+        }
     }
 
     /** The match for a draft that begins: the one open, when it is empty or already this one; the last draft's, when it fell before the match; else a new one. */
@@ -243,7 +351,7 @@ public class LiveReaderService {
         Instant from = Instant.parse(g.updatedAt);
         for (Written w : written) {
             if (w.at.isAfter(from)) {
-                LiveReading.apply(g, w.before, w.now, runes);
+                w.change.test(g);
             }
         }
     }

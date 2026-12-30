@@ -3,6 +3,7 @@ import { currentLang, t } from '../../i18n.js';
 import { countdown, secondsLeft } from '../../obsScene.js';
 import { ChampionAvatar } from '../ChampionAvatar.jsx';
 import ItemIcon from '../ItemIcon.jsx';
+import PauseDeck from './PauseDeck.jsx';
 import '../../pages/obs.css';
 
 /** What the scene shows outside a match: the account's ranks in the build's place, and the pause over everything. */
@@ -60,12 +61,18 @@ export function useSecondsLeft(until) {
   return left;
 }
 
-/** The pause: a sentence and the time left; once it is over, "back any moment" until the user comes back. */
-export function Pause({ x = 0, y = 0, w, h, until, text }) {
+/** The pause: a sentence and the time left, with the analyses going by beside them (`deck` = PauseDeck's data); once it is over, "back any moment" until the user comes back. */
+export function Pause({ x = 0, y = 0, w, h, until, text, deck = null }) {
   const left = useSecondsLeft(until);
+  const box = { inset: 'auto', left: x, top: y, width: w, height: h };
+  const said = left > 0 ? <><p>{text.trim() || t('air.pauseText')}</p><strong>{countdown(left)}</strong></> : <p className="over">{t('air.backNow')}</p>;
+  const side = Math.round(w * 0.3);
+  if (!deck || w < h * 1.1) return <div className="ob ob-pausa" style={{ ...box, '--u': `${Math.min(h / 100, w / 130)}px` }}>{said}</div>;
+  // with the analyses: the time at the left, the cards in the rest
   return (
-    <div className="ob ob-pausa" style={{ inset: 'auto', left: x, top: y, width: w, height: h, '--u': `${Math.min(h / 100, w / 130)}px` }}>
-      {left > 0 ? <><p>{text.trim() || t('air.pauseText')}</p><strong>{countdown(left)}</strong></> : <p className="over">{t('air.backNow')}</p>}
+    <div className="ob ob-pausa split" style={box}>
+      <div className="ob-pausa-said" style={{ width: side, '--u': `${Math.min(h / 100, side / 90)}px` }}>{said}</div>
+      <PauseDeck {...deck} w={w - side} h={h} />
     </div>
   );
 }

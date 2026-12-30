@@ -1,0 +1,17 @@
+.chat { display: grid; gap: 8px; }
+.chat header { display: flex; justify-content: space-between; align-items: center; gap: 8px; } .chat h4 { margin: 0; }
+.live-scene-home > .chat { padding: 8px 0 0; border: 0; background: none; } .live-scene-home > .chat h4 { visibility: hidden; }
+.chat-estado { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; }
+.chat-lista { list-style: none; margin: 0; padding: 0; height: min(52vh, 560px); overflow-y: auto; overscroll-behavior: contain; font-size: 14.5px; line-height: 1.4; }
+.chat-lista li { padding: 3px 2px; overflow-wrap: anywhere; }
+.chat-lista b { margin-right: .4em; }
+.chat-lista b::after { content: ':'; color: var(--forja-cinzas-2); }
+.chat-lista i, .chat-lista em { display: inline-grid; place-items: center; min-width: 1.35em; height: 1.35em; margin-right: .35em; padding: 0 .2em; box-sizing: border-box; border-radius: .25em; font-size: .78em; font-style: normal; font-weight: 700; line-height: 1; vertical-align: .08em; }
+.chat-lista i.twitch { background: #7c3aed; color: #fff; } .chat-lista i.youtube { background: #c4161c; color: #fff; }
+.chat-lista em { background: var(--forja-ferro-3); color: var(--forja-cinzas); }
+.chat-lista img { height: 1.6em; vertical-align: middle; }
+.chat-como { display: grid; gap: 8px; padding-top: 8px; } .chat-como p { margin: 0; } .chat-como ol { margin: 4px 0 0; padding-left: 20px; }
+.chat-como label { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.ob-chat { padding: calc(var(--u) * 2) calc(var(--u) * 3); background: var(--forja-carvao); border-radius: calc(var(--u) * 2); opacity: .94; overflow: hidden; }
+.ob-chat.vazio { display: grid; place-items: center; font-size: 28px; color: var(--forja-cinzas-2); }
+.ob-chat .chat-lista { height: 100%; overflow: hidden; font-size: calc(var(--u) * 5.8); display: flex; flex-direction: column; justify-content: flex-end; }

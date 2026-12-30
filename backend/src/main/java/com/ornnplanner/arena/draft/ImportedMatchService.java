@@ -1386,6 +1386,11 @@ public class ImportedMatchService {
      * collected before an error (an account whose list did not open, the phone unplugged) is imported all the same.
      */
     public Job collect(Collect c) {
+        return collect(c, () -> { });
+    }
+
+    /** As {@link #collect(Collect)}; `after` runs when the phone is free again, however it went. */
+    public Job collect(Collect c, Runnable after) {
         Job j = new Job();
         j.id = ids.incrementAndGet();
         jobs.put(j.id, j);
@@ -1397,6 +1402,7 @@ public class ImportedMatchService {
                 } catch (IOException e) {
                     failed = e;
                 } finally {
+                    after.run();
                     try {
                         ranks.importCaptures();   // the elo captured even when the matches' collection stops midway
                     } catch (Exception e) {

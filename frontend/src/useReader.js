@@ -4,14 +4,15 @@ import { api } from './api.js';
 /**
  * What the OBS pages are drawn from (`/api/draft/obs`), followed by the Ao vivo screen while the phone's reader is on: it
  * writes the match, and the screen shows it as it comes. Off = asked now and then, as another screen may turn it on.
- * Returns { data (the last answer), reader (its state), turn(on), error, again() }.
+ * Returns { data (the last answer), reader (its state), turn(on), look(match id or null: the analysis), error, again() }.
  */
 export function useReader(on = true) {
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
   const [round, setRound] = useState(0);
   const version = useRef(null);
-  const reading = !!data?.leitor?.ligado;
+  const l = data?.leitor;
+  const reading = !!(l?.ligado || l?.coletando || l?.analise != null);
   useEffect(() => {
     if (!on) return undefined;
     let live = true;
@@ -39,5 +40,9 @@ export function useReader(on = true) {
       setError(e.message);
     }
   };
-  return { data, reader: data?.leitor ?? null, turn, error, again: () => setRound((x) => x + 1) };
+  const look = async (id) => {
+    await api.post(`/api/draft/analise${id == null ? '' : `?jogo=${id}`}`, {});
+    setRound((x) => x + 1);
+  };
+  return { data, reader: data?.leitor ?? null, turn, look, error, again: () => setRound((x) => x + 1) };
 }

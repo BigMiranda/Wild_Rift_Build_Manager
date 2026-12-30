@@ -149,6 +149,20 @@ public class ChampionPageService {
         return pages.get(code);
     }
 
+    /** Every page and the hypotheses, read together; the same lists until something changes. */
+    public static class All {
+        public List<Page> pages;
+        public List<Rule> rules;
+    }
+
+    public synchronized All all() {
+        refresh();
+        All a = new All();
+        a.pages = List.copyOf(pages.values());
+        a.rules = rules;
+        return a;
+    }
+
     /** The grid: each champion with its first path's items, and the hypotheses as they stand. */
     public synchronized Map<String, Object> index() {
         refresh();

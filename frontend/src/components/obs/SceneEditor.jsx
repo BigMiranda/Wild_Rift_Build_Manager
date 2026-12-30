@@ -3,14 +3,17 @@ import { api } from '../../api.js';
 import { t } from '../../i18n.js';
 import { unzoom } from '../../zoom.js';
 import { stageOf } from '../../liveGame.js';
-import { CORNERS, layoutScene, MAP_SHOWS, newArea, onAir, PROPORTIONS, readScene, screenOf, snapBox, toRect } from '../../obsScene.js';
+import { cameraUrl, CORNERS, layoutScene, MAP_SHOWS, NAME_MAX, newArea, onAir, PROPORTIONS, readScene, screenOf, snapBox, toRect } from '../../obsScene.js';
 import { newHistory, record, travel, useUndoKeys } from '../../undoKeys.js';
 import { CHOICES } from '../../obsBurn.js';
 import { fitScene, readPicture, sortSources, trimBlack } from '../../obsFit.js';
+import { joinSound, plays, prepareRecording, programsOf, splitSound } from '../../obsStudio.js';
 import { addPage, alignObs, connectObs, pictureOf, readObs, undoAlign } from '../../obsSocket.js';
 import Fold from '../Fold.jsx';
+import { usePhone } from '../PhonePanel.jsx';
 import SceneView from './SceneView.jsx';
 import { championsOf, FEW, lastCollection, usualChampion } from '../../myMatches.js';
+import { play } from './Burn.jsx';
 import LineParts from './LineParts.jsx';
 import { numberLines } from './numberLines.js';
 import './sceneEditor.css';
@@ -89,10 +92,11 @@ export function useScene(on = true) {
  * "Cena do OBS": the one OBS page, controlled from here. The preview is the page itself; each piece is turned on and off,
  * dragged and resized over it, and what is not placed by hand arranges itself around the game.
  */
-export default function SceneEditor({ sc, game, likely, byId, reader, children }) {
+export default function SceneEditor({ sc, game, likely, byId, reader, facts, report, children }) {
   const { scene, change, error, undo, redo, at } = sc;
   const [sel, setSel] = useState(null);
   const [test, setTest] = useState(null);   // a new value plays a transition in the preview
+  const [bought, setBought] = useState(null);   // a purchase to try in the preview
   const box = useRef(null);
   useUndoKeys(box, { undo, redo, at });
   if (!scene) return <section className="panel se"><h4>{t('scene.title')}</h4><p className="small muted">{error ?? t('scene.loading')}</p></section>;
@@ -102,11 +106,11 @@ export default function SceneEditor({ sc, game, likely, byId, reader, children }
   const piece = (id, patch) => change((s) => (s.livres.some((a) => a.id === id)
     ? { livres: s.livres.map((a) => (a.id === id ? { ...a, ...patch } : a)) } : { [id]: { ...s[id], ...patch } }));
   const place = (id, box) => piece(id, { rect: toRect(box, id === 'mapa' ? plan.game : { x: 0, y: 0, w: plan.w, h: plan.h }) });
-  const pieces = ['letreiro', 'mapa', 'build', ...(scene.modelo === 'coluna' || scene.decisao.rect ? ['decisao'] : [])];
+  const pieces = ['letreiro', 'mapa', 'build', 'chat', ...(scene.modelo === 'coluna' || scene.decisao.rect ? ['decisao'] : [])];
   const manual = [scene.jogo, ...pieces.map((k) => scene[k]), ...scene.livres].some((p) => p.rect);
   const allAuto = () => change((s) => ({
     jogo: { ...s.jogo, rect: null }, letreiro: { ...s.letreiro, rect: null }, build: { ...s.build, rect: null },
-    mapa: { ...s.mapa, rect: null }, decisao: { ...s.decisao, rect: null }, livres: s.livres.map((a) => ({ ...a, rect: null })),
+    mapa: { ...s.mapa, rect: null }, decisao: { ...s.decisao, rect: null }, chat: { ...s.chat, rect: null }, livres: s.livres.map((a) => ({ ...a, rect: null })),
   }));
   const isAuto = (id) => !(id === 'jogo' ? scene.jogo : scene[id] ?? scene.livres.find((a) => a.id === id))?.rect;
   const reset = (id) => !isAuto(id) && <button type="button" className="link" onClick={() => piece(id, { rect: null })}>{t('scene.auto')}</button>;
@@ -122,7 +126,7 @@ export default function SceneEditor({ sc, game, likely, byId, reader, children }
           <button type="button" disabled={!redo} title={`${t('g.redo')} (Ctrl+Y)`} aria-label={t('g.redo')} onClick={() => redo()}>↷</button>
         </span>
       </div>
-      <Stage {...{ scene, plan, elos: sc.elos, mine: sc.mine, game, likely, byId, reader, test, sel, setSel, place, nameOf }} />
+      <Stage {...{ scene, plan, elos: sc.elos, mine: sc.mine, game, likely, byId, reader, facts, report, test, bought, sel, setSel, place, nameOf }} />
       <p className="small muted se-hint">{t('scene.hint')} {manual && <button type="button" className="link" onClick={allAuto}>{t('scene.allAuto')}</button>}</p>
 
       <div className="se-row" role="group" aria-label={t('burn.title')}>
@@ -131,11 +135,23 @@ export default function SceneEditor({ sc, game, likely, byId, reader, children }
         </label>
         {scene.transicao.tipo !== 'nao' && (
           <>
+            <input className="se-text" value={scene.transicao.nome} maxLength={NAME_MAX} placeholder={t('burn.name')} aria-label={t('burn.nameLabel')} title={t('burn.nameLabel')} onChange={(e) => piece('transicao', { nome: e.target.value })} />
             <button type="button" onClick={() => setTest(Date.now())}>{t('burn.see')}</button>
             <label title={t('burn.soundHelp')}><input type="checkbox" checked={scene.transicao.som} onChange={(e) => piece('transicao', { som: e.target.checked })} /> {t('burn.sound')}</label>
             {scene.transicao.som && <label className="se-range">{t('burn.volume', { n: scene.transicao.volume })}<input type="range" min="5" max="100" step="5" value={scene.transicao.volume} onChange={(e) => piece('transicao', { volume: Number(e.target.value) })} /></label>}
           </>
         )}
+      </div>
+      <div className="se-row" role="group" aria-label={t('buy.title')}>
+        <label title={t('buy.help')}><input type="checkbox" checked={scene.compra.on} onChange={(e) => piece('compra', { on: e.target.checked })} /> {t('buy.title')}</label>
+        {scene.compra.on && <button type="button" disabled={onAir(scene, game && stageOf(game), reader) !== 'partida'} onClick={() => setBought({ n: Date.now(), oque: 'comprou', itens: [sampleItem(byId)], em: Date.now() })}>{t('burn.see')}</button>}
+        {scene.compra.on && <label title={t('burn.soundHelp')}><input type="checkbox" checked={scene.compra.som} onChange={(e) => piece('compra', { som: e.target.checked })} /> {t('burn.sound')}</label>}
+      </div>
+      <div className="se-row" role="group" aria-label={t('tap.title')}>
+        <label title={t('tap.help')}><input type="checkbox" checked={scene.mouse.som} onChange={(e) => piece('mouse', { som: e.target.checked })} /> {t('tap.title')}</label>
+        <label title={t('tap.trailHelp')}><input type="checkbox" checked={scene.mouse.rastro} onChange={(e) => piece('mouse', { rastro: e.target.checked })} /> {t('tap.trail')}</label>
+        {scene.mouse.som && <button type="button" onClick={() => play('toque', scene.mouse.volume)}>{t('tap.hear')}</button>}
+        {scene.mouse.som && <label className="se-range">{t('burn.volume', { n: scene.mouse.volume })}<input type="range" min="5" max="100" step="5" value={scene.mouse.volume} onChange={(e) => piece('mouse', { volume: Number(e.target.value) })} /></label>}
       </div>
       <div className="se-row" role="group" aria-label={t('scene.model')}>
         {['cheio', 'coluna'].map((k) => <button key={k} type="button" className={scene.modelo === k ? 'on' : ''} aria-pressed={scene.modelo === k} onClick={() => change({ modelo: k })}>{t(`scene.m.${k}`)}</button>)}
@@ -153,6 +169,7 @@ export default function SceneEditor({ sc, game, likely, byId, reader, children }
           <Proportion value={scene.jogo.proporcao} onChange={(proporcao) => piece('jogo', { proporcao, rect: null })} />
           {loose(plan.game, scene.jogo.proporcao)}
           {reset('jogo')}
+          <PhoneInScene jogo={scene.jogo} onChange={(patch) => piece('jogo', patch)} />
         </li>
         {pieces.map((id) => (
           <li key={id} className={sel === id ? 'sel' : ''}>
@@ -181,6 +198,7 @@ export default function SceneEditor({ sc, game, likely, byId, reader, children }
             )}
             {a.on && a.rect && loose(plan.areas.find((x) => x.id === a.id), a.proporcao)}
             {reset(a.id)}
+            {a.on && <CameraLink area={a} onChange={(patch) => piece(a.id, patch)} />}
             <button type="button" className="lp-mini" title={t('scene.removeArea')} aria-label={t('scene.removeArea')} onClick={() => change((s) => ({ livres: s.livres.filter((x) => x.id !== a.id) }))}>✕</button>
           </li>
         ))}
@@ -195,7 +213,7 @@ export default function SceneEditor({ sc, game, likely, byId, reader, children }
 }
 
 /** The page in small, with a box over each piece: a click picks it, a drag moves it, any side or corner resizes it (Shift keeps the proportion). */
-function Stage({ scene, plan, elos, mine, game, likely, byId, reader, test, sel, setSel, place, nameOf }) {
+function Stage({ scene, plan, elos, mine, game, likely, byId, reader, facts, report, test, bought, sel, setSel, place, nameOf }) {
   const ref = useRef(null);
   const [k, setK] = useState(0);
   const [drag, setDrag] = useState(null);   // { id, box }
@@ -209,7 +227,7 @@ function Stage({ scene, plan, elos, mine, game, likely, byId, reader, test, sel,
   }, [plan.w]);
   // the biggest first: a small piece is always over a big one, so that the picked game never covers the camera
   const seen = screenOf(scene, plan, onAir(scene, game && stageOf(game), reader));   // only what this screen shows can be dragged
-  const boxes = [...(seen.game ? [{ id: 'jogo', ...plan.game }] : []), ...seen.areas, ...seen.blocks].sort((a, b) => b.w * b.h - a.w * a.h);
+  const boxes = [...(seen.game ? [{ id: 'jogo', ...plan.game }] : []), ...seen.areas.filter((a) => !a.fixed), ...seen.blocks].sort((a, b) => b.w * b.h - a.w * a.h);
   const at = (b) => (drag?.id === b.id ? drag.box : b);
   const hole = (id) => id === 'jogo' || plan.areas.some((a) => a.id === id);
   /** What Shift keeps: the source's proportion in a see-through area, else the piece's own. */
@@ -268,7 +286,7 @@ function Stage({ scene, plan, elos, mine, game, likely, byId, reader, test, sel,
       {k > 0 && (
         <>
           <div className={`se-canvas${scene.oculta ? ' off' : ''}`} style={{ width: plan.w, height: plan.h, transform: `scale(${k})` }}>
-            <SceneView scene={scene} game={game} likely={likely} byId={byId} elos={elos} mine={mine} reader={reader} test={test} />
+            <SceneView scene={scene} game={game} likely={likely} byId={byId} elos={elos} mine={mine} reader={reader} facts={facts} report={report} test={test} bought={bought} />
           </div>
           {boxes.map((b) => {
             const p = at(b);
@@ -285,6 +303,39 @@ function Stage({ scene, plan, elos, mine, game, likely, byId, reader, test, sel,
         </>
       )}
     </div>
+  );
+}
+
+/** An item to try the purchase with: a finished one with passives. */
+const sampleItem = (byId) => [...byId.values()].find((i) => i.section === 'aprimorado' && i.passives?.length && i.stats?.length > 1)?.id;
+
+/** The game drawn by the page itself, from the phone's screen in the app: no window for OBS to capture. */
+function PhoneInScene({ jogo, onChange }) {
+  const { state } = usePhone();
+  const turn = (app) => onChange({ app, ...(app && state?.largura > state?.altura ? { proporcao: state.largura / state.altura, rect: null } : {}) });
+  return (
+    <span className="se-camera">
+      <label title={t('fone.sceneHelp')}><input type="checkbox" checked={jogo.app} onChange={(e) => turn(e.target.checked)} /> {t('fone.scene')}</label>
+      {jogo.app && <label className="se-range">{t('fone.sceneVolume', { n: jogo.volume })}<input type="range" min="0" max="100" step="5" value={jogo.volume} onChange={(e) => onChange({ volume: Number(e.target.value) })} /></label>}
+      {jogo.app && state && !state.ligado && <span className="se-warn small">{t('fone.sceneOff')}</span>}
+    </span>
+  );
+}
+
+/** The area's own picture, drawn by the app: a camera's link (VDO.Ninja's). With none, OBS shows its source there. */
+function CameraLink({ area, onChange }) {
+  const [text, setText] = useState(area.link);
+  useEffect(() => setText(area.link), [area.link]);
+  const good = !text.trim() || cameraUrl(text);
+  return (
+    <span className="se-camera">
+      <input type="password" autoComplete="off" spellCheck={false} value={text} placeholder={t('cam.link')} aria-label={t('cam.link')} title={t('cam.help')} onChange={(e) => setText(e.target.value)}
+        onBlur={() => text !== area.link && good && onChange({ link: text.trim() })} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }} />
+      {!good && <span className="se-warn small">{t('cam.bad')}</span>}
+      {area.link && <label title={t('cam.soundHelp')}><input type="checkbox" checked={area.som} onChange={(e) => onChange({ som: e.target.checked })} /> {t('cam.sound')}</label>}
+      {area.link && <label title={t('cam.cutHelp')}><input type="checkbox" checked={area.recorte} onChange={(e) => onChange({ recorte: e.target.checked })} /> {t('cam.cut')}</label>}
+      {area.link && <small className="muted">{t('cam.private')}</small>}
+    </span>
   );
 }
 
@@ -390,6 +441,10 @@ function Setup({ scene, plan, change, piece, nameOf }) {
   const [moved, setMoved] = useState(null);
   const [msg, setMsg] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [programs, setPrograms] = useState(null);   // the windows open now, once asked
+  const [chosen, setChosen] = useState([]);
+  const [sound, setSound] = useState(() => { try { return JSON.parse(localStorage.getItem('obs.som')); } catch { return null; } });   // what the split changed, to undo
+  const keepSound = (kept) => { setSound(kept); if (kept) localStorage.setItem('obs.som', JSON.stringify(kept)); else localStorage.removeItem('obs.som'); };
   const obs = useRef(null);
   useEffect(() => () => obs.current?.close(), []);
   const address = link('#/obs/cena');
@@ -464,6 +519,19 @@ function Setup({ scene, plan, change, piece, nameOf }) {
     setState(await readObs(obs.current));
     setMsg(t('scene.fit.added', { name, scene: state.scene }));
   });
+  const canRecord = () => run(async () => {
+    const { pasta, formato } = await prepareRecording(obs.current, state.scene, address.replace('#/obs/cena', ''));
+    if (pasta) await api.post('/api/aovivo/gravacoes', { pasta });
+    setState(await readObs(obs.current));
+    setMsg([t('studio.ready', { folder: pasta ?? '—' }), !plays(formato) && t('studio.format', { f: formato })].filter(Boolean).join(' '));
+  });
+  const listPrograms = () => run(async () => setPrograms(await programsOf(obs.current, state.scene)));
+  const split = () => run(async () => {
+    const kept = await splitSound(obs.current, state.scene, chosen);
+    keepSound(kept);
+    setMsg(t(kept.page || kept.created.length ? 'studio.split' : 'studio.silent'));
+  });
+  const join = () => run(async () => { await joinSound(obs.current, sound); keepSound(null); setMsg(t('studio.joined')); });
   const undo = () => run(async () => { await undoAlign(obs.current, moved); setMoved(null); setMsg(t('scene.o.undone')); });
   return (
     <Fold title={t('scene.once')}>
@@ -495,6 +563,21 @@ function Setup({ scene, plan, change, piece, nameOf }) {
         {state && <button type="button" disabled={busy || !areas.some((a) => sourceOf(a.id))} onClick={align}>{t('scene.o.align')}</button>}
         {moved?.length > 0 && <button type="button" disabled={busy} onClick={undo}>{t('scene.o.undo')}</button>}
       </form>
+      {state && (
+        <div className="se-sound small">
+          <h5>{t('studio.title')}</h5>
+          <div className="se-row"><button type="button" disabled={busy} onClick={canRecord}>{t('studio.record')}</button><span className="muted">{t('studio.recordHelp')}</span></div>
+          <p className="muted">{t('studio.soundHelp')}</p>
+          {!scene.jogo.app && !programs && <p className="se-warn">{t('studio.noGame')}</p>}
+          <div className="se-row">
+            {sound ? <button type="button" disabled={busy} onClick={join}>{t('studio.join')}</button> : <button type="button" className="primary" disabled={busy} onClick={split}>{t('studio.splitGo')}</button>}
+            {!sound && <button type="button" disabled={busy} onClick={listPrograms}>{t('studio.programs')}</button>}
+          </div>
+          {!sound && programs?.map((p) => (
+            <label key={p.value}><input type="checkbox" checked={chosen.includes(p.value)} onChange={(e) => setChosen((c) => (e.target.checked ? [...c, p.value] : c.filter((x) => x !== p.value)))} /> {p.name}</label>
+          ))}
+        </div>
+      )}
       <label className="se-row small">{t('scene.fit.picture')}
         <input type="file" accept="image/*" disabled={busy} onChange={(e) => { const f = e.target.files[0]; e.target.value = ''; if (f) fitPicture(f); }} />
       </label>

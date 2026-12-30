@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-const { barShape, countdown, giveWay, onAir, screenOf, secondsLeft, layoutScene, newArea, readScene, snapBox, toRect } = await import('../src/obsScene.js');
+const { analysisBoxes, barShape, cameraUrl, countdown, giveWay, onAir, screenOf, secondsLeft, layoutScene, newArea, readScene, snapBox, toRect } = await import('../src/obsScene.js');
 const { alignObs, authOf, backTo, connectObs, readObs, undoAlign } = await import('../src/obsSocket.js');
 
 const at = (list, id) => list.find((x) => x.id === id);
@@ -68,15 +68,18 @@ test('o que vai ao ar: sozinho pela etapa ou pelo celular, e a escolha à mão s
   const s = (ar, more = {}) => readScene({ ar, livres: [newArea('Câmera', { id: 'camera', proporcao: 1, tamanho: 20 })], ...more });
   const auto = s({ tela: 'auto' });
   assert.equal(readScene({}).ar.tela, 'auto');
-  assert.deepEqual([onAir(auto, 'draft'), onAir(auto, 'carregamento'), onAir(auto, 'partida'), onAir(auto, null)], ['draft', 'partida', 'partida', 'partida']);
+  assert.deepEqual([onAir(auto, 'draft'), onAir(auto, 'carregamento'), onAir(auto, 'partida'), onAir(auto, null)], ['draft', 'draft', 'partida', 'partida']);
+  assert.equal(onAir(s({ tela: 'auto' }, { draft: { carregamento: false } }), 'carregamento'), 'partida', 'quem quer ver o carregamento do jogo desliga');
+  // a partida que acabou fica no ar até o usuário sair dela, mesmo com o próximo draft andando
+  assert.deepEqual([onAir(auto, 'draft', { ligado: true, etapa: 'draft', analise: 8 }), onAir(s({ tela: 'pausa' }), 'draft', { analise: 8 })], ['analise', 'pausa']);
   // o celular manda na etapa enquanto a leitura está ligada
   const phone = (etapa, ligado = true) => onAir(auto, 'draft', { ligado, etapa });
   assert.deepEqual([phone('fora'), phone('draft'), phone('carregamento'), phone('partida'), phone(null), phone('fora', false)],
-    ['fora', 'draft', 'partida', 'partida', 'draft', 'draft']);
+    ['fora', 'draft', 'draft', 'partida', 'draft', 'draft']);
   assert.deepEqual(['partida', 'draft', 'fora', 'pausa'].map((tela) => onAir(s({ tela }), 'draft', { ligado: true, etapa: 'fora' })), ['partida', 'draft', 'fora', 'pausa']);
   // a marca antiga ("mostrar o draft sozinho") vira o Automático
   const old = s({ tela: 'partida', antes: 'partida' }, { draft: { auto: true, camera: true } });
-  assert.deepEqual([old.ar.tela, old.ar.antes, old.draft], ['auto', 'auto', { camera: true }]);
+  assert.deepEqual([old.ar.tela, old.ar.antes, old.draft], ['auto', 'auto', { camera: true, estilo: 'lados', carregamento: true }]);
   assert.equal(readScene(readScene({ ar: { tela: 'partida' } })).ar.tela, 'partida');
   const seen = (scene) => screenOf(scene, layoutScene(scene), onAir(scene, 'partida'));
   const out = seen(s({ tela: 'fora' }));
@@ -174,4 +177,26 @@ test('conecta, lê a cena no ar, alinha as fontes e desfaz', async () => {
   assert.deepEqual(set[1].sceneItemTransform, backTo(state.sources[0].transform));
   assert.equal('boundsWidth' in set[1].sceneItemTransform, false, 'o OBS recusa limite de tamanho zero');
   await assert.rejects(obs.call('Nada'), /204/);
+});
+
+test('o link da câmera: só https, o de enviar vira o de ver, mudo a não ser que peçam som', () => {
+  assert.equal(cameraUrl('https://vdo.ninja/?push=abc'), 'https://vdo.ninja/?view=abc&cleanoutput=&cover=&noaudio=');
+  assert.equal(cameraUrl('https://vdo.ninja/?view=abc&noaudio', true), 'https://vdo.ninja/?view=abc&cleanoutput=&cover=');
+  for (const bad of ['', null, 'abc', 'http://vdo.ninja/?view=a', 'javascript:alert(1)', 'https://vdo.ninja/']) assert.equal(cameraUrl(bad), null, String(bad));
+  assert.equal(cameraUrl('https://outra.camera/x'), 'https://outra.camera/x');
+});
+
+test('a câmera com link sobe para o canto direito no draft e na análise, e a faixa de baixo fica inteira', () => {
+  const scene = (link) => readScene({ draft: { camera: true, estilo: 'campeonato' }, livres: [newArea('Câmera', { id: 'camera', proporcao: 16 / 9, tamanho: 20, canto: 'baixo-esq', link })] });
+  const see = (s, k) => screenOf(s, layoutScene(s), k);
+  const own = scene('https://vdo.ninja/?view=abc');
+  const [cam] = see(own, 'draft').areas;
+  assert.deepEqual([cam.x + cam.w, cam.y, cam.fixed], [1920, 0, true]);
+  assert.equal(see(scene(''), 'draft').areas[0].fixed, undefined, 'sem link, quem põe a câmera é o OBS: ela não sai do lugar');
+  const { areas, cover } = see(own, 'analise');
+  const { main, side, strip } = analysisBoxes(cover, areas, true);
+  assert.deepEqual([strip.x, strip.w, strip.y + strip.h], [0, 1920, 1080]);
+  assert.deepEqual([main.x, main.w, main.h], [0, cam.x, strip.y]);
+  assert.deepEqual([side.x, side.y, side.y + side.h], [cam.x, cam.h, strip.y]);
+  assert.deepEqual(analysisBoxes(cover, [], false), { main: cover, side: null, strip: null });
 });
