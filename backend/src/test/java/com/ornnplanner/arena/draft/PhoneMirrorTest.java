@@ -40,7 +40,7 @@ class PhoneMirrorTest {
     @Test
     void itWaitsForTheCableAndComesBackUntilTheUserClosesTheWindow() throws Exception {
         // ends as a slipped cable (2) twice, then as a closed window (0)
-        PhoneMirrorService s = service("echo x>>\"%~dp0vezes\"\r\nfor /f %%c in ('find /c \"x\" ^< \"%~dp0vezes\"') do if %%c geq 3 exit 0\r\nexit 2\r\n");
+        PhoneMirrorService s = service("echo x>>\"%~dp0vezes\"\r\nfor /f %%c in ('%SystemRoot%\\System32\\find.exe /c \"x\" ^< \"%~dp0vezes\"') do if %%c geq 3 exit 0\r\nexit 2\r\n");
         assertEquals("esperando", s.start().etapa);
         Thread.sleep(300);
         assertFalse(Files.exists(dir.resolve("vezes")), "sem celular no cabo, nada abre");
