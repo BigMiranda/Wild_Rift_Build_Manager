@@ -42,6 +42,10 @@ public class MyMatchesService {
         public String runa;
         /** Item id -> the number the game drew over its icon (Coração de Aço's health gained). */
         public Map<Long, Integer> acumulos = new LinkedHashMap<>();
+        /** Item id -> what the game counted for it in the match, by kind (dano, mitigado, cura, anticura, ouro; null = not read); boots as they were held. */
+        public Map<Long, Map<String, Double>> contou = new LinkedHashMap<>();
+        /** What the damage thrown at the user was mostly made of: fisica, mista or magica (the reports' cuts); null = not read. */
+        public String golpes;
         public Double sofrido;
         public Double evitado;
         public Double causado;
@@ -142,6 +146,15 @@ public class MyMatchesService {
                     }
                 }
             }
+            for (Object o : list(map(measures.get("estatisticas")).get("itens"))) {
+                Model.ItemDef it = byName.get(text(map(o).get("nome")));
+                boolean held = it != null && (it.finished() || it.boots()) && list(gear.get("itens")).stream().anyMatch(x -> it.name.equals(map(x).get("nome")));
+                Map<String, Double> c = held ? counted(CountedStats.load().of("itens", it.name), list(map(o).get("numeros"))) : Map.of();
+                if (!c.isEmpty()) {
+                    r.contou.put(it.id, c);
+                }
+            }
+            r.golpes = thrown(list(map(map(map(measures.get("dicas")).get("dano_sofrido")).get("Dano pré-mitigação sofrido")).get("linhas")));
             List<Object> runes = list(gear.get("runas"));
             r.runa = runes.isEmpty() ? null : text(map(runes.get(0)).get("nome"));
             Map<String, Object> general = map(measures.get("geral"));
@@ -153,6 +166,45 @@ public class MyMatchesService {
             out.add(r);
         }
         return out;
+    }
+
+    private static final java.util.Set<String> KINDS = java.util.Set.of("dano", "mitigado", "cura", "anticura", "ouro");
+
+    /**
+     * An item's numbers of one match by kind: the first of each kind, the one the reader seldom loses (a wrapped sentence runs
+     * over the lower ones). Null = it should be there and was not read, so that whoever averages knows how many are
+     * missing. The damage to minions only is left out.
+     */
+    static Map<String, Double> counted(List<CountedStats.Label> labels, List<Object> numbers) {
+        Map<String, Double> out = new LinkedHashMap<>();
+        if (numbers.size() > labels.size()) {
+            return out;   // another row's numbers
+        }
+        for (int i = 0; i < labels.size(); i++) {
+            CountedStats.Label l = labels.get(i);
+            if (l.unidade == null && KINDS.contains(l.tipo) && !l.rotulo.contains("tropas") && !out.containsKey(l.tipo)) {
+                out.put(l.tipo, i < numbers.size() && numbers.get(i) instanceof Number ? (Double) ((Number) numbers.get(i)).doubleValue() : null);
+            }
+        }
+        return out;
+    }
+
+    /** The kind of the damage thrown at a player, by the reports' cuts (relatorio_partidas.yml, composicao). */
+    static String thrown(List<Object> lines) {
+        double physical = 0;
+        double magic = 0;
+        double all = 0;
+        for (Object l : lines) {
+            Map<String, Object> d = map(map(l).get("dano"));
+            for (Map.Entry<String, Object> e : d.entrySet()) {
+                double v = e.getValue() instanceof Number ? ((Number) e.getValue()).doubleValue() : 0;
+                all += v;
+                physical += "fisico".equals(e.getKey()) ? v : 0;
+                magic += "magico".equals(e.getKey()) ? v : 0;
+            }
+        }
+        RealMatchReportModel.Settings cuts = new RealMatchReportModel.Settings();
+        return all <= 0 ? null : physical / all >= cuts.physicalMin ? "fisica" : magic / all >= cuts.magicMin ? "magica" : "mista";
     }
 
     private static String text(Object o) {

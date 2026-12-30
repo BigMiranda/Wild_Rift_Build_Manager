@@ -1,7 +1,7 @@
 /**
  * What the user's own real matches say on the stream (docs/ao-vivo-obs.md), pure: the favorite items beside the ranks and
  * the ticker's sentences. The rows come from the backend (MyMatchesService), one per match, oldest first: { id, data,
- * coleta, campeao, venceu, minutos, itens, bota, runa, acumulos, sofrido, evitado, participacao, inimigos }.
+ * coleta, campeao, venceu, minutos, itens, bota, runa, acumulos, contou, golpes, sofrido, evitado, participacao, inimigos }.
  * Every sentence is a count of what happened, never a promise: comparisons only past what luck alone would do.
  */
 /** "Of late": the champion's newest matches the favorites are counted in. */
@@ -62,18 +62,36 @@ function clean(rows, read, times = 4) {
   return all.filter(([v]) => v <= usual * times).map(([v]) => v);
 }
 
+/** How many items a list shows. */
+const LIST = 4;
+
 const mean = (v) => v.reduce((a, b) => a + b, 0) / v.length;
 
-/** How many standard errors apart the wins with and without something are. */
-function apart(a, b) {
-  const p = (wins(a) + wins(b)) / (a.length + b.length);
+/** How many standard errors apart two sets of matches are in how often something happened (by default, winning). */
+function apart(a, b, times = wins) {
+  const p = (times(a) + times(b)) / (a.length + b.length);
   const e = Math.sqrt(p * (1 - p) * (1 / a.length + 1 / b.length));
-  return e > 0 ? (wins(a) / a.length - wins(b) / b.length) / e : 0;
+  return e > 0 ? (times(a) / a.length - times(b) / b.length) / e : 0;
+}
+
+/** The part of an item's matches that must have its number read: the ones lost are not lost at random. */
+const READ = 0.75;
+
+/** What the game counted for each item, of one kind: [{ item, valor (mean per match), max }], the highest first. */
+function counted(rows, kind) {
+  const by = new Map();
+  for (const r of rows) for (const [id, c] of Object.entries(r.contou ?? {})) if (kind in c) by.set(id, [...(by.get(id) ?? []), c[kind]]);
+  return [...by].filter(([, all]) => all.filter((v) => v != null).length >= READ * all.length).map(([id, read]) => {
+    const all = read.filter((v) => v != null);
+    const usual = median(all.filter((v) => v > 0).concat(all.some((v) => v > 0) ? [] : [0]));
+    const good = all.filter((v) => v <= usual * 5);   // past that, a misreading
+    return { item: Number(id), n: good.length, valor: good.length ? Math.round(mean(good)) : 0, max: Math.max(0, ...good) };
+  }).filter((x) => x.n >= FEW && x.valor > 0).sort((a, b) => b.valor - a.valor);
 }
 
 /**
  * The sentences: [{ k, ...numbers }], `k` = the text's key (`my.<k>`) and what the user turns off. Those with `item`,
- * `runa` or `inimigo` name something. Empty with fewer than FEW matches.
+ * `runa` or `inimigo` name something; `lista` = [{ item, valor }], `em` = 'pct' when the values are percentages. Empty with fewer than FEW matches.
  */
 export function insights(all, choice) {
   const { champion, rows } = chosen(all, choice);
@@ -97,7 +115,12 @@ export function insights(all, choice) {
     const had = rows.filter((r) => get(r).includes(top[0]));
     out.push({ k, [extra]: top[0], uso: pct(top[1], n), v: wins(had), d: had.length - wins(had) });
   };
-  using('item', (r) => r.itens, 'item');
+  const top = count(rows.flatMap((r) => r.itens)).filter(([, c]) => c >= FEW).slice(0, LIST);
+  if (top.length) {
+    out.push({ k: 'item', em: 'pct', lista: top.map(([item, c]) => ({ item, valor: pct(c, n) })) });
+    // of the most used, never of the luckiest
+    out.push({ k: 'itensVitoria', em: 'pct', lista: top.map(([item, c]) => ({ item, valor: pct(wins(rows.filter((r) => r.itens.includes(item))), c) })) });
+  }
   using('bota', (r) => [r.bota], 'item');
   using('runa', (r) => [r.runa], 'runa');
 
@@ -108,6 +131,26 @@ export function insights(all, choice) {
     return a.length >= 2 * FEW && b.length >= 2 * FEW ? { id, a, b, z: apart(a, b) } : null;
   }).filter((x) => x && x.z >= 1.96).sort((x, y) => y.z - x.z)[0];
   if (good) out.push({ k: 'itemBom', item: good.id, pct: pct(wins(good.a), good.a.length), sem: pct(wins(good.b), good.b.length), n: good.a.length });
+
+  for (const [k, kind] of [['contouDano', 'dano'], ['contouBloqueado', 'mitigado'], ['contouCura', 'cura'], ['contouAnticura', 'anticura'], ['contouOuro', 'ouro']]) {
+    const lista = counted(rows, kind);
+    if (lista.length) out.push({ k, lista: lista.slice(0, LIST).map(({ item, valor }) => ({ item, valor })) });
+    if (kind === 'dano' && lista.length) {
+      const best = lista.reduce((a, b) => (b.max > a.max ? b : a));
+      out.push({ k: 'recordeItem', item: best.item, max: best.max });
+    }
+  }
+
+  // what is bought more against one kind of damage than against the rest, past luck
+  for (const [k, kind] of [['contraMagica', 'magica'], ['contraFisica', 'fisica']]) {
+    const a = rows.filter((r) => r.golpes === kind);
+    const b = rows.filter((r) => r.golpes && r.golpes !== kind);
+    if (a.length < 2 * FEW || b.length < 2 * FEW) continue;
+    const lista = count(a.flatMap((r) => [...r.itens, r.bota].filter(Boolean))).filter(([, c]) => c >= FEW)
+      .map(([item, c]) => ({ item, valor: pct(c, a.length), z: apart(a, b, (x) => x.filter((r) => r.itens.includes(item) || r.bota === item).length) }))
+      .filter((x) => x.z >= 1.96).sort((x, y) => y.z - x.z).slice(0, LIST).map(({ item, valor }) => ({ item, valor }));
+    if (lista.length) out.push({ k, em: 'pct', lista });
+  }
 
   const foes = count(rows.flatMap((r) => r.inimigos)).filter(([, c]) => c >= FEW).map(([name]) => {
     const a = rows.filter((r) => r.inimigos.includes(name));

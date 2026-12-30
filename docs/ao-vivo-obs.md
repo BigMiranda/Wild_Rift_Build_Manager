@@ -143,6 +143,13 @@ OBS" do Ao vivo (e na lista de partidas, para arrumar antes de abrir uma).
   um inimigo ("no time inimigo", não na rota), com 5 ou mais; e um número 4 vezes maior que o comum é erro de leitura e
   fica fora. As linhas vêm de `MyMatchesService` (`GET /api/draft/minhas`): só o lado do usuário e os campeões inimigos,
   sem nomes e nunca de um colega.
+  **Os itens, em figuras** (`LineParts.jsx`: item, campeão e runa aparecem pela imagem, sem o nome): os 4 mais usados e as
+  vitórias com cada um; dano, dano bloqueado, cura, cura tirada e ouro por item, por partida, e o recorde, como o jogo contou
+  (a aba Item, a mesma fonte da ficha do item em Partidas › Relatórios); e o que ele compra mais contra dano mágico ou
+  físico, só quando a diferença passa de 2 erros padrão. O tipo de dano é o do que bateu no usuário, pelos cortes dos
+  relatórios. De cada item só vale o primeiro número de cada tipo, e só se foi lido em 3/4 das partidas: os de baixo se
+  perdem na leitura, e não ao acaso (a média das leituras completas da Mobilização Blindada dava 722, contra 1.837).
+  Os efeitos comparados com a classe ("passa menos dano que o comum") ficaram fora: não se explicam numa frase curta.
 - **Montar pela minha cena** (`obsFit.js`, puro): monta as peças em volta do que já está no OBS. Conectado, lê onde cada fonte
   está desenhada, escolhe o jogo (a fonte já marcada como jogo, ou a maior que não é câmera nem imagem), tira dele as faixas
   pretas, deixa as outras fontes à vista e põe a build, o letreiro e a próxima decisão nos maiores espaços vazios. O que

@@ -11,6 +11,7 @@ import { addPage, alignObs, connectObs, pictureOf, readObs, undoAlign } from '..
 import Fold from '../Fold.jsx';
 import SceneView from './SceneView.jsx';
 import { championsOf, FEW, lastCollection, usualChampion } from '../../myMatches.js';
+import LineParts from './LineParts.jsx';
 import { numberLines } from './numberLines.js';
 import './sceneEditor.css';
 
@@ -343,7 +344,7 @@ function TickerFields({ letreiro, mine, byId, onChange }) {
       {numeros.on && (lines.length ? (
         <ul className="se-lines">
           {lines.map((x) => (
-            <li key={x.k}><label><input type="checkbox" checked={!x.off} onChange={() => set({ fora: x.off ? numeros.fora.filter((k) => k !== x.k) : [...numeros.fora, x.k] })} /> {x.text}</label></li>
+            <li key={x.k}><label><input type="checkbox" checked={!x.off} onChange={() => set({ fora: x.off ? numeros.fora.filter((k) => k !== x.k) : [...numeros.fora, x.k] })} /> <span title={x.text}><LineParts parts={x.parts} size={24} /></span></label></li>
           ))}
         </ul>
       ) : <p className="small muted">{t('my.few', { n: FEW })}</p>)}

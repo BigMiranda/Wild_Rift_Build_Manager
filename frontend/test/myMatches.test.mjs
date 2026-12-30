@@ -36,7 +36,8 @@ test('as frases contam o que aconteceu, de Ornn ou de todos', () => {
   const rows = [...many(12, (i) => ({ venceu: i % 3 !== 0 })), ...many(6, () => ({ campeao: 'Shen', venceu: false }))];
   const ornn = insights(rows, { ...TODAS, campeao: 'Ornn' });
   assert.deepEqual(by(ornn, 'saldo'), { k: 'saldo', champion: 'Ornn', n: 12, v: 8, d: 4, pct: 67 });
-  assert.deepEqual([by(ornn, 'item').item, by(ornn, 'item').uso], [1, 100]);
+  assert.deepEqual(by(ornn, 'item').lista, [{ item: 1, valor: 100 }, { item: 2, valor: 100 }]);
+  assert.deepEqual(by(ornn, 'itensVitoria').lista[0], { item: 1, valor: 67 });
   assert.deepEqual([by(insights(rows, { ...TODAS, campeao: 'todos' }), 'saldo').n, by(insights(rows, { ...TODAS, campeao: 'todos' }), 'saldo').champion], [18, null]);
   assert.deepEqual(insights(rows.slice(0, 4), TODAS), [], 'poucas partidas não dizem nada');
 });
@@ -66,4 +67,34 @@ test('a cena guardada antes não fala das partidas até ligar, e mostra 3 favori
   assert.deepEqual(s.letreiro.numeros, { on: false, quais: 'todas', campeao: null, fora: [] });
   assert.deepEqual(s.fora, { conta: 'smurf', favoritos: 'tres', campeao: null });
   assert.deepEqual(readScene(s), s);
+});
+
+test('o que o jogo contou por item: média por partida, sem leitura absurda e só com partidas bastantes', () => {
+  const rows = many(12, (i) => ({ contou: { 1: { dano: i === 3 ? 90000 : 1000 + i }, 2: { dano: 2000, mitigado: 500 }, ...(i < 4 ? { 7: { dano: 9000 } } : {}) } }));
+  const out = insights(rows, TODAS);
+  assert.deepEqual(by(out, 'contouDano').lista, [{ item: 2, valor: 2000 }, { item: 1, valor: 1006 }]);
+  assert.deepEqual([by(out, 'recordeItem').item, by(out, 'recordeItem').max], [2, 2000]);
+  assert.deepEqual(by(out, 'contouBloqueado').lista, [{ item: 2, valor: 500 }]);
+  assert.equal(by(out, 'contouCura'), undefined);
+  const lost = many(12, (i) => ({ contou: { 1: { anticura: i < 6 ? 300 : null }, 2: { anticura: i < 11 ? 200 : null } } }));
+  assert.deepEqual(by(insights(lost, TODAS), 'contouAnticura').lista, [{ item: 2, valor: 200 }], 'número perdido em muitas partidas não entra');
+});
+
+test('compro mais contra um tipo de dano só quando passa da sorte', () => {
+  const rows = many(40, (i) => ({ golpes: i % 2 ? 'magica' : 'fisica', itens: i % 2 ? [1, 5] : [1, 6], bota: 9 }));
+  const out = insights(rows, TODAS);
+  assert.deepEqual(by(out, 'contraMagica').lista, [{ item: 5, valor: 100 }]);
+  assert.deepEqual(by(out, 'contraFisica').lista, [{ item: 6, valor: 100 }]);
+  assert.equal(by(insights(rows.map((r) => ({ ...r, itens: [1] })), TODAS), 'contraMagica'), undefined);
+});
+
+test('itens, campeões e runas viram figuras, com a frase inteira guardada em palavras', () => {
+  const lines = numberLines(many(12, () => ({ contou: { 1: { dano: 1500 } } })), TODAS, new Map([[1, { name: 'Coração de Aço' }], [2, { name: 'Desespero Eterno' }], [9, { name: 'Bota' }]]));
+  const top = by(lines, 'item');
+  assert.deepEqual(top.parts.filter((p) => p.item).map((p) => p.item), [1, 2]);
+  assert.match(top.text, /Coração de Aço 100%, Desespero Eterno 100%/);
+  assert.ok(!top.parts.some((p) => typeof p === 'string' && /Coração/.test(p)));
+  assert.equal(by(lines, 'presa').parts.find((p) => p.campeao).campeao, 'Darius');
+  assert.equal(by(lines, 'runa').parts.find((p) => p.runa).runa, 'Aperto');
+  assert.ok(lines.every((x) => !x.text.includes('\u0001')));
 });

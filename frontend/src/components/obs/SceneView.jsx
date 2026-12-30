@@ -3,6 +3,7 @@ import { t } from '../../i18n.js';
 import { factsOf, likelyNodes, loadoutNow, meIn, readPlan } from '../../livePlan.js';
 import { stageOf } from '../../liveGame.js';
 import { favorites } from '../../myMatches.js';
+import LineParts from './LineParts.jsx';
 import { numberLines } from './numberLines.js';
 import { barShape, layoutScene, onAir, screenOf } from '../../obsScene.js';
 import { useBurn } from './Burn.jsx';
@@ -74,9 +75,9 @@ export default function SceneView({ scene, game, likely, byId, elos, mine, reade
 export const favoritesOf = (fora, mine, byId) => (fora.favoritos === 'nao' ? null
   : favorites(mine ?? [], fora.campeao, fora.favoritos === 'cinco' ? 5 : 3, (id) => byId.get(id)?.exclusiveGroups ?? []));
 
-/** The user's lines, what their matches say, and what the match says by itself. */
+/** The user's lines, what their matches say ({ text, parts }), and what the match says by itself. */
 function tickerLines(l, m, mine, byId) {
-  const own = [...l.frases.map((x) => x.trim()).filter(Boolean), ...(l.numeros.on ? numberLines(mine, l.numeros, byId).filter((x) => !x.off).map((x) => x.text) : [])];
+  const own = [...l.frases.map((x) => x.trim()).filter(Boolean), ...(l.numeros.on ? numberLines(mine, l.numeros, byId).filter((x) => !x.off) : [])];
   if (!l.partida || !m) return own;
   const { me, read, load, name } = m;
   return [
@@ -87,15 +88,15 @@ function tickerLines(l, m, mine, byId) {
   ].filter(Boolean);
 }
 
-/** A line of text going by for ever: the group is repeated as many times as it takes to fill the width. */
+/** Lines (words, or words and pictures) going by for ever: the group is repeated as many times as it takes to fill the width. */
 function Ticker({ w, h, lines, pace }) {
   const one = useRef(null);
   const [len, setLen] = useState(0);
-  const text = lines.join('|');
+  const text = lines.map((x) => x.text ?? x).join('|');
   useLayoutEffect(() => { setLen(one.current?.offsetWidth ?? 0); }, [text, h]);
   if (!lines.length) return null;
   const copies = len ? Math.ceil(w / len) + 1 : 1;
-  const group = (k) => <span key={k} ref={k === 0 ? one : undefined} aria-hidden={k > 0}>{lines.map((x, i) => <b key={i}>{x}<i /></b>)}</span>;
+  const group = (k) => <span key={k} ref={k === 0 ? one : undefined} aria-hidden={k > 0}>{lines.map((x, i) => <b key={i}><LineParts parts={x.parts ?? x} size={Math.round(h * 0.7)} /><i /></b>)}</span>;
   return (
     <div className="ob ob-letreiro" style={{ fontSize: h * 0.46 }}>
       <p style={len ? { '--len': `${-len}px`, animationDuration: `${len / Math.max(10, pace)}s` } : undefined}>{Array.from({ length: copies }, (_, k) => group(k))}</p>
