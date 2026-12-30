@@ -163,9 +163,12 @@ public class RealMatchScreenService {
             gear.put(String.valueOf(p.get("jogador")), UserPathService.gear((Map<String, Object>) p.get("medidas"), form, String.valueOf(p.get("jogador"))));
         }
         out.put("equipamento", gear);
-        // what A Coletora's executions added to each victim's damage before mitigation ({victim: {attacker: amount}})
+        // what the executions added to each victim's damage before mitigation ({victim: {attacker: amount}})
         Map<String, List<String>> held = new LinkedHashMap<>();
-        gear.forEach((k, v) -> held.put(k, PreMitigation.names((Map<String, Object>) v)));
+        for (Map<String, Object> p : players) {
+            String who = String.valueOf(p.get("jogador"));
+            held.put(who, PreMitigation.with(PreMitigation.names((Map<String, Object>) gear.get(who)), p.get("campeao")));
+        }
         Map<String, Object> executions = new LinkedHashMap<>();
         for (Map<String, Object> p : players) {
             Object measures = p.get("medidas");

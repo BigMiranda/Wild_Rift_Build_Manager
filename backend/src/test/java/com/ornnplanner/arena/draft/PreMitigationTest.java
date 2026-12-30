@@ -42,6 +42,11 @@ class PreMitigationTest {
     }
 
     @Test
+    void aChampionWhoExecutesCountsLikeTheItem() {
+        assertEquals(Set.of("i1"), PreMitigation.holders(Map.of("i1", PreMitigation.with(List.of(), "Pyke"), "i2", PreMitigation.with(List.of(), "Ornn"))));
+    }
+
+    @Test
     void theNamesOfALoadoutInItsTwoShapes() {
         assertEquals(List.of("A Coletora"), PreMitigation.names(Map.of("itens", List.of(Map.of("nome", "A Coletora")))));
         assertEquals(List.of("A Coletora"), PreMitigation.names(Map.of("itens", List.of("A Coletora"))));

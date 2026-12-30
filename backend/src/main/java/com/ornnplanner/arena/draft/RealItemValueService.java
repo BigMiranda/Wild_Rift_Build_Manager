@@ -315,7 +315,7 @@ public class RealItemValueService {
         String medidas = jdbc.queryForObject("SELECT medidas FROM partida_importada_jogador WHERE partida_id = ? AND lado = ? AND n = ?",
                 String.class, matchId, key.substring(0, 1), Integer.parseInt(key.substring(1)));
         Map<String, List<String>> held = new LinkedHashMap<>();
-        r.players.forEach(x -> held.put(x.key, x.itemNames));
+        r.players.forEach(x -> held.put(x.key, PreMitigation.with(x.itemNames, x.champion)));
         Damage damage = damageOf(medidas == null ? Map.of()
                 : PreMitigation.without(JSON.readValue(medidas, new TypeReference<Map<String, Object>>() { }), PreMitigation.holders(held)));
 

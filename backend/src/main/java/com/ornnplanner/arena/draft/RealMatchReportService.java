@@ -366,9 +366,9 @@ public class RealMatchReportService {
             }
             m.players.add(p);
         }
-        // before mitigation, without the executions (who holds the item is known only now)
+        // before mitigation, without the executions (who executes is known only now)
         Map<String, List<String>> items = new LinkedHashMap<>();
-        m.players.forEach(p -> items.put(p.key, p.items));
+        m.players.forEach(p -> items.put(p.key, PreMitigation.with(p.items, p.champion)));
         java.util.Set<String> executing = PreMitigation.holders(items);
         byPlayer.forEach((p, measures) -> {
             Map<String, Object> tips = (Map<String, Object>) PreMitigation.without(measures, executing).getOrDefault("dicas", Map.of());

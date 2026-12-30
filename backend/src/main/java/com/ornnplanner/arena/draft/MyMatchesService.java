@@ -112,15 +112,15 @@ public class MyMatchesService {
                 + "WHERE p.colega IS NULL AND j.campeao IS NOT NULL ORDER BY p.id, j.n", rs -> {
             enemies.computeIfAbsent(rs.getLong(1), k -> new ArrayList<>()).add(rs.getString(2).trim());
         });
-        // who held an executing item in each match: its executions leave the damage before mitigation
+        // who executes in each match (by an item or by its own kit): it leaves the damage before mitigation
         Map<Long, java.util.Set<String>> executing = new LinkedHashMap<>();
         for (String name : CountedStats.load().executes()) {
-            jdbc.query("SELECT j.partida_id, j.lado || j.n, j.medidas FROM partida_importada_jogador j JOIN partida_importada p ON p.id = j.partida_id "
-                    + "WHERE p.colega IS NULL AND instr(j.medidas, ?) > 0", rs -> {
-                if (PreMitigation.names(map(json(rs.getString(3)).get("equipamento"))).contains(name)) {
+            jdbc.query("SELECT j.partida_id, j.lado || j.n, j.medidas, j.campeao FROM partida_importada_jogador j JOIN partida_importada p ON p.id = j.partida_id "
+                    + "WHERE p.colega IS NULL AND (instr(j.medidas, ?) > 0 OR j.campeao = ?)", rs -> {
+                if (PreMitigation.with(PreMitigation.names(map(json(rs.getString(3)).get("equipamento"))), rs.getString(4)).contains(name)) {
                     executing.computeIfAbsent(rs.getLong(1), k -> new java.util.LinkedHashSet<>()).add(rs.getString(2));
                 }
-            }, name);
+            }, name, name);
         }
         List<Row> out = new ArrayList<>();
         for (Map<String, Object> m : jdbc.queryForList("SELECT p.id, p.data_hora, p.coletado_em, p.conta, p.resultado, p.graficos, p.meu_lado, p.meu_indice, j.campeao, j.medidas, a.dados "

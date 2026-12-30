@@ -87,7 +87,7 @@ public final class CountedStats {
         return loaded;
     }
 
-    /** The items whose execution the game adds to the damage before mitigation (seed, execucoes): {@link PreMitigation}. */
+    /** The items and champions whose execution the game adds to the damage before mitigation (seed, execucoes): {@link PreMitigation}. */
     public Set<String> executes() {
         return executes;
     }

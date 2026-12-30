@@ -13,7 +13,7 @@ import java.util.Set;
  * counts an execution of A Coletora as thousands of true damage there (about 7,000 per kill), though the victim only
  * lost the little health it had left. True damage passes no armor and no magic resistance, so what really was aimed is
  * what got through: the same attacker's true part in "Total de dano sofrido". Only the lines of an attacker who holds
- * an executing item (estatisticas_partida.yml, execucoes) change; what was read is never written over.
+ * an executing item or whose own kit executes (Pyke, Urgot...; estatisticas_partida.yml, execucoes) change; what was read is never written over.
  */
 public final class PreMitigation {
 
@@ -23,7 +23,16 @@ public final class PreMitigation {
     private PreMitigation() {
     }
 
-    /** The players, of those given with their items' names, who hold an executing item. */
+    /** What {@link #holders} looks at in a player: the items' names and the champion's. */
+    public static List<String> with(Collection<String> items, Object champion) {
+        List<String> out = new ArrayList<>(items);
+        if (champion != null) {
+            out.add(String.valueOf(champion).trim());
+        }
+        return out;
+    }
+
+    /** The players, of those given by {@link #with}, who execute. */
     public static Set<String> holders(Map<String, ? extends Collection<String>> items) {
         Set<String> out = new LinkedHashSet<>();
         items.forEach((key, names) -> {

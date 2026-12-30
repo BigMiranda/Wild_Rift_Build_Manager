@@ -178,10 +178,11 @@ runas:
     - {rotulo: Total de Escudo, tipo: escudo, conta: concedido}
     - {rotulo: Dano bloqueado, tipo: mitigado, conta: absorvido}
 
-# Itens que executam: o jogo soma a execução ao "Dano pré-mitigação sofrido" da vítima como milhares de Dano Verdadeiro (cerca
+# Itens e campeões que executam: o jogo soma a execução ao "Dano pré-mitigação sofrido" da vítima como milhares de Dano Verdadeiro (cerca
 # de 7 mil por abate com A Coletora; 221 leituras com o item contra 2.018 sem ele, Rodada 40). Os relatórios trocam a parte
-# verdadeira dessas linhas pela que de fato passou, a do "Total de dano sofrido" (arena/draft/PreMitigation).
-execucoes: [A Coletora]
+# verdadeira dessas linhas pela que de fato passou, a do "Total de dano sofrido" (arena/draft/PreMitigation). Os campeões são os do catálogo de formas de dano (`execucao`) em que a parte verdadeira caiu na
+# conferência com 228 partidas: Pyke de 66% para 13%, Urgot de 37% para 7%, Aurelion Sol, Smolder e Syndra de 18% para 1% a 4%.
+execucoes: [A Coletora, Pyke, Urgot, Aurelion Sol, Smolder, Syndra]
 
 itens:
   Capuz da Morte de Rabadon:
