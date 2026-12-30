@@ -156,7 +156,7 @@ class SourceCatalogTest {
     /** The fight's sheets and the texts were read apart: where they differ is known and written, never silent. */
     @Test
     void agreesWithTheKitSheets() {
-        Set<String> known = Set.of("Corki|R tipo magico", "Sivir|3 escudo", "Kennen|2 controle");
+        Set<String> known = Set.of("Sivir|3 escudo", "Kennen|2 controle");
         Set<String> different = new LinkedHashSet<>();
         map(seed("kits").get("campeoes")).forEach((name, o) -> map(map(o).get("habilidades")).forEach((slot, h) -> {
             SourceCatalog.Source s = catalog.group("campeoes").get(name + "|" + slot);

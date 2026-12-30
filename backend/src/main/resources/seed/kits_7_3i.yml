@@ -3622,8 +3622,11 @@ campeoes:
     alcance: 550
     espera_ataque: 0.2
     velocidade_projetil: 2000
-    lacunas: [ataques_mistos, cargas_dos_misseis, rastro_da_valquiria]
-    nota: "sem a passiva (ataques mágicos em parte); a Barragem tem 1 míssil por 4 s"
+    # O Corki do Wild Rift foi refeito: a ultimate é física e a passiva soma Dano Verdadeiro (texto do 7.3i; a ultimate física
+    # foi conferida pelo usuário no jogo em 30/12/2026).
+    lacunas: [grandao_separado, o_pacote, cargas_por_ataque, rastro_da_valquiria]
+    nota: "o Grandão entra na média dos mísseis; sem O Pacote; os 16% da passiva não contam o crítico nem a Lâmina Arcana"
+    ao_atacar: {nome: Fragmentação Hextec, dano: {tipo: verdadeiro, dda: 0.16}}
     mobilidade: {"2": avanco}
     habilidades:
       "1": {nome: Bomba de Fósforo, forma: zonas, origem: ponto, recarga: [9, 8, 7, 6], conjuracao: 0.25, atraso: 0.4, alcance: 825, zonas: [{forma: circulo, raio: 250}],
@@ -3631,9 +3634,12 @@ campeoes:
       "2": {nome: Valquíria, forma: avanco, recarga: [18, 16, 14, 12], alcance: 600, velocidade: 650, ate_ponto: true, raio: 200,
             dano: {tipo: magico, base: [75, 125, 175, 225], dda_bonus: 0.75, pdh: 0.75}, nota: "metade do rastro de 2,5 s", fontes: "texto do jogo; geometria: EST"}
       "3": {nome: Metralhadora, forma: canal, recarga: [12], duracao: 4, intervalo: 0.25, zonas: [{forma: setor, angulo: 35, raio: 600}],
-            dano: {tipo: fisico, base: [80, 140, 200, 260], dda_bonus: 2.2}, efeitos: {reduz_arm: {pct: 0.1, duracao: 2}}, fontes: "texto do jogo; cone: EST"}
-      "R": {nome: Barragem de Mísseis, forma: linha, recarga: [4], cargas: 4, recarga_carga: 16, conjuracao: 0.15, alcance: 1300, largura: 80, velocidade: 2000,
-            dano: {tipo: magico, base: [70, 140, 210], dda_bonus: 0.65}, nota: "sem o Grandão; as cargas em 16 s, menos com ataques", fontes: "texto do jogo; geometria: EST"}
+            dano: {tipo: fisico, base: [80, 140, 200, 260], dda_bonus: 2.2}, efeitos: {reduz_arm: {pct: [0.12, 0.14, 0.16, 0.18], duracao: 2}, reduz_rm: {pct: [0.12, 0.14, 0.16, 0.18], duracao: 2}},
+            nota: "o jogo tira 12 a 18 pontos fixos; aqui em parte de 100 de resistência", fontes: "texto do jogo; cone: EST"}
+      "R": {nome: Barragem de Mísseis, forma: linha, recarga: [2], cargas: 4, recarga_carga: 6, conjuracao: 0.15, alcance: 1300, largura: 80, velocidade: 2000,
+            dano: {tipo: fisico, base: [93.3, 186.7, 280], dda_bonus: 0.867},
+            nota: "média de dois mísseis e um Grandão (o dobro); 16 s por carga, menos 2 s por ataque em Campeão: 6 s com cerca de 1 ataque por segundo (EST)",
+            fontes: "texto do jogo; geometria: EST"}
 
   Draven:
     qualidade: C
