@@ -113,7 +113,7 @@ export default function SceneEditor({ sc, game, likely, byId, reader, children }
           <button type="button" disabled={!redo} title={`${t('g.redo')} (Ctrl+Y)`} aria-label={t('g.redo')} onClick={() => redo()}>↷</button>
         </span>
       </div>
-      <Stage {...{ scene, plan, elos: sc.elos, game, likely, byId, sel, setSel, place, nameOf }} />
+      <Stage {...{ scene, plan, elos: sc.elos, game, likely, byId, reader, sel, setSel, place, nameOf }} />
       <p className="small muted se-hint">{t('scene.hint')} {manual && <button type="button" className="link" onClick={allAuto}>{t('scene.allAuto')}</button>}</p>
 
       <div className="se-row" role="group" aria-label={t('scene.model')}>
@@ -174,7 +174,7 @@ export default function SceneEditor({ sc, game, likely, byId, reader, children }
 }
 
 /** The page in small, with a box over each piece: a click picks it, a drag moves it, any side or corner resizes it (Shift keeps the proportion). */
-function Stage({ scene, plan, elos, game, likely, byId, sel, setSel, place, nameOf }) {
+function Stage({ scene, plan, elos, game, likely, byId, reader, sel, setSel, place, nameOf }) {
   const ref = useRef(null);
   const [k, setK] = useState(0);
   const [drag, setDrag] = useState(null);   // { id, box }
