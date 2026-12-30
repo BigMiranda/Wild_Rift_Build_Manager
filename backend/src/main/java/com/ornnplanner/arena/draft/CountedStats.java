@@ -6,8 +6,10 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * What each number of the game's Item and Rune tabs is (seed estatisticas_partida.yml): per item or rune, in the
@@ -33,6 +35,8 @@ public final class CountedStats {
 
     private final Map<String, Map<String, List<Label>>> byTab;
 
+    private final Set<String> executes = new LinkedHashSet<>();
+
     private CountedStats(Map<String, Map<String, List<Label>>> byTab) {
         this.byTab = byTab;
     }
@@ -46,8 +50,12 @@ public final class CountedStats {
             return loaded;
         }
         Map<String, Map<String, List<Label>>> out = new LinkedHashMap<>();
+        List<String> executes = new ArrayList<>();
         try (InputStream in = CountedStats.class.getResourceAsStream("/seed/estatisticas_partida.yml")) {
             Map<String, Object> y = in == null ? Map.of() : new Yaml().load(in);
+            if (y.get("execucoes") instanceof List) {
+                ((List<Object>) y.get("execucoes")).forEach(o -> executes.add(String.valueOf(o)));
+            }
             for (String tab : List.of("itens", "runas", "icones")) {
                 Map<String, List<Label>> names = new LinkedHashMap<>();
                 Object section = y.get(tab);
@@ -75,7 +83,13 @@ public final class CountedStats {
             throw new IllegalStateException("estatisticas_partida.yml", e);
         }
         loaded = new CountedStats(out);
+        loaded.executes.addAll(executes);
         return loaded;
+    }
+
+    /** The items whose execution the game adds to the damage before mitigation (seed, execucoes): {@link PreMitigation}. */
+    public Set<String> executes() {
+        return executes;
     }
 
     private static Map<String, String> statCodes;

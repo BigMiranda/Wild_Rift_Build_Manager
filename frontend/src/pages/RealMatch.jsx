@@ -15,42 +15,10 @@ import GuideReadings from '../components/GuideReadings.jsx';
 import { GameBoard, GameItems, GameRunes, GameStats, ItemDetail, useBoard } from '../components/MatchBoard.jsx';
 import ReadingFix from '../components/ReadingFix.jsx';
 import { numberCases } from '../readingCheck.js';
+import { DAMAGE_TYPES, potentialDamage } from '../potentialDamage.js';
 
 /** The views of the Dados screen, in the game's order (the medidas' keys that are not a view are left out). */
-const DAMAGE_TYPES = ['fisico', 'magico', 'verdadeiro'];
 const DAMAGE_COLORS = { fisico: '#f08c3c', magico: '#a07af0', verdadeiro: '#e6e9ee' };
-const PRE_TIP = 'Dano pré-mitigação sofrido';
-
-/**
- * The potential damage of each player: what it aimed at the enemy champions before their armor, resistances and
- * reductions, read from each victim's "Dano pré-mitigação sofrido" tooltip (who hit it, by type), next to what got
- * through (its "Dano causado" tooltip), both by type. Victims whose tooltip was not read count as nothing.
- */
-export function potentialDamage(players) {
-  const out = Object.fromEntries(players.map((p) => [p.jogador, { fisico: 0, magico: 0, verdadeiro: 0, total: 0, to: {}, real: 0, dealt: { fisico: 0, magico: 0, verdadeiro: 0 } }]));
-  let read = 0;
-  for (const v of players) {
-    const lines = v.medidas?.dicas?.dano_sofrido?.[PRE_TIP]?.linhas ?? [];
-    if (lines.length) read += 1;
-    for (const l of lines) {
-      const a = out[l.jogador];
-      if (!a) continue;
-      for (const k of DAMAGE_TYPES) a[k] += Number(l.dano?.[k] ?? 0);
-      a.total += Number(l.valor ?? 0);
-      a.to[v.jogador] = Number(l.valor ?? 0);
-    }
-  }
-  for (const p of players) {
-    for (const l of p.medidas?.dicas?.geral?.['Dano causado']?.linhas ?? []) {
-      const a = out[p.jogador];
-      a.real += Number(l.valor ?? 0);
-      // a line without its split (bar not measured) counts as its whole value of no type: kept apart below
-      if (l.dano) for (const k of DAMAGE_TYPES) a.dealt[k] += Number(l.dano[k] ?? 0);
-    }
-  }
-  return { by: out, read };
-}
-
 /** Under each bar of a pair, which one it is (the bars' colors are the damage types, so the name tells them apart). */
 const pairLabel = (long, brief) => function PairLabel({ x, y, width, height }) {
   if (x == null || width == null) return null;
@@ -75,7 +43,7 @@ function ChampionTick({ x, y, payload }) {
  * damage type in the same colors; the name under each bar says which one it is.
  */
 function PotentialChart({ m, players }) {
-  const { by, read } = potentialDamage(players);
+  const { by, read } = potentialDamage(players, m.execucoes);
   if (!read) return <p className="muted small">{t('rm.noPotential')}</p>;
   const data = players.map((p) => {
     const x = by[p.jogador];
@@ -109,7 +77,7 @@ function PotentialChart({ m, players }) {
   };
   return (
     <>
-      <p className="muted small">{t('rm.potentialHelp', { n: read, total: players.length })}</p>
+      <p className="muted small">{t('rm.potentialHelp', { n: read, total: players.length })}{Object.keys(m.execucoes ?? {}).length ? ` ${t('rm.executions')}` : ''}</p>
       <ResponsiveContainer width="100%" height={280}>
         <BarChart data={data} margin={{ top: 8, right: 16, bottom: 44, left: 8 }}>
           <CartesianGrid stroke="var(--grid)" vertical={false} />
@@ -188,7 +156,7 @@ function Damage({ m }) {
   const [source, setSource] = useState('real');
   const anyTips = players.some((p) => lines(p).length);
   if (!anyTips) return <p className="muted">{t('rm.noTips')}</p>;
-  const pot = potentialDamage(players).by;
+  const pot = potentialDamage(players, m.execucoes).by;
   // who hit whom: after mitigation (the attacker's dealt tooltip) or before (the victim's pre-mitigation tooltip)
   const rowOf = (k) => (source === 'pre' ? pot[k]?.to ?? {} : Object.fromEntries(lines(byKey[k] ?? {}).map((l) => [l.jogador, l.valor])));
   const matrix = (from, to) => (

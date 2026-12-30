@@ -112,6 +112,16 @@ public class MyMatchesService {
                 + "WHERE p.colega IS NULL AND j.campeao IS NOT NULL ORDER BY p.id, j.n", rs -> {
             enemies.computeIfAbsent(rs.getLong(1), k -> new ArrayList<>()).add(rs.getString(2).trim());
         });
+        // who held an executing item in each match: its executions leave the damage before mitigation
+        Map<Long, java.util.Set<String>> executing = new LinkedHashMap<>();
+        for (String name : CountedStats.load().executes()) {
+            jdbc.query("SELECT j.partida_id, j.lado || j.n, j.medidas FROM partida_importada_jogador j JOIN partida_importada p ON p.id = j.partida_id "
+                    + "WHERE p.colega IS NULL AND instr(j.medidas, ?) > 0", rs -> {
+                if (PreMitigation.names(map(json(rs.getString(3)).get("equipamento"))).contains(name)) {
+                    executing.computeIfAbsent(rs.getLong(1), k -> new java.util.LinkedHashSet<>()).add(rs.getString(2));
+                }
+            }, name);
+        }
         List<Row> out = new ArrayList<>();
         for (Map<String, Object> m : jdbc.queryForList("SELECT p.id, p.data_hora, p.coletado_em, p.conta, p.resultado, p.graficos, p.meu_lado, p.meu_indice, j.campeao, j.medidas, a.dados "
                 + "FROM partida_importada p JOIN partida_importada_jogador j ON j.partida_id = p.id AND j.lado = COALESCE(p.meu_lado, 'a') AND j.n = p.meu_indice "
@@ -128,7 +138,7 @@ public class MyMatchesService {
             Object points = map(map(json(m.get("graficos"))).get("ouro")).get("pontos");
             r.minutos = points instanceof List && ((List<?>) points).size() > 1 ? ((List<?>) points).size() - 1 : null;
             r.inimigos = enemies.getOrDefault(r.id, List.of());
-            Map<String, Object> measures = json(m.get("medidas"));
+            Map<String, Object> measures = PreMitigation.without(json(m.get("medidas")), executing.getOrDefault(r.id, java.util.Set.of()));
             String key = (m.get("meu_lado") == null ? "a" : m.get("meu_lado")) + "" + m.get("meu_indice");
             Map<String, Object> gear = RealCalibrationService.corrected(map(measures.get("equipamento")), map(map(json(m.get("dados")).get("correcoes")).get(key)));
             for (Object o : list(gear.get("itens"))) {

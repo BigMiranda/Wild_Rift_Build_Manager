@@ -280,6 +280,7 @@ public class RealMatchReportService {
         RealMatchReportModel.Match m = new RealMatchReportModel.Match();
         m.id = id;
         m.minutes = r.minute > 0 ? r.minute : Double.NaN;
+        Map<RealMatchReportModel.Player, Map<String, Object>> byPlayer = new LinkedHashMap<>();
         for (Map<String, Object> row : rows) {
             RealMatchReportModel.Player p = new RealMatchReportModel.Player();
             p.key = row.get("lado") + String.valueOf(row.get("n"));
@@ -354,7 +355,7 @@ public class RealMatchReportService {
             Map<String, Object> general = (Map<String, Object>) tips.getOrDefault("geral", Map.of());
             lines(general.get("Dano causado"), p.dealtTo, p.dealtTypes);
             lines(general.get("Total de dano sofrido"), p.takenFrom, null);
-            lines(((Map<String, Object>) tips.getOrDefault("dano_sofrido", Map.of())).get("Dano pré-mitigação sofrido"), p.preFrom, null);
+            byPlayer.put(p, measures);
             Object kills = ((Map<String, Object>) tips.getOrDefault("dano_causado", Map.of())).get("Abates de Campeões");
             lines(kills, p.killsOf, null);
             // the reader flags a tooltip whose rows do not add up to the Dados cell; a kill count past MAX_KILLS is a misread
@@ -365,6 +366,14 @@ public class RealMatchReportService {
             }
             m.players.add(p);
         }
+        // before mitigation, without the executions (who holds the item is known only now)
+        Map<String, List<String>> items = new LinkedHashMap<>();
+        m.players.forEach(p -> items.put(p.key, p.items));
+        java.util.Set<String> executing = PreMitigation.holders(items);
+        byPlayer.forEach((p, measures) -> {
+            Map<String, Object> tips = (Map<String, Object>) PreMitigation.without(measures, executing).getOrDefault("dicas", Map.of());
+            lines(((Map<String, Object>) tips.getOrDefault("dano_sofrido", Map.of())).get(PreMitigation.COLUMN), p.preFrom, null);
+        });
         lanes(m, id);
         return m;
     }
