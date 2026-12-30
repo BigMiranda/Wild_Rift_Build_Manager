@@ -1,0 +1,57 @@
+# Assinatura de cada campeão (Rodada 40, arena/signature): de que o dano dele é feito e como ele se mantém vivo, medido
+# sozinho contra bonecos de pano. As lutas são as mesmas para todos, então dois campeões se comparam sem se enfrentar.
+# Os itens são os da progressão natural no minuto; ouro e XP iguais para todos. Números sem fonte do jogo: EST.
+patch: "7.3i"
+# Sobe quando as lutas abaixo mudam: o que foi medido com outra versão é refeito.
+regras: 2
+minutos: [6, 12, 20]
+amostras: 4             # builds sorteadas da progressão por minuto
+ritmo: {ouro: 700, xp: 700}
+distancia: 500
+
+dano:
+  segundos: 10
+  # Vida enorme nas duas: ninguém morre, e a diferença entre elas é a parte do dano que cresce com a Vida do alvo.
+  vida: 20000
+  vida_dobro: 40000
+  ferido: 0.3           # o mesmo alvo já com esta parte da Vida: a diferença é o que cresce com a Vida perdida (ou atual)
+  resistencia: 100      # armadura e RM do alvo que mede a penetração
+  avanco_a_cada: 2.5
+
+# Alvos que morrem: quanto cada defesa atrasa o abate. Frágil do minuto (Vida, armadura, RM). EST.
+abate:
+  segundos: 20
+  fragil: {6: [1400, 45, 38], 12: [2300, 70, 45], 20: [3300, 100, 55]}
+  controle: {atordoa: 1.25, recarga: 5, alcance: 650}
+  imune: {segundos: 2.5, abaixo: 0.5}
+  escudo: {parte: 0.5, segundos: 4, perda: 0.2}
+  cura_por_s: 0.05      # parte da Vida máxima que cura por segundo enquanto acerta golpes (roubo de vida)
+  fuga: {canaliza: 2, abaixo: 0.35, recarga: 6}
+
+# Toma tudo: atacante que não erra e não pode ser alvo. Dano bruto por segundo do minuto, igual para todos. EST.
+resiste:
+  segundos: 40
+  dps: {6: 220, 12: 480, 20: 850}
+  pct_vida: 0.12        # parte da Vida máxima por segundo nos padrões que crescem com ela
+  explosao_a_cada: 4
+  saco: {vida: 12000, resistencia: 80}   # o alvo em que o campeão bate enquanto apanha (cura por dano causado)
+
+# Só acertos: 1 de dano verdadeiro cada. A parte evitada é contra os acertos no mesmo tempo num boneco parado.
+evita:
+  segundos: 10
+  ferido: 0.2           # abaixo de 25% de Vida as regras táticas fogem
+  velocidade: 365
+
+# Um aliado frágil parado com um atacante corpo a corpo em cima dele.
+aliado:
+  segundos: 8
+  vida: 9000
+  dps: {6: 220, 12: 480, 20: 850}
+
+# Como as lutas viram porcentagens (SignatureModel).
+leitura:
+  # Vida típica de quem o campeão acerta (média dos cinco inimigos no minuto): onde "% da Vida máxima" vira dano. EST.
+  vida_do_alvo: {6: 1700, 12: 2600, 20: 3900}
+  # Parte dos ataques básicos que conta. O boneco fica parado e deixa bater; numa partida só o atirador ataca o tempo
+  # todo. 0.15 ajustado nas partidas reais com 39 campeões e conferido em outros 36 (docs/rodada-40.md, Parte 3).
+  peso_dos_ataques: {Atirador: 1, outros: 0.15}
