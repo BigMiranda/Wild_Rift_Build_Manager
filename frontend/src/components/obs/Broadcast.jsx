@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react';
+import { api } from '../../api.js';
 import { t } from '../../i18n.js';
 import { stageOf } from '../../liveGame.js';
 import { countdown, DRAFT_STYLES, FAVORITES, onAir, PAUSE_MAX, SCREENS } from '../../obsScene.js';
@@ -43,7 +45,8 @@ export default function Broadcast({ sc, game, live }) {
             {DRAFT_STYLES.map((k) => <button key={k} type="button" className={scene.draft.estilo === k ? 'on' : ''} aria-pressed={scene.draft.estilo === k} title={t(`camp.s.${k}Help`)} onClick={() => set('draft', { estilo: k })}>{t(`camp.s.${k}`)}</button>)}
           </span>
         )}
-        {drawn === 'draft' && camera}
+        {drawn === 'draft' && <label title={t('air.loadingHelp')}><input type="checkbox" checked={scene.draft.carregamento} onChange={(e) => set('draft', { carregamento: e.target.checked })} /> {t('air.loading')}</label>}
+        {(drawn === 'draft' || drawn === 'analise') && camera}
         {drawn === 'fora' && (
           <>
             <label className="se-queue"><input type="checkbox" checked={ar.fila} onChange={(e) => air({ fila: e.target.checked })} /> {t('air.queueing')}</label>
@@ -83,7 +86,28 @@ function PhoneReader({ reader, turn, error }) {
         {on && !reader.aviso && reader.fonte && ` ${t(`phone.f.${reader.fonte}`)}`}
       </span>
       {error && <span className="se-warn">{error}</span>}
+      <Mirror />
     </div>
+  );
+}
+
+/** scrcpy kept open by the app: it comes back by itself when the cable slips. */
+function Mirror() {
+  const [state, setState] = useState(null);
+  const on = !!state?.ligado;
+  useEffect(() => {
+    let live = true;
+    const ask = () => api.get('/api/draft/espelho').then((s) => live && setState(s)).catch(() => {});
+    ask();
+    const timer = setInterval(ask, on ? 3000 : 15000);
+    return () => { live = false; clearInterval(timer); };
+  }, [on]);
+  const turn = () => api.post(`/api/draft/espelho?ligado=${!on}`, {}).then(setState).catch((e) => setState({ aviso: e.message }));
+  return (
+    <>
+      <button type="button" className={on ? 'active' : ''} aria-pressed={on} title={t('mirror.help')} onClick={turn}>{t(on ? 'mirror.on' : 'mirror.off')}</button>
+      {(state?.aviso || on) && <span role="status" className={state.aviso ? 'se-warn' : 'muted'}>{state.aviso ?? t(`mirror.s.${state.etapa}`)}{on && state.voltas > 0 && ` ${t('mirror.back', { n: state.voltas })}`}</span>}
+    </>
   );
 }
 

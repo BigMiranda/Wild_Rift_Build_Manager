@@ -240,5 +240,98 @@ class TextTest(unittest.TestCase):
         self.assertIsNone(closest('LOJA', tela.TITLES, 0.75))
 
 
+
+def board(**mine):
+    row = lambda c: {'campeao': c, 'nivel': 9, 'kda': [1, 0, 2], 'ouro': 6000, 'itens': ['Desespero Eterno', None, None, None, None, None]}
+    b = {'nos': [row(c) for c in ('Ornn', 'Vi', 'Ekko', 'Jinx', 'Seraphine')], 'eles': [row(c) for c in ('Vladimir', 'Amumu', 'Mel', "Kai'Sa", 'Thresh')], 'eu': 0}
+    b['nos'][0].update(mine)
+    return b
+
+
+class CourseTest(unittest.TestCase):
+    """How the match goes, from what the user opens by themselves."""
+
+    def look(self, c, t, gold=None, kda='', kills=(None, None), shop=None, open_=None):
+        return c.look(t, {'ouro': gold, 'nos': kills[0], 'eles': kills[1], 'kda': kda}, shop, open_)
+
+    def test_gold_is_noted_now_and_then_and_a_purchase_at_once(self):
+        c = seguir.Course()
+        self.assertEqual(self.look(c, 100, 900), [{'tipo': 'andamento', 't': 100, 'ouro': 900}])
+        self.assertEqual(self.look(c, 101, 903), [])
+        self.assertEqual(self.look(c, 102, 53), [], 'um número lido uma vez pode ser engano')
+        self.assertEqual(self.look(c, 103, 55), [{'tipo': 'andamento', 't': 103, 'ouro': 55, 'gastou': 848}])
+
+    def test_kills_need_two_looks_and_never_go_back(self):
+        c = seguir.Course()
+        self.look(c, 100, 900, '000', (0, 0))
+        self.assertEqual(self.look(c, 101, 901, '000', (0, 0))[0]['abates'], [0, 0])
+        self.look(c, 102, 902, '010', (0, 1))
+        self.assertEqual(self.look(c, 103, 903, '010', (0, 1)), [{'tipo': 'andamento', 't': 103, 'kda': [0, 1, 0], 'abates': [0, 1], 'ouro': 903}])
+        for t in (104, 105):
+            self.assertEqual(self.look(c, t, 904, '000', (0, 0)), [])
+
+    def test_lost_slashes_are_the_split_that_grows_the_least(self):
+        self.assertEqual(tela.kda_of('5718', [5, 7, 17]), [5, 7, 18])
+        self.assertEqual(tela.kda_of('10/2/3', [9, 2, 3]), [10, 2, 3])
+        self.assertEqual(tela.kda_of('111', [0, 1, 1]), [1, 1, 1])
+        self.assertIsNone(tela.kda_of('1112', None))
+        self.assertIsNone(tela.kda_of('mao', [1, 1, 1]))
+
+    def test_a_board_is_told_once_while_only_its_gold_runs(self):
+        c = seguir.Course()
+        self.assertIn('quadro', self.look(c, 100, open_=board())[0])
+        self.assertEqual(self.look(c, 101, open_=board(ouro=6010)), [])
+        new = self.look(c, 200, open_=board(itens=['Desespero Eterno', 'Colete Espinhoso', None, None, None, None]))
+        self.assertEqual(new[0]['quadro']['nos'][0]['itens'][1], 'Colete Espinhoso')
+        self.assertEqual(self.look(c, 201, open_=board(kda=None)), [], 'incompleto: espera a leitura seguinte')
+
+    def test_a_match_found_already_going_is_the_last_one_or_another(self):
+        s = seguir.State()
+        s.reset('partida')
+        s.late = True
+        self.assertEqual(s.told()['n'], 0, 'ninguém sabe ainda qual partida é')
+        s.adopt(board())
+        self.assertEqual((s.told()['n'], s.lane, s.cards['eles'][4]['campeao']), (2, 'Barão', 'Thresh'))
+        s.late = True
+        s.adopt(board())
+        self.assertEqual(s.told()['n'], 2, 'os mesmos dez: a mesma partida')
+
+    def visit(self, bag, looks, at=1000.0, t=600):
+        """Looks a fifth of a second apart: [(gold, items or None = closed, how many)], what was told."""
+        out = []
+        for gold, items, n in looks:
+            for _ in range(n):
+                at += 0.2
+                told = bag.look(at, t, gold, items and (items + [None] * 6)[:6])
+                out += [told] if told else []
+        return out
+
+    def test_a_purchase_is_told_once_it_settles_and_one_undone_at_once_never(self):
+        bag = seguir.Bag()
+        a, b = ['Colete Espinhoso'], ['Colete Espinhoso', 'Capa Negatron']
+        self.assertEqual(self.visit(bag, [(1500, a, 5), (600, b, 2), (1500, a, 6)]), [])
+        self.assertEqual(self.visit(bag, [(1500, a, 3), (600, b, 6)], 1100), [{'oque': 'comprou', 'itens': ['Capa Negatron']}])
+        self.assertEqual(self.visit(bag, [(1500, a, 6)], 1101.4), [{'oque': 'desfez', 'itens': ['Capa Negatron']}])
+
+    def test_a_sale_gives_less_back_and_a_finished_item_takes_its_parts(self):
+        bag = seguir.Bag()
+        self.assertEqual(self.visit(bag, [(900, ['Colete Espinhoso', 'Capa Negatron'], 5), (1530, ['Colete Espinhoso'], 5)]), [{'oque': 'vendeu', 'itens': ['Capa Negatron']}])
+        self.assertEqual(self.visit(bag, [(1530, ['Colete Espinhoso'], 3), (30, ['Armadura de Espinhos'], 2), (30, None, 1)], 1100),
+                         [{'oque': 'comprou', 'itens': ['Armadura de Espinhos']}], 'a loja fechou logo depois da compra')
+
+    def test_what_was_bought_out_of_sight_is_not_told_late(self):
+        bag = seguir.Bag()
+        self.visit(bag, [(900, ['Colete Espinhoso'], 5), (900, None, 3), (50, None, 2)])
+        self.assertEqual(self.visit(bag, [(80, ['Colete Espinhoso', 'Capa Negatron'], 8)], 1060), [])
+        first = seguir.Bag()
+        self.assertEqual(self.visit(first, [(500, None, 1), (0, ['Botas'], 6)], t=5), [{'oque': 'comprou', 'itens': ['Botas']}], 'a primeira compra da partida')
+        self.assertIsNone(first.look(2000, 700, 10, [False] * 6), 'item não reconhecido: espera')
+
+    def test_the_digits_on_the_top_are_told_only_when_they_are_there(self):
+        img = Image.new('RGB', (tela.W, tela.H), (20, 40, 40))
+        self.assertEqual([tela.kills(img, t, tela.digits()) for t in ('nos', 'eles')], [None, None])
+        self.assertFalse(tela.boarded(img))
+
+
 if __name__ == '__main__':
     unittest.main()

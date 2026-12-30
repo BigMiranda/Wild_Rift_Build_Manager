@@ -8,6 +8,9 @@ It only looks, except on the loading screen: there it taps the ten keystones, on
 player's runes, and only while a screenshot of that moment still shows the loading screen. The names of the players are
 never read.
 
+In scrcpy's window it also sees how the match goes, still only looking: the gold in hand, the kills, and the scoreboard and the
+shop whenever the user opens them (everybody's items, gold and level).
+
 It looks at scrcpy's window when the user mirrors the phone on this PC (janela.py): the phone does nothing more than it
 already does. With no such window it asks the phone for pictures over adb, one small one every few seconds in the match. The
 program on the phone (motor.py) runs only while the runes are tapped, and in a draft read over adb.
@@ -38,6 +41,10 @@ PHASES = ['previa', 'bans', 'escolhas', 'preparo']
 LOOK_ROWS, CLOCK_ROWS = 900, 134   # the light looks over adb: down to the loading screen's red frames; the clock and the final title
 IDLE, PLAYING = 3.0, 12.0  # s between light looks over adb: out of a match, and playing
 FREE = 2.0                 # s between looks at scrcpy's window in both
+WATCH = 1.0                # s between looks at the window during the match: the scoreboard stays open for a moment only
+QUICK = 0.2                # and with the shop open, or right after gold was spent: a purchase is told as it happens
+SETTLES, FRESH = 0.6, 5    # s an item stays before it is taken as bought (not undone at once), and since the gold was spent
+POINT, BOUGHT = 15, 250    # s between two notes of the gold in hand, and the drop in it that is a purchase
 PACE = {'janela': 0.2, 'cabo': 0.35}   # s between looks in the draft
 GONE = 45.0               # s with no draft (or no clock) before saying the user is out of the match
 OPENS, CLOSES = 1.2, 0.8  # s a rune window has to open and to close
@@ -55,6 +62,7 @@ class State:
         self.n = 0
         self.reset(None)      # nothing looked at yet
         self.n = 0
+        self.late = False     # a match goes on whose draft was not seen: nobody knows yet which one it is
 
     def reset(self, stage):
         """Another draft begins: nothing of the last one stays."""
@@ -66,6 +74,7 @@ class State:
         self.cards = None
         self.clock = None
         self.seen = {}
+        self.late = False
 
     def twice(self, key, value):
         """The value when it was read the same two times in a row (a face in the middle of an animation is not)."""
@@ -117,9 +126,20 @@ class State:
         if d['eu'] is not None:
             self.lane = tela.LANES[d['eu']]
 
+    def adopt(self, board):
+        """The match was already going when it was first seen: the scoreboard says which one it is, the last one or another."""
+        self.late = False
+        cards = self.cards or {t: [{'campeao': c} for c in self.teams[t]['picks']] for t in TEAMS}
+        if all({c['campeao'] for c in cards[t]} == {r['campeao'] for r in board[t]} for t in TEAMS):
+            return
+        self.reset('partida')
+        self.cards = {t: [{'campeao': r['campeao'], 'rota': lane, 'feiticos': [None, None], 'fundamental': None, 'runas': []}
+                          for lane, r in zip(tela.LANES, board[t])] for t in TEAMS}
+        self.lane = tela.LANES[board['eu']] if board['eu'] is not None else None
+
     def told(self):
         """What goes to the app."""
-        return {'tipo': 'leitura', 'n': self.n, 'etapa': self.stage, 'fase': self.phase, 'primeira': self.first, 'eu': self.me, 'rota': self.lane,
+        return {'tipo': 'leitura', 'n': 0 if self.late else self.n, 'etapa': self.stage, 'fase': self.phase, 'primeira': self.first, 'eu': self.me, 'rota': self.lane,
                 'times': self.teams, 'previas': self.previews, 'cartas': self.cards, 'relogio': self.clock}
 
 
@@ -138,6 +158,131 @@ class Clock:
         if last is None or abs((seconds - last[0]) - (now - last[1])) > 1.6:
             return None
         return {'segundos': seconds, 'em': int(now * 1000)}
+
+
+class Course:
+    """How the match goes, from what is seen of it: only what changed is told, each with the match's second. A number read
+    once is noise until the next look says the same."""
+
+    def __init__(self):
+        self.gold = self.kda = self.kills = self.items = self.rows = None
+        self.told_at, self.maybe = -POINT, {}
+
+    def twice(self, key, value):
+        """`value` when the last look said the same."""
+        same, self.maybe[key] = value is not None and self.maybe.get(key) == value, value
+        return value if same else None
+
+    def look(self, t, hud, shop, board):
+        """What to tell now: [{tipo: 'andamento', t, ...}]. hud / shop / board as tela.Reader gives them."""
+        out, point = [], {}
+        kda = self.twice('kda', tela.kda_of(hud['kda'], self.kda))
+        if kda and kda != self.kda:
+            self.kda = point['kda'] = kda
+        kills = self.twice('abates', [hud['nos'], hud['eles']] if hud['nos'] is not None and hud['eles'] is not None else None)
+        # a team's kills only go up, and a few at a time
+        if kills and kills != self.kills and (not self.kills or all(0 <= b - a <= 12 for a, b in zip(self.kills, kills))):
+            self.kills = point['abates'] = kills
+        gold = hud['ouro']
+        if gold is not None:
+            if self.gold is not None and self.gold - gold >= BOUGHT and self.twice('gasto', gold // 100) is not None:
+                point['ouro'], point['gastou'] = gold, self.gold - gold
+                self.gold = gold
+            elif self.gold is None or gold >= self.gold or self.gold - gold < BOUGHT:
+                self.gold = gold
+        if self.gold is not None and (point or t - self.told_at >= POINT):
+            point.setdefault('ouro', self.gold)
+        if point:
+            self.told_at = t
+            out.append({'tipo': 'andamento', 't': t, **point})
+        items = self.twice('loja', shop)
+        if items and items != self.items and False not in items:
+            self.items = items
+            out.append({'tipo': 'andamento', 't': t, 'loja': [i for i in items if i]})
+        again = self.twice('quadro', board)     # open for a moment only: one look is enough when nothing was left unread
+        rows = board if board and whole(board) else again
+        # open for a while, only its gold runs: told again when somebody's kills or items change, or something unread was read
+        if rows and (not self.rows or said(rows) != said(self.rows) or unread(rows) < unread(self.rows)):
+            self.rows = rows
+            out.append({'tipo': 'andamento', 't': t, 'quadro': rows})
+        return out
+
+
+class Bag:
+    """The user's own items as the shop shows them: what they really bought, undid or sold, told when it settles."""
+
+    def __init__(self):
+        self.held = None           # what they have, as last told (names in order), None = not known yet
+        self.path = []             # this visit's steps: (items, gold in hand) before each purchase
+        self.gold = self.spent = None
+        self.purse = None          # the gold in hand before what is being bought
+        self.maybe = self.since = None
+        self.times = self.shown = 0
+
+    def look(self, now, t, gold, shop):
+        """One look: {'oque': comprou | desfez | vendeu, 'itens': [names]} or None. `shop` = its six places, None = closed."""
+        if gold is not None:
+            if self.gold is not None and self.gold - gold >= 50:
+                self.spent, self.purse = now, self.gold if self.purse is None else self.purse
+            self.gold = gold
+        if shop is not None and False in shop:
+            return None
+        items = sorted(i for i in shop if i) if shop is not None else None
+        if self.held is None:
+            # a match's first look: bought in the first seconds of it, or what was already there when the reader began
+            self.held = [] if t < 60 else items
+        if items is None:
+            told = self.settle(now, self.maybe) if self.times >= 2 else None      # one look may be the shop closing
+            self.maybe, self.times = None, 0
+            if now - self.shown > FRESH:      # really closed, not covered for a moment by what was bought
+                self.path, self.purse = [], None
+            return told
+        self.shown = now
+        if items != self.maybe:
+            self.maybe, self.since, self.times = items, now, 1
+            return None
+        self.times += 1
+        return self.settle(now, items) if now - self.since >= SETTLES else None
+
+    def near(self, now):
+        """The shop is open, or gold was just spent: worth looking many times a second."""
+        return self.maybe is not None or self.spent is not None and now - self.spent < 2
+
+    def settle(self, now, items):
+        purse, self.purse = self.purse, None
+        if items == self.held:
+            return None
+        came, gone = less(items, self.held), less(self.held, items)
+        before, self.held = self.held, items
+        back = self.path[-1] if self.path else None
+        if back and back[0] == items and (self.gold or 0) >= back[1] - 30:
+            self.path.pop()
+            return {'oque': 'desfez', 'itens': gone or came}
+        if not came:
+            self.path = []
+            return {'oque': 'vendeu', 'itens': gone}
+        if self.spent is None or now - self.spent > FRESH:
+            return None            # bought out of sight (the button beside the gold), a while ago
+        self.path.append((before, purse or 0))
+        return {'oque': 'comprou', 'itens': came}
+
+
+def less(a, b):
+    """What a has besides b, each as many times as it is there."""
+    left = list(b)
+    return [x for x in a if not (x in left and not left.remove(x))]
+
+
+def said(board):
+    return [(r['campeao'], r['kda'], r['itens']) for t in TEAMS for r in board[t]]
+
+
+def unread(board):
+    return sum((r['nivel'] is None) + (r['ouro'] is None) for t in TEAMS for r in board[t])
+
+
+def whole(board):
+    return all(r['campeao'] and r['kda'] and False not in r['itens'] for t in TEAMS for r in board[t])
 
 
 def far(a, b):
@@ -239,7 +384,7 @@ class Follower:
                 if self.read.title(img) or tela.is_loading(img):
                     self.match()
                 elif playing == 2:           # turned on in the middle of a match
-                    self.playing()
+                    self.playing(late=True)
                 elif not playing and self.state.stage is None:
                     self.state.stage = 'fora'
                     self.tell()
@@ -383,13 +528,13 @@ class Follower:
             pass
         return now, True
 
-    def playing(self):
+    def playing(self, late=False):
         """The match: the clock now and then, until the final scoreboard, another draft or no clock for a while."""
-        self.state.stage = 'partida'
+        self.state.stage, self.state.late, self.state.clock = 'partida', late, None
         self.tell()
-        clock, seen, pace = Clock(), time.time(), 2.5
+        clock, course, bag, seen, pace = Clock(), Course(), Bag(), time.time(), 2.5
         while time.time() - seen < GONE:
-            self.nap(pace)
+            time.sleep((QUICK if bag.near(time.time()) else WATCH) if self.source == 'janela' else pace)
             try:
                 img = self.see(CLOCK_ROWS)
                 self.say(None)
@@ -399,7 +544,10 @@ class Follower:
                 continue
             now = time.time()
             told = self.read.clock(img)
+            if told is None and self.source == 'janela' and self.state.clock:
+                self.follow(course, bag, img, now)      # the shop hides the clock, not the gold
             if told is None and (self.read.title(img) or self.read.over(img)):
+                self.end(img)
                 break
             seen = now if told is not None else seen
             new = clock.read(told, now)
@@ -410,8 +558,30 @@ class Follower:
                     self.tell()
             elif told is not None:
                 pace = 2.5
+            if told is not None and self.source == 'janela' and self.state.clock:
+                self.follow(course, bag, img, now)
         self.state.stage = 'fora'
         self.tell()
+
+    def follow(self, course, bag, img, now):
+        c = self.state.clock
+        hud, board = self.read.hud(img), self.read.board(img)
+        if self.state.late:
+            if not board or not all(r['campeao'] for t in TEAMS for r in board[t]):
+                return
+            self.state.adopt(board)
+            self.state.clock = c      # another match starts with none
+            self.tell()
+        t, shop = round(c['segundos'] + now - c['em'] / 1000), self.read.shop(img, hud['ouro'])
+        done = bag.look(now, t, hud['ouro'], shop)
+        for told in ([{'tipo': 'andamento', 't': t, 'compra': done}] if done else []) + course.look(t, hud, shop, board):
+            print(json.dumps({**told, 'n': self.state.n}, ensure_ascii=False), flush=True)
+
+    def end(self, img):
+        won = self.read.result(img)
+        if won and self.state.clock and not self.state.late:
+            c = self.state.clock
+            print(json.dumps({'tipo': 'andamento', 't': round(c['segundos'] + time.time() - c['em'] / 1000), 'venceu': won == 'VITÓRIA', 'n': self.state.n}, ensure_ascii=False), flush=True)
 
     def close(self):
         self.rest()

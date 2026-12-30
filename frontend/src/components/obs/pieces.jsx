@@ -27,6 +27,13 @@ export function Setup({ load, size, names = false }) {
   );
 }
 
+/** The runes and spells of a player as they were told or read (the loading screen), popping in over the portrait; nothing before that. */
+export function Loadout({ player, size }) {
+  const page = player?.runes?.keystone ? player.runes : null;
+  if (!page) return null;
+  return <span key={page.keystone} className="ob-carga"><Setup load={{ page, spells: player.spells }} size={size} /></span>;
+}
+
 export const tile = (state, id, size, key) => <span key={key ?? id} className={`ob-item ${state}`}><ItemIcon eager id={id} size={Math.round(size)} /></span>;
 export const stateOf = (read, x) => (x.bought ? 'bought' : read.next?.id === x.id ? 'next' : 'later');
 

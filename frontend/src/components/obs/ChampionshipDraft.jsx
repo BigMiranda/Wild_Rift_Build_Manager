@@ -5,33 +5,42 @@ import { buildsOf, duelsOf, onStage, picksOf, recordOf, stageBoxes, teamsOf } fr
 import { ChampionAvatar } from '../ChampionAvatar.jsx';
 import ItemIcon from '../ItemIcon.jsx';
 import { matchOf } from './SceneView.jsx';
-import { Setup } from './pieces.jsx';
+import { Loadout, Setup, Whole as PlanTree } from './pieces.jsx';
 import '../../pages/obs.css';
 
 /**
  * The draft as a championship shows it: picks and bans at the bottom, and above them what the app knows of one pick at a
- * time (the last one told, then the others by turns) beside the lanes and the two teams compared. `shown` as in DraftView.
+ * time (the last one told, then the others by turns) beside the lanes and the two teams compared; `planning` = the user's
+ * plan instead. `shown` as in DraftView.
  */
-export default function ChampionshipDraft({ x, y, w, h, areas, game, likely, shown, facts, mine, byId }) {
+export default function ChampionshipDraft({ x, y, w, h, areas, game, likely, shown, facts, mine, byId, planning = false }) {
   const seconds = useSince(JSON.stringify([game?.id, game?.lastPick]));
   const { stage, strip } = stageBoxes({ x, y, w, h }, areas);
   const picks = picksOf(game, likely);
   const now = onStage(game, picks, seconds);
-  const ally = game?.allySide ?? BLUE;
+  const plan = planning ? matchOf(game, likely, byId) : null;
   const u = Math.min(h / 100, w / 178, stage.w / 140, strip.w / 140);
   const box = (b) => ({ inset: 'auto', left: b.x, top: b.y, width: b.w, height: b.h, '--u': `${u}px` });
   return (
     <>
-      <div className="ob ob-camp" style={box(stage)}>
+      {plan ? <div className="ob ob-camp-plan" style={box(stage)}><PlanTree w={stage.w} h={stage.h} {...plan} /></div> : <div className="ob ob-camp" style={box(stage)}>
         {now?.pick ? <OnePick key={`${now.pick.side}${now.pick.name}`} {...{ pick: now.pick, picks, facts, likely, game, mine, byId, u }} />
           : now ? <Banned ban={now.ban} game={game} u={u} /> : <p className="ob-camp-wait">{t('draftv.waiting')}</p>}
         {(picks.ally.some(Boolean) || picks.enemy.some(Boolean)) && <Whole {...{ picks, facts, u }} />}
-      </div>
-      <div className="ob ob-camp-strip" style={box(strip)}>
-        <Team side={ally} {...{ game, picks: picks.ally, now, room: strip.w, u }} />
-        <Team side={enemyOf(ally)} end {...{ game, picks: picks.enemy, now, shown, room: strip.w, u }} />
-      </div>
+      </div>}
+      <DraftStrip box={strip} {...{ game, picks, now: plan ? null : now, shown, u }} />
     </>
+  );
+}
+
+/** Picks and bans in one strip: under the championship's stage, and under the analysis of the match before. */
+export function DraftStrip({ box, game, picks, now = null, shown, u = Math.min(box.h / 30, box.w / 178) }) {
+  const ally = game?.allySide ?? BLUE;
+  return (
+    <div className="ob ob-camp-strip" style={{ inset: 'auto', left: box.x, top: box.y, width: box.w, height: box.h, '--u': `${u}px` }}>
+      <Team side={ally} {...{ game, picks: picks.ally, now, room: box.w, u }} />
+      <Team side={enemyOf(ally)} end {...{ game, picks: picks.enemy, now, shown, room: box.w, u }} />
+    </div>
   );
 }
 
@@ -71,6 +80,7 @@ function Team({ side, end = false, game, picks, now, shown, room, u }) {
           return (
             <li key={`${i}${name ?? ''}`} className={`${p ? 'in' : maybe ? 'maybe' : 'open'}${p && now?.pick === p ? ' now' : ''}`}>
               {name ? <ChampionAvatar eager name={name} size={face} /> : <i style={{ width: face, height: face }}>{i + 1}</i>}
+              {p && <Loadout player={game[teamKey(side)].players[i]} size={Math.min(3.9 * u, (room / 10) * 0.19)} />}
               <strong>{name}</strong>
               <small>{maybe ? t('draftv.maybe') : p?.lane && t(`lane.${p.lane}`)}</small>
             </li>

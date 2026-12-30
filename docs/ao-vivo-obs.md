@@ -78,6 +78,7 @@ quando a tela é "Fora de partida" volta para o Automático e tira o "na fila".
   frente, cura, escudos). A faixa e o palco abrem espaço para a câmera cada um por si. Os dados vêm em `fichas` de
   `/api/draft/obs` (`arena/draft/DraftFacts`): lidos ao fundo, porque a página de um campeão leva meio minuto para ser refeita
   depois de uma coleta e a página do OBS pergunta a cada segundo.
+- **Análise** (30/12, `docs/ao-vivo-analise.md`): a partida que acabou, em seis partes, com o próximo draft embaixo quando ele começa.
 - **Fora de partida** (`OffAir.jsx › Ranks`): sem o mapa coberto e sem a decisão; ficam o letreiro e, no lugar da build, os
   elos da conta nas duas filas, com o saldo da temporada, e "Na fila" quando o usuário liga. Os números são os da última coleta
   (`AccountRankService.standing`), da conta coletada por último ou da escolhida. O jogo só mostra o total de partidas e a
@@ -141,6 +142,8 @@ OBS" do Ao vivo (e na lista de partidas, para arrumar antes de abrir uma).
 - **Ctrl+Z / Ctrl+Y** (`undoKeys.js`), com botões na prévia: até 100 passos; um controle deslizante arrastado é um passo só.
   Na partida, Ctrl+Z desfaz a última mudança dela; com a cena aberta ao lado, vale a que mudou por último. Num campo de
   texto, a tecla continua sendo do texto.
+- **Uma área com link** (30/12): a câmera do VDO.Ninja desenhada pela própria página, sem buraco embaixo
+  (`docs/ao-vivo-analise.md`, "A câmera").
 - O mapa coberto mostra a próxima decisão, só os campeões ou uma frase. O letreiro repete as frases do usuário e, se ele
   quiser, a partida (confronto, runa, próximo item). A cor de fundo é a do tema.
 - A cena fica em `aprendizado › obs_cena` (`api/ObsSceneStore`, `GET` / `PUT /api/draft/cena`); a versão que a página

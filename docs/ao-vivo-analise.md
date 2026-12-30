@@ -1,0 +1,112 @@
+# Ao vivo: da partida à análise e ao próximo draft (30/12/2026)
+
+Pedido do usuário: anotar a partida enquanto ela acontece (ouro, nível, itens), animar cada compra dele, mostrar as runas e o
+plano na tela de draft em vez do carregamento, e, no fim, ocupar a espera com uma análise da partida que ele comanda com o
+mouse, até ele escolher ir para o próximo draft. Só no app local, como todo o Ao vivo.
+
+## O caminho de uma partida
+
+| Momento | O que o app mostra | Quem muda |
+|---|---|---|
+| Draft | o draft; quando o usuário mexe no plano, a build sendo montada (12 s depois da última mudança volta ao draft) | sozinho |
+| Carregamento | o draft continua, com as runas surgindo sobre cada retrato conforme são lidas, e o plano ("Cobrir o carregamento", ligado de início) | sozinho |
+| Partida | o jogo; cada compra do usuário na bigorna | sozinho |
+| Fim | a **análise** da partida que acabou | sozinho |
+| Próximo draft | a análise em cima e o draft novo numa faixa embaixo, sem os detalhes | sozinho |
+| "Ir para o draft" | só o draft novo, já aberto no app | o usuário |
+
+Se ele não sair da análise, ela sai do ar quando a próxima partida começa. Isto depende de "Ler do celular" ligado; sem ele,
+"Mostrar a análise" numa partida aberta faz o mesmo. A ordem está em `obsScene.js › onAir`.
+
+## O que é anotado durante a partida
+
+Só olhando a janela do scrcpy (`docs/ao-vivo-celular.md`, "Durante a partida"). Fica em `Game.progress` (`LiveProgress`, puro):
+
+- `pontos`: ouro na mão a cada 15 s e quando cai 250 ou mais, abates do usuário e dos times;
+- `compras`: o que ele comprou ou vendeu, com o segundo. O que foi desfeito sai da lista;
+- `loja`: a build dele cada vez que abriu a loja;
+- `quadros`: o placar dos dez cada vez que o abriu: nível, abates, ouro e itens.
+
+**O placar só é lido quando o usuário o abre**: o app não toca no jogo na partida. Os níveis e o ouro dos outros têm, por
+isso, os minutos em que ele olhou, e não uma linha contínua.
+
+## A compra na bigorna
+
+`components/obs/Purchase.jsx`, 3 s: o item é martelado três vezes, com som e faíscas, e aparecem os status e os nomes das
+passivas. Fica no lugar já coberto (o mapa), senão na coluna, senão num cartão pequeno no alto do jogo. Desfazer e vender só
+são ditos, em 1,5 s. "Animar a compra de item", na Cena do OBS, desliga, tira o som e tem um "Ver e ouvir".
+
+Com a loja aberta, ou logo depois de o ouro cair, a janela é olhada até 5 vezes por segundo; fora disso, uma vez. Uma compra
+só é contada depois de 0,6 s sem mudar. **O que não é visto**: um item comprado pelo botão rápido ao lado do ouro, com a loja
+fechada, só é notado quando a loja ou o placar é aberto; se foi há mais de 5 s, entra na lista sem animação.
+
+## A análise
+
+`matchAnalysis.js` (puro) diz o que mostrar; `components/obs/Analysis.jsx` desenha, igual no app e no OBS. Seis partes:
+
+1. **Build**: o plano contra a build feita e as compras na linha do tempo;
+2. **Itens e runas**: o que o jogo contou de cada um;
+3. **Ouro**: a diferença de ouro e de experiência por minuto e os **momentos**: a maior vantagem de cada lado, a virada, o
+   melhor e o pior minuto e onde começou a subida que decidiu;
+4. **Dano sofrido**: o que veio, o que parou na build e o que passou, e de quem veio;
+5. **Os dez**: dano causado, recebido antes da defesa, ouro e participação;
+6. **Destaques**: as frases da partida.
+
+A primeira vem do que foi lido na partida; as outras precisam da coleta. Sem ela, a parte de ouro usa o placar que o usuário
+abriu, se houver, e as demais ficam apagadas. Cada parte fica 20 s; um toque do usuário para o rodízio por mais 20 s.
+
+- `arena/draft/AfterMatchService`: as telas do fim, da partida real ligada a esta (`partida_importada.live_game_id`), sem
+  nome de jogador nenhum. `GET /api/draft/obs › analise`.
+- O usuário comanda no app (`components/AnalysisPanel.jsx`): a parte, o ponto escolhido e o mouse vão à página do OBS por
+  `POST /api/draft/palco` e um canal aberto (`api/StageCast`), sem esperar a pergunta de cada segundo. O mouse é um martelo
+  nos dois lugares, e o clique solta faíscas. Nada disso é guardado.
+
+## A coleta ao fim
+
+"Coletar esta partida", na análise, depois de aceitar o aviso de risco: roda o coletor de sempre para uma partida, com as
+telas de dicas essenciais (`POST /api/draft/analise/coletar`). Enquanto isso o OBS mostra a análise, e não o celular. Ela
+continua sendo iniciada pelo usuário, continua recusando a conta principal logada no celular e não roda no meio de uma
+partida.
+
+Cobrir a coleta com uma tela é escolha de transmissão, como cobrir o carregamento. **Não muda o risco com a Riot**: quem
+decide lá não é a live, e nada no projeto tenta esconder a automação do jogo (`docs/coletor-rapido.md`).
+
+## A câmera
+
+Uma área invisível da cena pode levar um link (o do VDO.Ninja): a própria página desenha a câmera naquele lugar, e por isso
+ela acompanha cada tela (no draft e na análise vai para o canto livre). "Com som" começa desligado e "Tirar o fundo verde"
+recorta o verde da imagem (`components/obs/Camera.jsx › GreenKey`): serve também para o verde que o próprio VDO.Ninja põe
+atrás de quem está sem pano verde. O link é privado: fica só na cena deste computador, escondido como senha.
+Com o link aqui, a fonte antiga da câmera no OBS deve ser desligada, senão ela aparece duas vezes. O app mostra só o lugar;
+quem abre a câmera é a página do OBS.
+
+## O scrcpy que volta sozinho
+
+"Abrir o scrcpy", em "No ar" (`arena/draft/PhoneMirrorService`): o app abre o scrcpy do usuário e, quando ele cai porque o
+cabo soltou, espera o celular voltar (`adb devices`) e o abre de novo. Fechar a janela é o usuário fechando: ela fica
+fechada. Com um scrcpy já aberto por fora, o app pede para fechá-lo antes. Cinco quedas rápidas seguidas e ele desiste com
+um aviso. O programa é procurado em `Downloads/scrcpy*`; `planner.scrcpy` e `planner.adb` dizem outro lugar.
+
+## O que falta conferir com o celular e a live
+
+Nada desta rodada rodou com o celular, porque ele estava em uso por outra conversa. A leitura foi medida nas gravações do
+usuário; as telas, com uma partida real dele e um andamento inventado; o scrcpy, com um programa de mentira. Falta: uma
+partida inteira ao vivo, a coleta pela análise, a câmera de verdade no OBS e o cabo soltando.
+
+## Próximos passos, cada um só com o ok do usuário
+
+1. **Coletar sozinho ao fim**: hoje é um clique. Sem ele, muda a regra "o coletor só roda pela mão do usuário".
+2. **Jogar o draft pelo app**: é possível. Cada clique no app viraria um toque no celular, como o scrcpy já faz com o mouse:
+   declarar, banir, confirmar, feitiços e runas. Muda a regra "nunca ampliar o que é tocado", e um erro ali custa uma
+   partida: pede confirmação do que está na tela antes de cada toque e testes em treino personalizado.
+3. **Replays dos momentos**: a análise já dá os minutos. O caminho é a gravação local do OBS, e não a live publicada, que
+   chega com atraso e em outra qualidade. Falta ligar o relógio da partida ao da gravação e tocar o trecho na página; a
+   gravação precisa estar ligada no OBS.
+4. **Chat das duas plataformas** no app e, se ele quiser, na cena. O da Twitch pode ser lido sem entrar na conta; o do YouTube
+   pede uma autorização da conta Google, que só o usuário dá.
+5. **O app no lugar do OBS**: não por inteiro. Capturar a tela, comprimir o vídeo e enviá-lo sem falhar é o que o OBS faz bem, e
+   uma página de navegador não faz sozinha. O que dá é ele virar o motor escondido: o app começa e encerra a live, troca telas
+   e controla o áudio pelo WebSocket que já usa, e o OBS fica aberto atrás.
+
+Testes: `npm test` (`matchAnalysis`, `obsScene`), `LiveProgressTest`, `PhoneMirrorTest`, `python -m unittest
+tools/aovivo/test_seguir.py`.

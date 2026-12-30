@@ -60,6 +60,8 @@ public final class LiveGameModel {
         public Map<String, Object> plan;
         /** The last champion told in the draft, lit in the OBS draft screen: {side, kind: pick | ban, champion}; null = none yet. */
         public Map<String, Object> lastPick;
+        /** How the match went, as the phone's reader saw it ({@code LiveProgress}); null = nothing seen. */
+        public Map<String, Object> progress;
         public String createdAt;
         public String updatedAt;
 

@@ -61,6 +61,18 @@ BAR_Y, BAR_X = 1245, (492, 2264)         # the loading bar
 OVER = (1180, 72, 1580, 130)             # the final scoreboard's title
 RESULTS = ['VITÓRIA', 'DERROTA']
 
+# the match itself: the user's gold, always there, and what they open by themselves (the scoreboard and the shop)
+PURSE = (100, 528, 214, 572)
+KILLS_X, KILLS_Y = {'nos': 2047, 'eles': 2147.5}, 29.5   # each team's kills, blue and red: one digit there, two at KILLS_HALF of it
+KILLS_HALF, DIGIT = 9, (18, 24)
+KDA = (2290, 10, 2404, 52)
+BOARD_ROW = [351, 524, 697, 869, 1042]   # each row's champion name, under the player's (which is never read)
+BOARD_BAR = 1327                         # the red edge of the enemies' rows
+BOARD_X = {'nos': {'nome': 498, 'kda': 792, 'ouro': 1036, 'itens': 829, 'nivel': 394}, 'eles': {'nome': 1563, 'kda': 1857, 'ouro': 2101, 'itens': 1893, 'nivel': 1458}}
+BOARD_STEP, BOARD_R, BOARD_DY = 61.1, 25, 31
+SHOP_GOLD = (596, 1150, 708, 1200)
+SHOP_X, SHOP_Y, SHOP_STEP, SHOP_R = 791, 1141, 118.2, 47
+
 
 def fit(img):
     """The screen at 2756 x 1268: the game keeps the height and opens or closes at the sides."""
@@ -85,6 +97,10 @@ FACE = ROUND & ~((_yy > N * 0.72) & (abs(_xx - N / 2) < N * 0.3))   # without th
 
 
 KEYSTONE = ROUND & ~((_yy > N * 0.55) & (_xx > N * 0.5))              # without the tree's mark, at the foot
+
+
+# an item without its frame, the number drawn over its foot and the mark of an upgraded one, on its top
+ITEM = (np.minimum(np.minimum(_xx, N - 1 - _xx), np.minimum(_yy, N - 1 - _yy)) >= 2) & ~((_yy > N * 0.6) & (_xx > N * 0.3)) & ~((_yy < N * 0.2) & (abs(_xx - N / 2) < N * 0.25))
 
 
 def look(px, mask):
@@ -166,6 +182,10 @@ class Reader:
         self.rune_icons = Library(pictures('runas', {n: f for n, f in load('runas').items() if n in stones}), KEYSTONE)
         spells = {n: slug(n) + '.png' for n in SPELLS}
         self.spells = Library(pictures('feiticos', spells), np.ones((N, N), bool))
+        shop = pictures('icones', load('icones'))
+        self.items = Library(shop, ITEM, (1.0, 0.93))
+        self.dead = Library([(n, p.convert('L').convert('RGB')) for n, p in shop], ITEM, (1.0, 0.93))   # a dead player's row has no colors
+        self.digits = digits()
         self.kept = {}
 
     def cached(self, key, img, box, work):
@@ -226,6 +246,61 @@ class Reader:
     def over(self, img):
         """The final scoreboard is on the screen."""
         return closest(self.words(img, 'fim', [OVER])[0], RESULTS, 0.8) is not None
+
+    def result(self, img):
+        """'VITÓRIA' | 'DERROTA' on the final scoreboard, else None."""
+        return closest(self.words(img, 'fim', [OVER])[0], RESULTS, 0.8)
+
+    def hud(self, img):
+        """What is always there in a match: {ouro (in hand), nos / eles (each team's kills), kda (the digits as read: the
+        slashes get lost, see kda_of)}; None where unread."""
+        t = self.words(img, 'topo', [PURSE, KDA])
+        return {'ouro': number(t[0]), 'nos': kills(img, 'nos', self.digits), 'eles': kills(img, 'eles', self.digits), 'kda': t[1]}
+
+    def item(self, img, x, y, r):
+        """The item of a place: its name, None = empty, False = something not recognized."""
+        c = np.asarray(img.crop((int(x - r + 3), int(y - r + 3), int(x + r - 3), int(y + r - 3))), dtype=np.int16)
+        if c.std() < 13:
+            return None
+        gray = float((c.max(axis=2) - c.min(axis=2)).mean()) < 25
+        return sure((self.dead if gray else self.items).find(img, x, y, r, (-2, 0, 2)), 0.68, 0.06) or False
+
+    def board(self, img):
+        """The scoreboard the user opened during the match: {nos / eles: [{campeao, nivel, kda: [3], ouro, itens: [names, None
+        = empty, False = not recognized]}], eu: the user's row or None}, the rows by lane; None = not open, or still opening.
+        The players' names are not in any box."""
+        if not boarded(img):
+            return None
+        out, texts = {}, []
+        for x in BOARD_X.values():
+            for y in BOARD_ROW:
+                texts += [(x['nome'], y - 22, x['nome'] + 230, y + 20), (x['kda'], y - 60, x['kda'] + 196, y - 14),
+                          (x['ouro'], y - 60, x['ouro'] + 130, y - 14), (x['nivel'] - 17, y + 15, x['nivel'] + 19, y + 47)]
+        texts = iter(self.words(img, 'quadro', texts))
+        for team, x in BOARD_X.items():
+            rows = []
+            for i, y in enumerate(BOARD_ROW):
+                name, kda, gold, level = (next(texts) for _ in range(4))
+                items = [self.cached(('item', team, i, k), img, box, lambda cx=cx: self.item(img, cx, y + BOARD_DY, BOARD_R))
+                         for k in range(6) for cx in [x['itens'] + BOARD_STEP * k] for box in [(int(cx) - 24, y + BOARD_DY - 24, int(cx) + 24, y + BOARD_DY + 24)]]
+                level = number(level)
+                rows.append({'campeao': closest(name, self.champions, 0.75), 'nivel': level if level and level <= 18 else None,
+                             'kda': three(kda), 'ouro': number(gold), 'itens': items})
+            out[team] = rows
+        known = [r['campeao'] for t in out.values() for r in t if r['campeao']]
+        if len(known) < 8 or len(set(known)) != len(known):
+            return None
+        blue = [float(np.asarray(img.crop((700, y - 10, 780, y + 40)), dtype=np.int16)[:, :, 2].mean()) for y in BOARD_ROW]
+        k = int(np.argmax(blue))
+        out['eu'] = k if blue[k] - sorted(blue)[-2] > 25 else None
+        return out
+
+    def shop(self, img, purse):
+        """The user's own items at the foot of the open shop (as board's `itens`), or None: it is open when the gold in hand
+        is written there too."""
+        if purse is None or number(self.words(img, 'loja', [SHOP_GOLD])[0]) != purse:
+            return None
+        return [self.item(img, SHOP_X + SHOP_STEP * k, SHOP_Y, SHOP_R) for k in range(6)]
 
     def draft(self, img, stage):
         """{tela, fase: previa | bans | escolhas | preparo, primeira: nos | eles | None (not on the screen), eu: the user's
@@ -345,6 +420,71 @@ def clock_of(text):
 
 SPELLS = ['Barreira', 'Curar', 'Exaustão', 'Fantasma', 'Flash', 'Golpear', 'Incendiar', 'Purificar', 'Teleporte']
 CLOCK = (2040, 46, 2150, 88)             # the match's clock, on the top of the screen
+
+
+def number(text):
+    """A whole number as the game writes it (16.765), or None."""
+    t = re.sub(r'[\s.,]', '', (text or '').lower().replace('o', '0').replace('l', '1').replace('i', '1'))
+    return int(t) if re.fullmatch(r'\d{1,6}', t) else None
+
+
+def digits():
+    with open(os.path.join(HERE, 'glifos-placar.json'), encoding='utf-8') as f:
+        return np.array(json.load(f)['digitos'], dtype=np.float32) / 1000
+
+
+def kills(img, team, models):
+    """A team's kills on the top of the match, by the game's own digits (Windows' reader does not see one alone); None =
+    covered or not sure."""
+    x0, w, h = int(KILLS_X[team]) - 40, *DIGIT
+    a = np.asarray(img.crop((x0, 0, x0 + 80, 60)), dtype=np.float32)
+    a = np.clip(a[:, :, 2] - a[:, :, 0] if team == 'nos' else a[:, :, 0] - a[:, :, 1:].max(axis=2), 0, None)
+
+    def cell(x, y):
+        c = a[y:y + h, x:x + w]
+        g = (c[::2, ::2] + c[1::2, ::2] + c[::2, 1::2] + c[1::2, 1::2]) / 4
+        g = g - g.mean()
+        return (g / (np.linalg.norm(g) + 60)).ravel()
+
+    def one(cx):
+        s = (models @ np.stack([cell(int(round(cx - x0 - w / 2)) + dx, int(round(KILLS_Y - h / 2)) + dy) for dx in range(-4, 5) for dy in range(-2, 3)]).T).max(axis=1)
+        k = np.argsort(s)[::-1]
+        return int(k[0]), float(s[k[0]]), float(s[k[0]] - s[k[1]])
+    alone = [one(KILLS_X[team])]
+    pair = [one(KILLS_X[team] + d) for d in (-KILLS_HALF, KILLS_HALF)]
+    best = max(alone, pair, key=lambda ds: min(d[1] for d in ds))
+    return int(''.join(str(d[0]) for d in best)) if all(d[1] >= 0.68 and d[2] >= 0.03 for d in best) else None
+
+
+def three(text):
+    """'5/7/8' as [5, 7, 8], or None."""
+    m = re.fullmatch(r'(\d{1,2})\D+(\d{1,2})\D+(\d{1,2})', (text or '').strip())
+    return [int(v) for v in m.groups()] if m else None
+
+
+def kda_of(text, before):
+    """Kills, deaths and assists from digits whose slashes may be lost ('5718'): the split that grows the least from the last
+    one known; None = no split a few seconds could bring. `before` None (turned on in the middle): only what is plain."""
+    if before is None:
+        d = re.sub(r'\D', '', text or '')
+        return three(text) or ([int(c) for c in d] if len(d) == 3 else None)
+    whole = three(text)
+    d = re.sub(r'\D', '', text or '')
+    ways = [whole] if whole else [[int(d[:i]), int(d[i:j]), int(d[j:])] for i in range(1, len(d) - 1) for j in range(i + 1, len(d))
+                                  if max(i, j - i, len(d) - j) <= 2 and not any(p.startswith('0') and len(p) > 1 for p in (d[:i], d[i:j], d[j:]))]
+    ways = [w for w in ways if all(a >= b for a, b in zip(w, before)) and sum(w) - sum(before) <= 6]
+    return min(ways, key=sum) if ways else None
+
+
+def boarded(img):
+    """The scoreboard is open: the red edges of the five enemy rows, one under the other."""
+    a = np.asarray(img.crop((BOARD_BAR - 12, 0, BOARD_BAR + 13, H)), dtype=np.int16)
+    good = 0
+    for y in BOARD_ROW:
+        s = a[y - 60:y + 60].mean(axis=0)
+        d = s[:, 0] - s[:, 1:].max(axis=1)
+        good += d[8:17].max() > 28 and d[8:17].max() - max(d[:4].max(), d[-4:].max()) > 25
+    return good >= 4
 
 
 def slug(name):

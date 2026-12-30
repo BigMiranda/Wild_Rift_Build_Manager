@@ -11,7 +11,7 @@ collector `tools/coletor/` (`tools/coletor/LEIA-ME.md`): a separate script, run 
 (a secondary account logged in) through the main account's finished matches and saves their end-of-match screens into
 `capturas/coletadas/`. Keep it out of the app and never run it during the user's own games. Friends' accounts are collected only with their permission (`colegas` in the
 collector's config, `docs/coletor-rapido.md`). The second (2026-12-29) is the live reader `tools/aovivo/` (`docs/ao-vivo-celular.md`), run by
-the app only while the user keeps "Ler do celular" on, during their own matches: it reads the draft and taps the ten
+the app only while the user keeps "Ler do celular" on, during their own matches: it reads the draft and the match and taps the ten
 keystones of the loading screen, nothing else. Never widen what either taps. The README (Portuguese, long) is the authoritative description of every
 game rule that is modeled — read the relevant section before changing a formula.
 
@@ -663,6 +663,12 @@ keep these in sync with the Java side when a rule changes.
   opponents' unconfirmed picks travel beside the match (`leitor.previas`), an ally's never leaves the reader; players' names are
   never read. The OBS page loads itself again when the app has a newer build (`app` of `/api/draft/obs`). Champion portraits are Wild Rift's own art (`tools/retratos_wild_rift.py` -> `seed/campeoes-wr/`);
   `seed/campeoes/` stays for the match reader.
+  From the match to its analysis (`docs/ao-vivo-analise.md`): during a match the reader only looks at the scrcpy window (gold, kills, the shop and
+  the scoreboard when the user opens them; `glifos-placar.json`) and `LiveProgress` (pure) keeps it in `Game.progress`; a purchase is hammered on the
+  anvil (`components/obs/Purchase.jsx`). At the end the screen is `analise` (`matchAnalysis.js` pure, `components/obs/Analysis.jsx` drawn alike in the app
+  and OBS, `AfterMatchService` for the collected screens, `api/StageCast` = the user's clicks and mouse sent to the page), the next draft under it until
+  the user leaves; "Coletar esta partida" is the user's click, never automatic. An area of the scene may carry a camera's link (private: never logged,
+  versioned or exported). `PhoneMirrorService` keeps the user's scrcpy open (`planner.scrcpy`, `planner.adb`); its test uses a stand-in program.
 
 ## Branch work and design docs
 

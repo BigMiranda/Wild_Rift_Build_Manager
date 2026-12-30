@@ -1,13 +1,16 @@
 package com.ornnplanner.api;
 
 import com.ornnplanner.arena.draft.AccountRankService;
+import com.ornnplanner.arena.draft.AfterMatchService;
 import com.ornnplanner.arena.draft.DraftCatalog;
 import com.ornnplanner.arena.draft.DraftFacts;
 import com.ornnplanner.arena.draft.DraftModel;
 import com.ornnplanner.arena.draft.DraftService;
 import com.ornnplanner.arena.draft.DraftTablesService;
 import com.ornnplanner.arena.draft.FirstEncounterService;
+import com.ornnplanner.arena.draft.ImportedMatchService;
 import com.ornnplanner.arena.draft.LikelyService;
+import com.ornnplanner.arena.draft.PhoneMirrorService;
 import com.ornnplanner.arena.draft.LiveReaderService;
 import com.ornnplanner.arena.draft.LiveBuildsService;
 import com.ornnplanner.arena.draft.LoadoutService;
@@ -54,7 +57,13 @@ public class DraftController {
     private final ObjectProvider<LiveReaderService> reader;   // neither here
     private final ObjectProvider<MyMatchesService> mine;      // nor here
     private final ObjectProvider<DraftFacts> facts;           // nor here
+    private final ObjectProvider<AfterMatchService> after;    // nor here
+    private final ObjectProvider<ImportedMatchService> matches;
+    private final StageCast stage;
+    private final ObjectProvider<PhoneMirrorService> mirror;
     private final String page = pageScript();
+    private String lookedVersion;
+    private Map<String, Object> looked;
     private List<Map<String, Object>> standing = List.of();
     private long standingAt;
     private String obsVersion;
@@ -63,7 +72,13 @@ public class DraftController {
     public DraftController(LiveGameRepository games, DraftCatalog catalog, VoiceAliases aliases, DraftService draft, DraftTablesService tables,
                            FirstEncounterService encounter, LiveBuildsService builds, TipsService tips, LoadoutService loadout,
                            LikelyService likely, ObsSceneStore scene, ObjectProvider<AccountRankService> ranks,
-                           ObjectProvider<LiveReaderService> reader, ObjectProvider<MyMatchesService> mine, ObjectProvider<DraftFacts> facts) {
+                           ObjectProvider<LiveReaderService> reader, ObjectProvider<MyMatchesService> mine, ObjectProvider<DraftFacts> facts,
+                           ObjectProvider<AfterMatchService> after, ObjectProvider<ImportedMatchService> matches, StageCast stage,
+                           ObjectProvider<PhoneMirrorService> mirror) {
+        this.mirror = mirror;
+        this.after = after;
+        this.matches = matches;
+        this.stage = stage;
         this.facts = facts;
         this.mine = mine;
         this.reader = reader;
@@ -166,6 +181,9 @@ public class DraftController {
         DraftFacts known = facts.getIfAvailable();
         String whole = version + "|" + scene.version() + "|" + Integer.toHexString(ranks().hashCode()) + "|" + reading.versao
                 + "|" + (own == null ? "-" : own.version()) + "|" + (known == null ? "-" : known.version());
+        LiveGameModel.Game back = lookedBack(g, reading);
+        String end = back == null ? "-" : back.id + "@" + back.updatedAt + "@" + ended(back.id);
+        whole += "|" + end;
         out.put("versao", whole);
         out.put("app", page);
         if (whole.equals(desde)) {
@@ -183,6 +201,13 @@ public class DraftController {
             obsLikely = likely.run(g);
             obsVersion = version;
         }
+        if (back != null) {
+            if (!end.equals(lookedVersion)) {
+                looked = analysis(back);
+                lookedVersion = end;
+            }
+            out.put("analise", looked);
+        }
         out.put("jogo", g);
         out.put("provaveis", obsLikely);
         if (known != null) {
@@ -191,6 +216,99 @@ public class DraftController {
             out.put("fichas", known.of(ten));
         }
         return out;
+    }
+
+    /** The match the analysis is of: the one that ended (or the user opened), else the last one while the analysis is on air by hand. */
+    private LiveGameModel.Game lookedBack(LiveGameModel.Game last, LiveReaderService.State reading) {
+        Object air = scene.read().get("ar");
+        if (reading.analise != null) {
+            return last != null && reading.analise.equals(last.id) ? last : games.find(reading.analise).orElse(null);
+        }
+        return air instanceof Map && "analise".equals(((Map<?, ?>) air).get("tela")) ? last : null;
+    }
+
+    private String ended(long game) {
+        AfterMatchService a = after.getIfAvailable();
+        return a == null ? "-" : a.version(game);
+    }
+
+    /** {jogo, provaveis, real}: a followed match, and what was collected of it (null = not yet). */
+    private Map<String, Object> analysis(LiveGameModel.Game g) {
+        catalog.upgrade(g);
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("jogo", g);
+        out.put("provaveis", likely.run(g));
+        AfterMatchService a = after.getIfAvailable();
+        out.put("real", a == null ? null : a.of(g.id));
+        return out;
+    }
+
+    /** The analysis of a match on the screens; no {@code jogo} = leave it. */
+    @PostMapping("/analise")
+    public LiveReaderService.State look(@RequestParam(required = false) Long jogo) {
+        return withReader(r -> r.look(jogo));
+    }
+
+    /**
+     * The match that ended, collected while the analysis covers the screen: by the user's click only, after the risk warning.
+     * The reader lets go of the phone and comes back by itself.
+     */
+    @PostMapping("/analise/coletar")
+    public ImportedMatchService.Job collectMatch(@RequestBody Map<String, Object> body) {
+        if (!Boolean.TRUE.equals(body.get("entendoOsRiscos"))) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Marque que entende os riscos antes de coletar.");
+        }
+        ImportedMatchService.Collect c = new ImportedMatchService.Collect();
+        c.limit = 1;
+        c.tips = "essenciais";
+        if (body.get("conta") != null) {
+            c.accounts.add(String.valueOf(body.get("conta")));
+        }
+        withReader(r -> r.collecting(true));
+        try {
+            return matches.getObject().collect(c, () -> withReader(r -> r.collecting(false)));
+        } catch (RuntimeException e) {
+            withReader(r -> r.collecting(false));
+            throw e;
+        }
+    }
+
+    private interface OnReader {
+        LiveReaderService.State run(LiveReaderService r) throws java.io.IOException;
+    }
+
+    private LiveReaderService.State withReader(OnReader what) {
+        LiveReaderService r = reader.getIfAvailable();
+        if (r == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
+        try {
+            return what.run(r);
+        } catch (java.io.IOException e) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "O leitor não abriu: " + e.getMessage());
+        }
+    }
+
+    /** scrcpy kept open by the app: opened again when the cable slips. */
+    @GetMapping("/espelho")
+    public PhoneMirrorService.State mirror() {
+        return mirror.getObject().state();
+    }
+
+    @PostMapping("/espelho")
+    public PhoneMirrorService.State mirror(@RequestParam boolean ligado) {
+        return ligado ? mirror.getObject().start() : mirror.getObject().stop();
+    }
+
+    /** What the user points at in the analysis, for the OBS page to follow. */
+    @GetMapping("/palco")
+    public org.springframework.web.servlet.mvc.method.annotation.SseEmitter follow() {
+        return stage.follow();
+    }
+
+    @PostMapping("/palco")
+    public void point(@RequestBody Map<String, Object> move) {
+        stage.tell(move);
     }
 
     /** The main script the built page asks for (its name changes with every build); null = no built page (development). */

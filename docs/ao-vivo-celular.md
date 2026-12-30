@@ -39,10 +39,22 @@ próprio aparelho, que é o jeito mais leve. O aquecimento não foi medido no ap
 | Draft | **prévia só dos oponentes** ("ainda não confirmou") | retrato sem o nome do campeão na linha |
 | Carregamento | rota, campeão, feitiços e fundamental das dez cartas | posição da coluna, texto (tira o nome da skin), ícones |
 | Carregamento | a página inteira de runas de cada um | um toque na fundamental, a janela lida pelo OCR, um toque fora |
-| Partida | o relógio, e que a partida acabou (o título do placar final, outro draft, ou 45 s sem relógio) | a janela do scrcpy a cada 2 s, ou um print pequeno a cada 12 s |
+| Partida | o relógio, e que a partida acabou (o título do placar final, outro draft, ou 45 s sem relógio) | a janela do scrcpy a cada segundo, ou um print pequeno a cada 12 s |
+| Partida | ouro na mão, abates, a loja e o placar quando o usuário os abre (abaixo) | só pela janela do scrcpy |
 
 A prévia dos aliados não sai do leitor: nem o app a recebe. Os nomes dos jogadores nunca são lidos nem guardados. Nenhum
 print é gravado, a não ser com `--gravar <pasta>`, que é para desenvolver (as imagens têm nomes de jogadores: nunca versionar).
+
+## Durante a partida (30/12/2026)
+
+Pedido do usuário: anotar a progressão de ouro, nível e itens. O leitor **só olha** a janela do scrcpy; pelo cabo, sem a
+janela, nada disto é lido. No alto da tela, o ouro, os abates do usuário e os dos times. Na loja aberta, os seis itens dele. No
+placar aberto, os dez: nível, abates, ouro e itens (`tela.py`, números por modelos próprios, `glifos-placar.json`; itens
+pelos ícones da loja). Um número só vale lido igual duas vezes. `seguir.py › Progress` conta só o que mudou e `Purchases`
+separa comprou, desfez e vendeu; `LiveProgress` (Java, puro) guarda em `Game.progress` e preenche as fichas dos dez. O que
+fazer com isto está em `docs/ao-vivo-analise.md`.
+
+Ligado no meio de uma partida, o leitor espera o placar para saber qual ela é (os dez campeões): a última do app ou uma nova.
 
 ## As partes
 

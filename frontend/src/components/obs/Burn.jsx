@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { COVER, HOLD, kindFor, makeBurn, paintBurn, soundOf, STRIKE, TOTAL, WIDE } from '../../obsBurn.js';
+import { COVER, HOLD, kindFor, makeBurn, paintBurn, purchaseSound, soundOf, STRIKE, TOTAL, WIDE } from '../../obsBurn.js';
 
 /** Made once for each kind and shape: the first one would otherwise start late. */
 const burns = new Map();
@@ -11,12 +11,12 @@ const burnOf = (kind, w, h) => {
 
 let audio = null;
 const sounds = new Map();
-/** Plays a kind's sound (volume 0-100). A browser tab stays silent until its first click; OBS plays by itself. */
-function play(kind, volume) {
+/** Plays a transition's sound, or a purchase's ('compra') (volume 0-100). A browser tab stays silent until its first click; OBS plays by itself. */
+export function play(kind, volume) {
   try {
     audio ??= new AudioContext();
     if (!sounds.has(kind)) {
-      const samples = soundOf(kind, audio.sampleRate);
+      const samples = kind === 'compra' ? purchaseSound(audio.sampleRate) : soundOf(kind, audio.sampleRate);
       const buffer = audio.createBuffer(1, samples.length, audio.sampleRate);
       buffer.copyToChannel(samples, 0);
       sounds.set(kind, buffer);

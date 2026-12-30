@@ -10,8 +10,8 @@ import { CHOICES } from './obsBurn.js';
 
 export const CANVAS = [1920, 1080];
 export const CORNERS = ['cima-esq', 'cima-dir', 'baixo-esq', 'baixo-dir'];
-/** What the page shows: by itself (onAir), the match, the draft over everything, out of a match (the ranks), or a pause over everything. */
-export const SCREENS = ['auto', 'partida', 'draft', 'fora', 'pausa'];
+/** What the page shows: by itself (onAir), the match, the draft over everything, the analysis of the match that ended, out of a match (the ranks), or a pause over everything. */
+export const SCREENS = ['auto', 'partida', 'draft', 'analise', 'fora', 'pausa'];
 export const PAUSE_MAX = 180;
 /** Beside the ranks: the 3 or 5 items the user uses most and the boots, or nothing. */
 export const FAVORITES = ['tres', 'cinco', 'nao'];
@@ -25,7 +25,28 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const num = (v, d) => (Number.isFinite(Number(v)) && v !== '' && v != null ? Number(v) : d);
 const rectOf = (r) => (Array.isArray(r) && r.length === 4 && r.every((v) => Number.isFinite(v)) && r[2] > 0 && r[3] > 0 ? r : null);
 
-export const newArea = (nome, extra = {}) => ({ id: `a${Date.now().toString(36)}`, nome, on: true, proporcao: 16 / 9, tamanho: 20, canto: 'baixo-esq', rect: null, fonte: null, ...extra });
+export const newArea = (nome, extra = {}) => ({ id: `a${Date.now().toString(36)}`, nome, on: true, proporcao: 16 / 9, tamanho: 20, canto: 'baixo-esq', rect: null, fonte: null, link: '', som: false, recorte: false, ...extra });
+
+/**
+ * The camera's own page, drawn by the app instead of by OBS under a see-through area: the address to show, or null. Only
+ * https. VDO.Ninja's: the link that sends the picture becomes the one that sees it, clean of buttons, silent unless asked.
+ */
+export function cameraUrl(link, som = false) {
+  let u;
+  try { u = new URL(String(link ?? '').trim()); } catch { return null; }
+  if (u.protocol !== 'https:') return null;
+  if (!/(^|\.)vdo\.ninja$/.test(u.hostname)) return u.href;
+  const p = u.searchParams;
+  if (p.has('push') && !p.has('view')) p.set('view', p.get('push'));
+  p.delete('push');
+  if (!['view', 'v', 'room', 'scene'].some((k) => p.has(k))) return null;
+  p.set('cleanoutput', '');
+  p.set('cover', '');
+  if (som) p.delete('noaudio'); else p.set('noaudio', '');
+  return u.href;
+}
+/** The areas the app fills by itself (a camera with a link): it can put them where each screen wants. */
+export const linked = (scene) => scene.livres.filter((a) => a.on && cameraUrl(a.link));
 
 /** The scene as saved, whole: what is missing or broken takes the default. */
 export function readScene(saved) {
@@ -60,7 +81,10 @@ export function readScene(saved) {
       ate: Number.isFinite(s.ar?.ate) ? s.ar.ate : null,   // when the pause ends (ms)
       fila: !!s.ar?.fila,
     },
-    draft: { camera: !!s.draft?.camera, estilo: DRAFT_STYLES.includes(s.draft?.estilo) ? s.draft.estilo : 'lados' },
+    // `carregamento`: the loading screen is covered by the draft, with each champion's runes and the user's plan
+    draft: { camera: !!s.draft?.camera, estilo: DRAFT_STYLES.includes(s.draft?.estilo) ? s.draft.estilo : 'lados', carregamento: s.draft?.carregamento ?? true },
+    analise: { camera: s.analise?.camera ?? true },
+    compra: { on: s.compra?.on ?? true, som: s.compra?.som ?? true },
     fora: { conta: s.fora?.conta ?? null, favoritos: FAVORITES.includes(s.fora?.favoritos) ? s.fora.favoritos : 'tres', campeao: s.fora?.campeao ?? null },
     // from one screen to the next: which fire, and how loud (0-100)
     transicao: { tipo: CHOICES.includes(s.transicao?.tipo) ? s.transicao.tipo : 'variar', som: s.transicao?.som ?? true, volume: clamp(Math.round(num(s.transicao?.volume, 50)), 0, 100) },
@@ -175,20 +199,58 @@ export function layoutScene(scene) {
 
 /**
  * The screen on air: the one chosen, or by itself: the phone's stage while its reader is on (docs/ao-vivo-celular.md),
- * else the stage of the followed match. The loading screen is the match's: the game shows it.
+ * else the stage of the followed match. A match that ended is looked back at until the user leaves it, even with the next
+ * draft going on (it shows under it). The loading screen is the draft's (the runes), or the match's when the user wants.
  */
 export function onAir(scene, stage, reader = null) {
   if (scene.ar.tela !== 'auto') return scene.ar.tela;
+  if (reader?.analise != null) return 'analise';
   const now = reader?.ligado && reader.etapa ? reader.etapa : stage;
+  if (now === 'carregamento') return scene.draft.carregamento ? 'draft' : 'partida';
   return now === 'draft' || now === 'fora' ? now : 'partida';
+}
+
+/** The see-through areas of a screen that covers everything: the ones the app fills go to the top right, one under the other. */
+function cornered(scene, plan) {
+  const own = linked(scene);
+  let y = 0;
+  return plan.areas.map((a) => {
+    const c = own.find((x) => x.id === a.id);
+    if (!c) return a;
+    const w = Math.round(plan.w * 0.24);
+    const h = Math.round(Math.min(w / c.proporcao, plan.h * 0.34));
+    const box = { ...a, x: plan.w - Math.round(h * c.proporcao), y, w: Math.round(h * c.proporcao), h, fixed: true };
+    y += h;
+    return box;
+  });
+}
+
+/**
+ * The analysis' places: { main, side (the match in short, under the camera at the right; null = said on top of main), strip
+ * (the next draft; null = none yet) }.
+ */
+export function analysisBoxes(all, areas, split) {
+  const strip = split ? Math.round(all.h * 0.27) : 0;
+  const room = { ...all, h: all.h - strip };
+  const right = areas.filter((a) => a.x + a.w >= room.x + room.w - 2 && a.y < room.y + room.h && a.y <= room.h * 0.1 && a.w <= room.w * 0.45);
+  const x = Math.min(...right.map((a) => a.x));
+  const under = Math.max(...right.map((a) => a.y + a.h));
+  const rest = areas.filter((a) => !right.includes(a));
+  const column = right.length > 0 && room.y + room.h - under >= all.h * 0.12;
+  return {
+    main: giveWay(right.length ? { ...room, w: x - room.x } : room, rest),
+    side: column ? { x, y: under, w: room.x + room.w - x, h: room.y + room.h - under } : null,
+    strip: split ? giveWay({ x: all.x, y: all.y + all.h - strip, w: all.w, h: strip }, areas) : null,
+  };
 }
 
 /** What each screen keeps of the layout: { areas, blocks, game (its area stays open), cover (the box of what covers everything) }. */
 export function screenOf(scene, plan, shown) {
+  const all = { x: 0, y: 0, w: plan.w, h: plan.h };
+  if (shown === 'analise') return { areas: scene.analise.camera ? cornered(scene, plan) : [], blocks: [], game: false, cover: all };
   if (shown === 'draft' || shown === 'pausa') {
-    const all = { x: 0, y: 0, w: plan.w, h: plan.h };
     // the championship's draft goes around the camera by itself, a piece at a time (obsDraft.stageBoxes)
-    if (shown === 'draft' && scene.draft.estilo === 'campeonato') return { areas: scene.draft.camera ? plan.areas : [], blocks: [], game: false, cover: all };
+    if (shown === 'draft' && scene.draft.estilo === 'campeonato') return { areas: scene.draft.camera ? cornered(scene, plan) : [], blocks: [], game: false, cover: all };
     return scene[shown].camera ? { areas: plan.areas, blocks: [], game: false, cover: giveWay(all, plan.areas) } : { areas: [], blocks: [], game: false, cover: all };
   }
   // out of a match there is no map to cover nor decision to say: the ticker, and the ranks in the build's place

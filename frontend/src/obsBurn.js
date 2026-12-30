@@ -189,14 +189,34 @@ export function soundOf(kind, rate = 44100) {
     out[i] = mid * swell * (kind === 'metal' ? 3.4 : kind === 'martelo' ? 1.1 : 2) + hiss + crackle * clamp((TOTAL - t) * 3);
   }
   const blows = { martelo: [[0.02, 0.5], [STRIKE, 1]], fogo: [], metal: [] }[kind];
+  strike(out, blows, rate, next);
+  return level(out, rate);
+}
+
+/** The seconds of a purchase's animation where the hammer falls. */
+export const BLOWS = [0.34, 0.78];
+/** A purchase's sound: only the hammer on the anvil, twice, short. */
+export function purchaseSound(rate = 44100) {
+  const out = new Float32Array(Math.floor(1.7 * rate));
+  strike(out, [[BLOWS[0], 0.6], [BLOWS[1], 1]], rate, dice(4242));
+  return level(out, rate);
+}
+
+/** The hammer on the anvil at each [second, loudness]. */
+function strike(out, blows, rate, next) {
   for (const [at, loud] of blows) {
-    for (let i = Math.floor(at * rate); i < n; i++) {
+    for (let i = Math.floor(at * rate); i < out.length; i++) {
       const t = i / rate - at;
       let v = t < 0.006 ? (next() * 2 - 1) * (1 - t / 0.006) : 0;
       for (const [hz, a, fade] of ANVIL) v += 0.3 * a * Math.sin(2 * Math.PI * hz * t) * Math.exp(-t / (fade * 0.45));
       out[i] += v * loud;
     }
   }
+}
+
+/** Never past 1, and no click at the end. */
+function level(out, rate) {
+  const n = out.length;
   let peak = 0;
   const tail = 0.12 * rate;
   for (let i = 0; i < n; i++) { out[i] *= Math.min(1, (n - 1 - i) / tail); peak = Math.max(peak, Math.abs(out[i])); }

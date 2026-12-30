@@ -75,3 +75,12 @@
 .se-table th, .se-table td { padding: 3px 10px 3px 0; text-align: left; }
 .se-row input[type='password'] { min-width: 240px; }
 .se h5 { margin: 12px 0 2px; }
+.se-camera { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; flex-basis: 100%; }
+.se-camera input[type=password] { flex: 1 1 200px; }
+.se-camera label { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; }
+/* the analysis in the app: the stream's own drawing, clickable, with the mouse as a hammer */
+.an-app { display: grid; gap: 12px; }
+.an-app-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; } .an-app-head h3 { margin: 0; }
+.an-app-stage { max-width: calc((100vh - 330px) * 16 / 9); margin: 0 auto; } .an-app-stage, .an-app-stage * { cursor: none !important; } .an-app-stage .se-canvas { pointer-events: auto; }
+.an-app-air { margin: 0; }
+.an-app-collect { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; } .an-app-collect p { margin: 0; flex-basis: 100%; }
