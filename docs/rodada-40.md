@@ -243,6 +243,9 @@ executam**: a parte verdadeira do Pyke caiu de 66% para 13% quando trocada pela 
 7%, e as de Aurelion Sol, Smolder e Syndra de 18% ou 19% para 1% a 4%. São campeões que o catálogo já marcava com execução. Eles entraram na mesma
 lista da semente.
 
+A **análise de depois da partida** (Ao vivo, `AfterMatchService`) lia a mesma coluna direto da tela do jogo e passou a usar a mesma
+conta: das 228 partidas guardadas, 164 mudam (827 jogadores). Os itens são os lidos da tela; as correções do usuário não entram ali.
+
 ### O tipo do dano passa a ser contado
 
 Na tela, o Ornn aparecia com 90% de dano mágico, e nas partidas reais ele tem 58%. O número contado é melhor do que o

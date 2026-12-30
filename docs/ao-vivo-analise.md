@@ -58,7 +58,8 @@ A primeira vem do que foi lido na partida; as outras precisam da coleta. Sem ela
 abriu, se houver, e as demais ficam apagadas. Cada parte fica 20 s; um toque do usuário para o rodízio por mais 20 s.
 
 - `arena/draft/AfterMatchService`: as telas do fim, da partida real ligada a esta (`partida_importada.live_game_id`), sem
-  nome de jogador nenhum. `GET /api/draft/obs › analise`.
+  nome de jogador nenhum. `GET /api/draft/obs › analise`. O dano que veio sai sem as
+  execuções (`PreMitigation`, `docs/rodada-40.md`).
 - O usuário comanda no app (`components/AnalysisPanel.jsx`): a parte, o ponto escolhido e o mouse vão à página do OBS por
   `POST /api/draft/palco` e um canal aberto (`api/StageCast`), sem esperar a pergunta de cada segundo. O mouse é um martelo
   nos dois lugares, e o clique solta faíscas. Nada disso é guardado.

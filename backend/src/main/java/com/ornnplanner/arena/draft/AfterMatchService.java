@@ -1,5 +1,6 @@
 package com.ornnplanner.arena.draft;
 
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ornnplanner.publico.PublicMode;
@@ -12,6 +13,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * What the analysis after a match reads of the end screens (local only, docs/ao-vivo-analise.md): the collected match tied
@@ -51,7 +53,7 @@ public class AfterMatchService {
 
     /**
      * {id, venceu, eu (a1..i5: a = the user's side), curvas: {ouro, exp} (one point a minute, ours minus theirs), jogadores:
-     * {a1: {campeao, causou, bruto (before armor and the like), sofreu, cura, ouro, participacao, itens, runas, por (who hit
+     * {a1: {campeao, causou, bruto (before armor and the like, without the executions: PreMitigation), sofreu, cura, ouro, participacao, itens, runas, por (who hit
      * them: {campeao, valor, fisico, magico, verdadeiro})}}, numeros: {itens, runas: [{nome, numeros, icone, rotulos}]}} of the
      * match collected for a followed one; null = none yet.
      */
@@ -75,9 +77,19 @@ public class AfterMatchService {
         }
         out.put("curvas", curves);
         Map<String, Object> players = new LinkedHashMap<>();
-        for (Map<String, Object> p : jdbc.queryForList("SELECT lado, n, campeao, medidas FROM partida_importada_jogador WHERE partida_id = ? ORDER BY lado, n", m.get("id"))) {
+        List<Map<String, Object>> seats = jdbc.queryForList("SELECT lado, n, campeao, medidas FROM partida_importada_jogador WHERE partida_id = ? ORDER BY lado, n", m.get("id"));
+        Map<String, Map<String, Object>> measures = new LinkedHashMap<>();
+        Map<String, List<String>> held = new LinkedHashMap<>();
+        for (Map<String, Object> p : seats) {
             String key = String.valueOf(p.get("lado")) + p.get("n");
-            JsonNode read = tree(p.get("medidas"));
+            measures.put(key, JSON.convertValue(tree(p.get("medidas")), new TypeReference<Map<String, Object>>() { }));
+            held.put(key, PreMitigation.with(PreMitigation.names(equipment(measures.get(key))), p.get("campeao")));
+        }
+        Set<String> executing = PreMitigation.holders(held);
+        for (Map<String, Object> p : seats) {
+            String key = String.valueOf(p.get("lado")) + p.get("n");
+            // the game counts an execution as thousands of true damage before mitigation: it stays out, as in the reports
+            JsonNode read = JSON.valueToTree(PreMitigation.without(measures.get(key), executing));
             players.put(key, player(p.get("campeao"), read));
             if (key.equals(me)) {
                 out.put("numeros", Map.of("itens", counted(read, "itens"), "runas", counted(read, "runas")));
@@ -85,6 +97,11 @@ public class AfterMatchService {
         }
         out.put("jogadores", players);
         return out;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> equipment(Map<String, Object> measures) {
+        return measures.get("equipamento") instanceof Map ? (Map<String, Object>) measures.get("equipamento") : null;
     }
 
     private static Map<String, Object> player(Object champion, JsonNode m) {
