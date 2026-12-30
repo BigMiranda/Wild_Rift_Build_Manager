@@ -1,0 +1,145 @@
+{
+  "inimigos" : [ {
+    "tipo" : {
+      "fisico" : 0.8519,
+      "magico" : 0.1481,
+      "verdadeiro" : 0.0
+    },
+    "cresce" : {
+      "fixa" : 0.8519,
+      "vida_max" : 0.1481,
+      "vida_atual_ou_perdida" : 0.0
+    },
+    "origem" : {
+      "ataques" : 0.04762,
+      "habilidades" : 0.9524,
+      "itens" : 0.0,
+      "periodico" : 0.0
+    },
+    "explosao" : 2.0,
+    "finaliza" : 1.0,
+    "sobrevive" : {
+      "vida" : 0.35,
+      "resistencias" : 0.5,
+      "cura" : 0.1,
+      "escudo" : 0.05
+    },
+    "vida" : 2000.0,
+    "aguenta" : {
+      "fisico" : 4000.0,
+      "magico" : 4000.0,
+      "verdadeiro" : 4000.0
+    },
+    "resistencia" : {
+      "fisico" : 100.0,
+      "magico" : 100.0,
+      "verdadeiro" : 0.0
+    },
+    "ritmo" : {
+      "fisico" : [ 100.0, 0.0, 0.0, 0.0, 42.5 ],
+      "magico" : [ 0.0, 0.005, 0.0, 0.0, 0.0 ],
+      "verdadeiro" : [ 0.0, 0.0, 0.0, 0.0, 0.0 ]
+    },
+    "protege" : 0.4
+  }, {
+    "tipo" : {
+      "fisico" : 0.8519,
+      "magico" : 0.1481,
+      "verdadeiro" : 0.0
+    },
+    "cresce" : {
+      "fixa" : 0.8519,
+      "vida_max" : 0.1481,
+      "vida_atual_ou_perdida" : 0.0
+    },
+    "origem" : {
+      "ataques" : 0.04762,
+      "habilidades" : 0.9524,
+      "itens" : 0.0,
+      "periodico" : 0.0
+    },
+    "explosao" : 2.0,
+    "finaliza" : 1.0,
+    "sobrevive" : {
+      "vida" : 0.3917,
+      "resistencias" : 0.5,
+      "cura" : 0.07222,
+      "escudo" : 0.03611
+    },
+    "vida" : 3500.0,
+    "aguenta" : {
+      "fisico" : 9000.0,
+      "magico" : 4000.0,
+      "verdadeiro" : 4000.0
+    },
+    "resistencia" : {
+      "fisico" : 100.0,
+      "magico" : 100.0,
+      "verdadeiro" : 0.0
+    },
+    "ritmo" : {
+      "fisico" : [ 100.0, 0.0, 0.0, 0.0, 42.5 ],
+      "magico" : [ 0.0, 0.005, 0.0, 0.0, 0.0 ],
+      "verdadeiro" : [ 0.0, 0.0, 0.0, 0.0, 0.0 ]
+    },
+    "protege" : 0.4
+  } ],
+  "eu" : {
+    "tipo" : {
+      "fisico" : 0.8519,
+      "magico" : 0.1481,
+      "verdadeiro" : 0.0
+    },
+    "cresce" : {
+      "fixa" : 0.8519,
+      "vida_max" : 0.1481,
+      "vida_atual_ou_perdida" : 0.0
+    },
+    "origem" : {
+      "ataques" : 0.04762,
+      "habilidades" : 0.9524,
+      "itens" : 0.0,
+      "periodico" : 0.0
+    },
+    "explosao" : 2.0,
+    "finaliza" : 1.0,
+    "sobrevive" : {
+      "vida" : 0.3917,
+      "resistencias" : 0.5,
+      "cura" : 0.07222,
+      "escudo" : 0.03611
+    },
+    "vida" : 3500.0,
+    "aguenta" : {
+      "fisico" : 9000.0,
+      "magico" : 4000.0,
+      "verdadeiro" : 4000.0
+    },
+    "resistencia" : {
+      "fisico" : 100.0,
+      "magico" : 100.0,
+      "verdadeiro" : 0.0
+    },
+    "ritmo" : {
+      "fisico" : [ 100.0, 0.0, 0.0, 0.0, 42.5 ],
+      "magico" : [ 0.0, 0.005, 0.0, 0.0, 0.0 ],
+      "verdadeiro" : [ 0.0, 0.0, 0.0, 0.0, 0.0 ]
+    },
+    "protege" : 0.4
+  },
+  "precos" : {
+    "armadura" : 20.0,
+    "rm" : 18.0,
+    "vida" : 2.67
+  },
+  "pressao" : {
+    "fisico" : 0.5935483870967743,
+    "magico" : 0.40645161290322585,
+    "verdadeiro" : 0.0
+  },
+  "fecha" : {
+    "vida" : 1.060867695463041,
+    "armadura" : 1.1346998535871156,
+    "rm" : 1.096923076923077
+  }
+}

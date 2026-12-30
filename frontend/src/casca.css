@@ -129,6 +129,23 @@ a.cb-tile:hover { background: var(--forja-ferro); }
 .cp-block { padding: 18px 20px; margin-bottom: 14px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--forja-raio-grande); }
 .cp-block > :last-child { margin-bottom: 0; }
 .cp-block h4 { margin: 18px 0 8px; }
+/* how it deals damage and stays alive (Rodada 40); the survival hues pass the color-blind check on this surface, in this order */
+.sig-share { margin: 0 0 8px; }
+.sig-bar { display: flex; gap: 2px; height: 16px; border-radius: 4px; overflow: hidden; }
+.sig-bar > span { flex: 1 1 0; min-width: 3px; }
+.sig-share figcaption { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; font-size: 13.5px; color: var(--text-2); }
+.sig-share figcaption strong { color: var(--text); font-variant-numeric: tabular-nums; }
+.sig-share i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 2px; }
+.sig-fisico { background: var(--dano-fisico); } .sig-magico { background: var(--dano-magico); } .sig-verdadeiro { background: var(--dano-verdadeiro); }
+.sig-vida { background: #199E70; } .sig-resistencias { background: #3987E5; } .sig-cura { background: #D55181; } .sig-escudo { background: #C98500; }
+.sig-ans { color: var(--text-2); }
+.sig-order { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 0 0 8px; padding: 0; list-style: none; counter-reset: sig; }
+.sig-order li { counter-increment: sig; }
+.sig-order button { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0; background: none; border: 0; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.sig-order button::before { content: counter(sig) "."; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.sig-order button:hover span { text-decoration: underline; }
+.sig-vs h4 { margin: 18px 0 8px; }
+.sig-secs { margin: 0; font-size: 28px; font-weight: 650; line-height: 1.15; font-variant-numeric: tabular-nums; }
 .cp-cols { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 14px; align-items: start; }
 
 .en-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 18px; }

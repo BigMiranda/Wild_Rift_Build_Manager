@@ -13,6 +13,7 @@ import { ChampionAvatar } from '../components/ChampionAvatar.jsx';
 import ChampionTraits from '../components/ChampionTraits.jsx';
 import { EnemyBar, EnemyNumbers, useEnemyRows } from '../components/Enemies.jsx';
 import ItemIcon from '../components/ItemIcon.jsx';
+import { SignatureBlock } from '../components/Signature.jsx';
 import { pointAt } from '../components/MomentPanels.jsx';
 import RouteLink from '../components/RouteLink.jsx';
 import { StatIcon } from '../components/StatIcon.jsx';
@@ -254,6 +255,8 @@ export default function Champion({ code, onReadItem }) {
                   {changes.map(({ m, rule }) => <Change key={rule.chave} change={m} rule={rule} itemsById={itemsById} on={adapted.active.some((a) => a.rule === rule.chave)} />)}
                 </ul>
               </section>
+              <SignatureBlock key={page.codigo} code={page.codigo} minute={minute} itemsById={itemsById} readItem={onReadItem}
+                ids={[...path.itens, ...path.alternativas].filter((i) => !i.bota).map((i) => i.id)} />
               <Numbers line={line} minute={minute} setMinute={setMinute} damage={page.dano} />
             </div>
             <aside>

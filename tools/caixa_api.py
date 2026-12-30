@@ -144,6 +144,19 @@ def copiar_campeoes(app, api):
     for c in indice['campeoes']:
         url = f"/api/campeoes/{c['codigo']}"
         api.gravar(url, {k: v for k, v in app.get(url).items() if k != 'minhas'})
+    copiar_assinaturas(app, api, [c['codigo'] for c in indice['campeoes']])
+
+
+def copiar_assinaturas(app, api, codigos):
+    """
+    Rodada 40: como cada campeão causa dano e se mantém vivo (medido no simulador) e o que os itens de acúmulo renderam nas
+    partidas reais. São contagens; `minhas` (as do usuário) sai.
+    """
+    url = '/api/assinaturas/acumulos'
+    api.gravar(url, {k: {c: x for c, x in v.items() if c != 'minhas'} for k, v in app.get(url).items()})
+    for codigo in codigos:
+        url = f'/api/assinaturas/{codigo}'
+        api.gravar(url, app.get(url))
 
 
 def exportar_api(app, out, campeoes, por_campeao):

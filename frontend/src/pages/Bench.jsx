@@ -7,6 +7,7 @@ import { CAIXA, PUBLIC } from '../publicMode.js';
 import { mmss } from '../format.js';
 import Fold from '../components/Fold.jsx';
 import { EnemyBar, EnemyNumbers } from '../components/Enemies.jsx';
+import { SignatureVersus } from '../components/Signature.jsx';
 import RuneCompare from '../components/RuneCompare.jsx';
 import Analysis, { CompareBuilds } from './Analysis.jsx';
 import ChampionReport from './ChampionReport.jsx';
@@ -43,7 +44,7 @@ export function Purchases({ ver }) {
 
 /** What does it give me, at this minute, against whom. */
 export function Numbers({ ver }) {
-  const { point, draft } = useBuild();
+  const { point, draft, result } = useBuild();
   const { value } = useIndex();
   const damage = value?.campeoes.find((c) => c.codigo === draft.unitCode)?.dano ?? 'misto';
   if (!point) return <p className="muted">{t('timeline.needInputs')}</p>;
@@ -54,6 +55,7 @@ export function Numbers({ ver }) {
           <EnemyBar />
           <h4>{t('cp.vs', { time: mmss(point.minute) })}</h4>
           <EnemyNumbers total={point.total} damage={damage} minute={point.minute} />
+          <SignatureVersus code={draft.unitCode} total={point.total} minute={point.minute} prices={result?.statPrices} />
         </section>
       )}
       <StatusSection />
