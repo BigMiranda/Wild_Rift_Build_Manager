@@ -12,7 +12,7 @@ import java.util.function.Function;
 /**
  * How the match goes, as the live reader sees it (docs/ao-vivo-celular.md): the user's gold in hand now and then and each
  * purchase, their kills and the teams', and the scoreboard and the shop each time the user opened them. Pure. Kept in
- * {@code Game.progress} = {pontos: [{t, ouro, gastou, kda, abates}], compras: [{t, oque: comprou | vendeu, itens}], loja: [{t, itens}], quadros: [{t, nos, eles: [{campeao,
+ * {@code Game.progress} = {pontos: [{t, ouro, gastou, kda, abates}], compras: [{t, oque: comprou | vendeu, itens}], loja: [{t, itens}], acumulos: [{t, item, valor, certo}] ({@link Stacks}), quadros: [{t, nos, eles: [{campeao,
  * nivel, kda, ouro, itens}]}], venceu}, with t in the match's seconds and items by id; the cards take what is newest, and
  * what the user corrected in one stays until the game shows something else there.
  */
@@ -70,6 +70,9 @@ public final class LiveProgress {
             add(p, "loja", bag);
             any = true;
         }
+        if (n.path("acumulos").path("lido").asText().matches("\\d{1,4}")) {
+            any |= gathered(p, me, t, n.path("acumulos"), shop);
+        }
         if (n.path("quadro").isObject()) {
             Map<String, Object> board = new LinkedHashMap<>(Map.of("t", t));
             String ally = g.allySide == null ? LiveGameModel.BLUE : g.allySide;
@@ -89,6 +92,30 @@ public final class LiveProgress {
         }
         g.progress = any ? p : g.progress;
         return any;
+    }
+
+    /** What an item gathered, when it changed and can be true. */
+    private static boolean gathered(Map<String, Object> p, LiveGameModel.Player me, int t, JsonNode n, Function<String, Model.ItemDef> shop) {
+        Model.ItemDef item = shop.apply(n.path("item").asText());
+        if (item == null) {
+            return false;
+        }
+        Map<?, ?> last = maps(p.get("acumulos")).stream().filter(x -> ((Number) x.get("item")).longValue() == item.id).reduce((a, b) -> b).orElse(null);
+        Stacks.Reading known = last == null ? null : new Stacks.Reading(((Number) last.get("valor")).intValue(), Boolean.TRUE.equals(last.get("certo")));
+        Stacks.Reading now = Stacks.live(n.path("lido").asText(), t, known, last == null ? 0 : ((Number) last.get("t")).intValue());
+        if (now == null || known != null && known.value == now.value && known.sure == now.sure) {
+            return false;
+        }
+        Map<String, Object> one = new LinkedHashMap<>(Map.of("t", t));
+        one.put("item", item.id);
+        one.put("valor", now.value);
+        one.put("certo", now.sure);
+        add(p, "acumulos", one);
+        if (known == null && me != null && !me.items.contains(item.id)) {
+            me.items = new ArrayList<>(me.items);
+            me.items.add(item.id);       // bought out of sight, and there it is
+        }
+        return true;
     }
 
     /** An undone purchase never was. */

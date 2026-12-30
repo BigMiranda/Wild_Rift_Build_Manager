@@ -96,6 +96,13 @@ class LiveProgressTest {
         assertEquals("desfez", reader.state().compra.get("oque"));
         assertEquals(1, ((List<?>) games.find(game).orElseThrow().progress.get("compras")).size());
 
+        // Coração de Aço goes on past its thousand; the same number again, or one that can not be, writes nothing
+        for (String x : List.of("940,900", "960,980", "980,019", "990,019", "995,500")) {
+            note(String.format("{'tipo':'andamento','n':1,'t':%s,'acumulos':{'item':'Coração de Aço','lido':'%s'}}", (Object[]) x.split(",")));
+        }
+        assertEquals(List.of(900, 980, 1019), ((List<?>) games.find(game).orElseThrow().progress.get("acumulos")).stream().map(x -> ((Map<?, ?>) x).get("valor")).collect(Collectors.toList()));
+        assertTrue(games.find(game).orElseThrow().blue.players.get(0).items.contains(id.get("Coração de Aço")), "a compra que ninguém viu");
+
         int points = ((List<?>) g.progress.get("pontos")).size();
         note("{'tipo':'andamento','n':2,'t':950,'ouro':10}");
         assertEquals(points, ((List<?>) games.find(game).orElseThrow().progress.get("pontos")).size(), "nota de outra partida");
@@ -135,14 +142,20 @@ class LiveProgressTest {
         Long id = jdbc.queryForObject("SELECT id FROM partida_importada WHERE pasta = 'x'", Long.class);
         jdbc.update("INSERT INTO partida_importada_jogador (partida_id, lado, n, campeao, medidas, confirmado) VALUES (?, 'a', 1, 'Ornn', ?, 1)", id,
                 ("{'geral':{'Dano causado':{'valor':40000},'Total de dano sofrido':{'valor':30000}},'dano_sofrido':{'Dano pré-mitigação sofrido':{'valor':90000}},"
-                        + "'dicas':{'dano_sofrido':{'Dano pré-mitigação sofrido':{'linhas':[{'jogador':'segredo','campeao':'Shen','valor':50000,'dano':{'fisico':50000}}]}}},"
-                        + "'estatisticas':{'itens':[{'nome':'Desespero Eterno','numeros':[3387,null]}]}}").replace('\'', '"'));
+                        + "'dicas':{'dano_sofrido':{'Dano pré-mitigação sofrido':{'linhas':[{'jogador':'segredo','campeao':'Shen','valor':50000,'dano':{'fisico':50000}}]}},"
+                        + "'geral':{'Dano causado':{'linhas':[{'jogador':'segredo','campeao':'Shen','valor':30000,'dano':{'fisico':10000,'magico':20000}},"
+                        + "{'jogador':'segredo','campeao':'Ahri','valor':10000,'dano':{'magico':9000,'verdadeiro':1000}}]}}},"
+                        + "'equipamento':{'itens':[{'nome':'Coração de Aço','acumulos':109}]},"
+                        + "'estatisticas':{'itens':[{'nome':'Desespero Eterno','numeros':[3387,null]},{'nome':'Coração de Aço','numeros':[3500]}]}}").replace('\'', '"'));
         Thread.sleep(2_100);        // the database is asked again at most every two seconds
         look = (Map<?, ?>) draft.obs(null).get("analise");
         Map<?, ?> real = (Map<?, ?>) look.get("real");
         assertEquals(List.of(false, "a1"), List.of(real.get("venceu"), real.get("eu")));
         Map<?, ?> me = (Map<?, ?>) ((Map<?, ?>) real.get("jogadores")).get("a1");
         assertEquals(List.of(90000.0, 30000.0), List.of(me.get("bruto"), me.get("sofreu")));
+        assertEquals(Map.of("fisico", 10000.0, "magico", 29000.0, "verdadeiro", 1000.0), me.get("tipos"));
+        assertEquals("Ahri", ((Map<?, ?>) ((List<?>) me.get("em")).get(1)).get("campeao"));
+        assertEquals(1109, ((Map<?, ?>) ((List<?>) me.get("itens")).get(0)).get("acumulos"), "3.500 de dano não saem de 109 acúmulos");
         assertFalse(real.toString().contains("segredo"), "nome de jogador nenhum sai do banco");
         Map<?, ?> item = (Map<?, ?>) ((List<?>) ((Map<?, ?>) real.get("numeros")).get("itens")).get(0);
         assertEquals(2, ((List<?>) item.get("rotulos")).size(), "cada número com o que ele é");

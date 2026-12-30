@@ -22,6 +22,8 @@ import java.util.Map;
 public class AfterMatchService {
 
     private static final ObjectMapper JSON = new ObjectMapper();
+    private static final List<String> TYPES = List.of("fisico", "magico", "verdadeiro");
+    private static final String GATHERS = "Coração de Aço";
     /** The database is asked at most this often (ms): the OBS page asks for its version many times a second. */
     private static final long EVERY = 2_000;
 
@@ -89,6 +91,9 @@ public class AfterMatchService {
         Map<String, Object> x = new LinkedHashMap<>();
         x.put("campeao", champion);
         x.put("causou", number(m, "geral", "Dano causado"));
+        JsonNode dealt = m.path("dicas").path("geral").path("Dano causado").path("linhas");
+        x.put("tipos", types(dealt, number(m, "geral", "Dano causado")));
+        x.put("em", lines(dealt));
         x.put("bruto", number(m, "dano_sofrido", "Dano pré-mitigação sofrido"));
         x.put("sofreu", number(m, "geral", "Total de dano sofrido"));
         x.put("cura", number(m, "geral", "Total de cura e Escudo"));
@@ -99,25 +104,47 @@ public class AfterMatchService {
         m.path("equipamento").path("itens").forEach(i -> {
             Map<String, Object> one = new LinkedHashMap<>();
             one.put("nome", i.path("nome").asText(null));
-            one.put("acumulos", i.path("acumulos").isNumber() ? i.path("acumulos").asInt() : null);
+            one.put("acumulos", !i.path("acumulos").isNumber() ? null
+                    : GATHERS.equals(i.path("nome").asText()) ? Stacks.byDamage(i.path("acumulos").asInt(), damageOf(m, GATHERS)) : (Integer) i.path("acumulos").asInt());
             items.add(one);
         });
         x.put("itens", items);
         List<String> runes = new ArrayList<>();
         m.path("equipamento").path("runas").forEach(r -> runes.add(r.path("nome").asText(null)));
         x.put("runas", runes);
-        List<Map<String, Object>> by = new ArrayList<>();
-        m.path("dicas").path("dano_sofrido").path("Dano pré-mitigação sofrido").path("linhas").forEach(l -> {
+        x.put("por", lines(m.path("dicas").path("dano_sofrido").path("Dano pré-mitigação sofrido").path("linhas")));
+        return x;
+    }
+
+    /** A tooltip's lines, a champion each, with the damage by its type. */
+    private static List<Map<String, Object>> lines(JsonNode tooltip) {
+        List<Map<String, Object>> out = new ArrayList<>();
+        tooltip.forEach(l -> {
             Map<String, Object> one = new LinkedHashMap<>();
             one.put("campeao", l.path("campeao").asText(null));
             one.put("valor", l.path("valor").asDouble());
-            for (String k : List.of("fisico", "magico", "verdadeiro")) {
-                one.put(k, l.path("dano").path(k).asDouble());
-            }
-            by.add(one);
+            TYPES.forEach(k -> one.put(k, l.path("dano").path(k).asDouble()));
+            out.add(one);
         });
-        x.put("por", by);
-        return x;
+        return out;
+    }
+
+    /** All the damage by its type; null = the lines do not add up to the total the game shows, so some was not read. */
+    private static Map<String, Double> types(JsonNode tooltip, Double total) {
+        Map<String, Double> sum = new LinkedHashMap<>();
+        tooltip.forEach(l -> TYPES.forEach(k -> sum.merge(k, l.path("dano").path(k).asDouble(), Double::sum)));
+        double all = sum.getOrDefault("fisico", 0.0) + sum.getOrDefault("magico", 0.0) + sum.getOrDefault("verdadeiro", 0.0);
+        return total == null || total <= 0 || Math.abs(all - total) > 0.02 * total ? null : sum;
+    }
+
+    /** What the game counted of an item's damage; null = not read. */
+    private static Double damageOf(JsonNode m, String item) {
+        for (JsonNode i : m.path("estatisticas").path("itens")) {
+            if (item.equals(i.path("nome").asText()) && i.path("numeros").path(0).isNumber()) {
+                return i.path("numeros").path(0).asDouble();
+            }
+        }
+        return null;
     }
 
     /** What the game counted for each of the user's items or runes, with the words that say what each number is. */

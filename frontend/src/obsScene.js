@@ -13,6 +13,8 @@ export const CORNERS = ['cima-esq', 'cima-dir', 'baixo-esq', 'baixo-dir'];
 /** What the page shows: by itself (onAir), the match, the draft over everything, the analysis of the match that ended, out of a match (the ranks), or a pause over everything. */
 export const SCREENS = ['auto', 'partida', 'draft', 'analise', 'fora', 'pausa'];
 export const PAUSE_MAX = 180;
+/** The longest name a transition draws. */
+export const NAME_MAX = 24;
 /** Beside the ranks: the 3 or 5 items the user uses most and the boots, or nothing. */
 export const FAVORITES = ['tres', 'cinco', 'nao'];
 /** The draft's drawing: a team on each side, or a championship's (picks and bans at the bottom, obsDraft.js). */
@@ -88,8 +90,10 @@ export function readScene(saved) {
     analise: { camera: s.analise?.camera ?? true },
     compra: { on: s.compra?.on ?? true, som: s.compra?.som ?? true },
     fora: { conta: s.fora?.conta ?? null, favoritos: FAVORITES.includes(s.fora?.favoritos) ? s.fora.favoritos : 'tres', campeao: s.fora?.campeao ?? null },
-    // from one screen to the next: which fire, and how loud (0-100)
-    transicao: { tipo: CHOICES.includes(s.transicao?.tipo) ? s.transicao.tipo : 'variar', som: s.transicao?.som ?? true, volume: clamp(Math.round(num(s.transicao?.volume, 50)), 0, 100) },
+    // from one screen to the next: which fire, how loud (0-100), and the name drawn in the middle of it
+    transicao: { tipo: CHOICES.includes(s.transicao?.tipo) ? s.transicao.tipo : 'variar', som: s.transicao?.som ?? true, volume: clamp(Math.round(num(s.transicao?.volume, 50)), 0, 100), nome: String(s.transicao?.nome ?? '').slice(0, NAME_MAX) },
+    // the hammer mouse's tap at each click, quieter than the transitions, and the lava it leaves
+    mouse: { som: s.mouse?.som ?? true, rastro: s.mouse?.rastro ?? true, volume: clamp(Math.round(num(s.mouse?.volume, 30)), 0, 100) },
     pausa: { minutos: clamp(Math.round(num(s.pausa?.minutos, 10)), 1, PAUSE_MAX), frase: String(s.pausa?.frase ?? ''), camera: !!s.pausa?.camera, dados: s.pausa?.dados ?? true, campeao: s.pausa?.campeao ?? null },
     livres: (Array.isArray(s.livres) ? s.livres : [newArea('Câmera', { id: 'camera', on: false, canto: 'baixo-esq' })])
       .map((a) => ({ ...newArea('', a), proporcao: clamp(num(a.proporcao, 16 / 9), 0.2, 6), tamanho: clamp(num(a.tamanho, 20), 5, 60), rect: rectOf(a.rect) })),

@@ -2,10 +2,11 @@ import { useMemo } from 'react';
 import { mmss, n0 } from '../../format.js';
 import { t } from '../../i18n.js';
 import { findRune, runeIcon } from '../../runes.js';
-import { curveOf, eventsOf, finalItems, highlightsOf, MEASURES, momentsOf, PARTS, planVersus, purchasesOf, ready, sufferedOf, teamsOf, topsOf } from '../../matchAnalysis.js';
+import { curveOf, dealtOf, eventsOf, finalItems, highlightsOf, MEASURES, momentsOf, PARTS, planVersus, purchasesOf, ready, stacksOf, sufferedOf, teamsOf, topsOf, TYPES } from '../../matchAnalysis.js';
 import { ChampionAvatar } from '../ChampionAvatar.jsx';
 import ItemIcon from '../ItemIcon.jsx';
 import { countedValue } from '../MatchBoard.jsx';
+import { Gathered } from './pieces.jsx';
 import { matchOf } from './SceneView.jsx';
 import '../../pages/obs.css';
 
@@ -28,7 +29,7 @@ export function useAnalysis(data, byId) {
     return {
       game, real, m, byName, made, versus, curve, won, moments, events,
       buys: purchasesOf(game.progress, m.me.player.champion, byId),
-      hit: sufferedOf(real), tops: topsOf(real), teams: teamsOf(real), says: highlightsOf({ real, versus, moments, events }),
+      stacks: stacksOf(game.progress, real, byName), dealt: dealtOf(real), hit: sufferedOf(real), tops: topsOf(real), teams: teamsOf(real), says: highlightsOf({ real, versus, moments, events }),
     };
   }, [data, byId]);
 }
@@ -93,13 +94,13 @@ function Build({ a, byId, u, pick, onPick }) {
   const size = Math.round(11 * u);
   const out = new Set(versus.extra);
   const name = pick?.startsWith('i') ? byId.get(Number(pick.slice(1))) : null;
-  const tile = (id, cls) => <span key={id} className={`ob-item ${cls}${on(pick, `i${id}`)}`} {...press(onPick, pick, `i${id}`)}><ItemIcon eager id={id} size={size} /></span>;
+  const tile = (id, cls, stack) => <span key={id} className={`ob-item ${cls}${on(pick, `i${id}`)}`} {...press(onPick, pick, `i${id}`)}><ItemIcon eager id={id} size={size} /><Gathered stack={stack} size={size} /></span>;
   const end = Math.max(60, ...buys.map((b) => b.t), a.game.progress?.pontos?.at(-1)?.t ?? 0);
   return (
     <>
       <div className="ob-an-linhas">
         <div><h4>{t('an.plan')}</h4><span className="itens">{versus.plan.map((x) => tile(x.id, x.done ? 'feito' : 'faltou'))}</span></div>
-        <div><h4>{t('an.made')}</h4><span className="itens">{made.length ? made.map((id) => tile(id, out.has(id) ? 'novo' : 'feito')) : <small>{t('an.noItems')}</small>}</span></div>
+        <div><h4>{t('an.made')}</h4><span className="itens">{made.length ? made.map((id) => tile(id, out.has(id) ? 'novo' : 'feito', a.stacks.get(id))) : <small>{t('an.noItems')}</small>}</span></div>
       </div>
       <p className="ob-an-frase">{name ? itemLine(name, a) : versus.plan.length > 0 && made.length > 0 && t('an.follow', { n: versus.hits, m: versus.plan.length })}</p>
       {buys.length > 0 ? (
@@ -197,12 +198,30 @@ function Curve({ a, u, w, pick, onPick }) {
   );
 }
 
-const TYPES = ['fisico', 'magico', 'verdadeiro'];
+/** A bar split by the kind of damage, `wide` % of its place. */
+const Kinds = ({ of, wide }) => <span className="barra" style={{ width: `${wide}%` }}>{TYPES.map((k) => of[k] > 0 && <i key={k} className={k} style={{ flexGrow: of[k] }} />)}</span>;
+const KindNames = () => <p className="ob-an-legenda">{TYPES.map((k) => <span key={k} className={k}>{t(`an.${k}`)}</span>)}</p>;
 
-/** What came at the user, what their build stopped, and who sent it. */
+/** What came at the user, what their build stopped and who sent it; beside it, what they dealt, to whom and of which kind. */
 function Damage({ a, u, pick, onPick }) {
-  const { hit } = a;
-  const top = Math.max(1, ...hit.by.map((x) => x.valor));
+  const { hit, dealt } = a;
+  const list = (title, rows) => {
+    const top = Math.max(1, ...rows.map((x) => x.valor));
+    return rows.length > 0 && (
+      <div>
+        <h4>{title}</h4>
+        <ul>
+          {rows.map((x) => (
+            <li key={x.campeao} className={on(pick, `c${x.campeao}`)} {...press(onPick, pick, `c${x.campeao}`)}>
+              <ChampionAvatar eager name={x.campeao} size={Math.round(8 * u)} />
+              <Kinds of={x} wide={(52 * x.valor) / top} />
+              <b>{n0(x.valor)}</b>
+            </li>
+          ))}
+        </ul>
+      </div>
+    );
+  };
   return (
     <div className="ob-an-dano">
       <div className="total">
@@ -211,19 +230,10 @@ function Damage({ a, u, pick, onPick }) {
         <p className="bom"><b>{Math.round(hit.share * 100)}%</b>{t('an.stopped', { n: n0(hit.stopped) })}</p>
         <p><b>{n0(hit.taken)}</b>{t('an.taken')}</p>
       </div>
-      {hit.by.length > 0 && (
+      {(hit.by.length > 0 || dealt?.em.length > 0) && (
         <div className="quem">
-          <h4>{t('an.by')}</h4>
-          <ul>
-            {hit.by.map((x) => (
-              <li key={x.campeao} className={on(pick, `c${x.campeao}`)} {...press(onPick, pick, `c${x.campeao}`)}>
-                <ChampionAvatar eager name={x.campeao} size={Math.round(8.5 * u)} />
-                <span className="barra" style={{ width: `${(62 * x.valor) / top}%` }}>{TYPES.map((k) => x[k] > 0 && <i key={k} className={k} style={{ flexGrow: x[k] }} />)}</span>
-                <b>{n0(x.valor)}</b>
-              </li>
-            ))}
-          </ul>
-          <p className="ob-an-legenda">{TYPES.map((k) => <span key={k} className={k}>{t(`an.${k}`)}</span>)}</p>
+          <div className="lados">{list(t('an.by'), hit.by)}{dealt && list(t('an.to'), dealt.em)}</div>
+          <KindNames />
         </div>
       )}
     </div>
@@ -235,15 +245,18 @@ function Team({ a, u, pick, onPick }) {
   const { teams, tops, real } = a;
   const rows = (list, side) => list.map((p) => (
     <tr key={p.k} className={`${side}${p.k === real.eu ? ' eu' : ''}${on(pick, `c${p.campeao}`)}`} {...press(onPick, pick, `c${p.campeao}`)}>
-      <th scope="row"><ChampionAvatar eager name={p.campeao} size={Math.round(5.6 * u)} /> {p.campeao}</th>
-      {MEASURES.map((k) => <td key={k} className={p[k] === tops[k] ? 'maior' : ''}><i style={{ width: `${(100 * (p[k] ?? 0)) / tops[k]}%` }} /><b>{p[k] == null ? '—' : k === 'participacao' ? `${Math.round(p[k])}%` : n0(p[k])}</b></td>)}
+      <th scope="row"><ChampionAvatar eager name={p.campeao} size={Math.round(4.9 * u)} /> {p.campeao}</th>
+      {MEASURES.map((k) => <td key={k} className={p[k] === tops[k] ? 'maior' : ''}><i style={{ width: `${(100 * (p[k] ?? 0)) / tops[k]}%` }} />{k === 'causou' && p.tipos && <Kinds of={p.tipos} wide={(100 * p.causou) / tops.causou} />}<b>{p[k] == null ? '—' : k === 'participacao' ? `${Math.round(p[k])}%` : n0(p[k])}</b></td>)}
     </tr>
   ));
   return (
+    <>
     <table className="ob-an-time">
       <thead><tr><th aria-label={t('live.edit')} />{MEASURES.map((k) => <th key={k} scope="col">{t(`an.c.${k}`)}</th>)}</tr></thead>
       <tbody>{rows(teams.ally, 'nos')}</tbody><tbody>{rows(teams.enemy, 'eles')}</tbody>
     </table>
+    <KindNames />
+    </>
   );
 }
 

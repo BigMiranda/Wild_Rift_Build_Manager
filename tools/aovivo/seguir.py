@@ -8,7 +8,8 @@ It only looks, except on the loading screen: there it taps the ten keystones, on
 player's runes, and only while a screenshot of that moment still shows the loading screen. The names of the players are
 never read.
 
-In scrcpy's window it also sees how the match goes, still only looking: the gold in hand, the kills, and the scoreboard and the
+In scrcpy's window it also sees how the match goes, still only looking: the gold in hand, the kills, what Coração de Aço
+gathered, and the scoreboard and the
 shop whenever the user opens them (everybody's items, gold and level).
 
 It looks at scrcpy's window when the user mirrors the phone on this PC (janela.py): the phone does nothing more than it
@@ -165,7 +166,7 @@ class Course:
     once is noise until the next look says the same."""
 
     def __init__(self):
-        self.gold = self.kda = self.kills = self.items = self.rows = None
+        self.gold = self.kda = self.kills = self.items = self.rows = self.stacks = None
         self.told_at, self.maybe = -POINT, {}
 
     def twice(self, key, value):
@@ -195,6 +196,10 @@ class Course:
         if point:
             self.told_at = t
             out.append({'tipo': 'andamento', 't': t, **point})
+        stacks = self.twice('acumulos', hud.get('acumulos'))
+        if stacks and stacks != self.stacks:
+            self.stacks = stacks
+            out.append({'tipo': 'andamento', 't': t, 'acumulos': {'item': tela.GATHERS, 'lido': stacks}})
         items = self.twice('loja', shop)
         if items and items != self.items and False not in items:
             self.items = items
@@ -573,6 +578,7 @@ class Follower:
             self.state.clock = c      # another match starts with none
             self.tell()
         t, shop = round(c['segundos'] + now - c['em'] / 1000), self.read.shop(img, hud['ouro'])
+        hud['acumulos'] = None if shop or board else self.read.stacks(img)      # they cover the user's effects
         done = bag.look(now, t, hud['ouro'], shop)
         for told in ([{'tipo': 'andamento', 't': t, 'compra': done}] if done else []) + course.look(t, hud, shop, board):
             print(json.dumps({**told, 'n': self.state.n}, ensure_ascii=False), flush=True)

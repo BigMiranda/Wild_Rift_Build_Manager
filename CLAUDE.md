@@ -670,6 +670,8 @@ keep these in sync with the Java side when a rule changes.
   and OBS, `AfterMatchService` for the collected screens, `api/StageCast` = the user's clicks and mouse sent to the page), the next draft under it until
   the user leaves; "Coletar esta partida" is the user's click, never automatic. An area of the scene may carry a camera's link (private: never logged,
   versioned or exported). `PhoneMirrorService` keeps the user's scrcpy open (`planner.scrcpy`, `planner.adb`); its test uses a stand-in program.
+  Coração de Aço's number is read all match long from the user's row of effects (`tela.py › stacks`, `glifos-acumulos.json`) and may lack its
+  thousand: `Stacks` (pure) works it out by its growth live and by the item's own damage at the end (`docs/ao-vivo-celular.md`).
   The app as the stream's studio (`docs/ao-vivo-estudio.md`, package `live/`, `api/LiveStageController` `/api/aovivo`, local only; the user starts and
   ends the stream in OBS, the app never does): the phone's screen and sound in the app and in the scene (`PhoneScreenService` runs scrcpy's own
   server; `PhoneStream` pure, `phoneStream.js`; `#/celular`), one stream for the app, OBS and the reader (`janela.py › App`). Its touch passes on only the user's own

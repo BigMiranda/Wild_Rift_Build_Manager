@@ -25,6 +25,7 @@ Só olhando a janela do scrcpy (`docs/ao-vivo-celular.md`, "Durante a partida").
 - `pontos`: ouro na mão a cada 15 s e quando cai 250 ou mais, abates do usuário e dos times;
 - `compras`: o que ele comprou ou vendeu, com o segundo. O que foi desfeito sai da lista;
 - `loja`: a build dele cada vez que abriu a loja;
+- `acumulos`: o que o Coração de Aço juntou, cada vez que mudou (`docs/ao-vivo-celular.md`);
 - `quadros`: o placar dos dez cada vez que o abriu: nível, abates, ouro e itens.
 
 **O placar só é lido quando o usuário o abre**: o app não toca no jogo na partida. Os níveis e o ouro dos outros têm, por
@@ -44,12 +45,13 @@ fechada, só é notado quando a loja ou o placar é aberto; se foi há mais de 5
 
 `matchAnalysis.js` (puro) diz o que mostrar; `components/obs/Analysis.jsx` desenha, igual no app e no OBS. Seis partes:
 
-1. **Build**: o plano contra a build feita e as compras na linha do tempo;
+1. **Build**: o plano contra a build feita, com os acúmulos sobre os itens, e as compras na linha do tempo;
 2. **Itens e runas**: o que o jogo contou de cada um;
 3. **Ouro**: a diferença de ouro e de experiência por minuto e os **momentos**: a maior vantagem de cada lado, a virada, o
    melhor e o pior minuto e onde começou a subida que decidiu;
-4. **Dano sofrido**: o que veio, o que parou na build e o que passou, e de quem veio;
-5. **Os dez**: dano causado, recebido antes da defesa, ouro e participação;
+4. **Dano**: o que veio, o que parou na build, o que passou e de quem veio; ao lado, em quem o usuário causou. Os dois por
+   tipo (físico, mágico, verdadeiro), dos balões do jogo;
+5. **Os dez**: dano causado, também por tipo (só quando as partes somam o total do jogo: 2.230 de 2.238 leituras), recebido antes da defesa, ouro e participação;
 6. **Destaques**: as frases da partida.
 
 A primeira vem do que foi lido na partida; as outras precisam da coleta. Sem ela, a parte de ouro usa o placar que o usuário

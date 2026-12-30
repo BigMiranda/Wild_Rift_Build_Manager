@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { COVER, HOLD, kindFor, makeBurn, paintBurn, purchaseSound, soundOf, STRIKE, TOTAL, WIDE } from '../../obsBurn.js';
+import { COVER, HOLD, kindFor, makeBurn, paintBurn, purchaseSound, soundOf, STRIKE, tapSound, TOTAL, WIDE } from '../../obsBurn.js';
 
 /** Made once for each kind and shape: the first one would otherwise start late. */
 const burns = new Map();
@@ -11,12 +11,13 @@ const burnOf = (kind, w, h) => {
 
 let audio = null;
 const sounds = new Map();
-/** Plays a transition's sound, or a purchase's ('compra') (volume 0-100). A browser tab stays silent until its first click; OBS plays by itself. */
+const MADE = { compra: purchaseSound, toque: tapSound };
+/** Plays a transition's sound, a purchase's ('compra') or the mouse's ('toque') (volume 0-100). A browser tab stays silent until its first click; OBS plays by itself. */
 export function play(kind, volume) {
   try {
     audio ??= new AudioContext();
     if (!sounds.has(kind)) {
-      const samples = kind === 'compra' ? purchaseSound(audio.sampleRate) : soundOf(kind, audio.sampleRate);
+      const samples = MADE[kind]?.(audio.sampleRate) ?? soundOf(kind, audio.sampleRate);
       const buffer = audio.createBuffer(1, samples.length, audio.sampleRate);
       buffer.copyToChannel(samples, 0);
       sounds.set(kind, buffer);
@@ -38,7 +39,7 @@ export function play(kind, volume) {
  * The screen to draw now while `shown` is the one asked for, and the transition over it: the screen only changes when the
  * fire covers everything. `test` (any new value) plays one with nothing changing. `sound` = this page makes the noise.
  */
-export function useBurn(shown, { tipo, som, volume }, { w, h, sound = false, test = null }) {
+export function useBurn(shown, { tipo, som, volume, nome }, { w, h, sound = false, test = null }) {
   const [screen, setScreen] = useState(shown);
   const [run, setRun] = useState(null);   // { id, kind }
   const wanted = useRef(shown);
@@ -63,13 +64,13 @@ export function useBurn(shown, { tipo, som, volume }, { w, h, sound = false, tes
   return {
     screen: off ? shown : screen,
     over: run && !off && (
-      <Burn key={run.id} kind={run.kind} w={w} h={h} height={height} volume={som && (sound || run.loud) ? volume : 0}
+      <Burn key={run.id} kind={run.kind} name={nome.trim()} w={w} h={h} height={height} volume={som && (sound || run.loud) ? volume : 0}
         onCovered={() => setScreen(wanted.current)} onEnd={() => setRun(null)} />
     ),
   };
 }
 
-function Burn({ kind, w, h, height, volume, onCovered, onEnd }) {
+function Burn({ kind, name, w, h, height, volume, onCovered, onEnd }) {
   const fire = useRef(null);
   const air = useRef(null);
   const told = useRef({});
@@ -105,12 +106,13 @@ function Burn({ kind, w, h, height, volume, onCovered, onEnd }) {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const time = { '--entra': `${COVER * 0.7}s`, '--fica': `${COVER * 0.3 + HOLD + 0.15}s`, '--golpe': `${STRIKE - 0.32}s` };
   return (
-    <div className={`ob-queima ${kind}`} style={time} aria-hidden="true">
+    <div className={`ob-queima ${kind}${name ? ' com-nome' : ''}`} style={time} aria-hidden="true">
       <canvas ref={fire} width={WIDE} height={height} />
       <svg className="ob-marca" viewBox="0 0 200 170" style={{ height: Math.min(h, w) * 0.36 }}>
         <path className="bigorna" d="M52 92h112c0 16-14 26-34 28v12l18 14v12H72v-12l18-14v-12C62 118 34 110 22 92z" />
         {kind === 'martelo' && <g className="martelo"><rect x="96" y="26" width="92" height="9" rx="4" /><path d="M84 8h30v44H84l-6-8V16z" /></g>}
       </svg>
+      {name && <span className="ob-nome" style={{ fontSize: Math.min(Math.min(h, w) * 0.17, (w * 0.86) / (name.length * 0.62)) }}>{name}</span>}
       <canvas ref={air} width={960} height={Math.round((960 * h) / w)} />
     </div>
   );

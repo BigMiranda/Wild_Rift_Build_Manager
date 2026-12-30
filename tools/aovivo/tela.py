@@ -70,6 +70,10 @@ BOARD_ROW = [351, 524, 697, 869, 1042]   # each row's champion name, under the p
 BOARD_BAR = 1327                         # the red edge of the enemies' rows
 BOARD_X = {'nos': {'nome': 498, 'kda': 792, 'ouro': 1036, 'itens': 829, 'nivel': 394}, 'eles': {'nome': 1563, 'kda': 1857, 'ouro': 2101, 'itens': 1893, 'nivel': 1458}}
 BOARD_STEP, BOARD_R, BOARD_DY = 61.1, 25, 31
+# the user's own effects over the abilities, right to left: an item that gathers something has its number over its foot
+GATHERS = 'Coração de Aço'
+STACK_X, STACK_Y, STACK_STEP, STACK_R, STACK_SLOTS = 1495, 1219, 71.2, 31, 7
+STACK_DX, STACK_DY, STACK_PITCH, STACK_CELL = 24, 16.5, 15.1, (16, 24)   # the units digit from the icon's middle, one digit to the next
 SHOP_GOLD = (596, 1150, 708, 1200)
 SHOP_X, SHOP_Y, SHOP_STEP, SHOP_R = 791, 1141, 118.2, 47
 
@@ -142,6 +146,11 @@ class Library:
         return self.unique[k[0]], float(best[k[0]]), float(best[k[0]] - best[k[1]])
 
 
+    def like(self, img, x, y, r):
+        """How alike the closest picture is to exactly this place."""
+        return float((self.rows @ look(square(img, x, y, r), self.mask)).max())
+
+
 def pictures(folder, manifest, keep=lambda f: True, back=(20, 20, 24)):
     out = []
     for name, f in manifest.items():
@@ -185,7 +194,9 @@ class Reader:
         shop = pictures('icones', load('icones'))
         self.items = Library(shop, ITEM, (1.0, 0.93))
         self.dead = Library([(n, p.convert('L').convert('RGB')) for n, p in shop], ITEM, (1.0, 0.93))   # a dead player's row has no colors
-        self.digits = digits()
+        self.digits, self.stack_digits = digits(), digits('glifos-acumulos.json')
+        self.gatherer = Library([p for p in shop if p[0] == GATHERS], ITEM, (1.0, 0.93))
+        self.stack_slot = 0
         self.kept = {}
 
     def cached(self, key, img, box, work):
@@ -294,6 +305,26 @@ class Reader:
         k = int(np.argmax(blue))
         out['eu'] = k if blue[k] - sorted(blue)[-2] > 25 else None
         return out
+
+    def stacks(self, img):
+        """The number over Coração de Aço in the row of the user's effects, as written ('539'; '010' = the thousand does not
+        show); None = it is not there, or a digit was not sure."""
+        at = self.gathering(img)
+        return stack_number(img, *at, self.stack_digits) if at else None
+
+    def gathering(self, img):
+        """Where that item's icon is in the row (its middle), the place of the last time first; None = not there."""
+        for k in sorted(range(STACK_SLOTS), key=lambda k: (k != self.stack_slot, k)):
+            x0 = STACK_X - STACK_STEP * k
+            like, x, y = max((self.gatherer.like(img, x0 + dx, STACK_Y + dy, STACK_R), x0 + dx, STACK_Y + dy) for dx in (-3, 0, 3) for dy in (-6, -3, 0, 3, 6))
+            if like < 0.7:
+                continue
+            like, x, y = max((self.gatherer.like(img, x + dx, y + dy, STACK_R), x + dx, y + dy) for dx in (-2, -1, 0, 1, 2) for dy in (-2, -1, 0, 1, 2))
+            name, like, ahead = self.items.find(img, x, y, STACK_R, (0,))
+            if name == GATHERS and like >= 0.75 and ahead >= 0.15:
+                self.stack_slot = k
+                return x, y
+        return None
 
     def shop(self, img, purse):
         """The user's own items at the foot of the open shop (as board's `itens`), or None: it is open when the gold in hand
@@ -428,8 +459,8 @@ def number(text):
     return int(t) if re.fullmatch(r'\d{1,6}', t) else None
 
 
-def digits():
-    with open(os.path.join(HERE, 'glifos-placar.json'), encoding='utf-8') as f:
+def digits(name='glifos-placar.json'):
+    with open(os.path.join(HERE, name), encoding='utf-8') as f:
         return np.array(json.load(f)['digitos'], dtype=np.float32) / 1000
 
 
@@ -454,6 +485,40 @@ def kills(img, team, models):
     pair = [one(KILLS_X[team] + d) for d in (-KILLS_HALF, KILLS_HALF)]
     best = max(alone, pair, key=lambda ds: min(d[1] for d in ds))
     return int(''.join(str(d[0]) for d in best)) if all(d[1] >= 0.68 and d[2] >= 0.03 for d in best) else None
+
+
+def stack_cells(img, x, y):
+    """The four places of the number, units first: every small shift of each, as compared with the digits. White over any
+    icon is what is bright in its darkest color."""
+    w, h = STACK_CELL
+    x0, y0 = int(x) - 60, int(y) - 10
+    a = np.asarray(img.crop((x0, y0, x0 + 120, y0 + 60)), dtype=np.float32).min(axis=2)
+    out = []
+    for k in range(4):
+        cx, cy, shifts = x + STACK_DX - STACK_PITCH * k - w / 2 - x0, y + STACK_DY - h / 2 - y0, []
+        for dx in range(-3, 4):
+            for dy in range(-3, 4):
+                u, v = int(round(cx)) + dx, int(round(cy)) + dy
+                c = a[v:v + h, u:u + w]
+                g = (c[::2, ::2] + c[1::2, ::2] + c[::2, 1::2] + c[1::2, 1::2]) / 4
+                g = g - g.mean()
+                shifts.append((g / (np.linalg.norm(g) + 60)).ravel())
+        out.append(np.stack(shifts))
+    return out
+
+
+def stack_number(img, x, y, models):
+    """The digits from the right until the first empty place; None = none, or one that may be another."""
+    out = ''
+    for shifts in stack_cells(img, x, y):
+        s = (models @ shifts.T).max(axis=1)
+        k = np.argsort(s)[::-1]
+        if s[k[0]] < 0.55:
+            break
+        if s[k[0]] < 0.7 or s[k[0]] - s[k[1]] < 0.02:
+            return None
+        out = str(k[0]) + out
+    return out or None
 
 
 def three(text):

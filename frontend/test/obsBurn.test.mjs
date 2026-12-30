@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { pourTrail } from '../src/components/obs/sparks.js';
 
-const { CHOICES, COVER, HOLD, KINDS, kindFor, makeBurn, paintBurn, soundOf, TOTAL } = await import('../src/obsBurn.js');
-const { readScene, SCREENS } = await import('../src/obsScene.js');
+const { CHOICES, COVER, HOLD, KINDS, kindFor, makeBurn, paintBurn, soundOf, tapSound, TOTAL } = await import('../src/obsBurn.js');
+const { NAME_MAX, readScene, SCREENS } = await import('../src/obsScene.js');
 
 const alphas = (burn, t) => { const d = new Uint8ClampedArray(burn.w * burn.h * 4); paintBurn(burn, t, d); return d.filter((_, i) => i % 4 === 3); };
 const share = (a, ok) => a.filter(ok).length / a.length;
@@ -28,10 +29,33 @@ test('o som nunca estoura, começa e termina em silêncio e sai sempre igual', (
   }
 });
 
+test('a batidinha do mouse é curta, não estoura e vem mais baixa que a transição', () => {
+  const s = tapSound(8000);
+  assert.ok(s.length <= 0.5 * 8000 && s.every((v) => Math.abs(v) <= 0.901));
+  assert.ok(Math.max(...s.slice(-400).map(Math.abs)) < 0.05);
+  const scene = readScene({});
+  assert.ok(scene.mouse.som && scene.mouse.volume < scene.transicao.volume);
+  assert.deepEqual(readScene({ mouse: { som: false, volume: 300 } }).mouse, { som: false, rastro: true, volume: 100 });
+});
+
 test('uma transição para cada tela, ou a escolhida; a cena antiga ganha a padrão', () => {
   for (const s of SCREENS) assert.ok(KINDS.includes(kindFor('variar', s)), s);
   assert.equal(kindFor('metal', 'draft'), 'metal');
-  assert.deepEqual(readScene({}).transicao, { tipo: 'variar', som: true, volume: 50 });
-  assert.deepEqual(readScene({ transicao: { tipo: 'x', som: false, volume: 900 } }).transicao, { tipo: 'variar', som: false, volume: 100 });
+  assert.deepEqual(readScene({}).transicao, { tipo: 'variar', som: true, volume: 50, nome: '' });
+  assert.deepEqual(readScene({ transicao: { tipo: 'x', som: false, volume: 900 } }).transicao, { tipo: 'variar', som: false, volume: 100, nome: '' });
+  // o nome no meio do fogo é o que o usuário escreveu, até o tamanho que cabe
+  assert.equal(readScene({ transicao: { nome: 'Forja' } }).transicao.nome, 'Forja');
+  assert.equal(readScene({ transicao: { nome: 'x'.repeat(80) } }).transicao.nome.length, NAME_MAX);
   assert.ok(CHOICES.includes('nao'));
+});
+
+test('o rastro de lava é curto por mais que o mouse corra, e esfria sozinho', () => {
+  const g = new Proxy({}, { get: () => () => {}, set: () => true });
+  const drops = [];
+  const long = () => drops.slice(1).reduce((s, d, i) => s + Math.hypot(d.x - drops[i].x, d.y - drops[i].y), 0);
+  for (let i = 0; i < 30; i++) { pourTrail(g, drops, i * 47, (i % 3) * 20, 1 / 60); assert.ok(long() <= 90.001, `${long()}`); }
+  assert.ok(long() > 80);
+  let hot = true;
+  for (let i = 0; i < 30 && hot; i++) hot = pourTrail(g, drops, 29 * 47, 40, 1 / 60);
+  assert.equal(hot, false);
 });

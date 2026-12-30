@@ -98,7 +98,15 @@ em raios e o metal derretido que escorre e esfria. "Uma para cada tela" (o padr�
 partida e o fogo à partida e à pausa; dá para fixar uma ou desligar. O desenho é pintado em 384 px de largura e ampliado
 (uns 4 ms por quadro). O som (rugido, estalos, bigorna) é calculado no próprio app, sem gravação de ninguém; só a página do
 OBS toca, com volume e botão de mudo na Cena do OBS, onde "Ver e ouvir" mostra uma na prévia. Se a página não estiver sendo
-desenhada, a troca acontece assim mesmo.
+desenhada, a troca acontece assim mesmo. **O nome do canal** (`cena.transicao.nome`, até 24 letras, vazio por padrão) aparece
+sob a marca, cunhado em metal, nas três; ele fica só no banco do usuário.
+
+**O mouse de martelo** da análise (`Hammer.jsx`, `cena.mouse`): a cada clique, uma batidinha na bigorna bem mais baixa que a
+transição (`obsBurn.js › tapSound`, só na página do OBS), e atrás dele um rastro curto de lava que esfria e some
+(`sparks.js › pourTrail`, no máximo 90 px). Som, volume e rastro se ligam e desligam na Cena do OBS.
+
+**Os acúmulos do Coração de Aço** ficam sobre o item na build do usuário durante a partida, com um + quando o número pode ter
+mais mil (`docs/ao-vivo-celular.md`). Se o item não está no plano, entra na barra mesmo assim.
 
 Draft e pausa cobrem também a câmera, a não ser que "Deixar a câmera à vista" esteja ligado em cada uma. O que está no ar fica em
 `cena.ar` e não entra no Ctrl+Z: desfazer um arraste nunca tira a pausa do ar. As regras são puras (`obsScene.js`: `onAir`,

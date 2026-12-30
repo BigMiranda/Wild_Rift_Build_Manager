@@ -202,13 +202,20 @@ export function purchaseSound(rate = 44100) {
   return level(out, rate);
 }
 
-/** The hammer on the anvil at each [second, loudness]. */
-function strike(out, blows, rate, next) {
+/** A click of the hammer mouse: one light tap, gone before the next click. */
+export function tapSound(rate = 44100) {
+  const out = new Float32Array(Math.floor(0.45 * rate));
+  strike(out, [[0.004, 1]], rate, dice(77), 0.4);
+  return level(out, rate);
+}
+
+/** The hammer on the anvil at each [second, loudness]; `ring` = how long it rings (1 = a heavy blow). */
+function strike(out, blows, rate, next, ring = 1) {
   for (const [at, loud] of blows) {
     for (let i = Math.floor(at * rate); i < out.length; i++) {
       const t = i / rate - at;
       let v = t < 0.006 ? (next() * 2 - 1) * (1 - t / 0.006) : 0;
-      for (const [hz, a, fade] of ANVIL) v += 0.3 * a * Math.sin(2 * Math.PI * hz * t) * Math.exp(-t / (fade * 0.45));
+      for (const [hz, a, fade] of ANVIL) v += 0.3 * a * Math.sin(2 * Math.PI * hz * t) * Math.exp(-t / (fade * 0.45 * ring));
       out[i] += v * loud;
     }
   }

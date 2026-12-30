@@ -3,7 +3,7 @@ import { api } from '../../api.js';
 import { t } from '../../i18n.js';
 import { unzoom } from '../../zoom.js';
 import { stageOf } from '../../liveGame.js';
-import { cameraUrl, CORNERS, layoutScene, MAP_SHOWS, newArea, onAir, PROPORTIONS, readScene, screenOf, snapBox, toRect } from '../../obsScene.js';
+import { cameraUrl, CORNERS, layoutScene, MAP_SHOWS, NAME_MAX, newArea, onAir, PROPORTIONS, readScene, screenOf, snapBox, toRect } from '../../obsScene.js';
 import { newHistory, record, travel, useUndoKeys } from '../../undoKeys.js';
 import { CHOICES } from '../../obsBurn.js';
 import { fitScene, readPicture, sortSources, trimBlack } from '../../obsFit.js';
@@ -13,6 +13,7 @@ import Fold from '../Fold.jsx';
 import { usePhone } from '../PhonePanel.jsx';
 import SceneView from './SceneView.jsx';
 import { championsOf, FEW, lastCollection, usualChampion } from '../../myMatches.js';
+import { play } from './Burn.jsx';
 import LineParts from './LineParts.jsx';
 import { numberLines } from './numberLines.js';
 import './sceneEditor.css';
@@ -134,6 +135,7 @@ export default function SceneEditor({ sc, game, likely, byId, reader, facts, rep
         </label>
         {scene.transicao.tipo !== 'nao' && (
           <>
+            <input className="se-text" value={scene.transicao.nome} maxLength={NAME_MAX} placeholder={t('burn.name')} aria-label={t('burn.nameLabel')} title={t('burn.nameLabel')} onChange={(e) => piece('transicao', { nome: e.target.value })} />
             <button type="button" onClick={() => setTest(Date.now())}>{t('burn.see')}</button>
             <label title={t('burn.soundHelp')}><input type="checkbox" checked={scene.transicao.som} onChange={(e) => piece('transicao', { som: e.target.checked })} /> {t('burn.sound')}</label>
             {scene.transicao.som && <label className="se-range">{t('burn.volume', { n: scene.transicao.volume })}<input type="range" min="5" max="100" step="5" value={scene.transicao.volume} onChange={(e) => piece('transicao', { volume: Number(e.target.value) })} /></label>}
@@ -144,6 +146,12 @@ export default function SceneEditor({ sc, game, likely, byId, reader, facts, rep
         <label title={t('buy.help')}><input type="checkbox" checked={scene.compra.on} onChange={(e) => piece('compra', { on: e.target.checked })} /> {t('buy.title')}</label>
         {scene.compra.on && <button type="button" disabled={onAir(scene, game && stageOf(game), reader) !== 'partida'} onClick={() => setBought({ n: Date.now(), oque: 'comprou', itens: [sampleItem(byId)], em: Date.now() })}>{t('burn.see')}</button>}
         {scene.compra.on && <label title={t('burn.soundHelp')}><input type="checkbox" checked={scene.compra.som} onChange={(e) => piece('compra', { som: e.target.checked })} /> {t('burn.sound')}</label>}
+      </div>
+      <div className="se-row" role="group" aria-label={t('tap.title')}>
+        <label title={t('tap.help')}><input type="checkbox" checked={scene.mouse.som} onChange={(e) => piece('mouse', { som: e.target.checked })} /> {t('tap.title')}</label>
+        <label title={t('tap.trailHelp')}><input type="checkbox" checked={scene.mouse.rastro} onChange={(e) => piece('mouse', { rastro: e.target.checked })} /> {t('tap.trail')}</label>
+        {scene.mouse.som && <button type="button" onClick={() => play('toque', scene.mouse.volume)}>{t('tap.hear')}</button>}
+        {scene.mouse.som && <label className="se-range">{t('burn.volume', { n: scene.mouse.volume })}<input type="range" min="5" max="100" step="5" value={scene.mouse.volume} onChange={(e) => piece('mouse', { volume: Number(e.target.value) })} /></label>}
       </div>
       <div className="se-row" role="group" aria-label={t('scene.model')}>
         {['cheio', 'coluna'].map((k) => <button key={k} type="button" className={scene.modelo === k ? 'on' : ''} aria-pressed={scene.modelo === k} onClick={() => change({ modelo: k })}>{t(`scene.m.${k}`)}</button>)}

@@ -312,6 +312,12 @@ class CourseTest(unittest.TestCase):
         for t in (104, 105):
             self.assertEqual(self.look(c, t, 904, '000', (0, 0)), [])
 
+    def test_what_an_item_gathered_is_told_when_two_looks_agree(self):
+        c, told = seguir.Course(), []
+        for t, n in enumerate(['99', '99', '131', None, '131', '131', '131', '010', '010']):
+            told += [x['acumulos']['lido'] for x in c.look(t, {'ouro': None, 'nos': None, 'eles': None, 'kda': '', 'acumulos': n}, None, None) if 'acumulos' in x]
+        self.assertEqual(told, ['99', '131', '010'])
+
     def test_lost_slashes_are_the_split_that_grows_the_least(self):
         self.assertEqual(tela.kda_of('5718', [5, 7, 17]), [5, 7, 18])
         self.assertEqual(tela.kda_of('10/2/3', [9, 2, 3]), [10, 2, 3])
@@ -368,6 +374,19 @@ class CourseTest(unittest.TestCase):
         first = seguir.Bag()
         self.assertEqual(self.visit(first, [(500, None, 1), (0, ['Botas'], 6)], t=5), [{'oque': 'comprou', 'itens': ['Botas']}], 'a primeira compra da partida')
         self.assertIsNone(first.look(2000, 700, 10, [False] * 6), 'item não reconhecido: espera')
+
+    def test_the_number_over_the_item_is_read_wherever_it_is_and_never_made_up(self):
+        read = tela.Reader.__new__(tela.Reader)
+        shop = tela.pictures('icones', tela.load('icones'))
+        read.items, read.stack_slot, read.stack_digits = tela.Library(shop, tela.ITEM, (1.0, 0.93)), 0, tela.digits('glifos-acumulos.json')
+        read.gatherer = tela.Library([p for p in shop if p[0] == tela.GATHERS], tela.ITEM, (1.0, 0.93))
+        icon = dict(shop)[tela.GATHERS].resize((62, 62))
+        img = Image.new('RGB', (tela.W, tela.H), (40, 90, 60))
+        self.assertIsNone(read.stacks(img))
+        img.paste(icon, (round(tela.STACK_X - 2 * tela.STACK_STEP) - 31, round(tela.STACK_Y) - 31))
+        x, y = read.gathering(img)
+        self.assertLess(abs(x - tela.STACK_X + 2 * tela.STACK_STEP) + abs(y - tela.STACK_Y), 4)
+        self.assertIsNone(read.stacks(img), 'recém-comprado: ainda sem número')
 
     def test_the_digits_on_the_top_are_told_only_when_they_are_there(self):
         img = Image.new('RGB', (tela.W, tela.H), (20, 40, 40))

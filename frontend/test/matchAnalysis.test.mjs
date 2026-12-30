@@ -1,7 +1,7 @@
 // docs/ao-vivo-analise.md: the analysis after a match.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { curveOf, eventsOf, finalItems, highlightsOf, momentsOf, nextPart, planVersus, purchasesOf, ready, sufferedOf } from '../src/matchAnalysis.js';
+import { curveOf, dealtOf, eventsOf, finalItems, highlightsOf, momentsOf, nextPart, planVersus, purchasesOf, ready, stacksOf, sufferedOf } from '../src/matchAnalysis.js';
 
 const byId = new Map([[1, { id: 1, name: 'Coração de Aço', section: 'aprimorado', tabs: [] }], [2, { id: 2, name: 'Colete', section: 'basico', tabs: [] }], [3, { id: 3, name: 'Desespero', section: 'aprimorado', tabs: [] }], [4, { id: 4, name: 'Espinhos', section: 'aprimorado', tabs: [] }]]);
 const byName = new Map([...byId.values()].map((i) => [i.name, i]));
@@ -65,4 +65,19 @@ test('o dano parado e os destaques só com número lido', () => {
   assert.equal(nextPart('build', null), 'curva', 'sem a coleta, pula o que ainda não tem número');
   assert.equal(nextPart('build', real), 'numeros');
   assert.equal(nextPart('destaques', real), 'build');
+});
+
+test('o dano causado por tipo, só quando as partes somam o total', () => {
+  const real = (extra) => ({ eu: 'a1', jogadores: { a1: { causou: 40000, em: [{ campeao: 'Lux', valor: 10000 }, { campeao: 'Shen', valor: 30000 }], ...extra } } });
+  assert.deepEqual(dealtOf(real({ tipos: { fisico: 10000, magico: 29000, verdadeiro: 1000 } })).em.map((x) => x.campeao), ['Shen', 'Lux']);
+  assert.deepEqual(dealtOf(real({ tipos: null })), { total: 40000, tipos: null, em: [] });
+  assert.equal(dealtOf(null), null);
+});
+
+test('os acúmulos: o último lido na partida, e o das telas finais quando chega', () => {
+  const progress = { acumulos: [{ t: 300, item: 7, valor: 32, certo: true }, { t: 900, item: 7, valor: 109, certo: false }] };
+  assert.deepEqual(stacksOf(progress).get(7), { valor: 109, certo: false });
+  const real = { eu: 'a1', jogadores: { a1: { itens: [{ nome: 'Coração de Aço', acumulos: 1109 }, { nome: 'Botas', acumulos: null }] } } };
+  assert.deepEqual([...stacksOf(progress, real, new Map([['Coração de Aço', { id: 7 }], ['Botas', { id: 8 }]]))], [[7, { valor: 1109, certo: true }]]);
+  assert.equal(stacksOf(null).size, 0);
 });

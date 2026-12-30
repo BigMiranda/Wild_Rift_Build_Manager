@@ -145,6 +145,25 @@ export function sufferedOf(real) {
   return { raw: p.bruto, taken: p.sofreu, stopped: Math.max(0, p.bruto - p.sofreu), share: Math.max(0, 1 - p.sofreu / p.bruto), by: [...(p.por ?? [])].sort((a, b) => b.valor - a.valor) };
 }
 
+export const TYPES = ['fisico', 'magico', 'verdadeiro'];
+/** What the user dealt: { total, tipos: { fisico, magico, verdadeiro } | null, em: [{ campeao, valor, fisico... }] }; null = not read. */
+export function dealtOf(real) {
+  const p = mineOf(real);
+  if (!p?.causou) return null;
+  return { total: p.causou, tipos: p.tipos ?? null, em: p.tipos ? [...(p.em ?? [])].sort((a, b) => b.valor - a.valor) : [] };
+}
+
+/**
+ * What the items gathered, by the number over their icons: Map of id -> { valor, certo }. The end screens' when collected,
+ * else the last one read during the match (`certo` false = at least that: the thousand may not be on the screen).
+ */
+export function stacksOf(progress, real, byName) {
+  const out = new Map();
+  for (const x of progress?.acumulos ?? []) out.set(x.item, { valor: x.valor, certo: x.certo });
+  for (const i of mineOf(real)?.itens ?? []) if (i.acumulos != null && byName?.get(i.nome)) out.set(byName.get(i.nome).id, { valor: i.acumulos, certo: true });
+  return out;
+}
+
 /** The ten side by side: { measure: biggest } and each player's own; `participacao` is a percentage. */
 export const MEASURES = ['causou', 'bruto', 'ouro', 'participacao'];
 export const topsOf = (real) => Object.fromEntries(MEASURES.map((k) => [k, Math.max(1, ...Object.values(real?.jogadores ?? {}).map((p) => p[k] ?? 0))]));
