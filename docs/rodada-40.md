@@ -8,6 +8,11 @@ funciona, o que a derruba e em que ordem fechar as defesas.
 |---|---|
 | 1. O que já existe e as decisões do usuário | ✅ |
 | 2. Catálogo das fontes de dano e de sobrevivência | ✅ |
+| 3. Medida curta contra bonecos | ✅ |
+| 4. Build com propósito | ✅ passou em parte |
+| 5. Proposta da campanha e das telas | ✅ aceita |
+| 6. Corki, A Coletora e Warmog | ✅ o Warmog espera dois testes no jogo |
+| 7. Campanha dos 144 campeões e telas | ✅ |
 
 ## Parte 1 — o que já existe
 
@@ -59,11 +64,10 @@ lote (nenhum erro), e a comparação com as fichas de luta.
 **209 linhas ou textos têm `conferir`**: o texto não resolve (de quem é a "Vida máxima", se um projétil dá para desviar, se
 a cura inclui quem usa). A leitura escolhida está escrita na linha.
 
-Diferenças com as fichas de luta (o teste só aceita estas):
+Diferenças com as fichas de luta (o teste só aceita estas; a do Corki foi corrigida, ver a Parte 6):
 
 | Onde | Catálogo | Ficha | Situação |
 |---|---|---|---|
-| Corki, ultimate | Dano Físico (texto do 7.3i) | Dano Mágico | **a ficha parece desatualizada**; mudar é regra de luta, fica para o usuário decidir |
 | Sivir, 3 | bloqueio (escudo de feitiço) | escudo | a mesma coisa com nomes diferentes |
 | Kennen, 2 | sem controle | controle | o atordoamento vem da passiva |
 
@@ -118,7 +122,7 @@ físico. Contando 15% dos ataques de quem não é atirador, o erro cai. O númer
 O jogo mostra 40% a 54% de dano "verdadeiro" para atiradores no "Dano pré-mitigação sofrido". Quase tudo é a execução d'A Coletora, que
 ele soma como cerca de 7.000 por abate. No dano que de fato entrou, a parte verdadeira é igual com e sem o item (7,5% em 221
 leituras e 7,8% em 2.018). **Todo relatório que lê o tipo do dano pelo número pré-mitigação está inflado** quando há Coletora
-no time; o certo é tirar o verdadeiro do "Total de dano sofrido".
+no time; o certo é tirar o verdadeiro do "Total de dano sofrido". Corrigido depois (Parte 6).
 
 ## Parte 4 — a build com propósito
 
@@ -192,7 +196,7 @@ Twitch):
 - Magos, assassinos e suportes não tiveram a ordem de itens testada.
 - "Quantos golpes chegam", "o que atrasa o abate" e o aliado sob ataque foram medidos e não têm prova contra o jogo.
 
-## Parte 5 — proposta, à espera do seu ok
+## Parte 5 — a proposta (aceita: "1 pode rodar")
 
 ### A campanha
 
@@ -214,10 +218,89 @@ Pausa e continua por célula. Num patch novo, só refaz os campeões cujos núme
   1.000 de ouro em Vida, armadura e resistência mágica. Se a diferença entre eles for pequena, a tela diz que tanto faz.
 - **Não entra**: "troque este item por causa deste adversário". A medida não mostrou ganho.
 
-### O que depende de você
+## Parte 6 — o que o usuário respondeu
 
-1. Rodar a campanha e fazer as telas.
-2. A ultimate do Corki: o texto do 7.3i diz Dano Físico, a ficha de luta usa Mágico. Corrigir muda o resultado das lutas dele.
-3. As jogadas conhecidas (Coração de Aço com Aperto contra tanque, gelinho sincronizado, Manopla com time de poke, Máscara
-   Abissal com aliados mágicos): só a primeira foi testada, pela composição inimiga, e não passou da sorte. As outras precisam ser
-   escritas com você antes de medir.
+### Corki
+
+Ele é refeito no Wild Rift e a ultimate é física. A ficha de luta passou a seguir o texto do 7.3i: ultimate física (dois
+mísseis e um Grandão, na média), Fragmentação Hextec como 16% do DdA em Dano Verdadeiro nos ataques, e a Metralhadora
+tirando 12% a 18% das duas resistências. **A recarga das cargas da ultimate é estimada** (6 s: 16 s menos 2 s por ataque, a
+um ataque por segundo). As lutas do Corki mudam; os goldens não.
+
+### A Coletora nos relatórios
+
+`PreMitigation` tira da conta a parte verdadeira que é execução d'A Coletora (`estatisticas_partida.yml › execucoes`) e a mostra
+à parte, na aba Dano da partida. Numa cópia do banco com 228 partidas:
+
+| | Antes | Depois |
+|---|---|---|
+| Leituras de vítimas que mudam | | 710 de 2.262 |
+| Total sofrido dessas vítimas | | cai 25% na mediana |
+| Parte do dano mirado que vem de quem tem o item | 38,8% | 24,0% |
+
+Os números da tabela são só d'A Coletora. Ao contar o tipo do dano de cada campeão, apareceu o mesmo erro nos **campeões que
+executam**: a parte verdadeira do Pyke caiu de 66% para 13% quando trocada pela que de fato passou, a do Urgot de 37% para
+7%, e as de Aurelion Sol, Smolder e Syndra de 18% ou 19% para 1% a 4%. São campeões que o catálogo já marcava com execução. Eles entraram na mesma
+lista da semente.
+
+### O tipo do dano passa a ser contado
+
+Na tela, o Ornn aparecia com 90% de dano mágico, e nas partidas reais ele tem 58%. O número contado é melhor do que o
+simulado: com 5 partidas, o erro contra as demais partidas do mesmo campeão é de 2,9% do dano (22 campeões com 25 ou mais); o do simulador é
+de 12,4%. Então, com 5 partidas ou mais (134 dos 144 campeões), a página mostra o **contado**, e na conta contra os inimigos
+o total de cada um continua simulado, repartido pelos tipos contados. Sem partidas, fica o simulado, e a tela diz isso.
+
+### Proteger um aliado
+
+O usuário aceitou o teste como está ("Serve"). Ele segue sem prova contra o jogo e por isso não aparece nas telas.
+
+### A cura da Armadura de Warmog
+
+O item não conta a própria cura fora de combate. Ele conta "Bênção: cura adicional", e a Bênção é 30%: esse número
+dividido por 0,3 é **toda a cura recebida depois de fechar o item**. São 5.500 na mediana de 41 partidas de campeões sem cura própria, e
+10.550 em 13 partidas de Ornn. Descontando as outras curas contadas e a regeneração natural estimada, **não sobra
+nada**: o resto fica negativo em 38 das 41. Então a regeneração natural sozinha já explicaria o número, se o jogo a
+contar, e isso não se sabe. A estimativa não fecha sem um teste no jogo:
+
+1. **Com o Warmog fechado** e 1.250 ou mais de Vida adicional, sem runa nem item de cura: tomar dano de torre até metade
+   da Vida e sair. Anotar a Vida, quantos segundos sem dano até a cura começar (o texto do item diz **5 s**; o usuário lembra 4 s)
+   e quanto tempo até encher. Terminar a partida e ler "Bênção: cura adicional" e "Total de cura e Escudo".
+2. **O mesmo sem o Warmog**: só a regeneração natural. Se "Total de cura e Escudo" ficar em zero, o jogo não a conta, e o
+   número da Bênção do primeiro teste dividido por 0,3 passa a ser a cura do Warmog.
+
+A passiva continua fora da Arena, que não tem momentos fora de combate.
+
+## Parte 7 — a campanha e as telas
+
+`SignatureCampaignTest`: 306 mil medidas e lutas em **17 minutos**, com 6 threads em prioridade mínima (a estimativa era de mais de
+duas horas: preparar cada campeão uma vez só, e não a cada luta, fez a diferença). Pausa com um arquivo e continua de onde
+parou. A chave de cada luta leva os números de quem luta, então num patch novo só se refaz quem mudou. O resultado é a semente gerada `assinatura_medida_7_3i.yml`.
+
+Para cada campeão com 8 ou mais itens candidatos, a ordem calculada, por ouro, foi comparada com lutas. Ela só é
+**confirmada** quando a concordância é de 0,5 ou mais e os 3 primeiros da conta ficam acima da média dos candidatos (z de 2,5 ou mais):
+
+| | Contra | Campeões com ordem | Confirmadas | Concordância mediana | Teto (as lutas com elas mesmas) |
+|---|---|---|---|---|---|
+| Ficar de pé | 24 times reais | 94 | 68 | 0,84 | 0,92 |
+| Duelo de pé, sem fuga | 12 campeões | 125 | 82 | 0,67 | 0,76 |
+
+Dividir os dois lados pelo mesmo preço poderia fabricar concordância. Sem o preço, ela não cai: 0,87 e 0,72. Não passaram,
+por exemplo, a defesa de quase todos os magos (os três primeiros da conta não ficam acima da média) e o duelo de Aatrox e Akshan.
+
+O que as telas dizem:
+
+- **Página do campeão**: do que são feitos o dano e a sobrevivência, em partes que somam 100, com uma frase; o que segura
+  esse dano; os itens que mais rendem por ouro, só se a ordem foi confirmada e só entre os que os jogadores compram; e o que os itens de
+  acúmulo renderam nas partidas reais. Coração de Aço, em 137 jogos: 425 de Vida para quem estava atrás em ouro, 530 com ouro
+  parecido e 608 na frente.
+- **Build › Números**: contra os inimigos escolhidos, quanto tempo a build fica de pé, que tipo de dano mais derruba e quanto rendem
+  mais 1.000 de ouro em cada defesa. Com menos de 3% entre as duas melhores, a tela diz que tanto faz.
+- **Não dizem**: que troque um item por causa de um adversário, nem quem vence a luta.
+
+Limites desta parte: "o que mais derruba" e "mais 1.000 de ouro" são **conta, não conferida em luta**; o tempo de pé supõe que todos
+acertam tudo; a ordem é medida só no minuto 12; o duelo é de pé e sem fuga, o que favorece itens de ataque contínuo.
+
+As telas saem também para o site (`caixa_api.copiar_assinaturas`), sem os números do usuário. Nada foi publicado.
+
+Ainda com o usuário: os dois testes do Warmog e descrever as jogadas conhecidas (gelinho sincronizado com Coração de Aço,
+Manopla com time de poke, Máscara Abissal com aliados mágicos) antes de medir. Se as telas não servirem, vão para o Laboratório.

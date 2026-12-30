@@ -557,10 +557,18 @@ fight what can be cached, never commit row by row (`docs/rodada-29.md`, "A fila 
   champion against ragdolls, protocol `assinatura_7_3i.yml`, `regras` goes up when its fights change) and the pure
   `SignatureModel` (shares, `seconds` / `edge` between two signatures with no fight, `pressure`, `closes`). Cost is linear in
   champions. Proven and not proven are in the doc: item order for standing against whole teams and for marksmen's damage
-  passed; choosing the item by the enemy did not. Not on any screen yet. Report: `-Dsignature.report=<copy of the db>
-  -Dsignature.out=<jsonl>` (+ `-Dsignature.champions=`, `.duels`, `.items`, `.teams`) — `SignatureReportTest`. The game
-  counts A Coletora's execute as about 7,000 true damage per kill in "Dano pré-mitigação sofrido": read true damage from
-  "Total de dano sofrido".
+  passed; choosing the item by the enemy did not (no screen says it). The campaign (`-Dcampaign.db=<copy of the db>
+  -Dcampaign.out=<jsonl> -Dcampaign.write=<seed file>`, + `.champions`, `.threads`, `.minutes`; pauses with a file `<out>.pausa`, resumes
+  by the imprint of each fight's numbers — `SignatureCampaignTest`) writes the generated `assinatura_medida_7_3i.yml`:
+  every champion's signature at 6 / 12 / 20 and its items' order for standing (`defesa`) and dueling (`duelo`), shown only
+  when `confirmada` (`SignatureItems.judge`: the formula's order against real teams' fights). `SignatureCatalog` serves it,
+  `RealSignatureService` counts the damage type in the real matches (5+ matches win over the simulated one) and what the stacking
+  items gave; `/api/assinaturas/{code}` and `/acumulos` (local, exported to the site by `caixa_api.copiar_assinaturas` without
+  the user's own numbers). Screens: `components/Signature.jsx` on the champion's page and in Build › Números; formulas in
+  `frontend/src/signature.js` (fixture `test/assinatura-paridade.json`, written by `-Dsignature.fixture.write=true`). Report:
+  `-Dsignature.report=<copy of the db> -Dsignature.out=<jsonl>` (+ `-Dsignature.champions=`, `.duels`, `.items`, `.teams`) —
+  `SignatureReportTest`. The game counts A Coletora's execute as about 7,000 true damage per kill in "Dano pré-mitigação
+  sofrido": every reader of that column goes through `arena/draft/PreMitigation`.
 - `arena/impact/` — Impacto do patch (Admin › Patches › Impacto, `api/PatchImpactController` `/api/impacto-patch`, seed
   `impacto_patch_7_3h.yml`, table `impacto_patch`, local only): `PatchSeeds` (a patch's file of each versioned seed, else
   the newest older one), `SeedDiff` (changed leaves by champion / item / rune / spell / system, `fonte*` and `marcador`

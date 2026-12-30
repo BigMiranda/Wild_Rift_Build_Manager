@@ -55,3 +55,18 @@ leitura:
   # Parte dos ataques básicos que conta. O boneco fica parado e deixa bater; numa partida só o atirador ataca o tempo
   # todo. 0.15 ajustado nas partidas reais com 39 campeões e conferido em outros 36 (docs/rodada-40.md, Parte 3).
   peso_dos_ataques: {Atirador: 1, outros: 0.15}
+
+# A campanha (SignatureCampaignTest): o que cada item rende a cada campeão, e em quem a ordem dos itens se confirma em luta.
+campanha:
+  minuto: 12
+  candidatos: 24        # os itens prontos mais usados nas partidas reais: do campeão (peso 3) e da classe dele
+  peso_do_campeao: 3
+  minimo_de_itens: 8    # com menos itens de defesa (ou de dano) entre os candidatos, aquele lado não é medido
+  # Vida que o item de acúmulo já deu no minuto da campanha (o jogo mostra 496 no fim, na mediana; EST: metade no minuto 12)
+  acumulos: {Coração de Aço: 250}
+  times: 24             # times inimigos inteiros das partidas reais (só os campeões), para a defesa
+  segundos: 40
+  # Contra quem o dano é conferido, dois por classe principal. EST.
+  adversarios: [Ornn, Malphite, Darius, Aatrox, Ahri, Lux, Zed, Kha'Zix, Jinx, Caitlyn, Thresh, Lulu]
+  # Confirmado: a ordem da conta e a das lutas concordam, e os itens do topo rendem mais do que a média dos candidatos.
+  confirma: {concordancia: 0.5, z: 2.5, topo: 3}

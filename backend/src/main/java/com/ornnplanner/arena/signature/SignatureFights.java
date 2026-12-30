@@ -179,6 +179,41 @@ public class SignatureFights {
         return f.deathTime == null ? seconds : f.deathTime;
     }
 
+    /** A champion ready to fight many times ({@code team} 0 = the one measured): the campaign makes each one once. */
+    public Arena.Input ready(ArenaSetup.Slot slot, int team) {
+        slot.team = team;
+        ArenaSetup.Slot other = new ArenaSetup.Slot();
+        other.team = 1 - team;
+        other.dummy = new ArenaModel.Dummy();
+        ArenaSetup.Scenario sc = new ArenaSetup.Scenario();
+        sc.fighters = List.of(slot, other);
+        Arena.Input in = arena.prepareSlots(sc).get(0);
+        in.followTeam = false;
+        in.policy = new com.ornnplanner.arena.ai.StandPolicy(in.priority);
+        return in;
+    }
+
+    /** As {@link #stands(ArenaSetup.Slot, List, double)}, with champions made by {@link #ready}. */
+    public double standsReady(Arena.Input one, List<Arena.Input> enemies, double seconds) {
+        List<Arena.Input> in = new ArrayList<>(List.of(at(one.copy(), 0, 0)));
+        for (int i = 1; i <= enemies.size(); i++) {
+            in.add(at(enemies.get(i - 1).copy(), distance() + 60 * (i % 2), (i - 3) * 110));
+        }
+        in.forEach(x -> x.policy = new com.ornnplanner.arena.ai.StandPolicy(x.priority));
+        ArenaModel.FighterStats f = arena.runInputs(in, seconds).fighters.get(0);
+        return f.deathTime == null ? seconds : f.deathTime;
+    }
+
+    /** The margin of a duel (the health the first one ends with minus the other's, -1..1), as {@link #duel}. */
+    public double marginReady(Arena.Input one, Arena.Input other) {
+        List<Arena.Input> in = new ArrayList<>(List.of(at(one.copy(), 0), at(other.copy(), distance())));
+        in.forEach(x -> x.policy = new com.ornnplanner.arena.ai.StandPolicy(x.priority));
+        ArenaModel.Result r = arena.runPlain(in, 40);
+        ArenaModel.FighterStats x = r.fighters.get(0);
+        ArenaModel.FighterStats y = r.fighters.get(1);
+        return round((x.deathTime != null ? 0 : x.health / x.maxHealth) - (y.deathTime != null ? 0 : y.health / y.maxHealth));
+    }
+
     // ------------------------------------------------------------------ how it deals
 
     private void damage(Arena.Input me, Map<String, Map<String, Double>> out) {

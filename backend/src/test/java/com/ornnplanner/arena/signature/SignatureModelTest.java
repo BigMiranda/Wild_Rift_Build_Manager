@@ -170,4 +170,87 @@ hitter.rates.values().forEach(r -> r.flat = 0);
         hitter.rates.get("verdadeiro").maxHealth = 0.02;
         SignatureModel.closes(List.of(hitter), victim, prices, 1000).forEach((k, x) -> assertEquals(1.0, x, 1e-9, k));
     }
+
+    /**
+     * The browser reads the packed signatures with its own copy of the formulas (frontend/src/signature.js): the same
+     * numbers, checked by {@code npm test} on this fixture. Written again with {@code -Dsignature.fixture.write=true}.
+     */
+    @Test
+    @SuppressWarnings("unchecked")
+    void theBrowserReadsTheSameNumbers() throws Exception {
+        SignatureModel.Settings set = settings();
+        set.attackWeight = 0.15;
+        SignatureModel.Signature a = SignatureModel.read(cell(2000, 4000), set);
+        SignatureModel.Signature b = SignatureModel.read(cell(3500, 9000), set);
+        Map<String, Double> prices = Map.of("vida", 2.67, "armadura", 20.0, "rm", 18.0);
+        Map<String, Object> f = new LinkedHashMap<>();
+        f.put("inimigos", List.of(SignatureItems.pack(a), SignatureItems.pack(b)));
+        f.put("eu", SignatureItems.pack(b));
+        f.put("precos", new java.util.TreeMap<>(prices));
+        f.put("pressao", SignatureModel.pressure(List.of(a, b), b));
+        f.put("fecha", SignatureModel.closes(List.of(a, b), b, prices, 1000));
+        com.fasterxml.jackson.databind.ObjectMapper json = new com.fasterxml.jackson.databind.ObjectMapper();
+        java.nio.file.Path file = java.nio.file.Paths.get("../frontend/test/assinatura-paridade.json");
+        if (Boolean.getBoolean("signature.fixture.write")) {
+            java.nio.file.Files.write(file, json.writerWithDefaultPrettyPrinter().writeValueAsBytes(f));
+        }
+        assertEquals(json.readTree(java.nio.file.Files.readAllBytes(file)), json.readTree(json.writeValueAsBytes(f)));
+    }
+
+    @Test
+    void anOrderIsConfirmedOnlyWhenTheFightsAgree() {
+        java.util.List<SignatureItems.Gain> agree = new java.util.ArrayList<>();
+        java.util.List<SignatureItems.Gain> against = new java.util.ArrayList<>();
+        for (int i = 0; i < 10; i++) {
+            for (int side = 0; side < 2; side++) {
+                SignatureItems.Gain g = new SignatureItems.Gain();
+                g.item = "item " + i;
+                g.predicted = i;
+                for (int o = 0; o < 12; o++) {
+                    double x = (side == 0 ? i : 10 - i) + 0.3 * ((o * 7 + i * 5) % 3);
+                    g.fought.add(x);
+                    g.first.add(x);
+                    g.second.add(x + 0.1);
+                }
+                (side == 0 ? agree : against).add(g);
+            }
+        }
+        SignatureItems.Verdict yes = SignatureItems.judge(agree, 0.5, 2.5, 3);
+        assertTrue(yes.confirmed && yes.best > 0 && yes.agreement > 0.9, yes.agreement + " " + yes.z);
+        assertTrue(!SignatureItems.judge(against, 0.5, 2.5, 3).confirmed);
+        assertTrue(!SignatureItems.judge(agree.subList(0, 3), 0.5, 2.5, 3).confirmed, "too few items say nothing");
+    }
+
+    @Test
+    void aStackingItemByTheOwnersGold() {
+        java.util.List<RealSignatureService.Read> reads = new java.util.ArrayList<>();
+        for (int i = 0; i < 30; i++) {
+            reads.add(new RealSignatureService.Read("Coração de Aço", 100 * (i / 10 + 1), 0.8 + i * 0.01, i == 29));
+        }
+        reads.add(new RealSignatureService.Read("Raro", 5, 1, false));
+        Map<String, Object> out = RealSignatureService.summary(reads);
+        assertEquals(java.util.Set.of("Coração de Aço"), out.keySet(), "an item with few matches is left out");
+        Map<?, ?> m = (Map<?, ?>) out.get("Coração de Aço");
+        assertEquals(List.of(30, "Vida ganha", 100L, 200L, 300L, Map.of("jogos", 1, "mediana", 300L)),
+                List.of(m.get("jogos"), m.get("rotulo"), m.get("atras"), m.get("igual"), m.get("na_frente"), m.get("minhas")));
+    }
+
+    /** Two attackers on one victim, for five matches; the marksman's A Coletora adds 7,000 of true damage that never was. */
+    @Test
+    void theTypeOfTheDamageCountedInRealMatches() {
+        Map<String, Object> victim = Map.of("dicas", Map.of(
+                "dano_sofrido", Map.of("Dano pré-mitigação sofrido", Map.of("linhas", List.of(
+                        Map.of("jogador", "i1", "valor", 10000, "dano", Map.of("fisico", 3000, "magico", 0, "verdadeiro", 7000)),
+                        Map.of("jogador", "i2", "valor", 4000, "dano", Map.of("fisico", 1000, "magico", 3000, "verdadeiro", 0))))),
+                "geral", Map.of("Total de dano sofrido", Map.of("linhas", List.of()))));
+        List<RealSignatureService.Player> match = List.of(
+                new RealSignatureService.Player("a1", "Ornn", victim, true),
+                new RealSignatureService.Player("i1", "Jinx", Map.of("equipamento", Map.of("itens", List.of(Map.of("nome", "A Coletora")))), false),
+                new RealSignatureService.Player("i2", "Amumu", Map.of(), false));
+        Map<String, Object> out = RealSignatureService.types(java.util.Collections.nCopies(5, match));
+        assertEquals(java.util.Set.of("Jinx", "Amumu"), out.keySet());
+        assertEquals(Map.of("jogos", 5, "tipo", Map.of("fisico", 1.0, "magico", 0.0, "verdadeiro", 0.0)), out.get("Jinx"));
+        assertEquals(Map.of("jogos", 5, "tipo", Map.of("fisico", 0.25, "magico", 0.75, "verdadeiro", 0.0)), out.get("Amumu"));
+        assertTrue(RealSignatureService.types(java.util.Collections.nCopies(4, match)).isEmpty(), "few matches say nothing");
+    }
 }
