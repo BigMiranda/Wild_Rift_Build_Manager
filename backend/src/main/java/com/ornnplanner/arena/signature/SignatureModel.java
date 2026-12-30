@@ -24,16 +24,35 @@ public final class SignatureModel {
     public static class Settings {
         public double health = 20000;
         public double doubled = 40000;
-        public double seconds = 30;
+        /** The part of its health the hurt targets start with, and the armor and magic resist of the resistant one. */
+        public double hurt = 0.3;
+        public double resistance = 100;
+        public double seconds = 10;
         /** The health of who the champion usually hits: where "% of max health" becomes damage. */
         public double targetHealth = 2600;
         /** How much of its basic attacks counts (1 = as in the fight with a target that stands still). */
         public double attackWeight = 1;
     }
 
+    /** The protocol of {@code assinatura_<patch>.yml} at a minute, for a champion of this main class. */
+    public static Settings settings(Map<String, Object> seed, double minute, String mainClass) {
+        Map<String, Object> d = SignatureFights.map(seed.get("dano"));
+        Map<String, Object> l = SignatureFights.map(seed.get("leitura"));
+        Settings s = new Settings();
+        s.health = SignatureFights.num(d.get("vida"));
+        s.doubled = SignatureFights.num(d.get("vida_dobro"));
+        s.hurt = SignatureFights.num(d.get("ferido"));
+        s.resistance = SignatureFights.num(d.get("resistencia"));
+        s.seconds = SignatureFights.num(d.get("segundos"));
+        s.targetHealth = SignatureFights.num(SignatureFights.map(l.get("vida_do_alvo")).get((int) minute));
+        Map<String, Object> w = SignatureFights.map(l.get("peso_dos_ataques"));
+        s.attackWeight = SignatureFights.num(w.getOrDefault(mainClass, w.get("outros")));
+        return s;
+    }
+
     /** A champion at a minute. */
     public static class Signature {
-        /** Damage by type, by what it grows with (fixa | vida_max), and by where it comes from. */
+        /** Damage by type, by what it grows with (fixa | vida_max | vida_atual_ou_perdida), and by where it comes from. */
         public Map<String, Double> type = new LinkedHashMap<>();
         public Map<String, Double> scale = new LinkedHashMap<>();
         public Map<String, Double> origin = new LinkedHashMap<>();
@@ -45,13 +64,14 @@ public final class SignatureModel {
         public Map<String, Double> lands = new LinkedHashMap<>();
         /** Times longer each defense holds a fragile target alive (at the fight's end when nobody died). */
         public Map<String, Double> delays = new LinkedHashMap<>();
-        /** Flat damage per second by type, and its part per point of the target's max health. */
-        public Map<String, Double> flatRate = new LinkedHashMap<>();
-        public Map<String, Double> healthRate = new LinkedHashMap<>();
+        /** What it deals a second, by type. */
+        public Map<String, Rate> rates = new LinkedHashMap<>();
 
         public double health;
         /** Raw damage it takes to bring it down, by type, everything landing. */
         public Map<String, Double> holds = new LinkedHashMap<>();
+        /** The resistance those numbers were measured with (0 for true damage): what a penetration takes away from them. */
+        public Map<String, Double> resistance = new LinkedHashMap<>();
         /** What that is made of: vida | resistencias | cura | escudo. */
         public Map<String, Double> survival = new LinkedHashMap<>();
         /** Part of the hits of each pattern that does not reach it, fighting and running. */
@@ -59,6 +79,25 @@ public final class SignatureModel {
         public Map<String, Double> avoidsRunning = new LinkedHashMap<>();
         /** Part of the damage on an ally under attack it takes away (heals and shields included). */
         public double guards;
+    }
+
+    /** Damage per second of one type, by what it grows with. */
+    public static class Rate {
+        /** The same on anyone, already with half of what it gains on a wounded target (a kill goes from full to none). */
+        public double flat;
+        /** Per point of the target's max health. */
+        public double maxHealth;
+        /** Per point of its current or missing health: over a kill, half of the bar. */
+        public double movingHealth;
+        /** Part of the target's resistance it ignores (0..1), measured against 100. */
+        public double ignores;
+
+        /** Of the flat part, the basic attacks a real match does not see (a target that stands still lets them all land). */
+        public double idle;
+
+        double on(double health) {
+            return flat + maxHealth * health + movingHealth * health / 2;
+        }
     }
 
     /** The mean of the cells of one champion and minute (a build drawn each). */
@@ -74,26 +113,23 @@ public final class SignatureModel {
     public static Signature read(Map<String, Map<String, Double>> cell, Settings set) {
         Signature s = new Signature();
         Map<String, Double> base = cell.get("dano:base");
-        Map<String, Double> twice = cell.get("dano:dobro");
-        double attacksOut = (1 - set.attackWeight) * base.getOrDefault("ataques", 0.0);
-        double flatAll = 0;
-        double healthAll = 0;
+        double attacksOut = (1 - set.attackWeight) * base.getOrDefault("ataques", 0.0) / set.seconds;
+        s.health = cell.get("resiste:ataques").get("vida");
+        double[] by = new double[3];
         for (String t : TYPES) {
-            // two targets that differ only in health: the slope is what grows with it, the rest is flat
-            double slope = Math.max(0, (twice.get(t) - base.get(t)) / (set.doubled - set.health));
-            double flat = Math.max(0, base.get(t) - slope * set.health);
-            if ("fisico".equals(t)) {
-                flat = Math.max(0, flat - attacksOut);
-            }
-            s.flatRate.put(t, flat / set.seconds);
-            s.healthRate.put(t, slope / set.seconds);
-            s.type.put(t, flat + slope * set.targetHealth);
-            flatAll += flat;
-            healthAll += slope * set.targetHealth;
+            Rate r = rate(cell, t, set);
+            s.rates.put(t, r);
+            r.idle = "fisico".equals(t) ? Math.min(r.flat, attacksOut) : 0;
+            double flat = r.flat - r.idle;
+            by[0] += flat;
+            by[1] += r.maxHealth * set.targetHealth;
+            by[2] += r.movingHealth * set.targetHealth / 2;
+            s.type.put(t, flat + r.on(set.targetHealth) - r.flat);
         }
         share(s.type);
-        s.scale.put("fixa", flatAll);
-        s.scale.put("vida_max", healthAll);
+        s.scale.put("fixa", by[0]);
+        s.scale.put("vida_max", by[1]);
+        s.scale.put("vida_atual_ou_perdida", by[2]);
         share(s.scale);
         for (String k : List.of("ataques", "habilidades", "itens", "periodico")) {
             s.origin.put(k, base.getOrDefault(k, 0.0) * ("ataques".equals(k) ? set.attackWeight : 1));
@@ -111,9 +147,11 @@ public final class SignatureModel {
                 s.delays.put(fight.substring(6), n.get("tempo") / Math.max(0.1, plain));
             }
         });
-        s.health = cell.get("resiste:ataques").get("vida");
         for (String t : TYPES) {
-            s.holds.put(t, cell.get(HOLD.get(t)).get("bruto"));
+            Map<String, Double> n = cell.get(HOLD.get(t));
+            s.holds.put(t, n.get("bruto"));
+            double passes = (n.get("sofrido") + n.get("escudo")) / Math.max(1, n.get("bruto"));
+            s.resistance.put(t, "verdadeiro".equals(t) ? 0 : Math.max(0, 100 / Math.max(0.05, passes) - 100));
         }
         // of the raw damage of the two common types: its own health, heals and shields; the rest is what the resistances cut
         for (String t : List.of("fisico", "magico")) {
@@ -139,13 +177,57 @@ public final class SignatureModel {
         return s;
     }
 
-    /** Seconds the attacker takes to bring the other down, everything landing: no fight, the two signatures only. */
-    public static double seconds(Signature attacker, Signature victim) {
+    /**
+     * Four targets that differ only in health (20,000 and 40,000, full and at 30%) tell apart what is flat, what grows
+     * with the max health, with the current one and with the missing one.
+     */
+    private static Rate rate(Map<String, Map<String, Double>> cell, String type, Settings set) {
+        double b = cell.get("dano:base").get(type);
+        double hurt = cell.get("dano:ferido").get(type);
+        double h = set.health;
+        double lost = 1 - set.hurt;
+        double full = Math.max(0, (cell.get("dano:dobro").get(type) - b) / (set.doubled - h));
+        double low = Math.max(0, (cell.get("dano:dobro_ferido").get(type) - hurt) / (set.doubled - h));
+        double current = Math.min(full, Math.max(0, (full - low) / lost));
+        double missing = Math.max(0, (low - full) / lost);
+        double max = full - current;
+        // the target never dies, but the damage dealt lowers its current health on the way: on average, by half of it
+        double flat = Math.max(0, b - max * h - current * (h - total(cell.get("dano:base")) / 2));
+        double hurtFlat = Math.max(0, hurt - max * h - current * Math.max(0, set.hurt * h - total(cell.get("dano:ferido")) / 2)
+                - missing * (lost * h + total(cell.get("dano:ferido")) / 2));
+        double boost = flat > 1 ? Math.max(-0.5, Math.min(3, hurtFlat / flat - 1)) : 0;
+        Rate r = new Rate();
+        r.flat = flat * (1 + boost * 0.5 / lost) / set.seconds;
+        r.maxHealth = max / set.seconds;
+        r.movingHealth = (current + missing) / set.seconds;
+        if (b > 1 && !"verdadeiro".equals(type)) {
+            double passes = cell.get("dano:resistente").get(type) / b;
+            r.ignores = clamp(1 - (1 / Math.max(0.05, passes) - 1) * 100 / set.resistance);
+        }
+        return r;
+    }
+
+    /** Part of the victim's bar the attacker takes in a second, by type; {@code match} = with a match's basic attacks. */
+    private static double part(Signature attacker, Signature victim, String type, boolean match) {
+        Rate r = attacker.rates.get(type);
+        double armor = victim.resistance.get(type);
+        double holds = victim.holds.get(type) * (100 + armor * (1 - r.ignores)) / (100 + armor);
+        return (r.on(victim.health) - (match ? r.idle : 0)) / Math.max(1, holds);
+    }
+
+    /** Seconds the attackers together take to bring the victim down, everything landing: no fight, only signatures. */
+    public static double seconds(List<Signature> attackers, Signature victim) {
         double part = 0;
-        for (String t : TYPES) {
-            part += (attacker.flatRate.get(t) + attacker.healthRate.get(t) * victim.health) / Math.max(1, victim.holds.get(t));
+        for (Signature a : attackers) {
+            for (String t : TYPES) {
+                part += part(a, victim, t, false);
+            }
         }
         return 1 / Math.max(1e-6, part);
+    }
+
+    public static double seconds(Signature attacker, Signature victim) {
+        return seconds(List.of(attacker), victim);
     }
 
     /** Above 0 the first one wins a stand-up duel; the size is the log of how many times faster it kills. */
@@ -159,12 +241,45 @@ public final class SignatureModel {
         for (String t : TYPES) {
             double sum = 0;
             for (Signature e : enemies) {
-                sum += (e.flatRate.get(t) + e.healthRate.get(t) * victim.health) / Math.max(1, victim.holds.get(t));
+                sum += part(e, victim, t, true);
             }
             out.put(t, sum);
         }
         share(out);
         return out;
+    }
+
+    /**
+     * Which defense to close next: how many times longer the victim stands against these enemies (with a match's basic
+     * attacks) after {@code gold} spent only on health, only on armor, only on magic resist. {@code prices} = gold per
+     * point. Its heals and shields are counted as growing with what it holds. Values near 1 for the three mean that no
+     * stat answers this damage: what is left is shields, heals and not being hit.
+     */
+    public static Map<String, Double> closes(List<Signature> enemies, Signature victim, Map<String, Double> prices, double gold) {
+        double now = standing(enemies, victim, 0, 0, 0);
+        Map<String, Double> out = new LinkedHashMap<>();
+        out.put("vida", standing(enemies, victim, gold / prices.get("vida"), 0, 0) / now);
+        out.put("armadura", standing(enemies, victim, 0, gold / prices.get("armadura"), 0) / now);
+        out.put("rm", standing(enemies, victim, 0, 0, gold / prices.get("rm")) / now);
+        return out;
+    }
+
+    private static double standing(List<Signature> enemies, Signature victim, double health, double armor, double mr) {
+        Signature v = new Signature();
+        v.health = victim.health + health;
+        for (String t : TYPES) {
+            double more = "fisico".equals(t) ? armor : "magico".equals(t) ? mr : 0;
+            double had = victim.resistance.get(t);
+            v.resistance.put(t, had + more);
+            v.holds.put(t, victim.holds.get(t) * v.health / victim.health * (100 + had + more) / (100 + had));
+        }
+        double part = 0;
+        for (Signature e : enemies) {
+            for (String t : TYPES) {
+                part += part(e, v, t, true);
+            }
+        }
+        return 1 / Math.max(1e-6, part);
     }
 
     /** The parts in plain words, for the phrase beside the shares. {@code en} = English. */

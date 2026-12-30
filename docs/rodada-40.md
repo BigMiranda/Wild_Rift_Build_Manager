@@ -74,3 +74,150 @@ Os status fixos dos itens (Vida, armadura, penetração) continuam na loja; o ca
 
 `SourceCatalogTest`: cobertura exata do patch, trechos, caminhos do mapa, vocabulário, relações e acordo com as fichas.
 Num patch novo, o teste aponta os textos que mudaram; só esses precisam ser relidos.
+
+## Parte 3 — a medida curta
+
+`arena/signature/SignatureFights` luta, `SignatureModel` lê (puro), `assinatura_7_3i.yml` guarda o protocolo. Uma **célula** é
+um campeão, um minuto (6, 12 ou 20) e uma build sorteada da progressão natural, com ouro e XP iguais para todos. Cada célula
+tem 40 lutas contra bonecos:
+
+- **Como causa dano** (8): alvo de 20 mil e de 40 mil de Vida, inteiro e com 30%, para separar o que é fixo do que cresce com a
+  Vida máxima, atual ou perdida; alvo com 100 de resistência (penetração); alvo que anda, que avança e que foge.
+- **O que atrasa o abate** (7): alvo frágil sem nada, fugindo, com roubo de vida, com controle, com imunidade, com escudo grande na
+  hora do dano em massa e com fuga canalizada, que um controle interrompe.
+- **Quanto aguenta se tomar tudo** (8): por tipo, ritmo e escala.
+- **Quantos golpes chegam** (15: 5 padrões, contra um boneco parado, lutando e fugindo): só acertos.
+- **Um aliado sob ataque** (2): frágil e parado, com um corpo a corpo em cima. O desenho desta parte é escolha minha: a
+  pergunta sobre ela ficou sem resposta.
+
+Campeão contra campeão deixa de ser luta e vira conta: `SignatureModel.seconds`, `edge`, `pressure` e `closes`.
+
+**Custo**: 900 células (75 campeões) em 38 s com 10 threads em prioridade baixa. Os 144 campeões dão 1.728 células, pouco mais
+de um minuto. É retomável por célula, e a chave leva patch e regras.
+
+### O que passou e o que não passou
+
+Dois grupos: 39 campeões com 20 jogos ou mais nas 228 partidas reais, usados para ajustar, e outros 36, **reservados**. Os
+intervalos são de 95%, sorteando campeões.
+
+| Pergunta | Resultado | Situação |
+|---|---|---|
+| O tipo do dano (físico, mágico, verdadeiro) bate com o jogo? | Reservados: 12,4% do dano no tipo errado, contra 25,5% da média da classe (diferença de −20,1 a −6,0 pontos) | **passou** contra a classe |
+| ... e contra o perfil da ficha, que o app já calcula sem luta? | Reservados: 12,4% contra 16,0% (−7,5 a **+0,3**) | **não passou** nos reservados; nos 75 juntos passa, mas ali há campeões do ajuste |
+| A conta acerta quem vence um duelo do simulador? | Conta simples: 78,5% (70 a 86) em 741 pares e 75,4% (66 a 83) nos 630 reservados. Só a Vida: 67% e 59% | **passou**, simulador contra simulador |
+| Quanto cada campeão aguenta por morte, nas partidas reais? | Correlação 0,58, contra 0,49 da classe e 0,54 de só olhar a Vida | acrescenta pouco; não dá para separar da Vida |
+| Cura e escudo por minuto, nas partidas reais? | 0,64; além da classe, 0,61 (0,44 a 0,76) | **passou** |
+| Parte do dano que passa pelas resistências, nas partidas reais? | Além da classe, −0,20 (−0,43 a 0,02) | **falhou** |
+| Dano por minuto a campeões, nas partidas reais? | Além da classe, 0,19 (−0,06 a 0,41) | **não passou**: depende de quanto se luta, e não do kit |
+
+Os ataques básicos precisaram de um peso. O boneco fica parado e deixa bater, então magos e suportes saíam com metade do dano
+físico. Contando 15% dos ataques de quem não é atirador, o erro cai. O número foi ajustado nos 39 e só conferido nos 36.
+
+### O dano verdadeiro d'A Coletora não existe
+
+O jogo mostra 40% a 54% de dano "verdadeiro" para atiradores no "Dano pré-mitigação sofrido". Quase tudo é a execução d'A Coletora, que
+ele soma como cerca de 7.000 por abate. No dano que de fato entrou, a parte verdadeira é igual com e sem o item (7,5% em 221
+leituras e 7,8% em 2.018). **Todo relatório que lê o tipo do dano pelo número pré-mitigação está inflado** quando há Coletora
+no time; o certo é tirar o verdadeiro do "Total de dano sofrido".
+
+## Parte 4 — a build com propósito
+
+### Quanto rende o Coração de Aço de verdade
+
+Vida ganha até o fim, nas partidas reais, por ouro do dono em relação à média da partida:
+
+| | Terço com menos ouro | Do meio | Terço com mais ouro | Diferença (IC95) |
+|---|---|---|---|---|
+| Todos (137) | 429 (46 jogos) | 496 (45) | 617 (46) | 86 a 408 |
+| Você (61) | 530 (21) | 735 (20) | 636 (20) | 14 a 401 |
+
+Sua mediana é 604. Em 10% dos seus jogos passou de 1.090, e em 10% ficou abaixo de 360. São associações: ter mais ouro também é
+consequência de estar bem.
+
+**"Favorável" pela composição inimiga não apareceu.** Testei nove traços do time inimigo (tanques, corpo a corpo, % da Vida
+máxima, verdadeiro, controle, avanço, atirador, mago, itens de corta-cura) em 139 compras no 1º ou 2º lugar. Só um passou da
+sorte: mais corta-cura inimigo, mais acúmulo. Deve ser o contrário do que parece, porque compram corta-cura contra quem já está
+grande. O adversário de rota não foi testado.
+
+### Ajuda a aguentar o time inteiro?
+
+Oito tanques e lutadores, sozinhos contra 24 times reais, com um item a mais no minuto 12. A conta não luta; a coluna da direita lutou.
+
+| Item | Tempo de pé previsto | Nas lutas |
+|---|---|---|
+| Duplaguarda de Amaranto | ×1,38 | ×1,70 |
+| Coração de Aço com 617 de Vida ganha | ×1,39 | ×1,62 |
+| Virtude Radiante | ×1,37 | ×1,59 |
+| Presságio de Randuin | ×1,25 | ×1,53 |
+| Força da Natureza | ×1,29 | ×1,51 |
+| Coração Congelado | ×1,16 | ×1,46 |
+| Armadura de Espinhos | ×1,20 | ×1,39 |
+| Coração de Aço recém-comprado | ×1,27 | ×1,35 |
+| Égide de Fogo Solar | ×1,21 | ×1,34 |
+| Desespero Eterno | ×1,25 | ×1,30 |
+
+- Tempo de pé mediano: 8,6 s previstos, 9,1 s lutados.
+- **A ordem dos itens passou**: 0,61 (0,48 a 0,74). As lutas repetidas concordam entre si em 0,67, que é o teto.
+- **Escolher o item conforme o time inimigo não passou**: +0,3% de tempo sobre comprar sempre o mesmo (−0,8% a +1,4%).
+- O duelo é a prova errada para defesa: ali a mesma conta fica em 0,22 (−0,05 a 0,46) nos cinco tanques reservados.
+
+No seu exemplo: recém-comprado, o Coração de Aço está entre os piores da lista; com o acúmulo de um jogo bom, entre os
+melhores. Nos 51 times inimigos seus em que os cinco campeões foram medidos, o dano que cresce com a Vida máxima é 7% do total na
+mediana e 15% nos 10% piores. O raciocínio "eles têm pouco dano na Vida máxima" costuma valer.
+
+### Em que ordem fechar as defesas
+
+`SignatureModel.closes`: quantas vezes mais tempo de pé por 1.000 de ouro só em Vida, só em armadura ou só em resistência mágica. Se as três
+ficam perto de 1, nenhum status responde, e restam escudo, cura e não ser acertado: é o seu caso do dano verdadeiro na Vida
+máxima. Para o Ornn no minuto 12, contra 132 times reais: armadura primeiro em 60, resistência mágica em 55 e Vida em 17. A melhor passa a
+segunda por só 1,6% na mediana, então a ordem pesa apenas contra times desequilibrados. É conta, não foi conferida em luta.
+
+### Para causar dano
+
+Um item a mais em atiradores, conta contra duelos. A primeira versão falhou (0,26): media o dano num alvo sem resistência, e
+penetração não valia nada. Com penetração e Vida atual separadas, em cinco atiradores **reservados** (Ashe, Lucian, Tristana, Sivir e
+Twitch):
+
+- **A ordem dos itens passou**: 0,82 (0,77 a 0,87), com teto de 0,89.
+- **Trocar o item conforme o adversário não rendeu**: o mesmo item sempre dá igual.
+- Essa versão não melhora quem vence o duelo: +0,5 ponto (−1,9 a +2,9) nos 39 e −4,4 (−10,1 a +1,2) nos 36.
+- A Espada do Rei Destruído sai no topo até para a Jinx, porque o duelo é de pé e sem fuga. **Não vire isso em recomendação**
+  sem conferir com o que os jogadores compram.
+
+## Limites
+
+- Os testes de item usam um só minuto (12) e um item somado, sem descontar o preço: um item mais caro parte na frente.
+- O alvo e o atacante são do simulador. Só o tipo do dano, o que aguenta e a cura foram comparados com partidas reais.
+- As ~30 habilidades que crescem com a Vida do alvo e não estão nas fichas (Parte 2) saem a menos aqui também.
+- Magos, assassinos e suportes não tiveram a ordem de itens testada.
+- "Quantos golpes chegam", "o que atrasa o abate" e o aliado sob ataque foram medidos e não têm prova contra o jogo.
+
+## Parte 5 — proposta, à espera do seu ok
+
+### A campanha
+
+Muito menor do que você autorizou. Estimativas pela velocidade medida, com 10 threads em prioridade baixa:
+
+| Passo | O que dá | Tempo |
+|---|---|---|
+| 1. Assinatura dos 144 campeões (6, 12 e 20 min) | porcentagens, frase e a conta campeão × campeão | pouco mais de 1 min |
+| 2. Cada campeão com cada um de ~25 itens candidatos | quanto cada item rende para sobreviver e para causar dano | cerca de 30 min |
+| 3. Conferência contra 24 times reais em luta | quais campeões têm a ordem de itens confiável; os outros aparecem sem recomendação | cerca de 1 h 45 |
+
+Pausa e continua por célula. Num patch novo, só refaz os campeões cujos números mudaram.
+
+### As telas (PT e EN)
+
+- **Página do campeão**: duas faixas que somam 100%, "de que é feito o dano" e "de que é feita a sobrevivência", cada uma com uma
+  frase, e o que responde a ela, vindo do catálogo. Mais o rendimento real de itens de acúmulo, com o número de jogos.
+- **Build**: contra os inimigos escolhidos, quanto tempo a build fica de pé, qual tipo de dano pesa mais e quanto rendem mais
+  1.000 de ouro em Vida, armadura e resistência mágica. Se a diferença entre eles for pequena, a tela diz que tanto faz.
+- **Não entra**: "troque este item por causa deste adversário". A medida não mostrou ganho.
+
+### O que depende de você
+
+1. Rodar a campanha e fazer as telas.
+2. A ultimate do Corki: o texto do 7.3i diz Dano Físico, a ficha de luta usa Mágico. Corrigir muda o resultado das lutas dele.
+3. As jogadas conhecidas (Coração de Aço com Aperto contra tanque, gelinho sincronizado, Manopla com time de poke, Máscara
+   Abissal com aliados mágicos): só a primeira foi testada, pela composição inimiga, e não passou da sorte. As outras precisam ser
+   escritas com você antes de medir.

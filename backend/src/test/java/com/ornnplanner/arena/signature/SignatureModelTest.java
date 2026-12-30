@@ -32,7 +32,8 @@ class SignatureModelTest {
         Map<String, Map<String, Double>> c = new LinkedHashMap<>();
         c.put("dano:base", n("fisico", 1000, "magico", 1000, "verdadeiro", 0, "ataques", 500, "habilidades", 1500, "itens", 0, "periodico", 0, "explosao_3s", 1200));
         c.put("dano:dobro", n("fisico", 1000, "magico", 2000, "verdadeiro", 0));
-        c.put("dano:ferido", n("fisico", 1000, "magico", 1400, "verdadeiro", 0));
+        c.put("dano:ferido", n("fisico", 1000, "magico", 1000, "verdadeiro", 0));
+        c.put("dano:dobro_ferido", n("fisico", 1000, "magico", 2000, "verdadeiro", 0));
         c.put("dano:resistente", n("fisico", 500, "magico", 500, "verdadeiro", 0));
         c.put("dano:anda", n("fisico", 500, "magico", 1000, "verdadeiro", 0));
         c.put("dano:avancos", n("fisico", 1000, "magico", 1000, "verdadeiro", 0));
@@ -59,7 +60,7 @@ class SignatureModelTest {
         assertEquals(100 / 1100.0, s.type.get("magico"), 1e-9);
         assertEquals(100 / 1100.0, s.scale.get("vida_max"), 1e-9);
         assertEquals(2.0, s.burst, 1e-9);        // 60% of it in 3 of 10 seconds
-        assertEquals(1.2, s.finishing, 1e-9);
+        assertEquals(1.0, s.finishing, 1e-9);
         assertEquals(0.75, s.lands.get("anda"), 1e-9);
         assertEquals(1.5, s.delays.get("escudo"), 1e-9);
     }
@@ -102,7 +103,7 @@ class SignatureModelTest {
     @Test
     void healthAgainstHealthDamageBuysLessTime() {
         SignatureModel.Signature hitter = SignatureModel.read(cell(2000, 4000), settings());
-        hitter.flatRate.replaceAll((k, v) -> 0.0);
+hitter.rates.values().forEach(r -> r.flat = 0);
         SignatureModel.Signature small = SignatureModel.read(cell(2000, 4000), settings());
         SignatureModel.Signature big = SignatureModel.read(cell(4000, 8000), settings());
         big.holds.replaceAll((k, v) -> 8000.0);
@@ -115,5 +116,58 @@ class SignatureModelTest {
         SignatureModel.Signature s = SignatureModel.read(cell(2000, 4000), settings());
         assertEquals("91% do dano é físico; quase tudo sai de uma vez.", SignatureModel.phrase(s, false));
         assertEquals("91% of the damage is physical; most of it comes at once.", SignatureModel.phrase(s, true));
+    }
+
+    @Test
+    void currentAndMissingHealthAreToldApartFromMaxHealth() {
+        Map<String, Map<String, Double>> c = cell(2000, 4000);
+        // 5% of the current health: full 20,000 and 40,000, then 6,000 and 12,000
+        c.put("dano:ferido", n("fisico", 1000, "magico", 300, "verdadeiro", 0));
+        c.put("dano:dobro_ferido", n("fisico", 1000, "magico", 600, "verdadeiro", 0));
+        SignatureModel.Rate r = SignatureModel.read(c, settings()).rates.get("magico");
+        assertEquals(0, r.maxHealth, 1e-9);
+        assertEquals(0.005, r.movingHealth, 1e-9);
+        // the missing health: nothing on full targets
+        c.put("dano:base", n("fisico", 1000, "magico", 0, "verdadeiro", 0));
+        c.put("dano:dobro", n("fisico", 1000, "magico", 0, "verdadeiro", 0));
+        c.put("dano:ferido", n("fisico", 1000, "magico", 700, "verdadeiro", 0));
+        c.put("dano:dobro_ferido", n("fisico", 1000, "magico", 1400, "verdadeiro", 0));
+        r = SignatureModel.read(c, settings()).rates.get("magico");
+        assertEquals(0, r.maxHealth, 1e-9);
+        assertEquals(0.005, r.movingHealth, 1e-9);
+    }
+
+    @Test
+    void penetrationTakesTheArmorAwayFromWhatTheVictimHolds() {
+        Map<String, Map<String, Double>> c = cell(2000, 4000);
+        SignatureModel.Signature plain = SignatureModel.read(c, settings());
+        assertEquals(0, plain.rates.get("fisico").ignores, 1e-9);     // 100 of armor cut half of it
+        c.put("dano:resistente", n("fisico", 1000 / 1.5, "magico", 500, "verdadeiro", 0));
+        SignatureModel.Signature pierces = SignatureModel.read(c, settings());
+        assertEquals(0.5, pierces.rates.get("fisico").ignores, 1e-9);
+        assertTrue(SignatureModel.seconds(pierces, plain) < SignatureModel.seconds(plain, plain));
+        assertEquals(100, plain.resistance.get("fisico"), 1e-9);
+    }
+
+    @Test
+    void aTeamAddsUp() {
+        SignatureModel.Signature s = SignatureModel.read(cell(2000, 4000), settings());
+        assertEquals(SignatureModel.seconds(s, s) / 5, SignatureModel.seconds(List.of(s, s, s, s, s), s), 1e-9);
+    }
+
+    @Test
+    void theNextDefenseFollowsTheDamage() {
+        Map<String, Double> prices = Map.of("vida", 2.5, "armadura", 20.0, "rm", 20.0);
+        SignatureModel.Signature victim = SignatureModel.read(cell(2000, 4000), settings());   // 100 of each resistance
+        SignatureModel.Signature hitter = SignatureModel.read(cell(2000, 4000), settings());
+        hitter.rates.get("magico").maxHealth = 0;
+        Map<String, Double> physical = SignatureModel.closes(List.of(hitter), victim, prices, 1000);
+        assertEquals(1.2, physical.get("vida"), 1e-9);          // +400 on 2000
+        assertEquals(1.25, physical.get("armadura"), 1e-9);     // +50 on 100 + 100
+        assertEquals(1.0, physical.get("rm"), 1e-9);
+        // true damage by max health: no stat answers it
+        hitter.rates.get("fisico").flat = 0;
+        hitter.rates.get("verdadeiro").maxHealth = 0.02;
+        SignatureModel.closes(List.of(hitter), victim, prices, 1000).forEach((k, x) -> assertEquals(1.0, x, 1e-9, k));
     }
 }

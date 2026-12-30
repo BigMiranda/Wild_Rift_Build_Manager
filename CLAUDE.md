@@ -551,6 +551,16 @@ fight what can be cached, never commit row by row (`docs/rodada-29.md`, "A fila 
   the `remedir` step) measures the AIs in use again, without training. Part 8: a team fight (3+ per side) with no team-fight
   AI is played by the tactical rules (`AutoBrain.general`; the lane AIs stop casting there), and a fragile melee champion
   waits for its front line (`Arena.holdsEntry`, `mapa › entrada_em_equipe` in the kits; a game plan wins over it).
+- Rodada 40 (`docs/rodada-40.md`): how each champion deals damage and stays alive, `arena/signature/`. `SourceCatalog` (seed
+  `formas_dano_vida_7_3i.yml`: every passive, ability, item, rune, spell and map effect in a closed vocabulary, each line with
+  the literal excerpt that proves it; `SourceCatalogTest` points at the texts a patch changed). `SignatureFights` (one
+  champion against ragdolls, protocol `assinatura_7_3i.yml`, `regras` goes up when its fights change) and the pure
+  `SignatureModel` (shares, `seconds` / `edge` between two signatures with no fight, `pressure`, `closes`). Cost is linear in
+  champions. Proven and not proven are in the doc: item order for standing against whole teams and for marksmen's damage
+  passed; choosing the item by the enemy did not. Not on any screen yet. Report: `-Dsignature.report=<copy of the db>
+  -Dsignature.out=<jsonl>` (+ `-Dsignature.champions=`, `.duels`, `.items`, `.teams`) — `SignatureReportTest`. The game
+  counts A Coletora's execute as about 7,000 true damage per kill in "Dano pré-mitigação sofrido": read true damage from
+  "Total de dano sofrido".
 - `arena/impact/` — Impacto do patch (Admin › Patches › Impacto, `api/PatchImpactController` `/api/impacto-patch`, seed
   `impacto_patch_7_3h.yml`, table `impacto_patch`, local only): `PatchSeeds` (a patch's file of each versioned seed, else
   the newest older one), `SeedDiff` (changed leaves by champion / item / rune / spell / system, `fonte*` and `marcador`

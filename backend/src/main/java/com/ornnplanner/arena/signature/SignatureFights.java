@@ -9,6 +9,7 @@ import com.ornnplanner.arena.ai.Policy;
 import com.ornnplanner.arena.league.LeagueModel;
 import com.ornnplanner.arena.league.LeagueService;
 import com.ornnplanner.engine.BuildData;
+import com.ornnplanner.engine.Model;
 import com.ornnplanner.seed.NucleoJson;
 import com.ornnplanner.seed.SeedYaml;
 import org.springframework.beans.factory.annotation.Value;
@@ -81,6 +82,27 @@ public class SignatureFights {
         return s;
     }
 
+    /**
+     * The same champion with one item more, and {@code health} on top (what a stacking item gave in the real matches):
+     * its cell beside the one without it is what the item brings, on both sides, against anyone.
+     */
+    public ArenaSetup.Slot with(ArenaSetup.Slot s, long item, double health) {
+        s.holdItems = new ArrayList<>(s.holdItems);
+        if (!s.holdItems.contains(item)) {
+            s.holdItems.add(item);
+        }
+        if (health > 0) {
+            Model.ItemDef d = new Model.ItemDef();
+            d.id = -9_000_000 - item;
+            d.name = "Acúmulos";
+            d.group = d.name;
+            d.section = "aprimorado";
+            d.stats.add(Model.StatLine.flat("Max Health", health));
+            s.extraItems = List.of(d);
+        }
+        return s;
+    }
+
     /** Every fight of a cell: fight -> its raw numbers. */
     public Map<String, Map<String, Double>> cell(String champion, double minute, int sample) {
         return cell(slot(champion, minute, sample), minute);
@@ -112,10 +134,13 @@ public class SignatureFights {
      * each side has left. Nothing of a signature reads it.
      */
     public Map<String, Double> duel(String a, String b, double minute, int sample) {
+        return duel(slot(a, minute, sample), slot(b, minute, sample));
+    }
+
+    public Map<String, Double> duel(ArenaSetup.Slot one, ArenaSetup.Slot other) {
         ArenaSetup.Scenario sc = new ArenaSetup.Scenario();
-        ArenaSetup.Slot other = slot(b, minute, sample);
         other.team = 1;
-        sc.fighters = List.of(slot(a, minute, sample), other);
+        sc.fighters = List.of(one, other);
         List<Arena.Input> in = arena.prepareSlots(sc);
         at(in.get(0), 0);
         at(in.get(1), distance());
@@ -135,6 +160,25 @@ public class SignatureFights {
         return m;
     }
 
+    /** Seconds the champion stands alone against these five, who all go for it (no one runs): the check of what its signature holds. */
+    public double stands(ArenaSetup.Slot one, List<ArenaSetup.Slot> enemies, double seconds) {
+        ArenaSetup.Scenario sc = new ArenaSetup.Scenario();
+        sc.fighters = new ArrayList<>(List.of(one));
+        for (ArenaSetup.Slot e : enemies) {
+            e.team = 1;
+            sc.fighters.add(e);
+        }
+        List<Arena.Input> in = arena.prepareSlots(sc);
+        for (int i = 0; i < in.size(); i++) {
+            Arena.Input x = in.get(i);
+            at(x, i == 0 ? 0 : distance() + 60 * (i % 2), i == 0 ? 0 : (i - 3) * 110);
+            x.followTeam = false;
+            x.policy = new com.ornnplanner.arena.ai.StandPolicy(x.priority);
+        }
+        ArenaModel.FighterStats f = arena.runInputs(in, seconds).fighters.get(0);
+        return f.deathTime == null ? seconds : f.deathTime;
+    }
+
     // ------------------------------------------------------------------ how it deals
 
     private void damage(Arena.Input me, Map<String, Map<String, Double>> out) {
@@ -147,6 +191,9 @@ public class SignatureFights {
         Arena.Input hurt = arena.dummyInput(still(hp, 0, 0));
         hurt.startHealth = num(s.get("ferido"));
         out.put("dano:ferido", dealt(me, hurt, secs));
+        Arena.Input hurtTwice = arena.dummyInput(still(num(s.get("vida_dobro")), 0, 0));
+        hurtTwice.startHealth = num(s.get("ferido"));
+        out.put("dano:dobro_ferido", dealt(me, hurtTwice, secs));
         out.put("dano:resistente", dealt(me, still(hp, res, res), secs));
         ArenaModel.Dummy walks = still(hp, 0, 0);
         walks.behavior = "anda";

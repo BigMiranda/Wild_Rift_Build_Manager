@@ -3,7 +3,7 @@
 # Os itens são os da progressão natural no minuto; ouro e XP iguais para todos. Números sem fonte do jogo: EST.
 patch: "7.3i"
 # Sobe quando as lutas abaixo mudam: o que foi medido com outra versão é refeito.
-regras: 2
+regras: 3
 minutos: [6, 12, 20]
 amostras: 4             # builds sorteadas da progressão por minuto
 ritmo: {ouro: 700, xp: 700}
@@ -14,7 +14,7 @@ dano:
   # Vida enorme nas duas: ninguém morre, e a diferença entre elas é a parte do dano que cresce com a Vida do alvo.
   vida: 20000
   vida_dobro: 40000
-  ferido: 0.3           # o mesmo alvo já com esta parte da Vida: a diferença é o que cresce com a Vida perdida (ou atual)
+  ferido: 0.3           # os dois alvos já com esta parte da Vida: separa Vida máxima, atual e perdida
   resistencia: 100      # armadura e RM do alvo que mede a penetração
   avanco_a_cada: 2.5
 

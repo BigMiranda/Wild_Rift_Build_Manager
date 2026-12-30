@@ -47,6 +47,8 @@ class SignatureReportTest {
     SignatureFights fights;
     @Autowired
     com.ornnplanner.arena.fight.ChampionProfiles profiles;
+    @Autowired
+    org.springframework.jdbc.core.JdbcTemplate jdbc;
 
     @Test
     void measures() throws Exception {
@@ -151,5 +153,150 @@ class SignatureReportTest {
             out.put(p.name, List.of(p.physical, p.magic, p.trueDamage));
         }
         Files.write(Paths.get(System.getProperty("signature.out") + ".perfis"), JSON.writeValueAsBytes(out));
+    }
+
+    /**
+     * What one more item brings ({@code -Dsignature.items=Coração de Aço+0+429,Couraça do Defunto}, {@code +n} = health
+     * stacked): the cell with it, and its real duels against {@code -Dsignature.versus} to check what the cell says.
+     */
+    @Test
+    @EnabledIfSystemProperty(named = "signature.items", matches = ".+")
+    void items() throws Exception {
+        double minute = Double.parseDouble(System.getProperty("signature.minute", "12"));
+        int samples = Integer.getInteger("signature.samples", 4);
+        Map<String, Long> ids = new java.util.HashMap<>();
+        jdbc.query("SELECT id, name FROM item", rs -> {
+            ids.put(rs.getString("name"), rs.getLong("id"));
+        });
+        List<String> variants = new ArrayList<>(List.of(""));
+        for (String i : System.getProperty("signature.items").split(",")) {
+            String[] x = i.split("\\+");
+            org.junit.jupiter.api.Assertions.assertTrue(ids.containsKey(x[0]), x[0]);
+            if (x.length == 1) {
+                variants.add(i);
+            }
+            for (int k = 1; k < x.length; k++) {
+                variants.add(x[0] + "+" + x[k]);
+            }
+        }
+        List<String> versus = Arrays.asList(System.getProperty("signature.versus", "").split(","));
+        ExecutorService pool = Executors.newFixedThreadPool(Integer.getInteger("signature.threads", 8));
+        List<Future<String>> jobs = new ArrayList<>();
+        for (String c : System.getProperty("signature.champions").split(",")) {
+            for (String v : variants) {
+                for (int k = 0; k < samples; k++) {
+                    int sample = k;
+                    jobs.add(pool.submit(() -> {
+                        Map<String, Object> line = new LinkedHashMap<>();
+                        line.put("campeao", c);
+                        line.put("minuto", minute);
+                        line.put("amostra", sample);
+                        line.put("item", v);
+                        line.put("lutas", fights.cell(add(fights.slot(c, minute, sample), v, ids), minute));
+                        Map<String, Object> duels = new LinkedHashMap<>();
+                        for (String o : versus) {
+                            if (!o.isEmpty() && !o.equals(c)) {
+                                duels.put(o, fights.duel(add(fights.slot(c, minute, sample), v, ids), fights.slot(o, minute, sample)).get("margem"));
+                            }
+                        }
+                        line.put("duelos", duels);
+                        return JSON.writeValueAsString(line);
+                    }));
+                }
+            }
+        }
+        List<String> lines = new ArrayList<>();
+        for (Future<String> j : jobs) {
+            lines.add(j.get());
+        }
+        pool.shutdown();
+        Files.write(Paths.get(System.getProperty("signature.out") + ".itens"), lines, StandardCharsets.UTF_8);
+    }
+
+    private com.ornnplanner.arena.ArenaSetup.Slot add(com.ornnplanner.arena.ArenaSetup.Slot s, String variant, Map<String, Long> ids) {
+        if (variant.isEmpty()) {
+            return s;
+        }
+        String[] x = variant.split("\\+");
+        return fights.with(s, ids.get(x[0]), x.length > 1 ? Double.parseDouble(x[1]) : 0);
+    }
+
+    /**
+     * How long a champion stands alone against whole teams, with each item ({@code -Dsignature.teams=file}, a JSON list of
+     * lists of five champions): what the signatures say (no fight between them) beside the real fight.
+     */
+    @Test
+    @SuppressWarnings("unchecked")
+    @EnabledIfSystemProperty(named = "signature.teams", matches = ".+")
+    void teams() throws Exception {
+        double minute = Double.parseDouble(System.getProperty("signature.minute", "12"));
+        int samples = Integer.getInteger("signature.samples", 4);
+        List<List<String>> teams = JSON.readValue(Paths.get(System.getProperty("signature.teams")).toFile(), List.class);
+        Map<String, Long> ids = new java.util.HashMap<>();
+        jdbc.query("SELECT id, name FROM item", rs -> {
+            ids.put(rs.getString("name"), rs.getLong("id"));
+        });
+        List<String> variants = new ArrayList<>(List.of(""));
+        variants.addAll(Arrays.asList(System.getProperty("signature.with").split(",")));
+        ExecutorService pool = Executors.newFixedThreadPool(Integer.getInteger("signature.threads", 8));
+        Map<String, Future<SignatureModel.Signature>> read = new LinkedHashMap<>();
+        List<String> tanks = Arrays.asList(System.getProperty("signature.champions").split(","));
+        for (List<String> t : teams) {
+            for (String c : t) {
+                read.computeIfAbsent(c + "|", k -> pool.submit(() -> read(c, "", minute, samples, ids)));
+            }
+        }
+        for (String c : tanks) {
+            for (String v : variants) {
+                read.computeIfAbsent(c + "|" + v, k -> pool.submit(() -> read(c, v, minute, samples, ids)));
+            }
+        }
+        Map<String, SignatureModel.Signature> sig = new LinkedHashMap<>();
+        for (Map.Entry<String, Future<SignatureModel.Signature>> e : read.entrySet()) {
+            sig.put(e.getKey(), e.getValue().get());
+        }
+        List<Future<String>> jobs = new ArrayList<>();
+        for (String c : tanks) {
+            for (String v : variants) {
+                for (int t = 0; t < teams.size(); t++) {
+                    List<String> five = teams.get(t);
+                    int team = t;
+                    jobs.add(pool.submit(() -> {
+                        List<Double> real = new ArrayList<>();
+                        for (int k = 0; k < samples; k++) {
+                            List<com.ornnplanner.arena.ArenaSetup.Slot> foes = new ArrayList<>();
+                            for (String f : five) {
+                                foes.add(fights.slot(f, minute, k));
+                            }
+                            real.add(fights.stands(add(fights.slot(c, minute, k), v, ids), foes, 40));
+                        }
+                        List<SignatureModel.Signature> foes = five.stream().map(f -> sig.get(f + "|")).collect(java.util.stream.Collectors.toList());
+                        Map<String, Object> line = new LinkedHashMap<>();
+                        line.put("campeao", c);
+                        line.put("item", v);
+                        line.put("time", team);
+                        line.put("previsto", SignatureModel.seconds(foes, sig.get(c + "|" + v)));
+                        line.put("lutas", real);
+                        line.put("pressao", SignatureModel.pressure(foes, sig.get(c + "|" + v)));
+                        return JSON.writeValueAsString(line);
+                    }));
+                }
+            }
+        }
+        List<String> lines = new ArrayList<>();
+        for (Future<String> j : jobs) {
+            lines.add(j.get());
+        }
+        pool.shutdown();
+        Files.write(Paths.get(System.getProperty("signature.out") + ".times"), lines, StandardCharsets.UTF_8);
+    }
+
+    private SignatureModel.Signature read(String champion, String variant, double minute, int samples, Map<String, Long> ids) {
+        List<Map<String, Map<String, Double>>> cells = new ArrayList<>();
+        for (int k = 0; k < samples; k++) {
+            cells.add(fights.cell(add(fights.slot(champion, minute, k), variant, ids), minute));
+        }
+        String cls = profiles.of(champion).mainClasses.get(0);
+        return SignatureModel.read(SignatureModel.mean(cells), SignatureModel.settings(fights.seed(), minute, cls));
     }
 }
