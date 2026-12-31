@@ -139,6 +139,17 @@ public class InboxService {
         return out;
     }
 
+    /** A guide's file (exported by the site or the app), read like one that arrived: saved as a new private guide. */
+    public GuideService.View importFile(JsonNode file) {
+        GuideService.View g;
+        try {
+            g = clean(file);
+        } catch (IllegalArgumentException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
+        }
+        return guides.save(g);
+    }
+
     public void mark(String id, String state) {
         ask(JSON.createObjectNode().put("acao", "marcar").put("id", id).put("estado", known(state)));
     }

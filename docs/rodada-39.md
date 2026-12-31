@@ -138,6 +138,15 @@ ficaram de fora: a primeira pede conta do GitHub ao visitante, a segunda deixa a
 O endereço do script é público e está em `application.properties` e em `inbox.js`: por ele só se envia. O código do script
 está na conta do Google do usuário; ainda não há cópia dele aqui.
 
+**31/12/2026, a caixa bloqueada.** O Google passou a recusar o endereço do script (403, "viola nossos Termos de Serviço"),
+então nenhum envio chega. Só o dono da conta resolve: pedir a revisão no Google. Enquanto isso, a gaveta do site oferece
+**Baixar como arquivo** quando o envio falha.
+
+**Guia em arquivo no app.** Guias › **Importar guia (.json)** abre um arquivo exportado pelo site ou pelo app, de qualquer
+campeão, e o menu da guia ganhou **Exportar**. O arquivo passa pela mesma checagem dos envios (`ReceivedGuide`, `POST
+/api/recebidos/arquivo`) e vira uma guia privada: notas, medidas e hipóteses do arquivo ficam de fora. Builds chamadas
+vão no arquivo como itens.
+
 ## Parte 7 — o nível da luta
 
 **O erro.** A linha do tempo de uma build acaba 3 minutos depois da última compra. Uma luta mais tarde usava o último nível

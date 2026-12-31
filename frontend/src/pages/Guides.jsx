@@ -39,7 +39,8 @@ import {
   ConditionPicker, Frequency, InsertMenu, ItemPicker, Loadout, MomentFields, NoteField, Row, SubjectList,
 } from '../components/guide/GuideMenus.jsx';
 import { useGuideDoc } from '../components/guide/useGuideDoc.js';
-import { guideFileName, guideFromFile, guideToFile } from '../guideFile.js';
+import { guideFileName, guideFromFile } from '../guideFile.js';
+import { saveFile } from '../saveFile.js';
 import './guides.css';
 
 const pathsText = (n) => (n === 1 ? t('g.path1') : t('g.paths', { n }));
@@ -139,6 +140,7 @@ export default function Guides() {
                 <div className="gd-new">
                   <Row icon={<Icon name="plus" />} label={t('g.new')} onClick={() => guide.open({ id: null, unitCode: unit, name: '', nodes: [] })} />
                   <Row icon={<Icon name="fork" />} label={t('g.suggest')} help={t('g.suggestHelp')} onClick={suggest} />
+                  <ImportGuide unit={unit} champion={champion} onGuide={(g) => guide.open({ ...g, nodes: withIds(g.nodes) })} onError={setMsg} />
                 </div>
                 <details className="gd-more">
                   <summary>{t('g34.groups')}</summary>
@@ -500,12 +502,24 @@ function GuidePage({ guide, champion, unit, draft: openBuild, items, itemsById, 
       setMsg(e.message);
     }
   };
+  /** The guide with nothing it depends on: the builds it calls exist only here, so their items go in its steps. */
+  const wholeGuide = async () => {
+    const called = new Map(await Promise.all(buildsCalled(nodes).map(async (id) => [id, (await api.get(`/api/builds/${id}`)).steps ?? []])));
+    return guideData({ ...doc, nodes }, called);
+  };
+  const exportGuide = async () => {
+    setOptions(false);
+    try {
+      saveFile(guideFileName(doc), JSON.stringify(await wholeGuide(), null, 2));
+    } catch (e) {
+      setMsg(e.message);
+    }
+  };
   /** Rodada 39 (the box): the guide goes for review, or is reported; nothing is sent before the button of the drawer. */
   const sendGuide = (kind) => {
     const about = t('rec.guideTitle', { champion, name: doc.name || t('g.untitled') });
     const data = async () => {
-      const called = new Map(await Promise.all(buildsCalled(nodes).map(async (id) => [id, (await api.get(`/api/builds/${id}`)).steps ?? []])));
-      const guide = guideData({ ...doc, nodes }, called);
+      const guide = await wholeGuide();
       return kind === 'guia' ? guide : { alvo: 'guia', guia: guide };
     };
     setOptions(false);
@@ -545,7 +559,7 @@ function GuidePage({ guide, champion, unit, draft: openBuild, items, itemsById, 
                       <span className={`gd-switch${doc.publico ? ' on' : ''}`} aria-hidden="true" /><span className="gm-label">{t('g.public')}<small>{t('g.publicHelp')}</small></span>
                     </button>
                   )}
-                  {CAIXA && <Row icon={<Icon name="down" />} label={t('g.export')} help={t('g.exportHelp')} onClick={() => saveFile(guideFileName(doc), guideToFile({ ...doc, nodes }))} />}
+                  {nodes.length > 0 && <Row icon={<Icon name="down" />} label={t('g.export')} help={t('g.exportHelp')} onClick={exportGuide} />}
                   {CAIXA && nodes.length > 0 && <Row icon={<Icon name="up" />} label={t('rec.recommend')} help={t('rec.recommendHelp')} onClick={() => sendGuide('guia')} />}
                   {CAIXA && nodes.length > 0 && <Row icon={<Icon name="search" />} label={t('rec.reportGuide')} help={t('rec.reportGuideHelp')} onClick={() => sendGuide('denuncia')} />}
                   <Row icon={<Icon name="copy" />} label={t('g.duplicate')} onClick={() => guide.open({ ...doc, id: null, publico: false, name: t('g.copyOf', { name: doc.name || t('g.untitled') }), nodes: withIds(nodes, true) }, { save: true })} />
@@ -688,23 +702,27 @@ function Tools({ guide, draft, list, ownBuilds }) {
   );
 }
 
-/** Rodada 38, step 6: a text as a file the browser downloads (the box's guide export). */
-function saveFile(name, text) {
-  const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = name;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
-/** Rodada 38, step 6: opens a guide file (the box's import); a guide of another champion is refused with why. */
+/**
+ * Rodada 38, step 6: opens a guide file. The box keeps it in the browser and refuses another champion's with why; the
+ * app's server checks it like a guide that arrived from the site and saves it private, whoever the champion is.
+ */
 function ImportGuide({ unit, champion, onGuide, onError }) {
   const input = useRef(null);
   const read = async (file) => {
     if (!file) return;
     try {
       const g = guideFromFile(await file.text());
+      if (!PUBLIC) {
+        const saved = await api.post('/api/recebidos/arquivo', g);
+        if (saved.unitCode === unit) {
+          onError(null);
+          onGuide(saved);
+        } else {
+          const name = (await loadChampions()).find((c) => c.code === saved.unitCode)?.nome ?? saved.unitCode;
+          onError(t('g.importedOther', { name: saved.name, champion: name }));
+        }
+        return;
+      }
       if (g.unitCode !== unit) throw new Error(t('g.importOther', { champion: champion ?? unit, other: g.unitCode }));
       onError(null);
       onGuide(g);

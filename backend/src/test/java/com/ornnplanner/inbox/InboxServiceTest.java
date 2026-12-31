@@ -142,6 +142,17 @@ class InboxServiceTest {
     }
 
     @Test
+    void aFileIsSavedAsAPrivateGuideWithoutTheScript() {
+        saves();
+        GuideService.View g = inbox().importFile(json(GUIDE));
+        assertEquals("Minha guia", g.name);
+        assertFalse(g.publico);
+        assertNull(g.notaIa);
+        assertTrue(sent.isEmpty());
+        assertEquals(400, assertThrows(ResponseStatusException.class, () -> inbox().importFile(json("{'nodes':3}"))).getRawStatusCode());
+    }
+
+    @Test
     void aReportIsOnlyMarkedAndTheErrorsSayWhy() throws Exception {
         Files.writeString(dir.resolve("chave.txt"), KEY);
         answer = "{'ok':true,'item':{'id':'i2','tipo':'denuncia','estado':'novo','dados':{'alvo':'ficha','campeao':'Ornn'}}}";

@@ -45,6 +45,12 @@ public class InboxController {
         return inbox.approve(id);
     }
 
+    /** A guide's file chosen by the user: a new private guide. It asks nothing of the script, nor its key. */
+    @PostMapping("/arquivo")
+    public com.ornnplanner.arena.guide.GuideService.View importFile(@org.springframework.web.bind.annotation.RequestBody JsonNode file) {
+        return inbox.importFile(file);
+    }
+
     @PostMapping("/{id}/estado")
     public void mark(@PathVariable String id, @RequestParam String estado) {
         inbox.mark(id, estado);
