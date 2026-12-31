@@ -30,7 +30,7 @@ export function withObjectives(point, objectives, rules) {
   return { ...point, total, objectiveDelta: delta, objectiveParts: parts };
 }
 
-const COLORS = { oceano: '#3b8fd9', montanha: '#a0784a', infernal: '#e0632e', elder: '#8f6ad8', baron: '#9b4fc4', erosion: '#6b4fa0' };
+const COLORS = { oceano: '#3b8fd9', montanha: '#a0784a', infernal: '#e0632e', elder: '#8f6ad8', baron: '#9b4fc4', erosion: '#6b4fa0', dragao: '#e0a23c', herald: '#7f5fd0' };
 
 /**
  * One icon per objective: the drakes' are the game's (Rodada 21.a, cropped from the dragon panel), white tinted by the
@@ -56,6 +56,8 @@ export function ObjectiveIcon({ kind, size = 22, soul = false }) {
     montanha: <path d="M2.5 19 9 7l3.5 6 2-3L21.5 19z" fill={c} />,
     infernal: <path d="M12 2.5c1 3.5 5 5.5 5 10.5a5 5 0 0 1-10 0c0-2.5 1.5-3.8 2.4-5.2.3 1.6 1 2.6 2 3.1C11 8.4 11.3 5.3 12 2.5z" fill={c} />,
     elder: <path d="m12 2.5 2.6 6.2 6.6.5-5 4.3 1.6 6.5L12 16.5 6.2 20l1.6-6.5-5-4.3 6.6-.5z" fill={c} />,
+    dragao: <path d="M3 5c4 0 6 1 7.500 3L13 4l1.500 4.500C18 9 21 11.500 21 14l-5 .5 1 2-3.500-.5C12 19 9 21 5.500 21c2-1.500 2.800-3 2.800-5C5.500 15 3.800 12.500 4 9.500l2.500 1C6 8.500 5 6.500 3 5z" fill={c} />,
+    herald: <g fill={c}><path d="M12 2.500 14.500 7 20 5l-1.500 5.500L22 14l-5 1.500L12 21.500 7 15.500 2 14l3.500-3.500L4 5l5.500 2z" /><circle cx="12" cy="11.500" r="3.200" fill="#fff" /><circle cx="12" cy="11.500" r="1.500" fill={c} /></g>,
     baron: <g fill={c}><ellipse cx="12" cy="12" rx="9.5" ry="6" /><circle cx="12" cy="12" r="3" fill="#fff" /><circle cx="12" cy="12" r="1.4" fill={c} /></g>,
     erosion: <g fill="none" stroke={c} strokeWidth="2"><path d="M12 3 4 6v6c0 4.5 3.4 7.8 8 9 4.6-1.2 8-4.5 8-9V6z" /><path d="m8 9 8 8M16 9l-3 3" /></g>,
   }[kind];

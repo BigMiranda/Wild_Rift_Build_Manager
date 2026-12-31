@@ -133,6 +133,13 @@ Na aba Itens da ficha de cada campeão (`components/HeldItems.jsx`), a build é 
 ‹ › muda a ordem, ✕ tira, e um clique num item faz o próximo da loja entrar no lugar dele. A bota aprimorada fica no lugar
 da bota que ela substitui, em vez de ir para o fim (`liveGame.js`: `buy`, `moveItem`, `swapItem`).
 
+### A loja inteira no plano e no guia (31/12)
+
+`components/ShopWindow.jsx` abre a loja do planejador sobre a página, a mesma da Build: abas, busca, receita e ficha. Fica aberta para
+várias compras. No plano, nas hipóteses, nas variações e no guia ("Abrir a loja inteira"). Um componente pode entrar duas vezes, e
+`livePlan.js › boughtOf` sabe quais já foram comprados: abre as receitas dos itens prontos e depois conta os soltos. "Mais…"
+acrescenta vender um item e esperar um minuto; "E se… › Todos os motivos do guia" traz as condições do guia inteiras.
+
 ### Hipóteses
 
 - **Caminho sem motivo**: "+ Hipótese" abre outro caminho com só um nome (condição `hipotese`, uma pergunta própria na
@@ -214,6 +221,27 @@ OBS" do Ao vivo (e na lista de partidas, para arrumar antes de abrir uma).
   OBS de verdade**. Sem isso, o editor mostra X, Y, largura e altura para copiar.
 
 Isto não toca no jogo: conversa só com o OBS, no mesmo computador, e só quando o usuário clica.
+
+## A lateral do Ao vivo: OBS e chat (31/12)
+
+`components/obs/LiveDock.jsx` fica do lado direito em todo o Ao vivo, com qualquer coisa aberta ao lado: se o OBS está conectado e no
+ar, a cena como está saindo, o chat e, na partida, os objetivos.
+
+**Fechar câmera e microfone** é um botão só: a câmera fica coberta na cena do app e, com o OBS conectado, ele troca para a cena sem
+microfone que o usuário escolheu na lista de cenas dele. Clicar de novo volta. Sem o OBS conectado, só a câmera fecha, e a tela diz.
+
+## Os objetivos no alto (31/12)
+
+Na partida, a barra da build mostra, no lugar do adversário de rota, o símbolo de cada objetivo e o tempo que falta
+(`components/obs/Objectives.jsx`; contas em `liveMap.js › objectivesAhead`, pelas regras de `objetivos_7_3d.yml`). Sem o relógio da
+partida, volta o adversário. O primeiro nascimento de cada um é certo; depois, o tempo conta de quando ele foi derrubado, que o app
+ainda não vê: é um clique em "Nós" ou "Eles" na lateral, ou a voz. Sem isso a tela diz "nasceu", sem inventar.
+
+## O dano de cada campeão no draft (31/12)
+
+No desenho de campeonato (`ChampionshipDraft.jsx › Damage`, `obsDraft.js › damageOf`): o anel com os três tipos, quanto é fixo e
+quanto é por % da Vida do alvo, o nível e os itens do pico de poder, e os itens do núcleo marcados na build. Os tipos vêm das partidas
+reais quando há 5 ou mais; fixo ou % e o pico são simulados, e a tela diz.
 
 ## Fotos dos campeões
 

@@ -1,7 +1,7 @@
 // docs/ao-vivo-analise.md: the analysis after a match.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { curveOf, dealtOf, eventsOf, finalItems, highlightsOf, momentsOf, nextPart, planVersus, purchasesOf, ready, stacksOf, sufferedOf } from '../src/matchAnalysis.js';
+import { curveOf, dealtOf, eventsOf, finalItems, highlightsOf, momentsOf, nextPart, numberCards, planVersus, purchasesOf, ready, stacksOf, sufferedOf, teamsOf, topsOf } from '../src/matchAnalysis.js';
 
 const byId = new Map([[1, { id: 1, name: 'Coração de Aço', section: 'aprimorado', tabs: [] }], [2, { id: 2, name: 'Colete', section: 'basico', tabs: [] }], [3, { id: 3, name: 'Desespero', section: 'aprimorado', tabs: [] }], [4, { id: 4, name: 'Espinhos', section: 'aprimorado', tabs: [] }]]);
 const byName = new Map([...byId.values()].map((i) => [i.name, i]));
@@ -60,11 +60,21 @@ test('o dano parado e os destaques só com número lido', () => {
   assert.deepEqual(k.map((x) => x.k), ['plano.tudo', 'parou', 'bateu', 'frente', 'rendeu', 'participou.mais', 'item.cura']);
   assert.equal(k[2].vars.p, 67);
   assert.deepEqual(highlightsOf({ real: null, versus: null, moments: [], events: null }), []);
+  assert.deepEqual(teamsOf(real).ally.map((p) => Math.round(p.barrou)), [62, 25, 25], 'quanto a defesa de cada um segurou');
+  assert.equal(Math.round(topsOf(real).barrou), 62);
   assert.equal(ready('dano', real), true);
   assert.equal(ready('dano', null), false);
   assert.equal(nextPart('build', null), 'curva', 'sem a coleta, pula o que ainda não tem número');
   assert.equal(nextPart('build', real), 'numeros');
   assert.equal(nextPart('destaques', real), 'build');
+});
+
+test('cada item com o que o jogo contou e a estimativa; o que não tem nenhum dos dois fica de fora', () => {
+  const cards = numberCards({ numeros: {
+    itens: [{ nome: 'Desespero', numeros: [3387, null], rotulos: [{ rotulo: 'Dano' }, { rotulo: 'Cura' }] }, { nome: 'Colete', numeros: [], rotulos: [] }, { nome: 'Capa', numeros: [], rotulos: [] }],
+    runas: [{ nome: 'Demolir', numeros: [4562], rotulos: [] }], estimativas: { Colete: [{ oque: 'armadura', valor: 900 }] } } });
+  assert.deepEqual(cards.map((c) => [c.kind, c.nome, c.linhas.length, c.estimativas.length]), [['i', 'Desespero', 1, 0], ['i', 'Colete', 0, 1], ['r', 'Demolir', 1, 0]]);
+  assert.deepEqual(numberCards(null), []);
 });
 
 test('o dano causado por tipo, só quando as partes somam o total', () => {

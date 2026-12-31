@@ -76,12 +76,21 @@ class LiveProgressTest {
         assertEquals(1, ((List<?>) g.progress.get("quadros")).size());
         assertEquals(List.of(0, 1, 0), ((Map<?, ?>) ((List<?>) g.progress.get("pontos")).get(0)).get("kda"));
 
+        assertFalse(((Map<?, ?>) ((List<?>) g.progress.get("quadros")).get(0)).containsKey("fim"));
+
         // the user takes an item out: the same scoreboard again does not bring it back, a new purchase does write
         me.items.remove(id.get("Botas Ionianas da Lucidez"));
         reader.rebase(g);
         games.save(g);
         note(String.format(BOARD, 620, "'Desespero Eterno','Colete Espinhoso',null,'Botas Ionianas da Lucidez'"));
         assertEquals(List.of(id.get("Desespero Eterno")), games.find(game).orElseThrow().blue.players.get(0).items);
+
+        // the match's last scoreboard says so, and a level not read there keeps the one known
+        note(String.format(BOARD, 880, "'Desespero Eterno'").replace("'nivel':9", "'nivel':null").replace("'quadro':{", "'quadro':{'fim':true,"));
+        g = games.find(game).orElseThrow();
+        List<?> boards = (List<?>) g.progress.get("quadros");
+        assertEquals(true, ((Map<?, ?>) boards.get(boards.size() - 1)).get("fim"));
+        assertEquals(9, g.blue.players.get(0).level);
 
         // a save from an older copy of the match loses nothing of the progress
         note("{'tipo':'andamento','n':1,'t':900,'venceu':true}");

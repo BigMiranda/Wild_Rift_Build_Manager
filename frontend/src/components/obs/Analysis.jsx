@@ -1,10 +1,11 @@
-import { useMemo } from 'react';
+import { useLayoutEffect, useMemo, useRef } from 'react';
 import { mmss, n0 } from '../../format.js';
 import { t } from '../../i18n.js';
 import { findRune, runeIcon } from '../../runes.js';
-import { curveOf, dealtOf, eventsOf, finalItems, highlightsOf, MEASURES, momentsOf, PARTS, planVersus, purchasesOf, ready, stacksOf, sufferedOf, teamsOf, topsOf, TYPES } from '../../matchAnalysis.js';
+import { curveOf, dealtOf, eventsOf, finalItems, highlightsOf, MEASURES, momentsOf, numberCards, PARTS, PERCENT, planVersus, purchasesOf, ready, stacksOf, sufferedOf, teamsOf, topsOf, TYPES } from '../../matchAnalysis.js';
 import { ChampionAvatar } from '../ChampionAvatar.jsx';
 import ItemIcon from '../ItemIcon.jsx';
+import { statColor, StatIcon } from '../StatIcon.jsx';
 import { countedValue } from '../MatchBoard.jsx';
 import { Gathered } from './pieces.jsx';
 import { matchOf } from './SceneView.jsx';
@@ -53,13 +54,34 @@ export default function Analysis({ data, boxes, byId, part, pick, collecting, on
         {!side && <Short a={a} u={u} />}
         <nav>{PARTS.map((k) => <button key={k} type="button" className={k === open ? 'on' : ready(k, a.real) ? '' : 'sem'} aria-current={k === open} onClick={() => onPart?.(k)}>{t(`an.${k}`)}</button>)}</nav>
         <div className={`ob-an-parte ${open}`} key={open}>
-          {!a.m ? <Empty text={t('an.noMe')} /> : ready(open, a.real) ? <Part {...props} /> : <Empty text={t(collecting ? 'an.collecting' : 'an.notYet')} busy={collecting} />}
+          <Fit w={main.w} h={main.h}>{!a.m ? <Empty text={t('an.noMe')} /> : ready(open, a.real) ? <Part {...props} /> : <Empty text={t(collecting ? 'an.collecting' : 'an.notYet')} busy={collecting} />}</Fit>
         </div>
       </section>
       {side && <section className="ob ob-an-lado" style={at(side, Math.min(side.w / 46, side.h / 60))}><Short a={a} u={Math.min(side.w / 46, side.h / 60)} tall /></section>}
     </>
   );
 }
+
+/** A part taller than its place is drawn smaller: it never runs over the tabs above it. */
+function Fit({ w, h, children }) {
+  const ref = useRef(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    el.style.zoom = 1;
+    // a smaller drawing is also wider, so its lines break less: a few steps settle it
+    for (let k = 0, zoom = 1; k < 4 && el.getBoundingClientRect().height > el.parentElement.getBoundingClientRect().height + 1; k++) {
+      zoom *= Math.max(0.5, Math.sqrt(el.parentElement.getBoundingClientRect().height / el.getBoundingClientRect().height)) * 0.99;
+      el.style.zoom = zoom;
+    }
+  }, [children, w, h]);
+  return <div className="ob-an-cabe" ref={ref}>{children}</div>;
+}
+
+/** The app's estimate of what the item's stats did, each number in its stat's symbol and colour. */
+const ESTIMATED = { armadura: 'Armor', resistencia_magica: 'Magic Resistance', vida: 'Max Health', dano_ataque: 'Attack Damage', poder_habilidade: 'Ability Power' };
+const Estimates = ({ of, size }) => of.length > 0 && (
+  <p className="estimado">≈ {of.map((e) => <span key={e.oque} title={t(`an.e.${e.oque}`)} style={{ color: statColor(ESTIMATED[e.oque]) }}><StatIcon stat={ESTIMATED[e.oque]} size={size} /><b>{n0(e.valor)}</b></span>)}</p>
+);
 
 const Empty = ({ text, busy }) => <p className={`ob-an-vazio${busy ? ' indo' : ''}`}>{text}</p>;
 
@@ -140,7 +162,7 @@ function itemLine(item, a) {
 }
 
 function Numbers({ a, u, pick, onPick }) {
-  const card = (kind, x) => {
+  const card = ({ kind, ...x }) => {
     const item = kind === 'i' ? a.byName.get(x.nome) : null;
     const rune = kind === 'r' ? findRune(x.nome) : null;
     const id = `${kind}${item?.id ?? x.nome}`;
@@ -148,11 +170,18 @@ function Numbers({ a, u, pick, onPick }) {
     return (
       <li key={id} className={on(pick, id)} {...press(onPick, pick, id)}>
         {item ? <ItemIcon eager id={item.id} size={size} /> : rune && <img src={runeIcon(rune)} alt="" width={size} height={size} />}
-        <div><h4>{x.nome}</h4>{x.numeros.map((v, k) => v != null && <p key={k}><b>{countedValue(v, x.rotulos?.[k])}</b> {x.rotulos?.[k]?.rotulo}</p>)}</div>
+        <div><h4>{x.nome}</h4>{x.linhas.map((l, k) => <p key={k} className={l.label?.tipo}><b>{countedValue(l.v, l.label)}</b> {l.label?.rotulo}</p>)}<Estimates of={x.estimativas} size={Math.round(3.2 * u)} /></div>
       </li>
     );
   };
-  return <ul className="ob-an-numeros">{a.real.numeros.itens.map((x) => card('i', x))}{a.real.numeros.runas.map((x) => card('r', x))}</ul>;
+  const cards = numberCards(a.real);
+  const kinds = Object.keys(ESTIMATED).filter((k) => cards.some((c) => c.estimativas.some((e) => e.oque === k)));
+  return (
+    <>
+      <ul className="ob-an-numeros">{cards.map(card)}</ul>
+      {kinds.length > 0 && <p className="ob-an-estimativa">{kinds.map((k) => <span key={k} style={{ color: statColor(ESTIMATED[k]) }}><StatIcon stat={ESTIMATED[k]} size={Math.round(3 * u)} /> {t(`an.e.${k}`)}</span>)}<small>{t('an.estimated')}</small></p>}
+    </>
+  );
 }
 
 /** The gold difference by the minute, with its moments; the experience behind it, in its own scale. */
@@ -246,7 +275,7 @@ function Team({ a, u, pick, onPick }) {
   const rows = (list, side) => list.map((p) => (
     <tr key={p.k} className={`${side}${p.k === real.eu ? ' eu' : ''}${on(pick, `c${p.campeao}`)}`} {...press(onPick, pick, `c${p.campeao}`)}>
       <th scope="row"><ChampionAvatar eager name={p.campeao} size={Math.round(4.9 * u)} /> {p.campeao}</th>
-      {MEASURES.map((k) => <td key={k} className={p[k] === tops[k] ? 'maior' : ''}><i style={{ width: `${(100 * (p[k] ?? 0)) / tops[k]}%` }} />{k === 'causou' && p.tipos && <Kinds of={p.tipos} wide={(100 * p.causou) / tops.causou} />}<b>{p[k] == null ? '—' : k === 'participacao' ? `${Math.round(p[k])}%` : n0(p[k])}</b></td>)}
+      {MEASURES.map((k) => <td key={k} className={p[k] === tops[k] ? 'maior' : ''}><i style={{ width: `${(100 * (p[k] ?? 0)) / tops[k]}%` }} />{k === 'causou' && p.tipos && <Kinds of={p.tipos} wide={(100 * p.causou) / tops.causou} />}<b>{p[k] == null ? '—' : PERCENT.includes(k) ? `${Math.round(p[k])}%` : n0(p[k])}</b></td>)}
     </tr>
   ));
   return (

@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ornnplanner.publico.PublicMode;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.context.annotation.Profile;
 import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -30,12 +31,18 @@ public class AfterMatchService {
     private static final long EVERY = 2_000;
 
     private final JdbcTemplate jdbc;
+    /** The estimates of what each item's stats did (null = none, in tests). */
+    private final RealItemValueService values;
+    private Long estimatedOf;
+    private String estimatedAt;
+    private Map<String, Object> estimated = Map.of();
     private Long game;
     private long asked;
     private String version = "-";
 
-    public AfterMatchService(JdbcTemplate jdbc) {
+    public AfterMatchService(JdbcTemplate jdbc, @Lazy RealItemValueService values) {
         this.jdbc = jdbc;
+        this.values = values;
     }
 
     /** Changes when the match of a followed one is collected or read again; "-" = not collected yet. */
@@ -54,11 +61,12 @@ public class AfterMatchService {
     /**
      * {id, venceu, eu (a1..i5: a = the user's side), curvas: {ouro, exp} (one point a minute, ours minus theirs), jogadores:
      * {a1: {campeao, causou, bruto (before armor and the like, without the executions: PreMitigation), sofreu, cura, ouro, participacao, itens, runas, por (who hit
-     * them: {campeao, valor, fisico, magico, verdadeiro})}}, numeros: {itens, runas: [{nome, numeros, icone, rotulos}]}} of the
+     * them: {campeao, valor, fisico, magico, verdadeiro})}}, numeros: {itens, runas: [{nome, numeros, icone, rotulos}],
+     * estimativas: {item: [{oque (armadura | resistencia_magica | vida | dano_ataque | poder_habilidade), valor}]}}} of the
      * match collected for a followed one; null = none yet.
      */
     public Map<String, Object> of(long gameId) {
-        List<Map<String, Object>> rows = jdbc.queryForList("SELECT id, resultado, meu_lado, meu_indice, graficos FROM partida_importada WHERE live_game_id = ? ORDER BY id DESC LIMIT 1", gameId);
+        List<Map<String, Object>> rows = jdbc.queryForList("SELECT id, resultado, meu_lado, meu_indice, graficos, lido_em FROM partida_importada WHERE live_game_id = ? ORDER BY id DESC LIMIT 1", gameId);
         if (rows.isEmpty()) {
             return null;
         }
@@ -92,11 +100,38 @@ public class AfterMatchService {
             JsonNode read = JSON.valueToTree(PreMitigation.without(measures.get(key), executing));
             players.put(key, player(p.get("campeao"), read));
             if (key.equals(me)) {
-                out.put("numeros", Map.of("itens", counted(read, "itens"), "runas", counted(read, "runas")));
+                out.put("numeros", Map.of("itens", counted(read, "itens"), "runas", counted(read, "runas"),
+                        "estimativas", estimates(((Number) m.get("id")).longValue(), key, String.valueOf(m.get("lido_em")))));
             }
         }
         out.put("jogadores", players);
         return out;
+    }
+
+    /** What each of the user's items did by its stats, estimated from the real damage; worked out once per reading. */
+    @SuppressWarnings("unchecked")
+    private synchronized Map<String, Object> estimates(long match, String key, String read) {
+        if (values == null) {
+            return Map.of();
+        }
+        if (estimatedOf == null || estimatedOf != match || !read.equals(estimatedAt)) {
+            Map<String, Object> out = new LinkedHashMap<>();
+            try {
+                for (Map<String, Object> i : (List<Map<String, Object>>) values.items(match, key).getOrDefault("itens", List.of())) {
+                    List<Map<String, Object>> lines = new ArrayList<>();
+                    for (RealItemValueService.Estimate e : (List<RealItemValueService.Estimate>) i.getOrDefault("estimativas", List.of())) {
+                        lines.add(Map.of("oque", e.kind, "valor", Math.round(e.value)));
+                    }
+                    out.put(String.valueOf(i.get("nome")), lines);
+                }
+            } catch (Exception e) {
+                out.clear();   // the analysis goes on without the estimates
+            }
+            estimated = out;
+            estimatedOf = match;
+            estimatedAt = read;
+        }
+        return estimated;
     }
 
     @SuppressWarnings("unchecked")

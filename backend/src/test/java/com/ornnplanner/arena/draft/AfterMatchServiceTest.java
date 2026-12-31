@@ -25,15 +25,15 @@ class AfterMatchServiceTest {
     /** The user (a1) hit by i1 (8,000 true damage aimed, 900 through) and i2 (1,100 and 1,000). */
     private static Map<String, Object> read(String champion, String item) {
         JdbcTemplate jdbc = new JdbcTemplate(new SingleConnectionDataSource("jdbc:sqlite::memory:", true));
-        jdbc.execute("CREATE TABLE partida_importada (id INTEGER PRIMARY KEY, live_game_id INTEGER, resultado TEXT, meu_lado TEXT, meu_indice INTEGER, graficos TEXT)");
+        jdbc.execute("CREATE TABLE partida_importada (id INTEGER PRIMARY KEY, live_game_id INTEGER, resultado TEXT, meu_lado TEXT, meu_indice INTEGER, graficos TEXT, lido_em TEXT)");
         jdbc.execute("CREATE TABLE partida_importada_jogador (partida_id INTEGER, lado TEXT, n INTEGER, campeao TEXT, medidas TEXT)");
-        jdbc.update("INSERT INTO partida_importada VALUES (5, 9, 'vitoria', 'a', 1, NULL)");
+        jdbc.update("INSERT INTO partida_importada VALUES (5, 9, 'vitoria', 'a', 1, NULL, NULL)");
         String aimed = String.format(TIP, "i1", champion, 18000, 10000, 8000) + "," + String.format(TIP, "i2", "Ashe", 7100, 6000, 1100);
         String passed = String.format(TIP, "i1", champion, 5900, 5000, 900) + "," + String.format(TIP, "i2", "Ashe", 4000, 3000, 1000);
         jdbc.update("INSERT INTO partida_importada_jogador VALUES (5, 'a', 1, 'Ornn', ?)", measures(25100, "Coração de Aço", aimed, passed));
         jdbc.update("INSERT INTO partida_importada_jogador VALUES (5, 'i', 1, ?, ?)", champion, measures(100, item, "", ""));
         jdbc.update("INSERT INTO partida_importada_jogador VALUES (5, 'i', 2, 'Ashe', NULL)");
-        AfterMatchService service = new AfterMatchService(jdbc);
+        AfterMatchService service = new AfterMatchService(jdbc, null);
         assertNull(service.of(8), "no match collected for that game");
         return service.of(9);
     }

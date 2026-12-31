@@ -52,8 +52,10 @@ public class LiveReaderService {
         public String aviso;
         /** The match it is writing. */
         public Long jogo;
-        /** The opponents' champions shown and not confirmed, by card (never the allies'). */
+        /** The opponents' champions shown and not confirmed, by card. */
         public List<String> previas = LiveReading.open();
+        /** The allies' ones, only what the opponents see too ({@link LiveReading.Reading#nossas}). */
+        public List<String> nossas = LiveReading.open();
         /** On the loading screen, how many of the ten rune pages were read. */
         public int runas;
         /** What the user just did in the shop, for the stream's animation: {n (another one = another number), oque: comprou | desfez | vendeu, itens (ids), em (ms)}. */
@@ -115,6 +117,7 @@ public class LiveReaderService {
         s.aviso = state.aviso;
         s.jogo = state.jogo;
         s.previas = state.previas;
+        s.nossas = state.nossas;
         s.runas = state.runas;
         s.compra = state.compra;
         s.analise = state.analise;
@@ -199,6 +202,7 @@ public class LiveReaderService {
         state.etapa = null;
         state.fonte = null;
         state.previas = LiveReading.open();
+        state.nossas = LiveReading.open();
         state.aviso = why;
         state.versao++;
     }
@@ -281,6 +285,7 @@ public class LiveReaderService {
         state.etapa = r.etapa;
         state.fonte = r.fonte;
         state.previas = "draft".equals(r.etapa) ? r.previas : LiveReading.open();
+        state.nossas = "draft".equals(r.etapa) && r.nossas.size() == 5 ? r.nossas : LiveReading.open();
         state.runas = r.cartas == null ? 0 : (int) r.cartas.values().stream().flatMap(List::stream).filter(c -> c.runas.size() == 5).count();
         state.versao++;
     }

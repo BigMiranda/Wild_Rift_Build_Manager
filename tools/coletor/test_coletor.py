@@ -560,6 +560,46 @@ class StaleTooltipTest(unittest.TestCase):
 ELO_CASES = os.path.join(coletor.ROOT, 'capturas', 'casos-leitor', 'elo')
 
 
+class QuietTest(unittest.TestCase):
+    """The phone's sound during a collection."""
+
+    class Speaker:
+        def __init__(self, volume, mutes=True):
+            self.volume, self.mutes, self.muted = volume, mutes, False
+
+        def run(self, *args):
+            if '--get' in args:
+                return '[V] will get volume\n[V] volume is %d in range [0..15]' % (0 if self.muted else self.volume)
+            if 'audio' in args:
+                self.muted = self.mutes and 'adj-mute' in args
+            else:
+                self.volume = int(args[-1])
+            return ''
+
+    def test_the_volume_comes_back_even_after_a_killed_run(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, 'volume.json')
+            for mutes in (True, False):
+                p = self.Speaker(9, mutes)
+                coletor.Quiet(p, path, 0).on()
+                self.assertEqual((p.muted, p.volume), (True, 9) if mutes else (False, 0))
+                # killed here: the next run, or "som", gives it back, never keeping the zero as the volume
+                coletor.Quiet(p, path, 0).on()
+                with open(path, encoding='utf-8') as f:
+                    self.assertEqual(json.load(f), {'volume': 9})
+                coletor.Quiet(p, path, 0).off()
+                self.assertEqual((p.muted, p.volume, os.path.exists(path)), (False, 9, False))
+                coletor.Quiet(p, path, 0).off()
+                self.assertEqual(p.volume, 9)
+
+    def test_a_phone_already_silent_stays_so(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = self.Speaker(0)
+            coletor.Quiet(p, os.path.join(d, 'volume.json'), 0).on()
+            coletor.Quiet(p, os.path.join(d, 'volume.json'), 0).off()
+            self.assertEqual((p.muted, p.volume), (False, 0))
+
+
 @unittest.skipUnless(os.path.exists(os.path.join(ELO_CASES, 'gabarito.json')), 'sem as prints da tela da temporada')
 class EloTest(unittest.TestCase):
     """The profile's season screen (tools/coletor/elo.py): both queues of both accounts, the legendary label on two

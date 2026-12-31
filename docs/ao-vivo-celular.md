@@ -37,14 +37,16 @@ um fluxo só para o app, o OBS e o leitor (as medidas estão em `docs/ao-vivo-es
 | Tela | Lido | Como |
 |---|---|---|
 | Draft | fase, quem escolhe primeiro (o lado azul), a linha do usuário (nome dourado), rotas dos aliados, banimentos e escolhas dos dois times | retratos contra `seed/campeoes-wr`; textos pelo OCR do Windows |
-| Draft | **prévia só dos oponentes** ("ainda não confirmou") | retrato sem o nome do campeão na linha |
+| Draft | **prévias** ("ainda não confirmou"): as dos oponentes, e as dos aliados **só na vez deles** (abaixo) | retrato sem o nome do campeão na linha |
 | Carregamento | rota, campeão, feitiços e fundamental das dez cartas | posição da coluna, texto (tira o nome da skin), ícones |
 | Carregamento | a página inteira de runas de cada um | um toque na fundamental, a janela lida pelo OCR, um toque fora |
 | Partida | o relógio, e que a partida acabou (o título do placar final, outro draft, ou 45 s sem relógio) | a janela do scrcpy a cada segundo, ou um print pequeno a cada 12 s |
 | Partida | os acúmulos do Coração de Aço (abaixo) | o ícone na fileira de efeitos, sobre as habilidades; só pela janela |
 | Partida | ouro na mão, abates, a loja e o placar quando o usuário os abre (abaixo) | só pela janela do scrcpy |
 
-A prévia dos aliados não sai do leitor: nem o app a recebe. Os nomes dos jogadores nunca são lidos nem guardados. Nenhum
+**A prévia de um aliado sai do leitor só quando os inimigos também a veem** (pedido do usuário, 31/12): na vez de escolher dele,
+pela ordem 1-2-2-2-2-1 (`seguir.py › picking`). O que um aliado mostra antes da vez dele nunca sai do programa, e quando não dá para
+saber de quem é a vez (escolha às cegas, alguém fora da ordem), nenhuma sai. Os nomes dos jogadores nunca são lidos nem guardados. Nenhum
 print é gravado, a não ser com `--gravar <pasta>`, que é para desenvolver (as imagens têm nomes de jogadores: nunca versionar).
 
 ## Durante a partida (30/12/2026)
@@ -74,6 +76,18 @@ gravações não há partida que passe de mil na fileira de efeitos, e por isso 
   acúmulo (mediana 3,15), e o milhar que mais se aproxima disso acertou 141 de 141 leituras. Pelo tempo de partida erraria 40.
 
 Ligado no meio de uma partida, o leitor espera o placar para saber qual ela é (os dez campeões): a última do app ou uma nova.
+
+### Rodada de 31/12: compras fora da base, o fim da partida e o draft mais cedo
+
+- **Compra fora da base**: o usuário compra pelo botão ao lado do ouro sem abrir a loja inteira. A linha dele no placar mostra os
+  mesmos seis itens, então `Purchases` aceita os dois lugares: o que apareceu novo entre dois olhares é contado como comprado.
+- **O fim**: VITÓRIA, DERROTA e RECRIAÇÃO são reconhecidas pelo desenho (`tela.py › ended`, `glifos-fim.json`), no escudo sobre o
+  mapa e no título do placar final. O OCR do Windows não lê essas letras (0 de 142 vitórias). O placar final entra no andamento da
+  partida com os itens, o ouro e os abates dos dez, antes de qualquer coleta (`LiveProgress`, `fim`).
+- **O draft mais cedo**: fora de partida o leitor olha a cada 0,4 s. Com o app desenhando a tela do celular, a imagem vai ao ar 2,2 s
+  depois do aparelho (`obsScene.js › LATE`), para a cobertura do draft chegar antes dele; dentro da partida não há atraso. Com o
+  celular capturado direto no OBS (scrcpy), o app não tem como atrasar a imagem.
+- **Os níveis** no placar também são lidos (`levels`).
 
 ## As partes
 

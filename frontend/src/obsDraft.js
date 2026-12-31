@@ -2,11 +2,12 @@
  * The championship draft of the one OBS page (docs/ao-vivo-obs.md), pure: picks and bans in a strip at the bottom, and
  * above it a stage that speaks of one pick at a time and of the draft as a whole. What it says of a champion comes from
  * the app's own pages (`facts` = /api/draft/obs › fichas): the most used build, and the swaps that real builds make
- * against enemies like these. An ally's champion not confirmed yet never gets here.
+ * against enemies like these. A champion not confirmed yet comes here only when both teams see it on their screens.
  */
 import { adaptPath } from './championPage.js';
 import { BLUE, LANES, bannedChampions, enemyOf, likelyLane, teamKey } from './liveGame.js';
 import { giveWay } from './obsScene.js';
+import { TYPES, parts } from './signature.js';
 
 /** Seconds the last champion told stays on the stage, and each of the others after it. */
 export const HOLD = 14;
@@ -31,6 +32,9 @@ export function picksOf(game, likely) {
   });
   return { ally: of(ally), enemy: of(enemyOf(ally)) };
 }
+
+/** The champions on the phone's screen and not confirmed, by card, as both teams see them (the reader's): { ally: [5], enemy: [5] }; null = not read of this match. */
+export const previewsOf = (reader, game) => (reader?.ligado && reader.jogo === game?.id ? { ally: reader.nossas ?? [], enemy: reader.previas ?? [] } : null);
 
 /**
  * Who is on the stage `seconds` after the last champion told: that one for a while, then every pick by turns (the
@@ -59,11 +63,22 @@ export function buildsOf(pick, picks, facts) {
   const { items, active } = adaptPath({ itens: f.itens, muda: f.muda ?? [] }, facts.regras ?? [], enemies);
   return {
     name: f.nome, origin: f.origem, builds: f.builds,
-    usual: f.itens.map((i) => i.id),
+    usual: f.itens.map((i) => ({ id: i.id, core: !!i.nucleo })),
     now: items.map((i) => ({ id: i.id, from: i.from ?? null })),
     reasons: active.map((a) => ({ rule: a.rule, count: a.count, has: a.has.length > 0 && !a.swaps.length })).filter((r) => r.has || items.some((i) => i.rule === r.rule)),
     whole: enemies.length === 5,
   };
+}
+
+/**
+ * What a champion's damage is made of, for the donut: { parts: [{ key: fisico | magico | verdadeiro, pct }], share (% of it
+ * that is a part of the target's health; the rest is a flat number), matches (real ones it was counted in, null =
+ * simulated) }; null = not measured.
+ */
+export function damageOf(fact) {
+  if (!fact?.tipo) return null;
+  const g = fact.cresce ?? {};
+  return { parts: parts(fact.tipo, TYPES).filter((p) => p.pct > 0), share: Math.round(100 * ((g.vida_max ?? 0) + (g.vida_atual_ou_perdida ?? 0))), matches: fact.jogos ?? null };
 }
 
 /** The lanes where somebody is known: [{ lane, ally, enemy }], in the map's order. */

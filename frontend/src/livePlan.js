@@ -6,9 +6,9 @@
  * `auto` = the user has not touched it yet, so it follows the draft (their saved plan for this opponent, else what real
  * players buy). Pure: the screen and the OBS page read the same path from the same match.
  */
-import { editList, findNode, isCond, isPurchase, listOf, loadoutOn, moveTo, newCondition, newId, newStep, placeOf, updateNode, withIds } from './guideTree.js';
+import { editList, findNode, isCond, isMoment, isSale, listOf, loadoutOn, moveTo, newCondition, newId, newStep, placeOf, updateNode, withIds } from './guideTree.js';
 import { holds } from './guideShape.js';
-import { clockSeconds, enemyOf, teamKey } from './liveGame.js';
+import { clockSeconds, componentIds, enemyOf, teamKey } from './liveGame.js';
 
 /** What the match itself answers; anything else in a fork waits for a click. */
 const KNOWN = new Set(['item_adversario', 'adversario_campeao', 'adversario_rota', 'inimigos_campeao', 'aliado_campeao', 'rota', 'minuto', 'ouro', 'meu_pico']);
@@ -54,6 +54,8 @@ export function factsOf(game, likely, byId, now = Date.now()) {
     level: me.player.level,
     done: (me.player.items ?? []).length,
     mine: me.player.items ?? [],
+    parts: me.player.components ?? [],
+    recipe: (id) => componentIds(byId.get(id), [...byId.values()]),
   };
 }
 
@@ -115,7 +117,7 @@ export function readPlan(nodes, facts, choice = {}) {
   });
   walk(nodes);
   const mine = facts?.mine ?? [];
-  const items = seq.filter((x) => x.step && isPurchase(x.step) && x.step.itemId != null).map((x) => ({ id: x.step.id, itemId: x.step.itemId, bought: mine.includes(x.step.itemId) }));
+  const items = boughtOf(seq.filter((x) => x.step && (x.step.itemId != null || isSale(x.step))).map((x) => x.step), facts);
   const next = items.find((x) => !x.bought) ?? null;
   const at = (id) => seq.findIndex((x) => x.step?.id === id);
   const nextAt = next ? at(next.id) : seq.length;
@@ -127,6 +129,38 @@ export function readPlan(nodes, facts, choice = {}) {
     decision: k < 0 ? null : { ...seq[k], now: k < nextAt },
     ...loadoutOn(seq.filter((x) => x.step).map((x) => x.step)),
   };
+}
+
+/**
+ * What of an order is bought: each thing held answers for one purchase of it, so the same component twice needs two; what
+ * went into an item already made, and what was sold on the way to a later purchase, was bought too.
+ */
+function boughtOf(steps, facts) {
+  const out = steps.map((s) => ({ id: s.id, itemId: s.itemId, sells: isSale(s) ? s.sells : null, bought: false }));
+  const take = (list, id) => { const k = list.indexOf(id); if (k >= 0) list.splice(k, 1); return k >= 0; };
+  // the items made first, each saying its components were bought (from the end: the nearest ones are its own); what is
+  // still loose in the bag then answers for the first ones left
+  const opened = new Set();
+  const answer = (held) => {
+    out.forEach((x) => { if (x.itemId != null && !x.bought) x.bought = take(held, x.itemId); });
+    for (let i = out.length - 1; i >= 0; i--) if (out[i].bought && !opened.has(i)) { opened.add(i); open(i); }
+  };
+  const open = (i) => {
+    const spent = [...(facts?.recipe?.(out[i].itemId) ?? [])];
+    for (let j = i - 1; j >= 0; j--) {
+      if (out[j].itemId == null || out[j].bought || !take(spent, out[j].itemId)) continue;
+      out[j].bought = true;
+      opened.add(j);   // what it was made of is already in the recipe being read
+    }
+  };
+  answer([...(facts?.mine ?? [])]);
+  answer([...(facts?.parts ?? [])]);
+  out.forEach((x, k) => {
+    if (x.sells == null || !out.slice(k + 1).some((y) => y.bought)) return;
+    const sold = out.slice(0, k).findLast((y) => y.itemId === x.sells && !y.bought);
+    if (sold) sold.bought = true;
+  });
+  return out.filter((x) => x.itemId != null).map(({ id, itemId, bought }) => ({ id, itemId, bought }));
 }
 
 /** A fork that only changes runes and spells is settled before the match. */
@@ -209,23 +243,23 @@ export function addIf(nodes, addr, index, cond) {
   return { id: made.id, fork: made.id, nodes: editList(nodes, addr, (l) => [...l.slice(0, index), made]) };
 }
 
-/** Another item in a step's place; one that is already in the same list trades places with it. */
-export function swapItem(nodes, id, itemId) {
+/** Another item in a step's place; one that is already in the same list trades places with it (`once`: a component may repeat). */
+export function swapItem(nodes, id, itemId, once = true) {
   const p = placeOf(nodes, id);
   return p ? editList(nodes, p.addr, (l) => l.map((n, k) => (k === p.index ? { ...n, itemId }
-    : !isCond(n) && n.itemId === itemId ? { ...n, itemId: l[p.index].itemId } : n))) : nodes;
+    : once && !isCond(n) && n.itemId === itemId ? { ...n, itemId: l[p.index].itemId } : n))) : nodes;
 }
 
-/** A purchase put in a list; one that was later in it comes to here. */
-export function putItem(nodes, addr, index, itemId) {
-  return editList(nodes, addr, (l) => [...l.slice(0, index), newStep(itemId), ...l.slice(index).filter((n) => isCond(n) || n.itemId !== itemId)]);
+/** A purchase put in a list; a finished item (`once`) that was later in it comes to here, a component is one more. */
+export function putItem(nodes, addr, index, itemId, once = true) {
+  return editList(nodes, addr, (l) => [...l.slice(0, index), newStep(itemId), ...l.slice(index).filter((n) => !once || isCond(n) || n.itemId !== itemId)]);
 }
 
-/** A purchase dragged to another place of the plan; the list it lands on keeps one of each item. */
-export function dragItem(nodes, id, addr, index) {
+/** A purchase dragged to another place of the plan; the list it lands on keeps one of each finished item (`once`). */
+export function dragItem(nodes, id, addr, index, once = true) {
   const n = findNode(nodes, id);
   const out = moveTo(nodes, id, addr, index);
-  return out === nodes || n.itemId == null ? out : editList(out, addr, (l) => l.filter((x) => isCond(x) || x.id === id || x.itemId !== n.itemId));
+  return out === nodes || n.itemId == null || !once ? out : editList(out, addr, (l) => l.filter((x) => isCond(x) || x.id === id || x.itemId !== n.itemId));
 }
 
 // ---------------------------------------------------------------- loose proposals ("hipóteses soltas")
@@ -278,7 +312,7 @@ export function keepPlan(guideNodes, opponent, planNodes) {
   return [newCondition({ type: 'adversario_campeao', value: opponent }, plan, nodes.length ? nodes : withIds(planNodes, true))];
 }
 
-/** A guide's nodes as a plan holds them: purchases, runes, spells and the forks (moments, notes and called builds stay in the guide). */
+/** A guide's nodes as a plan holds them: purchases, sales, moments, runes, spells and the forks (notes and called builds stay in the guide). */
 export const planNodes = (nodes) => closed(simple(nodes));
 
 /** Every fork the last of its list: what came after it goes to the end of each of its ways (the screen shows whole ways). */
@@ -296,7 +330,8 @@ function simple(nodes) {
     if (isCond(n)) return [{ id: n.id, kind: n.kind, cond: n.cond, then: simple(n.then), otherwise: simple(n.otherwise) }];
     if (n.decision === 'runas') return n.runePage ? [newStep(null, 'runas', { runePage: n.runePage })] : [];
     if (n.decision === 'feiticos') return n.spells?.length ? [newStep(null, 'feiticos', { spells: n.spells })] : [];
-    return n.itemId != null && n.decision !== 'venda' ? [{ ...newStep(n.itemId), id: n.id }] : [];
+    if (isSale(n) || isMoment(n)) return [n];
+    return n.itemId != null ? [{ ...newStep(n.itemId), id: n.id }] : [];
   });
 }
 

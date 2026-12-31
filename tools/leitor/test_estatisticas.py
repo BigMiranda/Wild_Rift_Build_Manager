@@ -36,5 +36,22 @@ class ReaderTest(unittest.TestCase):
         self.assertGreaterEqual(ok / total, 0.97, wrong)
 
 
+class AgreedTest(unittest.TestCase):
+    """Two readings of a number that another line of text runs over."""
+
+    def test_the_whole_number_wins_over_a_piece_of_it(self):
+        self.assertEqual(E.agreed(1272, 272), 1272)
+        self.assertEqual(E.agreed(272, 1272), 1272)
+        self.assertEqual(E.agreed(327, 327), 327)
+
+    def test_one_reading_alone_is_the_number(self):
+        self.assertEqual(E.agreed(None, 5571), 5571)
+        self.assertEqual(E.agreed(5571, None), 5571)
+        self.assertIsNone(E.agreed(None, None))
+
+    def test_two_different_numbers_are_none(self):
+        self.assertIsNone(E.agreed(1751, 1757))
+
+
 if __name__ == '__main__':
     unittest.main()

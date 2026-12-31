@@ -13,7 +13,7 @@ import java.util.function.Function;
  * How the match goes, as the live reader sees it (docs/ao-vivo-celular.md): the user's gold in hand now and then and each
  * purchase, their kills and the teams', and the scoreboard and the shop each time the user opened them. Pure. Kept in
  * {@code Game.progress} = {pontos: [{t, ouro, gastou, kda, abates}], compras: [{t, oque: comprou | vendeu, itens}], loja: [{t, itens}], acumulos: [{t, item, valor, certo}] ({@link Stacks}), quadros: [{t, nos, eles: [{campeao,
- * nivel, kda, ouro, itens}]}], venceu}, with t in the match's seconds and items by id; the cards take what is newest, and
+ * nivel, kda, ouro, itens}], fim: true in the match's last one}], venceu}, with t in the match's seconds and items by id; the cards take what is newest, and
  * what the user corrected in one stays until the game shows something else there.
  */
 public final class LiveProgress {
@@ -82,6 +82,9 @@ public final class LiveProgress {
                     rows.add(row(g.team("nos".equals(team) ? ally : g.enemyOf(ally)), r, p, shop));
                 }
                 board.put(team, rows);
+            }
+            if (n.path("quadro").path("fim").asBoolean()) {
+                board.put("fim", true);
             }
             add(p, "quadros", board);
             any = true;

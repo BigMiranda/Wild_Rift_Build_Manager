@@ -7,11 +7,12 @@ import { useBuild } from '../buildContext.jsx';
 import { loadChampions } from '../championList.js';
 import { wayText, momentText } from '../guideWords.js';
 import {
-  addWay, afterLoadout, branchAt, branchWithBuild, buildOfPath, chainOf, choicesOf, choicesTo, countPaths, findNode, follow, goldOf, insertAt, listOf, loadoutOn, moveStep, newCondition, newStep,
+  addWay, afterLoadout, branchAt, branchWithBuild, buildOfPath, chainOf, choicesOf, choicesTo, countPaths, findNode, follow, goldOf, insertAt, isCond, listOf, loadoutOn, moveStep, newCondition, newStep,
   moveTo, kindOf, isPurchase, placeOf, removeFork, removeStep, removeWay, slotsOf, stepsOfBuild, stepsTo, subjectOf, updateNode, varyStep, withIds,
 } from '../guideTree.js';
 import { looseToWay } from '../livePlan.js';
 import LooseBuilds from '../components/guide/LooseBuilds.jsx';
+import ShopWindow from '../components/ShopWindow.jsx';
 import { SlotStrip, slotText } from '../components/guide/Slots.jsx';
 import { emptyRunePage } from '../runes.js';
 import RuneEditor from '../components/RuneEditor.jsx';
@@ -262,6 +263,15 @@ function GuidePage({ guide, champion, unit, draft: openBuild, items, itemsById, 
       after={idsOf(follow((listOf(nodes, addr) ?? []).slice(now == null ? index : index + 1), choice).steps)} />
   );
 
+  /** The whole shop on a place of the tree. */
+  const shop = (addr, index, on, now = null) => {
+    const steps = stepsTo(nodes, addr, index, choice);
+    return (
+      <ShopWindow {...{ items, now }} {...on} {...loadoutOn(steps)} byId={itemsById} unitCode={doc.unitCode} before={idsOf(steps)} onClose={() => setMenu(null)}
+        after={idsOf(follow((listOf(nodes, addr) ?? []).slice(now == null ? index : index + 1), choice).steps)} />
+    );
+  };
+
   // ---------------------------------------------------------------- the menus
   const go = (patch) => setMenu((m) => ({ ...m, ...patch }));
   const back = (patch) => <button type="button" className="gm-link" onClick={() => go(patch)}><Icon name="back" /> {t('g.back')}</button>;
@@ -309,6 +319,16 @@ function GuidePage({ guide, champion, unit, draft: openBuild, items, itemsById, 
           body: <>{back({ view: null })}<ConditionPicker subject={menu.subject} cond={null} items={items} onHelp={helpBlock} unitCode={doc.unitCode} onChange={(cond) => { const n = newCondition(cond); showWay(insertAt(nodes, box.addr, index, n), n.id, n.id); }} /></>,
         };
       }
+      if (view === 'shop') {
+        const last = (listOf(nodes, box.addr) ?? [])[index - 1];
+        return {
+          title: null,
+          body: shop(box.addr, index, {
+            onAdd: (id) => { setNodes(insertAt(nodes, box.addr, index, newStep(id, kindOf(itemsById.get(id))))); go({ box: { ...box, index: index + 1 } }); },
+            onUndo: last?.itemId != null && !isCond(last) ? () => { setNodes(removeStep(nodes, last.id)); go({ box: { ...box, index: index - 1 } }); } : null,
+          }),
+        };
+      }
       const before = stepsTo(nodes, box.addr, index, choice) ?? [];
       const heldThere = [...new Set(before.filter((n) => n.itemId != null).map((n) => n.itemId))];
       if (view === 'sell') {
@@ -322,7 +342,7 @@ function GuidePage({ guide, champion, unit, draft: openBuild, items, itemsById, 
         body: (
           <>{strip(box.addr, index)}
           <InsertMenu key={index} items={items} draft={openBuild} builds={ownBuilds} empty={(listOf(nodes, box.addr) ?? []).length === 0}
-            onOpenBuild={canUseOpen ? () => useOpenAt(box.addr, index) : null} onSell={heldThere.length ? () => go({ view: 'sell' }) : null} onSubject={(subject) => go({ view: 'cond', subject })}
+            onOpenBuild={canUseOpen ? () => useOpenAt(box.addr, index) : null} onSell={heldThere.length ? () => go({ view: 'sell' }) : null} onShop={() => go({ view: 'shop' })} onSubject={(subject) => go({ view: 'cond', subject })}
             onItem={(it) => put(box.addr, index, newStep(it.id, kindOf(it)))}
             onLoadout={(kind) => { setMenu(null); setLoadout({ kind, addr: box.addr, index }); }}
             onStep={(s) => {
@@ -339,7 +359,8 @@ function GuidePage({ guide, champion, unit, draft: openBuild, items, itemsById, 
       const at = n && placeOf(nodes, n.id);
       if (!at) return null;
       const size = listOf(nodes, at.addr).length;
-      if (view === 'swap') return { title: t('g.replace'), body: <>{back({ view: null })}{strip(at.addr, at.index, n.itemId)}<ItemPicker items={items} onPick={(it) => { updateStep(n.id, { itemId: it.id, decision: kindOf(it) }); setMenu(null); }} /></> };
+      if (view === 'shop') return { title: null, body: shop(at.addr, at.index, { onAdd: (id) => { updateStep(n.id, { itemId: id, decision: kindOf(itemsById.get(id)) }); setMenu(null); } }, n.itemId) };
+      if (view === 'swap') return { title: t('g.replace'), body: <>{back({ view: null })}{strip(at.addr, at.index, n.itemId)}<ItemPicker items={items} onShop={() => go({ view: 'shop' })} onPick={(it) => { updateStep(n.id, { itemId: it.id, decision: kindOf(it) }); setMenu(null); }} /></> };
       if (view === 'vary') return { title: t('g.vary'), body: <>{back({ view: null })}<SubjectList onPick={(subject) => go({ view: 'cond', subject })} /></> };
       if (view === 'cond') {
         return {
@@ -560,7 +581,7 @@ function GuidePage({ guide, champion, unit, draft: openBuild, items, itemsById, 
 
       {editable && (
         <div className="gd-loose">
-          <LooseBuilds list={doc.hipoteses ?? []} items={items} byId={itemsById} onChange={(hipoteses) => change({ hipoteses })}
+          <LooseBuilds list={doc.hipoteses ?? []} items={items} byId={itemsById} unitCode={doc.unitCode} onChange={(hipoteses) => change({ hipoteses })}
             onToWay={(x) => {
               const r = looseToWay(nodes, x);
               change({ nodes: r.nodes, hipoteses: doc.hipoteses.filter((y) => y.id !== x.id) });

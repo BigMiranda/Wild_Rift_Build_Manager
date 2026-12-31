@@ -2,7 +2,7 @@
  * Rodada 23, part 1: the Rift map of Draft e partida's match stage. Pure helpers: each player's spot and state on the
  * map (kept in the player of the live game: `map: { x, y, hp, flashAt, ultAt }`), and the objectives' clocks.
  */
-import { clone, teamKey } from './liveGame.js';
+import { clockSeconds, clone, teamKey } from './liveGame.js';
 
 /** The Herald by the Guia do Rift (07/11/2026, objetivos_7_3d.yml › arauto, not modeled in the fights): once, at 6:00, gone at 11:30. */
 export const HERALD = { appears: 360, leaves: 690 };
@@ -33,6 +33,35 @@ export function objectiveClocks(game, rules, now) {
     clock('arauto', HERALD.appears, null, HERALD.leaves),
     clock('barao', value(rules, ['barao', 'aparece'], 660), value(rules, ['barao', 'renasce'], 210), null),
   ];
+}
+
+/** The match's second now: by the clock the reader sees on the phone, else by the one kept in the match; null = not started. */
+export function matchSecond(game, reader, now = Date.now()) {
+  if (reader?.zero != null && reader.jogo === game.id) return Math.max(0, (now - reader.zero) / 1000);
+  return game.clock?.setAt != null || game.clock?.seconds > 0 ? clockSeconds(game.clock, now) : null;
+}
+
+/**
+ * The objectives still to come or on the map, for the stream: as objectiveClocks, with the Elder in the dragon's place once
+ * three were taken or the elemental ones are gone. { key: dragao | anciao | arauto | barao, state: 'espera' | 'vivo', at, in,
+ * since (seconds on the map), leaves (seconds until it goes away by itself, the Herald) }. One that was taken and nobody
+ * told stays 'vivo': the screen says when it was born, never that it is there.
+ */
+export function objectivesAhead(game, rules, now) {
+  const [drake, herald, baron] = objectiveClocks(game, rules, now);
+  const taken = (game?.events ?? []).filter((e) => e.kind === 'dragao').sort((a, b) => (a.t ?? 0) - (b.t ?? 0));
+  const elders = taken.filter((e) => e.detail === 'Ancião');
+  const small = taken.filter((e) => e.detail !== 'Ancião');
+  const respawn = value(rules, ['dragao', 'renasce'], 255);
+  const first = value(rules, ['anciao', 'aparece'], 1140);
+  const after = small.length ? (small.at(-1).t ?? 0) + respawn : null;
+  let dragon = drake;
+  if (elders.length || small.length >= 3 || now >= value(rules, ['dragao', 'some'], 1110) || (after ?? 0) >= value(rules, ['dragao', 'some'], 1110)) {
+    const at = elders.length ? (elders.at(-1).t ?? 0) + value(rules, ['anciao', 'renasce'], 270) : small.length >= 3 ? after : Math.max(first, after ?? 0);
+    dragon = { key: 'anciao', state: now >= at ? 'vivo' : 'espera', at, in: Math.max(0, at - now) };
+  }
+  return [dragon, herald, baron].filter((o) => o.state !== 'fora')
+    .map((o) => ({ ...o, since: Math.max(0, now - o.at), leaves: o.key === 'arauto' && o.state === 'vivo' ? HERALD.leaves - now : null }));
 }
 
 /** A player's map state, with defaults (no spot yet, full health, spells ready). */

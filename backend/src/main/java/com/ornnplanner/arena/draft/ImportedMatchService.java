@@ -1338,6 +1338,13 @@ public class ImportedMatchService {
         return JSON.readValue(last, new TypeReference<Map<String, Object>>() { });
     }
 
+    private static final java.util.concurrent.atomic.AtomicInteger COLLECTING = new java.util.concurrent.atomic.AtomicInteger();
+
+    /** Whether the collector is tapping the phone now: the app passes none of its sound meanwhile. */
+    public static boolean collecting() {
+        return COLLECTING.get() > 0;
+    }
+
     /** What to collect (tools/coletor/coletor.py coletar). */
     public static class Collect {
         /** Matches per account, at most. */
@@ -1351,6 +1358,8 @@ public class ImportedMatchService {
         public String tips;
         /** Also the matches that are not ranked (--todos-os-tipos); the collector takes only the two ranked queues. */
         public boolean everyType;
+        /** Without the season screen (--sem-elo): the match after a game, whose analysis people are waiting for. */
+        public boolean noRank;
     }
 
     static final List<String> TIPS = List.of("uteis", "essenciais", "todas", "nenhuma");
@@ -1371,6 +1380,9 @@ public class ImportedMatchService {
         }
         if (c.everyType) {
             cmd.add("--todos-os-tipos");
+        }
+        if (c.noRank) {
+            cmd.add("--sem-elo");
         }
         for (String a : c.accounts) {
             if (a != null && !a.isBlank()) {
@@ -1397,11 +1409,20 @@ public class ImportedMatchService {
         runner.submit(() -> {
             try {
                 Exception failed = null;
+                COLLECTING.incrementAndGet();
                 try {
                     run(command(c), j);
                 } catch (IOException e) {
                     failed = e;
                 } finally {
+                    COLLECTING.decrementAndGet();
+                    if (Files.exists(root.resolve("capturas/coletadas/volume.json"))) {
+                        try {   // a collection stopped midway: the phone's volume comes back
+                            run(List.of(python, root.resolve("tools/coletor/coletor.py").toString(), "som"), null);
+                        } catch (Exception e) {
+                            j.log.add("o som do celular ficou desligado: aumente o volume nele (" + e.getMessage() + ")");
+                        }
+                    }
                     after.run();
                     try {
                         ranks.importCaptures();   // the elo captured even when the matches' collection stops midway

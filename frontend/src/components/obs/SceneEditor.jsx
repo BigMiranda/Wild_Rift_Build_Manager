@@ -22,6 +22,8 @@ const link = (path) => `${window.location.origin}${window.location.pathname}${pa
 
 /** The steps already done outlive the editor (the user goes to "Meu plano" and back), while the scene is still the same. */
 let kept = null;
+/** The connection to OBS, while the app is open. */
+const line = { obs: null };
 
 /**
  * The scene as the app keeps it: { scene, elos, mine (the user's own matches), change(fn or patch), air(patch), undo, redo }; each change is saved a moment
@@ -445,8 +447,9 @@ function Setup({ scene, plan, change, piece, nameOf }) {
   const [chosen, setChosen] = useState([]);
   const [sound, setSound] = useState(() => { try { return JSON.parse(localStorage.getItem('obs.som')); } catch { return null; } });   // what the split changed, to undo
   const keepSound = (kept) => { setSound(kept); if (kept) localStorage.setItem('obs.som', JSON.stringify(kept)); else localStorage.removeItem('obs.som'); };
-  const obs = useRef(null);
-  useEffect(() => () => obs.current?.close(), []);
+  // the connection stays while the app is open: the password is typed once, and is kept nowhere
+  const obs = useRef(line.obs?.open ? line.obs : null);
+  useEffect(() => { if (obs.current) run(async () => setState(await readObs(obs.current))); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const address = link('#/obs/cena');
   const areas = [{ id: 'jogo', ...plan.game }, ...plan.areas];
   const sourceOf = (id) => (id === 'jogo' ? scene.jogo.fonte : scene.livres.find((a) => a.id === id)?.fonte) ?? '';
@@ -472,6 +475,8 @@ function Setup({ scene, plan, change, piece, nameOf }) {
   const connect = () => run(async () => {
     obs.current?.close();
     obs.current = await connectObs(password);
+    line.obs = obs.current;
+    setPassword('');
     const got = await readObs(obs.current);
     setState(got);
     change({ tela: got.canvas });
@@ -555,8 +560,9 @@ function Setup({ scene, plan, change, piece, nameOf }) {
       </ol>
       <h5>{t('scene.o.title')}</h5>
       <p className="small muted">{t('scene.o.help')}</p>
-      <form className="se-row" onSubmit={(e) => { e.preventDefault(); connect(); }}>
-        <input type="password" autoComplete="off" value={password} placeholder={t('scene.o.passwordPh')} aria-label={t('scene.o.passwordPh')} onChange={(e) => setPassword(e.target.value)} />
+      <form className="se-row" onSubmit={(e) => { e.preventDefault(); if (state) run(async () => setState(await readObs(obs.current))); else connect(); }}>
+        {!state && <input type="text" autoComplete="username" value="OBS" readOnly hidden />}
+        {!state && <input type="password" autoComplete="current-password" value={password} placeholder={t('scene.o.passwordPh')} aria-label={t('scene.o.passwordPh')} onChange={(e) => setPassword(e.target.value)} />}
         <button type="submit" disabled={busy}>{t(state ? 'scene.o.again' : 'scene.o.connect')}</button>
         {state && <button type="button" className="primary" disabled={busy} title={t('scene.fit.help')} onClick={fitObs}>{t('scene.fit.go')}</button>}
         {state && !state.sources.some((s) => s.ours) && <button type="button" disabled={busy} title={t('scene.fit.addHelp')} onClick={put}>{t('scene.fit.add')}</button>}

@@ -2,13 +2,13 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { t } from '../../i18n.js';
 import { factsOf, likelyNodes, loadoutNow, meIn, readPlan } from '../../livePlan.js';
 import { bannedChampions, stageOf } from '../../liveGame.js';
-import { picksOf } from '../../obsDraft.js';
+import { picksOf, previewsOf } from '../../obsDraft.js';
 import { stacksOf } from '../../matchAnalysis.js';
 import { favorites } from '../../myMatches.js';
 import { pauseDeck } from '../../pauseCards.js';
 import LineParts from './LineParts.jsx';
 import { numberLines } from './numberLines.js';
-import { analysisBoxes, barShape, layoutScene, linked, onAir, screenOf } from '../../obsScene.js';
+import { analysisBoxes, barShape, layoutScene, lateOf, linked, onAir, screenOf } from '../../obsScene.js';
 import Analysis from './Analysis.jsx';
 import { useBurn } from './Burn.jsx';
 import Cameras, { GreenKey } from './Camera.jsx';
@@ -18,6 +18,7 @@ import { Messages, useChat } from '../ChatPanel.jsx';
 import { Clip } from '../Replays.jsx';
 import PhoneScreen from '../PhoneScreen.jsx';
 import Hammer from './Hammer.jsx';
+import Objectives, { useObjectives } from './Objectives.jsx';
 import { Pause, Ranks } from './OffAir.jsx';
 import { Bar, Board, Square, Strip, Versus, Whole } from './pieces.jsx';
 import Purchase from './Purchase.jsx';
@@ -50,25 +51,27 @@ export default function SceneView({ scene, game, likely, byId, elos, mine, reade
   const loading = (reader?.ligado && reader.etapa ? reader.etapa : game && stageOf(game)) === 'carregamento';
   const edited = useRecent(JSON.stringify([game?.id, game?.plan?.auto === false ? game.plan.nodes : null]), 12);
   const planning = shown === 'draft' && !!game && (loading || edited);
-  const previews = reader?.ligado && reader.jogo === game?.id ? reader.previas : null;
+  const previews = previewsOf(reader, game);
   const m = out ? null : matchOf(game, likely, byId);
+  const objectives = useObjectives(shown === 'partida' ? game : null, reader)?.list;
   const decided = blocks.some((b) => b.id === 'decisao' || (b.id === 'mapa' && scene.mapa.mostra === 'decisao'));
   const draw = (b) => {
     if (b.id === 'letreiro') return <Ticker {...b} lines={tickerLines(scene.letreiro, m, mine, byId)} pace={scene.letreiro.ritmo} />;
     if (b.id === 'chat') return <ChatBlock w={b.w} h={b.h} air={sound} />;
     if (out) return <Ranks w={b.w} h={b.h} account={(elos ?? []).find((x) => x.conta === scene.fora.conta) ?? elos?.[0]} queueing={scene.ar.fila} favorites={favoritesOf(scene.fora, mine, byId)} />;
+    if (b.id === 'mapa' && scene.mapa.mostra === 'objetivos') return <Cover {...b} m={m} objectives={objectives} />;
     if (b.id === 'mapa' && scene.mapa.mostra !== 'decisao') return <Cover {...b} text={scene.mapa.mostra === 'frase' ? scene.mapa.frase : null} m={m} />;
     if (!m) return b.id === 'mapa' ? <Cover {...b} text={t('plan.obs.waiting')} /> : null;
     // the next decision is said once: in the column when there is one, else over the map
-    if (b.id === 'mapa' && blocks.some((x) => x.id === 'decisao')) return <Cover {...b} m={m} />;
+    if (b.id === 'mapa' && blocks.some((x) => x.id === 'decisao')) return <Cover {...b} m={m} objectives={objectives} />;
     if (b.id === 'mapa' || b.id === 'decisao') return <Square w={b.w} h={b.h} {...m} />;
     const shape = barShape(b.w, b.h);
-    if (shape === 'largo') return <Board w={b.w} h={b.h} decided={decided} {...m} />;
-    return shape === 'barra' ? <Bar w={b.w} h={b.h} decided={decided} {...m} /> : shape === 'pe' ? <Strip w={b.w} h={b.h} standing {...m} /> : <Whole w={b.w} h={b.h} {...m} />;
+    if (shape === 'largo') return <Board w={b.w} h={b.h} decided={decided} objectives={objectives} {...m} />;
+    return shape === 'barra' ? <Bar w={b.w} h={b.h} decided={decided} objectives={objectives} {...m} /> : shape === 'pe' ? <Strip w={b.w} h={b.h} standing {...m} /> : <Whole w={b.w} h={b.h} {...m} />;
   };
   return (
     <div className="ob-cena" style={{ width: w, height: h }}>
-      {scene.jogo.app && sound && <PhoneScreen volume={scene.jogo.volume / 100} className="ob-fone" style={{ left: hole.x, top: hole.y, width: hole.w, height: hole.h }} label={t('fone.title')} />}
+      {scene.jogo.app && sound && <PhoneScreen volume={scene.jogo.volume / 100} late={lateOf(reader)} className="ob-fone" style={{ left: hole.x, top: hole.y, width: hole.w, height: hole.h }} label={t('fone.title')} />}
       <svg width={w} height={h} aria-hidden="true">
         <mask id={id}>
           <rect width={w} height={h} fill="#fff" />
@@ -86,14 +89,25 @@ export default function SceneView({ scene, game, likely, byId, elos, mine, reade
       ))}
       {shown === 'draft' && (scene.draft.estilo === 'campeonato'
         ? <ChampionshipDraft {...cover} {...{ areas, game, likely, facts, mine, byId, planning }} shown={previews} />
-        : <DraftView {...cover} game={game} likely={likely} shown={previews} plan={planning ? matchOf(game, likely, byId) : null} />)}
+        : <DraftView {...cover} facts={facts} game={game} likely={likely} shown={previews} plan={planning ? matchOf(game, likely, byId) : null} />)}
       {shown === 'analise' && <LookBack {...{ cover, areas, analysis, stage, game, likely, byId, previews, w, h }} silent={sound && !scene.jogo.app} mouse={{ volume: scene.mouse.som ? scene.mouse.volume * (sound ? 1 : tapped) : 0, trail: scene.mouse.rastro }} collecting={!!reader?.coletando} />}
       {shown === 'pausa' && <Pause {...cover} until={scene.ar.ate} text={scene.pausa.frase} deck={scene.pausa.dados && pauseDeck(mine, report, scene.pausa.campeao).length ? { mine, report, champion: scene.pausa.campeao, byId } : null} />}
       {shown === 'partida' && scene.compra.on && <Purchase event={bought ?? reader?.compra} box={buyBox(blocks, hole)} byId={byId} volume={scene.compra.som && (sound || bought) ? scene.transicao.volume : 0} />}
       <GreenKey />
-      <Cameras scene={scene} areas={areas} live={sound} />
+      <Cameras scene={scene} areas={areas} live={sound} closed={scene.ar.censura} />
+      {scene.ar.censura && areas.filter((a) => !scene.livres.find((x) => x.id === a.id)?.recorte).map((a) => <Closed key={a.id} {...a} />)}
       {over}
       {areas.map((a) => <div key={a.id} className="ob-vao" style={{ left: a.x, top: a.y, width: a.w, height: a.h }} />)}
+    </div>
+  );
+}
+
+/** Over a camera while the user does not want to be seen. */
+function Closed({ x, y, w, h }) {
+  const s = Math.min(w, h) * 0.4;
+  return (
+    <div className="ob ob-fechada" style={{ inset: 'auto', left: x, top: y, width: w, height: h }}>
+      <svg width={s} height={s} viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v10H3zM14 11l6-4v10l-6-4zM3 21 21 3" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round" /></svg>
     </div>
   );
 }
@@ -126,7 +140,7 @@ function useRecent(key, seconds) {
 /** The match that ended, with the next draft under it once it begins. */
 function LookBack({ cover, areas, analysis, stage, game, likely, byId, previews, collecting, silent, mouse, w, h }) {
   if (!analysis?.jogo) return <div className="ob ob-pausa" style={{ '--u': `${h / 100}px` }}><p>{t('an.none')}</p></div>;
-  const next = game && game.id !== analysis.jogo.id && ['blue', 'red'].some((k) => game[k].players.some((p) => p.champion) || bannedChampions(game[k]).length || previews?.some(Boolean));
+  const next = game && game.id !== analysis.jogo.id && ['blue', 'red'].some((k) => game[k].players.some((p) => p.champion) || bannedChampions(game[k]).length || previews && [...previews.ally, ...previews.enemy].some(Boolean));
   const boxes = analysisBoxes(cover, areas, next);
   return (
     <>
@@ -179,12 +193,12 @@ function ChatBlock({ w, h, air }) {
   return <div className="ob ob-chat" style={{ '--u': `${Math.min(w / 100, h / 60)}px` }}><Messages list={mensagens.slice(-25)} /></div>;
 }
 
-/** The map covered: a text, else who plays whom, else only closed. */
-function Cover({ w, h, text, m }) {
+/** The map covered: a text, else the objectives' clocks, else who plays whom, else only closed. */
+function Cover({ w, h, text, m, objectives }) {
   const u = Math.min(w, h) / 100;
   return (
     <div className="ob ob-quadro ob-wait" style={{ '--u': `${u}px` }}>
-      {text ? <p>{text}</p> : m && <Versus me={m.me} size={34 * u} />}
+      {text ? <p>{text}</p> : objectives?.length ? <Objectives list={objectives} u={u} /> : m && <Versus me={m.me} size={34 * u} />}
     </div>
   );
 }

@@ -19,7 +19,7 @@ export const NAME_MAX = 24;
 export const FAVORITES = ['tres', 'cinco', 'nao'];
 /** The draft's drawing: a team on each side, or a championship's (picks and bans at the bottom, obsDraft.js). */
 export const DRAFT_STYLES = ['lados', 'campeonato'];
-export const MAP_SHOWS = ['decisao', 'cobrir', 'frase'];
+export const MAP_SHOWS = ['decisao', 'objetivos', 'cobrir', 'frase'];
 /** The game's width over its height, by what shows it. */
 export const PROPORTIONS = { celular: 2.17, longo: 2.22, dezesseis: 16 / 9, tablet: 4 / 3 };
 
@@ -84,7 +84,10 @@ export function readScene(saved) {
       antes: s.ar?.antes === 'pausa' ? 'auto' : screen(s.ar?.antes),   // where the pause goes back to
       ate: Number.isFinite(s.ar?.ate) ? s.ar.ate : null,   // when the pause ends (ms)
       fila: !!s.ar?.fila,
+      censura: !!s.ar?.censura,   // the camera is covered now
     },
+    // OBS's scenes with and without the user's voice and camera; null = found by their names (obsStudio.censorScenes)
+    censura: { cena: s.censura?.cena ?? null, normal: s.censura?.normal ?? null },
     // `carregamento`: the loading screen is covered by the draft, with each champion's runes and the user's plan
     draft: { camera: !!s.draft?.camera, estilo: DRAFT_STYLES.includes(s.draft?.estilo) ? s.draft.estilo : 'lados', carregamento: s.draft?.carregamento ?? true },
     analise: { camera: s.analise?.camera ?? true },
@@ -251,6 +254,13 @@ export function analysisBoxes(all, areas, split) {
     strip: split ? giveWay({ x: all.x, y: all.y + all.h - strip, w: all.w, h: strip }, areas) : null,
   };
 }
+
+/**
+ * How much later than the phone its picture goes on air (ms), while the app draws it and the reader is on: out of a match a
+ * draft may open at any moment, and its cover (read, told and burned in) has to be there before it is. In the match, nothing.
+ */
+export const LATE = 2200;
+export const lateOf = (reader) => (reader?.ligado && reader.etapa !== 'partida' ? LATE : 0);
 
 /** What each screen keeps of the layout: { areas, blocks, game (its area stays open), cover (the box of what covers everything) }. */
 export function screenOf(scene, plan, shown) {

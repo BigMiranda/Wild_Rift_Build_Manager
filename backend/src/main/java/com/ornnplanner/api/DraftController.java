@@ -267,6 +267,7 @@ public class DraftController {
         ImportedMatchService.Collect c = new ImportedMatchService.Collect();
         c.limit = 1;
         c.tips = "essenciais";
+        c.noRank = true;   // people are waiting for the analysis; the account's elo comes with the next collection
         if (body.get("conta") != null) {
             c.accounts.add(String.valueOf(body.get("conta")));
         }

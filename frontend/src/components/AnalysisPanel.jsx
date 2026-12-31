@@ -51,7 +51,7 @@ export default function AnalysisPanel({ sc, data, live, byId, items, profiles, o
     send();
   };
   const play = (c) => { touched.current = Date.now(); setClip(c); tell({ replay: c }); };
-  const go = (change) => { setAt((s) => ({ ...s, ...change })); tell(change); };
+  const go = (change) => { setAt((s) => ({ ...s, ...change })); tell(change); window.dispatchEvent(new CustomEvent('palco', { detail: change })); };
   useEffect(() => { go({ parte: 'build', alvo: null }); play(null); }, [analise.jogo.id]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const timer = setInterval(() => {

@@ -163,10 +163,13 @@ class LiveReadingTest {
         Reading a = reading(1, "draft");
         a.times.get("nos").picks.set(0, "Lux");
         a.previas.set(3, "Nami");
+        a.nossas = new ArrayList<>(java.util.Arrays.asList(null, "Ahri", null, null, null));
         reader.read(a);
         long id = reader.state().jogo;
         assertNotEquals(old.id, id, "a partida aberta tem outros campeões: fica como está");
         assertEquals("Nami", reader.state().previas.get(3));
+        assertEquals("Ahri", reader.state().nossas.get(1), "a que os inimigos também veem");
+        assertNull(games.find(id).get().blue.players.get(1).champion);
         assertNull(games.find(id).get().red.players.get(3).champion, "a prévia nunca entra na partida");
 
         LiveGameModel.Game page = games.find(id).get();     // what the screen has open

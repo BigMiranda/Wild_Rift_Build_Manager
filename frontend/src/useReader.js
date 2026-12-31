@@ -13,7 +13,7 @@ export function useReader(on = true) {
   const version = useRef(null);
   const l = data?.leitor;
   const reading = !!(l?.ligado || l?.coletando || l?.analise != null);
-  const every = l?.etapa === 'partida' ? 350 : reading ? 1000 : 5000;     // in a match a purchase is heard as it happens, as on the page
+  const every = l?.ligado ? 350 : reading ? 1000 : 5000;     // a purchase is heard as it happens, as on the page
   useEffect(() => {
     if (!on) return undefined;
     let live = true;

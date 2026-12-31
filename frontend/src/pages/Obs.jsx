@@ -29,7 +29,7 @@ function renew(app) {
  * The pages for OBS (local only, docs/ao-vivo-obs.md). `#/obs/cena` is one source over everything, controlled by the app
  * (obsScene.js). `#/obs` is one address added once for each place, drawn by the source's own size (livePlan.shapeOf).
  * Both only read: the last match saved in Ao vivo and the scene, asked every second (the answer is a version until
- * something changes; more often in a match, for a purchase is drawn as it happens). If the app goes down the last picture stays.
+ * something changes; more often while the phone is read: a purchase is drawn as it happens, a draft is covered as it opens). If the app goes down the last picture stays.
  */
 export default function Obs() {
   return <Standing><Page /></Standing>;
@@ -113,21 +113,21 @@ function Page() {
   useEffect(() => {
     let live = true;
     let timer = null;
-    let playing = false;
+    let quick = false;
     let drawn = 0;
     const ask = async () => {
       try {
         const d = await api.get(`/api/draft/obs${version.current ? `?desde=${encodeURIComponent(version.current)}` : ''}`);
         if (live) renew(d.app);
+        quick = !!d.leitor?.ligado;
         if (live && d.versao !== version.current) {
           version.current = d.versao;
-          playing = d.leitor?.etapa === 'partida';
           setData(d);
         }
       } catch { /* the app is down: the last picture stays */ }
       if (live) {
         if (Date.now() - drawn >= 1000) { drawn = Date.now(); tick((x) => x + 1); }   // the clock: a way may open by the minute
-        timer = setTimeout(ask, playing ? 350 : 1000);
+        timer = setTimeout(ask, quick ? 350 : 1000);
       }
     };
     ask();

@@ -1,6 +1,10 @@
 package com.ornnplanner.arena.draft;
 
 import com.ornnplanner.arena.page.ChampionPageService;
+import com.ornnplanner.arena.signature.RealSignatureService;
+import com.ornnplanner.arena.signature.SignatureCatalog;
+import com.ornnplanner.arena.style.PowerCurveCatalog;
+import org.springframework.core.io.ClassPathResource;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
@@ -24,7 +28,10 @@ class DraftFactsTest {
             slow.await(20, TimeUnit.SECONDS);
             return all;
         });
-        DraftFacts facts = new DraftFacts(pages);
+        RealSignatureService real = Mockito.mock(RealSignatureService.class);
+        Mockito.when(real.types()).thenReturn(Map.of());
+        DraftFacts facts = new DraftFacts(pages, new SignatureCatalog(new ClassPathResource("seed/assinatura_medida_7_3i.yml")), real,
+                new PowerCurveCatalog(new ClassPathResource("seed/poder_medido_7_3h.yml")));
         int before = facts.version();
         assertEquals(Map.of(), facts.of(List.of("Ornn")).get("campeoes"), "as páginas ainda estão sendo lidas");
         slow.countDown();
@@ -36,6 +43,10 @@ class DraftFactsTest {
         Map<?, ?> known = (Map<?, ?>) facts.of(List.of("Ornn", "Norra")).get("campeoes");
         assertEquals(List.of("Ornn"), List.copyOf(known.keySet()));
         assertEquals(17, ((DraftFacts.Fact) known.get("Ornn")).itens.get(0).id);
+        DraftFacts.Fact ornn = (DraftFacts.Fact) known.get("Ornn");
+        assertEquals(1, ornn.tipo.values().stream().mapToDouble(v -> ((Number) v).doubleValue()).sum(), 0.01, "os três tipos somam tudo");
+        assertEquals(null, ornn.jogos, "sem partidas reais, o tipo é o das lutas simuladas");
+        assertTrue(ornn.cresce.containsKey("vida_max"));
         facts.read();
         assertEquals(after, facts.version(), "nada mudou");
         Mockito.when(pages.all()).thenThrow(new IllegalStateException("banco ocupado"));

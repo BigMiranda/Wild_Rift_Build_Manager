@@ -37,8 +37,18 @@ export async function prepareRecording(obs, scene, base) {
   return { pasta, formato: await param(mode === 'Advanced' ? 'AdvOut' : 'SimpleOutput', 'RecFormat2') };
 }
 
-/** Whether the browser plays that recording. */
-export const plays = (formato) => formato == null || /mp4|mov/.test(formato);
+/** Whether the browser plays that recording (OBS's own mkv included: seen on this PC). */
+export const plays = (formato) => formato == null || /mp4|mov|mkv/.test(formato);
+
+/**
+ * The user's two scenes for being heard and seen or not, when they have not said which: the one named as muted, and the one its
+ * name comes from ("Forja mutado" and "Forja"), else the one on air. { normal, cena } (null = not found).
+ */
+export function censorScenes(cenas, now = null) {
+  const cena = cenas.find((n) => /mut|mudo|censur|privad/i.test(n)) ?? null;
+  const rest = cenas.filter((n) => n !== cena);
+  return { cena, normal: rest.filter((n) => cena?.toLowerCase().startsWith(n.toLowerCase())).sort((a, b) => b.length - a.length)[0] ?? (now !== cena ? now : null) ?? rest[0] ?? null };
+}
 
 /** The computer's whole sound in OBS: [{ name, muted }]. */
 async function desktopOf(obs) {

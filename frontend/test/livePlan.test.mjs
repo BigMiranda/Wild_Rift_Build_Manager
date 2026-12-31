@@ -120,6 +120,26 @@ test('trocar por um item que já está na lista troca os dois de lugar; pôr tra
   assert.deepEqual(ids(putItem(l, null, 1, AMARANTO)), [ROOKERN, AMARANTO, BOTAS]);
 });
 
+test('o mesmo componente duas vezes: cada um conta uma compra, e o item pronto diz que os dele foram comprados', () => {
+  const PEDRA = 50;
+  const recipe = (id) => (id === AMARANTO ? [PEDRA, PEDRA] : id === VAZIO ? [PEDRA] : []);
+  let nodes = [newStep(ROOKERN)];
+  nodes = putItem(nodes, null, 1, PEDRA, false);
+  nodes = putItem(nodes, null, 2, PEDRA, false);
+  nodes = [...nodes, newStep(AMARANTO), newStep(PEDRA), newStep(VAZIO)];
+  const got = (mine, parts = []) => readPlan(nodes, { mine, parts, recipe }).items.map((x) => (x.bought ? 1 : 0)).join('');
+  assert.deepEqual(nodes.map((n) => n.itemId), [ROOKERN, PEDRA, PEDRA, AMARANTO, PEDRA, VAZIO]);
+  assert.equal(got([ROOKERN], [PEDRA]), '110000', 'só uma das duas');
+  assert.equal(got([ROOKERN], [PEDRA, PEDRA]), '111000');
+  assert.equal(got([ROOKERN, AMARANTO]), '111100');
+  assert.equal(got([ROOKERN, AMARANTO], [PEDRA]), '111110');
+  assert.equal(got([VAZIO]), '000011', 'a peça mais perto do item feito é a dele');
+  const sold = [newStep(ROOKERN), newStep(undefined, 'venda', { sells: ROOKERN }), newStep(VAZIO)];
+  assert.deepEqual(readPlan(sold, { mine: [VAZIO], recipe }).items.map((x) => x.bought), [true, true], 'vendido no caminho');
+  assert.equal(readPlan(sold, { mine: [], recipe }).next.itemId, ROOKERN);
+  assert.deepEqual(planNodes(sold).map((n) => n.decision), ['item', 'venda', 'item']);
+});
+
 test('eu e o adversário: a rota informada, senão a provável', () => {
   const g = match([]);
   g.red.players[2].lane = null;

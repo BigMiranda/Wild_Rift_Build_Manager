@@ -17,9 +17,9 @@ import LivePanels from '../components/LivePanels.jsx';
 import LiveGuidePanel from '../components/LiveGuidePanel.jsx';
 import LivePlanPanel, { ObsBox } from '../components/LivePlanPanel.jsx';
 import { useUndoKeys } from '../undoKeys.js';
-import ChatPanel from '../components/ChatPanel.jsx';
 import SceneEditor, { useScene } from '../components/obs/SceneEditor.jsx';
 import Broadcast from '../components/obs/Broadcast.jsx';
+import LiveDock from '../components/obs/LiveDock.jsx';
 import StageSound from '../components/obs/StageSound.jsx';
 import AnalysisPanel from '../components/AnalysisPanel.jsx';
 import { useReader } from '../useReader.js';
@@ -241,6 +241,7 @@ export default function LiveGame() {
   // the match the OBS page draws is the last one saved: the one changed here, else what the server says
   const aired = game && (!saved || !last?.jogo || game.id === last.jogo.id || savedAt.current > Date.parse(last.jogo.updatedAt)) ? game : last?.jogo ?? null;
   // the same one in the three screens below (its key): what it played last is not forgotten when a match opens
+  const dock = !CAIXA && <LiveDock key="lateral" sc={sc} last={last ? { ...last, jogo: aired } : null} byId={byId} live={live} onGame={aired && aired.id === game?.id ? (fn) => change(fn(game)) : null} />;
   const sounds = !CAIXA && <StageSound key="sons" scene={last ? sc.scene : null} game={aired} reader={live.reader} />;
   if (!CAIXA && last?.analise && (looking != null || sc.scene?.ar.tela === 'analise')) {
     const done = (next) => {
@@ -248,17 +249,17 @@ export default function LiveGame() {
       live.look(null).then(() => { if (next && next !== game?.id) return open(next); }).catch((e) => setError(e.message));
     };
     return (
-      <div className="main live">
+      <div className="live-shell"><div className="main live">
         {sounds}
         <Broadcast sc={sc} game={last.jogo ?? null} live={live} />
         <AnalysisPanel sc={sc} data={last} live={live} byId={byId} items={items} profiles={profiles} onLeave={done} />
         {error && <div className="notice error">{error}</div>}
-      </div>
+      </div>{dock}</div>
     );
   }
   if (!game) {
     return (
-      <div className="main live">
+      <div className={dock ? 'live-shell' : undefined}><div className="main live">
         {sounds}
         {!CAIXA && <Broadcast sc={sc} game={last?.jogo ?? null} live={live} />}
         <section className="panel">
@@ -287,9 +288,8 @@ export default function LiveGame() {
             </ul>
           )}
         </section>
-        {!CAIXA && <ChatHome />}
         {!CAIXA && <SceneHome sc={sc} last={last} byId={byId} />}
-      </div>
+      </div>{dock}</div>
     );
   }
 
@@ -367,7 +367,7 @@ export default function LiveGame() {
         </div>
         {tm.players.map((p, i) => {
           const isSel = selected?.side === side && selected?.index === i;
-          const shown = !p.champion && side === enemy && reads === game.id ? live.reader.previas[i] : null;   // on the phone, not confirmed
+          const shown = !p.champion && reads === game.id ? live.reader[side === enemy ? 'previas' : 'nossas']?.[i] : null;   // on the phone, not confirmed
           const pred = !p.champion ? shown ?? game.predictions?.[`${side}:${i}`] : null;
           return (
             <div key={i} className={`live-card${isSel ? ' selected' : ''}${p.champion ? '' : ' empty'}`}>
@@ -409,14 +409,13 @@ export default function LiveGame() {
   const side = !CAIXA && (
     <aside className={`live-side ${stage}`} aria-label={t(`side.${sideTab}`)}>
       <div className="live-side-tabs" role="tablist">
-        {['plano', 'cena', 'chat'].map((k) => <button key={k} type="button" role="tab" aria-selected={sideTab === k} onClick={() => setSideTab(k)}>{t(`side.${k}`)}</button>)}
+        {['plano', 'cena'].map((k) => <button key={k} type="button" role="tab" aria-selected={sideTab === k} onClick={() => setSideTab(k)}>{t(`side.${k}`)}</button>)}
       </div>
       {sideTab === 'plano' && !picked && <section className="panel"><p className="muted">{t('side.noPick')}</p></section>}
       {sideTab === 'plano' && (
         <LivePlanPanel game={game} likely={likely} items={items} profiles={profiles} onChange={change} onQuiet={quiet}
           onBuy={(s, player, item) => event({ kind: 'compra', side: s, player, item })} onOpenPlayer={(s, index) => setEditing({ side: s, index, tab: 'itens' })} />
       )}
-      {sideTab === 'chat' && <ChatPanel />}
       {sideTab === 'cena' && (
         <SceneEditor sc={sc} game={game} likely={likely} byId={byId} reader={live.reader} facts={last?.fichas} report={last?.relatorio}>
           {meIn(game, likely) && <ObsBox hidden={!!game.plan.hidden} onToggle={() => change({ ...game, plan: { ...game.plan, hidden: !game.plan.hidden } })} />}
@@ -425,7 +424,7 @@ export default function LiveGame() {
     </aside>
   );
   return (
-    <div ref={root} className={`main live${side ? ' split' : ''}`}>
+    <div className={dock ? 'live-shell' : undefined}><div ref={root} className={`main live${side ? ' split' : ''}`}>
       {sounds}
       {!CAIXA && <Broadcast sc={sc} game={game} live={live} />}
       <details className="panel live-setup" open={setupOpen} onToggle={(e) => setSetupOpen(e.currentTarget.open)}>
@@ -674,14 +673,8 @@ export default function LiveGame() {
           ))}
         </div>
       )}
-    </div>
+    </div>{dock}</div>
   );
-}
-
-/** The chat with no match open. */
-function ChatHome() {
-  const [open, setOpen] = useState(false);
-  return <details className="panel live-scene-home" onToggle={(e) => setOpen(e.currentTarget.open)}><summary>{t('chat.title')}</summary>{open && <ChatPanel />}</details>;
 }
 
 /** The OBS scene with no match open: it is set once, and the ticker is worth changing at any time. */

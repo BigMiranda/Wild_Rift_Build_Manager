@@ -29,6 +29,7 @@ import datetime
 import io
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -1393,6 +1394,58 @@ def tips_for(args, friend):
     return args.dicas or ('essenciais' if friend else 'uteis')
 
 
+class Quiet:
+    """The phone's sound off while it is collected (the taps open the game's screens with their sounds). Muted whole, which
+    keeps the volume of the speaker, the earphones and the app's capture; a phone without that command has its volume put
+    at 0. A file says it was done: a run that is killed gives the sound back at the next one, or by `coletor.py som`. A
+    phone that does not tell its volume is left alone."""
+
+    def __init__(self, phone, path=None, wait=0.5):
+        self.wait = wait     # seconds the phone takes to tell the new volume
+        self.p, self.path = phone, path or os.path.join(OUT, 'volume.json')
+
+    def _volume(self, *args):
+        return self.p.run('shell', 'cmd', 'media_session', 'volume', '--stream', '3', *args)
+
+    def _now(self):
+        m = re.search(r'volume is (\d+)', self._volume('--get'))
+        return int(m.group(1)) if m else None
+
+    def on(self):
+        self.off()
+        try:
+            had = self._now()
+            if not had:
+                return
+            os.makedirs(os.path.dirname(self.path), exist_ok=True)
+            with open(self.path, 'w', encoding='utf-8') as f:
+                json.dump({'volume': had}, f)
+            self.p.run('shell', 'cmd', 'audio', 'adj-mute', '3')
+            time.sleep(self.wait)
+            if self._now():
+                self._volume('--set', '0')
+                time.sleep(self.wait)
+                if self._now():
+                    print('o celular não obedeceu ao comando de som: a coleta segue com ele ligado')
+        except (Stop, OSError, subprocess.SubprocessError) as e:
+            print('não consegui desligar o som do celular (%s)' % e)
+
+    def off(self):
+        """The volume from before, when a collection turned it off."""
+        if not os.path.exists(self.path):
+            return
+        try:
+            with open(self.path, encoding='utf-8') as f:
+                had = int(json.load(f)['volume'])
+            self.p.run('shell', 'cmd', 'audio', 'adj-unmute', '3')
+            time.sleep(self.wait)
+            if self._now() == 0:
+                self._volume('--set', str(had))
+            os.remove(self.path)
+        except (Stop, OSError, ValueError, KeyError, subprocess.SubprocessError) as e:
+            print('não consegui devolver o som do celular (%s): rode "coletor.py som"' % e)
+
+
 def save_error(where=''):
     if LAST_SHOT[0] is not None:
         os.makedirs(OUT, exist_ok=True)
@@ -1417,11 +1470,15 @@ def collect(args):
         prune(int(cfg.get('retencao_dias', RETENTION_DAYS)))
         clean_unfinished()
         run = Run(screens, cfg, args, champion)
+        quiet = Quiet(run.p)
         try:
+            if not args.com_som:
+                quiet.on()
             check_logged(run.p, cfg, names, args.mesmo_na_principal)
             for account in names:
                 run.account(account)
         finally:
+            quiet.off()
             run.close()
         run.summary()
     if run.failed:
@@ -1678,6 +1735,7 @@ def accounts_args(c):
 def main():
     ap = argparse.ArgumentParser(description='Coletor do histórico de partidas (Wild Rift, por adb).')
     sub = ap.add_subparsers(dest='cmd', required=True)
+    sub.add_parser('som', help='devolve o volume do celular, se uma coleta interrompida o deixou mudo')
     r = sub.add_parser('referencias', help='recorta as referências das telas de três prints')
     r.add_argument('lista')
     r.add_argument('partida')
@@ -1691,6 +1749,7 @@ def main():
     c.add_argument('--da-mais-antiga', action='store_true',
                    help='desce ao fim da lista e coleta subindo, da partida mais antiga para a mais nova (as mais antigas '
                         'são as primeiras que o histórico perde)')
+    c.add_argument('--com-som', action='store_true', help='não desliga o som do celular enquanto coleta')
     c.add_argument('--sem-elo', action='store_true', help='não abre a tela da temporada (o elo da conta) antes das partidas')
     accounts_args(c)
     c.add_argument('--ler', action='store_true', help='lê as prints de cada partida (tools/leitor) enquanto coleta a próxima')
@@ -1750,6 +1809,8 @@ def main():
             measure(a)
         elif a.cmd == 'elo':
             rank_only(a)
+        elif a.cmd == 'som':
+            Quiet(Phone(yaml.safe_load(open(os.path.join(HERE, 'telas.yml'), encoding='utf-8')), load_config().get('serial') if os.path.exists(config_path()) else None)).off()
         else:
             collect(a)
     except Stop as e:

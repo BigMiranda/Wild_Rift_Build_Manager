@@ -1,12 +1,34 @@
 // docs/ao-vivo-obs.md: the championship draft of the OBS page.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { EACH, HOLD, buildsOf, duelsOf, onStage, picksOf, recordOf, stageBoxes, teamsOf } from '../src/obsDraft.js';
+import { EACH, HOLD, buildsOf, damageOf, duelsOf, onStage, picksOf, previewsOf, recordOf, stageBoxes, teamsOf } from '../src/obsDraft.js';
 import { emptyGame } from '../src/liveGame.js';
-import { layoutScene, newArea, readScene, screenOf } from '../src/obsScene.js';
+import { LATE, lateOf, layoutScene, newArea, readScene, screenOf } from '../src/obsScene.js';
 
 const cross = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 const all = { x: 0, y: 0, w: 1920, h: 1080 };
+
+test('os não confirmados só vêm da leitura desta partida, e o jogo só atrasa fora da partida', () => {
+  const reader = { ligado: true, jogo: 4, etapa: 'draft', nossas: [null, 'Lux'], previas: ['Nami'] };
+  assert.deepEqual(previewsOf(reader, { id: 4 }), { ally: [null, 'Lux'], enemy: ['Nami'] });
+  assert.equal(previewsOf(reader, { id: 5 }), null);
+  assert.equal(previewsOf({ ...reader, ligado: false }, { id: 4 }), null);
+  assert.deepEqual([lateOf(reader), lateOf({ ...reader, etapa: 'partida' }), lateOf({ ...reader, ligado: false }), lateOf(null)], [LATE, 0, 0, 0]);
+});
+
+test('o dano do campeão: três tipos que somam 100 e quanto dele é pela Vida do alvo', () => {
+  const fact = { tipo: { fisico: 0.614, magico: 0.273, verdadeiro: 0.113 }, cresce: { fixa: 0.7, vida_max: 0.2, vida_atual_ou_perdida: 0.1 }, jogos: 12 };
+  assert.deepEqual(damageOf(fact), { parts: [{ key: 'fisico', pct: 62 }, { key: 'magico', pct: 27 }, { key: 'verdadeiro', pct: 11 }], share: 30, matches: 12 });
+  assert.deepEqual(damageOf({ tipo: { fisico: 1, magico: 0, verdadeiro: 0 } }), { parts: [{ key: 'fisico', pct: 100 }], share: 0, matches: null });
+  assert.equal(damageOf({ tipo: null }), null);
+  assert.equal(damageOf(undefined), null);
+});
+
+test('a câmera fechada fica guardada com as duas cenas do OBS', () => {
+  const s = readScene({ ar: { censura: true }, censura: { cena: 'Sem voz' } });
+  assert.deepEqual([s.ar.censura, s.censura], [true, { cena: 'Sem voz', normal: null }]);
+  assert.equal(readScene(null).ar.censura, false);
+});
 
 function match(allies, enemies, last) {
   const g = { ...emptyGame(), allySide: 'vermelho', lastPick: last ?? null };
@@ -59,7 +81,7 @@ test('a build contra este time: a troca, o motivo, e o que ela já tem', () => {
   assert.deepEqual([early.now.map((i) => i.id), early.reasons, early.whole], [[1, 2], [], false]);
   const picks = picksOf(match([['Ornn', 'Barão']], [['Ahri', 'Meio'], ['Zoe', 'Suporte'], ['Lux', null], ['Darius', 'Barão'], ['Norra', null]]), null);
   const b = buildsOf(picks.ally[0], picks, facts);
-  assert.deepEqual([b.usual, b.now], [[1, 2], [{ id: 1, from: null }, { id: 20, from: 2 }]]);
+  assert.deepEqual([b.usual.map((i) => i.id), b.now], [[1, 2], [{ id: 1, from: null }, { id: 20, from: 2 }]]);
   assert.deepEqual(b.reasons, [{ rule: 'magico', count: 3, has: false }, { rule: 'cura', count: 3, has: true }]);
   assert.equal(b.whole, false, 'de um deles o app não sabe nada');
   assert.equal(buildsOf(picks.enemy[4], picks, facts), null);

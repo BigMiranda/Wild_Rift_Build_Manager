@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { t } from '../../i18n.js';
 import { BLUE, NO_BAN, enemyOf, teamKey } from '../../liveGame.js';
-import { buildsOf, duelsOf, onStage, picksOf, recordOf, stageBoxes, teamsOf } from '../../obsDraft.js';
+import { buildsOf, damageOf, duelsOf, onStage, picksOf, recordOf, stageBoxes, teamsOf } from '../../obsDraft.js';
 import { ChampionAvatar } from '../ChampionAvatar.jsx';
 import ItemIcon from '../ItemIcon.jsx';
 import { matchOf } from './SceneView.jsx';
@@ -38,8 +38,8 @@ export function DraftStrip({ box, game, picks, now = null, shown, u = Math.min(b
   const ally = game?.allySide ?? BLUE;
   return (
     <div className="ob ob-camp-strip" style={{ inset: 'auto', left: box.x, top: box.y, width: box.w, height: box.h, '--u': `${u}px` }}>
-      <Team side={ally} {...{ game, picks: picks.ally, now, room: box.w, u }} />
-      <Team side={enemyOf(ally)} end {...{ game, picks: picks.enemy, now, shown, room: box.w, u }} />
+      <Team side={ally} {...{ game, picks: picks.ally, now, shown: shown?.ally, room: box.w, u }} />
+      <Team side={enemyOf(ally)} end {...{ game, picks: picks.enemy, now, shown: shown?.enemy, room: box.w, u }} />
     </div>
   );
 }
@@ -75,7 +75,7 @@ function Team({ side, end = false, game, picks, now, shown, room, u }) {
       </header>
       <ol>
         {picks.map((p, i) => {
-          const maybe = end && !p ? shown?.[i] : null;
+          const maybe = p ? null : shown?.[i];
           const name = p?.name ?? maybe;
           return (
             <li key={`${i}${name ?? ''}`} className={`${p ? 'in' : maybe ? 'maybe' : 'open'}${p && now?.pick === p ? ' now' : ''}`}>
@@ -115,7 +115,7 @@ function OnePick({ pick, picks, facts, likely, game, mine, byId, u }) {
   const f = facts?.campeoes?.[pick.name];
   // the user's own plan, once they wrote one, wins over what the app would say
   const plan = me && game.plan?.auto === false && m.read.items.length ? m.read.items.map((x) => ({ id: x.itemId, from: null })) : null;
-  const size = Math.round(9.2 * u);
+  const size = Math.round(8.4 * u);
   const load = me ? m.load : card && { page: card.runePage, spells: card.spells };
   return (
     <section className={`ob-camp-one ${pick.side}`} aria-live="polite">
@@ -123,15 +123,17 @@ function OnePick({ pick, picks, facts, likely, game, mine, byId, u }) {
         <ChampionAvatar eager name={pick.name} size={Math.round(18 * u)} />
         <div>
           <h3>{pick.name}</h3>
-          <p>{[pick.lane && t(`lane.${pick.lane}`), f?.classe && t(`class.${f.classe}`)].filter(Boolean).join(' · ')}</p>
+          <p>{[pick.lane && t(`lane.${pick.lane}`), f?.classe && t(`class.${f.classe}`)].filter(Boolean).join(' · ')}{record && <small>{t(me ? 'camp.mine' : 'camp.met', { name: pick.name, ...record })}</small>}</p>
           {load && <Setup load={load} size={6 * u} />}
         </div>
         {foe && <p className="ob-camp-foe"><small>{t('camp.against')}</small><ChampionAvatar eager name={foe.name} size={Math.round(10 * u)} /><strong>{foe.name}</strong></p>}
       </header>
+      <div className="ob-camp-corpo">
+      <div className="ob-camp-builds">
       {b && (
         <div className="ob-camp-build">
-          <h4>{t('camp.usual')} <small>{t(b.origin === 'reais' ? 'camp.builds' : 'camp.like', { n: b.builds, name: b.name })}</small></h4>
-          <Items list={b.usual.map((id) => ({ id }))} size={size} />
+          <h4>{t('camp.usual')} <small>{t(b.origin === 'reais' ? 'camp.builds' : 'camp.like', { n: b.builds, name: b.name })}</small>{b.usual.some((i) => i.core) && <small className="nucleo"><i />{t('camp.must')}</small>}</h4>
+          <Items list={b.usual} size={size} />
         </div>
       )}
       {plan ? (
@@ -142,12 +144,42 @@ function OnePick({ pick, picks, facts, likely, game, mine, byId, u }) {
           {b.now.some((i) => i.from) && <Items list={b.now} size={size} />}
         </div>
       )}
-      {record && <p className="ob-camp-record">{t(me ? 'camp.mine' : 'camp.met', { name: pick.name, ...record })}</p>}
+      </div>
+      <Damage fact={f} u={u} />
+      </div>
     </section>
   );
 }
 
-const Items = ({ list, size }) => <span className="ob-camp-items">{list.map((i, k) => <span key={`${k}${i.id}`} className={`ob-item${i.from ? ' next' : ''}`}><ItemIcon eager id={i.id} size={size} /></span>)}</span>;
+/** The items in a row; more than six (parts bought on the way) are drawn smaller, in the same width. */
+const Items = ({ list, size: whole }) => {
+  const size = Math.round(whole * Math.min(1, 6 / list.length));
+  return <span className="ob-camp-items">{list.map((i, k) => <span key={`${k}${i.id}`} className={`ob-item${i.from ? ' next' : ''}${i.core ? ' must' : ''}`}><ItemIcon eager id={i.id} size={size} /></span>)}</span>;
+};
+
+/** The damage in a ring split by its three types, whether it is a flat number or a part of the target's health, and when the champion is at its best. */
+export function Damage({ fact, u }) {
+  const d = damageOf(fact);
+  if (!d) return null;
+  let from = 0;
+  const top = d.parts.reduce((a, b) => (b.pct > a.pct ? b : a));
+  const says = d.parts.map((p) => `${t(`sig.part.${p.key}`)} ${p.pct}%`).join(', ');
+  return (
+    <div className="ob-camp-dano">
+      <svg viewBox="0 0 40 40" width={Math.round(17 * u)} height={Math.round(17 * u)} role="img" aria-label={`${t('camp.damage')}: ${says}`}>
+        {d.parts.map((p) => {
+          const at = from;
+          from += p.pct;
+          return <circle key={p.key} className={p.key} cx="20" cy="20" r="15" pathLength="100" strokeDasharray={`${p.pct} ${100 - p.pct}`} strokeDashoffset={-at} />;
+        })}
+        <text x="20" y="23.5">{top.pct}%</text>
+      </svg>
+      <ul>{d.parts.map((p) => <li key={p.key} className={p.key}><b>{p.pct}%</b> {t(`sig.part.${p.key}`)}</li>)}</ul>
+      <p className="grows"><strong>{t(d.share >= 50 ? 'camp.percent' : d.share >= 5 ? 'camp.mixed' : 'camp.flat', { n: d.share, f: 100 - d.share })}</strong><small>{t(d.matches ? 'camp.damageReal' : 'camp.damageSim', { n: d.matches })}</small></p>
+      {fact.picoNivel != null && <p className="peak"><b>{t('camp.level', { n: fact.picoNivel })}</b><span><strong>{t(fact.picoItens === 1 ? 'camp.peak1' : 'camp.peak', { n: fact.picoItens })}</strong><small>{t('camp.peakSim')}</small></span></p>}
+    </div>
+  );
+}
 
 /** The lanes face to face, and what each team has more of. */
 function Whole({ picks, facts, u }) {

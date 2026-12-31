@@ -111,7 +111,7 @@ function Editor({ a, me, code, byId, items }) {
     </>
   );
   return (
-    <LooseBuilds list={shown} items={items} byId={byId} onChange={change} words={words} starts={starts}
+    <LooseBuilds list={shown} items={items} byId={byId} unitCode={code} onChange={change} words={words} starts={starts}
       extra={(x) => <About {...{ x, signs: here(x) ? signs : NONE, byId }} onChange={(patch) => one(x, patch)} onRunes={() => setRunes(x.id)} />} />
   );
 }

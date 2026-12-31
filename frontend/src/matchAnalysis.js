@@ -17,7 +17,9 @@ export const nextPart = (part, real) => {
 };
 
 export const mineOf = (real) => real?.jogadores?.[real.eu] ?? null;
-const sideRows = (real, side) => Object.entries(real?.jogadores ?? {}).filter(([k]) => k.startsWith(side)).map(([k, p]) => ({ k, ...p }));
+/** How much of the damage that came at a player their defenses stopped (0 to 100); null = one of the two was not read. */
+export const stoppedOf = (p) => (p?.bruto && p.sofreu != null ? Math.max(0, 100 * (1 - p.sofreu / p.bruto)) : null);
+const sideRows = (real, side) => Object.entries(real?.jogadores ?? {}).filter(([k]) => k.startsWith(side)).map(([k, p]) => ({ k, ...p, barrou: stoppedOf(p) }));
 export const teamsOf = (real) => ({ ally: sideRows(real, real?.eu?.[0] ?? 'a'), enemy: sideRows(real, real?.eu?.[0] === 'i' ? 'a' : 'i') });
 
 // ---------------------------------------------------------------- the build
@@ -165,8 +167,17 @@ export function stacksOf(progress, real, byName) {
 }
 
 /** The ten side by side: { measure: biggest } and each player's own; `participacao` is a percentage. */
-export const MEASURES = ['causou', 'bruto', 'ouro', 'participacao'];
-export const topsOf = (real) => Object.fromEntries(MEASURES.map((k) => [k, Math.max(1, ...Object.values(real?.jogadores ?? {}).map((p) => p[k] ?? 0))]));
+export const MEASURES = ['causou', 'bruto', 'sofreu', 'barrou', 'ouro', 'participacao'];
+/** The measures that are a percentage. */
+export const PERCENT = ['barrou', 'participacao'];
+export const topsOf = (real) => Object.fromEntries(MEASURES.map((k) => [k, Math.max(1, ...[...sideRows(real, 'a'), ...sideRows(real, 'i')].map((p) => p[k] ?? 0))]));
+
+/** The cards of the user's items and runes: what the game counted, then what the item's stats did by estimate; one with neither is left out. */
+export function numberCards(real) {
+  const { itens = [], runas = [], estimativas = {} } = real?.numeros ?? {};
+  const card = (kind) => (x) => ({ kind, nome: x.nome, linhas: x.numeros.map((v, k) => ({ v, label: x.rotulos?.[k] ?? null })).filter((l) => l.v != null), estimativas: kind === 'i' ? estimativas[x.nome] ?? [] : [] });
+  return [...itens.map(card('i')), ...runas.map(card('r'))].filter((c) => c.linhas.length || c.estimativas.length);
+}
 
 // ---------------------------------------------------------------- the highlights
 

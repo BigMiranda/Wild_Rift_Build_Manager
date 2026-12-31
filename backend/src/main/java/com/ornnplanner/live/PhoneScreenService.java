@@ -1,5 +1,6 @@
 package com.ornnplanner.live;
 
+import com.ornnplanner.arena.draft.ImportedMatchService;
 import com.ornnplanner.publico.PublicMode;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -81,7 +82,7 @@ public class PhoneScreenService {
         }
 
         private void offer(PhoneStream.Packet p) {
-            if (p.kind == PhoneStream.SOUND && !sound) {
+            if (p.kind == PhoneStream.SOUND && (!sound || ImportedMatchService.collecting())) {
                 return;
             }
             boolean picture = p.kind == PhoneStream.KEY || p.kind == PhoneStream.DELTA;

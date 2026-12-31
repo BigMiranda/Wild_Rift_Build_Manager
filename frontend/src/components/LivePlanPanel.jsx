@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { api } from '../api.js';
+import { mmss } from '../format.js';
 import { t } from '../i18n.js';
 import { wayText } from '../guideWords.js';
-import { editList, isCond, moveStep, placeOf, removeStep, slotsOf, updateNode } from '../guideTree.js';
+import { editList, isCond, isMoment, isSale, kindOf, moveStep, newStep, insertAt, placeOf, removeStep, slotsOf, updateNode } from '../guideTree.js';
 import { enemyOf, teamKey } from '../liveGame.js';
 import {
   addIf, dragItem, dropWay, factsOf, keepPlan, likelyNodes, loadoutNow, looseToWay, meIn, mergeLoose, planAgainst, planNodes, putItem, readPlan, reduceBy, sameNodes, swapItem, watchedItems, wayNow, waysOf,
@@ -12,13 +13,14 @@ import { ChampionAvatar } from './ChampionAvatar.jsx';
 import ItemIcon from './ItemIcon.jsx';
 import RuneEditor from './RuneEditor.jsx';
 import SpellEditor from './SpellEditor.jsx';
-import { ItemPicker, Loadout, Row } from './guide/GuideMenus.jsx';
+import { ConditionPicker, ItemPicker, Loadout, MomentFields, Row, SubjectList } from './guide/GuideMenus.jsx';
+import ShopWindow from './ShopWindow.jsx';
 import Icon from './guide/GuideIcons.jsx';
 import LooseBuilds from './guide/LooseBuilds.jsx';
 import { Remembered } from './PlanVariations.jsx';
 import { isVariation, PLAN_GUIDE, planGuide } from '../planVariations.js';
 import { draftOf } from '../useAnswers.js';
-import { SlotItem, SlotStrip, slotText, useShown } from './guide/Slots.jsx';
+import { SlotItem, slotText, useShown } from './guide/Slots.jsx';
 import { dropPlace } from '../dragSteps.js';
 import Fold from './Fold.jsx';
 import '../pages/guides.css';
@@ -42,6 +44,8 @@ export default function LivePlanPanel({ game, likely, items, profiles, onChange,
   const [menu, setMenu] = useState(null);
   const [msg, setMsg] = useState(null);
   const itemName = (id) => byId.get(id)?.name ?? `item ${id}`;
+  /** A finished item is bought once; a component as many times as the plan says. */
+  const once = (id) => kindOf(byId.get(id)) !== 'componente';
 
   useEffect(() => {
     setGuides([]);
@@ -141,8 +145,17 @@ export default function LivePlanPanel({ game, likely, items, profiles, onChange,
   /** A purchase dropped at a place of the plan: from the plan itself it moves, from a loose proposal it is copied. */
   const dropAt = (addr, index) => (held) => {
     if (held.itemId == null) return;
-    edit(held.tree === 'plano' ? dragItem(nodes, held.id, addr, index) : putItem(nodes, addr, index, held.itemId));
+    edit(held.tree === 'plano' ? dragItem(nodes, held.id, addr, index, once(held.itemId)) : putItem(nodes, addr, index, held.itemId, once(held.itemId)));
     setMenu(null);
+  };
+  const momentText = (n) => (n.atMinute != null ? t('plan.moment.at', { m: mmss(n.atMinute) }) : t('plan.moment.after', { m: mmss(n.afterMinutes ?? 0) }));
+  const extraText = (n) => (isSale(n) ? t('plan.sells', { name: itemName(n.sells) }) : momentText(n));
+  /** A reason the draft already answers ("contra Tanque") takes its way at once, as the user's click would; the plan reads by itself only what the match tells as it goes. */
+  const answer = async (next, fork, way) => {
+    try {
+      const r = await api.post('/api/guides/respostas', { guide: { unitCode: code, nodes: next }, draft: draftOf(game, me, game[teamKey(ally)], game[teamKey(foe)]) });
+      if (r?.[way] === true) onQuiet((g) => ({ ...g, plan: { ...g.plan, choice: { ...g.plan?.choice, [fork]: way } } }));
+    } catch { /* it waits for the click */ }
   };
   const from = plan.from ?? 'real';
   const fromValue = from === 'own' || from.startsWith('guide:') ? 'own' : from;
@@ -156,8 +169,11 @@ export default function LivePlanPanel({ game, likely, items, profiles, onChange,
     if (!menu || !sameAddr(menu.addr, addr)) return null;
     const n = menu.id ? list.find((x) => x.id === menu.id) : null;
     const idsOf = (l) => l.filter((x) => !isCond(x) && x.itemId != null).map((x) => x.itemId);
-    /** Where the item being chosen goes, among the purchases of its way. */
-    const strip = (index, now) => <SlotStrip before={[...before, ...idsOf(list.slice(0, index))]} now={now ?? null} after={idsOf(list.slice(now == null ? index : index + 1))} byId={byId} />;
+    /** The whole shop on a place of this way, with what is bought around it. */
+    const shop = (index, { now = null, ...on }) => (
+      <ShopWindow {...{ items, byId, now }} {...on} before={[...before, ...idsOf(list.slice(0, index))]} after={idsOf(list.slice(now == null ? index : index + 1))}
+        unitCode={code} page={load.page} spells={load.spells} onClose={() => setMenu(null)} />
+    );
     const done = (next) => { edit(next); setMenu(null); };
     if (menu.kind === 'step' && n) {
       const at = list.indexOf(n);
@@ -173,21 +189,41 @@ export default function LivePlanPanel({ game, likely, items, profiles, onChange,
       );
     }
     if (menu.kind === 'swap' && n) {
-      return <Popover title={t('plan.step.swap')} onClose={() => setMenu(null)}>{strip(list.indexOf(n), n.itemId)}<ItemPicker items={items} onPick={(i) => done(swapItem(nodes, n.id, i.id))} /></Popover>;
+      return shop(list.indexOf(n), { now: n.itemId, onAdd: (id) => done(swapItem(nodes, n.id, id, once(id))) });
     }
     if (menu.kind === 'add') {
-      const last = menu.index >= list.length;
+      const last = list[menu.index - 1];
+      return shop(menu.index, {
+        onAdd: (id) => { edit(putItem(nodes, addr, menu.index, id, once(id))); setMenu({ ...menu, index: menu.index + 1 }); },
+        onUndo: last && !isCond(last) && last.itemId != null ? () => { edit(removeStep(nodes, last.id)); setMenu({ ...menu, index: menu.index - 1 }); } : null,
+      });
+    }
+    if (menu.kind === 'more') {
+      const there = [...new Set([...before, ...idsOf(list.slice(0, menu.index))])];
       return (
-        <Popover title={t('plan.add')} onClose={() => setMenu(null)}>{strip(menu.index)}
-          <ItemPicker key={menu.index} items={items} onPick={(i) => { done(putItem(nodes, addr, menu.index, i.id)); if (last) setMenu({ kind: 'add', addr, index: menu.index + 1 }); }} />
+        <Popover title={t('plan.more')} onClose={() => setMenu(null)}>
+          {menu.sell ? there.map((id) => <Row key={id} icon={<ItemIcon id={id} size={26} />} label={itemName(id)} onClick={() => done(insertAt(nodes, addr, menu.index, newStep(undefined, 'venda', { sells: id, sellWhen: 'afford' })))} />) : (
+            <>
+              <Row icon={<Icon name="sell" />} label={t('g.addSell')} help={t(there.length ? 'g.addSellHelp' : 'plan.sellNone')} onClick={() => there.length && setMenu({ ...menu, sell: true })} />
+              <Row icon={<Icon name="clock" />} label={t('g.addMoment')} help={t('g.addMomentHelp')} onClick={() => done(insertAt(nodes, addr, menu.index, newStep(undefined, 'momento', { atMinute: 10 })))} />
+            </>
+          )}
+        </Popover>
+      );
+    }
+    if (menu.kind === 'extra' && n) {
+      return (
+        <Popover title={extraText(n)} onClose={() => setMenu(null)}>
+          {isMoment(n) && <MomentFields step={n} onChange={(patch) => edit(updateNode(nodes, n.id, (x) => ({ ...x, ...patch })))} />}
+          <Row danger icon="✕" label={t('plan.step.remove')} onClick={() => done(removeStep(nodes, n.id))} />
         </Popover>
       );
     }
     if (menu.kind === 'if') {
-      return <Popover title={t('plan.if')} onClose={() => setMenu(null)}><CondPicker items={items} onPick={(c) => done(addIf(nodes, addr, menu.index, c).nodes)} /></Popover>;
+      return <Popover title={t('plan.if')} onClose={() => setMenu(null)}><CondPicker items={items} unitCode={code} onPick={(c) => { const r = addIf(nodes, addr, menu.index, c); done(r.nodes); answer(r.nodes, r.fork, r.id); }} /></Popover>;
     }
     if (menu.kind === 'cond') {
-      return <Popover title={t('plan.way.edit')} onClose={() => setMenu(null)}><CondPicker items={items} onPick={(c) => done(updateNode(nodes, menu.cond, (x) => ({ ...x, cond: { op: '>=', ...c } })))} /></Popover>;
+      return <Popover title={t('plan.way.edit')} onClose={() => setMenu(null)}><CondPicker items={items} unitCode={code} onPick={(c) => done(updateNode(nodes, menu.cond, (x) => ({ ...x, cond: { op: '>=', ...c } })))} /></Popover>;
     }
     return null;
   };
@@ -214,6 +250,8 @@ export default function LivePlanPanel({ game, likely, items, profiles, onChange,
                 </button>
               );
             }
+            if (isSale(n) || isMoment(n)) return <button key={n.id} type="button" className="lp-extra" title={extraText(n)} onClick={() => openMenu({ kind: 'extra', id: n.id, addr })}><Icon name={isSale(n) ? 'sell' : 'clock'} size={14} />{isSale(n) ? <ItemIcon id={n.sells} size={22} /> : momentText(n)}</button>;
+            if (n.itemId == null) return null;
             const x = pathIds.has(n.id) ? read.items.find((k) => k.id === n.id) : null;
             const state = x?.bought ? ' bought' : x && read.next?.id === n.id ? ' next' : '';
             return (
@@ -222,6 +260,7 @@ export default function LivePlanPanel({ game, likely, items, profiles, onChange,
             );
           })}
           {!fork && <button type="button" className="lp-add" title={t('plan.add')} aria-label={t('plan.add')} onClick={() => openMenu({ kind: 'add', addr, index: list.length })} {...dropPlace(dropAt(addr, list.length), null)}>+</button>}
+          {!fork && <button type="button" className="lp-if" title={t('plan.moreHelp')} onClick={() => openMenu({ kind: 'more', addr, index: list.length })}>{t('plan.more')}</button>}
           {!fork && <button type="button" className="lp-if" title={t('plan.ifHelp')} onClick={() => openMenu({ kind: 'if', addr, index: forkAt })}>{t('plan.if')}</button>}
           {!fork && <button type="button" className="lp-if" title={t('plan.hypHelp')} onClick={() => newHyp(addr, forkAt)}>{t('plan.hyp')}</button>}
         </div>
@@ -323,7 +362,7 @@ export default function LivePlanPanel({ game, likely, items, profiles, onChange,
 
       <Remembered {...{ guides, game, me, nodes, byId }} onWay={(x) => edit(looseToWay(nodes, x).nodes)} onPlan={(next) => set({ nodes: next, choice: {}, auto: false, from: 'own' })} />
       <div className="lp-tree">{branch(nodes, null, true)}</div>
-      <LooseBuilds list={loose} items={items} byId={byId} onChange={(hipoteses) => set({ hipoteses })}
+      <LooseBuilds list={loose} items={items} byId={byId} unitCode={code} onChange={(hipoteses) => set({ hipoteses })}
         onToWay={(x) => set({ nodes: looseToWay(nodes, x).nodes, auto: false, from: 'own', hipoteses: loose.filter((y) => y.id !== x.id) })} />
     </section>
   );
@@ -347,17 +386,27 @@ function Popover({ title, onClose, children }) {
 }
 
 /** What opens a way: how the match goes, an enemy's item, the minute or the user's own words. */
-function CondPicker({ items, onPick }) {
+function CondPicker({ items, unitCode, onPick }) {
+  const [subject, setSubject] = useState(null);   // the guide's own reasons: null | 'all' | one of them
   const [item, setItem] = useState(false);
   const [hyp, setHyp] = useState('');
   const [minute, setMinute] = useState(10);
   const [own, setOwn] = useState('');
   if (item) return <ItemPicker items={items} onPick={(i) => onPick({ type: 'item_adversario', itemId: i.id })} />;
+  if (subject) {
+    return (
+      <>
+        <button type="button" className="gm-link" onClick={() => setSubject(subject === 'all' ? null : 'all')}><Icon name="back" /> {t('g.back')}</button>
+        {subject === 'all' ? <SubjectList onPick={setSubject} /> : <ConditionPicker subject={subject} cond={null} items={items} unitCode={unitCode} onChange={onPick} />}
+      </>
+    );
+  }
   return (
     <>
       <Row icon="↑" label={t('plan.cond.ahead')} onClick={() => onPick({ type: 'ouro', value: 'frente' })} />
       <Row icon="↓" label={t('plan.cond.behind')} onClick={() => onPick({ type: 'ouro', value: 'atras' })} />
       <Row icon={<Icon name="search" />} label={t('plan.cond.item')} onClick={() => setItem(true)} />
+      <Row icon={<Icon name="fork" />} label={t('plan.cond.guide')} help={t('plan.cond.guideHelp')} onClick={() => setSubject('all')} />
       <form className="gm-inline lp-cond" onSubmit={(e) => { e.preventDefault(); onPick({ type: 'minuto', op: '>=', number: Number(minute) || 0 }); }}>
         <label>{t('plan.cond.minute')} <input type="number" min="1" max="40" value={minute} onChange={(e) => setMinute(e.target.value)} /></label>
         <button type="submit">{t('plan.cond.use')}</button>

@@ -9,8 +9,8 @@ player's runes, and only while a screenshot of that moment still shows the loadi
 never read.
 
 In scrcpy's window it also sees how the match goes, still only looking: the gold in hand, the kills, what Coração de Aço
-gathered, and the scoreboard and the
-shop whenever the user opens them (everybody's items, gold and level).
+gathered, and the scoreboard and the shop whenever the user opens them (everybody's items, gold and level). The end is
+told as soon as the shield shows over the map, and the final scoreboard is read when the user gets to it.
 
 It looks at scrcpy's window when the user mirrors the phone on this PC (janela.py): the phone does nothing more than it
 already does. With no such window it asks the phone for pictures over adb, one small one every few seconds in the match. The
@@ -41,11 +41,14 @@ TEAMS = ('nos', 'eles')
 PHASES = ['previa', 'bans', 'escolhas', 'preparo']
 LOOK_ROWS, CLOCK_ROWS = 900, 134   # the light looks over adb: down to the loading screen's red frames; the clock and the final title
 IDLE, PLAYING = 3.0, 12.0  # s between light looks over adb: out of a match, and playing
-FREE = 2.0                 # s between looks at scrcpy's window in both
+FREE = 0.4                 # s between looks at scrcpy's window out of a match: a draft has to be known before it shows anything
+CLOCKED = 2.0              # s between two looks at the clock there
+FINAL, LOOKS = 300.0, 6    # s after the end in which the final scoreboard is still read, and the looks it has to be read whole
 WATCH = 1.0                # s between looks at the window during the match: the scoreboard stays open for a moment only
 QUICK = 0.2                # and with the shop open, or right after gold was spent: a purchase is told as it happens
 SETTLES, FRESH = 0.6, 5    # s an item stays before it is taken as bought (not undone at once), and since the gold was spent
 POINT, BOUGHT = 15, 250    # s between two notes of the gold in hand, and the drop in it that is a purchase
+ORDER = {True: ((0,), (1, 2), (3, 4)), False: ((0, 1), (2, 3), (4,))}   # the rows that pick together: the team that starts, the other
 PACE = {'janela': 0.2, 'cabo': 0.35}   # s between looks in the draft
 GONE = 45.0               # s with no draft (or no clock) before saying the user is out of the match
 OPENS, CLOSES = 1.2, 0.8  # s a rune window has to open and to close
@@ -54,6 +57,19 @@ NEUTRAL = (2600, 300)     # a tap here closes the window: nothing of the loading
 
 def empty_team():
     return {'bans': [None] * 5, 'picks': [None] * 5, 'rotas': [None] * 5}
+
+
+def picking(first, picks):
+    """The user's team's rows whose turn it is (the turn being theirs): the first group still open. [] = it is not known who
+    starts (a blind pick shows neither team to the other), or somebody picked out of this order."""
+    if first is None:
+        return []
+    groups = ORDER[first == 'nos']
+    for k, g in enumerate(groups):
+        left = [i for i in g if not picks[i]]
+        if left:
+            return [] if any(picks[i] for later in groups[k + 1:] for i in later) else left
+    return []
 
 
 class State:
@@ -71,7 +87,7 @@ class State:
         self.stage, self.first, self.me, self.lane = stage, None, None, None
         self.phase = None
         self.teams = {t: empty_team() for t in TEAMS}
-        self.previews = [None] * 5
+        self.previews, self.ours = [None] * 5, [None] * 5
         self.cards = None
         self.clock = None
         self.seen = {}
@@ -102,11 +118,17 @@ class State:
                     v = v and self.twice((t, what, i), v)
                     if v:
                         self.teams[t][what][i] = v
-        # only the enemies' (an ally's is never told), and only of who has not picked
+        # the enemies', of who has not picked; an ally's only while it is their turn, which is when the enemies see it too: what
+        # they show before that never leaves this program
         shown = d['eles']['previas'] if d['fase'] == 'escolhas' else [None] * 5
         for i, v in enumerate(shown):
             v2 = self.twice(('previa', i), v)
             self.previews[i] = None if self.teams['eles']['picks'][i] else v2 if v else None
+        now = [a or b for a, b in zip(self.teams['nos']['picks'], d['nos']['picks'])]
+        turn = picking(self.first, now) if d['fase'] == 'escolhas' and d.get('vez') == 'nos' else []
+        for i, v in enumerate(d['nos']['previas']):
+            v2 = self.twice(('nossa', i), v if i in turn else None)
+            self.ours[i] = v2 if i in turn else None
 
     def same(self, d):
         """The draft on the screen is the one already known (the title was hidden for a while)."""
@@ -117,7 +139,7 @@ class State:
         if self.stage != 'carregamento':
             if self.stage != 'draft':     # a mode without this draft, or the reader began here
                 self.reset('carregamento')
-            self.stage, self.previews = 'carregamento', [None] * 5
+            self.stage, self.previews, self.ours = 'carregamento', [None] * 5, [None] * 5
             self.cards = {t: [{'campeao': None, 'rota': lane, 'feiticos': [None, None], 'fundamental': None, 'runas': []} for lane in tela.LANES] for t in TEAMS}
         for t in TEAMS:
             for card, seen, name in zip(self.cards[t], d[t], named[t]):
@@ -141,7 +163,7 @@ class State:
     def told(self):
         """What goes to the app."""
         return {'tipo': 'leitura', 'n': 0 if self.late else self.n, 'etapa': self.stage, 'fase': self.phase, 'primeira': self.first, 'eu': self.me, 'rota': self.lane,
-                'times': self.teams, 'previas': self.previews, 'cartas': self.cards, 'relogio': self.clock}
+                'times': self.teams, 'previas': self.previews, 'nossas': self.ours, 'cartas': self.cards, 'relogio': self.clock}
 
 
 class Clock:
@@ -214,7 +236,8 @@ class Course:
 
 
 class Bag:
-    """The user's own items as the shop shows them: what they really bought, undid or sold, told when it settles."""
+    """The user's own items as the shop or their row of the scoreboard shows them: what they really bought, undid or sold, told
+    when it settles. What was bought out of sight (the button beside the gold) is told when one of the two shows it."""
 
     def __init__(self):
         self.held = None           # what they have, as last told (names in order), None = not known yet
@@ -225,7 +248,7 @@ class Bag:
         self.times = self.shown = 0
 
     def look(self, now, t, gold, shop):
-        """One look: {'oque': comprou | desfez | vendeu, 'itens': [names]} or None. `shop` = its six places, None = closed."""
+        """One look: {'oque': comprou | desfez | vendeu, 'itens': [names]} or None. `shop` = the six places, None = both closed."""
         if gold is not None:
             if self.gold is not None and self.gold - gold >= 50:
                 self.spent, self.purse = now, self.gold if self.purse is None else self.purse
@@ -266,9 +289,8 @@ class Bag:
         if not came:
             self.path = []
             return {'oque': 'vendeu', 'itens': gone}
-        if self.spent is None or now - self.spent > FRESH:
-            return None            # bought out of sight (the button beside the gold), a while ago
-        self.path.append((before, purse or 0))
+        if self.spent is not None and now - self.spent <= FRESH:
+            self.path.append((before, purse or 0))      # only what was seen being bought can be seen undone
         return {'oque': 'comprou', 'itens': came}
 
 
@@ -304,6 +326,7 @@ class Follower:
         self.window, self.source = janela.Window(self.phone()), None
         self.sent = self.said = None
         self.record = record
+        self.after = None          # the match that ended: {until, looks}, its final scoreboard not read yet
         if record:
             os.makedirs(record, exist_ok=True)
 
@@ -380,15 +403,23 @@ class Follower:
         time.sleep(FREE if self.source == 'janela' else seconds)
 
     def run(self):
-        playing = 0
+        playing, clocked = 0, 0
         while True:
             try:
                 img = self.see(LOOK_ROWS)
                 self.say(None)
-                playing = playing + 1 if self.read.clock(img) is not None else 0
+                now = time.time()
                 if self.read.title(img) or tela.is_loading(img):
+                    self.after, playing = None, 0
                     self.match()
-                elif playing == 2:           # turned on in the middle of a match
+                    continue
+                if self.after:
+                    self.last_board(img, now)
+                if now - clocked >= CLOCKED:
+                    clocked = now
+                    playing = playing + 1 if self.read.clock(img) is not None else 0
+                if playing == 2:           # turned on in the middle of a match
+                    playing = 0
                     self.playing(late=True)
                 elif not playing and self.state.stage is None:
                     self.state.stage = 'fora'
@@ -431,12 +462,12 @@ class Follower:
                         if clock.read(self.read.clock(img), now):
                             break
                 time.sleep(PACE[self.source])
-            self.state.stage, self.state.previews = 'partida', [None] * 5
+            self.state.stage, self.state.previews, self.state.ours = 'partida', [None] * 5, [None] * 5
         finally:
             self.rest()
             if self.state.stage == 'draft':
                 self.state.stage = 'fora'
-                self.state.previews = [None] * 5
+                self.state.previews, self.state.ours = [None] * 5, [None] * 5
                 self.tell()
         self.playing()
 
@@ -551,8 +582,9 @@ class Follower:
             told = self.read.clock(img)
             if told is None and self.source == 'janela' and self.state.clock:
                 self.follow(course, bag, img, now)      # the shop hides the clock, not the gold
-            if told is None and (self.read.title(img) or self.read.over(img)):
-                self.end(img)
+            over = self.read.ended(img) if told is None else None
+            if over or told is None and self.read.title(img):
+                self.end(over, now)
                 break
             seen = now if told is not None else seen
             new = clock.read(told, now)
@@ -579,15 +611,36 @@ class Follower:
             self.tell()
         t, shop = round(c['segundos'] + now - c['em'] / 1000), self.read.shop(img, hud['ouro'])
         hud['acumulos'] = None if shop or board else self.read.stacks(img)      # they cover the user's effects
-        done = bag.look(now, t, hud['ouro'], shop)
+        mine = shop if shop is not None or not board or board['eu'] is None else board['nos'][board['eu']]['itens']
+        done = bag.look(now, t, hud['ouro'], mine)
         for told in ([{'tipo': 'andamento', 't': t, 'compra': done}] if done else []) + course.look(t, hud, shop, board):
             print(json.dumps({**told, 'n': self.state.n}, ensure_ascii=False), flush=True)
 
-    def end(self, img):
-        won = self.read.result(img)
-        if won and self.state.clock and not self.state.late:
-            c = self.state.clock
-            print(json.dumps({'tipo': 'andamento', 't': round(c['segundos'] + time.time() - c['em'] / 1000), 'venceu': won == 'VITÓRIA', 'n': self.state.n}, ensure_ascii=False), flush=True)
+    def end(self, over, now):
+        """The match is over: who won, told at once; its final scoreboard comes a few screens later (last_board)."""
+        if not over or not self.state.clock or self.state.late:
+            return
+        c = self.state.clock
+        t = round(c['segundos'] + now - c['em'] / 1000)
+        print(json.dumps({'tipo': 'andamento', 't': t, **({} if over[1] == 'RECRIAÇÃO' else {'venceu': over[1] == 'VITÓRIA'}), 'n': self.state.n}, ensure_ascii=False), flush=True)
+        self.after = {'t': t, 'until': now + FINAL, 'looks': 0}
+
+    def last_board(self, img, now):
+        """The final scoreboard, once the user gets to it: everybody's items, gold and kills as the match ended."""
+        if now > self.after['until']:
+            self.after = None
+            return
+        over = self.read.ended(img)
+        if not over or over[0] != 'placar':
+            return
+        known = {t: [c['campeao'] for c in self.state.cards[t]] for t in TEAMS} if self.state.cards else {t: self.state.teams[t]['picks'] for t in TEAMS}
+        board = self.read.final(img, known)
+        self.after['looks'] += 1
+        if board and (all(r['kda'] and r['ouro'] is not None and False not in r['itens'] for t in TEAMS for r in board[t]) or self.after['looks'] >= LOOKS):
+            print(json.dumps({'tipo': 'andamento', 't': self.after['t'], 'quadro': {**board, 'fim': True}, 'n': self.state.n}, ensure_ascii=False), flush=True)
+            self.after = None
+        elif self.after['looks'] >= 5 * LOOKS:
+            self.after = None
 
     def close(self):
         self.rest()

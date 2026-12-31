@@ -54,7 +54,7 @@ class RecordingServiceTest {
                 return Optional.of(new LiveGameModel.Game());
             }
         };
-        s = new RecordingService(ChatServiceTest.settings(), link, () -> phone, games, g -> "Kai'Sa x Shen", id -> won);
+        s = new RecordingService(ChatServiceTest.settings(), link, () -> phone, games, g -> "Kai'Sa x Shen", id -> won, () -> null);
         s.change(Map.of("ligado", true, "pasta", dir.toString()));
     }
 

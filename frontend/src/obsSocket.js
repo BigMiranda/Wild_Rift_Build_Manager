@@ -20,8 +20,10 @@ export function connectObs(password, { address = OBS_ADDRESS, Socket = globalThi
     const waiting = new Map();
     let seq = 0;
     let ready = false;
+    let gone = false;
     const slow = setTimeout(() => { ws.close(); reject(new Error('fora')); }, 5000);
     const call = (type, data = {}) => new Promise((ok, no) => {
+      if (gone) { no(new Error('fora')); return; }
       const id = `r${++seq}`;
       waiting.set(id, { ok, no });
       ws.send(JSON.stringify({ op: 6, d: { requestType: type, requestId: id, requestData: data } }));
@@ -34,7 +36,7 @@ export function connectObs(password, { address = OBS_ADDRESS, Socket = globalThi
       } else if (op === 2) {
         ready = true;
         clearTimeout(slow);
-        resolve({ call, close: () => ws.close() });
+        resolve({ call, close: () => ws.close(), get open() { return !gone; } });
       } else if (op === 7) {
         const w = waiting.get(d.requestId);
         waiting.delete(d.requestId);
@@ -43,6 +45,7 @@ export function connectObs(password, { address = OBS_ADDRESS, Socket = globalThi
       }
     };
     ws.onclose = (e) => {
+      gone = true;
       clearTimeout(slow);
       waiting.forEach((w) => w.no(new Error('fora')));
       waiting.clear();

@@ -12,10 +12,14 @@ separators, "%" and "x" for a letter next to a number), trained from screens wit
 The sentences on the right are centred on their passive's line, so a sentence that wraps runs into the next one ("Mágico
 adicional." over "Reduziu 8.508 de"): the text is cut into connected glyphs and each glyph goes to the line of its
 baseline, not to a band of rows. A number with a glyph that is not clearly a digit (it touches the other line's letters)
-is left unread (None), never guessed.
+is not read that way. Two sentences of two lines each always fall in the same place, the third line over the second
+("Mágico adicional." over "Reduziu 2.146 de"): `under` reads the number there by the digits' own pictures, taken from the
+clean first lines, forgiving only extra ink and only where the other line's letters can be. What stays in doubt is None,
+never guessed.
 
   python tools/leitor/estatisticas.py ler <pasta>                 # {a1: {itens: [{nome, numeros}], runas: [...]}, ...}
   python tools/leitor/estatisticas.py treinar                     # the models from casos/gabarito-estatisticas.json
+  python tools/leitor/estatisticas.py digitos <pasta> ...         # the digits' pictures, from collected folders
   python tools/leitor/estatisticas.py avaliar [<gabarito>]        # the reading against casos/gabarito-estatisticas-teste.json
   python tools/leitor/estatisticas.py folha <saida.png> <pasta>:<tela> ...   # the panels side by side, to write a gabarito
 """
@@ -34,8 +38,8 @@ MODELS = os.path.join(HERE, 'glifos-estatisticas.json')
 TRUTH = os.path.join(HERE, 'casos', 'gabarito-estatisticas.json')
 KEYS = ['a1', 'a2', 'a3', 'a4', 'a5', 'i1', 'i2', 'i3', 'i4', 'i5']
 SIZE = (10, 16)
-VERSION = 4   # 2: an item's name from its own icon in the panel; 3: a capital O is no 0, a tall dot is a letter;
-#             4: an Item tab "decimal" is a number cut short
+VERSION = 5   # 2: an item's name from its own icon in the panel; 3: a capital O is no 0, a tall dot is a letter;
+#             4: an Item tab "decimal" is a number cut short; 5: a number under another line's letters (`under`)
 
 # the middle panel (2756 x 1268): the Item tab's six rows (icon centres) and the box of their sentences; the Rune tab's
 # five rows and the box of its numbers (right-aligned beside the labels). `linha` is the fewest glyphs that make a line
@@ -195,8 +199,9 @@ def features(lab, g, base, cap):
     return np.concatenate([v, shape])
 
 
-def panel(img, kind):
-    """The middle panel's rows that hold an icon: [(row index, labels, [Glyph])] (glyphs in the row's crop)."""
+def panel(img, kind, crops=False):
+    """The middle panel's rows that hold an icon: [(row index, labels, [Glyph])] (glyphs in the row's crop), and with
+    `crops` the crop itself."""
     L = LAYOUT[kind]
     if img.size != (2756, 1268):
         img = img.resize((2756, 1268), Image.BILINEAR)
@@ -209,8 +214,9 @@ def panel(img, kind):
         icon = a[y - 40:y + 30, 0:L['icon'][1] - bx]
         if icon.std() < 16:   # an empty row is ~10, the dimmest icon seen 23 (15/12/2026)
             continue
-        lab, gs = glyphs_of(a[y - L['half']:y + L['half'], L['x'][0] - bx:L['x'][1] - bx])
-        out.append((i, lab, gs))
+        crop = a[y - L['half']:y + L['half'], L['x'][0] - bx:L['x'][1] - bx]
+        lab, gs = glyphs_of(crop)
+        out.append((i, lab, gs, crop) if crops else (i, lab, gs))
     return out
 
 
@@ -308,15 +314,107 @@ def overlapped(b, cap, w, lines):
     return False
 
 
+# where the lines of two wrapped sentences fall in a row's crop: the first one's baseline, and from it the third's
+WRAPPED = (43, 47)
+THIRD = (41, 44)
+OVER = 30          # from the first baseline down to here there may be ink of the second line
+UP, DOWN = 17, 3   # a digit's picture: rows above and under its baseline
+GAPS = (1, 2, 3, 4, 5)      # two "1" are the farthest apart
+DOTTED = (5, 6, 7, 8, 9, 10)
+WORST, MARGIN, WHOLE = 0.3, 0.012, 0.06
+_DIGITS = None
+
+
+def light(a):
+    """A row's crop as ink, 0 (the panel) to 1 (the text's white)."""
+    m = a.mean(axis=2)
+    bg = np.median(m)
+    return np.clip((m - bg - 12) / (200 - bg), 0, 1)
+
+
+def digits():
+    """[(digit, picture)] of the models; [] while never trained."""
+    global _DIGITS
+    if _DIGITS is None:
+        d = json.load(open(MODELS, encoding='utf-8')) if os.path.exists(MODELS) else {}
+        _DIGITS = [(x['d'], np.array(x['tinta'], dtype=np.float32) / 9) for x in d.get('digitos', [])]
+    return _DIGITS
+
+
+def under(ink, over, base, most=6):
+    """The number of the line on `base` with another line's ink allowed over its top, down to the row `over`; None when it is not sure. Right to
+    left: every place where a digit may end, then digit by digit, each picture's missing ink always counted and the extra
+    one only under the other line."""
+    known = digits()
+    if not known or base - UP < 0 or base + DOWN > ink.shape[0]:
+        return None
+    band = ink[base - UP:base + DOWN]
+    clean = max(0, over - (base - UP))
+    W = band.shape[1]
+    cost = np.full((len(known), W + 1), 9.0)
+    for k, (_, t) in enumerate(known):
+        w = t.shape[1]
+        # every place at once; column x1 = the one after the digit's last ink (one empty column on each side)
+        d = np.lib.stride_tricks.sliding_window_view(band, w, axis=1).transpose(1, 0, 2) - t
+        cost[k, w - 1:W] = (np.clip(-d, 0, 1).sum(axis=(1, 2)) + np.clip(d[:, clean:], 0, 1).sum(axis=(1, 2))) / (t.sum() + 4)
+    empty = band[clean:UP + 1].max(axis=0) < 0.3
+    done = []
+    for end in range(8, W - 5):
+        if not empty[end + 1:end + 5].all() or empty[max(0, end - 3):end].all():
+            continue      # a number ends at a space
+        beams = [(0.0, 0, '', end)]
+        while beams:
+            step = {}
+            for total, n, text, x in beams:
+                if n == most:
+                    continue
+                for gap in ((0,) if not n else DOTTED if n % 3 == 0 else GAPS):
+                    for k in np.nonzero(cost[:, max(0, x - gap)] < 0.6)[0]:
+                        d, t = known[k]
+                        new = (total + cost[k, x - gap], n + 1, d + ('.' if n and n % 3 == 0 else '') + text, x - gap + 2 - t.shape[1])
+                        if new[3] > 0 and (new[2:] not in step or step[new[2:]][0] > new[0]):
+                            step[new[2:]] = new
+            beams = sorted(step.values())[:40]
+            done += [b for b in beams if empty[max(0, b[3] - 5):b[3] - 1].all()]
+    best = {}
+    for total, n, text, _ in done:
+        worth = total / n - 0.02 * n        # of two that fit, the longer one: a number's end fits as well as the whole
+        if total / n <= WORST and not (n > 1 and text[0] == '0') and worth < best.get(text, 9):
+            best[text] = worth
+    if not best:
+        return None
+    plain = {t: t.replace('.', '') for t in best}
+    top = min(best, key=best.get)
+    # a piece of the number fits by itself where two of its digits are far apart ("81" in 811): the whole one wins
+    longer = [t for t in best if len(plain[t]) > len(plain[top]) and plain[top] in plain[t] and best[t] < best[top] + WHOLE]
+    top = min(longer, key=best.get, default=top)
+    if any(best[t] - best[top] < MARGIN and plain[t] not in plain[top] for t in best if t != top):
+        return None
+    return int(plain[top])
+
+
+def agreed(a, b):
+    """The number two readings of the same place tell: the one there is, the whole one when the other is a piece of it, None
+    when they tell different ones."""
+    if a is None or b is None:
+        return b if a is None else a
+    one, other = sorted((a, b), key=lambda v: -len(str(v)))
+    return one if str(other) in str(one) else None
+
+
 def read_panel(img, kind, models):
     """[(row, [number or None, ...])] of a screen, rows with an icon only; runs that are letters are left out, a number
-    another line runs over is None."""
+    another line runs over is read by `under`, or None."""
     out = []
-    for i, lab, gs in panel(img, kind):
+    for i, lab, gs, a in panel(img, kind, True):
         nums = []
         lines = lines_of(gs, LAYOUT[kind]['linha'])
         rs = runs(gs, kind)
         top = max((r[1] for r in rs), default=0)
+        third = None   # the baseline of a number written under another line
+        if kind == 'item' and lines and WRAPPED[0] <= lines[0][0] <= WRAPPED[1]:
+            third = next((b for b, _ in lines if THIRD[0] <= b - lines[0][0] <= THIRD[1]), None)
+        usual = {}     # {first line: numbers} of a wrapped row, by the glyphs
         cut = None   # (baseline, right edge) of an Item number cut short: the run right after it is its rest
         for b, cap, w, line in rs:
             if cap < 0.6 * top:
@@ -329,6 +427,9 @@ def read_panel(img, kind, models):
             # only the Item tab's sentences run into each other (a rune's numbers are one per line, apart)
             if kind == 'item' and text and text != '?' and text[0].isdigit() and overlapped(b, cap, w, lines):
                 text = '?'
+            if third and (b == lines[0][0] or abs(b - third) <= 1):
+                usual.setdefault(b == lines[0][0], []).extend([None] if text == '?' else value(text) if text and text[0].isdigit() else [])
+                continue
             if kind == 'item' and '.' in text and any(isinstance(v, float) for v in value(text)):
                 # the Item tab writes amounts only, the thousands with "." ("8.754"): a "decimal" with a point is one
                 # cut short (a digit lost or two glued, 15/12/2026). The Rune tab does write "15.0".
@@ -339,6 +440,12 @@ def read_panel(img, kind, models):
             elif text and text[0].isdigit():
                 v = value(text)
                 nums.extend(v if v else [None])   # digits that are no number of the game's format: unread
+        if third:
+            ink = light(a)
+            for top, base in ((True, lines[0][0]), (False, third)):
+                n = under(ink, 0 if top else lines[0][0] + OVER, base)
+                glyphs = usual.get(top, [])
+                nums.append(agreed(n, glyphs[0] if len(glyphs) == 1 else None))
         out.append((i, nums))
     return out
 
@@ -526,8 +633,42 @@ def train(truth_path=TRUTH):
         chars += [ch] * len(fs)
         rows += fs
     samples, used, skipped = collect(truth, (chars, np.array(rows, dtype=np.float32)))
-    json.dump({'versao': VERSION, 'amostras': samples}, open(MODELS, 'w', encoding='utf-8'))
+    kept = json.load(open(MODELS, encoding='utf-8')).get('digitos', []) if os.path.exists(MODELS) else []
+    json.dump({'versao': VERSION, 'amostras': samples, 'digitos': kept}, open(MODELS, 'w', encoding='utf-8'))
     return {'numeros': used, 'pulados': skipped, 'caracteres': {k: len(v) for k, v in sorted(samples.items())}}
+
+
+def learn_digits(folders):
+    """The digits' pictures for `under`: the mean of each digit (by its width) in the clean first line of the rows with
+    two wrapped sentences, where the usual reading is sure of the number."""
+    models = load_models()
+    seen = {}
+    for folder in folders:
+        for k in KEYS:
+            path = os.path.join(folder, '30-item-' + k + '.webp')
+            if not os.path.exists(path):
+                continue
+            for _, lab, gs, a in panel(Image.open(path).convert('RGB'), 'item', True):
+                lines = lines_of(gs)
+                if not lines or not WRAPPED[0] <= lines[0][0] <= WRAPPED[1]:
+                    continue
+                ink = light(a)
+                for b, cap, w, line in runs(gs, 'item'):
+                    text = read_run(lab, b, cap, w, line, models) if b == lines[0][0] else ''
+                    if not text or not text[0].isdigit() or not value(text):
+                        continue
+                    for g, ch in zip(w, text):
+                        if ch.isdigit() and g.x0 > 0 and 12.5 <= cap <= 15:
+                            seen.setdefault(ch, {}).setdefault(g.x1 - g.x0 + 2, []).append(ink[b - UP:b + DOWN, g.x0 - 1:g.x1 + 1])
+    out = []
+    for d in sorted(seen):
+        every = sum(len(v) for v in seen[d].values())
+        for w, crops in sorted(seen[d].items()):
+            if len(crops) >= max(2, 0.1 * every):
+                out.append({'d': d, 'tinta': np.round(np.mean(crops, axis=0) * 9, 1).tolist()})
+    kept = json.load(open(MODELS, encoding='utf-8'))
+    json.dump({**kept, 'versao': VERSION, 'digitos': out}, open(MODELS, 'w', encoding='utf-8'))
+    return {d: sum(len(v) for v in seen[d].values()) for d in sorted(seen)}
 
 
 def evaluate(truth_path):
@@ -570,6 +711,8 @@ def main():
     le = sub.add_parser('ler')
     le.add_argument('pasta')
     sub.add_parser('treinar')
+    dg = sub.add_parser('digitos')
+    dg.add_argument('pastas', nargs='+')
     av = sub.add_parser('avaliar')
     av.add_argument('gabarito', nargs='?', default=os.path.join(HERE, 'casos', 'gabarito-estatisticas-teste.json'))
     fo = sub.add_parser('folha')
@@ -583,6 +726,8 @@ def main():
         print(json.dumps(read_folder(folder, d.get('equipamento')), ensure_ascii=False))
     elif a.cmd == 'treinar':
         print(json.dumps(train(), ensure_ascii=False, indent=1))
+    elif a.cmd == 'digitos':
+        print(json.dumps(learn_digits(a.pastas), ensure_ascii=False))
     elif a.cmd == 'avaliar':
         ok, total, wrong = evaluate(a.gabarito)
         print(json.dumps({'certos': ok, 'total': total, 'erros': wrong}, ensure_ascii=False, indent=1))

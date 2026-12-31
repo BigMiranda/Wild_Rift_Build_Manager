@@ -65,6 +65,16 @@ abriu, se houver, e as demais ficam apagadas. Cada parte fica 20 s; um toque do 
   nos dois lugares, e o clique solta faíscas. Nada disso é guardado.
 - Embaixo dela, no app, "Para a próxima vez": as variações do plano, que voltam num draft parecido (`docs/ao-vivo-obs.md`).
 
+### 31/12: por campeão, por item, e o que cabe na tela
+
+- **Os dez** mostra, de cada campeão, o dano causado por tipo, o que veio nele, o que passou, a **% que a defesa segurou**, o ouro e
+  a participação.
+- **Itens e runas**: os números da Armadura de Espinhos e da passiva da bota (Mobilização Blindada) ficavam por baixo de outra linha de
+  texto na tela do jogo e não eram lidos; agora são (`estatisticas.py`, versão 5; 137 de 139 linhas no gabarito de treino e 35 de 35
+  no de teste). O que o jogo não conta, como a Warmog, aparece como estimativa (≈), com o símbolo e a cor do atributo.
+- Uma parte mais alta que o lugar dela é desenhada menor (`Fit`): não cobre mais as abas.
+- Partidas já guardadas ganham os números novos ao **reler as importadas**; só as novas vêm assim sozinhas.
+
 ## A coleta ao fim
 
 "Coletar esta partida", na análise, depois de aceitar o aviso de risco: roda o coletor de sempre para uma partida, com as
@@ -74,6 +84,11 @@ partida.
 
 Cobrir a coleta com uma tela é escolha de transmissão, como cobrir o carregamento. **Não muda o risco com a Riot**: quem
 decide lá não é a live, e nada no projeto tenta esconder a automação do jogo (`docs/coletor-rapido.md`).
+
+Desde 31/12 a coleta feita pela análise **não lê o elo** (`--sem-elo`), para a análise sair antes, e o **jogo fica mudo** enquanto o
+coletor anda pelas telas (`coletor.py › Quiet`): o som do celular volta ao que era no fim, também se a coleta falhar, e
+`coletor.py som` o devolve à mão. Medido no celular do usuário: 16 → 0 → 16 (o primeiro comando tentado não fazia efeito no Android 16
+da Xiaomi). `--com-som` desliga isso.
 
 ## A câmera
 

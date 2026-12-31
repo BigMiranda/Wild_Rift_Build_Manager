@@ -37,8 +37,10 @@ public final class LiveReading {
         /** The user's lane on the loading screen. */
         public String rota;
         public Map<String, Team> times = new LinkedHashMap<>();
-        /** The opponents' champions shown and not confirmed, by row (never the allies'). */
+        /** The opponents' champions shown and not confirmed, by row. */
         public List<String> previas = new ArrayList<>();
+        /** The allies' ones the opponents see too: only of who picks in the user's team's turn. What only allies see is never told. */
+        public List<String> nossas = new ArrayList<>();
         public Map<String, List<Card>> cartas;
         public Clock relogio;
         /** Where the phone's screen is looked at: janela (scrcpy's window on this PC) | cabo (adb). */

@@ -679,7 +679,8 @@ keep these in sync with the Java side when a rule changes.
   `dragSteps.js` + `guideTree.moveTo`. The phone's reader (`docs/ao-vivo-celular.md`): `tools/aovivo/seguir.py` (`tela.py` pure over a screenshot, `texto.py` = Windows' OCR), run by
   `arena/draft/LiveReaderService`; it looks at scrcpy's window on this PC when
   there is one (`janela.py`), adb only for the taps or without it; `LiveReading` (pure) writes only what changed, `rebase` joins it with what the screen saves; the
-  opponents' unconfirmed picks travel beside the match (`leitor.previas`), an ally's never leaves the reader; players' names are
+  opponents' unconfirmed picks travel beside the match (`leitor.previas`), an ally's leaves the reader only in
+  their own turn to pick, when the enemies see it too (`seguir.py › picking`; never before it); players' names are
   never read. The OBS page loads itself again when the app has a newer build (`app` of `/api/draft/obs`). Champion portraits are Wild Rift's own art (`tools/retratos_wild_rift.py` -> `seed/campeoes-wr/`);
   `seed/campeoes/` stays for the match reader.
   From the match to its analysis (`docs/ao-vivo-analise.md`): during a match the reader only looks at the scrcpy window (gold, kills, the shop and
@@ -698,6 +699,11 @@ keep these in sync with the Java side when a rule changes.
   never touches the user's own recording, deletes nothing) and `replays.js` finds the moments in the video by the match's clock.
   `obsStudio.js` splits the stream's sound on the user's click and puts it back. `ChatService` reads Twitch (anonymous) and YouTube (the user's key in
   `backend/data/chave-youtube.txt`: never in git, a log or an answer). `LiveSettings` = `aprendizado › aovivo_ajustes`. The pause's cards: `pauseCards.js` and `StageReportModel` (pure).
+  Since 2026-12-31 recording, the live's state and the change to the scene without a microphone go by that control page, put in OBS once by hand, with no
+  password (`ObsFiles` reads the videos' folder from OBS's own settings, never its password). `LiveDock.jsx` is the column that stays in the whole Ao vivo (OBS,
+  chat, "fechar câmera e microfone", who took each objective); the objectives' clocks take the lane opponent's place in the bar (`Objectives.jsx`,
+  `liveMap.objectivesAhead`); the plan and the guide buy in the planner's own shop (`ShopWindow.jsx`); a collection leaves the phone mute (`coletor.py › Quiet`).
+  The next part, to be agreed with the user before any of it is made: `docs/plano-ao-vivo.md`.
   Sounds (`docs/ao-vivo-obs.md`): the OBS page makes them for the stream and `StageSound` (`stageSound.js`, pure) makes the same ones in the app at once,
   for the user's ears; a new sound of the scene goes in both. The hammer pointer is the whole app's and the site's (`SiteHammer`, Aa › Mouse): a clickable
   thing uses `var(--cursor-mao, pointer)`, never a bare `cursor: pointer`. A variation of the plan (`planVariations.js`, pure) is a loose proposal of "Meus

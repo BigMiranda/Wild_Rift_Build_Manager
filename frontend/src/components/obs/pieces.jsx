@@ -6,6 +6,7 @@ import { buysOf, treeSize, waysOf } from '../../livePlan.js';
 import { findSpell, pageSlots, runeIcon, spellIcon } from '../../runes.js';
 import { ChampionAvatar } from '../ChampionAvatar.jsx';
 import ItemIcon from '../ItemIcon.jsx';
+import { ObjectiveRow } from './Objectives.jsx';
 import '../../pages/obs.css';
 
 /** What the OBS pages draw, each piece by its own box (w x h, px): the separate sources and the one scene share them. */
@@ -92,12 +93,12 @@ export function Versus({ me, size }) {
   );
 }
 
-/** The scene's bar under the game: the loadout, the build in the middle and, on the other end, the decision or the opponent. */
-export function Bar({ w, h, me, read, load, name, decided, stacks }) {
+/** The scene's bar: the loadout, the build in the middle and, on the other end, the decision and the objectives' clocks, or the opponent before the clock is known. */
+export function Bar({ w, h, me, read, load, name, decided, stacks, objectives }) {
   const line = lineOf(read, stacks);
   const d = decided ? null : read.decision;
-  const foe = me.opponent?.player;
-  const ends = d ? 6.6 : foe ? 1.6 + Math.min(6, foe.items?.length ?? 0) * 0.5 : 0;
+  const foe = objectives?.length ? null : me.opponent?.player;
+  const ends = objectives?.length ? (d ? 6.6 : 0) + objectives.length * 1.75 : d ? 6.6 : foe ? 1.6 + Math.min(6, foe.items?.length ?? 0) * 0.5 : 0;
   const size = Math.min(h * 0.68, w / (7.4 + line.length * 1.16 + ends));
   return (
     <div className="ob ob-barra" style={{ '--u': `${size / 10}px` }}>
@@ -106,16 +107,17 @@ export function Bar({ w, h, me, read, load, name, decided, stacks }) {
       <span className="ob-side end">
         {d ? <Ways decision={d} name={name} size={size * 0.42} max={2} /> : foe && <Versus me={{ player: foe, opponent: null }} size={size * 0.86} />}
         {!d && foe?.items?.length > 0 && <span className="ob-foe-items">{foe.items.map((id) => <ItemIcon eager key={id} id={id} size={Math.round(size * 0.46)} />)}</span>}
+        {objectives?.length > 0 && <ObjectiveRow list={objectives} size={size} />}
       </span>
     </div>
   );
 }
 
 /** A wide area under a smaller game: who plays whom and the loadout by name over the build in big pictures, with the decision when nothing else shows it. */
-export function Board({ w, h, me, read, load, name, decided, stacks }) {
+export function Board({ w, h, me, read, load, name, decided, stacks, objectives }) {
   const line = lineOf(read, stacks);
   const d = decided ? null : read.decision;
-  const foe = me.opponent?.player;
+  const foe = objectives?.length ? null : me.opponent?.player;
   const size = Math.min(h * 0.46, ((d ? w * 0.6 : w) * 0.94) / Math.max(5, line.length * 1.2));
   const top = h * 0.24;
   return (
@@ -124,6 +126,7 @@ export function Board({ w, h, me, read, load, name, decided, stacks }) {
         <ChampionAvatar eager name={me.player.champion} size={Math.round(top)} />
         <Setup load={load} size={top * 0.92} names={w / h > 3.4} />
         {foe && <span className="ob-side end"><Versus me={{ player: foe, opponent: null }} size={top * 0.92} />{foe.items?.length > 0 && <span className="ob-foe-items">{foe.items.map((id) => <ItemIcon eager key={id} id={id} size={Math.round(top * 0.5)} />)}</span>}</span>}
+        {objectives?.length > 0 && <span className="ob-side end"><ObjectiveRow list={objectives} size={top * 0.92} /></span>}
       </header>
       <main>
         <span className="ob-line">{line.map((x) => tile(stateOf(read, x), x.itemId, size, x.id, stacks?.get(x.itemId)))}</span>

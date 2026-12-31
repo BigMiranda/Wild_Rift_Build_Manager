@@ -5,9 +5,10 @@ import './phoneScreen.css';
 
 /**
  * The phone's screen (docs/ao-vivo-estudio.md). `hand`: the user's own clicks and fingers on it go to the phone; the OBS page
- * only shows it, and nothing while the phone's screen is off. `volume` 0-1 (null = no sound comes to this page at all).
+ * only shows it, and nothing while the phone's screen is off. `volume` 0-1 (null = no sound comes to this page at all). `late` =
+ * how much later than the phone it is drawn (ms).
  */
-export default function PhoneScreen({ hand = false, volume = null, onSize, label, style, className = '' }) {
+export default function PhoneScreen({ hand = false, volume = null, late = 0, onSize, label, style, className = '' }) {
   const canvas = useRef(null);
   const view = useRef(null);
   const [seen, setSeen] = useState(false);
@@ -21,6 +22,7 @@ export default function PhoneScreen({ hand = false, volume = null, onSize, label
     return () => { view.current = null; v.close(); };
   }, [sound]);
   useEffect(() => { if (sound) view.current?.volume(volume); }, [sound, volume]);
+  useEffect(() => { view.current?.hold(late); }, [late, sound]);
   useHand(canvas, hand);
   return <canvas ref={canvas} className={`fone-tela ${className}`} style={seen || hand ? style : { ...style, visibility: 'hidden' }} aria-label={label} role="img" width="16" height="9" />;
 }

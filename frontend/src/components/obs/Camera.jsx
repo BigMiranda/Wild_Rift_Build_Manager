@@ -4,13 +4,13 @@ import { cameraUrl } from '../../obsScene.js';
 /**
  * The cameras the app draws by itself (an area with a link, e.g. VDO.Ninja's): each one's page stays loaded while the scene
  * is up and only changes place, for loading it again would drop the picture. `live` = the page on air; the editor's preview
- * draws a placeholder, not a second connection.
+ * draws a placeholder, not a second connection. `closed`: nobody sees nor hears them (one that gives sound is let go of).
  */
-export default function Cameras({ scene, areas, live }) {
+export default function Cameras({ scene, areas, live, closed = false }) {
   return scene.livres.filter((a) => a.on).map((a) => {
     const src = cameraUrl(a.link, a.som);
-    if (!src) return null;
-    const b = areas.find((x) => x.id === a.id);
+    if (!src || (closed && a.som)) return null;
+    const b = !closed && areas.find((x) => x.id === a.id);
     const place = b ? { left: b.x, top: b.y, width: b.w, height: b.h } : { left: 0, top: 0, width: 320, height: 180, visibility: 'hidden' };
     return live
       ? <iframe key={a.id} className={`ob-camera${a.recorte ? ' recorte' : ''}`} style={place} src={src} title={a.nome} allow="autoplay" />

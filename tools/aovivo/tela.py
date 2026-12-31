@@ -29,6 +29,7 @@ LANES = ['Barão', 'Selva', 'Meio', 'Dragão', 'Suporte']   # the loading screen
 LANE_LABELS = {'ROTA DO BARÃO': 'Barão', 'SELVA': 'Selva', 'ROTA DO MEIO': 'Meio', 'ROTA DO DRAGÃO': 'Dragão', 'SUPORTE': 'Suporte'}
 TITLES = {'PRÉ-SELECIONE UM CAMPEÃO!': 'previa', 'FASE DE BANIMENTO': 'bans', 'SELECIONE O SEU CAMPEÃO!': 'escolhas',
           'EQUIPE SELECIONANDO': 'escolhas', 'OPONENTES SELECIONANDO': 'escolhas', 'FASE DE PREPARAÇÃO': 'preparo'}
+TURNS = {'SELECIONE O SEU CAMPEÃO!': 'nos', 'EQUIPE SELECIONANDO': 'nos', 'OPONENTES SELECIONANDO': 'eles'}
 SURE, AHEAD = 0.84, 0.12            # a picture is recognized: this alike, and this far from the second one (measured: 0.92+ and 0.28+)
 
 # the draft
@@ -58,8 +59,17 @@ RUNE_DX, RUNE_R, RUNE_DY = 122, 30, 2
 LINE_Y = {'nos': 536, 'eles': 1172}      # the spells' and the keystone's line
 BAR_Y, BAR_X = 1245, (492, 2264)         # the loading bar
 
-OVER = (1180, 72, 1580, 130)             # the final scoreboard's title
-RESULTS = ['VITÓRIA', 'DERROTA']
+# how the match ended: the word on the shield over the map, then the final scoreboard's title (END_CELL px a cell). Windows'
+# reader does not know these letters (it read none of 142 victories right), so they are compared as pictures (glifos-fim.json)
+ENDS = {'escudo': (1030, 370, 1750, 530), 'placar': (1200, 44, 1576, 124)}
+END_CELL = {'escudo': 8, 'placar': 4}
+END_SLIDE = {'escudo': 1, 'placar': 4}   # cells it may be off, to each side
+END_SURE = 0.6                           # measured: 0.79 or more on the right word, 0.25 at most anywhere else
+RESULTS = ['VITÓRIA', 'DERROTA', 'RECRIAÇÃO']
+# the final scoreboard's rows, in the lanes' order
+FINAL_ROW = [297, 466, 635, 804, 973]    # each portrait's middle
+FINAL_X = {'nos': {'rosto': 409, 'itens': 814, 'kda': (786, 960), 'ouro': (1030, 1160)}, 'eles': {'rosto': 1535, 'itens': 1941, 'kda': (1914, 2090), 'ouro': (2150, 2290)}}
+FINAL_STEP, FINAL_R, FINAL_FACE, FINAL_DY, FINAL_TEXT = 54.2, 20, (52, 56), 39, (-48, -4)
 
 # the match itself: the user's gold, always there, and what they open by themselves (the scoreboard and the shop)
 PURSE = (100, 528, 214, 572)
@@ -69,6 +79,7 @@ KDA = (2290, 10, 2404, 52)
 BOARD_ROW = [351, 524, 697, 869, 1042]   # each row's champion name, under the player's (which is never read)
 BOARD_BAR = 1327                         # the red edge of the enemies' rows
 BOARD_X = {'nos': {'nome': 498, 'kda': 792, 'ouro': 1036, 'itens': 829, 'nivel': 394}, 'eles': {'nome': 1563, 'kda': 1857, 'ouro': 2101, 'itens': 1893, 'nivel': 1458}}
+LEVEL_DY, LEVEL_R, TOP_LEVEL = 31, 14.5, 15    # the level's middle under the name's, and what is inside its ring
 BOARD_STEP, BOARD_R, BOARD_DY = 61.1, 25, 31
 # the user's own effects over the abilities, right to left: an item that gathers something has its number over its foot
 GATHERS = 'Coração de Aço'
@@ -122,6 +133,10 @@ def square(img, x, y, r):
     return img.crop((int(round(x - r)), int(round(y - r)), int(round(x + r)), int(round(y + r)))).resize((N, N), Image.BOX)
 
 
+# the same without the middle, where a gathering item has its number written over the icon
+NUMBERED = (np.minimum(np.minimum(_xx, N - 1 - _xx), np.minimum(_yy, N - 1 - _yy)) >= 1) & ~((_yy > N * 0.28) & (_yy < N * 0.8))
+
+
 class Library:
     """Named pictures; `find` gives the closest one to a place of the screen: (name, likeness 0-1, gap to the second)."""
 
@@ -149,6 +164,12 @@ class Library:
     def like(self, img, x, y, r):
         """How alike the closest picture is to exactly this place."""
         return float((self.rows @ look(square(img, x, y, r), self.mask)).max())
+
+    def among(self, img, x, y, rs, names):
+        """How alike each of `names` is to this place (-1 = no picture of it)."""
+        q = np.stack([look(square(img, x + dx, y + dy, r), self.mask) for r in rs for dx in (-3, 0, 3) for dy in (-3, 0, 3)])
+        s = (q @ self.rows.T).max(axis=0)
+        return [max((float(s[k]) for k, m in enumerate(self.names) if m == n), default=-1.0) for n in names]
 
 
 def pictures(folder, manifest, keep=lambda f: True, back=(20, 20, 24)):
@@ -196,6 +217,8 @@ class Reader:
         self.dead = Library([(n, p.convert('L').convert('RGB')) for n, p in shop], ITEM, (1.0, 0.93))   # a dead player's row has no colors
         self.digits, self.stack_digits = digits(), digits('glifos-acumulos.json')
         self.gatherer = Library([p for p in shop if p[0] == GATHERS], ITEM, (1.0, 0.93))
+        self.numbered = Library(shop, NUMBERED, (1.0, 0.93))
+        self.ends = end_words()
         self.stack_slot = 0
         self.kept = {}
 
@@ -250,17 +273,46 @@ class Reader:
         """The draft's phase by its title; None = not the draft."""
         return TITLES.get(closest(self.words(img, 'titulo', [TITLE])[0], TITLES, 0.75))
 
+    def turn(self, img):
+        """Whose turn it is to pick: 'nos' | 'eles' | None."""
+        return TURNS.get(closest(self.words(img, 'titulo', [TITLE])[0], TITLES, 0.75))
+
     def clock(self, img):
         """The match's clock in seconds, or None."""
         return clock_of(self.text.rows(img, [CLOCK])[0])
 
-    def over(self, img):
-        """The final scoreboard is on the screen."""
-        return closest(self.words(img, 'fim', [OVER])[0], RESULTS, 0.8) is not None
+    def ended(self, img):
+        """How the match ended, as soon as the game says it: ('escudo', over the map | 'placar', the final scoreboard, 'VITÓRIA' |
+        'DERROTA' | 'RECRIAÇÃO'); None = it goes on."""
+        for place, box in ENDS.items():
+            word = self.cached(('fim', place), img, box, lambda: end_word(img, place, self.ends[place]))
+            if word:
+                return place, word
+        return None
 
-    def result(self, img):
-        """'VITÓRIA' | 'DERROTA' on the final scoreboard, else None."""
-        return closest(self.words(img, 'fim', [OVER])[0], RESULTS, 0.8)
+    def final(self, img, known):
+        """The final scoreboard as `board` gives the one of the match (no level there), each row's champion by its portrait among
+        the team's five (`known`); None = somebody's portrait is not sure."""
+        out = {'eu': None}
+        for team, x in FINAL_X.items():
+            five = [c for c in known.get(team) or [] if c]
+            if len(five) != 5:
+                return None
+            alike = np.array([self.faces.among(img, x['rosto'], y, FINAL_FACE, five) for y in FINAL_ROW])
+            names = [None] * 5
+            for _ in range(5):          # the surest pair first; the last one is who is left
+                i, j = np.unravel_index(int(np.argmax(alike)), alike.shape)
+                names[i] = five[j]
+                alike[i, :], alike[:, j] = -9, -9
+            up, down = FINAL_TEXT
+            texts = self.text.rows(img, [(a, y + up, b, y + down) for y in FINAL_ROW for a, b in (x['kda'], x['ouro'])])
+            out[team] = [{'campeao': names[i], 'nivel': None, 'kda': three(texts[2 * i]), 'ouro': number(texts[2 * i + 1]),
+                          'itens': [self.final_item(img, x['itens'] + FINAL_STEP * k, y + FINAL_DY) for k in range(6)]} for i, y in enumerate(FINAL_ROW)]
+        return out
+
+    def final_item(self, img, x, y):
+        item = self.item(img, x, y, FINAL_R)
+        return item if item is not False else sure(self.numbered.find(img, x, y, FINAL_R, (-2, 0, 2)), 0.66, 0.05) or False
 
     def hud(self, img):
         """What is always there in a match: {ouro (in hand), nos / eles (each team's kills), kda (the digits as read: the
@@ -285,17 +337,15 @@ class Reader:
         out, texts = {}, []
         for x in BOARD_X.values():
             for y in BOARD_ROW:
-                texts += [(x['nome'], y - 22, x['nome'] + 230, y + 20), (x['kda'], y - 60, x['kda'] + 196, y - 14),
-                          (x['ouro'], y - 60, x['ouro'] + 130, y - 14), (x['nivel'] - 17, y + 15, x['nivel'] + 19, y + 47)]
-        texts = iter(self.words(img, 'quadro', texts))
+                texts += [(x['nome'], y - 22, x['nome'] + 230, y + 20), (x['kda'], y - 60, x['kda'] + 196, y - 14), (x['ouro'], y - 60, x['ouro'] + 130, y - 14)]
+        texts, levels = iter(self.words(img, 'quadro', texts)), iter(self.levels(img))
         for team, x in BOARD_X.items():
             rows = []
             for i, y in enumerate(BOARD_ROW):
-                name, kda, gold, level = (next(texts) for _ in range(4))
+                name, kda, gold = (next(texts) for _ in range(3))
                 items = [self.cached(('item', team, i, k), img, box, lambda cx=cx: self.item(img, cx, y + BOARD_DY, BOARD_R))
                          for k in range(6) for cx in [x['itens'] + BOARD_STEP * k] for box in [(int(cx) - 24, y + BOARD_DY - 24, int(cx) + 24, y + BOARD_DY + 24)]]
-                level = number(level)
-                rows.append({'campeao': closest(name, self.champions, 0.75), 'nivel': level if level and level <= 18 else None,
+                rows.append({'campeao': closest(name, self.champions, 0.75), 'nivel': next(levels),
                              'kda': three(kda), 'ouro': number(gold), 'itens': items})
             out[team] = rows
         known = [r['campeao'] for t in out.values() for r in t if r['campeao']]
@@ -304,6 +354,23 @@ class Reader:
         blue = [float(np.asarray(img.crop((700, y - 10, 780, y + 40)), dtype=np.int16)[:, :, 2].mean()) for y in BOARD_ROW]
         k = int(np.argmax(blue))
         out['eu'] = k if blue[k] - sorted(blue)[-2] > 25 else None
+        return out
+
+    def levels(self, img):
+        """The ten levels of the open scoreboard, the user's team first (None = unread). The text reader takes the ring for
+        letters and does not see one digit alone: it gets the number twice, without the ring, and one digit is told by its shape."""
+        places = [(x['nivel'] + 1, y + LEVEL_DY) for x in BOARD_X.values() for y in BOARD_ROW]
+        sheet = Image.new('L', (80, 40 * len(places)), 20)
+        for i, p in enumerate(places):
+            cell = Image.fromarray(level_cell(img, *p))
+            for k in (0, 1):
+                sheet.paste(cell, (10 + 30 * k, 40 * i + 7))
+        out = []
+        for p, t in zip(places, self.words(sheet.convert('RGB'), 'niveis', [(0, 40 * i, 80, 40 * i + 40) for i in range(len(places))])):
+            d = re.sub(r'\D', '', (t or '').lower().replace('o', '0').replace('l', '1').replace('i', '1'))
+            half = len(d) // 2
+            level = int(d[:half]) if half == 2 and d[:half] == d[half:] else level_digit(img, *p, self.digits)
+            out.append(level if level and level <= TOP_LEVEL else None)
         return out
 
     def stacks(self, img):
@@ -334,9 +401,9 @@ class Reader:
         return [self.item(img, SHOP_X + SHOP_STEP * k, SHOP_Y, SHOP_R) for k in range(6)]
 
     def draft(self, img, stage):
-        """{tela, fase: previa | bans | escolhas | preparo, primeira: nos | eles | None (not on the screen), eu: the user's
-        row, nos / eles: {bans: [5], picks: [5] (locked), previas: [5] (shown, not locked), rotas: [5]}}."""
-        out = {'tela': 'draft', 'fase': stage, 'primeira': None, 'eu': None}
+        """{tela, fase: previa | bans | escolhas | preparo, primeira: nos | eles | None (not on the screen), vez: whose turn it
+        is to pick (as `primeira`), eu: the user's row, nos / eles: {bans: [5], picks: [5] (locked), previas: [5] (shown, not locked), rotas: [5]}}."""
+        out = {'tela': 'draft', 'fase': stage, 'primeira': None, 'vez': self.turn(img), 'eu': None}
         if stage == 'preparo':   # the rows are gone: the ten final faces on top
             for team, xs in (('nos', ALLY_READY), ('eles', ENEMY_READY)):
                 out[team] = {'bans': None, 'picks': [self.round(img, ('pronto', team, i), x, READY_Y, READY_R) for i, x in enumerate(xs)],
@@ -487,6 +554,29 @@ def kills(img, team, models):
     return int(''.join(str(d[0]) for d in best)) if all(d[1] >= 0.68 and d[2] >= 0.03 for d in best) else None
 
 
+def level_cell(img, x, y):
+    """A level's number alone, light on dark: what is colored (the ring, the portrait) is dark in one of its colors."""
+    a = np.asarray(img.crop((x - 17, y - 17, x + 17, y + 17)), dtype=np.float32).min(axis=2)
+    yy, xx = np.mgrid[0:34, 0:34]
+    a = np.where((np.hypot(xx - 16.5, yy - 16.5) < LEVEL_R) & (a >= 70), a, 20)
+    return a[4:30, 2:32].astype(np.uint8)
+
+
+def level_digit(img, x, y, models):
+    """A level of one digit by the game's own digits, a fifth smaller there; None = not sure."""
+    (w, h), z, best = DIGIT, 1.25, []
+    for dx in range(-2, 3):
+        for dy in range(-2, 3):
+            box = (x + dx - w / z / 2, y + dy - h / z / 2, x + dx + w / z / 2, y + dy + h / z / 2)
+            c = np.asarray(img.resize((w, h), Image.BILINEAR, box=box), dtype=np.float32).min(axis=2)
+            g = (c[::2, ::2] + c[1::2, ::2] + c[::2, 1::2] + c[1::2, 1::2]) / 4
+            g = g - g.mean()
+            best.append(models @ (g / (np.linalg.norm(g) + 60)).ravel())
+    s = np.max(best, axis=0)
+    k = np.argsort(s)[::-1]
+    return int(k[0]) if s[k[0]] >= 0.7 and s[k[0]] - s[k[1]] >= 0.08 else None
+
+
 def stack_cells(img, x, y):
     """The four places of the number, units first: every small shift of each, as compared with the digits. White over any
     icon is what is bright in its darkest color."""
@@ -519,6 +609,43 @@ def stack_number(img, x, y, models):
             return None
         out = str(k[0]) + out
     return out or None
+
+
+def end_words(name='glifos-fim.json'):
+    with open(os.path.join(HERE, name), encoding='utf-8') as f:
+        return {place: {w: np.array(v, dtype=np.float32) / 1000 for w, v in words.items()} for place, words in json.load(f).items()}
+
+
+def standing_out(a):
+    """What is brighter than its surroundings (9 cells), at the same strength everywhere: letters, not the light behind them."""
+    def blur(x):
+        for axis in (0, 1):
+            x = np.cumsum(np.pad(x, [(5, 4) if k == axis else (0, 0) for k in (0, 1)], 'edge'), axis=axis)
+            x = (np.take(x, range(9, x.shape[axis]), axis) - np.take(x, range(x.shape[axis] - 9), axis)) / 9
+        return x
+    g = a.astype(np.float64) - blur(a.astype(np.float64))
+    return g / (np.sqrt(np.clip(blur(g * g), 0, None)) + 6)
+
+
+def end_shape(img, place, slide=0):
+    """The place of the word as cells, with `slide` more of them on each side."""
+    x0, y0, x1, y1 = ENDS[place]
+    c, m = END_CELL[place], END_CELL[place] * slide
+    box = img.crop((x0 - m, y0 - m, x1 + m, y1 + m)).resize(((x1 - x0) // c + 2 * slide, (y1 - y0) // c + 2 * slide), Image.BOX)
+    return standing_out(np.asarray(box).max(axis=2))
+
+
+def end_word(img, place, words):
+    n = END_SLIDE[place]
+    a, best = end_shape(img, place, n), (0, None)
+    h, w = a.shape[0] - 2 * n, a.shape[1] - 2 * n
+    for dy in range(2 * n + 1):
+        for dx in range(2 * n + 1):
+            g = a[dy:dy + h, dx:dx + w]
+            g = (g - g.mean()).ravel()
+            g = g / (np.linalg.norm(g) + 1e-6)
+            best = max([best] + [(float(g @ v), word) for word, v in words.items()], key=lambda b: b[0])
+    return best[1] if best[0] >= END_SURE else None
 
 
 def three(text):

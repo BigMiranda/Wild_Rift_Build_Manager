@@ -57,8 +57,9 @@ public class RecordingService {
 
     public static class State {
         public boolean ligado;
-        /** Where OBS records, as it said when it was prepared. */
+        /** Where OBS records, as its own settings say, else as the user told; and in which format. */
         public String pasta;
+        public String formato;
         /** The app is recording the match being played. */
         public boolean gravando;
         public String aviso;
@@ -83,6 +84,7 @@ public class RecordingService {
     private final LiveGameRepository games;
     private final Function<LiveGameModel.Game, String> title;
     private final LongFunction<Boolean> collected;
+    private final Supplier<ObsFiles.Recording> where;
     private final ScheduledExecutorService clock = Executors.newSingleThreadScheduledExecutor(r -> {
         Thread t = new Thread(r, "gravacoes");
         t.setDaemon(true);
@@ -94,21 +96,22 @@ public class RecordingService {
     private String warning;
 
     @org.springframework.beans.factory.annotation.Autowired
-    public RecordingService(LiveSettings settings, ObsLinkService obs, LiveReaderService reader, LiveGameRepository games, LikelyService likely, AfterMatchService after) {
+    public RecordingService(LiveSettings settings, ObsLinkService obs, LiveReaderService reader, LiveGameRepository games, LikelyService likely, AfterMatchService after, ObsFiles files) {
         this(settings, obs, reader::state, games, likely::title, id -> {
             Map<String, Object> real = after.of(id);
             return real == null ? null : (Boolean) real.get("venceu");
-        });
+        }, files::recording);
     }
 
     RecordingService(LiveSettings settings, ObsLinkService obs, Supplier<LiveReaderService.State> reader, LiveGameRepository games,
-                     Function<LiveGameModel.Game, String> title, LongFunction<Boolean> collected) {
+                     Function<LiveGameModel.Game, String> title, LongFunction<Boolean> collected, Supplier<ObsFiles.Recording> where) {
         this.settings = settings;
         this.obs = obs;
         this.reader = reader;
         this.games = games;
         this.title = title;
         this.collected = collected;
+        this.where = where;
     }
 
     /** Once the database is ready. */
@@ -132,7 +135,9 @@ public class RecordingService {
         State s = new State();
         Map<String, Object> set = settings.of("gravacoes");
         s.ligado = Boolean.TRUE.equals(set.get("ligado"));
-        s.pasta = (String) set.get("pasta");
+        ObsFiles.Recording told = where.get();
+        s.pasta = folder(told);
+        s.formato = told == null ? null : told.format;
         synchronized (this) {
             s.gravando = mine != null && mine.from > 0 && mine.ended == 0;
             s.aviso = warning;
@@ -148,6 +153,10 @@ public class RecordingService {
             s.videos.add(x);
         }
         return s;
+    }
+
+    private String folder(ObsFiles.Recording told) {
+        return told != null && Files.isDirectory(Path.of(told.folder)) ? told.folder : (String) settings.of("gravacoes").get("pasta");
     }
 
     /** {ligado, pasta}. */
@@ -196,7 +205,7 @@ public class RecordingService {
                 return;
             }
             if (!o.controla) {
-                warning = "O OBS está aberto, mas não deixa o app gravar. Prepare o OBS de novo em Cena do OBS.";
+                warning = "O OBS está aberto, mas não deixa o app gravar. Na fonte da página de controle, escolha a última opção das permissões da página.";
             } else if (obs.order("gravar")) {
                 warning = null;
                 mine = new Mine();
@@ -239,9 +248,9 @@ public class RecordingService {
 
     /** Gives the video its name; false = OBS still holds the file. */
     private boolean keep(Mine m) {
-        String folder = (String) settings.of("gravacoes").get("pasta");
+        String folder = folder(where.get());
         if (folder == null) {
-            warning = "Gravei, mas não sei em que pasta: prepare o OBS em Cena do OBS para eu dar nome aos vídeos.";
+            warning = "Gravei, mas não sei em que pasta. Diga a pasta das gravações em Gravar cada partida.";
             return true;
         }
         try {

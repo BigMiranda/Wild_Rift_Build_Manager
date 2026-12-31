@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { heard, EMPTY, KEPT, nameColor } from '../src/chat.js';
-import { joinSound, ourPages, plays, prepareRecording, programsOf, splitSound } from '../src/obsStudio.js';
-import { codecOf, inTime, packets, spotOn, touchLine } from '../src/phoneStream.js';
+import { censorScenes, joinSound, ourPages, plays, prepareRecording, programsOf, splitSound } from '../src/obsStudio.js';
+import { beginning, codecOf, DELTA, inTime, KEY, SETUP, SIZE, waitingRoom, packets, spotOn, touchLine } from '../src/phoneStream.js';
 import { clipsOf, startOf, videoOf } from '../src/replays.js';
 
 /** An OBS that remembers: inputs by name, with their settings and mute. */
@@ -59,13 +59,35 @@ test('a página que grava entra uma vez só, com a permissão, e diz a pasta', a
   const s = obs.all.get('Forja (controle)').settings;
   assert.deepEqual([s.url, s.webpage_control_level], ['http://localhost:8080/#/obs/controle', 5]);
   assert.equal(obs.all.get('Forja').settings.webpage_control_level, undefined, 'a página da cena, que abre a câmera, não ganha permissão');
-  assert.deepEqual([plays('hybrid_mp4'), plays('mkv'), plays(null)], [true, false, true]);
+  assert.deepEqual([plays('hybrid_mp4'), plays('mkv'), plays('flv'), plays(null)], [true, true, false, true]);
 });
 
 test('os programas abertos são listados sem deixar rastro no OBS', async () => {
   const obs = obsOf(START);
   assert.deepEqual((await programsOf(obs, 'Cena')).map((p) => p.value), ['Música:Chrome:Spotify.exe', 'sala:Chrome:Discord.exe']);
   assert.equal(obs.all.size, 3);
+});
+
+test('as cenas da censura são achadas pelo nome', () => {
+  assert.deepEqual(censorScenes(['Pausa', 'App', 'Partida ao vivo', 'Partida ao vivo mutado'], 'Pausa'), { cena: 'Partida ao vivo mutado', normal: 'Partida ao vivo' });
+  assert.deepEqual(censorScenes(['Jogo', 'Sem microfone (mudo)'], 'Jogo'), { cena: 'Sem microfone (mudo)', normal: 'Jogo' });
+  assert.deepEqual(censorScenes(['Jogo'], 'Jogo'), { cena: null, normal: 'Jogo' });
+  assert.deepEqual(censorScenes([]), { cena: null, normal: null });
+});
+
+test('a imagem do celular com atraso: nada sai antes da hora nem fora de ordem, e sem atraso sai tudo', () => {
+  const room = waitingRoom();
+  room.ms = 2000;
+  [0, 500, 1000].forEach((t) => room.give(`p${t}`, t));
+  assert.deepEqual(room.due(1999), []);
+  assert.deepEqual(room.due(2500), ['p0', 'p500']);
+  room.ms = 0;
+  assert.deepEqual(room.due(2501), ['p1000']);
+  assert.ok(room.empty);
+  const first = beginning();
+  const p = (kind, pts) => ({ kind, pts, data: null });
+  [p(SIZE, 0), p(SETUP, 0), p(DELTA, 1), p(KEY, 2), p(DELTA, 3), p(KEY, 4), p(DELTA, 5)].forEach((x) => first.take(x));
+  assert.deepEqual(first.all().map((x) => x.pts), [0, 0, 4, 5], 'do último quadro inteiro em diante');
 });
 
 test('o chat: chega, some quando apagada, não repete e não cresce para sempre', () => {

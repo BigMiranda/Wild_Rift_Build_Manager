@@ -1,17 +1,17 @@
 import { useState } from 'react';
 import { t } from '../../i18n.js';
-import { insertAt, moveTo, newStep, removeStep, slotsOf } from '../../guideTree.js';
+import { insertAt, kindOf, loadoutOn, moveTo, newStep, removeStep, slotsOf } from '../../guideTree.js';
 import { newLoose } from '../../livePlan.js';
 import { dropPlace } from '../../dragSteps.js';
-import { ItemPicker } from './GuideMenus.jsx';
-import { SlotItem, SlotStrip, useShown } from './Slots.jsx';
+import ShopWindow from '../ShopWindow.jsx';
+import { SlotItem, useShown } from './Slots.jsx';
 
 /**
  * "Hipóteses soltas": builds with no place in the tree and no reason yet, kept to be tried. `list` = [{ id, nome, nodes }];
  * items are dragged among them and from the tree (a copy); `onToWay(loose)` makes one a way of the tree. A variation of a
  * match's plan is one of these too (PlanVariations.jsx): `words` = { title, help }, `starts` = what else begins one, `extra(x)`.
  */
-export default function LooseBuilds({ list, items, byId, onChange, onToWay, words, starts, extra }) {
+export default function LooseBuilds({ list, items, byId, unitCode, onChange, onToWay, words, starts, extra }) {
   const [menu, setMenu] = useState(null);   // { id (the proposal), at (place), step (a swap) }
   const one = (id, patch) => onChange(list.map((x) => (x.id === id ? { ...x, ...patch } : x)));
   // runes and spells, when it has them, stay first: the places below are of the purchases
@@ -20,20 +20,20 @@ export default function LooseBuilds({ list, items, byId, onChange, onToWay, word
     const index = at + head(x);
     if (held.itemId == null) return;
     if (held.tree === x.id) one(x.id, { nodes: moveTo(x.nodes, held.id, null, index) });
-    else if (!x.nodes.some((n) => n.itemId === held.itemId)) one(x.id, { nodes: insertAt(x.nodes, null, index, newStep(held.itemId)) });
+    else if (kindOf(byId.get(held.itemId)) === 'componente' || !x.nodes.some((n) => n.itemId === held.itemId)) one(x.id, { nodes: insertAt(x.nodes, null, index, newStep(held.itemId)) });
   };
   const add = () => {
     const made = newLoose(t('loose.name', { n: list.length + 1 }));
     onChange([...list, made]);
     setMenu({ id: made.id, at: 0 });
   };
-  const pick = (x, it) => {
+  const pick = (x, id) => {
     if (menu.step) {
-      one(x.id, { nodes: x.nodes.map((n) => (n.id === menu.step ? { ...n, itemId: it.id } : n)) });
+      one(x.id, { nodes: x.nodes.map((n) => (n.id === menu.step ? { ...n, itemId: id } : n)) });
       setMenu(null);
       return;
     }
-    one(x.id, { nodes: insertAt(x.nodes, null, menu.at + head(x), newStep(it.id)) });
+    one(x.id, { nodes: insertAt(x.nodes, null, menu.at + head(x), newStep(id)) });
     setMenu({ ...menu, at: menu.at + 1 });   // a build is written item after item
   };
   return (
@@ -59,11 +59,14 @@ export default function LooseBuilds({ list, items, byId, onChange, onToWay, word
               ))}
               <button type="button" className="lb-add" title={t('plan.add')} aria-label={t('plan.add')} onClick={() => setMenu(here && !here.step ? null : { id: x.id, at: buys.length })} {...dropPlace(drop(x, buys.length), null)}>+</button>
             </div>
-            {here && at >= 0 && (
+            {here && at >= 0 && (!here.step || here.shop) && (
+              <ShopWindow {...{ items, byId, unitCode }} {...loadoutOn(x.nodes)} before={ids.slice(0, at)} now={here.step ? ids[at] : null} after={ids.slice(here.step ? at + 1 : at)} onClose={() => setMenu(null)} onAdd={(id) => pick(x, id)}
+                onUndo={at > 0 ? () => { one(x.id, { nodes: removeStep(x.nodes, buys[at - 1].id) }); setMenu({ ...menu, at: at - 1 }); } : null} />
+            )}
+            {here?.step && at >= 0 && !here.shop && (
               <Menu key={menu.step ?? 'add'}>
-                <SlotStrip before={ids.slice(0, at)} now={here.step ? ids[at] : null} after={ids.slice(here.step ? at + 1 : at)} byId={byId} />
-                {here.step && <button type="button" className="danger" onClick={() => { one(x.id, { nodes: removeStep(x.nodes, here.step) }); setMenu(null); }}>{t('plan.step.remove')}</button>}
-                <ItemPicker key={at} items={items} onPick={(it) => pick(x, it)} />
+                <button type="button" onClick={() => setMenu({ ...menu, shop: true })}>{t('plan.step.swap')}</button>
+                {<button type="button" className="danger" onClick={() => { one(x.id, { nodes: removeStep(x.nodes, here.step) }); setMenu(null); }}>{t('plan.step.remove')}</button>}
               </Menu>
             )}
             {extra?.(x)}

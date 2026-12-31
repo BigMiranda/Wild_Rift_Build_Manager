@@ -49,6 +49,8 @@ python tools/coletor/coletor.py coletar --historico --ate-o-fim  # desce a lista
 python tools/coletor/coletor.py coletar --devagar 1.5    # celular lento: todas as esperas x 1,5
 python tools/coletor/coletor.py limpar                   # apaga as prints com mais de 60 dias (o coletar já faz isso)
 python tools/coletor/coletor.py coletar --recoletar --limite 60  # também de novo as coletadas antes das correções
+python tools/coletor/coletor.py coletar --com-som        # sem deixar o jogo mudo enquanto coleta (o normal é mudo; o som volta no fim)
+python tools/coletor/coletor.py som                      # devolve o som do jogo, se uma coleta caiu no meio
 python tools/coletor/coletor.py medir --visao geral --calibrar   # na tela de Estatísticas: cronometra uma visão
 ```
 

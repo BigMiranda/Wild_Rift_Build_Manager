@@ -96,11 +96,12 @@ function ItemList({ items, query, onPick }) {
   );
 }
 
-export function ItemPicker({ items, onPick }) {
+export function ItemPicker({ items, onPick, onShop }) {
   const [query, setQuery] = useState('');
   return (
     <>
       <Search value={query} onChange={setQuery} placeholder={t('g.searchItem')} />
+      {onShop && <Row icon={<Icon name="build" />} label={t('shopw.open')} help={t('shopw.openHelp')} onClick={onShop} />}
       <ItemList items={items} query={query} onPick={onPick} />
     </>
   );
@@ -116,7 +117,7 @@ export function SubjectList({ query = '', onPick }) {
 }
 
 /** The "+" between two steps: a search over items, decisions and the rest, as one list. */
-export function InsertMenu({ items, draft, builds, empty, onItem, onSubject, onStep, onLoadout, onOpenBuild, onSell }) {
+export function InsertMenu({ items, draft, builds, empty, onItem, onSubject, onStep, onLoadout, onOpenBuild, onSell, onShop }) {
   const [query, setQuery] = useState('');
   const q = plain(query).trim();
   const keystone = draft?.runePage?.keystone;
@@ -139,7 +140,7 @@ export function InsertMenu({ items, draft, builds, empty, onItem, onSubject, onS
     <>
       <Search value={query} onChange={setQuery} placeholder={t('g.search')} />
       {empty && here && !q && <Row icon={here.icon} label={here.label} help={here.help} onClick={here.run} />}
-      {found && <section><h6>{t('g.items')}</h6><ItemList items={items} query={query} onPick={onItem} /></section>}
+      {found && <section><h6>{t('g.items')}</h6>{onShop && !q && <Row icon={<Icon name="build" />} label={t('shopw.open')} help={t('shopw.openHelp')} onClick={onShop} />}<ItemList items={items} query={query} onPick={onItem} /></section>}
       {decisions && <section><h6>{t('g.vary')}</h6><SubjectList query={query} onPick={onSubject} /></section>}
       {others.length > 0 && (
         <section><h6>{t('g.others')}</h6>

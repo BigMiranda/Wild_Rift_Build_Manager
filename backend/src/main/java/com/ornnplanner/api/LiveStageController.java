@@ -129,7 +129,15 @@ public class LiveStageController {
         obs.told(now);
     }
 
-    /** The orders that page obeys: {ordem: gravar | parar}. */
+    /** Another of OBS's scenes on air ({nome}), by the user's click. */
+    @PostMapping("/obs/cena")
+    public void scene(@RequestBody Map<String, String> body) {
+        if (!obs.go(String.valueOf(body.get("nome")))) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "O OBS não trocou de cena: confira se a página de controle está nele e se a cena ainda existe.");
+        }
+    }
+
+    /** The orders that page obeys: {ordem: gravar | parar | cena, nome}. */
     @GetMapping("/obs/ordens")
     public SseEmitter orders() {
         return obs.follow();

@@ -90,17 +90,93 @@ class Sound {
   close() { this.ctx.close().catch(() => {}); }
 }
 
+/** What is decoded, in one canvas. */
+class Picture {
+  constructor(canvas, onSize = () => {}) {
+    this.canvas = canvas;
+    this.onSize = onSize;
+    this.pen = canvas.getContext('2d', { alpha: false, desynchronized: true });
+    this.frames = 0;
+  }
+
+  reset() {
+    if (this.decoder && this.decoder.state !== 'closed') this.decoder.close();
+    this.decoder = null;
+  }
+
+  take({ kind, pts, data }) {
+    if (kind === SIZE) {
+      const v = new DataView(data.buffer, data.byteOffset, 8);
+      this.reset();
+      this.onSize(v.getInt32(0), v.getInt32(4));     // 0 x 0 = turned off
+    } else if (kind === SETUP) {
+      this.setup = data.slice();
+      this.reset();
+    } else if (this.setup) this.decode(kind === KEY, pts, data);
+  }
+
+  decode(key, pts, data) {
+    if (!this.decoder) {
+      if (!key) return;
+      const d = new VideoDecoder({ output: (f) => this.draw(f), error: () => { if (this.decoder === d) this.decoder = null; } });
+      d.configure({ codec: codecOf(this.setup) ?? 'avc1.640032', optimizeForLatency: true });
+      this.decoder = d;
+    }
+    this.decoder.decode(new EncodedVideoChunk({ type: key ? 'key' : 'delta', timestamp: pts, data: key ? joined(this.setup, data) : data }));
+  }
+
+  draw(f) {
+    const { canvas } = this;
+    if (canvas.width !== f.displayWidth || canvas.height !== f.displayHeight) { canvas.width = f.displayWidth; canvas.height = f.displayHeight; }
+    this.pen.drawImage(f, 0, 0);
+    f.close();
+    this.frames++;
+  }
+}
+
+/** The packets a picture can begin from: the size, the setup and what came since the last whole picture. */
+export function beginning() {
+  let size = null;
+  let setup = null;
+  let since = [];
+  return {
+    take(p) {
+      if (p.kind === SIZE) { size = p; since = []; } else if (p.kind === SETUP) { setup = p; since = []; } else if (p.kind === KEY) since = [p]; else if (p.kind === DELTA && since.length) since.push(p);
+    },
+    all: () => [size, setup, ...since].filter(Boolean),
+  };
+}
+
+/** Packets held for a while: `give(p, now)` keeps one, `due(now)` lets go of those `ms` old, in order; with 0 ms, of all of them. */
+export function waitingRoom() {
+  const queue = [];
+  return {
+    ms: 0,
+    give(p, now) { queue.push([now, p]); },
+    due(now) {
+      let n = 0;
+      while (n < queue.length && now - queue[n][0] >= this.ms) n++;
+      return queue.splice(0, n).map((x) => x[1]);
+    },
+    get empty() { return !queue.length; },
+    clear() { queue.length = 0; },
+  };
+}
+
 /**
  * Draws the phone in a canvas until `close()`, asking again whenever the stream ends. `onSize(w, h)` when it turns;
- * `sound`: this page also plays it.
+ * `sound`: this page also plays it. `hold(ms)` draws it that much later (the stream's page, so that a cover always comes
+ * before what it covers): the app's reader is then answered from a picture of its own, always the newest.
  */
 export class PhoneView {
   constructor(canvas, { url, frameUrl, sound = false, onSize = () => {} }) {
-    Object.assign(this, { canvas, url, frameUrl, onSize });
-    this.pen = canvas.getContext('2d', { alpha: false, desynchronized: true });
+    Object.assign(this, { url, frameUrl });
+    this.picture = new Picture(canvas, onSize);
+    this.eye = null;
+    this.room = waitingRoom();
+    this.first = beginning();
     this.sound = sound ? new Sound() : null;
     this.stop = new AbortController();
-    this.frames = 0;
     this.run();
   }
 
@@ -110,15 +186,38 @@ export class PhoneView {
     if (v > 0) this.sound.ctx.resume().catch(() => {});
   }
 
+  hold(ms) {
+    if (ms === this.room.ms) return;
+    this.room.ms = ms;
+    if (ms > 0 && !this.eye) {
+      this.eye = new Picture(document.createElement('canvas'));
+      this.first.all().forEach((p) => this.eye.take(p));
+      this.timer = setInterval(() => this.let(), 15);
+    } else if (!ms) {
+      this.let();
+      this.free();
+    }
+  }
+
+  free() {
+    clearInterval(this.timer);
+    this.eye?.reset();
+    this.eye = null;
+  }
+
+  let() { this.room.due(performance.now()).forEach((p) => this.pass(p)); }
+
   close() {
     this.stop.abort();
     this.reset();
+    this.free();
     this.sound?.close();
   }
 
   reset() {
-    if (this.decoder && this.decoder.state !== 'closed') this.decoder.close();
-    this.decoder = null;
+    this.room.clear();
+    this.picture.reset();
+    this.eye?.reset();
   }
 
   async run() {
@@ -139,41 +238,26 @@ export class PhoneView {
     }
   }
 
-  take({ kind, pts, data }) {
-    if (kind === SOUND) this.sound?.play(data);
-    else if (kind === SIZE) {
-      const v = new DataView(data.buffer, data.byteOffset, 8);
-      this.reset();
-      this.onSize(v.getInt32(0), v.getInt32(4));     // 0 x 0 = turned off
-    } else if (kind === SETUP) {
-      this.setup = data.slice();
-      this.reset();
-    } else if (kind === WANTED) this.tell();
-    else if (this.setup) this.decode(kind === KEY, pts, data);
-  }
-
-  decode(key, pts, data) {
-    if (!this.decoder) {
-      if (!key) return;
-      const d = new VideoDecoder({ output: (f) => this.draw(f), error: () => { if (this.decoder === d) this.decoder = null; } });
-      d.configure({ codec: codecOf(this.setup) ?? 'avc1.640032', optimizeForLatency: true });
-      this.decoder = d;
+  take(p) {
+    if (p.kind === WANTED) { this.tell(); return; }
+    if (p.kind !== SOUND) {
+      this.first.take(p);
+      this.eye?.take(p);
     }
-    this.decoder.decode(new EncodedVideoChunk({ type: key ? 'key' : 'delta', timestamp: pts, data: key ? joined(this.setup, data) : data }));
+    if (this.room.ms > 0) this.room.give(p, performance.now());
+    else this.pass(p);
   }
 
-  draw(f) {
-    const { canvas } = this;
-    if (canvas.width !== f.displayWidth || canvas.height !== f.displayHeight) { canvas.width = f.displayWidth; canvas.height = f.displayHeight; }
-    this.pen.drawImage(f, 0, 0);
-    f.close();
-    this.frames++;
+  pass(p) {
+    if (p.kind === SOUND) this.sound?.play(p.data);
+    else this.picture.take(p);
   }
 
-  /** The app's reader asked for what is drawn here now. */
+  /** The app's reader asked for what the phone shows now. */
   tell() {
-    if (!this.frames || !this.frameUrl) return;
-    this.canvas.toBlob((b) => b && fetch(this.frameUrl, { method: 'POST', headers: { 'Content-Type': 'image/jpeg' }, body: b }).catch(() => {}), 'image/jpeg', 0.95);
+    const seen = this.eye ?? this.picture;
+    if (!seen.frames || !this.frameUrl) return;
+    seen.canvas.toBlob((b) => b && fetch(this.frameUrl, { method: 'POST', headers: { 'Content-Type': 'image/jpeg' }, body: b }).catch(() => {}), 'image/jpeg', 0.95);
   }
 }
 

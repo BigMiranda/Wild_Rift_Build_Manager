@@ -43,10 +43,15 @@ lugar do som do PC, o app avisa que a live está muda.
 
 ## O app sabe da live, e grava cada partida
 
-"Deixar o app gravar" (mesmo lugar) põe na cena uma página invisível, `#/obs/controle` (`pages/ObsControl.jsx`), com a permissão do
-OBS para começar e parar gravações. É uma página à parte porque a da cena abre a câmera, que é um site de fora: ele nunca fica
-numa página com essa permissão. Ela conta ao app se a live está no ar e se há gravação (`live/ObsLinkService`) e obedece a duas
-ordens: gravar e parar. Não usa o WebSocket nem senha.
+**Sem senha desde 31/12.** Antes, gravar dependia do WebSocket, e a senha vivia só no painel "Configurar no OBS": fechar o painel
+derrubava a conexão, e por isso o OBS a pedia toda hora. Agora o usuário põe **uma vez**, à mão, uma página invisível no OBS,
+`#/obs/controle` (`pages/ObsControl.jsx`), com a permissão de acesso total ao OBS; os quatro passos estão em "Preparar o OBS", em "No
+ar". É uma página à parte porque a da cena abre a câmera, que é um site de fora: ele nunca fica numa página com essa permissão. Ela
+conta ao app se a live está no ar, se há gravação, a cena e a lista de cenas (`live/ObsLinkService`), e obedece a gravar, parar e
+trocar de cena. A pasta dos vídeos é lida da configuração do próprio OBS (`live/ObsFiles`, que não lê a senha).
+
+O WebSocket ficou só para o que muda a montagem do OBS (separar o som, pôr a cena), no clique do usuário, e a conexão dura enquanto o
+app está aberto. A senha não é guardada.
 
 "Gravar cada partida", em "No ar" (`live/RecordingService`), com a leitura do celular ligada:
 
@@ -101,7 +106,7 @@ Conferido de verdade: a imagem, o som e a volta depois da queda no celular do us
 quadros do app; o chat da Twitch num canal movimentado; um replay sobre a análise, com um vídeo de teste.
 
 **Falta conferir com o usuário:** o toque (a ferramenta de desenvolvimento não deixa tocar no celular dele); tudo o que muda o OBS
-(som, página de controle, gravação), que pede a senha, testado contra um OBS de mentira; o chat do YouTube, que pede a chave,
+(som, página de controle, gravação, troca de cena), testado contra um OBS de mentira; o chat do YouTube, que pede a chave,
 testado contra um servidor de mentira; e uma partida inteira com tudo ligado.
 
 Testes: `npm test` (`studio`, `pauseCards`), `ChatModelTest`, `ChatServiceTest`, `RecordingServiceTest`, `PhoneStreamTest`,

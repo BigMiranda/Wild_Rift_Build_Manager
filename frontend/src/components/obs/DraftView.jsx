@@ -1,16 +1,17 @@
 import { t } from '../../i18n.js';
 import { BLUE, NO_BAN, bannedChampions, enemyOf, likelyLane, teamKey } from '../../liveGame.js';
 import { ChampionAvatar } from '../ChampionAvatar.jsx';
+import { Damage } from './ChampionshipDraft.jsx';
 import { Loadout, Setup, stateOf, tile, Ways } from './pieces.jsx';
 import '../../pages/obs.css';
 
 /**
  * The draft over the whole scene (the game is covered): the two teams as they are being told in Ao vivo, the ally on the
- * left, their bans, and the last champion told, big in the middle and lit in its place. `shown` = the opponents' champions
- * on the phone's screen and not confirmed, by card (the reader's; an ally's is never shown). `plan` = the user's plan (matchOf)
+ * left, their bans, and the last champion told, big in the middle and lit in its place. `shown` = the champions
+ * on the phone's screen and not confirmed, by card, only the ones both teams see (obsDraft.previewsOf). `plan` = the user's plan (matchOf)
  * in the middle, instead of the last champion.
  */
-export default function DraftView({ x = 0, y = 0, w, h, game, likely, shown, plan = null }) {
+export default function DraftView({ x = 0, y = 0, w, h, game, likely, shown, facts, plan = null }) {
   const ally = game?.allySide ?? BLUE;
   const last = game?.lastPick ?? null;
   const started = ['blue', 'red'].some((k) => game?.[k]?.players?.some((p) => p.champion) || bannedChampions(game?.[k]).length);
@@ -27,7 +28,7 @@ export default function DraftView({ x = 0, y = 0, w, h, game, likely, shown, pla
           {[0, 1, 2, 3, 4].map((i) => {
             const p = tm.players?.[i];
             const name = p?.champion;
-            const maybe = end && !name ? shown?.[i] : null;
+            const maybe = name ? null : (end ? shown?.enemy : shown?.ally)?.[i];
             return (
               <li key={`${i}${name ?? maybe ?? ''}`} className={`${name ? 'in' : maybe ? 'maybe' : 'open'}${name && lit(side, 'pick', name) ? ' last' : ''}`}>
                 {name ? <ChampionAvatar eager name={name} size={Math.round(12.5 * u)} /> : maybe ? <ChampionAvatar eager name={maybe} size={Math.round(12.5 * u)} /> : <i>{i + 1}</i>}
@@ -55,6 +56,7 @@ export default function DraftView({ x = 0, y = 0, w, h, game, likely, shown, pla
             <span className="ob-d-face"><ChampionAvatar eager name={last.champion} size={Math.round(30 * u)} /></span>
             <strong>{last.champion}</strong>
             <small>{t(last.kind === 'ban' ? 'draftv.banned' : 'draftv.picked', { team: game[teamKey(last.side)]?.name || t(`live.side.${last.side}`) })}</small>
+            {last.kind === 'pick' && <Damage fact={facts?.campeoes?.[last.champion]} u={u * 0.8} />}
           </div>
         ) : !started && <p>{t('draftv.waiting')}</p>}
       </div>

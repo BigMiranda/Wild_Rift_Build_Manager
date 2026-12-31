@@ -1,6 +1,8 @@
 """What the live reader does with what it sees, with no phone and no picture of a player: python -m unittest tools/aovivo/test_seguir.py"""
+import contextlib
 import http.server
 import io
+import json
 import os
 import sys
 import threading
@@ -17,9 +19,9 @@ import tela
 from texto import closest
 
 
-def draft(phase, picks=None, shown=None, ally=None, me=2, first=None):
+def draft(phase, picks=None, shown=None, ally=None, me=2, first=None, ours=None, turn=None):
     team = lambda p, v: {'bans': [None] * 5, 'picks': p or [None] * 5, 'previas': v or [None] * 5, 'rotas': [None] * 5}
-    return {'tela': 'draft', 'fase': phase, 'primeira': first, 'eu': me, 'nos': team(None, ally), 'eles': team(picks, shown)}
+    return {'tela': 'draft', 'fase': phase, 'primeira': first, 'vez': turn, 'eu': me, 'nos': team(ours, ally), 'eles': team(picks, shown)}
 
 
 class DraftTest(unittest.TestCase):
@@ -32,6 +34,31 @@ class DraftTest(unittest.TestCase):
         for _ in range(2):
             s.draft(draft('escolhas', picks=['Zed'] + [None] * 4))
         self.assertEqual((s.told()['previas'][0], s.told()['times']['eles']['picks'][0]), (None, 'Zed'))
+
+    def told(self, s, *looks):
+        for d in looks:
+            for _ in range(2):
+                s.draft(d)
+        return s.told()['nossas']
+
+    def test_an_allys_champion_is_told_only_while_the_opponents_see_it_too(self):
+        ally = ['Lux', 'Vi', 'Zed', 'Jinx', 'Thresh']
+        s = seguir.State()
+        self.assertEqual(self.told(s, draft('previa', ally=ally, first='nos'), draft('bans', ally=ally, first='nos')), [None] * 5, 'antes da vez de alguém')
+        self.assertNotIn('Vi', str(s.told()))
+        self.assertEqual(self.told(s, draft('escolhas', ally=ally, turn='nos')), ['Lux', None, None, None, None], 'quem começa escolhe sozinho')
+        rest = [None, 'Vi', 'Zed', 'Jinx', 'Thresh']
+        self.assertEqual(self.told(s, draft('escolhas', ours=['Lux'] + [None] * 4, ally=rest, turn='eles')), [None] * 5, 'a vez é deles')
+        self.assertEqual(self.told(s, draft('escolhas', ours=['Lux'] + [None] * 4, ally=rest, turn='nos')), [None, 'Vi', 'Zed', None, None])
+        self.assertEqual(self.told(s, draft('escolhas', ours=['Lux', 'Vi'] + [None] * 3, ally=[None, None] + ally[2:], turn='nos')), [None, None, 'Zed', None, None])
+
+    def test_with_the_order_unknown_no_ally_is_told(self):
+        ally = ['Lux', 'Vi', 'Zed', 'Jinx', 'Thresh']
+        self.assertEqual(self.told(seguir.State(), draft('escolhas', ally=ally, turn='nos')), [None] * 5, 'às cegas ninguém vê o outro time')
+        self.assertEqual(seguir.picking('eles', [None] * 5), [0, 1])
+        self.assertEqual(seguir.picking('eles', ['a', 'b', 'c', None, None]), [3])
+        self.assertEqual(seguir.picking('eles', [None, None, 'c', None, None]), [], 'alguém escolheu fora da ordem conhecida')
+        self.assertEqual(seguir.picking('nos', ['a'] * 5), [])
 
     def test_a_face_seen_once_is_not_told_and_a_known_one_never_goes_away(self):
         s = seguir.State()
@@ -276,6 +303,50 @@ class AppTest(unittest.TestCase):
         self.assertIsNone(janela.App(address='').shot())
 
 
+class EndTest(unittest.TestCase):
+    """The words the game ends a match with, drawn from the kept shapes."""
+
+    def screen(self, place, word, light=0):
+        x0, y0, x1, y1 = tela.ENDS[place]
+        c = tela.END_CELL[place]
+        g = tela.end_words()[place][word].reshape((y1 - y0) // c, (x1 - x0) // c)
+        a = np.full((tela.H, tela.W, 3), 40, np.uint8)
+        a[y0:y1, x0:x1] = np.kron(np.clip(60 + light + 1800 * g, 0, 255), np.ones((c, c)))[:, :, None]
+        return Image.fromarray(a)
+
+    def test_each_word_in_its_place(self):
+        words = tela.end_words()
+        for place in tela.ENDS:
+            for word in words[place]:
+                self.assertEqual([tela.end_word(self.screen(place, word), p, words[p]) for p in tela.ENDS], [word if p == place else None for p in tela.ENDS])
+        self.assertIsNone(tela.end_word(Image.new('RGB', (tela.W, tela.H), (90, 90, 90)), 'placar', words['placar']))
+
+    def follower(self, ends, boards):
+        f = seguir.Follower.__new__(seguir.Follower)
+        f.state, f.after = seguir.State(), {'t': 1200, 'until': 2000, 'looks': 0}
+        f.read = type('R', (), {'ended': lambda _, img: ends.pop(0), 'final': lambda _, img, known: boards.pop(0)})()
+        return f
+
+    def test_the_final_scoreboard_waits_until_it_is_read_whole(self):
+        half, good = board(ouro=None), board()
+        f = self.follower([('escudo', 'VITÓRIA'), None, ('placar', 'VITÓRIA'), ('placar', 'VITÓRIA')], [half, good])
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            for t in range(4):
+                f.last_board(None, 1500 + t)
+        told = [json.loads(x) for x in out.getvalue().splitlines()]
+        self.assertEqual((len(told), told[0]['t'], told[0]['quadro']['fim'], f.after), (1, 1200, True, None))
+
+    def test_a_remake_has_no_winner(self):
+        f = self.follower([], [])
+        f.state.clock = {'segundos': 60, 'em': 1000000}
+        for word, won in (('RECRIAÇÃO', None), ('DERROTA', False), ('VITÓRIA', True)):
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                f.end(('escudo', word), 1060)
+            self.assertEqual((json.loads(out.getvalue()).get('venceu'), json.loads(out.getvalue())['t']), (won, 120))
+
+
 class TextTest(unittest.TestCase):
     def test_closest(self):
         self.assertEqual(closest('FASE DE BANlMENTO', tela.TITLES, 0.75), 'FASE DE BANIMENTO')
@@ -367,10 +438,11 @@ class CourseTest(unittest.TestCase):
         self.assertEqual(self.visit(bag, [(1530, ['Colete Espinhoso'], 3), (30, ['Armadura de Espinhos'], 2), (30, None, 1)], 1100),
                          [{'oque': 'comprou', 'itens': ['Armadura de Espinhos']}], 'a loja fechou logo depois da compra')
 
-    def test_what_was_bought_out_of_sight_is_not_told_late(self):
+    def test_what_was_bought_out_of_sight_is_told_when_the_shop_or_the_scoreboard_shows_it(self):
         bag = seguir.Bag()
         self.visit(bag, [(900, ['Colete Espinhoso'], 5), (900, None, 3), (50, None, 2)])
-        self.assertEqual(self.visit(bag, [(80, ['Colete Espinhoso', 'Capa Negatron'], 8)], 1060), [])
+        self.assertEqual(self.visit(bag, [(80, ['Colete Espinhoso', 'Capa Negatron'], 8)], 1060), [{'oque': 'comprou', 'itens': ['Capa Negatron']}])
+        self.assertEqual(self.visit(bag, [(980, ['Colete Espinhoso'], 6)], 1070), [{'oque': 'vendeu', 'itens': ['Capa Negatron']}], 'não foi vista sendo comprada: não é um desfazer')
         first = seguir.Bag()
         self.assertEqual(self.visit(first, [(500, None, 1), (0, ['Botas'], 6)], t=5), [{'oque': 'comprou', 'itens': ['Botas']}], 'a primeira compra da partida')
         self.assertIsNone(first.look(2000, 700, 10, [False] * 6), 'item não reconhecido: espera')
