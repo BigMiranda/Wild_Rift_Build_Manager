@@ -49,7 +49,7 @@ imagem, e serve ao A e ao B.
 - **Os dez campeões** pelo retrato dentro do círculo da cor do time, só entre os dez da partida. Siga cada um no tempo:
   ninguém pula mais do que a velocidade permite, salvo teleporte, volta à base e ultimate global.
 - **Ícones em cima uns dos outros:** prefira "não sei" a trocar dois campeões.
-- **Também no minimapa:** torres de pé e caídas, tropas por rota, sentinelas aliadas e as inimigas reveladas, pings e o
+- **Também no minimapa:** torres de pé e caídas, tropas por rota, pings e o
   retângulo da câmera. Os dois últimos precisam sair da leitura de claro e escuro.
 - **Ao vivo:** use o fluxo que o app já recebe do celular, só o recorte do minimapa, 2 a 4 vezes por segundo. Meça o peso no
   PC e no celular com a live montada. Sem a tela do celular no app, vale a janela do scrcpy; pelo cabo, não há leitura.
@@ -62,8 +62,9 @@ imagem, e serve ao A e ao B.
 - Saída por célula da grade do mapa: `claro`, `escuro` ou `incerto`, com a confiança. Tire antes os ícones, os pings, as
   tropas e o retângulo da câmera, e alise no tempo para não piscar.
 - Uma referência para cada aparência do mapa: os dragões mudam o terreno. Sem referência para ela, `incerto`.
-- **De onde vem a luz:** campeão, tropa, torre ou sentinela aliada. Uma área clara sem nada disso é visão de origem
-  desconhecida. Os alcances de visão não estão no projeto: peça a medida em `pendencias-usuario.md`, e até lá marque EST.
+- **De onde vem a luz:** campeão, tropa ou torre aliada, pela distância. Uma área clara sem nenhum deles perto é "outra visão".
+- **Sentinelas ficam de fora**, por decisão do usuário: não leia nem estime nenhuma, de nenhum dos times.
+- Os alcances de visão não estão no projeto: peça a medida em `pendencias-usuario.md`, e até lá marque EST.
 
 ## Parte 2 — O mapa público da live
 
@@ -85,30 +86,39 @@ câmera para tapar nada nem passar por cima dela. Confira os dois lugares em cad
 
 | Quem | Aparece quando |
 |---|---|
-| aliado, e o próprio usuário | um campeão, tropa ou torre **inimiga** visível o tem no alcance de visão, sem parede nem moita no meio |
-| inimigo | está visível para o nosso time **e** ele próprio vê algum aliado: os dois lados sabem do contato |
+| o campeão do usuário | **sempre** que a leitura souber onde ele está, por decisão dele |
+| os outros aliados | um campeão, tropa ou torre **inimiga** visível está perto o bastante para vê-lo |
+| inimigo | está visível para o nosso time **e** perto o bastante de um aliado (o usuário conta) para vê-lo |
 | morto, torre caída, objetivo feito | sempre: o jogo anuncia aos dois times |
 
+**Como se estima a visão do inimigo:** pela **distância** entre cada aliado e os campeões, as tropas e as torres inimigas que
+estão visíveis. Um alcance por tipo, no seed (EST até medir), menor que o real na dúvida. Uma parede no meio, ou o aliado dentro
+de uma moita sem inimigo nela, quer dizer que ele não é visto. Uma sentinela inimiga pode estar vendo um aliado sem o app saber:
+ele só deixa de aparecer, e isso é aceito.
+
 **Quem nunca aparece:**
-- inimigo visto só por uma sentinela, por uma habilidade ou de dentro de uma moita: entregaria a nossa visão;
+- inimigo visível para nós, mas longe de todos os aliados ou sem poder vê-los: entregaria a nossa visão;
 - aliado que não se sabe se foi visto;
-- sentinelas, pings, tropas e o **claro e escuro** da Parte 1, porque o contorno da luz mostra onde estão as sentinelas.
+- pings, tropas e o **claro e escuro** da Parte 1, porque o contorno da luz entrega a nossa visão.
 
 O jogo não diz quando um aliado foi visto: isto é dedução. **Na dúvida, esconde.** Um campeão a menos é um erro aceitável;
 um a mais é um vazamento.
 
-**Avisos para o público**, contando só quem já está no mapa público: "Luta no Dragão, 3 contra 2", "Gank no Meio". Um
+**Avisos para o público**, contando só quem os dois lados já veem: "Luta no Dragão, 3 contra 2", "Gank no Meio". Um
 aviso dura o bastante para ser lido e não pisca.
 
 **Segurança:**
 - leitura com mais de 1,5 s, minimapa não reconhecido, confiança baixa ou leitor parado: volta na hora a tampa opaca com o próximo item;
 - não aparece no app nem na prévia da cena durante a partida, porque "o inimigo está vendo este aliado" é informação que o
   jogo não dá ao jogador. Na prévia, use uma partida antiga;
-- "Mostrar sempre o meu campeão" é uma opção à parte, desligada: ela entrega a posição exata do usuário, e a tela diz isso;
+- o campeão do usuário aparece até quando o inimigo não o vê, numa moita ou preparando um gank. A opção vem ligada, pode ser
+  desligada com um clique, e a tela sugere o atraso da Parte 3. Os avisos ao público não o usam nessas horas: "Gank no Meio" só
+  sai quando os dois lados já se veem;
 - desligado de início. Só pode ser escolhido depois de passar na prova abaixo.
 
-**Prova:** situações montadas (moita, parede, sentinela, inimigo invisível, ícones sobrepostos, mapa todo claro, todo escuro,
-misto, leitor parado) e trechos de 5 partidas conferidos pelo usuário. **Nenhum vazamento.** Escreva também quantas vezes
+**Prova:** situações montadas (moita, parede, inimigo visto de longe, inimigo invisível, ícones sobrepostos, mapa todo claro, todo escuro,
+misto, leitor parado) e trechos de 5 partidas conferidos pelo usuário. **Nenhum vazamento**, fora o campeão do usuário, que ele
+escolheu mostrar. Escreva também quantas vezes
 escondeu alguém que podia mostrar. Meça o peso no PC e no celular com a live montada.
 
 ## Parte 3 — O atraso da live
@@ -205,7 +215,7 @@ As leituras da Parte 1, agora sobre o vídeo limpo da partida inteira.
 - Um inimigo que some perto de uma moita pode estar nela: use as `moitas` do mapa.
 - Uma área **clara** e sem o inimigo o exclui de lá, menos nas moitas, onde pode estar escondido, e nos campeões
   invisíveis.
-- **O que nunca se sabe:** a sentinela inimiga que não foi revelada. A tela da análise diz isso.
+- **O que fica de fora:** as sentinelas dos dois times. A tela da análise diz que a visão mostrada não as conta uma a uma.
 
 **Na análise** (depois da partida): a porcentagem do mapa e do rio com visão por minuto, quanto tempo cada inimigo ficou
 sumido, os ganks sofridos com e sem aviso no minimapa, e quanto o usuário avançou com o caçador inimigo sumido.
@@ -305,7 +315,7 @@ Conferidas à mão em trechos de partidas que o leitor nunca viu. Uma parte que 
 | campeão visto no minimapa | 95% com o nome certo, erro de até 3 pixels |
 | claro e escuro | 95% das células, medido à parte no mapa claro, no escuro e no misto |
 | trocas com o adversário | 90% achadas |
-| mapa público | nenhum vazamento |
+| mapa público | nenhum vazamento, fora o campeão do usuário |
 
 ## Decidido pelo usuário (31/12/2026)
 
@@ -313,6 +323,8 @@ Conferidas à mão em trechos de partidas que o leitor nunca viu. Uma parte que 
 - **O atraso** é da live inteira, com o tempo que ele escolher, até 5 minutos.
 - **A imagem no lugar da câmera**, quando ela é fechada, é uma que ele escolhe.
 - **O microfone** passa a ser comandado, e depois captado, pelo app, com os filtros do OBS.
+- **O campeão dele** aparece sempre no mapa público.
+- **A visão do inimigo** é estimada pela distância até os campeões, as tropas e as torres dele. Sentinelas não são estimadas.
 - **O mapa público** roda em tempo real; o resto da leitura nova é da análise da gravação.
 
 ## Fora desta rodada
