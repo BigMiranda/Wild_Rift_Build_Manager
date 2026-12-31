@@ -15,14 +15,15 @@ import SpellEditor from './SpellEditor.jsx';
 import { ItemPicker, Loadout, Row } from './guide/GuideMenus.jsx';
 import Icon from './guide/GuideIcons.jsx';
 import LooseBuilds from './guide/LooseBuilds.jsx';
+import { Remembered } from './PlanVariations.jsx';
+import { isVariation, PLAN_GUIDE, planGuide } from '../planVariations.js';
+import { draftOf } from '../useAnswers.js';
 import { SlotItem, SlotStrip, slotText, useShown } from './guide/Slots.jsx';
 import { dropPlace } from '../dragSteps.js';
 import Fold from './Fold.jsx';
 import '../pages/guides.css';
 import './livePlan.css';
 
-/** The guide the plans are kept in, one way per opponent (its name is stored: the same in both languages). */
-const PLAN_GUIDE = 'Meus planos';
 const obsLink = () => `${window.location.origin}${window.location.pathname}#/obs`;
 
 /**
@@ -83,24 +84,24 @@ export default function LivePlanPanel({ game, likely, items, profiles, onChange,
     }
     const g = guides.find((x) => `g${x.id}` === v);
     if (!g) return;
-    const names = (side, not) => game[teamKey(side)].players.filter((p, i) => p.champion && i !== not).map((p) => p.champion);
     let answers = {};
     try {
       answers = await api.post('/api/guides/respostas', { guide: { unitCode: g.unitCode, nodes: g.nodes },
-        draft: { campeao: me.player.champion, inimigos: names(foe), adversario: opponent, aliados: names(ally, me.index), rota: me.lane } });
+        draft: draftOf(game, me, game[teamKey(ally)], game[teamKey(foe)]) });
     } catch { /* the guide whole: its forks wait for a click */ }
     set({ nodes: planNodes(reduceBy(g.nodes, answers ?? {})), auto: false, choice: {}, from: `guide:${g.name}` });
   };
 
   const keep = async () => {
     try {
-      const mine = guides.find((g) => g.origem !== 'ia' && g.name === PLAN_GUIDE);
+      // read again: a variation may have been written in the analysis since (kept apart from the match's proposals)
+      const mine = planGuide(await api.get(`/api/guides?unit=${encodeURIComponent(code)}`));
       const kept = nodes.length ? keepPlan(mine?.nodes, opponent, withLoadout(nodes, read, load)) : mine?.nodes ?? [];
       // what was shown is what is kept: a proposal removed here leaves the guide too
-      const hipoteses = plan.hipoteses ? mergeLoose([], loose) : mine?.hipoteses ?? [];
+      const hipoteses = plan.hipoteses ? [...mergeLoose([], loose), ...(mine?.hipoteses ?? []).filter(isVariation)] : mine?.hipoteses ?? [];
       const saved = mine ? await api.put(`/api/guides/${mine.id}`, { ...mine, nodes: kept, hipoteses })
         : await api.post('/api/guides', { unitCode: code, name: PLAN_GUIDE, nodes: kept, hipoteses, publico: false });
-      setGuides((l) => (mine ? l.map((g) => (g.id === saved.id ? saved : g)) : [...l, saved]));
+      setGuides((l) => (l.some((g) => g.id === saved.id) ? l.map((g) => (g.id === saved.id ? saved : g)) : [...l, saved]));
       setMsg(t('plan.kept', { name: PLAN_GUIDE }));
     } catch (e) {
       setMsg(e.message);
@@ -135,7 +136,7 @@ export default function LivePlanPanel({ game, likely, items, profiles, onChange,
   };
   const text = (c) => (c ? wayText(c, itemName) : t('plan.default'));
   // the loose proposals of the guide show until the match has its own
-  const loose = plan.hipoteses ?? guides.find((g) => g.origem !== 'ia' && g.name === PLAN_GUIDE)?.hipoteses ?? [];
+  const loose = (plan.hipoteses ?? planGuide(guides)?.hipoteses ?? []).filter((x) => !isVariation(x));
   const nHyp = (JSON.stringify(nodes).match(/"hipotese"/g) ?? []).length + 1;
   /** A purchase dropped at a place of the plan: from the plan itself it moves, from a loose proposal it is copied. */
   const dropAt = (addr, index) => (held) => {
@@ -320,6 +321,7 @@ export default function LivePlanPanel({ game, likely, items, profiles, onChange,
         </span>
       </div>
 
+      <Remembered {...{ guides, game, me, nodes, byId }} onWay={(x) => edit(looseToWay(nodes, x).nodes)} onPlan={(next) => set({ nodes: next, choice: {}, auto: false, from: 'own' })} />
       <div className="lp-tree">{branch(nodes, null, true)}</div>
       <LooseBuilds list={loose} items={items} byId={byId} onChange={(hipoteses) => set({ hipoteses })}
         onToWay={(x) => set({ nodes: looseToWay(nodes, x).nodes, auto: false, from: 'own', hipoteses: loose.filter((y) => y.id !== x.id) })} />

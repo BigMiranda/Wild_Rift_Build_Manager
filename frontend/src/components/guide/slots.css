@@ -39,3 +39,6 @@ html.dragging-step .lp-add, html.dragging-step .lb-add { border-style: dashed; b
 .lb-add, .gdoc .lb-add { min-width: 34px; min-height: 34px; border: 1px dashed var(--forja-borda-forte); justify-content: center; }
 .lb-menu.gdoc, .lp-menu.gdoc { scroll-margin: 10px; }
 .lb-menu.gdoc { min-height: 0; padding: 10px 12px; background: var(--forja-ferro-2); border: 1px solid var(--forja-borda-forte); }
+.lb-about { display: grid; grid-template-columns: auto minmax(200px, 1fr); gap: 6px 10px; align-items: center; } .lb-about textarea { resize: vertical; font: inherit; font-size: 13.5px; } .lb-about p { margin: 0; grid-column: 1 / -1; }
+.lb-signs { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 5px; align-items: center; } .lb-signs button { padding: 3px 10px; border-radius: 99px; font-size: 13px; color: var(--text-2); background: none; border: 1px dashed var(--forja-borda-forte); }
+.lb-signs button.on { background: var(--forja-brasa-suave); border: 1px solid var(--forja-brasa); color: var(--forja-cinzas); }

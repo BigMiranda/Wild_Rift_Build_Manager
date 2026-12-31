@@ -202,31 +202,51 @@ export function purchaseSound(rate = 44100) {
   return level(out, rate);
 }
 
-/** A click of the hammer mouse: one light tap, gone before the next click. */
-export function tapSound(rate = 44100) {
-  const out = new Float32Array(Math.floor(0.45 * rate));
-  strike(out, [[0.004, 1]], rate, dice(77), 0.4);
-  return level(out, rate);
+/** The small hammer's notes: lower and warmer than the anvil's, nothing sharp in them. [Hz, loudness, seconds to fade, seconds to come up] */
+const TAP = [[196, 0.5, 0.06, 0.006], [587, 1, 0.15, 0.011], [883, 0.45, 0.13, 0.012], [1318, 0.32, 0.11, 0.013], [2090, 0.13, 0.08, 0.014], [3140, 0.04, 0.05, 0.014]];
+/** No two taps in a row are the same: each is a little higher or lower. */
+const TURNS = [1, 0.944, 1.06, 0.972];
+export const TAPS = TURNS.length;
+
+/** A click of the hammer mouse: one soft tap that comes up instead of cracking, and rings a little. `turn` = which of the TAPS. */
+export function tapSound(rate = 44100, turn = 0) {
+  const out = new Float32Array(Math.floor(0.6 * rate));
+  const next = dice(77 + turn);
+  const pitch = TURNS[turn % TAPS];
+  let air = 0;
+  for (let i = 0; i < out.length; i++) {
+    const t = i / rate;
+    let v = 0;
+    for (const [hz, a, fade, rise] of TAP) {
+      const up = t < rise ? smooth(t / rise) : 1;
+      // each note is two, almost the same: they drift apart and the ring breathes
+      const w = 2 * Math.PI * hz * pitch * t;
+      v += a * up * Math.exp(-t / fade) * (Math.sin(w) + 0.6 * Math.sin(w * 1.0035));
+    }
+    air += (next() * 2 - 1 - air) * 0.12;     // the leather of the glove, not a crack
+    out[i] = v + air * 0.5 * smooth(Math.min(1, t / 0.008)) * Math.exp(-t / 0.022);
+  }
+  return level(out, rate, 0.55);
 }
 
-/** The hammer on the anvil at each [second, loudness]; `ring` = how long it rings (1 = a heavy blow). */
-function strike(out, blows, rate, next, ring = 1) {
+/** The hammer on the anvil at each [second, loudness]. */
+function strike(out, blows, rate, next) {
   for (const [at, loud] of blows) {
     for (let i = Math.floor(at * rate); i < out.length; i++) {
       const t = i / rate - at;
       let v = t < 0.006 ? (next() * 2 - 1) * (1 - t / 0.006) : 0;
-      for (const [hz, a, fade] of ANVIL) v += 0.3 * a * Math.sin(2 * Math.PI * hz * t) * Math.exp(-t / (fade * 0.45 * ring));
+      for (const [hz, a, fade] of ANVIL) v += 0.3 * a * Math.sin(2 * Math.PI * hz * t) * Math.exp(-t / (fade * 0.45));
       out[i] += v * loud;
     }
   }
 }
 
-/** Never past 1, and no click at the end. */
-function level(out, rate) {
+/** Never past `top`, and no click at the end. */
+function level(out, rate, top = 0.9) {
   const n = out.length;
   let peak = 0;
   const tail = 0.12 * rate;
   for (let i = 0; i < n; i++) { out[i] *= Math.min(1, (n - 1 - i) / tail); peak = Math.max(peak, Math.abs(out[i])); }
-  for (let i = 0; i < n; i++) out[i] *= 0.9 / peak;
+  for (let i = 0; i < n; i++) out[i] *= top / peak;
   return out;
 }

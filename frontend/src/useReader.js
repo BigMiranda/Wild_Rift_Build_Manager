@@ -13,6 +13,7 @@ export function useReader(on = true) {
   const version = useRef(null);
   const l = data?.leitor;
   const reading = !!(l?.ligado || l?.coletando || l?.analise != null);
+  const every = l?.etapa === 'partida' ? 350 : reading ? 1000 : 5000;     // in a match a purchase is heard as it happens, as on the page
   useEffect(() => {
     if (!on) return undefined;
     let live = true;
@@ -26,11 +27,11 @@ export function useReader(on = true) {
           setData(d);
         }
       } catch { /* the app is down: asked again */ }
-      if (live) timer = setTimeout(ask, reading ? 1000 : 5000);
+      if (live) timer = setTimeout(ask, every);
     };
     ask();
     return () => { live = false; clearTimeout(timer); };
-  }, [on, reading, round]);
+  }, [on, every, round]);
   const turn = async (want) => {
     setError(null);
     try {

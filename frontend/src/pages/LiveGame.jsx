@@ -20,6 +20,7 @@ import { useUndoKeys } from '../undoKeys.js';
 import ChatPanel from '../components/ChatPanel.jsx';
 import SceneEditor, { useScene } from '../components/obs/SceneEditor.jsx';
 import Broadcast from '../components/obs/Broadcast.jsx';
+import StageSound from '../components/obs/StageSound.jsx';
 import AnalysisPanel from '../components/AnalysisPanel.jsx';
 import { useReader } from '../useReader.js';
 import LiveMapPanel from '../components/LiveMapPanel.jsx';
@@ -193,6 +194,7 @@ export default function LiveGame() {
     setError(null);
     setHistory([]);
     setSelected(null);
+    savedAt.current = 0;
     if (id == null) {
       setSetupOpen(true);
       // a match was found: out of a match and in queue are over
@@ -236,6 +238,10 @@ export default function LiveGame() {
   }, [game, formats, champions]);
 
   const byId = useMemo(() => new Map(items.map((i) => [i.id, i])), [items]);
+  // the match the OBS page draws is the last one saved: the one changed here, else what the server says
+  const aired = game && (!saved || !last?.jogo || game.id === last.jogo.id || savedAt.current > Date.parse(last.jogo.updatedAt)) ? game : last?.jogo ?? null;
+  // the same one in the three screens below (its key): what it played last is not forgotten when a match opens
+  const sounds = !CAIXA && <StageSound key="sons" scene={last ? sc.scene : null} game={aired} reader={live.reader} />;
   if (!CAIXA && last?.analise && (looking != null || sc.scene?.ar.tela === 'analise')) {
     const done = (next) => {
       if (sc.scene?.ar.tela === 'analise') sc.air({ tela: 'auto' });
@@ -243,8 +249,9 @@ export default function LiveGame() {
     };
     return (
       <div className="main live">
+        {sounds}
         <Broadcast sc={sc} game={last.jogo ?? null} live={live} />
-        <AnalysisPanel sc={sc} data={last} live={live} byId={byId} onLeave={done} />
+        <AnalysisPanel sc={sc} data={last} live={live} byId={byId} items={items} profiles={profiles} onLeave={done} />
         {error && <div className="notice error">{error}</div>}
       </div>
     );
@@ -252,6 +259,7 @@ export default function LiveGame() {
   if (!game) {
     return (
       <div className="main live">
+        {sounds}
         {!CAIXA && <Broadcast sc={sc} game={last?.jogo ?? null} live={live} />}
         <section className="panel">
           <h3>{t('live.title')}</h3>
@@ -418,6 +426,7 @@ export default function LiveGame() {
   );
   return (
     <div ref={root} className={`main live${side ? ' split' : ''}`}>
+      {sounds}
       {!CAIXA && <Broadcast sc={sc} game={game} live={live} />}
       <details className="panel live-setup" open={setupOpen} onToggle={(e) => setSetupOpen(e.currentTarget.open)}>
         <summary className="live-setup-sum">

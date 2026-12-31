@@ -63,6 +63,7 @@ abriu, se houver, e as demais ficam apagadas. Cada parte fica 20 s; um toque do 
 - O usuário comanda no app (`components/AnalysisPanel.jsx`): a parte, o ponto escolhido e o mouse vão à página do OBS por
   `POST /api/draft/palco` e um canal aberto (`api/StageCast`), sem esperar a pergunta de cada segundo. O mouse é um martelo
   nos dois lugares, e o clique solta faíscas. Nada disso é guardado.
+- Embaixo dela, no app, "Para a próxima vez": as variações do plano, que voltam num draft parecido (`docs/ao-vivo-obs.md`).
 
 ## A coleta ao fim
 

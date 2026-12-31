@@ -36,8 +36,9 @@ export function matchOf(game, likely, byId) {
  * the editor's preview are this same drawing. `sound`: this is the page on air, the one that makes the transitions' noise;
  * `test` (any new value) plays one now. `analysis` = the match looked back at, and `stage` what is open of it: { part, pick,
  * feed (the mouse), smooth, onPart, onPick }, the last two only where the user can click. `bought` = a purchase to try.
+ * `tapped` (0-1): how loud the hammer is where this is not the page on air (the app's own ears).
  */
-export default function SceneView({ scene, game, likely, byId, elos, mine, reader, facts, analysis, report, stage, bought = null, sound = false, test = null }) {
+export default function SceneView({ scene, game, likely, byId, elos, mine, reader, facts, analysis, report, stage, bought = null, sound = false, tapped = 0, test = null }) {
   const id = useId();
   const plan = layoutScene(scene);
   const { w, h, game: hole } = plan;
@@ -86,7 +87,7 @@ export default function SceneView({ scene, game, likely, byId, elos, mine, reade
       {shown === 'draft' && (scene.draft.estilo === 'campeonato'
         ? <ChampionshipDraft {...cover} {...{ areas, game, likely, facts, mine, byId, planning }} shown={previews} />
         : <DraftView {...cover} game={game} likely={likely} shown={previews} plan={planning ? matchOf(game, likely, byId) : null} />)}
-      {shown === 'analise' && <LookBack {...{ cover, areas, analysis, stage, game, likely, byId, previews, w, h }} silent={sound && !scene.jogo.app} mouse={{ volume: sound && scene.mouse.som ? scene.mouse.volume : 0, trail: scene.mouse.rastro }} collecting={!!reader?.coletando} />}
+      {shown === 'analise' && <LookBack {...{ cover, areas, analysis, stage, game, likely, byId, previews, w, h }} silent={sound && !scene.jogo.app} mouse={{ volume: scene.mouse.som ? scene.mouse.volume * (sound ? 1 : tapped) : 0, trail: scene.mouse.rastro }} collecting={!!reader?.coletando} />}
       {shown === 'pausa' && <Pause {...cover} until={scene.ar.ate} text={scene.pausa.frase} deck={scene.pausa.dados && pauseDeck(mine, report, scene.pausa.campeao).length ? { mine, report, champion: scene.pausa.campeao, byId } : null} />}
       {shown === 'partida' && scene.compra.on && <Purchase event={bought ?? reader?.compra} box={buyBox(blocks, hole)} byId={byId} volume={scene.compra.som && (sound || bought) ? scene.transicao.volume : 0} />}
       <GreenKey />

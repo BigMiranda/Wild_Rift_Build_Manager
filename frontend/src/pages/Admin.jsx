@@ -179,7 +179,7 @@ function ItemsAdmin({ items, run }) {
         </div>
         <div className="picker-list" style={{ maxHeight: 640 }}>
           {list.map((i) => (
-            <div key={i.id} className="picker-item" style={{ cursor: 'pointer', background: editing?.id === i.id ? 'var(--surface-2)' : undefined }}
+            <div key={i.id} className="picker-item" style={{ cursor: 'var(--cursor-mao, pointer)', background: editing?.id === i.id ? 'var(--surface-2)' : undefined }}
               onClick={() => setEditing(JSON.parse(JSON.stringify(i)))}>
               <span className="with-icon"><ItemIcon id={i.id} size={22} />{i.name}{i.edited && <small> ✎</small>}</span>
               <small>{n0(i.cost)}g</small>

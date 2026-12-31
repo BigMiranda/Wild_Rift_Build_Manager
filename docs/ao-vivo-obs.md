@@ -96,14 +96,29 @@ quando a tela é "Fora de partida" volta para o Automático e tira o "na fila".
 e o jogo. Cobre em 0,8 s, a tela troca escondida e o fogo a descobre. São três: o fogo que sobe, o golpe de martelo que abre
 em raios e o metal derretido que escorre e esfria. "Uma para cada tela" (o padrão) dá o martelo ao draft, o metal ao fora de
 partida e o fogo à partida e à pausa; dá para fixar uma ou desligar. O desenho é pintado em 384 px de largura e ampliado
-(uns 4 ms por quadro). O som (rugido, estalos, bigorna) é calculado no próprio app, sem gravação de ninguém; só a página do
-OBS toca, com volume e botão de mudo na Cena do OBS, onde "Ver e ouvir" mostra uma na prévia. Se a página não estiver sendo
+(uns 4 ms por quadro). O som (rugido, estalos, bigorna) é calculado no próprio app, sem gravação de ninguém; a página do
+OBS o toca, com volume e botão de mudo na Cena do OBS, onde "Ver e ouvir" mostra uma na prévia. Se a página não estiver sendo
 desenhada, a troca acontece assim mesmo. **O nome do canal** (`cena.transicao.nome`, até 24 letras, vazio por padrão) aparece
 sob a marca, cunhado em metal, nas três; ele fica só no banco do usuário.
 
 **O mouse de martelo** da análise (`Hammer.jsx`, `cena.mouse`): a cada clique, uma batidinha na bigorna bem mais baixa que a
-transição (`obsBurn.js › tapSound`, só na página do OBS), e atrás dele um rastro curto de lava que esfria e some
-(`sparks.js › pourTrail`, no máximo 90 px). Som, volume e rastro se ligam e desligam na Cena do OBS.
+transição (`obsBurn.js › tapSound`), e atrás dele um rastro curto de lava que esfria e some
+(`sparks.js › pourTrail`, no máximo 90 px). Som, volume e rastro se ligam e desligam na Cena do OBS. A batida foi amaciada em
+30/12: ela começa em 8 ms em vez de num estalo, é mais grave (centro do som de 4.761 para 610 Hz, com a mesma altura ao ouvido) e
+alterna quatro tons, para não soar repetida.
+
+**O martelo no app e no site todos** (`siteHammer.js` puro, `components/SiteHammer.jsx`): o ponteiro é o do próprio sistema com o
+desenho do martelo (sem atraso), que se ergue enquanto o botão está apertado; o clique bate, com fagulhas e um pouco de lava.
+Sobre texto e campos continua o ponteiro de escrever; toque na tela não faz nada, e quem pede menos movimento não vê fagulhas. Em
+**Aa › Mouse**: martelo com som, martelo sem som ou o ponteiro normal, guardado no navegador.
+
+**Os sons no próprio app** (`stageSound.js` puro, `components/obs/StageSound.jsx`; pedido de 30/12, porque o som que volta do OBS
+chega atrasado): as transições, as compras na bigorna e o martelo da análise tocam no app na hora, com o volume da cena vezes
+um só deste navegador ("Ouvir aqui os sons da live", em No ar, ligado por padrão). O OBS continua tocando os dele para a live.
+- A troca feita no app soa no clique, sem esperar o servidor. Se há várias abas do app, só toca a última olhada.
+- Os sons são fabricados assim que a página abre (cada um leva de 60 a 190 ms), aqui e na página do OBS; a troca soa em ~20 ms.
+- Toca com Ao vivo aberto. O som do celular e o dos replays já eram ouvidos no app.
+- **Cuidado**: se o OBS captura o som do PC inteiro, a live ouve tudo em dobro. "Separar o som" (`docs/ao-vivo-estudio.md`) resolve.
 
 **Os acúmulos do Coração de Aço** ficam sobre o item na build do usuário durante a partida, com um + quando o número pode ter
 mais mil (`docs/ao-vivo-celular.md`). Se o item não está no plano, entra na barra mesmo assim.
@@ -127,6 +142,21 @@ da bota que ela substitui, em vez de ir para o fim (`liveGame.js`: `buy`, `moveI
   "Guardar no meu guia" leva as duas coisas. O item arrastado do plano para ela é copiado.
 - A campanha de guias testa as soltas junto com os caminhos do usuário (`ownBuilds`). O site nunca as recebe
   (`PublicExporter`, `caixa_api.py`).
+
+### Variações do plano, para drafts parecidos
+
+Pedido de 30/12: depois da partida, anotar o que faria diferente e reencontrar isso quando vier um draft assim. `planVariations.js`
+(puro), `components/PlanVariations.jsx`.
+
+- **Na análise**, "Para a próxima vez": parte da build feita ou do plano, com as runas e os feitiços; o usuário troca itens, escreve o
+  porquê e escolhe o que faz lembrar dela. Os sinais saem daquele draft (o adversário de rota, a classe dele, e o dano, a cura, os
+  escudos e as classes do time inimigo) e são condições de guia, respondidas pelo mesmo `POST /api/guides/respostas`. Cada outro campeão
+  inimigo também pode ser marcado.
+- **Em Meu plano**, "Você anotou para um draft assim": aparece com o mesmo adversário de rota, ou com metade do que foi marcado, e diz o que se
+  repete e se veio de vitória ou derrota. "Usar como plano" troca o plano; "Virar caminho" a põe como mais um. Ela continua guardada.
+- É uma hipótese solta de "Meus planos" com `nota` e `contra`, guardada sozinha a cada mudança, sem mudar o banco. A campanha de guias também
+  a testa. Nada disso aparece na live, e o site nunca a recebe.
+- Metade dos sinais é uma escolha (EST), não uma medida.
 
 ## A cena única do OBS
 

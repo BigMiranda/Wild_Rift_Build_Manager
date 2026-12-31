@@ -16,6 +16,13 @@ button.link:hover:not(:disabled) { background: none; text-decoration: underline;
 label.field, .build-extra summary { text-transform: none; letter-spacing: 0; font-size: 12px; }
 h4 { text-transform: none; letter-spacing: 0; font-size: 13px; color: var(--text-2); }
 h3 { letter-spacing: 0; font-size: 16px; }
+
+/* the mouse as a hammer (components/SiteHammer.jsx gives both pictures; without it every pointer is the system's) */
+:where(html.mouse-martelo) { cursor: var(--cursor); }
+:where(html.mouse-martelo) :where(a[href], button, summary, select, label, option, [role="button"], input[type="checkbox"], input[type="radio"], input[type="range"]) { cursor: var(--cursor-mao); }
+:where(html.mouse-martelo) :where(button, input, select):where(:disabled) { cursor: var(--cursor); }
+.martelo-ar { position: fixed; inset: 0; z-index: 2147483000; pointer-events: none; }
+.martelo-ar[hidden] { display: none; }
 .panel { border-radius: var(--forja-raio-grande); border-top-color: var(--border); }
 
 .seg { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; background: var(--forja-carvao-fundo); border-radius: 8px; }
@@ -119,7 +126,7 @@ a.cb-tile:hover { background: var(--forja-ferro); }
 .cl dl { display: grid; gap: 12px; margin: 12px 0; }
 .cl dt { font-size: 13px; color: var(--text-2); margin-bottom: 4px; }
 .cl dd { margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
-.cl .cl-chip { padding: 4px 10px; font: inherit; font-size: 13.5px; text-transform: none; letter-spacing: 0; color: var(--text); background: var(--forja-ferro); border: 1px solid var(--border); border-radius: 999px; cursor: pointer; }
+.cl .cl-chip { padding: 4px 10px; font: inherit; font-size: 13.5px; text-transform: none; letter-spacing: 0; color: var(--text); background: var(--forja-ferro); border: 1px solid var(--border); border-radius: 999px; cursor: var(--cursor-mao, pointer); }
 .cl .cl-chip:hover { border-color: var(--forja-brasa); }
 .cl .cl-chip.own { border-color: var(--forja-brasa); }
 .cl .cl-chip.gone { color: var(--text-2); }
@@ -141,7 +148,7 @@ a.cb-tile:hover { background: var(--forja-ferro); }
 .sig-ans { color: var(--text-2); }
 .sig-order { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 0 0 8px; padding: 0; list-style: none; counter-reset: sig; }
 .sig-order li { counter-increment: sig; }
-.sig-order button { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0; background: none; border: 0; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.sig-order button { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0; background: none; border: 0; color: var(--text); font: inherit; text-align: left; cursor: var(--cursor-mao, pointer); }
 .sig-order button::before { content: counter(sig) "."; color: var(--text-2); font-variant-numeric: tabular-nums; }
 .sig-order button:hover span { text-decoration: underline; }
 .sig-vs h4 { margin: 18px 0 8px; }

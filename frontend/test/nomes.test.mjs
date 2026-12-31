@@ -17,7 +17,7 @@ const babel = createRequire(createRequire(import.meta.url).resolve('@vitejs/plug
 const GIVEN = new Set([...Object.getOwnPropertyNames(globalThis), 'window', 'document', 'localStorage', 'sessionStorage', 'location', 'history',
   'navigator', 'self', 'requestAnimationFrame', 'cancelAnimationFrame', 'ResizeObserver', 'IntersectionObserver', 'MutationObserver',
   'getComputedStyle', 'confirm', 'alert', 'prompt', 'Image', 'FileReader', 'Worker', 'HTMLElement', 'Element', 'Node', 'CSS',
-  'undefined', 'arguments', 'postMessage', 'onmessage', 'matchMedia', 'WebSocket', 'EventSource', 'CustomEvent', 'KeyboardEvent', 'DOMParser', 'XMLSerializer', 'HashChangeEvent', 'Notification', 'AudioContext', 'VideoDecoder', 'EncodedVideoChunk']);
+  'undefined', 'arguments', 'postMessage', 'onmessage', 'matchMedia', 'WebSocket', 'EventSource', 'CustomEvent', 'KeyboardEvent', 'DOMParser', 'XMLSerializer', 'HashChangeEvent', 'Notification', 'AudioContext', 'AudioBuffer', 'VideoDecoder', 'EncodedVideoChunk']);
 
 /** The names of a file that nothing in it declares or imports. */
 export function unknownNames(code, filename = 'x.jsx') {

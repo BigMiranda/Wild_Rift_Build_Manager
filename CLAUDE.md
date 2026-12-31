@@ -698,6 +698,10 @@ keep these in sync with the Java side when a rule changes.
   never touches the user's own recording, deletes nothing) and `replays.js` finds the moments in the video by the match's clock.
   `obsStudio.js` splits the stream's sound on the user's click and puts it back. `ChatService` reads Twitch (anonymous) and YouTube (the user's key in
   `backend/data/chave-youtube.txt`: never in git, a log or an answer). `LiveSettings` = `aprendizado › aovivo_ajustes`. The pause's cards: `pauseCards.js` and `StageReportModel` (pure).
+  Sounds (`docs/ao-vivo-obs.md`): the OBS page makes them for the stream and `StageSound` (`stageSound.js`, pure) makes the same ones in the app at once,
+  for the user's ears; a new sound of the scene goes in both. The hammer pointer is the whole app's and the site's (`SiteHammer`, Aa › Mouse): a clickable
+  thing uses `var(--cursor-mao, pointer)`, never a bare `cursor: pointer`. A variation of the plan (`planVariations.js`, pure) is a loose proposal of "Meus
+  planos" with `nota` and `contra`, written in the analysis and shown again when a draft answers its signs.
 
 ## Branch work and design docs
 

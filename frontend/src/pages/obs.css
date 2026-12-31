@@ -284,12 +284,12 @@ html.obs, html.obs body { zoom: 1 !important; }   /* the app's reading zoom woul
 /* the analysis after a match: a part at a time on the left, the match in short under the camera at the right */
 .ob-analise { display: flex; flex-direction: column; gap: calc(var(--u) * 3); padding: calc(var(--u) * 4) calc(var(--u) * 6) calc(var(--u) * 4); background: var(--forja-carvao); font-size: calc(var(--u) * 3.2); }
 .ob-analise nav { display: flex; gap: calc(var(--u) * 1); flex: none; border-bottom: 1px solid var(--forja-borda); }
-.ob-analise nav button { flex: 0 1 auto; min-width: 0; min-height: 0; padding: calc(var(--u) * 1) calc(var(--u) * 2.4); border: 0; border-bottom: calc(var(--u) * .5) solid transparent; border-radius: 0; background: none; color: var(--forja-cinzas-2); font: 600 calc(var(--u) * 3) var(--forja-fonte); white-space: nowrap; cursor: pointer; }
+.ob-analise nav button { flex: 0 1 auto; min-width: 0; min-height: 0; padding: calc(var(--u) * 1) calc(var(--u) * 2.4); border: 0; border-bottom: calc(var(--u) * .5) solid transparent; border-radius: 0; background: none; color: var(--forja-cinzas-2); font: 600 calc(var(--u) * 3) var(--forja-fonte); white-space: nowrap; cursor: var(--cursor-mao, pointer); }
 .ob-analise nav button.on { color: var(--forja-brasa-viva); border-bottom-color: var(--forja-brasa); }
 .ob-analise nav button.sem { color: var(--forja-apagado); }
 .ob-an-parte { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: calc(var(--u) * 3); animation: ob-camp-in .4s cubic-bezier(.2, .8, .3, 1); }
 .ob-analise h4 { margin: 0; font-size: calc(var(--u) * 3); font-weight: 650; color: var(--forja-cinzas-2); }
-.ob-analise [role=button] { cursor: pointer; }
+.ob-analise [role=button] { cursor: var(--cursor-mao, pointer); }
 .ob-an-vazio { align-self: center; max-width: 80%; text-align: center; font-family: var(--forja-fonte-titulo); font-size: calc(var(--u) * 6); color: var(--forja-cinzas-2); }
 .ob-an-vazio.indo { color: var(--forja-brasa-viva); animation: ob-pulsa 1.6s ease-in-out infinite; }
 .ob-an-lado { background: var(--forja-carvao-fundo); display: grid; place-items: center; }

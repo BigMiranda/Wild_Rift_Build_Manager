@@ -5,6 +5,8 @@ import { shapeOf } from '../livePlan.js';
 import { onAir, readScene } from '../obsScene.js';
 import { stageOf } from '../liveGame.js';
 import { nextPart } from '../matchAnalysis.js';
+import { warmSounds } from '../components/obs/Burn.jsx';
+import { KINDS } from '../obsBurn.js';
 import { pointerFeed, useStageMoves } from '../components/obs/Hammer.jsx';
 import { setRuneCatalog } from '../runes.js';
 import { Square, Strip, Whole } from '../components/obs/pieces.jsx';
@@ -85,6 +87,7 @@ function Page() {
   const [, tick] = useState(0);
   const version = useRef(null);
 
+  useEffect(() => (whole ? warmSounds(['toque', 'compra', ...KINDS]) : undefined), [whole]);
   useEffect(() => {
     document.documentElement.classList.add('obs');
     const size = () => setBox([window.innerWidth, window.innerHeight]);

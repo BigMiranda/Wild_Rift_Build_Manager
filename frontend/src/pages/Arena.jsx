@@ -1722,7 +1722,7 @@ export function ArenaMap({ result, frame, paused, names, pickPoint, onPick, onSe
       </div>
       <svg ref={svgRef} viewBox={view} preserveAspectRatio="xMidYMid meet" width="100%" height={H}
         onMouseMove={onMove} onMouseLeave={() => setHover(null)} onClick={onClick}
-        style={{ cursor: pickPoint != null ? 'crosshair' : 'pointer' }}>
+        style={{ cursor: pickPoint != null ? 'crosshair' : 'var(--cursor-mao, pointer)' }}>
         <g transform="scale(1,-1)">
           {world ? <RiftGround world={world} /> : (
             <>

@@ -5,6 +5,7 @@ import PhonePanel from '../PhonePanel.jsx';
 import Studio from '../Studio.jsx';
 import { ChampionChoice } from './SceneEditor.jsx';
 import { useSecondsLeft } from './OffAir.jsx';
+import { useHeard } from './StageSound.jsx';
 import './sceneEditor.css';
 
 /**
@@ -37,6 +38,7 @@ export default function Broadcast({ sc, game, live }) {
           {SCREENS.map((k) => <button key={k} type="button" className={ar.tela === k ? 'on' : ''} aria-pressed={ar.tela === k} title={t(`air.${k}Help`)} onClick={() => go(k)}>{t(`air.${k}`)}</button>)}
         </span>
         <button type="button" className={scene.oculta ? '' : 'active'} aria-pressed={!scene.oculta} onClick={() => change({ oculta: !scene.oculta })}>{t(scene.oculta ? 'plan.obs.off' : 'plan.obs.on')}</button>
+        <Ears />
       </div>
       <div className="se-air-more">
         {ar.tela === 'auto' && <span>{t('air.now')} <b>{t(`air.${drawn}`)}</b></span>}
@@ -74,6 +76,17 @@ export default function Broadcast({ sc, game, live }) {
       {live && <Studio />}
       {error && <p className="notice error">{error}</p>}
     </section>
+  );
+}
+
+/** The stream's sounds in this browser too, and how loud: nobody has to listen to OBS, which is always a little late. */
+function Ears() {
+  const [heard, hear] = useHeard();
+  return (
+    <span className="se-ears">
+      <label title={t('ears.help')}><input type="checkbox" checked={heard.on} onChange={(e) => hear({ on: e.target.checked })} /> {t('ears.on')}</label>
+      {heard.on && <input type="range" min="0" max="100" step="5" value={heard.volume} aria-label={t('ears.volume')} title={t('ears.volume')} onChange={(e) => hear({ volume: Number(e.target.value) })} />}
+    </span>
   );
 }
 

@@ -72,6 +72,9 @@ public class GuideService implements com.ornnplanner.arena.ArenaService.GuideRea
         public String id;
         public String nome;
         public List<Guide.Node> nodes = new ArrayList<>();
+        /** A variation of a match's plan (frontend planVariations.js): the user's words, and the draft it was written for. */
+        public String nota;
+        public Map<String, Object> contra;
     }
 
     /** A match to read a guide against: builds (saved) of the enemies, the lane opponent among them, gold and minute. */

@@ -13,6 +13,7 @@ import { ENCASA, PTCASA } from './i18n-casa.js';
 import { ENSIG, PTSIG } from './i18n-assinatura.js';
 import { ENC, PTC } from './i18n-colegas.js';
 import { ENAOVIVO, PTAOVIVO } from './i18n-aovivo.js';
+import { mouseOf } from './siteHammer.js';
 
 /**
  * Minimal i18n: the language lives in module state, set by App before each render, so plain functions (t, statLabel,
@@ -27,11 +28,11 @@ export function loadSettings() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null');
     const scale = ['normal', 'grande', 'live'].includes(saved?.scale) ? saved.scale : 'normal';
-    if (saved && (saved.lang === 'pt' || saved.lang === 'en')) return { lang: saved.lang, abbr: saved.abbr === 'en' ? 'en' : 'pt', scale };
+    if (saved && (saved.lang === 'pt' || saved.lang === 'en')) return { lang: saved.lang, abbr: saved.abbr === 'en' ? 'en' : 'pt', scale, mouse: mouseOf(saved.mouse) };
   } catch {
     /* storage unavailable: defaults */
   }
-  return { lang: 'pt', abbr: 'pt', scale: 'normal' };
+  return { lang: 'pt', abbr: 'pt', scale: 'normal', mouse: mouseOf() };
 }
 
 export function saveSettings(s) {

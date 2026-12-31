@@ -23,6 +23,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -62,8 +63,13 @@ class PublicExportTest {
             GuideService.Loose idea = new GuideService.Loose();
             idea.id = "h1";
             idea.nome = "Ideia minha";
+            idea.nota = "feridas mais cedo";
+            idea.contra = Map.of("adversario", "Darius", "venceu", false);
             openGuide.hipoteses = List.of(idea);
-            assertEquals("Ideia minha", guides.save(openGuide).hipoteses.get(0).nome, "a guide keeps its loose proposals");
+            GuideService.Loose back = guides.save(openGuide).hipoteses.get(0);
+            assertEquals("Ideia minha", back.nome, "a guide keeps its loose proposals");
+            assertEquals("feridas mais cedo", back.nota, "and a variation's words");
+            assertEquals("Darius", back.contra.get("adversario"), "and the draft it was written for");
             // the OBS scene: kept, with a version the page asks by
             com.ornnplanner.api.ObsSceneStore scene = ctx.getBean(com.ornnplanner.api.ObsSceneStore.class);
             String before = scene.version();

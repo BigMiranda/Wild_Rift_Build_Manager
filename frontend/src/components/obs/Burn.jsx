@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { COVER, HOLD, kindFor, makeBurn, paintBurn, purchaseSound, soundOf, STRIKE, tapSound, TOTAL, WIDE } from '../../obsBurn.js';
+import { COVER, HOLD, kindFor, makeBurn, paintBurn, purchaseSound, soundOf, STRIKE, TAPS, tapSound, TOTAL, WIDE } from '../../obsBurn.js';
 
 /** Made once for each kind and shape: the first one would otherwise start late. */
 const burns = new Map();
@@ -11,20 +11,35 @@ const burnOf = (kind, w, h) => {
 
 let audio = null;
 const sounds = new Map();
-const MADE = { compra: purchaseSound, toque: tapSound };
+const MADE = { compra: purchaseSound };
+const RATE = 48000;     // of every sound: the browser fits it to the card
+let taps = 0;
+function bufferOf(kind, turn = 0) {
+  const key = `${kind}${turn}`;
+  if (!sounds.has(key)) {
+    const samples = kind === 'toque' ? tapSound(RATE, turn) : MADE[kind]?.(RATE) ?? soundOf(kind, RATE);
+    const buffer = new AudioBuffer({ length: samples.length, sampleRate: RATE });
+    buffer.copyToChannel(samples, 0);
+    sounds.set(key, buffer);
+  }
+  return sounds.get(key);
+}
+
+/** Makes sounds ahead, one at a time (60 to 190 ms each), so that the first of each is not late. Gives what stops it. */
+export function warmSounds(kinds) {
+  const all = kinds.flatMap((k) => (k === 'toque' ? Array.from({ length: TAPS }, (_, i) => [k, i]) : [[k, 0]]));
+  const timers = typeof AudioBuffer === 'undefined' ? [] : all.map(([k, i], n) => setTimeout(() => bufferOf(k, i), 400 + 350 * n));
+  return () => timers.forEach(clearTimeout);
+}
+
 /** Plays a transition's sound, a purchase's ('compra') or the mouse's ('toque') (volume 0-100). A browser tab stays silent until its first click; OBS plays by itself. */
 export function play(kind, volume) {
+  const turn = kind === 'toque' ? taps++ % TAPS : 0;
   try {
     audio ??= new AudioContext();
-    if (!sounds.has(kind)) {
-      const samples = MADE[kind]?.(audio.sampleRate) ?? soundOf(kind, audio.sampleRate);
-      const buffer = audio.createBuffer(1, samples.length, audio.sampleRate);
-      buffer.copyToChannel(samples, 0);
-      sounds.set(kind, buffer);
-    }
     audio.resume();
     const source = audio.createBufferSource();
-    source.buffer = sounds.get(kind);
+    source.buffer = bufferOf(kind, turn);
     const gain = audio.createGain();
     gain.gain.value = (volume / 100) ** 2;   // what the ear takes for half
     source.connect(gain).connect(audio.destination);

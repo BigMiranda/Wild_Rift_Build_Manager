@@ -18,6 +18,7 @@ import { lastMatch } from './lastMatch.js';
 import { unzoom } from './zoom.js';
 import { decodeBuild } from './shareLink.js';
 import { loadBrainDefaults } from './brainDefaults.js';
+import { MOUSE } from './siteHammer.js';
 
 // What is not part of choosing a build loads when it is opened.
 // the bench and the planner's sections bring the charts: only once a build is worked on
@@ -31,6 +32,7 @@ const Compare = part(bench, 'Compare');
 const BuildLabSection = part(planner, 'BuildLabSection');
 const BuildMessage = part(planner, 'BuildMessage');
 const PrepEditors = part(planner, 'PrepEditors');
+const SiteHammer = lazy(() => import('./components/SiteHammer.jsx'));
 const Builds = lazy(() => import('./pages/Builds.jsx'));
 const Guides = lazy(() => import('./pages/Guides.jsx'));
 const Arena = lazy(() => import('./pages/Arena.jsx'));
@@ -139,6 +141,12 @@ export default function App() {
           {SCALES.map((s) => <option key={s} value={s}>{t(`settings.scale.${s}`)}</option>)}
         </select>
       </label>
+      <label title={t('settings.mouseHelp')}>
+        {t('settings.mouse')}
+        <select value={settings.mouse} onChange={(e) => changeSettings({ mouse: e.target.value })}>
+          {MOUSE.map((m) => <option key={m} value={m}>{t(`settings.mouse.${m}`)}</option>)}
+        </select>
+      </label>
     </div>
   );
 
@@ -157,6 +165,7 @@ export default function App() {
     <BuildProvider meta={meta} items={items}>
       <DrawerProvider>
         <Shell meta={meta} items={items} reload={reload} error={error} settingsBox={settingsBox} />
+        {settings.mouse !== 'nao' && <Suspense fallback={null}><SiteHammer sound={settings.mouse === 'som'} /></Suspense>}
       </DrawerProvider>
     </BuildProvider>
   );

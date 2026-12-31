@@ -28,7 +28,8 @@
 .se-air { display: grid; gap: 8px; padding: 10px 12px; margin: 0 0 12px; font-size: 13.5px; background: var(--forja-ferro); border: 1px solid var(--forja-borda); border-radius: var(--forja-raio); }
 .se-air.on-air { border-color: var(--forja-brasa); }
 .se-air-main, .se-air-more { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
-.se-air-main > button:last-child { margin-left: auto; }
+.se-air-main > button { margin-left: auto; }
+.se-ears { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; } .se-ears input[type="range"] { width: 90px; }
 .se-air-more { min-height: 34px; }
 .se-air-more label { display: inline-flex; align-items: center; gap: 6px; }
 .se-air-phone { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding-top: 8px; border-top: 1px solid var(--forja-borda); }

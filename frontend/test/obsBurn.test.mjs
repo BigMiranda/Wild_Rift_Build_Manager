@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { pourTrail } from '../src/components/obs/sparks.js';
 
-const { CHOICES, COVER, HOLD, KINDS, kindFor, makeBurn, paintBurn, soundOf, tapSound, TOTAL } = await import('../src/obsBurn.js');
+const { CHOICES, COVER, HOLD, KINDS, kindFor, makeBurn, paintBurn, soundOf, TAPS, tapSound, TOTAL } = await import('../src/obsBurn.js');
 const { NAME_MAX, readScene, SCREENS } = await import('../src/obsScene.js');
 
 const alphas = (burn, t) => { const d = new Uint8ClampedArray(burn.w * burn.h * 4); paintBurn(burn, t, d); return d.filter((_, i) => i % 4 === 3); };
@@ -31,8 +31,13 @@ test('o som nunca estoura, começa e termina em silêncio e sai sempre igual', (
 
 test('a batidinha do mouse é curta, não estoura e vem mais baixa que a transição', () => {
   const s = tapSound(8000);
-  assert.ok(s.length <= 0.5 * 8000 && s.every((v) => Math.abs(v) <= 0.901));
+  assert.ok(s.length <= 0.6 * 8000 && s.every((v) => Math.abs(v) <= 0.901));
   assert.ok(Math.max(...s.slice(-400).map(Math.abs)) < 0.05);
+  // macia: sobe em alguns milissegundos em vez de estalar, e nenhuma sai igual à anterior
+  const fine = tapSound(44100);
+  const top = (from, to) => Math.max(...fine.slice(from * 44.1, to * 44.1).map(Math.abs));
+  assert.ok(top(0, 1) < 0.2 * top(0, 40), `${top(0, 1)} de ${top(0, 40)}`);
+  assert.equal(new Set(Array.from({ length: TAPS }, (_, i) => tapSound(8000, i).join())).size, TAPS);
   const scene = readScene({});
   assert.ok(scene.mouse.som && scene.mouse.volume < scene.transicao.volume);
   assert.deepEqual(readScene({ mouse: { som: false, volume: 300 } }).mouse, { som: false, rastro: true, volume: 100 });

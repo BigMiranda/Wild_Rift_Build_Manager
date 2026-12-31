@@ -5,6 +5,8 @@ import { nextPart, PARTS } from '../matchAnalysis.js';
 import { layoutScene } from '../obsScene.js';
 import { pointerFeed } from './obs/Hammer.jsx';
 import SceneView from './obs/SceneView.jsx';
+import { useHeard } from './obs/StageSound.jsx';
+import PlanVariations from './PlanVariations.jsx';
 import Replays from './Replays.jsx';
 import './obs/sceneEditor.css';
 
@@ -16,10 +18,11 @@ const STAYS = 20;
  * and the OBS page follows (part, pick and the mouse as a hammer). From here the match is collected, and the user goes on
  * to the next draft when they want: nothing opens over it.
  */
-export default function AnalysisPanel({ sc, data, live, byId, onLeave }) {
+export default function AnalysisPanel({ sc, data, live, byId, items, profiles, onLeave }) {
   const { analise, jogo, provaveis, fichas } = data;
   const [at, setAt] = useState({ parte: 'build', alvo: null });
   const [clip, setClip] = useState(null);
+  const [heard] = useHeard();
   const box = useRef(null);
   const [k, setK] = useState(0);
   const feed = useRef(null);
@@ -93,13 +96,14 @@ export default function AnalysisPanel({ sc, data, live, byId, onLeave }) {
       <div className="se-stage an-app-stage" ref={box} style={{ aspectRatio: `${plan.w} / ${plan.h}` }} onPointerMove={(e) => point(e)} onPointerDown={(e) => point(e, true)}>
         {k > 0 && (
           <div className="se-canvas" style={{ width: plan.w, height: plan.h, transform: `scale(${k})` }}>
-            <SceneView scene={scene} game={jogo} likely={provaveis} byId={byId} reader={live.reader} facts={fichas} analysis={analise}
+            <SceneView scene={scene} game={jogo} likely={provaveis} byId={byId} reader={live.reader} facts={fichas} analysis={analise} tapped={heard.on ? heard.volume / 100 : 0}
               stage={{ clip, onClipEnd: () => play(null), part: at.parte, pick: at.alvo, feed: feed.current, onPart: (p) => go({ parte: p, alvo: null }), onPick: (p) => go({ alvo: p }) }} />
           </div>
         )}
       </div>
       <Replays analise={analise} now={clip} onPlay={play} />
       <Collect {...{ analise, live }} accounts={sc.elos} />
+      <PlanVariations data={analise} byId={byId} items={items} profiles={profiles} />
     </section>
   );
 }

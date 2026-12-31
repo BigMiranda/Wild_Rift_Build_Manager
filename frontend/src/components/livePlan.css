@@ -76,3 +76,7 @@
 .live-order .buildbar-item[data-drop='after'] { box-shadow: 3px 0 0 var(--forja-brasa); }
 .live-order .buildbar-item.selected { border-color: var(--forja-brasa); background: var(--forja-brasa-suave); }
 @media (max-width: 999px) { .live-side:not(.draft) { order: -1; } }
+/* what the user wrote for a draft like this one */
+.lp-back { display: grid; gap: 8px; padding: 10px 12px; border-left: 3px solid var(--forja-metal); background: var(--forja-carvao-fundo); border-radius: var(--forja-raio); } .lp-back h5 { margin: 0; font-size: 14px; }
+.lp-back-one { display: grid; gap: 5px; } .lp-back-one + .lp-back-one { padding-top: 8px; border-top: 1px solid var(--forja-borda); } .lp-back-one p { margin: 0; }
+.lp-back-items, .lp-back-do { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
