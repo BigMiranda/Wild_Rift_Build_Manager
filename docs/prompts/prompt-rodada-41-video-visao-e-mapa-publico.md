@@ -1,4 +1,4 @@
-# Rodada 41 — O vídeo da partida, a visão no minimapa, o mapa público da live e a precisão das lutas simples
+# Rodada 41 — O mapa público da live em tempo real, o vídeo da partida e a precisão das lutas simples
 
 > Prompt para o Claude Code, no branch `main` (último commit revisado: e7c50a4). Leia o `CLAUDE.md`,
 > `docs/ao-vivo-celular.md`, `docs/ao-vivo-estudio.md`, `docs/ao-vivo-analise.md`, `docs/ao-vivo-obs.md` e
@@ -17,24 +17,116 @@
    vida, mana, distância para o adversário de rota e estilo de jogo. A pergunta principal é **"o que eu fiz quando tomei
    tanto dano na rota, e o que fiz quando não tomei?"**.
 2. Saber o que cada time enxerga, com o minimapa claro, escuro ou misturado, contando moitas e inimigos fora de vista.
-3. Um **minimapa próprio para a live**, no lugar do mapa coberto, que deixe o público ver que há uma luta ou um gank sem
+3. Um **minimapa próprio para a live, em tempo real**, no lugar do mapa coberto, que deixe o público ver que há uma luta ou um gank sem
    entregar informação a quem joga contra ele.
-4. Lutas simples simuladas com erro muito baixo, e uma Arena bonita de assistir.
+4. Poder **atrasar a live** de alguns segundos até 5 minutos.
+5. Lutas simples simuladas com erro muito baixo, e uma Arena bonita de assistir.
+
+São três blocos. O **A roda ao vivo**, durante a partida, sobre a tela do celular, e não depende de gravação nenhuma. O **B
+analisa a gravação** depois da partida. O **C é o simulador**. A leitura do minimapa (Parte 1) é uma só, pura sobre uma
+imagem, e serve ao A e ao B.
 
 ## Regras que valem para todas as partes
 
 - **Durante a partida, nenhum toque no jogo.** O leitor só olha.
 - **Nada novo para o jogador durante a partida.** Recarga estimada do inimigo, última posição, área provável, quem vê
   quem: nada disso aparece no app, em aviso ou em som enquanto a partida corre. A análise é só depois do fim. A única
-  leitura nova ao vivo é a do mapa público (Parte 5), e ela só aparece na página do OBS.
+  leitura nova ao vivo é a do mapa público (Partes 1 e 2), e ela só aparece na página do OBS.
 - **Medido, estimado e desconhecido são três coisas**, no dado guardado e na tela. Na dúvida, o leitor recusa.
 - **Privacidade:** vídeos, quadros e nomes de jogadores nunca vão para o git, um log, o site ou o export. Uma tabela
   nova entra em `RealMatchScreenService.TABLES`, em `PublicExporter.DROPPED` e no apagar de um colega.
-- **Leves por padrão:** a análise do vídeo é um trabalho em segundo plano que pausa, continua e nunca roda durante uma
+- **Leve por padrão:** a análise do vídeo é um trabalho em segundo plano que pausa, continua e nunca roda durante uma
   partida. Meça o tempo e escreva no doc; não prometa um tempo antes de medir.
 - Cálculo puro separado do desenho e da captura, com testes. Textos em PT e EN.
 
-## Parte 1 — Um vídeo limpo para analisar
+# Bloco A — Em tempo real, durante a partida
+
+## Parte 1 — Ler o minimapa: quem está onde, e o que está claro ou escuro
+
+- **Calibragem:** a relação entre os pixels do minimapa e o mapa da Arena (`mapa_7_3d.yml`, 40 unidades por pixel no print
+  base) para o tamanho da imagem, conferida pelas torres e pelos Nexos. Refaça sozinha se o tamanho do minimapa mudar.
+- **Os dez campeões** pelo retrato dentro do círculo da cor do time, só entre os dez da partida. Siga cada um no tempo:
+  ninguém pula mais do que a velocidade permite, salvo teleporte, volta à base e ultimate global.
+- **Ícones em cima uns dos outros:** prefira "não sei" a trocar dois campeões.
+- **Também no minimapa:** torres de pé e caídas, tropas por rota, sentinelas aliadas e as inimigas reveladas, pings e o
+  retângulo da câmera. Os dois últimos precisam sair da leitura de claro e escuro.
+- **Ao vivo:** use o fluxo que o app já recebe do celular, só o recorte do minimapa, 2 a 4 vezes por segundo. Meça o peso no
+  PC e no celular com a live montada. Sem a tela do celular no app, vale a janela do scrcpy; pelo cabo, não há leitura.
+
+**Claro e escuro.** O minimapa pode estar todo claro, todo escuro ou misturado, e o leitor tem de acertar os três.
+
+- **Não compare uma parte do mapa com a outra:** num mapa todo claro ou todo escuro isso inventa uma divisão. Compare
+  cada ponto com **duas referências do mesmo ponto**, uma clara e uma escura, tiradas de muitos quadros. Chão claro na
+  sombra e parede escura iluminada deixam de confundir.
+- Saída por célula da grade do mapa: `claro`, `escuro` ou `incerto`, com a confiança. Tire antes os ícones, os pings, as
+  tropas e o retângulo da câmera, e alise no tempo para não piscar.
+- Uma referência para cada aparência do mapa: os dragões mudam o terreno. Sem referência para ela, `incerto`.
+- **De onde vem a luz:** campeão, tropa, torre ou sentinela aliada. Uma área clara sem nada disso é visão de origem
+  desconhecida. Os alcances de visão não estão no projeto: peça a medida em `pendencias-usuario.md`, e até lá marque EST.
+
+## Parte 2 — O mapa público da live
+
+**O pedido:** no lugar do mapa coberto, um minimapa que mostre só **o que os dois times já sabem**, para o público perceber
+uma luta em equipe ou um gank em outra rota. Quem estiver assistindo para jogar contra o usuário não pode ganhar nada.
+
+**Desenho:** mais um valor em `cena.mapa.mostra` (`publico`), na mesma peça. O mapa é **redesenhado** (o chão do `RiftMap` e
+os retratos): nenhum pixel do minimapa do jogo passa, nem numa transição.
+Tudo em tempo real: do jogo ao mapa público, a meta é até 1 s (EST).
+
+**A câmera:** no arranjo novo do usuário, ela fica **embaixo** do mapa, sempre à vista. O mapa público não pode contar com a
+câmera para tapar nada nem passar por cima dela. Confira os dois lugares em cada tela da cena.
+
+**Quem aparece:**
+
+| Quem | Aparece quando |
+|---|---|
+| aliado, e o próprio usuário | um campeão, tropa ou torre **inimiga** visível o tem no alcance de visão, sem parede nem moita no meio |
+| inimigo | está visível para o nosso time **e** ele próprio vê algum aliado: os dois lados sabem do contato |
+| morto, torre caída, objetivo feito | sempre: o jogo anuncia aos dois times |
+
+**Quem nunca aparece:**
+- inimigo visto só por uma sentinela, por uma habilidade ou de dentro de uma moita: entregaria a nossa visão;
+- aliado que não se sabe se foi visto;
+- sentinelas, pings, tropas e o **claro e escuro** da Parte 1, porque o contorno da luz mostra onde estão as sentinelas.
+
+O jogo não diz quando um aliado foi visto: isto é dedução. **Na dúvida, esconde.** Um campeão a menos é um erro aceitável;
+um a mais é um vazamento.
+
+**Avisos para o público**, contando só quem já está no mapa público: "Luta no Dragão, 3 contra 2", "Gank no Meio". Um
+aviso dura o bastante para ser lido e não pisca.
+
+**Segurança:**
+- leitura com mais de 1,5 s, minimapa não reconhecido, confiança baixa ou leitor parado: volta na hora a tampa opaca;
+- não aparece no app nem na prévia da cena durante a partida, porque "o inimigo está vendo este aliado" é informação que o
+  jogo não dá ao jogador. Na prévia, use uma partida antiga;
+- desligado de início. Só pode ser escolhido depois de passar na prova abaixo.
+
+**Prova:** situações montadas (moita, parede, sentinela, inimigo invisível, ícones sobrepostos, mapa todo claro, todo escuro,
+misto, leitor parado) e trechos de 5 partidas conferidos pelo usuário. **Nenhum vazamento.** Escreva também quantas vezes
+escondeu alguém que podia mostrar. Meça o peso no PC e no celular com a live montada.
+
+## Parte 3 — O atraso da live
+
+**O pedido:** uma opção de atrasar o que o público vê, de alguns segundos até 5 minutos, com escolhas prontas (sem atraso, 15 s,
+30 s, 1, 2 e 5 min) e um valor livre.
+
+- **Tudo atrasa junto:** jogo, som, câmera, microfone, mapa público, compras na bigorna e trocas de tela. Atrasar só a imagem do
+  celular deixaria a voz e a câmera do usuário minutos à frente do jogo.
+- **Use o atraso do próprio OBS** (Configurações › Avançado, "Atraso da transmissão"), que segura a live já montada. O app o liga
+  e escolhe o tempo no clique do usuário, pela conexão que já lê o perfil do OBS (`obsStudio.js`), ou mostra os passos.
+- Conferido no código do OBS em 31/12/2026: o atraso é aplicado **ao iniciar a transmissão**. Com a live no ar, a tela diz que a
+  mudança só vale na próxima, e nunca encerra a live para aplicá-la.
+- O app continua em tempo real para o usuário. Confira que a gravação local, o `zero` do relógio e os replays não mudam.
+- "No ar" mostra o atraso em uso e avisa de dois efeitos: o chat responde com esse tempo a mais, e "fechar câmera e microfone" não
+  apaga o que já foi captado e ainda vai ao ar.
+- Mostre a memória que o OBS estima para o tempo escolhido.
+- O atraso soma segurança, mas **não afrouxa as regras do mapa público**.
+
+**Pronto quando:** com 1 minuto, a voz, a câmera, o jogo e o mapa chegam juntos numa transmissão de teste não listada.
+
+# Bloco B — A análise da gravação, depois da partida
+
+## Parte 4 — Um vídeo limpo para analisar
 
 **O problema:** o OBS grava a cena já montada, e nela o mapa coberto fica por cima do minimapa
 (`obsScene.js`, a peça `mapa`: 19% × 40% do jogo). Pelo código, a gravação da partida não serve para ler o minimapa.
@@ -51,7 +143,7 @@ Confirme numa gravação do usuário antes de começar.
 
 **Pronto quando:** uma partida inteira gravada abre, tem o minimapa visível e o relógio lido bate com o do vídeo em até 1 s.
 
-## Parte 2 — O que o vídeo diz do usuário
+## Parte 5 — O que o vídeo diz do usuário
 
 `tools/video/` (Python; reaproveite `tela.py` e `texto.py`; OpenCV para ler o vídeo). Meça e escolha o ritmo: comece com
 10 quadros por segundo para vida e habilidades.
@@ -64,28 +156,9 @@ Confirme numa gravação do usuário antes de começar.
 - **Recarga da ultimate dos outros:** veja se o placar aberto ou os retratos dos aliados a mostram. Se mostrarem, leia;
   se não, escreva no doc que o jogo não mostra.
 
-## Parte 3 — O minimapa: quem está onde
+## Parte 6 — A visão na análise
 
-- **Calibragem:** a relação entre os pixels do minimapa e o mapa da Arena (`mapa_7_3d.yml`, 40 unidades por pixel no print
-  base) para o tamanho do vídeo, conferida pelas torres e pelos Nexos. Refaça sozinha se o tamanho do minimapa mudar.
-- **Os dez campeões** pelo retrato dentro do círculo da cor do time, só entre os dez da partida. Siga cada um no tempo:
-  ninguém pula mais do que a velocidade permite, salvo teleporte, volta à base e ultimate global.
-- **Ícones em cima uns dos outros:** prefira "não sei" a trocar dois campeões.
-- **Também no minimapa:** torres de pé e caídas, tropas por rota, sentinelas aliadas e as inimigas reveladas, pings e o
-  retângulo da câmera. Os dois últimos precisam sair da leitura de claro e escuro.
-
-## Parte 4 — A visão: claro, escuro e os dois juntos
-
-**Claro e escuro.** O minimapa pode estar todo claro, todo escuro ou misturado, e o leitor tem de acertar os três.
-
-- **Não compare uma parte do mapa com a outra:** num mapa todo claro ou todo escuro isso inventa uma divisão. Compare
-  cada ponto com **duas referências do mesmo ponto**, uma clara e uma escura, tiradas de muitos quadros. Chão claro na
-  sombra e parede escura iluminada deixam de confundir.
-- Saída por célula da grade do mapa: `claro`, `escuro` ou `incerto`, com a confiança. Tire antes os ícones, os pings, as
-  tropas e o retângulo da câmera, e alise no tempo para não piscar.
-- Uma referência para cada aparência do mapa: os dragões mudam o terreno. Sem referência para ela, `incerto`.
-- **De onde vem a luz:** campeão, tropa, torre ou sentinela aliada. Uma área clara sem nada disso é visão de origem
-  desconhecida. Os alcances de visão não estão no projeto: peça a medida em `pendencias-usuario.md`, e até lá marque EST.
+As leituras da Parte 1, agora sobre o vídeo limpo da partida inteira.
 
 **Os inimigos, em três estados:**
 
@@ -103,50 +176,13 @@ Confirme numa gravação do usuário antes de começar.
 **Na análise** (depois da partida): a porcentagem do mapa e do rio com visão por minuto, quanto tempo cada inimigo ficou
 sumido, os ganks sofridos com e sem aviso no minimapa, e quanto o usuário avançou com o caçador inimigo sumido.
 
-## Parte 5 — O mapa público da live
-
-**O pedido:** no lugar do mapa coberto, um minimapa que mostre só **o que os dois times já sabem**, para o público perceber
-uma luta em equipe ou um gank em outra rota. Quem estiver assistindo para jogar contra o usuário não pode ganhar nada.
-
-**Desenho:** mais um valor em `cena.mapa.mostra` (`publico`), na mesma peça. O mapa é **redesenhado** (o chão do `RiftMap` e
-os retratos): nenhum pixel do minimapa do jogo passa, nem numa transição.
-
-**Quem aparece:**
-
-| Quem | Aparece quando |
-|---|---|
-| aliado, e o próprio usuário | um campeão, tropa ou torre **inimiga** visível o tem no alcance de visão, sem parede nem moita no meio |
-| inimigo | está visível para o nosso time **e** ele próprio vê algum aliado: os dois lados sabem do contato |
-| morto, torre caída, objetivo feito | sempre: o jogo anuncia aos dois times |
-
-**Quem nunca aparece:**
-- inimigo visto só por uma sentinela, por uma habilidade ou de dentro de uma moita: entregaria a nossa visão;
-- aliado que não se sabe se foi visto;
-- sentinelas, pings, tropas e o **claro e escuro** da Parte 4, porque o contorno da luz mostra onde estão as sentinelas.
-
-O jogo não diz quando um aliado foi visto: isto é dedução. **Na dúvida, esconde.** Um campeão a menos é um erro aceitável;
-um a mais é um vazamento.
-
-**Avisos para o público**, contando só quem já está no mapa público: "Luta no Dragão, 3 contra 2", "Gank no Meio". Um
-aviso dura o bastante para ser lido e não pisca.
-
-**Segurança:**
-- leitura com mais de 1,5 s, minimapa não reconhecido, confiança baixa ou leitor parado: volta na hora a tampa opaca;
-- um atraso opcional, em segundos, só para este mapa;
-- não aparece no app nem na prévia da cena durante a partida, porque "o inimigo está vendo este aliado" é informação que o
-  jogo não dá ao jogador. Na prévia, use uma partida antiga;
-- desligado de início. Só pode ser escolhido depois de passar na prova abaixo.
-
-**Prova:** situações montadas (moita, parede, sentinela, inimigo invisível, ícones sobrepostos, mapa todo claro, todo escuro,
-misto, leitor parado) e trechos de 5 partidas conferidos pelo usuário. **Nenhum vazamento.** Escreva também quantas vezes
-escondeu alguém que podia mostrar. Meça o peso no PC e no celular com a live montada.
-
-## Parte 6 — A fase de rotas: o adversário e as trocas
+## Parte 7 — A fase de rotas: o adversário e as trocas
 
 - **O adversário na tela principal:** vida, escudo e distância. O minimapa é pequeno demais para dizer se ele está no alcance.
   Converta pixels em unidades pela perspectiva da câmera, conferida com alcances conhecidos de habilidades.
-- **As habilidades dele:** comece por um confronto que o usuário grave bastante. Só conta o que foi visto. A recarga é uma
-  faixa, pelo posto possível e pelos itens lidos no placar. Um modelo treinado só entra se formas e cores não bastarem.
+- **As habilidades dele:** cada campeão tem efeitos próprios na tela, e o leitor precisa aprender um a um, com exemplos. O app
+  conta quais adversários mais aparecem nas gravações do usuário e começa pelo primeiro da lista; os outros entram um por
+  vez, cada um depois de passar na conferência. Só conta o que foi visto. A recarga é uma faixa, pelo posto possível e pelos itens lidos no placar. Um modelo treinado só entra se formas e cores não bastarem.
 - **Uma troca** começa quando um dos dois perde vida para o outro e termina depois de alguns segundos sem dano (o limite no
   seed, EST). Guarde: quem começou, a distância, habilidades gastas, vida e mana perdidas de cada lado, tropas em volta e
   quem mais estava visível.
@@ -155,7 +191,7 @@ escondeu alguém que podia mostrar. Meça o peso no PC e no celular com a live m
 - **Na análise:** as 3 trocas que mais custaram e as 3 melhores, cada uma com o trecho do vídeo e uma frase do que aconteceu.
   Uma causa só é dita quando a medida a mostra, como "sua 3 estava em recarga havia 4 s".
 
-## Parte 7 — O estilo de jogo, pelas médias
+## Parte 8 — O estilo de jogo, pelas médias
 
 - **Medidas por partida:** distância mediana do adversário, tempo no alcance dele, trocas por minuto, quem começa, saldo de
   vida, dano sofrido com habilidades em recarga, mana gasta por minuto, tempo sem mana para o combo, quanto avança na
@@ -165,7 +201,9 @@ escondeu alguém que podia mostrar. Meça o peso no PC e no celular com a live m
   onde é perigoso. Mostre "visto em X% do tempo" ao lado. Nunca trate "não visto" como "não estava".
 - **O uso:** comparar vitórias e derrotas, e o começo e o fim da temporada, pela mesma regra de sorte dos relatórios.
 
-## Parte 8 — A mana passa a custar
+# Bloco C — O simulador
+
+## Parte 9 — A mana passa a custar
 
 Hoje a Arena sabe cobrar recurso (`canPay`, `POOL_RESOURCES`), mas nenhuma ficha de `kits_7_3i.yml` traz custo de mana. As
 IAs conjuram de graça, e as builds com muita redução de recarga saem melhores do que são.
@@ -176,16 +214,16 @@ IAs conjuram de graça, e as builds com muita redução de recarga saem melhores
 - **Muda as lutas de propósito:** mostre a diferença nos golden, regrave com a justificativa, suba `FIGHT_RULES` e
   `regras_luta.yml` juntos e deixe a rotina medir as IAs de novo.
 - **Confira o caso do usuário:** Ornn com muita redução de recarga cedo tem de ficar sem mana numa troca longa. Compare com o
-  que a Parte 2 leu nas partidas dele.
+  que a Parte 5 leu nas partidas dele.
 - Atualize o README, que diz que a mana não é cobrada.
 
-## Parte 9 — Lutas simples com erro baixo
+## Parte 10 — Lutas simples com erro baixo
 
 Nenhum teste compara uma luta simples inteira com o jogo. As partidas reais misturam número errado com decisão errada.
 
 - **O roteiro do Treino**, em `docs/fichas/roteiro-treino.md`, para o usuário gravar. Comece por Ornn × Darius (fichas A e sem
   depender de crítico): nível, itens, runas, distância e as ações de cada gravação.
-- **O comparador:** lê o vídeo (Partes 2 e 6), repete as mesmas ações na Arena nos mesmos segundos e põe os dois lado a lado,
+- **O comparador:** lê o vídeo (Partes 5 e 7), repete as mesmas ações na Arena nos mesmos segundos e põe os dois lado a lado,
   com o primeiro instante em que se separam.
 - **Os degraus.** Só se passa ao próximo quando o anterior fecha:
 
@@ -202,12 +240,12 @@ Nenhum teste compara uma luta simples inteira com o jogo. As partidas reais mist
 - Acertar as simples não garante as gerais, que dependem das decisões. O veredito da calibração continua sendo o das
   partidas reais.
 
-## Parte 10 — O comportamento da IA, pelas médias
+## Parte 11 — O comportamento da IA, pelas médias
 
-Só depois das Partes 7 a 9. Use as médias do usuário (distância, quando troca, quando recua, reserva de mana) como mais um
+Só depois das Partes 8 a 10. Use as médias do usuário (distância, quando troca, quando recua, reserva de mana) como mais um
 estilo, sem mexer nas fichas. Separe partidas de ajuste e de teste, e só aplique se as de teste melhorarem além da sorte.
 
-## Parte 11 — A Arena bonita de assistir
+## Parte 12 — A Arena bonita de assistir
 
 O motor não muda de linguagem. Só o mapa da tela muda; o resto segue em React, no app e no site.
 
@@ -219,6 +257,8 @@ O motor não muda de linguagem. Só o mapa da tela muda; o resto segue em React,
 - **Comece por Ornn × Darius** e mostre ao usuário antes de levar para todos.
 - **Os momentos que decidiram a luta** marcados na linha do tempo: o combo, a recarga errada, o item que ativou.
 - Um aviso discreto de que é simulação, com a qualidade da ficha.
+
+# Metas e decisões
 
 ## Metas do leitor (EST)
 
@@ -233,14 +273,16 @@ Conferidas à mão em trechos de partidas que o leitor nunca viu. Uma parte que 
 | trocas com o adversário | 90% achadas |
 | mapa público | nenhum vazamento |
 
-## Para o usuário decidir
+## Decidido pelo usuário (31/12/2026)
 
-Siga com o recomendado; anote a resposta quando vier.
+- **A câmera** aparece sempre, embaixo do mapa.
+- **O atraso** é da live inteira, com o tempo que ele escolher, até 5 minutos.
+- **O mapa público** roda em tempo real; o resto da leitura nova é da análise da gravação.
 
-1. **Mapa público:** o próprio usuário segue a mesma regra dos aliados (recomendado) ou aparece sempre, já que a tela do jogo
-   mostra mais ou menos onde ele está?
-2. **Atraso do mapa público:** nenhum (recomendado, pois só mostra o que os dois sabem) ou alguns segundos?
-3. **Primeiro confronto** para ler as habilidades do adversário: o que ele mais tiver em vídeo (recomendado) ou outro.
+## Falta decidir
+
+**O retrato do campeão do usuário no mapa público** (não a câmera): segue a regra dos aliados, só quando um inimigo pode vê-lo
+(vale até a resposta), ou aparece o tempo todo?
 
 ## Fora desta rodada
 
