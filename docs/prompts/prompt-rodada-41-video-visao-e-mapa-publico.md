@@ -20,7 +20,8 @@
 3. Um **minimapa próprio para a live, em tempo real**, no lugar do mapa coberto, que deixe o público ver que há uma luta ou um gank sem
    entregar informação a quem joga contra ele.
 4. Poder **atrasar a live** de alguns segundos até 5 minutos.
-5. Lutas simples simuladas com erro muito baixo, e uma Arena bonita de assistir.
+5. Uma **imagem própria** no lugar da câmera fechada e o **microfone pelo app**, com os filtros do OBS.
+6. Lutas simples simuladas com erro muito baixo, e uma Arena bonita de assistir.
 
 São três blocos. O **A roda ao vivo**, durante a partida, sobre a tela do celular, e não depende de gravação nenhuma. O **B
 analisa a gravação** depois da partida. O **C é o simulador**. A leitura do minimapa (Parte 1) é uma só, pura sobre uma
@@ -73,6 +74,10 @@ uma luta em equipe ou um gank em outra rota. Quem estiver assistindo para jogar 
 os retratos): nenhum pixel do minimapa do jogo passa, nem numa transição.
 Tudo em tempo real: do jogo ao mapa público, a meta é até 1 s (EST).
 
+**A próxima compra não some:** hoje a tampa do mapa mostra o próximo item do plano que o usuário monta antes da partida. Com o mapa
+público ali, ela passa para a barra da build ou para a peça `decisao`, sem aparecer duas vezes. A compra na bigorna, que usa o
+lugar do mapa, também precisa de outro lugar. Se a leitura falhar e a tampa voltar, volta a tampa com o próximo item.
+
 **A câmera:** no arranjo novo do usuário, ela fica **embaixo** do mapa, sempre à vista. O mapa público não pode contar com a
 câmera para tapar nada nem passar por cima dela. Confira os dois lugares em cada tela da cena.
 
@@ -96,9 +101,10 @@ um a mais é um vazamento.
 aviso dura o bastante para ser lido e não pisca.
 
 **Segurança:**
-- leitura com mais de 1,5 s, minimapa não reconhecido, confiança baixa ou leitor parado: volta na hora a tampa opaca;
+- leitura com mais de 1,5 s, minimapa não reconhecido, confiança baixa ou leitor parado: volta na hora a tampa opaca com o próximo item;
 - não aparece no app nem na prévia da cena durante a partida, porque "o inimigo está vendo este aliado" é informação que o
   jogo não dá ao jogador. Na prévia, use uma partida antiga;
+- "Mostrar sempre o meu campeão" é uma opção à parte, desligada: ela entrega a posição exata do usuário, e a tela diz isso;
 - desligado de início. Só pode ser escolhido depois de passar na prova abaixo.
 
 **Prova:** situações montadas (moita, parede, sentinela, inimigo invisível, ícones sobrepostos, mapa todo claro, todo escuro,
@@ -124,9 +130,37 @@ escondeu alguém que podia mostrar. Meça o peso no PC e no celular com a live m
 
 **Pronto quando:** com 1 minuto, a voz, a câmera, o jogo e o mapa chegam juntos numa transmissão de teste não listada.
 
+## Parte 4 — A imagem no lugar da câmera e o microfone pelo app
+
+**A imagem.** Ao fechar a câmera, a cena põe no lugar dela um desenho fixo de câmera riscada (`SceneView.jsx › Closed`). O usuário
+quer a **imagem dele**:
+
+- escolher um arquivo (PNG, JPG ou WebP) na Cena do OBS, com prévia, preencher ou caber inteira, e "voltar ao desenho padrão";
+- uma só para todas as câmeras, ou uma por câmera;
+- vale também para a câmera com o fundo recortado, que hoje fica sem nada no lugar;
+- a câmera some **antes** de a imagem entrar, sem um quadro das duas. Se a imagem não abrir, vale o desenho padrão, nunca a câmera;
+- a imagem fica só neste computador: nunca no git, no site ou no export.
+
+**O microfone.** Hoje ele é do OBS, e o app só o fecha trocando para uma cena sem microfone. O usuário quer o som dele pelo app,
+com as configurações que estão no OBS, inclusive os filtros. Em dois passos:
+
+1. **O app comanda o microfone que está no OBS:** escolher qual é, abrir e fechar sem trocar de cena, volume, medidor de nível e a
+   lista de filtros, ligando e desligando cada um. O som continua passando pelos filtros do próprio OBS, então fica igual. Pede a
+   conexão com senha (WebSocket); sem ela, continua a troca de cena.
+2. **O app capta o microfone** e o entrega na página do OBS, como opção desligada de início:
+   - lê os filtros do microfone no OBS (`GetSourceFilterList`) e refaz os que têm equivalente: ganho, porta de ruído, compressor,
+     limitador e equalizador. A redução de ruído pede uma biblioteca: proponha qual antes de pôr. **Um plugin VST não pode ser
+     lido:** a tela diz quais filtros ficaram de fora;
+   - desligue o tratamento de voz do navegador, que mudaria o som por cima dos filtros;
+   - o microfone do OBS fica mudo enquanto o do app está no ar, para não sair em dobro, e volta quando a opção é desligada;
+   - avise que uma página do app precisa ficar aberta. Se ela fechar, a live fica sem voz, e isso aparece bem visível;
+   - grave a mesma fala pelos dois caminhos, meça o atraso para a câmera e deixe o usuário comparar antes de usar numa live.
+
+**Nos dois passos:** com a câmera e o microfone fechados, nenhuma reconexão, erro ou troca de cena os reabre. Só o clique do usuário.
+
 # Bloco B — A análise da gravação, depois da partida
 
-## Parte 4 — Um vídeo limpo para analisar
+## Parte 5 — Um vídeo limpo para analisar
 
 **O problema:** o OBS grava a cena já montada, e nela o mapa coberto fica por cima do minimapa
 (`obsScene.js`, a peça `mapa`: 19% × 40% do jogo). Pelo código, a gravação da partida não serve para ler o minimapa.
@@ -143,7 +177,7 @@ Confirme numa gravação do usuário antes de começar.
 
 **Pronto quando:** uma partida inteira gravada abre, tem o minimapa visível e o relógio lido bate com o do vídeo em até 1 s.
 
-## Parte 5 — O que o vídeo diz do usuário
+## Parte 6 — O que o vídeo diz do usuário
 
 `tools/video/` (Python; reaproveite `tela.py` e `texto.py`; OpenCV para ler o vídeo). Meça e escolha o ritmo: comece com
 10 quadros por segundo para vida e habilidades.
@@ -156,7 +190,7 @@ Confirme numa gravação do usuário antes de começar.
 - **Recarga da ultimate dos outros:** veja se o placar aberto ou os retratos dos aliados a mostram. Se mostrarem, leia;
   se não, escreva no doc que o jogo não mostra.
 
-## Parte 6 — A visão na análise
+## Parte 7 — A visão na análise
 
 As leituras da Parte 1, agora sobre o vídeo limpo da partida inteira.
 
@@ -176,7 +210,7 @@ As leituras da Parte 1, agora sobre o vídeo limpo da partida inteira.
 **Na análise** (depois da partida): a porcentagem do mapa e do rio com visão por minuto, quanto tempo cada inimigo ficou
 sumido, os ganks sofridos com e sem aviso no minimapa, e quanto o usuário avançou com o caçador inimigo sumido.
 
-## Parte 7 — A fase de rotas: o adversário e as trocas
+## Parte 8 — A fase de rotas: o adversário e as trocas
 
 - **O adversário na tela principal:** vida, escudo e distância. O minimapa é pequeno demais para dizer se ele está no alcance.
   Converta pixels em unidades pela perspectiva da câmera, conferida com alcances conhecidos de habilidades.
@@ -191,7 +225,7 @@ sumido, os ganks sofridos com e sem aviso no minimapa, e quanto o usuário avan�
 - **Na análise:** as 3 trocas que mais custaram e as 3 melhores, cada uma com o trecho do vídeo e uma frase do que aconteceu.
   Uma causa só é dita quando a medida a mostra, como "sua 3 estava em recarga havia 4 s".
 
-## Parte 8 — O estilo de jogo, pelas médias
+## Parte 9 — O estilo de jogo, pelas médias
 
 - **Medidas por partida:** distância mediana do adversário, tempo no alcance dele, trocas por minuto, quem começa, saldo de
   vida, dano sofrido com habilidades em recarga, mana gasta por minuto, tempo sem mana para o combo, quanto avança na
@@ -203,7 +237,7 @@ sumido, os ganks sofridos com e sem aviso no minimapa, e quanto o usuário avan�
 
 # Bloco C — O simulador
 
-## Parte 9 — A mana passa a custar
+## Parte 10 — A mana passa a custar
 
 Hoje a Arena sabe cobrar recurso (`canPay`, `POOL_RESOURCES`), mas nenhuma ficha de `kits_7_3i.yml` traz custo de mana. As
 IAs conjuram de graça, e as builds com muita redução de recarga saem melhores do que são.
@@ -214,16 +248,16 @@ IAs conjuram de graça, e as builds com muita redução de recarga saem melhores
 - **Muda as lutas de propósito:** mostre a diferença nos golden, regrave com a justificativa, suba `FIGHT_RULES` e
   `regras_luta.yml` juntos e deixe a rotina medir as IAs de novo.
 - **Confira o caso do usuário:** Ornn com muita redução de recarga cedo tem de ficar sem mana numa troca longa. Compare com o
-  que a Parte 5 leu nas partidas dele.
+  que a Parte 6 leu nas partidas dele.
 - Atualize o README, que diz que a mana não é cobrada.
 
-## Parte 10 — Lutas simples com erro baixo
+## Parte 11 — Lutas simples com erro baixo
 
 Nenhum teste compara uma luta simples inteira com o jogo. As partidas reais misturam número errado com decisão errada.
 
 - **O roteiro do Treino**, em `docs/fichas/roteiro-treino.md`, para o usuário gravar. Comece por Ornn × Darius (fichas A e sem
   depender de crítico): nível, itens, runas, distância e as ações de cada gravação.
-- **O comparador:** lê o vídeo (Partes 5 e 7), repete as mesmas ações na Arena nos mesmos segundos e põe os dois lado a lado,
+- **O comparador:** lê o vídeo (Partes 6 e 8), repete as mesmas ações na Arena nos mesmos segundos e põe os dois lado a lado,
   com o primeiro instante em que se separam.
 - **Os degraus.** Só se passa ao próximo quando o anterior fecha:
 
@@ -240,12 +274,12 @@ Nenhum teste compara uma luta simples inteira com o jogo. As partidas reais mist
 - Acertar as simples não garante as gerais, que dependem das decisões. O veredito da calibração continua sendo o das
   partidas reais.
 
-## Parte 11 — O comportamento da IA, pelas médias
+## Parte 12 — O comportamento da IA, pelas médias
 
-Só depois das Partes 8 a 10. Use as médias do usuário (distância, quando troca, quando recua, reserva de mana) como mais um
+Só depois das Partes 9 a 11. Use as médias do usuário (distância, quando troca, quando recua, reserva de mana) como mais um
 estilo, sem mexer nas fichas. Separe partidas de ajuste e de teste, e só aplique se as de teste melhorarem além da sorte.
 
-## Parte 12 — A Arena bonita de assistir
+## Parte 13 — A Arena bonita de assistir
 
 O motor não muda de linguagem. Só o mapa da tela muda; o resto segue em React, no app e no site.
 
@@ -277,12 +311,9 @@ Conferidas à mão em trechos de partidas que o leitor nunca viu. Uma parte que 
 
 - **A câmera** aparece sempre, embaixo do mapa.
 - **O atraso** é da live inteira, com o tempo que ele escolher, até 5 minutos.
+- **A imagem no lugar da câmera**, quando ela é fechada, é uma que ele escolhe.
+- **O microfone** passa a ser comandado, e depois captado, pelo app, com os filtros do OBS.
 - **O mapa público** roda em tempo real; o resto da leitura nova é da análise da gravação.
-
-## Falta decidir
-
-**O retrato do campeão do usuário no mapa público** (não a câmera): segue a regra dos aliados, só quando um inimigo pode vê-lo
-(vale até a resposta), ou aparece o tempo todo?
 
 ## Fora desta rodada
 
