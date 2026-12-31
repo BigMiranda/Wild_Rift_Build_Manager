@@ -40,6 +40,28 @@ imagem, e serve ao A e ao B.
   partida. Meça o tempo e escreva no doc; não prometa um tempo antes de medir.
 - Cálculo puro separado do desenho e da captura, com testes. Textos em PT e EN.
 
+# Antes de tudo — Os vídeos que o usuário já tem
+
+O usuário autorizou usar os vídeos de partidas a que você tem acesso no computador dele para ensinar e conferir os leitores.
+
+- **Ache e liste primeiro:** as gravações ligadas às partidas no app e a pasta de gravação do OBS. Se não achar os vídeos, pergunte
+  a pasta a ele; não vasculhe o computador. Anote por vídeo: duração, tamanho da imagem, patch, campeões, se é do próprio
+  usuário e o que está visível (**minimapa à mostra ou tampado**, vida, botões de habilidade).
+- **O que cada um serve para ensinar:** com o minimapa à mostra, serve a tudo. Com ele tampado pela cena, serve só para vida, mana,
+  habilidades, distância e trocas. Se nenhum mostrar o minimapa, as Partes 1 e 2 começam com vídeos novos (Parte 5): diga isso
+  ao usuário logo, com a lista.
+- **Separe por partida inteira**, antes de começar: umas para ensinar, outras só para a prova. Nunca quadros da mesma partida nos
+  dois lados, e nunca ajuste nada olhando as da prova.
+- **As respostas certas:** o que já foi coletado da partida (campeões, abates, ouro, itens) confere parte sozinho. O resto pede
+  marcação: monte uma página local simples em que o usuário só confirma ou corrige, começando pelos quadros em que o leitor tem
+  mais dúvida.
+- **Meça com eles os alcances de visão:** o raio claro em volta de um campeão, uma torre ou uma tropa aliada que esteja sozinha, longe
+  de paredes e moitas. O mesmo tipo de unidade vê a mesma distância nos dois times (hipótese a conferir). Só peça uma medida no
+  Treino do que os vídeos não derem.
+- **Só leitura:** nunca edite, mova, renomeie ou apague um vídeo. Recortes e modelos de imagem ficam numa pasta local fora do git; os
+  nomes de jogadores são cobertos nos recortes, e nada é enviado a outro serviço.
+- Escreva em `docs/rodada-41.md` quantos vídeos serviram a cada leitura e o acerto nas partidas da prova.
+
 # Bloco A — Em tempo real, durante a partida
 
 ## Parte 1 — Ler o minimapa: quem está onde, e o que está claro ou escuro
@@ -64,7 +86,8 @@ imagem, e serve ao A e ao B.
 - Uma referência para cada aparência do mapa: os dragões mudam o terreno. Sem referência para ela, `incerto`.
 - **De onde vem a luz:** campeão, tropa ou torre aliada, pela distância. Uma área clara sem nenhum deles perto é "outra visão".
 - **Sentinelas ficam de fora**, por decisão do usuário: não leia nem estime nenhuma, de nenhum dos times.
-- Os alcances de visão não estão no projeto: peça a medida em `pendencias-usuario.md`, e até lá marque EST.
+- Os alcances de visão não estão no projeto: meça nos vídeos, com a fonte no seed. O que eles não derem fica EST e vai para
+  `pendencias-usuario.md`.
 
 ## Parte 2 — O mapa público da live
 
@@ -174,7 +197,7 @@ com as configurações que estão no OBS, inclusive os filtros. Em dois passos:
 
 **O problema:** o OBS grava a cena já montada, e nela o mapa coberto fica por cima do minimapa
 (`obsScene.js`, a peça `mapa`: 19% × 40% do jogo). Pelo código, a gravação da partida não serve para ler o minimapa.
-Confirme numa gravação do usuário antes de começar.
+A lista dos vídeos, feita no começo, confirma isso.
 
 - **Guarde o vídeo do celular antes da cena.** O app já recebe a imagem comprimida (`live/PhoneScreenService`,
   `PhoneStream`): grave esse mesmo fluxo em arquivo, sem comprimir de novo e sem abrir um segundo fluxo no celular.
@@ -325,6 +348,7 @@ Conferidas à mão em trechos de partidas que o leitor nunca viu. Uma parte que 
 - **O microfone** passa a ser comandado, e depois captado, pelo app, com os filtros do OBS.
 - **O campeão dele** aparece sempre no mapa público.
 - **A visão do inimigo** é estimada pela distância até os campeões, as tropas e as torres dele. Sentinelas não são estimadas.
+- **Os vídeos de partidas** que já estão no computador dele servem para ensinar os leitores.
 - **O mapa público** roda em tempo real; o resto da leitura nova é da análise da gravação.
 
 ## Fora desta rodada
