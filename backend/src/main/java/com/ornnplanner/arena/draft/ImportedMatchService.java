@@ -1193,6 +1193,7 @@ public class ImportedMatchService {
         // the Dados screens read by an older reader first (ler_print.py VERSION), then the loadout and the Item and Rune
         // tabs' numbers (partida.py lote: only folders whose numbers were read by older models)
         run(List.of(python, "-u", root.resolve("tools/leitor/ler_print.py").toString(), "ler-tudo"), j);
+        run(List.of(python, "-u", root.resolve("tools/leitor/ler_print.py").toString(), "graficos"), j);
         j.log.add("relendo " + rows.size() + " partidas já importadas: o equipamento, os números das abas Item e Runa e as sugestões...");
         List<String> cmd = new ArrayList<>(List.of(python, "-u", root.resolve("tools/leitor/partida.py").toString(), "lote"));
         for (Map<String, Object> r : rows) {

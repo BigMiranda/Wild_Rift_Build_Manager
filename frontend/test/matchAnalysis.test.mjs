@@ -41,7 +41,7 @@ test('a curva da tela final vale mais que a dos placares abertos', () => {
   const five = (g) => Array.from({ length: 5 }, () => ({ ouro: g }));
   const progress = { quadros: [{ t: 600, nos: five(5000), eles: five(4800) }, { t: 700, nos: five(5000), eles: [{ ouro: 1 }] }] };
   assert.deepEqual(curveOf(progress, null), { source: 'placar', gold: [{ m: 10, v: 1000 }], exp: [] });
-  assert.equal(curveOf(progress, { curvas: { ouro: [0, 1, null, 3], exp: [] } }).gold.length, 3);
+  assert.equal(curveOf(progress, { curvas: { ouro: [[0, 0], [30, 1], [90, 3]], exp: [] } }).gold[2].m, 1.5);
   assert.equal(curveOf(null, null).source, null);
 });
 

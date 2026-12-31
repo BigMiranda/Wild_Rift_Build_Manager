@@ -689,6 +689,9 @@ keep these in sync with the Java side when a rule changes.
   and OBS, `AfterMatchService` for the collected screens, `api/StageCast` = the user's clicks and mouse sent to the page), the next draft under it until
   the user leaves; "Coletar esta partida" is the user's click, never automatic. An area of the scene may carry a camera's link (private: never logged,
   versioned or exported). `PhoneMirrorService` keeps the user's scrcpy open (`planner.scrcpy`, `planner.adb`); its test uses a stand-in program.
+  The analysis' timeline: `tools/leitor/eventos.py` reads the marks under the end chart (`graficos.eventos`: first tower, Herald, dragons, Baron, Elder,
+  fights; a mark is a fight, not a kill) and `curva` gives each dot its second (a match under 15 min has a dot every 30 s); `matchTimeline.js` (pure),
+  `components/obs/Timeline.jsx`, also in the match screen's Gráficos. Stored matches get them by `ler_print.py graficos` ("reler importadas").
   Coração de Aço's number is read all match long from the user's row of effects (`tela.py › stacks`, `glifos-acumulos.json`) and may lack its
   thousand: `Stacks` (pure) works it out by its growth live and by the item's own damage at the end (`docs/ao-vivo-celular.md`).
   The app as the stream's studio (`docs/ao-vivo-estudio.md`, package `live/`, `api/LiveStageController` `/api/aovivo`, local only; the user starts and

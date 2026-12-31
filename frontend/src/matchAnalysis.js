@@ -71,9 +71,9 @@ export function finalItems(player, real, byName, byId) {
 
 // ---------------------------------------------------------------- the curve and its moments
 
-/** The gold difference, ours minus theirs: a point a minute from the end screens, else the scoreboards the user opened. */
+/** The gold difference, ours minus theirs: the points of the end screens' chart, else the scoreboards the user opened. */
 export function curveOf(progress, real) {
-  const read = (key) => (real?.curvas?.[key] ?? []).map((v, m) => ({ m, v })).filter((p) => p.v != null);
+  const read = (key) => (real?.curvas?.[key] ?? []).map(([s, v]) => ({ m: s / 60, v }));
   if (read('ouro').length > 2) return { source: 'fim', gold: read('ouro'), exp: read('exp') };
   const sum = (rows) => (rows?.length === 5 && rows.every((r) => r.ouro != null) ? rows.reduce((s, r) => s + r.ouro, 0) : null);
   const gold = (progress?.quadros ?? []).map((q) => ({ m: q.t / 60, v: sum(q.nos) == null || sum(q.eles) == null ? null : sum(q.nos) - sum(q.eles) })).filter((p) => p.v != null);
@@ -103,9 +103,11 @@ export function momentsOf(points, won) {
   let turn = -1;
   for (let i = 1; i < val.length; i++) if (val[i - 1] <= 0 && val[i] > 0) turn = i;
   if (turn > 0 && val.slice(0, turn).some((v) => v <= -LEAD) && val.slice(turn).every((v) => v > 0)) add('virada', turn);
+  // the biggest minute: against the point a minute before (a short match has a point every half minute)
+  const within = (i) => { let k = i - 1; while (k > 0 && points[i].m - points[k].m < 0.99) k--; return val[i] - val[k]; };
   let jump = 1;
-  for (let i = 1; i < val.length; i++) if (Math.abs(val[i] - val[i - 1]) > Math.abs(val[jump] - val[jump - 1])) jump = i;
-  const by = val[jump] - val[jump - 1];
+  for (let i = 1; i < val.length; i++) if (Math.abs(within(i)) > Math.abs(within(jump))) jump = i;
+  const by = within(jump);
   if (Math.abs(by) >= 2 * LEAD) out.push({ kind: 'salto', m: points[jump].m, v: Math.abs(by), ours: by * s > 0 });
   if (val[top] >= LEAD) add('pico', top);
   return out.sort((a, b) => a.m - b.m);
