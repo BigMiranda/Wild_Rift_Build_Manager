@@ -4,6 +4,7 @@ dados.json, next to the screenshots. Numbers are read with digit models cut from
 is fixed), not a generic OCR: each glyph of a number is compared with the models of tools/leitor/glifos.json.
 
   python tools/leitor/ler_print.py ler capturas/coletadas/2026-12-01_020352
+  python tools/leitor/ler_print.py graficos                      # only the charts, of the folders read before version 5
   python tools/leitor/ler_print.py ler-tudo                      # every collected folder not read (or read by an older version)
   python tools/leitor/ler_print.py treinar <pasta> <gabarito.json>    # the digit models, from known values
 
@@ -23,6 +24,7 @@ import yaml
 from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import eventos  # noqa: E402
 import dicas  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -34,7 +36,8 @@ CHART_GLYPHS = os.path.join(HERE, 'glifos-grafico.json')
 # The three labels above the zero line (2756 x 1268): the top one is 3 steps, the next 2, the last 1.
 AXIS_LABELS = ((400, 3), (486, 2), (572, 1))
 AXIS_X = (262, 378)
-VERSION = 4   # 2: the tooltips (dicas.py); 3: the broken "%" and the gold "1"; 4: the "%" in up to 7 pieces, "9.51 1"; ler-tudo reads again older readings
+OLDEST = 4    # what ler-tudo does not read again whole: from here on only the charts changed (`graficos`)
+VERSION = 5   # 2: the tooltips (dicas.py); 3: the broken "%" and the gold "1"; 4: the "%" in up to 7 pieces, "9.51 1"; 5: the marks under the chart (eventos.py), the curve by the second; ler-tudo reads again older readings
 SIZE = (8, 14)
 
 
@@ -300,7 +303,8 @@ def read_chart(reader, img, scale_reader=None):
     step = 86 * sy
     top, text, conf = chart_scale(scale_reader or chart_reader() or reader, img)
     # the dots: near white pixels in the plot, grouped by column runs
-    region = a[int(360 * sy):int(950 * sy), x0:x1]
+    y0, y1 = eventos.PLOT
+    region = a[int(y0 * sy):int(y1 * sy), x0:x1]
     white = (region.min(axis=2) > 225)
     cols = np.nonzero(white.any(axis=0))[0]
     dots = []
@@ -318,13 +322,51 @@ def read_chart(reader, img, scale_reader=None):
         if len(run) < 3:
             continue
         ys = np.nonzero(white[:, run[0]:run[-1] + 1].any(axis=1))[0]
-        cy = ys.mean() + 360 * sy
+        cy = ys.mean() + y0 * sy
         cx = (run[0] + run[-1]) / 2 + x0
         values.append({'x': float(cx), 'valor': round(float((zero - cy) / step * (top / 3)), 0)})
-    return {'escala': top, 'escala_texto': text, 'confianca_escala': round(conf, 3), 'pontos': [v['valor'] for v in values]}
+    values = [v['valor'] for v in values]
+    at = eventos.times(eventos.dots(a)) if (sx, sy) == (1, 1) else None
+    out = {'escala': top, 'escala_texto': text, 'confianca_escala': round(conf, 3), 'pontos': values}
+    if at and len(at) == len(values):
+        out['curva'] = [[t, v] for t, v in zip(at, values)]   # every dot with its second
+        if at[2] == 60:
+            out['pontos'] = values[::2]   # a dot every 30 s (a match under 15 minutes): `pontos` is one a minute everywhere
+    return out
 
 
 # ------------------------------------------------------------------ a folder
+
+def read_charts(folder, files, reader=None):
+    """{ouro, exp: the curves; eventos: the marks under them}."""
+    out = {}
+    for key, stem in (('ouro', '40-grafico-ouro'), ('exp', '41-grafico-exp')):
+        name = next((f for f in files if f.startswith(stem)), None)
+        if name:
+            img = load(os.path.join(folder, name))
+            out[key] = read_chart(reader, img)
+            marks = eventos.read(img) if key == 'ouro' else None   # the two charts have the same marks
+            if marks:
+                out['eventos'] = marks
+    return out
+
+
+def reread_charts(folder):
+    """Only the charts of a folder read by an older version, in its dados.json; True = there was something to read."""
+    path = os.path.join(folder, 'dados.json')
+    try:
+        old = json.load(open(path, encoding='utf-8'))
+        if not OLDEST <= old.get('leitor', 0) < VERSION:
+            return False
+        charts = read_charts(folder, sorted(os.listdir(folder)))
+    except (OSError, ValueError):
+        return False
+    if charts:   # the screenshots are kept for 60 days: without them the old reading stays
+        old['graficos'] = charts
+    old['leitor'] = VERSION
+    json.dump(old, open(path, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    return bool(charts)
+
 
 def read_folder(folder, reader=None):
     sc = screens()
@@ -345,10 +387,7 @@ def read_folder(folder, reader=None):
         out['dicas'], warnings = dicas.read_tips(folder, files, out['dados'], dicas.TipReader(Reader(tips)),
                                                  load(os.path.join(folder, name)) if name else None)
         out['avisos'] += warnings
-    for key, stem in (('ouro', '40-grafico-ouro'), ('exp', '41-grafico-exp')):
-        name = next((f for f in files if f.startswith(stem)), None)
-        if name:
-            out['graficos'][key] = read_chart(reader, load(os.path.join(folder, name)))
+    out['graficos'] = read_charts(folder, files, reader)
     # what is kept as crops (read later, or by a person): the scoreboard, the runes and items, the tooltips
     for f in files:
         if f.startswith(('01-', '11-', '20-', '30-')):
@@ -502,7 +541,7 @@ def stale(folder):
     if not os.path.exists(path):
         return True
     try:
-        return json.load(open(path, encoding='utf-8')).get('leitor', 0) < VERSION
+        return json.load(open(path, encoding='utf-8')).get('leitor', 0) < OLDEST
     except ValueError:
         return True
 
@@ -513,6 +552,7 @@ def main():
     r = sub.add_parser('ler')
     r.add_argument('pasta')
     sub.add_parser('ler-tudo')
+    sub.add_parser('graficos')
     i = sub.add_parser('identificar', help='prints enviadas: reconhece cada tela, escreve o manifesto e lê')
     i.add_argument('pasta')
     ra = sub.add_parser('referencias-abas', help='as referências das abas de Estatísticas, de uma pasta coletada')
@@ -526,6 +566,11 @@ def main():
     a = ap.parse_args()
     if a.cmd == 'treinar':
         train(a.pasta, a.gabarito)
+    elif a.cmd == 'graficos':
+        from multiprocessing import Pool
+        base = os.path.join(ROOT, 'capturas', 'coletadas')
+        with Pool(max(1, min(4, (os.cpu_count() or 2) // 2))) as pool:
+            print('gráficos lidos de novo: %d' % sum(pool.map(reread_charts, [os.path.join(base, d) for d in sorted(os.listdir(base))], chunksize=4)))
     elif a.cmd == 'referencias-abas':
         tab_refs(a.pasta)
     elif a.cmd == 'identificar':

@@ -1,0 +1,59 @@
+/* The match by the clock (Timeline.jsx): the user's team is blue and the other red, as in the game's own end chart */
+.tl { --nos: #5b9bea; --eles: #e0675c; display: grid; gap: calc(var(--u) * 2); font-variant-numeric: tabular-nums; }
+.tl .nosso { --lado: var(--nos); }
+.tl .deles { --lado: var(--eles); }
+.tl-marca { fill: var(--lado, currentColor); flex: none; }
+.tl-svg { display: block; overflow: visible; font-size: calc(var(--u) * 2.3); touch-action: pan-y; }
+.tl-svg:focus-visible { outline: 2px solid var(--forja-brasa); outline-offset: 2px; }
+.tl-svg text { fill: var(--forja-cinzas-2); }
+.tl-svg .fundo { fill: var(--forja-ferro); opacity: .55; }
+.tl-svg .grade line { stroke: var(--forja-borda); stroke-width: 1; }
+.tl-svg path.nossa { fill: var(--nos); opacity: .32; }
+.tl-svg path.deles { fill: var(--eles); opacity: .32; }
+.tl-svg .zero { stroke: var(--forja-borda-forte); stroke-width: 2; }
+.tl-svg .ouro { fill: none; stroke: var(--forja-metal); stroke-width: calc(var(--u) * .6); stroke-linejoin: round; }
+.tl-svg .marco circle { fill: var(--forja-metal); stroke: var(--forja-carvao); stroke-width: calc(var(--u) * .4); }
+.tl-svg .marco text { fill: var(--forja-cinzas); font-weight: 650; font-size: calc(var(--u) * 2.6); paint-order: stroke; stroke: var(--forja-carvao); stroke-width: calc(var(--u) * .8); }
+.tl-obj .haste { fill: none; stroke: var(--lado); stroke-width: calc(var(--u) * .3); opacity: .55; }
+.tl-svg g, .tl-compra { transition: opacity .15s; }
+.tl-svg .apagado { opacity: .3; }
+.tl-svg .aceso .haste { opacity: 1; stroke-width: calc(var(--u) * .5); }
+.tl-svg .agora line { stroke: var(--forja-brasa); stroke-width: calc(var(--u) * .4); }
+.tl-svg .agora circle { fill: var(--forja-brasa); stroke: var(--forja-carvao); stroke-width: calc(var(--u) * .4); }
+
+.tl-painel { height: calc(var(--u) * 22); display: flex; align-items: center; gap: calc(var(--u) * 3.4); overflow: hidden; font-size: calc(var(--u) * 2.9); }
+.tl-painel ul, .tl-painel dl, .tl-painel dd { list-style: none; margin: 0; padding: 0; }
+.tl-placar { display: grid; gap: calc(var(--u) * 1.6); flex: none; }
+.tl-placar > div { display: flex; align-items: center; gap: calc(var(--u) * 2); }
+.tl-placar dt { min-width: calc(var(--u) * 9); font-weight: 650; }
+.tl-placar dd { display: flex; gap: calc(var(--u) * 2.4); }
+.tl-placar dd span { display: inline-flex; align-items: center; gap: calc(var(--u) * .6); }
+.tl-placar b { font-size: calc(var(--u) * 3.6); }
+.tl-momentos { display: grid; gap: calc(var(--u) * .4); min-width: 0; }
+.tl-momentos li { border-left: calc(var(--u) * .5) solid var(--lado, var(--forja-borda-forte)); padding-left: calc(var(--u) * 1.4); }
+.tl-momentos button, .tl-volta { min-height: 0; display: inline-flex; align-items: center; gap: calc(var(--u) * 1); padding: calc(var(--u) * .6); border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: var(--cursor-mao, pointer); }
+.tl-momentos button:disabled { opacity: 1; cursor: inherit; }
+.tl-momentos button:not(:disabled):hover, .tl-volta:hover { color: var(--forja-brasa-viva); }
+.tl-hora { display: grid; gap: calc(var(--u) * .3); flex: none; min-width: calc(var(--u) * 27); }
+.tl-hora strong { font-family: var(--forja-fonte-titulo); font-size: calc(var(--u) * 6.4); line-height: 1; }
+.tl-hora > span { display: flex; align-items: baseline; gap: calc(var(--u) * .9); color: var(--forja-cinzas-2); font-size: calc(var(--u) * 2.6); }
+.tl-hora b { color: var(--forja-cinzas); font-size: calc(var(--u) * 3.4); }
+.tl-hora i { width: calc(var(--u) * 1.6); height: calc(var(--u) * 1.6); border-radius: 50%; background: var(--lado); }
+.tl-hora i.seta { border-radius: 0; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.tl-hora .deles i.seta { transform: rotate(180deg); }
+.tl-hora .abates b { border-bottom: calc(var(--u) * .4) solid var(--lado); line-height: 1.1; }
+.tl-houve { display: grid; gap: calc(var(--u) * .7); flex: 0 1 auto; align-content: center; }
+.tl-houve li { display: flex; align-items: center; gap: calc(var(--u) * 1.2); white-space: nowrap; }
+.tl-volta { color: var(--forja-cinzas-2); text-decoration: underline; font-size: calc(var(--u) * 2.4); }
+.tl-dez { display: grid; gap: calc(var(--u) * .7); margin-left: auto; min-width: 0; flex: 1 1 0; max-width: calc(var(--u) * 92); }
+.tl-sem { margin: 0 0 0 auto; max-width: calc(var(--u) * 40); color: var(--forja-cinzas-2); font-size: calc(var(--u) * 2.4); }
+.tl-dez > small { color: var(--forja-cinzas-2); font-size: calc(var(--u) * 2.1); }
+.tl-dez ul { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: calc(var(--u) * .6); border-left: calc(var(--u) * .5) solid var(--lado); padding-left: calc(var(--u) * 1); }
+.tl-dez li { display: grid; grid-template-columns: auto 1fr; column-gap: calc(var(--u) * .8); align-items: center; border-radius: calc(var(--u) * .8); padding: calc(var(--u) * .2); }
+.tl-dez li.eu { background: var(--forja-brasa-suave); }
+.tl-dez li.rival { background: rgba(224, 103, 92, .18); }
+.tl-dez li > .champ-avatar { grid-row: span 3; }
+.tl-dez li small, .tl-dez b { line-height: 1.05; }
+.tl-dez li small { font-size: calc(var(--u) * 1.9); color: var(--forja-cinzas-2); min-height: 1em; }
+.tl-dez b { font-size: calc(var(--u) * 2.5); }
+.tl-dez .itens { display: flex; gap: 1px; min-width: 0; }

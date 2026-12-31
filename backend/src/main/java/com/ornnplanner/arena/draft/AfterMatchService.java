@@ -59,7 +59,8 @@ public class AfterMatchService {
     }
 
     /**
-     * {id, venceu, eu (a1..i5: a = the user's side), curvas: {ouro, exp} (one point a minute, ours minus theirs), jogadores:
+     * {id, venceu, eu (a1..i5: a = the user's side), curvas: {ouro, exp} ([[second, ours minus theirs]]), eventos: {objetivos:
+     * [{t, lado: nos | eles, oque: torre (the first) | dragao | arauto | barao | anciao}], lutas: [{t, lado, grande}]}, jogadores:
      * {a1: {campeao, causou, bruto (before armor and the like, without the executions: PreMitigation), sofreu, cura, ouro, participacao, itens, runas, por (who hit
      * them: {campeao, valor, fisico, magico, verdadeiro})}}, numeros: {itens, runas: [{nome, numeros, icone, rotulos}],
      * estimativas: {item: [{oque (armadura | resistencia_magica | vida | dano_ataque | poder_habilidade), valor}]}}} of the
@@ -79,11 +80,10 @@ public class AfterMatchService {
         JsonNode charts = tree(m.get("graficos"));
         Map<String, Object> curves = new LinkedHashMap<>();
         for (String k : List.of("ouro", "exp")) {
-            List<Double> points = new ArrayList<>();
-            charts.path(k).path("pontos").forEach(p -> points.add(p.isNumber() ? p.asDouble() : null));
-            curves.put(k, points);
+            curves.put(k, curve(charts.path(k)));
         }
         out.put("curvas", curves);
+        out.put("eventos", JSON.convertValue(charts.path("eventos").isObject() ? charts.path("eventos") : null, Object.class));
         Map<String, Object> players = new LinkedHashMap<>();
         List<Map<String, Object>> seats = jdbc.queryForList("SELECT lado, n, campeao, medidas FROM partida_importada_jogador WHERE partida_id = ? ORDER BY lado, n", m.get("id"));
         Map<String, Map<String, Object>> measures = new LinkedHashMap<>();
@@ -105,6 +105,23 @@ public class AfterMatchService {
             }
         }
         out.put("jogadores", players);
+        return out;
+    }
+
+    /** [[second, value]] of a chart. The game puts its dots at 0:00, 0:30 and then every minute (tools/leitor/eventos.py). */
+    private static List<List<Double>> curve(JsonNode chart) {
+        List<List<Double>> out = new ArrayList<>();
+        if (chart.path("curva").size() > 0) {
+            chart.path("curva").forEach(p -> out.add(List.of(p.path(0).asDouble(), p.path(1).asDouble())));
+            return out;
+        }
+        int i = 0;
+        for (JsonNode p : chart.path("pontos")) {
+            if (p.isNumber()) {
+                out.add(List.of(Math.max(0, 60.0 * i - 30), p.asDouble()));
+            }
+            i++;
+        }
         return out;
     }
 

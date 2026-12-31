@@ -47,8 +47,7 @@ fechada, só é notado quando a loja ou o placar é aberto; se foi há mais de 5
 
 1. **Build**: o plano contra a build feita, com os acúmulos sobre os itens, e as compras na linha do tempo;
 2. **Itens e runas**: o que o jogo contou de cada um;
-3. **Ouro**: a diferença de ouro e de experiência por minuto e os **momentos**: a maior vantagem de cada lado, a virada, o
-   melhor e o pior minuto e onde começou a subida que decidiu;
+3. **Linha do tempo** (era "Ouro"; ver "A linha do tempo" abaixo): a diferença de ouro com o que aconteceu em cima dela;
 4. **Dano**: o que veio, o que parou na build, o que passou e de quem veio; ao lado, em quem o usuário causou. Os dois por
    tipo (físico, mágico, verdadeiro), dos balões do jogo;
 5. **Os dez**: dano causado, também por tipo (só quando as partes somam o total do jogo: 2.230 de 2.238 leituras), recebido antes da defesa, ouro e participação;
@@ -74,6 +73,39 @@ abriu, se houver, e as demais ficam apagadas. Cada parte fica 20 s; um toque do 
   no de teste). O que o jogo não conta, como a Warmog, aparece como estimativa (≈), com o símbolo e a cor do atributo.
 - Uma parte mais alta que o lugar dela é desenhada menor (`Fit`): não cobre mais as abas.
 - Partidas já guardadas ganham os números novos ao **reler as importadas**; só as novas vêm assim sozinhas.
+
+### 31/12: a linha do tempo
+
+Pedido do usuário: a análise não pode mostrar menos do que o próprio jogo. O gráfico do fim da partida tem os objetivos e os
+combates embaixo da curva, e o app só lia a curva. Passo 1 do `docs/plano-ao-vivo.md`.
+
+**O que o leitor lê** (`tools/leitor/eventos.py`, formas em `glifos-eventos.json`, só sobre o print já coletado, sem tocar no
+celular): as duas faixas de baixo do gráfico, em `graficos.eventos`.
+
+- `objetivos`: segundo, time e qual (primeira torre, Arauto, dragão, Barão, dragão ancião).
+- `lutas`: segundo, time e se a marca é grande. **Uma marca é um combate, não um abate**: conferido com o relógio do leitor ao
+  vivo em 4 partidas (89 marcas), toda marca tem abate por perto (mediana de 2 s) e nenhum abate fica fora de uma marca.
+- O jogo desenha os símbolos meio transparentes, um por cima do outro. Por isso o leitor não procura cada símbolo: ele explica
+  cada monte de tinta como uma pilha de símbolos.
+- A curva ganhou o segundo de cada ponto (`curva: [[segundo, valor]]`). O primeiro ponto é 0:00, os outros 0:30, 1:30, 2:30...;
+  **em partida de menos de 15 minutos há um ponto a cada 30 s**, e o último é sempre o fim. Antes o leitor contava um ponto por
+  minuto: a duração dessas partidas curtas saía dobrada, e pontos no topo da área se perdiam. `pontos` segue com um por minuto
+  para quem já lia, agora certo nas curtas depois de reler.
+
+**Medido nos 267 gráficos guardados**: 261 têm eixo (os outros 6 são partidas refeitas ou curtas demais); os gráficos de ouro e
+de experiência da mesma partida, lidos à parte, deram as mesmas marcas nas 261; 24 pilhas conferidas a olho, todas certas
+(`casos/gabarito-eventos.json`). Falta: uma curva termina 24 s antes da última marca. Cerca de 60 partidas não têm marca
+nenhuma de torre no gráfico do jogo.
+
+**A tela** (`matchTimeline.js` puro, `components/obs/Timeline.jsx`, `eventShapes.js`): objetivos em cima, na cor do time, ligados
+à curva; os combates e as compras do usuário embaixo; o ouro aos 5, 10 e 15 minutos. O mouse num instante abre: placar, ouro, o
+que se ganhou ou perdeu nos 2 minutos seguintes, o que aconteceu ali e os dez, com ouro, KDA e itens, pelo placar mais próximo
+(até 75 s) que o usuário abriu; sem placar perto, a tela diz isso. A página do OBS acompanha o mesmo instante. A aba Gráficos da
+partida (Partidas › Partida) usa o mesmo desenho, também nas antigas depois de "reler importadas"
+(`ler_print.py graficos`: só os gráficos, sem reler o resto).
+
+"Ganhamos X nos 2 min seguintes" é o que veio depois do objetivo, não o que ele causou. Quem matou quem ainda não é lido: só
+aparece no jogo segurando o dedo em cada marca, e isso espera o usuário.
 
 ## A coleta ao fim
 

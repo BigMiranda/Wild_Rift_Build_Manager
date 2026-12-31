@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Bar, BarChart, CartesianGrid, LabelList, Legend, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { api } from '../api.js';
+import { mmss } from '../format.js';
 import { t } from '../i18n.js';
 import { navigate } from '../router.js';
 import { ChampionAvatar } from '../components/ChampionAvatar.jsx';
@@ -16,6 +17,9 @@ import { GameBoard, GameItems, GameRunes, GameStats, ItemDetail, useBoard } from
 import ReadingFix from '../components/ReadingFix.jsx';
 import { numberCases } from '../readingCheck.js';
 import { DAMAGE_TYPES, potentialDamage } from '../potentialDamage.js';
+import { curveOf, momentsOf } from '../matchAnalysis.js';
+import { realOfCharts, timelineOf } from '../matchTimeline.js';
+import Timeline from '../components/obs/Timeline.jsx';
 
 /** The views of the Dados screen, in the game's order (the medidas' keys that are not a view are left out). */
 const DAMAGE_COLORS = { fisico: '#f08c3c', magico: '#a07af0', verdadeiro: '#e6e9ee' };
@@ -109,21 +113,37 @@ export const TABS = ['placar', 'dados', 'itens', 'runas', 'graficos', 'dano', 'a
 const num = (v) => (v == null ? '—' : Number(v).toLocaleString('pt-BR', { maximumFractionDigits: 1 }));
 const short = (v) => (v == null ? '—' : Math.abs(v) >= 1000 ? `${(v / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}k` : num(v));
 
-/** Gráficos: the gold and XP curves (the team's lead), with the minutes of the form's objectives when it has them. */
+/** The width of a place on the page: [its ref, px]. */
+function useWidth() {
+  const ref = useRef(null);
+  const [w, setW] = useState(0);
+  useEffect(() => {
+    const ro = new ResizeObserver(() => setW(ref.current?.clientWidth ?? 0));
+    if (ref.current) ro.observe(ref.current);
+    return () => ro.disconnect();
+  }, []);
+  return [ref, w];
+}
+
+/** Gráficos: the match's timeline (the gold with the objectives and fights read under the game's chart) and the XP curve. */
 function Charts({ m }) {
   const g = m.partida?.graficos ?? {};
   const marks = (m.anotacao?.momentos ?? []).filter((x) => x.fase === 'objetivo' && Number.isFinite(Number(x.minuto)));
+  const real = realOfCharts(g);
+  const [pick, setPick] = useState(null);
+  const [box, wide] = useWidth();
+  const line = useMemo(() => timelineOf({ curve: curveOf(null, real).gold, real }), [g]); // eslint-disable-line react-hooks/exhaustive-deps
+  const moments = useMemo(() => momentsOf(curveOf(null, real).gold, m.partida?.resultado === 'vitoria'), [g]); // eslint-disable-line react-hooks/exhaustive-deps
   const chart = (key) => {
-    const pts = g[key]?.pontos ?? [];
-    if (pts.length < 2) return <p className="muted small">{t('rm.noChart')}</p>;
-    const data = pts.map((v, i) => ({ min: i, v }));
+    const data = real.curvas[key].map(([s, v]) => ({ min: s / 60, v }));
+    if (data.length < 2) return <p className="muted small">{t('rm.noChart')}</p>;
     return (
       <ResponsiveContainer width="100%" height={220}>
         <LineChart data={data} margin={{ top: 8, right: 16, bottom: 0, left: 8 }}>
           <CartesianGrid stroke="var(--grid)" />
-          <XAxis dataKey="min" tick={{ fontSize: 11 }} />
+          <XAxis dataKey="min" type="number" domain={[0, 'dataMax']} tickCount={8} tickFormatter={(v) => Math.round(v)} tick={{ fontSize: 11 }} />
           <YAxis tick={{ fontSize: 11 }} tickFormatter={short} />
-          <Tooltip formatter={(v) => num(v)} labelFormatter={(l) => t('rm.minute', { n: l })} />
+          <Tooltip formatter={(v) => num(v)} labelFormatter={(l) => t('rm.minute', { n: mmss(l) })} />
           <ReferenceLine y={0} stroke="var(--muted)" />
           {marks.map((x, i) => <ReferenceLine key={i} x={Number(x.minuto)} stroke="var(--accent)" label={{ value: x.nome ?? '', fontSize: 10 }} />)}
           <Line type="monotone" dataKey="v" stroke={key === 'ouro' ? '#e0b64a' : '#6aa8ff'} dot={false} name={t(`rm.chart.${key}`)} />
@@ -135,10 +155,10 @@ function Charts({ m }) {
     <div className="rm-charts">
       <p className="muted small">{t('rm.chartsHelp')}</p>
       <h4>{t('rm.chart.ouro')} {g.ouro?.escala_texto ? <small className="muted">({g.ouro.escala_texto})</small> : null}</h4>
-      {chart('ouro')}
+      <div ref={box}>{line.gold.length > 1 && line.objectives.length > 0 && !marks.length ? wide > 0 && <Timeline line={line} moments={moments} u={Math.min(6.4, wide / 150)} w={wide} pick={pick} onPick={setPick} /> : chart('ouro')}</div>
       <h4>{t('rm.chart.exp')} {g.exp?.escala_texto ? <small className="muted">({g.exp.escala_texto})</small> : null}</h4>
       {chart('exp')}
-      {!marks.length && <p className="muted small">{t('rm.noObjectiveMinutes')}</p>}
+      {!marks.length && !line.objectives.length && <p className="muted small">{t('rm.noObjectiveMinutes')}</p>}
     </div>
   );
 }

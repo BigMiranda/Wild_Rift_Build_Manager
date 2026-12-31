@@ -76,7 +76,7 @@ de autorização da Riot.
 
 ## Ordem proposta
 
-1. Ler os objetivos e abates do gráfico, inclusive das partidas antigas, e montar a linha do tempo com a última partida real, para o
+1. ✅ (31/12, `docs/ao-vivo-analise.md`, "A linha do tempo"; falta a crítica do usuário) Ler os objetivos e abates do gráfico, inclusive das partidas antigas, e montar a linha do tempo com a última partida real, para o
    usuário criticar olhando.
 2. A análise por partes ao fim, e os três cartões.
 3. A permissão única: primeiro a coleta pela tela de fim, depois fila e aceitar, por último o draft.

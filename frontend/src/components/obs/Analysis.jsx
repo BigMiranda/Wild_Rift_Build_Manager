@@ -3,12 +3,14 @@ import { mmss, n0 } from '../../format.js';
 import { t } from '../../i18n.js';
 import { findRune, runeIcon } from '../../runes.js';
 import { curveOf, dealtOf, eventsOf, finalItems, highlightsOf, MEASURES, momentsOf, numberCards, PARTS, PERCENT, planVersus, purchasesOf, ready, stacksOf, sufferedOf, teamsOf, topsOf, TYPES } from '../../matchAnalysis.js';
+import { timelineOf } from '../../matchTimeline.js';
 import { ChampionAvatar } from '../ChampionAvatar.jsx';
 import ItemIcon from '../ItemIcon.jsx';
 import { statColor, StatIcon } from '../StatIcon.jsx';
 import { countedValue } from '../MatchBoard.jsx';
 import { Gathered } from './pieces.jsx';
 import { matchOf } from './SceneView.jsx';
+import Timeline from './Timeline.jsx';
 import '../../pages/obs.css';
 
 const clock = (s) => mmss(s / 60);
@@ -27,9 +29,10 @@ export function useAnalysis(data, byId) {
     const won = real?.venceu ?? game.progress?.venceu ?? null;
     const moments = momentsOf(curve.gold, won);
     const events = eventsOf(game.progress);
+    const buys = purchasesOf(game.progress, m.me.player.champion, byId);
     return {
       game, real, m, byName, made, versus, curve, won, moments, events,
-      buys: purchasesOf(game.progress, m.me.player.champion, byId),
+      buys, line: timelineOf({ curve: curve.gold, buys, real, progress: game.progress }),
       stacks: stacksOf(game.progress, real, byName), dealt: dealtOf(real), hit: sufferedOf(real), tops: topsOf(real), teams: teamsOf(real), says: highlightsOf({ real, versus, moments, events }),
     };
   }, [data, byId]);
@@ -47,7 +50,8 @@ export default function Analysis({ data, boxes, byId, part, pick, collecting, on
   const at = (b, unit) => ({ inset: 'auto', left: b.x, top: b.y, width: b.w, height: b.h, '--u': `${unit}px` });
   const open = PARTS.includes(part) ? part : 'build';
   const Part = VIEWS[open];
-  const props = { a, byId, u, w: main.w, pick, onPick, collecting };
+  // the room of a part, under the tabs (and the match in short, when it has no place of its own)
+  const props = { a, byId, u, w: main.w, h: main.h - (side ? 20 : 39) * u, pick, onPick, collecting };
   return (
     <>
       <section className={`ob ob-analise${side ? '' : ' so'}`} style={at(main, u)}>
@@ -184,45 +188,13 @@ function Numbers({ a, u, pick, onPick }) {
   );
 }
 
-/** The gold difference by the minute, with its moments; the experience behind it, in its own scale. */
-function Curve({ a, u, w, pick, onPick }) {
-  const { gold, exp, source } = a.curve;
-  if (gold.length < 2) return <Empty text={t('an.noCurve')} />;
-  const W = w - 12 * u;
-  const H = 54 * u;
-  const last = Math.max(gold.at(-1).m, exp.at(-1)?.m ?? 0);
-  const top = Math.max(1000, ...gold.map((p) => Math.abs(p.v)));
-  const topX = Math.max(1, ...exp.map((p) => Math.abs(p.v)));
-  const x = (m) => 8 * u + ((W - 10 * u) * m) / last;
-  const y = (v, max = top) => H / 2 - (v / max) * (H / 2 - 5 * u);
-  const line = (ps, max) => ps.map((p, i) => `${i ? 'L' : 'M'}${x(p.m).toFixed(1)} ${y(p.v, max).toFixed(1)}`).join('');
-  const area = `${line(gold)}L${x(gold.at(-1).m)} ${H / 2}L${x(gold[0].m)} ${H / 2}Z`;
-  const chosen = a.moments.find((k) => `m${k.kind}` === pick) ?? null;
+/** The match by the clock: the gold, what each team took, the fights and the user's items (Timeline.jsx). */
+function Curve({ a, u, w, h, pick, onPick }) {
+  if (a.line.gold.length < 2) return <Empty text={t('an.noCurve')} />;
   return (
     <>
-      <svg className="ob-an-curva" width={W} height={H} role="img" aria-label={t('an.curva')}>
-        <clipPath id="an-cima"><rect x="0" y="0" width={W} height={H / 2} /></clipPath><clipPath id="an-baixo"><rect x="0" y={H / 2} width={W} height={H / 2} /></clipPath>
-        <path className="nossa" d={area} clipPath="url(#an-cima)" /><path className="deles" d={area} clipPath="url(#an-baixo)" />
-        <line className="zero" x1={x(0)} x2={x(last)} y1={H / 2} y2={H / 2} />
-        {[top, -top].map((v) => <text key={v} x={x(0) - u} y={y(v) + u} textAnchor="end">{n0(Math.abs(v) / 1000)}k</text>)}
-        {Array.from({ length: Math.floor(last / 5) + 1 }, (_, i) => <text key={i} x={x(i * 5)} y={H - u * 0.4} textAnchor="middle">{i * 5}′</text>)}
-        {exp.length > 1 && <path className="exp" d={line(exp, topX)} />}
-        <path className="ouro" d={line(gold)} />
-        {a.events.fights.map((f) => f.t / 60 <= last && <circle key={f.t} className={f.nos >= f.eles ? 'boa' : 'ruim'} cx={x(f.t / 60)} cy={H / 2} r={u * (0.8 + 0.25 * (f.nos + f.eles))}><title>{f.nos}-{f.eles}</title></circle>)}
-        {a.moments.map((k) => {
-          const p = gold.find((g) => g.m === k.m);
-          return <g key={k.kind} className={`momento ${k.ours ? 'nosso' : 'delas'}${on(pick, `m${k.kind}`)}`}><line x1={x(k.m)} x2={x(k.m)} y1={4 * u} y2={H - 4 * u} /><circle cx={x(k.m)} cy={y(p?.v ?? 0)} r={1.1 * u} /></g>;
-        })}
-      </svg>
-      <p className="ob-an-legenda"><span className="ouro">{t('an.gold')}</span>{exp.length > 1 && <span className="exp">{t('an.exp')}</span>}{source === 'placar' && <span>{t('an.byBoards')}</span>}</p>
-      <ul className="ob-an-momentos">
-        {a.moments.map((k) => (
-          <li key={k.kind} className={`${k.ours ? 'nosso' : 'delas'}${on(chosen && `m${chosen.kind}`, `m${k.kind}`)}`} {...press(onPick, pick, `m${k.kind}`)}>
-            <b>{Math.floor(k.m)}′</b> <span>{t(`an.m.${k.kind}.${k.ours ? 'nos' : 'eles'}`, { v: n0(k.v), to: Math.floor(k.to ?? 0) })}</span>
-          </li>
-        ))}
-        {!a.moments.length && <li>{t('an.even')}</li>}
-      </ul>
+      <Timeline line={a.line} progress={a.game.progress} moments={a.moments} me={a.m.me.player.champion} foe={a.m.me.opponent?.player.champion} u={u} w={w - 12 * u} h={h - (a.curve.source === 'placar' ? 6 * u : 0)} pick={pick} onPick={onPick} />
+      {a.curve.source === 'placar' && <p className="ob-an-legenda"><span>{t('an.byBoards')}</span></p>}
     </>
   );
 }
